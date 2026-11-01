@@ -41,11 +41,13 @@ struct TuyaKeyStore {
     #if DEBUG
     if inMemory { Self.memory = keys; return }
     #endif
-    delete()
-    var q = query
-    q[kSecValueData as String] = try JSONSerialization.data(withJSONObject: ["accessId": keys.accessId, "accessSecret": keys.accessSecret, "dataCenter": keys.dataCenter.rawValue])
-    q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-    let status = SecItemAdd(q as CFDictionary, nil)
+    let item: [String: Any] = [
+      kSecValueData as String: try JSONSerialization.data(withJSONObject: ["accessId": keys.accessId, "accessSecret": keys.accessSecret, "dataCenter": keys.dataCenter.rawValue]),
+      kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+    ]
+    // Replaced in place, so keys that fail to save don't take the kept ones with them.
+    var status = SecItemUpdate(query as CFDictionary, item as CFDictionary)
+    if status == errSecItemNotFound { status = SecItemAdd(query.merging(item) { a, _ in a } as CFDictionary, nil) }
     guard status == errSecSuccess else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
   }
 

@@ -67,7 +67,6 @@ struct PlugSetup: View {
       .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() }.accessibilityIdentifier("setup-done") } }
       .confirmationDialog(String(localized: "Xóa khóa Tuya trên máy này?"), isPresented: $confirmRemove, titleVisibility: .visible) {
         Button("Xóa khóa", role: .destructive) { Task { result = nil; await plugs.removeKeys() } }.accessibilityIdentifier("confirm-remove-keys")
-        Button("Hủy", role: .cancel) {}
       }
       .onAppear { if let dc = plugs.dataCenter { dataCenter = dc } }
     }

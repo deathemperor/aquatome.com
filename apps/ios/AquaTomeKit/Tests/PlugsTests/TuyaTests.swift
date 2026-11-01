@@ -119,6 +119,22 @@ func tokens() async throws {
   #expect(c.fake.log.count - before == 2)
 }
 
+@MainActor @Test("A command refused for a stale token goes once more with a new one, and only once")
+func staleTokenOnACommand() async throws {
+  let c = Cloud()
+  let s = c.source()
+  _ = try await s.list()
+  c.fake.revoke()
+  #expect(try await s.set(provider: "tuya", device: "fake-strip-1", outlet: "switch_2", on: true) == Switched(on: true, confirmed: true))
+  // The first refused before acting (1010), the second carried out.
+  #expect(c.posts == 2 && c.tokens == 2)
+  // Every request refused as stale: the command, then the new token it asks for; no other command, no read.
+  c.fake.failing = 1011
+  let (reads, tokens) = (c.reads, c.tokens)
+  await #expect(throws: PlugError.maker(1011)) { try await s.set(provider: "tuya", device: "fake-strip-1", outlet: "switch_2", on: false) }
+  #expect(c.posts == 3 && c.tokens == tokens + 1 && c.reads == reads)
+}
+
 @MainActor @Test("Every request: signed with the project's keys, to its data center, the switch's command as Tuya's docs give it")
 func requests() async throws {
   let c = Cloud()

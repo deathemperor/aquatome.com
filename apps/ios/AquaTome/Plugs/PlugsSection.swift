@@ -147,29 +147,40 @@ private struct OutletRow: View {
       }
       Spacer()
       if busy { ProgressView() }
-      // Shows the plug's report; a tap asks for the other state and changes nothing here until the plug answers.
-      Toggle(title, isOn: Binding(get: { board.on(key) ?? false }, set: { tapped($0) }))
-        .labelsHidden()
-        .disabled(busy || board.online(provider: key.provider, device: key.device) != true || board.on(key) == nil)
-        .accessibilityIdentifier("outlet-\(outlet.code)")
+      // Shows the plug's report; a tap asks for the other state and changes nothing here until the plug answers. Not
+      // known, no switch: it would read as off.
+      if let on = board.on(key) {
+        Toggle(title, isOn: Binding(get: { on }, set: { tapped($0) }))
+          .labelsHidden()
+          .disabled(busy || board.online(provider: key.provider, device: key.device) != true)
+          .accessibilityIdentifier("outlet-\(outlet.code)")
+      }
     }
     .confirmationDialog(asking == true ? String(localized: "Bật “\(title)”?") : String(localized: "Tắt “\(title)”?"),
                         isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }), titleVisibility: .visible) {
       if let want = asking {
         Button(want ? String(localized: "Bật") : String(localized: "Tắt")) { send(want) }.accessibilityIdentifier("confirm-switch")
       }
-      Button("Hủy", role: .cancel) {}.accessibilityIdentifier("cancel-switch")
     } message: {
-      Text(outlet.role == "heater"
-        ? String(localized: "Ổ này cấp điện cho sưởi. Bật tắt nhầm có thể làm nước quá lạnh hoặc quá nóng.")
-        : String(localized: "Ổ này cấp điện cho CO2. Bật nhầm, nhất là ban đêm, có thể làm cá ngạt."))
+      Text(warning)
     }
   }
 
-  /// A heater or CO2 is asked about first, either way: the wrong state can harm the fish, and which way is the
-  /// dangerous one depends on the tank and the hour.
+  private var warning: String {
+    switch outlet.role {
+    case "heater": String(localized: "Ổ này cấp điện cho sưởi. Bật tắt nhầm có thể làm nước quá lạnh hoặc quá nóng.")
+    case "co2": String(localized: "Ổ này cấp điện cho CO2. Bật nhầm, nhất là ban đêm, có thể làm cá ngạt.")
+    default: String(localized: "Chưa ghi ổ này cắm gì: nếu là sưởi hay CO2, bật tắt nhầm có thể hại cá. Chọn “Cắm gì” trong Sửa để khỏi hỏi lại.")
+    }
+  }
+
+  /// Outlets that switch on a tap. Any other is asked about first, either way: a heater or CO2 in the wrong state can
+  /// harm the fish (which way is the dangerous one depends on the tank and the hour), and an outlet with no role, or
+  /// one this app doesn't know, could be either.
+  static let switchesOnATap: Set = ["light", "filter", "air", "fan", "other"]
+
   private func tapped(_ want: Bool) {
-    if outlet.role == "heater" || outlet.role == "co2" { asking = want } else { send(want) }
+    if outlet.role.map(Self.switchesOnATap.contains) == true { send(want) } else { asking = want }
   }
 
   private func send(_ want: Bool) { Task { await plugs.board.set(key, on: want) } }

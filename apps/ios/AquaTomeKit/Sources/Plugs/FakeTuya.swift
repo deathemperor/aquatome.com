@@ -49,6 +49,8 @@ public final class FakeTuya {
   public var down = false
   /// No network: every request fails as URLSession does.
   public var offline = false
+  /// Commands are carried out, and their answers lost on the way back (a timeout).
+  public var losesAnswers = false
   /// A token's life, in seconds.
   public var expireTime = 7200
   /// Every request received, in order, its query and body read.
@@ -136,6 +138,7 @@ public final class FakeTuya {
         if devices[i].ignores { continue }
         if devices[i].lags > 0 { pending[devices[i].id] = (j, value, devices[i].lags) } else { devices[i].status[j].value = value }
       }
+      if losesAnswers { throw URLError(.timedOut) }
       return try ok(.bool(true))
     }
     return try no(1108)

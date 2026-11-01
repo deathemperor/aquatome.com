@@ -529,6 +529,22 @@
         }
       }
     },
+    "Chưa ghi ổ này cắm gì: nếu là sưởi hay CO2, bật tắt nhầm có thể hại cá. Chọn “Cắm gì” trong Sửa để khỏi hỏi lại.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum dicatat colokan ini dipakai untuk apa: kalau untuk pemanas atau CO2, salah menyalakan atau mematikannya bisa membahayakan ikan. Pilih “Dipakai untuk” di Edit agar tidak ditanya lagi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ได้ระบุว่าช่องนี้ใช้กับอะไร หากเป็นฮีตเตอร์หรือ CO2 การเปิดหรือปิดผิดอาจเป็นอันตรายต่อปลา เลือก “ใช้กับอะไร” ในแก้ไขเพื่อไม่ต้องถามอีก"
+          }
+        }
+      }
+    },
     "Chưa gửi lệnh: %@": {
       "localizations": {
         "id": {

@@ -118,7 +118,8 @@ public actor TuyaPlugs: PlugSource {
       let outlets = Self.outlets(status)
       guard !outlets.isEmpty else { others += 1; continue }
       // The names the reader gave the outlets in Smart Life ("CO2", "Đèn"); a strip without them still lists.
-      let named = (try? await call("GET", "/v1.0/devices/\(Self.segment(id))/multiple-names"))?.array ?? []
+      let named: [JSON]
+      do { named = try await call("GET", "/v1.0/devices/\(Self.segment(id))/multiple-names").array ?? [] } catch is CancellationError { throw CancellationError() } catch { named = [] }
       let names = Dictionary(named.compactMap { n -> (String, String)? in
         guard let o = n.object, let code = o["identifier"]?.string, let name = o["name"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else { return nil }
         return (code, name)

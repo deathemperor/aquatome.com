@@ -70,6 +70,17 @@ func boardMakerError() async throws {
   #expect(net.posts == 0 && b3.on(lamp) == true)
 }
 
+@MainActor @Test("A command carried out whose answer was lost: unknown until the list, read again once, says it switched")
+func boardLostAnswer() async throws {
+  let c = Cloud()
+  let board = PlugBoard()
+  await board.refresh(c.source())
+  c.fake.losesAnswers = true
+  await board.set(lamp, on: false)
+  #expect(board.on(lamp) == false && board.outcome(lamp) == .confirmed)
+  #expect(c.posts == 1 && c.lists == 2)
+}
+
 @MainActor @Test("Refused before anything reached the plug: said so, nothing read again; an expired trial, for one")
 func boardRefused() async throws {
   let c = Cloud()

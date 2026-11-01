@@ -77,7 +77,8 @@ A plug switches mains power to a CO2 solenoid, a heater or a filter. So:
   reports the state asked for (up to 3 seconds); the app never shows a switch as changed before the plug says so.
   Unconfirmed, or the answer lost (Tuya's error, no network), it reads the list again once, and doesn't send the switch
   again. A heater or CO2 outlet asks the reader to confirm first, either way: the wrong state can harm the fish, and
-  which way is dangerous depends on the tank and the hour.
+  which way is dangerous depends on the tank and the hour. So does an outlet with no role, or one the app doesn't
+  know: it could be either.
 - **The strips' own timers are left alone.** They keep running when AquaTome or the maker's cloud is down,
   which is the failure to want. AquaTome doesn't read or write them yet.
 - Offline plugs are shown as offline; a command to one is refused (Tuya's 2001, or listed offline), not queued.

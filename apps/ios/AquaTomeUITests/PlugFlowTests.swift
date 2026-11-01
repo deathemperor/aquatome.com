@@ -75,37 +75,46 @@ final class PlugFlowTests: XCTestCase {
 
   func testSwitchesAnOutletAndShowsWhatThePlugConfirmed() {
     let app = launch()
-    addPlug(app, "Ổ cắm bể 60")
-    let lamp = outlet(app, "switch_1")
-    XCTAssertTrue(lamp.waitForExistence(timeout: 5))
-    XCTAssertEqual(lamp.value as? String, "1")
-    lamp.tap()
-    XCTAssertTrue(status(app, "switch_1", "Đã xác nhận"), "not confirmed")
-    XCTAssertEqual(lamp.value as? String, "0")
-    XCTAssertTrue(lamp.isEnabled)
+    addPlug(app, "Ổ cắm bể 60", roles: ["role-switch_3": "Lọc"])
+    let filter = outlet(app, "switch_3")
+    XCTAssertTrue(filter.waitForExistence(timeout: 5))
+    XCTAssertEqual(filter.value as? String, "0")
+    // A filter switches on a tap.
+    filter.tap()
+    XCTAssertTrue(status(app, "switch_3", "Đã xác nhận"), "not confirmed")
+    XCTAssertEqual(filter.value as? String, "1")
+    XCTAssertTrue(filter.isEnabled)
   }
 
-  func testACO2OutletAsksFirst() {
+  func testAHeaterACO2AndAnOutletWithNoRoleAskFirst() {
     let app = launch()
-    addPlug(app, "Ổ cắm bể 60", roles: ["role-switch_2": "CO2"])
+    addPlug(app, "Ổ cắm bể 60", roles: ["role-switch_2": "CO2", "role-switch_3": "Sưởi"])
     let co2 = outlet(app, "switch_2")
     XCTAssertTrue(co2.waitForExistence(timeout: 5))
     co2.tap()
-    XCTAssertTrue(app.staticTexts["Bật “CO2”?"].waitForExistence(timeout: 5), "switched without asking")
-    app.buttons["cancel-switch"].firstMatch.tap()
+    XCTAssertTrue(app.staticTexts["Bật “CO2”?"].waitForExistence(timeout: 5), "a CO2 outlet switched without asking")
+    XCTAssertTrue(app.staticTexts["Ổ này cấp điện cho CO2. Bật nhầm, nhất là ban đêm, có thể làm cá ngạt."].exists)
+    dismissDialog(app, "Bật “CO2”?")
     XCTAssertEqual(co2.value as? String, "0")
     XCTAssertFalse(element(app, "outlet-status-switch_2").exists, "something was sent")
-    co2.tap()
+    outlet(app, "switch_3").tap()
+    XCTAssertTrue(app.staticTexts["Bật “Sưởi”?"].waitForExistence(timeout: 5), "a heater switched without asking")
+    dismissDialog(app, "Bật “Sưởi”?")
+    XCTAssertEqual(outlet(app, "switch_3").value as? String, "0")
+    // Named in Smart Life but not what it powers: asked too, and switched once confirmed.
+    let lamp = outlet(app, "switch_1")
+    lamp.tap()
+    XCTAssertTrue(app.staticTexts["Tắt “Đèn”?"].waitForExistence(timeout: 5), "an outlet with no role switched without asking")
     let confirm = app.buttons["confirm-switch"].firstMatch
     XCTAssertTrue(confirm.waitForExistence(timeout: 5))
     confirm.tap()
-    XCTAssertTrue(status(app, "switch_2", "Đã xác nhận"))
-    XCTAssertEqual(co2.value as? String, "1")
+    XCTAssertTrue(status(app, "switch_1", "Đã xác nhận"))
+    XCTAssertEqual(lamp.value as? String, "0")
   }
 
   func testAPlugThatDoesNotConfirmIsShownAsItReports() {
     let app = launch()
-    addPlug(app, "Ổ cắm kệ")
+    addPlug(app, "Ổ cắm kệ", roles: ["role-switch_1": "Lọc"])
     let filter = outlet(app, "switch_1")
     XCTAssertTrue(filter.waitForExistence(timeout: 5))
     filter.tap()
@@ -115,7 +124,7 @@ final class PlugFlowTests: XCTestCase {
 
   func testAnOfflinePlugIsRefusedAndShownOffline() {
     let app = launch()
-    addPlug(app, "Ổ cắm ban công")
+    addPlug(app, "Ổ cắm ban công", roles: ["role-switch_1": "Sủi khí"])
     let air = outlet(app, "switch_1")
     XCTAssertTrue(air.waitForExistence(timeout: 5))
     air.tap()
@@ -192,16 +201,14 @@ final class PlugFlowTests: XCTestCase {
   }
 
   private func type(_ app: XCUIApplication, _ id: String, _ text: String) {
-    let f = app.textFields[id]
-    XCTAssertTrue(f.waitForExistence(timeout: 5), "no \(id)")
+    let f = reveal(app, app.textFields[id])
     f.tap()
     f.typeText(text)
   }
 
   /// Replaces what the secret field holds.
   private func secure(_ app: XCUIApplication, _ text: String) {
-    let f = app.secureTextFields["access-secret"]
-    XCTAssertTrue(f.waitForExistence(timeout: 5), "no secret field")
+    let f = reveal(app, app.secureTextFields["access-secret"])
     f.tap()
     f.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 40) + text)
   }
@@ -231,11 +238,25 @@ final class PlugFlowTests: XCTestCase {
     return XCTWaiter().wait(for: [done], timeout: 15) == .completed
   }
 
-  /// Scrolls the list until the element is on screen, then taps it.
-  private func tap(_ app: XCUIApplication, _ id: String) {
-    let e = element(app, id)
-    XCTAssertTrue(e.waitForExistence(timeout: 5), "no \(id)")
-    for _ in 0..<5 where !e.isHittable { app.swipeUp() }
-    e.tap()
+  /// Scrolls the list (or the sheet's form) until the element is on screen, then taps it.
+  private func tap(_ app: XCUIApplication, _ id: String) { reveal(app, element(app, id)).tap() }
+
+  /// Scrolls until the element is there and on screen: a list's rows below the fold aren't made until then.
+  @discardableResult
+  private func reveal(_ app: XCUIApplication, _ e: XCUIElement) -> XCUIElement {
+    _ = e.waitForExistence(timeout: 3)
+    for _ in 0..<8 where !(e.exists && e.isHittable) {
+      app.swipeUp()
+      _ = e.waitForExistence(timeout: 1)
+    }
+    XCTAssertTrue(e.exists && e.isHittable, "no \(e)")
+    return e
+  }
+
+  /// Closes a confirmation dialog without choosing, as a tap beside it does.
+  private func dismissDialog(_ app: XCUIApplication, _ title: String) {
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
+    let done = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.staticTexts[title])
+    XCTAssertEqual(XCTWaiter().wait(for: [done], timeout: 5), .completed, "the dialog didn't close")
   }
 }
