@@ -1,8 +1,8 @@
 import Foundation
 import Observation
 
-/// The account's plugs as the app shows them, and switching one outlet, by the rules of docs/smart-plugs.md, from
-/// whichever `PlugSource` the app has (aquatome.com's server, the stand-in):
+/// The reader's plugs as the app shows them, and switching one outlet, by the rules of docs/smart-plugs.md, from
+/// whichever `PlugSource` the app has:
 ///
 /// - The list is read when asked (a screen opening, pull to refresh), never on a timer.
 /// - A switch goes only when `set` is called (the reader's tap), to a plug listed online, one at a time per outlet. It
@@ -33,23 +33,21 @@ public final class PlugBoard {
     case unconfirmed
     /// It may have switched and nothing has reported it since (the maker's error, or the answer lost).
     case unknown
-    /// Refused, nothing switched: `offline`, `rate_limited`, `relink`, `no_such_plug`, `not_linked`, … by its code.
-    case refused(String)
+    /// Refused before anything reached the plug: nothing switched.
+    case refused(PlugError)
   }
 
   /// The last list read, nil until one is.
   public private(set) var list: PlugList?
   /// The last read failed: why.
-  public private(set) var listError: AccountError?
+  public private(set) var listError: PlugError?
+  /// Outlets being switched now.
+  public private(set) var switching: Set<Outlet> = []
   /// Lists being read now.
   private var reading = 0
   public var loading: Bool { reading > 0 }
-  /// Outlets being switched now.
-  public private(set) var switching: Set<Outlet> = []
 
-  /// A source answered signed out: the app forgets its token.
-  private let signedOut: @MainActor () async -> Void
-  /// Where the list comes from: answers from one with another owner (signed out, or another account since) are dropped.
+  /// Where the list comes from: answers from one with another owner (the keys changed since) are dropped.
   private var source: (any PlugSource)?
   /// Counts list reads started and switch answers, to know which is newer.
   private var tick = 0
@@ -60,9 +58,7 @@ public final class PlugBoard {
   private var foundOffline: [String: Int] = [:]
   private var outcomes: [Outlet: (outcome: Outcome, at: Int)] = [:]
 
-  public init(signedOut: @escaping @MainActor () async -> Void = {}) {
-    self.signedOut = signedOut
-  }
+  public init() {}
 
   /// The outlet as last reported; nil when it isn't known (not listed, or a switch's answer lost).
   public func on(_ o: Outlet) -> Bool? {
@@ -79,7 +75,7 @@ public final class PlugBoard {
   public func outcome(_ o: Outlet) -> Outcome? { outcomes[o]?.outcome }
 
   /// Reads the list (the screen opened, or the reader pulled to refresh), from this source from now on. The notes on
-  /// earlier switches go: what is shown from here is what the list says. No source: signed out, nothing shown.
+  /// earlier switches go: what is shown from here is what the list says. No source (no keys): nothing shown.
   public func refresh(_ source: (any PlugSource)?) async {
     guard let source else { return forget() }
     if source.owner != self.source?.owner { forget() }
@@ -103,19 +99,15 @@ public final class PlugBoard {
       if r.confirmed { return note(o, .confirmed) }
     } catch is CancellationError {
       return
-    } catch AccountError.signedOut {
-      return await signedOut()
-    } catch AccountError.refused("offline") {
+    } catch let e as PlugError where e.nothingSent {
       guard owner == self.source?.owner else { return }
-      tick += 1
-      foundOffline[o.provider + "|" + o.device] = tick
-      return note(o, .refused("offline"))
-    } catch AccountError.refused(let code) where Self.nothingSent.contains(code) {
-      guard owner == self.source?.owner else { return }
-      return note(o, .refused(code))
+      if e == .plugOffline {
+        tick += 1
+        foundOffline[o.provider + "|" + o.device] = tick
+      }
+      return note(o, .refused(e))
     } catch {
-      // maker_error, no network, a gateway's error or an answer this app can't read: the command may have reached the
-      // plug.
+      // The maker's error, no network, or an answer this app can't read: the command may have reached the plug.
       guard owner == self.source?.owner else { return }
       tick += 1
       reported[o] = (nil, tick)
@@ -145,18 +137,11 @@ public final class PlugBoard {
       return started
     } catch is CancellationError {
       return nil
-    } catch AccountError.signedOut {
-      await signedOut()
-      return nil
     } catch {
-      if source.owner == self.source?.owner { listError = error as? AccountError ?? .badReply }
+      if source.owner == self.source?.owner { listError = error as? PlugError ?? .badReply }
       return nil
     }
   }
-
-  /// Refusals answered before anything is sent to the maker (apps/site/worker/plugs).
-  static let nothingSent: Set = ["offline", "relink", "rate_limited", "no_such_plug", "no_such_outlet", "not_linked", "not_configured",
-                                 "bad_request", "unknown_provider", "accounts_off", "cross_site"]
 
   private func note(_ o: Outlet, _ outcome: Outcome) {
     tick += 1

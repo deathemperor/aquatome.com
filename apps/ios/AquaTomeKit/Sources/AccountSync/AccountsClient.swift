@@ -172,8 +172,7 @@ public struct AccountsClient: Sendable {
     _ = try await call("DELETE", "/api/v1/account", token: token, body: apple)
   }
 
-  /// One request to the server: its JSON object back, or its refusal as an `AccountError`. (PlugsClient's too.)
-  func call(_ method: String, _ path: String, token: String? = nil, body: [String: JSON]? = nil) async throws -> [String: JSON] {
+  private func call(_ method: String, _ path: String, token: String? = nil, body: [String: JSON]? = nil) async throws -> [String: JSON] {
     var r = URLRequest(url: URL(string: path, relativeTo: base)!.absoluteURL)
     r.httpMethod = method
     r.httpShouldHandleCookies = false
