@@ -53,6 +53,8 @@ public final class FakeAccounts {
   /// The tanks an account holds, by the Apple user it signs in with.
   public func store(of sub: String) -> TankStore? { accounts[sub]?.store }
   public var accountCount: Int { accounts.count }
+  /// The account a bearer token is signed in to (the plugs stand-in asks).
+  public func account(token: String) -> String? { tokens[token].flatMap { accounts[$0]?.id } }
   public var sessionCount: Int { tokens.count }
   /// Ends every session of an account, as signing out elsewhere or deleting it there would.
   public func endSessions(of sub: String) { tokens = tokens.filter { $0.value != sub } }
