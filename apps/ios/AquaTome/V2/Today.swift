@@ -40,7 +40,7 @@ struct TodayView: View {
             switch card {
             case .fish(let item, let img): FishOfTheDay(item: item, img: img, zoom: zoom)
             case .guide(let item, let img): GuideCard(item: item, img: img, zoom: zoom)
-            case .story(let item, let words): GuideCard(item: item, img: words.img, words: words, zoom: zoom)
+            case .story(let item, let words): GuideCard(item: item, img: words.img == nil ? nil : item.img, words: words, zoom: zoom)
             case .season(let items): SeasonCard(items: items, zoom: zoom)
             case .tank(let tank): TankCard(tank: tank)
             case .firstTank: FirstTankCard()
@@ -141,11 +141,11 @@ struct TodayView: View {
     }
     var out: [Card] = []
     if let plan = s.plan[HandbookIndex.Home.Day.key(today)] {
-      // As planned: a slot left empty stays empty, as nothing passed the editors' checks for it, and each card shows the
-      // photo picked for it or none, never the index's small one scaled up.
+      // As planned: a slot left empty stays empty, as nothing passed the editors' checks for it. A card the editors gave a
+      // photo shows the head photo of the page it opens, whichever they gave: it grows into that page.
       var planned: [Card] = []
-      if let f = plan.fish { planned.append(.fish(f, img: plan.img)) }
-      if let g = plan.guide { planned.append(.guide(g, img: plan.guideImg)) }
+      if let f = plan.fish { planned.append(.fish(f, img: plan.img == nil ? nil : f.img)) }
+      if let g = plan.guide { planned.append(.guide(g, img: plan.guideImg == nil ? nil : g.img)) }
       if let p = plan.story, let words = plan.words { planned.append(.story(p, words)) }
       var pages = Set<String>()
       out = planned.filter { $0.page.map { pages.insert($0).inserted } ?? true }
@@ -261,6 +261,7 @@ private struct FishOfTheDay: View {
       }
       .buttonStyle(CardPress())
       .accessibilityIdentifier("v2-fish-of-the-day")
+      .v2PhotoMark("card:\(item.path)", img)
       // The band under it opens the same page: read here, one stop for VoiceOver (Lockup's `title`).
       .accessibilityValue(Text(verbatim: [item.sub ?? item.kind.title, factsLine(item, handbook.lang)].compactMap { $0 }.joined(separator: ", ")))
       // The name is the card's title: under it, the fish's other name and figures, not the name and photo again.
@@ -347,6 +348,7 @@ private struct GuideCard: View {
     }
     .buttonStyle(CardPress())
     .matchedTransitionSource(id: item.path, in: zoom)
+    .v2PhotoMark("card:\(item.path)", img)
     .padding(.horizontal, 20)
   }
 

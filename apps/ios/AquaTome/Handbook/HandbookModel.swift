@@ -378,7 +378,12 @@ final class HandbookModel {
       }
       // `-plan`: the editors have planned Hôm nay's days (`fixtureDays`).
       var home = f.home
-      if args.contains("-plan") { home?.days = HandbookIndex.fixtureDays }
+      if args.contains("-plan") {
+        home?.days = HandbookIndex.fixtureDays
+        // The planned pages' head photos, not the ones the calendar gave their cards, as most days' aren't.
+        let heads = ["/vi/ca/ca-ngua-van/": "danio-head", "/vi/huong-dan/nuoi-ca-neon/": "neon-lead"]
+        for i in items.indices { if let head = heads[items[i].path] { items[i].img = "https://media.aquatome.com/a/\(head)-480.webp" } }
+      }
       // `-site-telemetry`: the site takes the app's anonymous telemetry (the fixed index says nothing of it otherwise).
       return .fixed(HandbookIndex(lang: f.lang, items: items, home: home, labels: f.labels, pages: pages, places: f.places,
                                   telemetry: args.contains("-site-telemetry"),
@@ -439,6 +444,8 @@ extension HandbookIndex {
   /// line as long as the editors write them; the 15th not planned. The 13th's story tells the guide the app's own picks
   /// lead with, in the editors' words.
   static let fixtureDays: [Home.Day] = [
+    // The guide with a photo the calendar gave its card, another of its page's: the page's head is what the card shows.
+    .init(date: "2026-11-12", guide: "/vi/huong-dan/nuoi-ca-neon/", guideImg: "https://media.aquatome.com/a/neon-large.webp"),
     .init(date: "2026-11-13", fish: "/vi/ca/ca-ngua-van/", img: "https://media.aquatome.com/a/danio-large.webp",
           guide: "/vi/huong-dan/cach-han-che-reu-hai/", guideImg: "https://media.aquatome.com/a/reu-hai-large.webp",
           story: .init(path: "/vi/huong-dan/nuoi-ca-neon/", img: "https://media.aquatome.com/a/neon-large.webp", eyebrow: "Cho người mới",

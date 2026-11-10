@@ -43,7 +43,7 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
     public let aka: [String]?
     /// The page: "/id/ikan/<slug>/".
     public let path: String
-    public let img: String?
+    public var img: String?
     /// A fish's figures and behaviour (none for other kinds, nor for a fish the site has none for).
     public let facts: Facts
     /// A guide's subject, as the site's guide list groups them: "setup", "care", "plantCare", "aquascaping",

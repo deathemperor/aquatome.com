@@ -77,6 +77,13 @@ struct V2Photo: View {
       }
   }
 
+  /// A photo's file, whatever its size (`…/neon-480.webp`, `…/neon-large.webp` and `…/neon.webp` are one photo).
+  static func name(_ src: String) -> String {
+    var n = src.split(separator: "/").last.map(String.init) ?? src
+    for end in [".webp", "-480", "-large"] where n.hasSuffix(end) { n.removeLast(end.count) }
+    return n
+  }
+
   /// The full-size photo of an index's 480 px copy (`…-480.webp` → `….webp`), as the page's own `lead` is.
   static func full(_ src: String) -> String {
     src.hasSuffix("-480.webp") ? String(src.dropLast("-480.webp".count)) + ".webp" : src
@@ -88,8 +95,16 @@ struct V2Photo: View {
 enum PhotoColour {
   @MainActor private static var known: [String: Color] = [:]
 
-  /// Its colour if it's already known, so a page opens in the colour of the card it opened from.
-  @MainActor static func cached(_ key: String?) -> Color? { key.flatMap { known[$0] } }
+  /// Its colour if it's already known, so a page opens in the colour of the card it opened from; or worked out here from a
+  /// photo already in memory, for a page opened from a small row, whose first frame mustn't be the placeholder.
+  @MainActor static func cached(_ key: String?) -> Color? {
+    guard let key else { return nil }
+    if let c = known[key] { return c }
+    guard let cg = (PageImages.cached(V2Photo.full(key)) ?? PageImages.cached(key))?.cgImage else { return nil }
+    let c = pick(cg).map { Color(red: $0.r, green: $0.g, blue: $0.b) } ?? fallback
+    known[key] = c
+    return c
+  }
 
   @MainActor static func of(_ image: UIImage, key: String) async -> Color {
     if let c = known[key] { return c }
@@ -476,5 +491,23 @@ private struct CardShape: ViewModifier {
       // A black photo on the black page would lose the card's edge, and no shadow shows there.
       .overlay { if scheme == .dark { RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 0.5) } }
       .shadow(color: .black.opacity(0.14), radius: 16, y: 8)
+  }
+}
+
+extension View {
+  /// UI tests: which photo a card or a page's head shows, by its file's name, beside it (`-fixed-handbook`).
+  @ViewBuilder func v2PhotoMark(_ place: String, _ src: String?) -> some View {
+    #if DEBUG
+    if let src, ProcessInfo.processInfo.arguments.contains("-fixed-handbook") {
+      overlay(alignment: .topLeading) {
+        Color.clear.frame(width: 1, height: 1).allowsHitTesting(false).accessibilityElement()
+          .accessibilityIdentifier("\(place)=\(V2Photo.name(src))")
+      }
+    } else {
+      self
+    }
+    #else
+    self
+    #endif
   }
 }

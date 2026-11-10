@@ -188,6 +188,36 @@ final class V2FlowTests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Bể và nước"].waitForExistence(timeout: 8), "the page didn't come")
   }
 
+  /// A card shows the head photo of the page it opens, whichever photo the editors' calendar gave it: the card grows into
+  /// that page, so another photo swaps under the zoom, on a placeholder colour (the owner's report on the Altum).
+  func testACardShowsThePhotoItsPageOpensOn() {
+    let fish = "/vi/ca/ca-ngua-van/", guide = "/vi/huong-dan/nuoi-ca-neon/"
+    for (day, cards) in [("2026-11-13", [(fish, "v2-fish-of-the-day", ""), (guide, "", "Đàn neon đầu tiên")]),
+                         ("2026-11-12", [(guide, "", "Nuôi cá neon trong bể nhỏ")])] {
+      let app = launch("-v2", "YES", "-plan", "-today", day)
+      app.launchForFlow()
+      let mark = { (place: String) in
+        app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", place + "=")).firstMatch
+      }
+      let photo = { (m: XCUIElement) in m.identifier.components(separatedBy: "=").last ?? "" }
+      for (path, id, label) in cards {
+        let card = id.isEmpty ? app.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch : app.buttons[id]
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "no card for \(path) on the \(day)")
+        repeatUntil(card.isHittable, times: 4) { app.swipeUp() }
+        let onCard = mark("card:\(path)")
+        XCTAssertTrue(onCard.waitForExistence(timeout: 5), "no photo on the card for \(path) on the \(day)")
+        let shown = photo(onCard)
+        card.tap()
+        let onPage = mark("page:\(path)")
+        XCTAssertTrue(onPage.waitForExistence(timeout: 8), "no head photo on \(path)")
+        XCTAssertEqual(photo(onPage), shown, "the card for \(path) on the \(day) shows another photo than the page's")
+        let back = app.buttons["v2-back"]
+        (back.exists ? back : app.navigationBars.buttons.element(boundBy: 0)).tap()
+      }
+      app.terminate()
+    }
+  }
+
   /// A date the editors haven't planned has Hôm nay's own picks: for a reader with no fish yet, Cá neon.
   func testADayNotPlannedHasHomNaysOwnPicks() {
     let app = launch("-v2", "YES", "-plan", "-today", "2026-11-15")

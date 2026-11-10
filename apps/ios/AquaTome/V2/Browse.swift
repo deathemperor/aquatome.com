@@ -144,6 +144,7 @@ struct BrowseHome: View {
           }
           .buttonStyle(CardPress())
           .matchedTransitionSource(id: item.path, in: zoom)
+          .v2PhotoMark("card:\(item.path)", item.img)
         }
       }
       .scrollTargetLayout()

@@ -309,6 +309,7 @@ struct SpeciesPage: View {
       if footGround?.wrappedValue?.page == me { footGround?.wrappedValue = nil }
     }
     .accessibilityIdentifier("v2-species")
+    .v2PhotoMark("page:\(item.path)", hero)
     .ownerShows(item.path, as: "species")
   }
 

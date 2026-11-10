@@ -51,7 +51,7 @@ struct PageView: View {
                    web: { onWeb = true }, nameInView: { nameInView = $0 }, path: item.path, at: at, stillPhoto: item.img)
       } else if native && !tried {
         // Its photo and name while the page is read: a card zoomed into a screen with only a spinner on it, black in dark mode.
-        NativePage(pieces: NativePage.head(item), web: {})
+        NativePage(pieces: NativePage.head(item), web: {}, stillPhoto: item.img)
           .overlay(alignment: .bottom) { LateSpinner().padding(.bottom, 64) }
           // Not the page's own id, which says the page has come: an outer id wins.
           .accessibilityIdentifier("page-head")

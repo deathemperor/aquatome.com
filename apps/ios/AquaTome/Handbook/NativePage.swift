@@ -126,6 +126,7 @@ struct NativePage: View {
     }
     .environment(player)
     .accessibilityIdentifier("native-page")
+    .v2PhotoMark("page:\(path ?? "")", path == nil ? nil : pieces.lazy.compactMap { if case let .photo(src, _, _, _, _, _, _, true) = $0 { src } else { nil } }.first)
     .onAppear {
       if reading == nil, let path { reading = PageReading(path: path, telemetry: telemetry.telemetry) }
       reading?.shown(true)
@@ -321,8 +322,11 @@ struct NativePage: View {
     if let src = item.img {
       var line = AttributedString(" ")
       line.font = .caption2
-      let ratio = PageImages.cached(src).map { $0.size.width / $0.size.height } ?? 3 / 2
-      out.append(.photo(src: src, ratio: ratio, alt: nil, caption: AttributedString(), credit: line, href: nil, hero: true))
+      // The full photo, as the card loads and as the page will show it, so it's the one in memory; `stillPhoto` if only the
+      // small copy is.
+      let full = V2Photo.full(src)
+      let ratio = (PageImages.cached(full) ?? PageImages.cached(src)).map { $0.size.width / $0.size.height } ?? 3 / 2
+      out.append(.photo(src: full, ratio: ratio, alt: nil, caption: AttributedString(), credit: line, href: nil, hero: true))
     }
     out.append(.text(styled(item.name, .pageTitle), look: .title))
     return out
