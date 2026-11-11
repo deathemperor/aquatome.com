@@ -245,7 +245,7 @@ struct Lockup: View {
     let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
     let side = min(thumb, 88)
     layout {
-      NavigationLink(value: item) {
+      StoryLink(story: .page(item)) {
         layout {
           if icon {
             // A fish's colour worked out here too, so its page opens in it, not in green first.

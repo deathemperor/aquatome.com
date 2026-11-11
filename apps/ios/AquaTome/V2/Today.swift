@@ -18,6 +18,8 @@ struct TodayView: View {
   @State private var today = TodayView.now
   /// No fish yet, as the day began: held, so a fish added from the card doesn't change the card under the sheet.
   @State private var heldBeginner: Bool?
+  /// The story open over the tabs, if one is.
+  @State private var story: Story?
   private var beginner: Bool { heldBeginner ?? tanks.tanks.allSatisfy { $0.species.isEmpty } }
 
   var body: some View {
@@ -67,6 +69,11 @@ struct TodayView: View {
       .environment(\.v2PhotoTries, refreshes)
     }
     .v2StackLinks($path)
+    // A card's page over the whole screen, out of its card, as the App Store's Today (the owner, 11 Nov).
+    .environment(\.v2OpenStory) { story = $0 }
+    .fullScreenCover(item: $story) { s in
+      StoryCover(story: s).navigationTransition(.zoom(sourceID: s.id, in: zoom))
+    }
     .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
       today = TodayView.now
       heldBeginner = tanks.tanks.allSatisfy { $0.species.isEmpty }
@@ -238,7 +245,7 @@ private struct FishOfTheDay: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      NavigationLink(value: item) {
+      StoryLink(story: .page(item)) {
         // At the accessibility sizes a name over the photo would hide the fish: it goes above, on the photo's colour. A fish
         // with no photo has no photo's place: its name on the colour.
         if size.isAccessibilitySize || img == nil {
@@ -310,7 +317,7 @@ private struct GuideCard: View {
   @State private var colour: Color
 
   var body: some View {
-    NavigationLink(value: item) {
+    StoryLink(story: .page(item)) {
       Group {
         if img != nil {
           VStack(spacing: 0) {
@@ -518,7 +525,7 @@ private struct SeriesCard: View {
   @Environment(\.dynamicTypeSize) private var size
 
   var body: some View {
-    NavigationLink(value: item) {
+    StoryLink(story: .page(item)) {
       VStack(alignment: .leading, spacing: 14) {
         // Its mark first, as a guide's or a story's: under its eyebrow, wrapped at the largest text, it hung below a word.
         CardMark(symbol: "play.fill")
@@ -571,6 +578,7 @@ private struct LatestCard: View {
   }
 
   private var seeAll: some View {
-    NavigationLink(value: Browse.latest) { Text("Xem tất cả").frame(minHeight: 44).contentShape(.rect) }
+    StoryLink(story: .latest) { Text("Xem tất cả").frame(minHeight: 44).contentShape(.rect) }
+      .matchedTransitionSource(id: Story.latest.id, in: zoom)
   }
 }
