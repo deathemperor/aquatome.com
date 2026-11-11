@@ -61,11 +61,18 @@ struct StoryCover: View {
     .environment(\.v2FootGround, nil)
     .environment(\.v2OpenFull) { item, at in path.append(FullPage(item: item, at: at)) }
     .overlay(alignment: .topTrailing) {
+      // White on a dark disc, as the fish page's buttons over its photo: iOS's glass measured 2.4:1 over a pale photo,
+      // the disc 3.4:1 on white (the Design Lead, 11 Nov).
       Button { dismiss() } label: {
-        Image(systemName: "xmark").font(.body.weight(.semibold)).frame(width: 44, height: 44).contentShape(Circle())
+        Image(systemName: "xmark")
+          .font(.body.weight(.semibold))
+          .dynamicTypeSize(...DynamicTypeSize.xLarge)
+          .foregroundStyle(.white)
+          .frame(width: 44, height: 44)
+          .background(.black.opacity(0.45), in: Circle())
+          .contentShape(Circle())
       }
       .buttonStyle(.plain)
-      .modifier(RoundGlass())
       .padding(.trailing, 16)
       .accessibilityLabel(Text("Đóng"))
       .accessibilityIdentifier("v2-story-close")
@@ -80,12 +87,5 @@ struct StoryCover: View {
     case .latest:
       BrowseView(browse: .latest)
     }
-  }
-}
-
-/// iOS 26's glass, a round button's; before it, the bar's material.
-private struct RoundGlass: ViewModifier {
-  func body(content: Content) -> some View {
-    if #available(iOS 26, *) { content.glassEffect(.regular.interactive(), in: Circle()) } else { content.background(.regularMaterial, in: Circle()) }
   }
 }
