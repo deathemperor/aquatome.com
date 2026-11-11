@@ -3,21 +3,25 @@ import UIKit
 
 /// Behind a page that opens with iOS's zoom and hides iOS's back button (iOS 26 on). iOS's zoom takes the page back on a swipe
 /// from anywhere, but starts nothing for a fast flick from the very edge, or for the fastest ones elsewhere: those are here.
-/// Says when the page starts to leave, and when it's back in front (a swipe let go of).
-@available(iOS 26, *)
+/// Says when the page starts to leave, and when it's back in front (a swipe let go of). With `anyPace`, a story's first page
+/// (`StoryCover`): iOS's zoom out of a full-screen cover takes only a swipe from the edge, so every swipe across is here.
+@available(iOS 18, *)
 struct PageSwipes: UIViewControllerRepresentable {
-  var moved: (_ leaving: Bool) -> Void
+  var moved: (_ leaving: Bool) -> Void = { _ in }
   var flickedBack: () -> Void
+  var anyPace = false
 
   func makeUIViewController(context: Context) -> Holder { Holder() }
   func updateUIViewController(_ holder: Holder, context: Context) {
     holder.moved = moved
     holder.flickedBack = flickedBack
+    holder.anyPace = anyPace
   }
 
   final class Holder: UIViewController, UIGestureRecognizerDelegate {
     var moved: (Bool) -> Void = { _ in }
     var flickedBack: () -> Void = {}
+    var anyPace = false
     private var edge: UIPanGestureRecognizer?
     private var fromEdge = false
 
@@ -44,7 +48,7 @@ struct PageSwipes: UIViewControllerRepresentable {
       guard pan.state == .ended else { return }
       let across = pan.translation(in: pan.view), speed = pan.velocity(in: pan.view).x
       // From the edge, as the swipe before iOS 26 went; elsewhere, only a flick: iOS's zoom has every slower swipe.
-      if across.x > 60, across.x > abs(across.y) * 2, speed >= (fromEdge ? 0 : 600) { flickedBack() }
+      if across.x > 60, across.x > abs(across.y) * 2, speed >= (fromEdge || anyPace ? 0 : 600) { flickedBack() }
     }
 
     // From the very edge, whatever is under it; elsewhere, not from what scrolls sideways (the photos, the chips), as in the App Store.

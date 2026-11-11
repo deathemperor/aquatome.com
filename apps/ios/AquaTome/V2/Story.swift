@@ -52,7 +52,11 @@ struct StoryCover: View {
 
   var body: some View {
     NavigationStack(path: $path) {
-      first.v2Destinations(zoom: zoom)
+      first
+        // A swipe across its first page closes it, from anywhere (the owner's back swipe); on a page pushed in it, iOS's
+        // own takes that page back. Off while a page is over it: `PageSwipes` leaves as its page does.
+        .background { PageSwipes(flickedBack: { dismiss() }, anyPace: true).frame(width: 0, height: 0) }
+        .v2Destinations(zoom: zoom)
     }
     .v2StackLinks($path)
     .environment(\.v2OpenStory, nil)
