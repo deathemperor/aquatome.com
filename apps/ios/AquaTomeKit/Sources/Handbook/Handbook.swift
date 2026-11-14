@@ -80,8 +80,9 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
     private let rare: Rare?
     public var id: String { path }
 
-    /// Of `kind`, as a search narrowed to it or a list of it takes it: a video guide is a guide, and a video too.
-    public func `is`(_ kind: Kind) -> Bool { self.kind == kind || (kind == .video && video != nil) }
+    /// Of `kind`, as a search narrowed to it or a list of it takes it: a video guide is a video, not a guide, so the
+    /// Hướng dẫn chip holds written guides alone, as "Tất cả hướng dẫn" does (Design's videos spec, 14 Nov).
+    public func `is`(_ kind: Kind) -> Bool { video != nil ? kind == .video : self.kind == kind }
 
     enum CodingKeys: String, CodingKey { case kind, contentId = "id", name, sub, aka, path, img, section, about, group, plant, video, parts, words, tax, from, of, card, short }
 

@@ -69,3 +69,34 @@ private let index = HandbookSearch((0..<700).map { HandbookIndex.Item(kind: .fis
   s.search = HandbookSearch([.init(kind: .glossary, name: "Cá cảnh", path: "/vi/thuat-ngu/ca-canh/")])
   #expect(s.results.map(\.name) == ["Cá cảnh"] && s.counts == [nil: 1, .glossary: 1] && s.runs == runs + 1)
 }
+
+// Results by kind (Design's videos spec, 14 Nov): each kind's best three, the kinds by their best, a kind whose best
+// ranks past the list's 200 included; none with one kind found, a kind picked, or nothing typed.
+@Test func aSearchOfTwoKindsOrMoreHasEachKindsBestThree() {
+  var s = SearchState(index)
+  s.query = "ca"
+  // The plant ranks after all 700 fish ("Cây ca": a word starting "ca", not the name), past the list's 200.
+  #expect(s.sections.map(\.kind) == [.fish, .plant])
+  #expect(s.sections[0].items == Array(s.results.prefix(3)) && s.sections[0].count == 700)
+  #expect(s.sections[1].items.map(\.name) == ["Cây ca"] && s.sections[1].count == 1)
+  s.kind = .fish
+  #expect(s.sections.isEmpty)
+  s.kind = nil
+  s.query = "cá 1"
+  #expect(s.sections.isEmpty, "one kind found: the list as it was")
+  s.query = ""
+  #expect(s.sections.isEmpty)
+}
+
+// A video guide's section is Video, not Hướng dẫn, as its chips count it.
+@Test func aVideoGuideIsInTheVideoSection() {
+  var s = SearchState(HandbookSearch([
+    .init(kind: .guide, name: "Lọc thùng cho bể 60 lít", path: "/vi/huong-dan/loc-video/", video: 600),
+    .init(kind: .guide, name: "Lọc nước bể mới", path: "/vi/huong-dan/loc/"),
+    .init(kind: .video, name: "Lọc từ A đến Z", path: "/vi/video/loc/", parts: 5),
+  ]))
+  s.query = "lọc"
+  #expect(s.sections.map(\.kind) == [.video, .guide] || s.sections.map(\.kind) == [.guide, .video])
+  #expect(s.sections.first { $0.kind == .video }?.count == 2 && s.sections.first { $0.kind == .guide }?.count == 1)
+  #expect(s.counts[.guide] == 1 && s.counts[.video] == 2)
+}
