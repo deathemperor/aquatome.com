@@ -30,8 +30,7 @@ struct V2Photo: View {
   @State private var points = CGSize.zero
   @Environment(\.displayScale) private var scale
   @Environment(\.v2PhotoTries) private var tries
-  /// Back in the app: a photo that didn't come asks again, as a page kept under another may have been shown offline.
-  @Environment(\.scenePhase) private var phase
+  /// Back in the app, a photo that didn't come asks again (AskAgain).
   @State private var again = 0
 
   /// What this address shows: what was decoded here, or what's in memory at any size, the full photo first, so a page
@@ -56,13 +55,13 @@ struct V2Photo: View {
               Image(systemName: "photo").font(.title2)
                 .foregroundStyle(ground == nil ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.white.opacity(0.4)))
                 .accessibilityIdentifier("v2-photo-missing").accessibilityHidden(true)
+                .modifier(AskAgain(again: $again))
             }
           }
         }
       }
       .clipped()
       .onGeometryChange(for: CGSize.self) { $0.size } action: { points = $0; pixels = CGSize(width: $0.width * scale, height: $0.height * scale) }
-      .onChange(of: phase) { if phase == .active, let src, missing == src { again += 1 } }
       .onChange(of: image?.size, initial: true) { _, s in if let shape, let s, s.height > 0 { shape(s.width / s.height) } }
       .task(id: "\(src ?? "")|\(Int(pixels.width))x\(Int(pixels.height))|\(tries)|\(again)") {
         guard let src, pixels.width > 0 else { return }
@@ -113,6 +112,18 @@ struct V2Photo: View {
       }
       .frame(width: points.width, height: points.height)
       .clipped()
+    }
+  }
+
+  /// Back in the app, a photo that didn't come asks again, as a page kept under another may have been shown offline. Only
+  /// one that didn't come watches for it: a watcher on every photo cost the old look's list of 800 fish about 1.5 MB
+  /// (the performance job's fling, 2026-11-14).
+  private struct AskAgain: ViewModifier {
+    @Binding var again: Int
+    @Environment(\.scenePhase) private var phase
+
+    func body(content: Content) -> some View {
+      content.onChange(of: phase) { if phase == .active { again += 1 } }
     }
   }
 
