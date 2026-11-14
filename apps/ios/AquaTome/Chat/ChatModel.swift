@@ -4,8 +4,8 @@ import Handbook
 import Network
 import Observation
 
-/// What a chat is about: its header, its empty screen and its starters. A species', breed's or plant's page, or fish
-/// ID's result (the reader's photo, which never goes to the chat: only its guesses).
+/// What a chat is about: its header, its empty screen and its starters. A species', breed's or plant's page, fish ID's
+/// result (the reader's photo, which never goes to the chat: only its guesses), or a saved tank.
 struct ChatSubject: Hashable, Codable {
   /// A fish (species or breed) or a plant: the empty screen's words and starters.
   let plant: Bool
@@ -19,6 +19,9 @@ struct ChatSubject: Hashable, Codable {
   let guesses: String?
   /// From fish ID: the second guess's name, which a starter asks how to tell apart.
   let second: String?
+  /// A saved tank: `name` is its own, and `contents` what's in it, as its page lists it.
+  var tank = false
+  var contents: String? = nil
 
   var fromPhoto: Bool { guesses != nil }
 }
@@ -36,6 +39,12 @@ extension ChatRoute {
     guard [.fish, .plant].contains(item.kind), let id = item.contentId else { return nil }
     self.init(start: Chat.Start(from: .species, about: id),
               subject: ChatSubject(plant: item.kind == .plant, name: item.name, sci: item.sub, img: item.img.flatMap(URL.init(string:)), guesses: nil, second: nil))
+  }
+
+  /// A saved tank's "Hỏi về bể này": sent with its id, which the Worker reads from the account's synced tanks.
+  init(tank id: String, name: String, contents: String?) {
+    self.init(start: Chat.Start(from: .tank, tank: id),
+              subject: ChatSubject(plant: false, name: name, sci: nil, img: nil, guesses: nil, second: nil, tank: true, contents: contents))
   }
 
   /// Tìm's "Hỏi AquaTome": the chat about nothing yet.

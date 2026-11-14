@@ -2355,6 +2355,28 @@
         }
       }
     },
+    "Bể này ổn không?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akuarium ini sudah baik?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tangki ini okey?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตู้นี้โอเคไหม"
+          }
+        }
+      }
+    },
     "Bể trên máy này vẫn còn.": {
       "localizations": {
         "id": {
@@ -4375,6 +4397,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "ปลาป่วย น้ำขุ่น ตู้เพิ่งเซ็ตใหม่: ถามอะไรก็ได้"
+          }
+        }
+      }
+    },
+    "Cá cứ chết dần, sao vậy?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ikan terus mati satu per satu, kenapa?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ikan asyik mati satu demi satu, kenapa?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปลาทยอยตาย เป็นเพราะอะไร"
           }
         }
       }
@@ -7081,6 +7125,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "ฮาโลวีน"
+          }
+        }
+      }
+    },
+    "Hỏi gì về bể này?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mau tanya apa tentang akuarium ini?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apa soalan anda tentang tangki ini?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อยากถามอะไรเกี่ยวกับตู้นี้"
+          }
+        }
+      }
+    },
+    "Hỏi về bể này": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanya tentang akuarium ini"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanya tentang tangki ini"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ถามเกี่ยวกับตู้นี้"
+          }
+        }
+      }
+    },
+    "Hỏi về bể này…": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanya tentang akuarium ini…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanya tentang tangki ini…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ถามเกี่ยวกับตู้นี้…"
           }
         }
       }
@@ -10491,6 +10601,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "เลี้ยงรวมกับปลาอะไรได้บ้าง"
+          }
+        }
+      }
+    },
+    "Nuôi thêm được cá gì?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ikan apa lagi yang bisa ditambahkan?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ikan apa lagi boleh ditambah?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เลี้ยงปลาอะไรเพิ่มได้อีก"
           }
         }
       }

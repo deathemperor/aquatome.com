@@ -20,7 +20,7 @@ public enum Chat {
 
   // MARK: Where a chat starts
 
-  public enum From: String, Sendable, Hashable, Codable { case fishId = "fish-id", species, search }
+  public enum From: String, Sendable, Hashable, Codable { case fishId = "fish-id", species, search, tank }
 
   /// Fish ID's answer, handed to the chat's first question: its verdict and guesses, most likely first. Never the photo.
   public struct Identified: Sendable, Hashable, Codable {
@@ -71,8 +71,10 @@ public enum Chat {
     /// The page it starts from, by its id as fish ID links one (a species, breed or plant).
     public let about: String?
     public let identified: Identified?
-    public init(from: From, about: String? = nil, identified: Identified? = nil) {
-      self.from = from; self.about = about; self.identified = identified
+    /// The saved tank it starts from ("Hỏi về bể này"), by its synced id: the Worker reads it from the account's tanks.
+    public let tank: String?
+    public init(from: From, about: String? = nil, identified: Identified? = nil, tank: String? = nil) {
+      self.from = from; self.about = about; self.identified = identified; self.tank = tank
     }
   }
 
@@ -209,6 +211,7 @@ public enum Chat {
     if let start {
       body["from"] = start.from.rawValue
       if let about = start.about { body["about"] = about }
+      if let tank = start.tank { body["tank"] = tank }
       if let i = start.identified {
         body["identified"] = ["verdict": i.verdict, "results": i.results.map { g -> [String: Any] in
           var o: [String: Any] = ["scientificName": g.scientificName, "confidence": g.confidence]

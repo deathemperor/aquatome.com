@@ -348,6 +348,13 @@ private func key(_ b: Chat.Block) -> String {
   let searchSent = try #require(search.httpBody)
   let s = try #require(JSONSerialization.jsonObject(with: searchSent) as? [String: Any])
   #expect(s["from"] as? String == "search" && s["about"] == nil && s["identified"] == nil)
+  // From a saved tank: where, and the tank's id, a name the contract's question has.
+  let tank = Chat.ask("?", conversation: UUID(), lang: "vi", start: Chat.Start(from: .tank, tank: "be-ca-neon-1"), key: UUID(), site: site, token: "t", version: "1", ownCopy: nil)
+  let tankSent = try #require(tank.httpBody)
+  let t = try #require(JSONSerialization.jsonObject(with: tankSent) as? [String: Any])
+  #expect(t["from"] as? String == "tank" && t["tank"] as? String == "be-ca-neon-1" && t["about"] == nil)
+  #expect(Set(t.keys).isSubset(of: Set(question.keys)))
+  #expect(((question["from"] as? [String: Any])?["enum"] as? [String])?.contains("tank") == true)
 }
 
 // MARK: The conversation

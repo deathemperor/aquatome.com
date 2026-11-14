@@ -152,10 +152,11 @@ private struct ChatThread: View {
   // MARK: Empty
 
   /// The largest text, empty: the title names the fish, so its card goes and the first starters clear the box. A
-  /// photo's card stays, since "Hỏi gì về con cá này?" names none. About nothing (from Tìm), there's no card.
+  /// photo's card and a tank's stay, since "Hỏi gì về con cá này?" and "Hỏi gì về bể này?" name none. About nothing (from
+  /// Tìm), there's no card.
   private var startsAtTitle: Bool {
     guard let s = model.route.subject else { return false }
-    return size.isAccessibilitySize && model.thread.isEmpty && !s.fromPhoto
+    return size.isAccessibilitySize && model.thread.isEmpty && !s.fromPhoto && !s.tank
   }
 
   @ViewBuilder private var empty: some View {
@@ -163,6 +164,7 @@ private struct ChatThread: View {
     VStack(alignment: .leading, spacing: 8) {
       Group {
         if let s, s.fromPhoto { Text(s.plant ? "Hỏi gì về cây này?" : "Hỏi gì về con cá này?") }
+        else if let s, s.tank { Text("Hỏi gì về bể này?") }
         else if let s { Text("Hỏi gì về \(ChatNames.inSentence(s.name))?") }
         else { Text("Bạn muốn hỏi gì?") }
       }
@@ -188,6 +190,9 @@ private struct ChatThread: View {
     guard let s = model.route.subject else {
       return [String(localized: "Cá nổi lên mặt nước đớp không khí, phải làm sao?"), String(localized: "Bể mới bao lâu thì thả cá được?"),
               String(localized: "Nước bể bị đục, làm sao cho trong lại?")]
+    }
+    if s.tank {
+      return [String(localized: "Bể này ổn không?"), String(localized: "Nuôi thêm được cá gì?"), String(localized: "Cá cứ chết dần, sao vậy?")]
     }
     if s.plant {
       return [String(localized: "Có cần CO₂ không?"), String(localized: "Trồng ở đâu trong bể?"), String(localized: "Có dễ trồng không?")]
@@ -313,7 +318,7 @@ private struct ChatThread: View {
 }
 
 /// What the chat is about: the page's photo and name; from fish ID, the reader's photo stays on the phone, and its guesses
-/// as fish ID words them.
+/// as fish ID words them; a saved tank, the tanks tab's mark and what's in it, as its page lists it.
 private struct ChatHeader: View {
   let subject: ChatSubject
   @ScaledMetric private var width: CGFloat = 52
@@ -325,9 +330,12 @@ private struct ChatHeader: View {
   private var subFont: Font { .system(size: ax ? 26 : small) }
 
   var body: some View {
-    HStack(alignment: subject.fromPhoto ? .top : .center, spacing: 12) {
+    HStack(alignment: subject.fromPhoto || subject.tank ? .top : .center, spacing: 12) {
       Group {
-        if let img = subject.img {
+        if subject.tank {
+          Image(systemName: "fish").font(.title3).foregroundStyle(.tint).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.accentColor.opacity(0.15))
+        } else if let img = subject.img {
           AsyncImage(url: img) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.15) }
         } else {
           Image(systemName: "photo").font(.title3).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -344,6 +352,7 @@ private struct ChatHeader: View {
         } else {
           Text("Về: \(subject.name)").font(nameFont)
           if let sci = subject.sci { Text(verbatim: sci).font(subFont).italic().foregroundStyle(.secondary) }
+          if let contents = subject.contents { Text(verbatim: contents).font(subFont).foregroundStyle(.secondary).lineLimit(2) }
         }
       }
     }
