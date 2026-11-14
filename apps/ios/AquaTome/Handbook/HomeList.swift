@@ -79,8 +79,10 @@ private struct Shelves: View {
       }
     }
     if !series.isEmpty {
-      // Eight series as cards; the whole list counts series too, so its one number matches its label.
-      BrowseShelf(title: "Video hướng dẫn", chips: [], chipsTitle: nil, ways: .video, caption: nil, picks: Array(series.prefix(8)),
+      // Seven series as cards, as Khám phá's shelves show (Design's videos spec, 14 Nov); the whole list counts series too,
+      // so its one number matches its label.
+      BrowseShelf(title: "Video hướng dẫn", chips: [], chipsTitle: nil, ways: .video, caption: nil,
+                  picks: Array(series.prefix(HandbookShelves.Shown.videos)),
                   width: 170, all: series.count, allTitle: "Tất cả video", allValue: Text("\(series.count) bộ"), browse: .videos,
                   id: "all-videos") { SeriesCard(item: $0) }
     }
