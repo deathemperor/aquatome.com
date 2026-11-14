@@ -236,6 +236,34 @@ final class HandbookFlowTests: XCTestCase {
     XCTAssertFalse(chip(app, "glossary").exists, "the glossary, with none found")
   }
 
+  /// "Tất cả" with two kinds or more found, in v2's Tìm: one section per kind with its best three, and under a kind that
+  /// found more a last row "Xem tất cả N", N its chip's count, which picks that chip (Design's Tìm videos spec, 14 Nov).
+  /// Before: one list of every kind ranked together, the first screens filled by one kind.
+  func testAllListsEachKindsBestThreeAndAWayToTheRest() {
+    let app = XCUIApplication()
+    // Five more fish for "ca": more than a section's three.
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-familiar", "5"]
+    app.launchForFlow()
+    app.openTab("Tìm")
+    search(app, "ca")
+    XCTAssertTrue(chip(app, "all").waitForExistence(timeout: 5), "no kinds once the reader types")
+    let kinds = ["fish", "plant", "guide", "video", "glossary", "tool", "equipment"]
+    let found: [(String, Int)] = kinds.compactMap { k in chip(app, k).exists ? (k, Int(chip(app, k).value as? String ?? "") ?? 0) : nil }
+    XCTAssertGreaterThanOrEqual(found.count, 2, "fewer than two kinds found")
+    let fishFound = found.first { $0.0 == "fish" }?.1 ?? 0
+    XCTAssertGreaterThan(fishFound, 3, "not more than three fish")
+    // Each kind's best three at most: the rows are the sum of them.
+    XCTAssertEqual(rows(app), found.reduce(0) { $0 + min(3, $1.1) }, "not each kind's best three")
+    let more = app.buttons["see-all-fish"]
+    XCTAssertTrue(more.exists || app.scrolledDown(to: more).exists, "no “Xem tất cả” under the fish")
+    XCTAssertEqual(more.label, "Xem tất cả \(fishFound)")
+    for (kind, count) in found where count <= 3 { XCTAssertFalse(app.buttons["see-all-\(kind)"].exists, "“Xem tất cả” under \(kind)") }
+    more.tap()
+    let fish = chip(app, "fish")
+    XCTAssertTrue(fish.waitForExistence(timeout: 5) && fish.isSelected, "“Xem tất cả” didn't pick the fish")
+    XCTAssertEqual(rows(app), fishFound, "not every fish once picked")
+  }
+
   // A kind picked keeps its chip when the next letters find none of it: the way back to the others.
   func testAKindPickedStaysWhenTheSearchFindsNoneOfIt() {
     let app = launch()
