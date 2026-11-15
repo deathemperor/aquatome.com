@@ -274,7 +274,10 @@ struct BrowseHome: View {
               VStack(alignment: .leading, spacing: 8) {
                 V2Photo(src: item.img, box: item.imgBox)
                   .aspectRatio(1.8, contentMode: .fit)
-                  .overlay { if item.img == nil { Image(systemName: item.kind.symbol).font(.title2).foregroundStyle(.secondary).accessibilityHidden(true) } }
+                  .overlay {
+                    if item.img == nil, item.kind == .guide { GuideCover(item: item) }
+                    else if item.img == nil { Image(systemName: item.kind.symbol).font(.title2).foregroundStyle(.secondary).accessibilityHidden(true) }
+                  }
                   .clipShape(.rect(cornerRadius: 16, style: .continuous))
                   .matchedTransitionSource(id: item.path, in: zoom)
                 Text(verbatim: item.name).font(.subheadline.weight(.semibold)).lineLimit(3)

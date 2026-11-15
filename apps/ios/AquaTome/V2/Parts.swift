@@ -294,8 +294,9 @@ struct Lockup: View {
             // A fish's colour worked out here too, so its page opens in it, not in green first.
             V2Photo(src: item.img, box: item.imgBox, colour: item.kind == .fish ? { _ in } : nil)
               .frame(width: wide, height: tall)
+              .overlay { if item.img == nil, item.kind == .guide { GuideCover(item: item) } }
               .clipShape(.rect(cornerRadius: tall * 0.23, style: .continuous))
-              .overlay { if item.img == nil { Image(systemName: item.kind.symbol).font(.title3).foregroundStyle(.secondary).accessibilityHidden(true) } }
+              .overlay { if item.img == nil, item.kind != .guide { Image(systemName: item.kind.symbol).font(.title3).foregroundStyle(.secondary).accessibilityHidden(true) } }
               .overlay { RoundedRectangle(cornerRadius: tall * 0.23, style: .continuous).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
           }
           VStack(alignment: .leading, spacing: 2) {

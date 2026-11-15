@@ -246,7 +246,10 @@ struct ItemRow: View {
     // By the frame rule, the whole fish in the square. No photo: the kind's glyph in the square a photo fills, so the names
     // beside them line up.
     V2Photo(src: item.img, box: item.imgBox)
-      .overlay { if item.img == nil { Image(systemName: item.kind.symbol).font(.system(size: 22)).foregroundStyle(.secondary) } }
+      .overlay {
+        if item.img == nil, item.kind == .guide { GuideCover(item: item) }
+        else if item.img == nil { Image(systemName: item.kind.symbol).font(.system(size: 22)).foregroundStyle(.secondary) }
+      }
     .frame(width: 56, height: 56)
     .clipShape(RoundedRectangle(cornerRadius: 8))
     // A video guide's length on its picture, as the site's cards show it (read after the name, as the row's value).

@@ -307,7 +307,10 @@ private struct Photo: View {
   var body: some View {
     V2Photo(src: item.img, box: item.imgBox)
       .aspectRatio(4 / 3, contentMode: .fit)
-      .overlay { if item.img == nil { Image(systemName: item.kind.symbol).font(.title2).foregroundStyle(.secondary) } }
+      .overlay {
+        if item.img == nil, item.kind == .guide { GuideCover(item: item) }
+        else if item.img == nil { Image(systemName: item.kind.symbol).font(.title2).foregroundStyle(.secondary) }
+      }
       .clipShape(RoundedRectangle(cornerRadius: 10))
   }
 }

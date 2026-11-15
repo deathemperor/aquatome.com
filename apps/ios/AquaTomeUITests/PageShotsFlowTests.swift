@@ -113,6 +113,10 @@ final class PageShotsFlowTests: XCTestCase {
   func testV2InTheDark() { shootV2("v2-dark", dark: true) }
   func testV2InTheLargestText() { shootV2("v2-largest-light", size: largest) }
   func testV2InMalayInTheDarkAtTheLargestText() { shootV2("v2-ms-largest-dark", dark: true, size: largest, lang: ("ms", "ms_MY", "Teroka")) }
+  // A guide with no picture, by its cover (Design's board of 15 Nov): the fixed handbook's two guides have none.
+  func testGuideCovers() { shootCovers("covers-light") }
+  func testGuideCoversInTheDark() { shootCovers("covers-dark", dark: true) }
+  func testGuideCoversInTheLargestText() { shootCovers("covers-largest-light", size: largest) }
 
   // Three to a page (`-search-page`), so "Xem thêm kết quả" shows on the first screen, as it does under 200 rows.
   func testASearchFindingMoreThanItLists() { shootSearch("search-more-light", more: ["-search-page", "3"]) }
@@ -271,6 +275,41 @@ final class PageShotsFlowTests: XCTestCase {
     app.openTab(lang.khamPha)
     XCTAssertTrue(app.navigationBars[lang.khamPha].waitForExistence(timeout: 5), "no Khám phá")
     shot()
+  }
+
+  /// Guides with no picture, each on its cover: Hôm nay's card for the site's first guide, Khám phá's "Bắt đầu từ đây"
+  /// shelf near the top, and the guides' whole list from its "Xem tất cả" (at the largest text, the shelf's rows).
+  private func shootCovers(_ name: String, dark: Bool = false, size: String? = nil) {
+    let app = launch(dark: dark, size: size, look: .v2)
+    var n = 0
+    func shot() {
+      n += 1
+      settle()
+      let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+      a.name = String(format: "shot-%@-%02d", name, n)
+      a.lifetime = .keepAlways
+      add(a)
+    }
+    XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no Hôm nay")
+    let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: card).exists, "no guide card on Hôm nay")
+    shot()
+    app.openTab("Khám phá")
+    let heading = app.staticTexts["Bắt đầu từ đây"].firstMatch
+    XCTAssertTrue(app.scrolledDown(to: heading).exists, "no Bắt đầu từ đây")
+    // Its heading near the top, so the shelf under it is on screen.
+    for _ in 0..<6 where heading.frame.minY > app.frame.height * 0.3 {
+      let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.8))
+      let by = min(heading.frame.minY - app.frame.height * 0.2, app.frame.height * 0.5)
+      from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -by)), withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+    shot()
+    let all = app.buttons.matching(NSPredicate(format: "label == %@", "Xem tất cả")).allElementsBoundByIndex
+      .first { abs($0.frame.midY - heading.frame.midY) < 40 }
+    if let all {
+      all.tap()
+      shot()
+    }
   }
 
   /// Tìm's first screen: its tools, fish ID's card leading them, then their tiles (at the largest text, the next screen

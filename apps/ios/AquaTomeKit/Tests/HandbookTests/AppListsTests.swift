@@ -60,6 +60,18 @@ private func found(_ pattern: String, in code: [(file: String, lines: [Substring
           "a new PageImage: a list's photo is drawn by V2Photo with its box")
 }
 
+@Test func aGuideWithNoPhotoHasItsCoverWhereAPhotoGoes() throws {
+  // Design's covers (15 Nov): a guide with no photo shows its cover, never the kind's symbol on grey, in each place a list
+  // draws a page's photo; the other kinds keep their symbol. Hôm nay's latest card lets such a guide in, and its guide card
+  // has the cover's cloth for a ground, not rust (approved by the chief of staff, 15 Nov).
+  let code = try appCode()
+  #expect(try found(#"(?<!else )if item\.img == nil \{ Image\(systemName: item\.kind\.symbol"#, in: code) == [])
+  let covers = try found(#"GuideCover\(item:"#, in: code).map { String($0.prefix { $0 != ":" }) }
+  #expect(Set(covers) == ["Handbook/HandbookView.swift", "Handbook/HomeList.swift", "V2/Browse.swift", "V2/Parts.swift",
+                         "V2/Today.swift"])
+  #expect(try found(#"latest\.filter \{ \$0\.item\.img != nil &&"#, in: code) == [])
+}
+
 @Test func noListPrintsAScientificNameItsNameHolds() throws {
   // A page's scientific name printed as it comes (`x.sub`), not through `subUnderName` or `HandbookIndex.Item.line(under:)`:
   // under a name like "Cá bám đá Schistura spilota" it says it twice. The owner's dashboard's `sub` is another thing.

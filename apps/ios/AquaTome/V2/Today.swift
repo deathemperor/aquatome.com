@@ -169,8 +169,8 @@ struct TodayView: View {
     // The reader's tank, or, with none yet, the way to add one.
     out.append(tanks.tanks.first.map { .tank($0) } ?? .firstTank)
     if let v = pick(s.all(.video), 3) { out.append(.series(v)) }
-    // A page updated on two days is listed twice there, and shows on one card here.
-    let latest = handbook.latest.filter { $0.item.img != nil && shown.insert($0.item.path).inserted }.prefix(3)
+    // A page updated on two days is listed twice there, and shows on one card here. A guide with no photo shows its cover.
+    let latest = handbook.latest.filter { ($0.item.img != nil || $0.item.kind == .guide) && shown.insert($0.item.path).inserted }.prefix(3)
     if !latest.isEmpty { out.append(.latest(Array(latest))) }
     return out
   }
@@ -182,11 +182,16 @@ struct TodayView: View {
 /// symbol is a share of the circle, so it sits inside at any size.
 private struct CardMark: View {
   let symbol: String
+  /// A guide's kind's mark (`kind-…`, Design's covers) in place of the symbol: 26 pt in the 48, as it carries its own margin.
+  var mark: String?
   @ScaledMetric(relativeTo: .title3) private var scaled: CGFloat = 48
 
   var body: some View {
     let d = min(scaled, 64)
-    Image(systemName: symbol).font(.system(size: d * 0.42, weight: .semibold))
+    Group {
+      if let mark { Image(mark).renderingMode(.template).resizable().scaledToFit().frame(width: d * 26 / 48, height: d * 26 / 48) }
+      else { Image(systemName: symbol).font(.system(size: d * 0.42, weight: .semibold)) }
+    }
       .frame(width: d, height: d)
       .background(Circle().fill(.white.opacity(0.18)))
       .accessibilityHidden(true)
@@ -335,16 +340,22 @@ private struct GuideCard: View {
         } else {
           // No photo: its words on a ground of its own, not the tank card's green, under a mark of what it is, as the video
           // card's play button: a card to open, not a heading over the next. A story's ground is its own too, so a guide and
-          // a story both without one aren't one card twice.
+          // a story both without one aren't one card twice. A guide's is its cover's cloth, with its kind's mark (Design's
+          // covers, approved 15 Nov), as on its rows.
+          let guide = words == nil && item.kind == .guide
           VStack(alignment: .leading, spacing: 14) {
             // A story, the editors' words: a quote's mark, not a guide's book.
-            CardMark(symbol: words != nil ? "quote.opening" : item.kind == .plant ? "leaf.fill" : item.kind == .guide ? "book.pages.fill" : "fish.fill")
+            CardMark(symbol: words != nil ? "quote.opening" : item.kind == .plant ? "leaf.fill" : item.kind == .guide ? "book.pages.fill" : "fish.fill",
+                     mark: guide ? "kind-\(GuideCoverStyle(path: item.path, section: item.section).kind)" : nil)
             cover
           }
           .foregroundStyle(.white)
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(20)
-          .background(LinearGradient(colors: words == nil ? Self.rust : Self.plum, startPoint: .topLeading, endPoint: .bottomTrailing))
+          .background {
+            if guide { GuideCover(item: item, ground: true) }
+            else { LinearGradient(colors: words == nil ? Self.rust : Self.plum, startPoint: .topLeading, endPoint: .bottomTrailing) }
+          }
         }
       }
       .animation(.easeInOut(duration: 0.4), value: colour)
