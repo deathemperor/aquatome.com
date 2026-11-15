@@ -65,7 +65,8 @@ private func found(_ pattern: String, in code: [(file: String, lines: [Substring
   // draws a page's photo; the other kinds keep their symbol. Hôm nay's latest card lets such a guide in, and its guide card
   // has the cover's cloth for a ground, not rust (approved by the chief of staff, 15 Nov).
   let code = try appCode()
-  #expect(try found(#"(?<!else )if item\.img == nil \{ Image\(systemName: item\.kind\.symbol"#, in: code) == [])
+  // The symbol only after a guide's cover was ruled out ("else if"): Swift's Regex has no lookbehind.
+  #expect(try found(#"if item\.img == nil \{ Image\(systemName: item\.kind\.symbol"#, in: code).filter { !$0.contains("else if") } == [])
   let covers = try found(#"GuideCover\(item:"#, in: code).map { String($0.prefix { $0 != ":" }) }
   #expect(Set(covers) == ["Handbook/HandbookView.swift", "Handbook/HomeList.swift", "V2/Browse.swift", "V2/Parts.swift",
                          "V2/Today.swift"])
