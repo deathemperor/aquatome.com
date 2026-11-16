@@ -205,12 +205,14 @@ private struct TankDetail: View {
         }
         // "Hỏi về bể này": where chat is on and the account held this tank at its last sync (the Worker reads the tank
         // from the account's copy, so one added since or never synced can't be asked about yet).
+        // Design (16 Nov): here, as a fish page's entry sits under its facts, found without scrolling; a section of its own
+        // on the list's ground, no separator, the sections' side insets. Signed out, nothing and no gap.
         if chat.on, account.holds(t) {
           Section {
             AskEntry(route: ChatRoute(tank: t.id, name: t.name, contents: contents(t)))
               .frame(maxWidth: .infinity)
               .listRowBackground(Color.clear)
-              .listRowInsets(EdgeInsets())
+              .listRowSeparator(.hidden)
           }
         }
         // As the site lists them: fish (with how many), then plants, each opening its page (TankLife.swift).

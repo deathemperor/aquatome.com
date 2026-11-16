@@ -198,6 +198,13 @@ final class PageShotsFlowTests: XCTestCase {
   private let largest = "UICTContentSizeCategoryAccessibilityXXXL"
 
   /// Bể của tôi empty (signed out: the hint that opens the Tài khoản sheet), then with a tank: the list, to its end.
+  /// For Design's parity (the tank's chat, 16 Nov; no mock): a saved tank the account holds, with "Hỏi về bể này" under
+  /// its facts, in light, dark and the largest text, the chat's card it opens; and the same tank signed out, no entry and
+  /// no gap where it would be. v2, as the owner's phone opens.
+  func testATanksChat() { shootTankChat("tank-chat-light") }
+  func testATanksChatInTheDark() { shootTankChat("tank-chat-dark", dark: true) }
+  func testATanksChatInTheLargestText() { shootTankChat("tank-chat-largest-light", size: largest) }
+
   func testTheTanksList() {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-fake-accounts", "on",
@@ -619,6 +626,34 @@ final class PageShotsFlowTests: XCTestCase {
     a.name = "shot-\(name)-01"
     a.lifetime = .keepAlways
     add(a)
+  }
+
+  private func shootTankChat(_ name: String, dark: Bool = false, size: String? = nil) {
+    let app = launch(dark: dark, size: size, ["-fake-accounts", "on", "-reset-fake-server", "-seed-tanks", "life"], look: .v2)
+    app.openTab("Bể của tôi")
+    let tank = app.buttons.matching(identifier: "tank").firstMatch
+    XCTAssertTrue(tank.waitForExistence(timeout: 5), "no seeded tank")
+    // Signed out first: no entry, no gap.
+    tank.tap()
+    XCTAssertTrue(app.descendants(matching: .any)["facts"].firstMatch.waitForExistence(timeout: 5), "the tank didn't open")
+    capture(app, name + "-signed-out", dark: dark, large: true, screens: 1)
+    app.pageBack.tap()
+    app.openAccount()
+    let apple = app.descendants(matching: .any)["apple-sign-in"].firstMatch
+    XCTAssertTrue(apple.waitForExistence(timeout: 5), "no sign-in in the sheet")
+    apple.tap()
+    let status = app.staticTexts["account-status"]
+    XCTAssertTrue(status.waitForExistence(timeout: 10), "not signed in")
+    let synced = expectation(for: NSPredicate { _, _ in (Int(status.value as? String ?? "") ?? 0) >= 1 }, evaluatedWith: nil)
+    XCTAssertEqual(XCTWaiter().wait(for: [synced], timeout: 10), .completed, "no sync after signing in")
+    app.closeAccount()
+    tank.tap()
+    let entry = app.descendants(matching: .any)["chat-entry"].firstMatch
+    XCTAssertTrue(entry.waitForExistence(timeout: 5), "no Hỏi về bể này")
+    capture(app, name + "-tank", dark: dark, large: true, screens: size == nil ? 1 : 2)
+    entry.tap()
+    XCTAssertTrue(app.descendants(matching: .any)["chat-about"].firstMatch.waitForExistence(timeout: 5), "no chat card")
+    capture(app, name + "-card", dark: dark, large: true, screens: 1)
   }
 
   /// The fake light connected on the Đèn tab, its clock lost in a cut, on a tank with the stand-in strip whose outlet

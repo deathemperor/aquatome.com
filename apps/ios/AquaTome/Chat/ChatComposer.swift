@@ -223,7 +223,7 @@ private struct StopCard: View {
 }
 
 /// The chat's entry under a fish's or plant's facts: "Hỏi về cá neon xanh", answered from the handbook. On a saved tank,
-/// "Hỏi về bể này" (VoiceOver names the tank), with no line under it: the chat says who answers as it opens.
+/// "Hỏi về bể này" (VoiceOver names the tank), answered from the tank and the handbook.
 struct AskEntry: View {
   let route: ChatRoute
   /// On the colour under v2's photo: its line in the white the words around it have.
@@ -252,10 +252,11 @@ struct AskEntry: View {
       // A tank by its own name, as the owner wrote it; a fish or plant in the sentence's case, as the button reads.
       .accessibilityLabel(Text("Hỏi về \(tank ? route.subject?.name ?? "" : ChatNames.inSentence(route.subject?.name ?? ""))"))
       .accessibilityIdentifier("chat-entry")
-      if !tank {
-        Text("Trả lời dựa trên cẩm nang AquaTome").font(.footnote)
-          .foregroundStyle(onColour ? AnyShapeStyle(.white.opacity(0.75)) : AnyShapeStyle(.secondary)).multilineTextAlignment(.center)
-      }
+      // A tank's answer also reads what's in it, which goes with the question (the chat's card shows it): its line says so
+      // (Design, 16 Nov).
+      Group { if tank { Text("Trả lời dựa trên bể này và cẩm nang AquaTome") } else { Text("Trả lời dựa trên cẩm nang AquaTome") } }
+        .font(.footnote)
+        .foregroundStyle(onColour ? AnyShapeStyle(.white.opacity(0.75)) : AnyShapeStyle(.secondary)).multilineTextAlignment(.center)
     }
   }
 

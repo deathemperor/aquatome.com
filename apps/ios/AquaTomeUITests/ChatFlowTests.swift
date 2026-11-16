@@ -859,6 +859,9 @@ final class ChatFlowTests: XCTestCase {
     tank.tap()
     XCTAssertTrue(entry.waitForExistence(timeout: 5), "no Hỏi về bể này once the account holds the tank")
     XCTAssertEqual(entry.label, "Hỏi về Bể cá neon", "VoiceOver doesn't name the tank")
+    // Its line says the tank goes with the question (Design, 16 Nov), not the fish page's.
+    XCTAssertTrue(app.staticTexts["Trả lời dựa trên bể này và cẩm nang AquaTome"].exists, "no line saying the tank goes with it")
+    XCTAssertFalse(app.staticTexts["Trả lời dựa trên cẩm nang AquaTome"].exists, "the fish page's line on a tank")
     entry.tap()
     XCTAssertTrue(app.staticTexts["Hỏi gì về bể này?"].waitForExistence(timeout: 5), "not the tank's empty screen")
     let about = element(app, "chat-about")
