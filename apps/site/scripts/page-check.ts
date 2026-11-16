@@ -7,10 +7,11 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { HTMLElement, parse } from 'node-html-parser'
-import { headingSubject, loadAll, PictureSet, pictureOf, type LinkTarget, type PictureHashes } from '@aq/schema'
-import { LANGS, langOf, localizePath, type Lang } from '../src/lib/i18n'
-import { sciWords } from '../src/lib/meta'
+import { headingSubject, loadAll, PictureSet, pictureOf, type LinkTarget, type Photo, type PictureHashes } from '@aq/schema'
+import { LANGS, langOf, LINK_MARK, localizePath, type Lang } from '../src/lib/i18n'
+import { saysSci, sciWords } from '../src/lib/sci'
 import { linkTargets } from '../src/lib/mentions'
+import { smallSrc } from '../src/lib/img'
 
 export const CHECKS = {
   repeat: 'the same picture twice',
@@ -19,7 +20,9 @@ export const CHECKS = {
   'missing-photo': 'a fish\'s section without a photo, though the fish has one',
   toc: 'contents that disagree with the headings, or numbers out of order',
   'empty-section': 'a heading with nothing under it',
-  'name-twice': "a fish's or plant's title or description saying its scientific name twice",
+  'link-mark': 'a marker localizeLinks left in the page, which no page may ship with',
+  'name-twice': "a scientific name said twice: a fish's or plant's title, description, photo text or structured data, or a name with the scientific name printed beside it that the name says already",
+  uncredited: 'a photo shown without its credit anywhere on the page',
 } as const
 export type Check = keyof typeof CHECKS
 export type Problem = { check: Check; detail: string }
@@ -37,11 +40,14 @@ export type Facts = {
   targets: Record<Lang, LinkTarget[]>
   /** Genera the site has: a capitalised pair in brackets starting with one is a scientific name ("German blue ram" is not). */
   genera: Set<string>
+  /** Every photo the content holds, by its picture (its address, a small copy's too) → the links its records credit it
+   * to: one photo in two guides' records can carry two. An AI picture is labelled, not credited, so it isn't here. */
+  credits: Map<string, Set<string>>
 }
 
 /** The site's facts from the content a build was made from. */
 export async function loadFacts(root: string): Promise<Facts> {
-  const facts: Facts = { hashes: {}, byPath: new Map(), living: new Map(), owner: new Map(), targets: {} as Record<Lang, LinkTarget[]>, genera: new Set() }
+  const facts: Facts = { hashes: {}, byPath: new Map(), living: new Map(), owner: new Map(), targets: {} as Record<Lang, LinkTarget[]>, genera: new Set(), credits: new Map() }
   for (const lang of LANGS) {
     const c = await loadAll({ root, lang, publicBuild: false })
     facts.hashes = c.pictureHashes
@@ -57,11 +63,40 @@ export async function loadFacts(root: string): Promise<Facts> {
     for (const s of c.species) add(`species:${s.id}`, `/vi/ca/${s.t.slug}/`, [s.scientificName, s.t.name, ...s.t.altNames], s.photos, s.scientificName)
     for (const p of c.plants) add(`plant:${p.id}`, `/vi/cay/${p.t.slug}/`, [p.scientificName, ...(p.synonyms ?? []), p.t.name, ...p.t.altNames], p.photos, p.scientificName)
     for (const b of c.breeds) add(`breed:${b.id}`, `/vi/ca/${b.t.slug}/`, [b.t.name, ...b.t.altNames], b.photos)
+    addCredits(facts.credits, c)
   }
   return facts
 }
 
+/** Every photo record anywhere in the content (a fish's, a guide's, a term's, a product's…): whatever has an address and
+ * a source link is one, so a kind of page added later is covered without a line here. Our own drawings (their source is
+ * our own site's page) are no one else's to credit. */
+const OURS = /^https:\/\/(www\.)?aquatome\.com\//
+/** Where a page credits a photo: the footer's list, a figure's © (lib/cite.ts photoMark), an album's thumb (GalleryPage). */
+const CREDIT_LINKS = '#photo-credits a[href], a.cite.pic[href], .pic-by[data-src], .pic-by a[href], a[data-src][data-author]'
+function addCredits(credits: Facts['credits'], content: unknown) {
+  const seen = new Set<object>()
+  const walk = (x: unknown): void => {
+    if (!x || typeof x !== 'object' || seen.has(x)) return
+    seen.add(x)
+    if (Array.isArray(x)) { for (const v of x) walk(v); return }
+    const o = x as Record<string, unknown>
+    if (typeof o.url === 'string' && typeof o.sourceUrl === 'string' && o.sourceUrl && !o.generated && !(OURS.test(o.sourceUrl) && o.author === 'AquaTome')) {
+      const p = o as unknown as Photo
+      for (const src of new Set([p.url, p.thumb, smallSrc(p)])) {
+        if (!src) continue
+        const key = pictureOf(src, {}).key
+        ;(credits.get(key) ?? credits.set(key, new Set()).get(key)!).add(p.sourceUrl)
+      }
+    }
+    for (const v of Object.values(o)) walk(v)
+  }
+  walk(content)
+}
+
 const text = (el: HTMLElement) => el.textContent.replace(/\s+/g, ' ').trim()
+/** The text of what `el` sits in, without `el`'s own. */
+const around = (el: HTMLElement) => el.parentNode ? el.parentNode.childNodes.filter(n => n !== el).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim() : ''
 const BRACKETED = /^\s*\(\s*([A-Z][a-z]+ [a-z]{3,}(?: [a-z]{3,})?)\s*\)/
 const NUMBERED = /^(\d{1,2})[.)]\s/
 const level = (el: HTMLElement) => /^H([2-6])$/.exec(el.tagName)?.[1]
@@ -81,6 +116,7 @@ function section(h: HTMLElement): HTMLElement[] {
 
 export function checkPage(path: string, html: string, facts: Facts): Problem[] {
   const out: Problem[] = []
+  if (LINK_MARK.test(html)) out.push({ check: 'link-mark', detail: path })
   const root = parse(html)
   const lang = langOf(path)
   const owner = (src: string) => facts.owner.get(pictureOf(src, {}).key)
@@ -92,15 +128,51 @@ export function checkPage(path: string, html: string, facts: Facts): Problem[] {
     for (const [what, said] of [['title', root.querySelector('title')?.text], ['description', root.querySelector('meta[name="description"]')?.getAttribute('content')]] as const) {
       if (said && (said.match(sciWords(sci, 'giu'))?.length ?? 0) > 1) out.push({ check: 'name-twice', detail: `${what}: ${said}` })
     }
+    // Its head photo's text, and its structured data's headline beside its scientific name.
+    for (const img of root.querySelectorAll('img[alt]')) {
+      const alt = img.getAttribute('alt')!
+      if ((alt.match(sciWords(sci, 'giu'))?.length ?? 0) > 1) out.push({ check: 'name-twice', detail: `photo text: ${alt}` })
+    }
+    for (const ld of root.querySelectorAll('script[type="application/ld+json"]')) {
+      for (const data of [JSON.parse(ld.rawText) as { headline?: string; alternativeHeadline?: string }].flat()) {
+        if (data.headline && data.alternativeHeadline && saysSci(data.headline, data.alternativeHeadline)) out.push({ check: 'name-twice', detail: `structured data: ${data.headline} / ${data.alternativeHeadline}` })
+      }
+    }
+  }
+  // On any page (a fish's or plant's own, a list's cards, a guide's): a scientific name printed under a name that says it
+  // already ("Cá lóc Channa andrao" over "Channa andrao"). The chief of staff, 13 November: 820 Vietnamese names hold theirs.
+  // Not in a <template>: a card's template keeps its .sci for the cards made from it (SpeciesCard's `template`), and
+  // shows nothing.
+  for (const el of root.querySelectorAll('.sci').filter(e => !e.closest('template'))) {
+    let named = el.previousElementSibling
+    while (named && !/^H[1-6]$/.test(named.tagName)) named = named.previousElementSibling
+    // Or, with no heading before it, what it sits in says the name: a link with the scientific name in brackets (a
+    // hybrid's parents), a picker's option (the name in the span before it), a photo page's lead (its link back to the
+    // fish's page).
+    const name = named ? text(named) : around(el)
+    const sci = text(el).replace(/^\((.*)\)$/, '$1')
+    if (name && sci && saysSci(name, sci)) out.push({ check: 'name-twice', detail: `"${name}" over "${sci}"` })
   }
 
   // The same picture twice, whatever its file. A picture hidden from screen readers is a backdrop (a whole tile's blurred
   // ground: SpeciesCard.astro), not a picture shown.
   const seen = new PictureSet(facts.hashes)
-  for (const img of root.querySelectorAll('img').filter(i => shown(i) && i.getAttribute('aria-hidden') !== 'true')) {
+  const pictures = root.querySelectorAll('img').filter(i => shown(i) && i.getAttribute('aria-hidden') !== 'true')
+  for (const img of pictures) {
     const src = img.getAttribute('src')!
     if (seen.has(src)) out.push({ check: 'repeat', detail: src })
     seen.add(src)
+  }
+
+  // Every photo shown has its credit on the page: in the footer's list, its figure's ©, a caption's line or an album's
+  // thumb (which the viewer credits), a link to (or the data-src of) the source its record names. A link elsewhere doesn't
+  // count: a text source's link can be the article a photo came from. CC BY and BY-SA ask for a credit wherever a photo
+  // shows, a 32 px one too: on 15 November a term's rows, a fish's tank mates and the guide cards under fish, plants and
+  // products had none.
+  const links = new Set(root.querySelectorAll(CREDIT_LINKS).flatMap(el => [el.getAttribute('href'), el.getAttribute('data-src')]).filter(Boolean))
+  for (const src of new Set(pictures.map(i => i.getAttribute('src')!))) {
+    const from = facts.credits.get(pictureOf(src, {}).key)
+    if (from && ![...from].some(u => links.has(u))) out.push({ check: 'uncredited', detail: src })
   }
 
   const scientific = (name: string) => facts.genera.has(name.split(' ')[0]!)

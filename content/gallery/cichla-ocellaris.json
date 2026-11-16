@@ -2,18 +2,6 @@
   "id": "cichla-ocellaris",
   "photos": [
     {
-      "url": "https://media.aquatome.com/inaturalist/201872750.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/201872750-480.webp",
-      "width": 992,
-      "height": 1024,
-      "licence": "CC BY-SA",
-      "author": "John Burnett",
-      "sourceUrl": "https://www.inaturalist.org/photos/201872750",
-      "caption": "Cá vược công bơi gần mặt nước, thân có sọc đen và đốm",
-      "best": true,
-      "kind": "habitat"
-    },
-    {
       "url": "https://media.aquatome.com/inaturalist/65592566.webp",
       "thumb": "https://media.aquatome.com/inaturalist/65592566-480.webp",
       "width": 1024,
@@ -38,42 +26,6 @@
       "kind": "habitat"
     },
     {
-      "url": "https://media.aquatome.com/inaturalist/177205590.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/177205590-480.webp",
-      "width": 1024,
-      "height": 768,
-      "licence": "CC BY",
-      "author": "sudomir",
-      "sourceUrl": "https://www.inaturalist.org/photos/177205590",
-      "caption": "Cá vược công có đốm đuôi bơi giữa cỏ nước",
-      "best": true,
-      "kind": "habitat"
-    },
-    {
-      "url": "https://media.aquatome.com/inaturalist/197006030.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/197006030-480.webp",
-      "width": 1024,
-      "height": 768,
-      "licence": "CC BY",
-      "author": "ahaywood.geo",
-      "sourceUrl": "https://www.inaturalist.org/photos/197006030",
-      "caption": "Cá vược công bơi gần mặt nước trong môi trường tự nhiên",
-      "best": true,
-      "kind": "habitat"
-    },
-    {
-      "url": "https://media.aquatome.com/inaturalist/206298039.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/206298039-480.webp",
-      "width": 1024,
-      "height": 768,
-      "licence": "CC BY",
-      "author": "David Garza",
-      "sourceUrl": "https://www.inaturalist.org/photos/206298039",
-      "caption": "Cá vược công bơi dưới nước trong suối tự nhiên",
-      "best": true,
-      "kind": "habitat"
-    },
-    {
       "url": "https://media.aquatome.com/inaturalist/116456091.webp",
       "thumb": "https://media.aquatome.com/inaturalist/116456091-480.webp",
       "width": 1024,
@@ -82,6 +34,18 @@
       "author": "Mike Tilley",
       "sourceUrl": "https://www.inaturalist.org/photos/116456091",
       "caption": "Cá vược công có đốm mắt ở đuôi, bơi gần thực vật thủy sinh",
+      "best": true,
+      "kind": "habitat"
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/177205590.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/177205590-480.webp",
+      "width": 1024,
+      "height": 768,
+      "licence": "CC BY",
+      "author": "sudomir",
+      "sourceUrl": "https://www.inaturalist.org/photos/177205590",
+      "caption": "Cá vược công có đốm đuôi bơi giữa cỏ nước",
       "best": true,
       "kind": "habitat"
     },
@@ -108,6 +72,112 @@
       "caption": "Cá vược công sọc đậm bơi trong nước, thấy bóng cá khác",
       "best": true,
       "kind": "habitat"
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/197006030.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/197006030-480.webp",
+      "width": 1024,
+      "height": 768,
+      "licence": "CC BY",
+      "author": "ahaywood.geo",
+      "sourceUrl": "https://www.inaturalist.org/photos/197006030",
+      "caption": "Cá vược công bơi gần mặt nước trong môi trường tự nhiên",
+      "best": true,
+      "kind": "habitat"
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/201872750.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/201872750-480.webp",
+      "width": 992,
+      "height": 1024,
+      "licence": "CC BY-SA",
+      "author": "John Burnett",
+      "sourceUrl": "https://www.inaturalist.org/photos/201872750",
+      "caption": "Cá vược công bơi gần mặt nước, thân có sọc đen và đốm",
+      "best": true,
+      "kind": "habitat"
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/206298039.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/206298039-480.webp",
+      "width": 1024,
+      "height": 768,
+      "licence": "CC BY",
+      "author": "David Garza",
+      "sourceUrl": "https://www.inaturalist.org/photos/206298039",
+      "caption": "Cá vược công bơi dưới nước trong suối tự nhiên",
+      "best": true,
+      "kind": "habitat"
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/246167441.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/246167441-480.webp",
+      "width": 768,
+      "height": 1024,
+      "licence": "CC BY-SA",
+      "author": "Jacob Malcom",
+      "sourceUrl": "https://www.inaturalist.org/photos/246167441",
+      "caption": "Cá vược công bơi giữa cỏ thủy sinh trong môi trường tự nhiên",
+      "best": true,
+      "kind": "habitat",
+      "setup": false,
+      "unchecked": true
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/360137039.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/360137039-480.webp",
+      "width": 1024,
+      "height": 683,
+      "licence": "CC BY",
+      "author": "B. Phalan",
+      "sourceUrl": "https://www.inaturalist.org/photos/360137039",
+      "caption": "Cá vược công có sọc đen bơi trong nước đục ngoài tự nhiên",
+      "best": true,
+      "kind": "habitat",
+      "setup": false,
+      "unchecked": true
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/409131685.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/409131685-480.webp",
+      "width": 768,
+      "height": 1024,
+      "licence": "CC0",
+      "author": "Jade Fortnash",
+      "sourceUrl": "https://www.inaturalist.org/photos/409131685",
+      "caption": "Cá vược công có vằn sọc bơi trong nước nông",
+      "best": true,
+      "kind": "habitat",
+      "setup": false,
+      "unchecked": true
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/436289818.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/436289818-480.webp",
+      "width": 1024,
+      "height": 768,
+      "licence": "CC BY",
+      "author": "David Garza",
+      "sourceUrl": "https://www.inaturalist.org/photos/436289818",
+      "caption": "Cá vược công bơi trong nước xanh ngoài tự nhiên",
+      "best": true,
+      "kind": "habitat",
+      "setup": false,
+      "unchecked": true
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/443558263.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/443558263-480.webp",
+      "width": 1024,
+      "height": 768,
+      "licence": "CC0",
+      "author": "Samuel Paul Galick",
+      "sourceUrl": "https://www.inaturalist.org/photos/443558263",
+      "caption": "Cá vược công bơi trên đáy cát trong nước trong",
+      "best": true,
+      "kind": "habitat",
+      "setup": false,
+      "unchecked": true
     },
     {
       "url": "https://media.aquatome.com/commons/ec38cf78e57aa851.webp",
@@ -218,6 +288,18 @@
       "kind": "habitat"
     },
     {
+      "url": "https://media.aquatome.com/inaturalist/196994375.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/196994375-480.webp",
+      "width": 1024,
+      "height": 683,
+      "licence": "CC BY",
+      "author": "Shawn Taylor",
+      "sourceUrl": "https://www.inaturalist.org/photos/196994375",
+      "caption": "Cá vược công bơi gần cỏ nước và đá",
+      "best": false,
+      "kind": "habitat"
+    },
+    {
       "url": "https://media.aquatome.com/inaturalist/197655678.webp",
       "thumb": "https://media.aquatome.com/inaturalist/197655678-480.webp",
       "width": 1024,
@@ -230,16 +312,32 @@
       "kind": "habitat"
     },
     {
-      "url": "https://media.aquatome.com/inaturalist/196994375.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/196994375-480.webp",
+      "url": "https://media.aquatome.com/inaturalist/239421727.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/239421727-480.webp",
       "width": 1024,
-      "height": 683,
-      "licence": "CC BY",
-      "author": "Shawn Taylor",
-      "sourceUrl": "https://www.inaturalist.org/photos/196994375",
-      "caption": "Cá vược công bơi gần cỏ nước và đá",
+      "height": 913,
+      "licence": "CC BY-SA",
+      "author": "John Burnett",
+      "sourceUrl": "https://www.inaturalist.org/photos/239421727",
+      "caption": "Cá vược công bơi trên nền đáy sỏi ở vùng nước nông",
       "best": false,
-      "kind": "habitat"
+      "kind": "habitat",
+      "setup": false,
+      "unchecked": true
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/341991208.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/341991208-480.webp",
+      "width": 1024,
+      "height": 513,
+      "licence": "CC0",
+      "author": "Whaldener Endo",
+      "sourceUrl": "https://www.inaturalist.org/photos/341991208",
+      "caption": "Cá vược công con có sọc đen trong khay chụp ảnh",
+      "best": true,
+      "kind": "juvenile",
+      "setup": true,
+      "unchecked": true
     },
     {
       "url": "https://media.aquatome.com/commons/c1fbc82879ee5da0.webp",
@@ -278,7 +376,7 @@
       "kind": "other"
     }
   ],
-  "seen": 72,
-  "updatedAt": "2026-11-08",
-  "builtAt": "2026-11-08"
+  "seen": 112,
+  "updatedAt": "2026-11-15",
+  "builtAt": "2026-11-15"
 }

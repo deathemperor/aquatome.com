@@ -122,8 +122,8 @@
      "img": "https://media.aquatome.com/commons/9bd71e9d262fdea2-large.webp"
     },
     {
-     "page": "species/paracheirodon-innesi",
-     "img": "https://media.aquatome.com/commons/038fd41622de2f10-large.webp"
+     "page": "species/oryzias-dancena",
+     "img": "https://media.aquatome.com/inaturalist/304682978-large.webp"
     },
     {
      "page": "species/danio-tinwini",
@@ -145,7 +145,7 @@
       "vi": "Cá đàn nhỏ cho bể thủy sinh",
       "id": "Ikan kecil bergerombol untuk aquascape",
       "th": "ปลาฝูงตัวเล็กสำหรับตู้ไม้น้ำ",
-      "ms": "Ikan kecil berkumpulan untuk aquascape"
+      "ms": "Ikan kecil yang hidup berkumpulan untuk aquascape"
      },
      "pages": [
       "species/paracheirodon-axelrodi",
@@ -341,6 +341,762 @@
     }
    ],
    "why": "Fish from Africa: the group with the most pages that pass reader fit and have a large photo. Cichlids from Lakes Malawi and Tanganyika, and Africa's odd fish (bichirs, ropefish, elephantnose, upside-down catfish). No Malay theme or shelves: most of these fish have no Malay page yet."
+  },
+  {
+   "from": "2026-12-07",
+   "to": "2026-12-13",
+   "theme": {
+    "vi": "Cá dễ nuôi cho bể đầu tiên",
+    "id": "Ikan mudah dirawat untuk akuarium pertama",
+    "th": "ปลาเลี้ยงง่ายสำหรับตู้แรก",
+    "ms": "Ikan mudah dijaga untuk akuarium pertama"
+   },
+   "tags": [
+    "beginner"
+   ],
+   "fish": [
+    "species/corydoras-paleatus",
+    "species/poecilia-sphenops",
+    "species/poropanchax-normani",
+    "species/anostomus-anostomus",
+    "species/stigmatogobius-sadanundio",
+    "species/limia-melanogaster",
+    "species/herotilapia-multispinosa",
+    "species/laetacara-araguaiae",
+    "species/jordanella-floridae",
+    "species/marisa-cornuarietis"
+   ],
+   "guides": [],
+   "hero": [
+    {
+     "page": "species/corydoras-paleatus",
+     "img": "https://media.aquatome.com/commons/ca2a8705dff4e31e-large.webp"
+    },
+    {
+     "page": "species/poecilia-sphenops",
+     "img": "https://media.aquatome.com/commons/b3c484e83af5b774-large.webp"
+    },
+    {
+     "page": "species/pterophyllum-scalare",
+     "img": "https://media.aquatome.com/commons/45fccde9d99b3154-large.webp"
+    },
+    {
+     "page": "species/hyphessobrycon-eques",
+     "img": "https://media.aquatome.com/commons/551d0bdb3f541228-large.webp"
+    },
+    {
+     "page": "species/poecilia-latipinna",
+     "img": "https://media.aquatome.com/commons/115a23b2b151bcce-large.webp"
+    }
+   ],
+   "shelves": [
+    {
+     "id": "de-nuoi-cho-nguoi-moi",
+     "title": {
+      "vi": "Cá dễ nuôi cho người mới",
+      "id": "Ikan mudah dipelihara untuk pemula",
+      "th": "ปลาเลี้ยงง่ายสำหรับมือใหม่",
+      "ms": "Ikan mudah dijaga untuk pemula"
+     },
+     "pages": [
+      "species/corydoras-paleatus",
+      "species/poecilia-sphenops",
+      "species/anostomus-anostomus",
+      "species/poropanchax-normani",
+      "species/stigmatogobius-sadanundio",
+      "species/paracheirodon-innesi",
+      "species/hyphessobrycon-eques",
+      "species/danio-tinwini"
+     ]
+    },
+    {
+     "id": "ca-de-con",
+     "title": {
+      "vi": "Cá đẻ con",
+      "id": "Ikan beranak",
+      "th": "ปลาออกลูกเป็นตัว",
+      "ms": "Ikan beranak"
+     },
+     "pages": [
+      "species/poecilia-sphenops",
+      "species/limia-melanogaster",
+      "species/phalloceros-caudimaculatus",
+      "species/phallichthys-tico",
+      "species/brachyrhaphis-roseni"
+     ]
+    }
+   ],
+   "why": "Fish a first tank can hold: hardy, peaceful, easy to feed (the beginner tag), with livebearers, which breed in a home tank on their own."
+  },
+  {
+   "from": "2026-12-14",
+   "to": "2026-12-20",
+   "theme": {
+    "vi": "Cá Nam Mỹ",
+    "id": "Ikan Amerika Selatan",
+    "th": "ปลาจากอเมริกาใต้",
+    "ms": "Ikan Amerika Selatan"
+   },
+   "tags": [],
+   "fish": [
+    "species/hyphessobrycon-bentosi",
+    "species/gasteropelecus-maculatus",
+    "species/mesonauta-festivus",
+    "species/metynnis-lippincottianus",
+    "species/acnodon-normani",
+    "species/macrotocinclus-affinis",
+    "species/farlowella-vittata",
+    "species/pyrrhulina-filamentosa",
+    "species/hyphessobrycon-agulha",
+    "species/piaractus-brachypomus",
+    "species/thalassophryne-amazonica"
+   ],
+   "guides": [],
+   "hero": [
+    {
+     "page": "species/hyphessobrycon-bentosi",
+     "img": "https://media.aquatome.com/commons/919ef27ae71477f1-large.webp"
+    },
+    {
+     "page": "species/gasteropelecus-maculatus",
+     "img": "https://media.aquatome.com/commons/02d844b0dd7c86df-large.webp"
+    },
+    {
+     "page": "species/mesonauta-festivus",
+     "img": "https://media.aquatome.com/commons/caf353eeb8b0331f-large.webp"
+    },
+    {
+     "page": "species/metynnis-lippincottianus",
+     "img": "https://media.aquatome.com/commons/add75edcdbd8f6bf-large.webp"
+    },
+    {
+     "page": "species/acnodon-normani",
+     "img": "https://media.aquatome.com/commons/38d8e400e9421e9a-large.webp"
+    }
+   ],
+   "shelves": [
+    {
+     "id": "ca-dan-nam-my",
+     "title": {
+      "vi": "Cá đàn Nam Mỹ",
+      "id": "Ikan bergerombol dari Amerika Selatan",
+      "th": "ปลาฝูงจากอเมริกาใต้",
+      "ms": "Ikan Amerika Selatan yang hidup berkumpulan"
+     },
+     "pages": [
+      "species/paracheirodon-axelrodi",
+      "species/paracheirodon-innesi",
+      "species/hyphessobrycon-eques",
+      "species/hyphessobrycon-bentosi",
+      "species/hyphessobrycon-agulha",
+      "species/gasteropelecus-maculatus",
+      "species/pyrrhulina-filamentosa"
+     ]
+    },
+    {
+     "id": "ca-chuot-lau-kieng",
+     "title": {
+      "vi": "Cá chuột, cá otto và cá lau kiếng",
+      "id": "Corydoras dan sapu-sapu",
+      "th": "ปลาแพะและปลาซักเกอร์",
+      "ms": "Corydoras dan ikan bandaraya"
+     },
+     "pages": [
+      "species/corydoras-paleatus",
+      "species/corydoras-zygatus",
+      "species/macrotocinclus-affinis",
+      "species/farlowella-vittata",
+      "species/hypostomus-gymnorhynchus"
+     ]
+    }
+   ],
+   "why": "South America: tetras that school, the hatchetfish, and the catfish of the bottom (corydoras, otos, plecos, the twig catfish)."
+  },
+  {
+   "from": "2026-12-21",
+   "to": "2026-12-27",
+   "theme": {
+    "vi": "Mùa lạnh: cá chịu lạnh, cá cần sưởi",
+    "id": "Musim hujan: ikan yang tahan dingin dan yang perlu pemanas",
+    "th": "หน้าหนาว: ปลาทนเย็นกับปลาที่ต้องใช้ฮีตเตอร์",
+    "ms": "Musim tengkujuh: ikan yang tahan sejuk dan yang perlukan pemanas"
+   },
+   "tags": [
+    "cold",
+    "heater"
+   ],
+   "fish": [
+    "species/jordanella-floridae",
+    "species/macropodus-ocellatus",
+    "species/micropercops-swinhonis",
+    "species/phalloceros-caudimaculatus",
+    "species/altolamprologus-calvus",
+    "species/altolamprologus-compressiceps",
+    "breeds/platinum-angelfish",
+    "species/synodontis-petricola",
+    "species/polypterus-delhezi",
+    "species/caridina-dennerli"
+   ],
+   "guides": [],
+   "hero": [
+    {
+     "page": "breeds/bubble-eye-goldfish",
+     "img": "https://media.aquatome.com/commons/3759a29c0b4578f7-large.webp"
+    },
+    {
+     "page": "breeds/plakat-betta",
+     "img": "https://media.aquatome.com/commons/2f06e503b293c8ae-large.webp"
+    },
+    {
+     "page": "breeds/blue-velvet-shrimp",
+     "img": "https://images.unsplash.com/photo-1754077366222-858cb109e2e2?ixid=M3wxMTE4MjA2fDB8MXxzZWFyY2h8OXx8Ymx1ZSUyMHZlbHZldCUyMHNocmltcHxlbnwxfHx8fDE3OTMzNzk0MTl8MA&ixlib=rb-4.1.0&w=1811&q=80&fm=jpg&fit=max"
+    },
+    {
+     "page": "species/anabas-testudineus",
+     "img": "https://media.aquatome.com/commons/771f9afef1d694dc-large.webp"
+    },
+    {
+     "page": "species/danio-tinwini",
+     "img": "https://media.aquatome.com/commons/647ba5aba1755f2b-large.webp"
+    }
+   ],
+   "shelves": [
+    {
+     "id": "chiu-nuoc-lanh",
+     "title": {
+      "vi": "Cá chịu được nước lạnh",
+      "id": "Ikan yang tahan dingin",
+      "th": "ปลาที่ทนน้ำเย็นได้",
+      "ms": "Ikan yang tahan sejuk"
+     },
+     "pages": [
+      "species/danio-tinwini",
+      "species/anabas-testudineus",
+      "species/barbodes-binotatus",
+      "species/jordanella-floridae",
+      "species/macropodus-ocellatus",
+      "species/micropercops-swinhonis",
+      "species/phalloceros-caudimaculatus"
+     ]
+    },
+    {
+     "id": "can-suoi",
+     "title": {
+      "vi": "Cá cần sưởi khi trời lạnh",
+      "id": "Ikan yang perlu pemanas saat musim hujan",
+      "th": "ปลาที่ต้องใช้ฮีตเตอร์ช่วงอากาศเย็น",
+      "ms": "Ikan yang perlukan pemanas pada musim tengkujuh"
+     },
+     "pages": [
+      "species/dichotomyctere-nigroviridis",
+      "species/labidochromis-caeruleus",
+      "species/maylandia-estherae",
+      "species/altolamprologus-calvus",
+      "species/altolamprologus-compressiceps",
+      "breeds/plakat-betta",
+      "breeds/platinum-angelfish",
+      "species/synodontis-petricola"
+     ]
+    }
+   ],
+   "why": "The north's coldest week: fish that take cool water, and those that need a heater (their pages' lowest temperature). In Indonesia and Malaysia, the rainy season's cool nights."
+  },
+  {
+   "from": "2026-12-28",
+   "to": "2027-01-03",
+   "theme": {
+    "vi": "Cá châu Á",
+    "id": "Ikan Asia",
+    "th": "ปลาจากเอเชีย",
+    "ms": "Ikan Asia"
+   },
+   "tags": [],
+   "fish": [
+    "species/epalzeorhynchos-bicolor",
+    "species/kryptopterus-vitreolus",
+    "species/betta-pugnax",
+    "species/candidia-barbata",
+    "species/catlocarpio-siamensis",
+    "species/macropodus-spechti",
+    "species/boraras-brigittae",
+    "species/channa-maculata",
+    "species/dichotomyctere-nigroviridis",
+    "species/atyopsis-moluccensis"
+   ],
+   "guides": [],
+   "hero": [
+    {
+     "page": "species/epalzeorhynchos-bicolor",
+     "img": "https://media.aquatome.com/commons/84146b0c9a1840e2-large.webp"
+    },
+    {
+     "page": "species/dichotomyctere-nigroviridis",
+     "img": "https://media.aquatome.com/commons/dc869ceba62259ce-large.webp"
+    },
+    {
+     "page": "species/kryptopterus-vitreolus",
+     "img": "https://media.aquatome.com/commons/fca62a828bf26357-large.webp"
+    },
+    {
+     "page": "species/betta-pugnax",
+     "img": "https://media.aquatome.com/commons/0bbdfae84bcca19b-large.webp"
+    },
+    {
+     "page": "species/candidia-barbata",
+     "img": "https://media.aquatome.com/commons/9599a86bdaa59fb3-large.webp"
+    }
+   ],
+   "shelves": [
+    {
+     "id": "ca-dong-nam-a",
+     "title": {
+      "vi": "Cá Đông Nam Á",
+      "id": "Ikan Asia Tenggara",
+      "th": "ปลาจากเอเชียตะวันออกเฉียงใต้",
+      "ms": "Ikan Asia Tenggara"
+     },
+     "pages": [
+      "species/epalzeorhynchos-bicolor",
+      "species/betta-pugnax",
+      "species/boraras-brigittae",
+      "species/barbodes-binotatus",
+      "species/betta-anabatoides",
+      "species/danio-tinwini",
+      "species/macropodus-spechti"
+     ]
+    },
+    {
+     "id": "ca-la-chau-a",
+     "title": {
+      "vi": "Cá lạ châu Á",
+      "id": "Ikan unik dari Asia",
+      "th": "ปลาแปลกจากเอเชีย",
+      "ms": "Ikan unik dari Asia"
+     },
+     "pages": [
+      "species/kryptopterus-vitreolus",
+      "species/dichotomyctere-nigroviridis",
+      "species/channa-maculata",
+      "species/catlocarpio-siamensis",
+      "species/anabas-testudineus"
+     ]
+    }
+   ],
+   "why": "Asia, our readers' own waters: Southeast Asia's rasboras, barbs and bettas, and its odd fish (the glass catfish, a puffer, a snakehead, the giant barb, the climbing perch)."
+  },
+  {
+   "from": "2027-01-04",
+   "to": "2027-01-10",
+   "theme": {
+    "vi": "Năm mới, bể mới",
+    "id": "Tahun baru, akuarium baru",
+    "th": "ปีใหม่ ตู้ใหม่",
+    "ms": "Tahun baru, akuarium baru"
+   },
+   "tags": [
+    "beginner"
+   ],
+   "fish": [
+    "species/danio-tinwini",
+    "species/poecilia-sphenops",
+    "species/corydoras-paleatus",
+    "species/barbodes-binotatus",
+    "species/hyphessobrycon-eques",
+    "species/paracheirodon-innesi",
+    "species/macropodus-spechti",
+    "species/oryzias-dancena"
+   ],
+   "guides": [
+    "guides/youtube-vyNU5afRdkU",
+    "guides/aquariumbreeder-new-tank-syndrome",
+    "guides/youtube-ULCBqSQYaOY",
+    "guides/youtube-iFDXqeBOxQk"
+   ],
+   "hero": [
+    {
+     "page": "species/poecilia-sphenops",
+     "img": "https://media.aquatome.com/commons/b3c484e83af5b774-large.webp"
+    },
+    {
+     "page": "species/corydoras-paleatus",
+     "img": "https://media.aquatome.com/commons/ca2a8705dff4e31e-large.webp"
+    },
+    {
+     "page": "species/pterophyllum-scalare",
+     "img": "https://media.aquatome.com/commons/45fccde9d99b3154-large.webp"
+    },
+    {
+     "page": "species/hyphessobrycon-eques",
+     "img": "https://media.aquatome.com/commons/551d0bdb3f541228-large.webp"
+    },
+    {
+     "page": "species/paracheirodon-axelrodi",
+     "img": "https://media.aquatome.com/commons/9bd71e9d262fdea2-large.webp"
+    }
+   ],
+   "shelves": [
+    {
+     "id": "dung-be-dau-tien",
+     "title": {
+      "vi": "Set bể đầu tiên"
+     },
+     "pages": [
+      "guides/youtube-vyNU5afRdkU",
+      "guides/youtube-8ov1q3r56Kw",
+      "guides/aquariumbreeder-new-tank-syndrome",
+      "guides/youtube-ULCBqSQYaOY",
+      "guides/youtube-iFDXqeBOxQk",
+      "guides/youtube-QoLZvjObqYM"
+     ]
+    },
+    {
+     "id": "ca-dau-tien-be-moi",
+     "title": {
+      "vi": "Cá đầu tiên cho bể mới",
+      "id": "Ikan pertama untuk akuarium baru",
+      "th": "ปลาชุดแรกสำหรับตู้ใหม่",
+      "ms": "Ikan pertama untuk akuarium baru"
+     },
+     "pages": [
+      "species/poecilia-sphenops",
+      "species/corydoras-paleatus",
+      "species/danio-tinwini",
+      "species/barbodes-binotatus",
+      "species/hyphessobrycon-eques",
+      "species/paracheirodon-innesi",
+      "species/macropodus-spechti",
+      "species/limia-melanogaster"
+     ]
+    }
+   ],
+   "why": "A new tank for the new year: how to set one up and let it mature before the fish, and the first fish to put in it."
+  },
+  {
+   "from": "2027-01-11",
+   "to": "2027-01-17",
+   "theme": {
+    "vi": "Cá đàn nhỏ cho bể thủy sinh",
+    "id": "Ikan kecil bergerombol untuk aquascape",
+    "th": "ปลาฝูงตัวเล็กสำหรับตู้ไม้น้ำ",
+    "ms": "Ikan kecil yang hidup berkumpulan untuk aquascape"
+   },
+   "tags": [
+    "nano"
+   ],
+   "fish": [
+    "species/boraras-brigittae",
+    "species/danio-tinwini",
+    "species/paracheirodon-axelrodi",
+    "species/paracheirodon-innesi",
+    "species/oryzias-dancena"
+   ],
+   "guides": [],
+   "hero": [
+    {
+     "page": "species/boraras-maculatus",
+     "img": "https://media.aquatome.com/bwaquatics/34c8854d928bd864.webp"
+    },
+    {
+     "page": "species/axelrodia-riesei",
+     "img": "https://media.aquatome.com/aquariumbreeder/eb80c1e695ab26b1.webp"
+    },
+    {
+     "page": "species/hyphessobrycon-flammeus",
+     "img": "https://media.aquatome.com/commons/d3522b158c15b71e-large.webp"
+    },
+    {
+     "page": "species/oryzias-dancena",
+     "img": "https://media.aquatome.com/inaturalist/304682978-large.webp"
+    },
+    {
+     "page": "species/oryzias-javanicus",
+     "img": "https://media.aquatome.com/commons/b141c258130b27c5-large.webp"
+    }
+   ],
+   "shelves": [
+    {
+     "id": "dan-nho-thuy-sinh",
+     "title": {
+      "vi": "Cá đàn nhỏ cho bể thủy sinh",
+      "id": "Ikan kecil bergerombol untuk aquascape",
+      "th": "ปลาฝูงตัวเล็กสำหรับตู้ไม้น้ำ",
+      "ms": "Ikan kecil yang hidup berkumpulan untuk aquascape"
+     },
+     "pages": [
+      "species/boraras-brigittae",
+      "species/danio-tinwini",
+      "species/paracheirodon-axelrodi",
+      "species/paracheirodon-innesi",
+      "species/oryzias-dancena"
+     ]
+    },
+    {
+     "id": "tep-thuy-sinh",
+     "title": {
+      "vi": "Tép cảnh cho bể thủy sinh",
+      "id": "Udang hias untuk aquascape",
+      "th": "กุ้งแคระสำหรับตู้ไม้น้ำ",
+      "ms": "Udang hiasan untuk aquascape"
+     },
+     "pages": [
+      "breeds/blue-velvet-shrimp",
+      "species/caridina-dennerli",
+      "species/atyopsis-moluccensis"
+     ]
+    }
+   ],
+   "why": "Small schooling fish and shrimp for a planted tank, eight weeks after November's small-tank week."
+  },
+  {
+   "from": "2027-01-18",
+   "to": "2027-01-24",
+   "theme": {
+    "vi": "Dọn bể đón Tết",
+    "id": "Bersih-bersih akuarium jelang Imlek",
+    "th": "ทำความสะอาดตู้ก่อนตรุษจีน",
+    "ms": "Bersihkan akuarium sebelum Tahun Baru Cina"
+   },
+   "tags": [],
+   "fish": [
+    "species/macrotocinclus-affinis",
+    "species/garra-ceylonensis",
+    "species/farlowella-vittata",
+    "species/vittina-waigiensis",
+    "species/marisa-cornuarietis",
+    "species/caridina-dennerli",
+    "breeds/blue-velvet-shrimp",
+    "species/corydoras-paleatus"
+   ],
+   "guides": [
+    "guides/2hraquarist-blogs-algae-control-how-to-control-bba",
+    "guides/2hraquarist-blogs-algae-control-how-to-control-misc-green-algae",
+    "guides/2hraquarist-blogs-algae-control-how-to-control-diatoms"
+   ],
+   "hero": [
+    {
+     "page": "breeds/blue-velvet-shrimp",
+     "img": "https://images.unsplash.com/photo-1754077366222-858cb109e2e2?ixid=M3wxMTE4MjA2fDB8MXxzZWFyY2h8OXx8Ymx1ZSUyMHZlbHZldCUyMHNocmltcHxlbnwxfHx8fDE3OTMzNzk0MTl8MA&ixlib=rb-4.1.0&w=1811&q=80&fm=jpg&fit=max"
+    },
+    {
+     "page": "species/macrotocinclus-affinis",
+     "img": "https://media.aquatome.com/commons/0e2e8e770f67551a-large.webp"
+    },
+    {
+     "page": "species/garra-ceylonensis",
+     "img": "https://media.aquatome.com/inaturalist/198239493-large.webp"
+    },
+    {
+     "page": "species/farlowella-vittata",
+     "img": "https://media.aquatome.com/seriouslyfish/fd432a0df033d9e3.webp"
+    },
+    {
+     "page": "species/vittina-waigiensis",
+     "img": "https://media.aquatome.com/commons/4fe13d421da350f4-large.webp"
+    }
+   ],
+   "shelves": [
+    {
+     "id": "doi-don-be",
+     "title": {
+      "vi": "Cá, tép, ốc ăn rêu",
+      "id": "Ikan, udang, dan siput pemakan alga",
+      "th": "ปลา กุ้ง หอย กินตะไคร่",
+      "ms": "Ikan, udang dan siput pemakan alga"
+     },
+     "pages": [
+      "species/macrotocinclus-affinis",
+      "species/garra-ceylonensis",
+      "species/farlowella-vittata",
+      "breeds/blue-velvet-shrimp",
+      "species/caridina-dennerli",
+      "species/vittina-waigiensis",
+      "species/vittina-turrita",
+      "species/marisa-cornuarietis"
+     ]
+    },
+    {
+     "id": "tri-reu-tao",
+     "title": {
+      "vi": "Xử lý rêu hại trước Tết",
+      "id": "Mengatasi alga sebelum Imlek",
+      "th": "กำจัดตะไคร่ก่อนตรุษจีน",
+      "ms": "Atasi alga sebelum Tahun Baru Cina"
+     },
+     "pages": [
+      "guides/2hraquarist-blogs-algae-control-how-to-control-bba",
+      "guides/2hraquarist-blogs-algae-control-how-to-control-misc-green-algae",
+      "guides/2hraquarist-blogs-algae-control-how-to-control-diatoms",
+      "guides/2hraquarist-blogs-algae-control-how-to-control-cynobacteria",
+      "guides/2hraquarist-blogs-algae-control-how-to-get-rid-of-staghorn-algae",
+      "guides/2hraquarist-blogs-algae-control-how-to-control-cladophora"
+     ]
+    }
+   ],
+   "why": "Before Tết, the tank is cleaned with the house: the fish, shrimp and snails that eat algae, and how to clear each kind of algae."
+  },
+  {
+   "from": "2027-01-25",
+   "to": "2027-01-31",
+   "theme": {
+    "vi": "Cá đỏ, cá vàng đón Tết",
+    "id": "Ikan merah dan ikan mas koki menyambut Imlek",
+    "th": "ปลาสีแดงและปลาทองรับตรุษจีน",
+    "ms": "Ikan merah dan ikan emas sempena Tahun Baru Cina"
+   },
+   "tags": [],
+   "fish": [
+    "breeds/bubble-eye-goldfish",
+    "breeds/oranda-goldfish",
+    "breeds/pearlscale-goldfish",
+    "breeds/koi-angelfish",
+    "breeds/koi-betta",
+    "breeds/red-tailed-golden-arowana",
+    "breeds/super-red-arowana",
+    "species/scleropages-formosus",
+    "breeds/ranchu-goldfish",
+    "breeds/ryukin-goldfish"
+   ],
+   "guides": [
+    "guides/aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao",
+    "guides/youtube-YNmy5T_dwC8"
+   ],
+   "hero": [
+    {
+     "page": "breeds/bubble-eye-goldfish",
+     "img": "https://media.aquatome.com/commons/3759a29c0b4578f7-large.webp"
+    },
+    {
+     "page": "breeds/koi-angelfish",
+     "img": "https://media.aquatome.com/commons/50679b905eef1e79-large.webp"
+    },
+    {
+     "page": "breeds/oranda-goldfish",
+     "img": "https://media.aquatome.com/commons/10e486e74625ccb7-large.webp"
+    },
+    {
+     "page": "breeds/pearlscale-goldfish",
+     "img": "https://media.aquatome.com/commons/918d6b4152c16255-large.webp"
+    },
+    {
+     "page": "breeds/koi-betta",
+     "img": "https://media.aquatome.com/commons/bd133e7dce547365-large.webp"
+    }
+   ],
+   "shelves": [
+    {
+     "id": "ca-vang",
+     "title": {
+      "vi": "Cá vàng",
+      "id": "Ikan mas koki",
+      "th": "ปลาทอง",
+      "ms": "Ikan emas"
+     },
+     "pages": [
+      "breeds/bubble-eye-goldfish",
+      "breeds/oranda-goldfish",
+      "breeds/pearlscale-goldfish",
+      "breeds/black-moor-goldfish"
+     ]
+    },
+    {
+     "id": "ca-rong",
+     "title": {
+      "vi": "Cá rồng",
+      "id": "Arwana",
+      "th": "อะโรวาน่า",
+      "ms": "Arowana"
+     },
+     "pages": [
+      "breeds/red-tailed-golden-arowana",
+      "breeds/super-red-arowana",
+      "species/scleropages-formosus",
+      "species/osteoglossum-bicirrhosum"
+     ]
+    }
+   ],
+   "why": "The two weeks before Tết (6 Feb 2027): red and gold fish, for luck, goldfish and arowana first. The same days are Imlek, ตรุษจีน and Tahun Baru Cina."
+  },
+  {
+   "from": "2027-02-01",
+   "to": "2027-02-07",
+   "theme": {
+    "vi": "Cá màu đỏ và vàng đón Tết",
+    "id": "Ikan berwarna merah dan emas menyambut Imlek",
+    "th": "ปลาสีแดงและสีทองรับตรุษจีน",
+    "ms": "Ikan berwarna merah dan emas sempena Tahun Baru Cina"
+   },
+   "tags": [],
+   "fish": [
+    "breeds/koi",
+    "breeds/butterfly-koi",
+    "breeds/koi-betta",
+    "breeds/koi-angelfish",
+    "species/xiphophorus-hellerii",
+    "species/xiphophorus-maculatus",
+    "breeds/flowerhorn-cichlid",
+    "breeds/blood-parrot-cichlid",
+    "breeds/super-red-arowana",
+    "species/labidochromis-caeruleus",
+    "species/maylandia-estherae",
+    "species/amatitlania-myrnae",
+    "species/epalzeorhynchos-bicolor"
+   ],
+   "guides": [],
+   "hero": [
+    {
+     "page": "species/xiphophorus-hellerii",
+     "img": "https://media.aquatome.com/commons/a5d2543179c2137b-large.webp"
+    },
+    {
+     "page": "species/labidochromis-caeruleus",
+     "img": "https://media.aquatome.com/commons/0eb6aa8510474bca-large.webp"
+    },
+    {
+     "page": "species/maylandia-estherae",
+     "img": "https://media.aquatome.com/commons/0bde0aea3f9c15e8-large.webp"
+    },
+    {
+     "page": "species/epalzeorhynchos-bicolor",
+     "img": "https://media.aquatome.com/commons/84146b0c9a1840e2-large.webp"
+    },
+    {
+     "page": "breeds/super-red-arowana",
+     "img": "https://media.aquatome.com/commons/18305902a53e52a5-large.webp"
+    }
+   ],
+   "shelves": [
+    {
+     "id": "ca-do-co-lon",
+     "title": {
+      "vi": "Cá đỏ cỡ lớn: la hán, hồng két, huyết long",
+      "id": "Ikan merah besar: louhan, blood parrot, arwana super red",
+      "th": "ปลาสีแดงตัวใหญ่: ฟลาวเวอร์ฮอร์น ปลาหมอนกแก้ว และอะโรวาน่าซุปเปอร์เรด",
+      "ms": "Ikan merah besar: louhan, blood parrot, arowana super red"
+     },
+     "pages": [
+      "breeds/flowerhorn-cichlid",
+      "breeds/blood-parrot-cichlid",
+      "breeds/super-red-arowana"
+     ]
+    },
+    {
+     "id": "koi-ca-do-nho",
+     "title": {
+      "vi": "Betta koi, thần tiên koi và cá đỏ cỡ nhỏ",
+      "id": "Cupang koi, manfish koi, dan ikan merah kecil",
+      "th": "ปลากัดคอย ปลาเทวดาโคอิ และปลาสีแดงตัวเล็ก",
+      "ms": "Koi angelfish dan ikan merah kecil"
+     },
+     "pages": [
+      "breeds/koi-betta",
+      "breeds/koi-angelfish",
+      "breeds/full-red-guppy",
+      "species/xiphophorus-hellerii",
+      "species/xiphophorus-maculatus"
+     ]
+    }
+   ],
+   "why": "Tết week (6 Feb 2027): koi and small red fish, and the flowerhorn and blood parrot (their days decided with the 21 Nov call on the box)."
   }
  ],
  "days": [
@@ -416,23 +1172,24 @@
    "date": "2026-11-15",
    "fish": "breeds/plakat-betta",
    "img": "https://media.aquatome.com/commons/2f06e503b293c8ae-large.webp",
-   "guide": "guides/aquatome-ca-di-phan-trang-benh-trung-roi-hexamita-ca-dia-nguyen-nhan-cach-chua",
-   "why": "Fish: Cá Betta Plakat (Plakat betta), needs a heater when it turns cold: in place of the pearlscale goldfish, whose head Hôm nay's card cuts (its box).",
+   "guide": "guides/aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao",
+   "why": "Fish: Cá Betta Plakat (Plakat betta), needs a heater when it turns cold: in place of the pearlscale goldfish, whose head Hôm nay's card cuts (its box). Guide: the power-cut guide, on this week's list, in place of the discus guide, whose page shows an oscar.",
    "fixed": true
   },
   {
    "date": "2026-11-16",
-   "fish": "species/paracheirodon-innesi",
-   "img": "https://media.aquatome.com/commons/038fd41622de2f10-large.webp",
+   "fish": "species/boraras-maculatus",
+   "img": "https://media.aquatome.com/bwaquatics/34c8854d928bd864.webp",
    "guide": "guides/aquariumcoop-blogs-aquarium-schooling-fish-for-beginners",
-   "why": "Fish: Cá neon xanh, a small schooling fish for a small tank, well known."
+   "why": "Fish: Cá rasbora lùn, on this week's list, a small schooling fish for a small tank."
   },
   {
    "date": "2026-11-17",
    "fish": "species/danio-tinwini",
    "img": "https://media.aquatome.com/commons/647ba5aba1755f2b-large.webp",
-   "guide": "guides/aquatome-tha-ca-moi-mua-vao-be-cach-thuan-nuoc-dung",
-   "why": "Fish: Cá danio vòng vàng, a small schooling fish for a small tank."
+   "guide": "guides/aquariumbreeder-dwarf-shrimp-and-breeding-facts",
+   "guideImg": "https://media.aquatome.com/aquariumbreeder/d47023398a57c2af.webp",
+   "why": "Fish: Cá danio vòng vàng, a small schooling fish for a small tank. Guide: dwarf shrimp and how they breed, which opens on its own photo, in place of the guide on settling new fish, which has none of its own (the chief of staff, 15 Nov)."
   },
   {
    "date": "2026-11-18",
@@ -459,15 +1216,17 @@
    "fish": "species/paracheirodon-axelrodi",
    "img": "https://media.aquatome.com/commons/9bd71e9d262fdea2-large.webp",
    "guide": "guides/aquariumcoop-blogs-aquarium-neon-tetras-and-cardinal-tetras",
+   "card": "cards/product-chihiros-clock-power-cut",
    "why": "Guide: Hướng dẫn nuôi cá neon và cá neon vua: những loài cá đàn dễ nuôi cho người mới, on this week's list."
   },
   {
    "date": "2026-11-20",
-   "fish": "species/boraras-brigittae",
-   "img": "https://media.aquatome.com/commons/bb991a4fdd2edcd5-large.webp",
-   "guide": "guides/aquatome-ca-bi-xu-vay-benh-phu-dropsy-nguyen-nhan-cach-chua-va-phong",
+   "fish": "species/parosphromenus-phoenicurus",
+   "img": "https://media.aquatome.com/commons/f5d52a229f802c63-large.webp",
+   "guide": "guides/aquariumbreeder-importance-of-surface-agitation-in-aquariums",
+   "guideImg": "https://media.aquatome.com/aquariumbreeder/27386ca84ff2d38d.webp",
    "card": "cards/trivia-glass-catfish-name",
-   "why": "Fish: Cá rasbora muỗi, a small schooling fish for a small tank."
+   "why": "Fish: Cá liquorice gourami phoenicurus, a small schooling fish for a small tank."
   },
   {
    "date": "2026-11-21",
@@ -475,6 +1234,7 @@
    "img": "https://images.unsplash.com/photo-1754077366222-858cb109e2e2?ixid=M3wxMTE4MjA2fDB8MXxzZWFyY2h8OXx8Ymx1ZSUyMHZlbHZldCUyMHNocmltcHxlbnwxfHx8fDE3OTMzNzk0MTl8MA&ixlib=rb-4.1.0&w=1811&q=80&fm=jpg&fit=max",
    "guide": "guides/2hraquarist-blogs-algae-control-ccontrol-algae-excess-nutrients",
    "guideImg": "https://media.aquatome.com/2hraquarist/20af0b5ea6f239f1.webp",
+   "card": "cards/trivia-marimo-alga",
    "why": "no fish of this week's tags (nano) is left. Fish: Tép Blue Dream (Blue Velvet Shrimp), for a small tank. Guide: Dư dinh dưỡng có gây tảo trong bể thủy sinh không?, the best left with a big enough photo.",
    "fixed": true
   },
@@ -482,8 +1242,8 @@
    "date": "2026-11-22",
    "fish": "species/aphyosemion-striatum",
    "img": "https://media.aquatome.com/commons/6be9cab7aee7abed-large.webp",
-   "guide": "guides/aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly",
-   "why": "Fish: Cá killifish sọc đỏ đuôi đàn lia, chosen by hand: no fish of this week's tags is left, and a 5 cm killifish for a 45 cm tank keeps the small-tank week (the chief of staff, 12 Nov). Guide: Cá bỏ ăn, không chịu ăn: nguyên nhân và cách xử lý, 2 search impressions.",
+   "guide": "guides/aquariumcoop-blogs-aquarium-3-types-of-planted-aquariums",
+   "why": "Fish: Cá killifish sọc đỏ đuôi đàn lia, chosen by hand: no fish of this week's tags is left, and a 5 cm killifish for a 45 cm tank keeps the small-tank week (the chief of staff, 12 Nov). Guide: planted-tank styles, on its own photo (the chief of staff, 15 Nov).",
    "fixed": true
   },
   {
@@ -501,6 +1261,7 @@
    "img": "https://media.aquatome.com/commons/bcc6a38465399681-large.webp",
    "guide": "guides/aquariumbreeder-profile-of-diving-beetles-monsters-in-shrimp-and-fish-tanks",
    "guideImg": "https://media.aquatome.com/aquariumbreeder/eb9f5d29655fb0c7.webp",
+   "card": "cards/new-species-nanosphronemus-gemma",
    "why": "Guide: Hồ sơ bọ cánh cứng lặn (Diving beetle): kẻ săn mồi trong bể tép và bể cá, the best left with a big enough photo.",
    "fixed": true
   },
@@ -517,16 +1278,16 @@
    "date": "2026-11-26",
    "fish": "species/anabas-testudineus",
    "img": "https://media.aquatome.com/commons/771f9afef1d694dc-large.webp",
-   "guide": "guides/aquariumbreeder-snails-external-anatomy",
-   "why": "Fish: Cá rô đồng, on this week's list, native to Vietnam, 9 search impressions."
+   "guide": "guides/aquariumcoop-blogs-aquarium-aquarium-filter-upgrade",
+   "why": "Fish: Cá rô đồng, on this week's list, native to Vietnam, 9 search impressions. Guide: upgrading a filter, which opens on its own photo of a planted tank, in place of the aqua soil video, whose only picture is a strip; the week has three algae guides already (the chief of staff, 15 Nov)."
   },
   {
    "date": "2026-11-27",
    "fish": "species/barbodes-binotatus",
    "img": "https://media.aquatome.com/commons/48ac6e801db605ad-large.webp",
-   "guide": "guides/sprucepets-aquarium-catfish-breeds-5115234",
-   "guideImg": "https://media.aquatome.com/sprucepets/eb26692e4b7b47a6.webp",
-   "why": "Fish: Cá barb đốm, native to Vietnam."
+   "guide": "guides/aquariumbreeder-crabs-and-molting-process",
+   "guideImg": "https://media.aquatome.com/aquariumbreeder/07ccdf2ff74965b2.webp",
+   "why": "Fish: Cá barb đốm, native to Vietnam. Guide: the crab moulting guide and its own photo, in place of The Spruce Pets' catfish guide, whose photos are held until its credit read (the chief of staff, 14 Nov)."
   },
   {
    "date": "2026-11-28",
@@ -548,8 +1309,8 @@
    "date": "2026-11-30",
    "fish": "species/labidochromis-caeruleus",
    "img": "https://media.aquatome.com/commons/0eb6aa8510474bca-large.webp",
-   "guide": "guides/youtube-ohUzvlrSQDs",
-   "why": "Fish: Cá hoàng hậu vàng, on this week's list."
+   "guide": "guides/aquariumcoop-blogs-aquarium-40-gallon-oddball-fish",
+   "why": "Fish: Cá hoàng hậu vàng, on this week's list. Guide: oddball fish, which opens on its own photo, in place of the African tank video, whose own photo is a still of stones (the chief of staff, 15 Nov)."
   },
   {
    "date": "2026-12-01",
@@ -566,6 +1327,7 @@
    "img": "https://media.aquatome.com/commons/0bde0aea3f9c15e8-large.webp",
    "guide": "guides/aquariumbreeder-7-signs-your-crayfish-is-suffering-from-stress",
    "guideImg": "https://media.aquatome.com/aquariumbreeder/c0e25bd3e9c353d3.webp",
+   "card": "cards/event-malaysia-aquatic-expo-2026",
    "why": "Fish: Cá zebra đỏ, on this week's list. Guide: 7 dấu hiệu cho thấy tôm càng (crayfish) của bạn đang bị căng thẳng, the best left with a big enough photo."
   },
   {
@@ -583,6 +1345,13 @@
    "guide": "guides/aquariumbreeder-crossbreeding-can-you-mix-different-color-shrimp",
    "guideImg": "https://media.aquatome.com/aquariumbreeder/04d8e1765b4ec85e.webp",
    "why": "Fish: Cá Tropheus duboisi, on this week's list. Guide: Lai tạo: Có thể nuôi chung các tép khác màu không?, the best left with a big enough photo."
+  },
+  {
+   "date": "2026-12-05",
+   "fish": "species/acnodon-normani",
+   "img": "https://media.aquatome.com/commons/38d8e400e9421e9a-large.webp",
+   "guide": "guides/aquatome-ca-di-phan-trang-benh-trung-roi-hexamita-ca-dia-nguyen-nhan-cach-chua",
+   "why": "Fish: Cá pacu cừu, the best left with a big enough photo. Guide: the discus guide, back now its page opens on a discus, in place of The Spruce Pets' catfish guide, whose photo credits wait for a read (the chief of staff, 15 Nov)."
   }
  ],
  "loops": {
@@ -597,6 +1366,7 @@
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "author": "Mário J.R. Matos",
    "source": "https://archive.org/details/4kfreestockfootagegiantcarpfishorangeblackwhite",
+   "frame": "whole",
    "replace": "Replace with a better open-licensed or YouTube CC BY koi clip when one turns up (council 8/10: a bubble shows twice in the dissolve). If the owner dislikes the dissolve, remove it so the card shows the photo (CoS, 2026-11-08)."
   },
   "cyprinus-rubrofuscus": {
@@ -610,6 +1380,7 @@
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
    "author": "Mário J.R. Matos",
    "source": "https://archive.org/details/4kfreestockfootagegiantcarpfishorangeblackwhite",
+   "frame": "whole",
    "replace": "Replace with a better open-licensed or YouTube CC BY koi clip when one turns up (council 8/10: a bubble shows twice in the dissolve). If the owner dislikes the dissolve, remove it so the card shows the photo (CoS, 2026-11-08)."
   },
   "paracheirodon-axelrodi": {
@@ -624,6 +1395,7 @@
    "author": "Andrea Janitzki - Aquaristik Aus Leidenschaft",
    "source": "https://www.youtube.com/watch?v=XeeAEokdrR0",
    "title": "Meine ZierfischWelten Roter Neon - Paracheirodon axelrodi",
+   "frame": "fill",
    "cut": {
     "from": 266,
     "to": 275
@@ -643,6 +1415,7 @@
    "author": "초코주부 choco",
    "source": "https://www.youtube.com/watch?v=ZgYIaxohVJM",
    "title": "코이 플라캇 베타 물멍(Relaxing with koi plakat betta tank watch)",
+   "frame": "whole",
    "cut": {
     "from": 194,
     "to": 202.5
@@ -670,7 +1443,6 @@
   "https://media.aquatome.com/commons/b45de7d4ff14ef35.webp": "head outside the card's crop until the card can follow the head (the chief of staff, 2026-11-10)",
   "https://media.aquatome.com/commons/556d7c9159783fd7.webp": "head outside the card's crop until the card can follow the head (the chief of staff, 2026-11-10)",
   "https://media.aquatome.com/commons/a26f2b6f13c9afab.webp": "head outside the card's crop until the card can follow the head (the chief of staff, 2026-11-10)",
-  "https://media.aquatome.com/commons/77efa1b146855ade.webp": "head outside the card's crop until the card can follow the head (the chief of staff, 2026-11-10)",
   "https://media.aquatome.com/commons/528556175948f729.webp": "head outside the card's crop until the card can follow the head (the chief of staff, 2026-11-10)",
   "https://media.aquatome.com/commons/4f94899e8e811e8e.webp": "head outside the card's crop until the card can follow the head (the chief of staff, 2026-11-10)",
   "https://media.aquatome.com/commons/606d5d90c9a59424.webp": "head outside the card's crop until the card can follow the head (the chief of staff, 2026-11-10)",
@@ -683,9 +1455,290 @@
   "https://media.aquatome.com/commons/19baaafa3f516888.webp": "head outside the card's crop until the card can follow the head (the chief of staff, 2026-11-10)",
   "https://media.aquatome.com/inaturalist/669262813.webp": "head outside the card's crop until the card can follow the head (the chief of staff, 2026-11-10)",
   "https://media.aquatome.com/commons/797ee380743fcf6a.webp": "snout cut by the card's left edge (the chief of staff, 2026-11-10)",
-  "https://media.aquatome.com/seriouslyfish/496b416ce504f0ef.webp": "head outside the card's crop until the card can follow the head (the chief of staff, 2026-11-10)",
   "https://media.aquatome.com/scotcat/7d5c3b1d13865c76.webp": "head outside the card's crop until the card can follow the head (the chief of staff, 2026-11-10)",
-  "https://media.aquatome.com/seriouslyfish/24e3739ae989c261.webp": "head outside the card's crop until the card can follow the head (the chief of staff, 2026-11-10)"
+  "https://media.aquatome.com/seriouslyfish/24e3739ae989c261.webp": "head outside the card's crop until the card can follow the head (the chief of staff, 2026-11-10)",
+  "https://media.aquatome.com/seriouslyfish/78f187d4c78e86ae.webp": "white piranha's head is a drawing: cards only, it stays on its page until Photo Sourcing finds another head (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/seriouslyfish/0c26e84c5f268531.webp": "Lepidocephalichthys zeppelini's head is a figure plate: cards only, it stays on its page until Photo Sourcing finds another head (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/commons/0da17387609a0e64.webp": "vundu's head is a water surface, the fish barely seen: cards only, it stays on its page until Photo Sourcing finds another head (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/980980fe801f58ff.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/aa546d02e4abb3f6.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/2b4a86e27b995132.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a9ceeabaa7edb57b.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/f367e7a996565c61.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/4480adf9657fcd2c.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/717d3d3059cc9102.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/94783bdd7ce508a8.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/71a7a39df4a01c2f.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/5f707f930ba593ce.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/f66fcfd555d53423.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/70d77630c6a2deb2.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/0e7d83274ab7dc95.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/72d3d890e77be654.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/925f394f37898623.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/262b8c240585fdb6.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/cd4e6980b5ef879d.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/ff2f56d75159e739.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/c56ac790b9232b5f.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/9266bc374cad9133.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/f30c1fadb68a45d9.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/cc1f0b81fb3b82a6.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a2332fa9de76c97a.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/c3351d8c57d29ad8.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a079afb2892924dd.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/622500793f09f829.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/65cfc1154c8d603b.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/19a88be1dc9d48b4.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/2348076e3779c983.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/44851070f6088215.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/6e79289a0dd1df3c.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/efd2abd1cdaf3629.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/76aec6e9ce7161c2.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/dd2423e87c036a08.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/c8fd0a65637bd0e8.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/20dd65fc8e5036d3.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/92006ebc76a2e4f9.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/105985f91ea84c0a.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/8d297d9dada1fe61.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/eada63185529ef70.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/0528e2706304bf90.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/e1b2aec7065cf900.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/4087f16167c5cfad.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a153898fe77b8ed1.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/ecab52d91e65cac2.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/0ce648e488e5b3b5.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/817931b012cad6fb.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/34018c4df5aef924.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/5d1859ac9c1787f9.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/f51613aad050f399.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a576bbdd844fdc22.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/f60bd2480cd27597.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/3b544d8e584822a7.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/9cba427642c52694.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/9187c3b397a507e6.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/935991d1e233650c.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/09f4d07c5774d008.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/b41895919f3d6bda.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a18694294490d266.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/e6c96b16202b2471.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/bcb9cc790a6c3071.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/552d74d57d7a0a27.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/6d01ebddcfd83530.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/0e357f9973411e41.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a951ac98fe89beaa.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/035bf36b0c9615d2.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/5dbc82e395b25f65.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/2a71907176d55a5b.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/82b5695d16063d8e.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/c2a76e86320eecfc.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/192c1894e17f22cf.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/29b5db4f65cc5fb3.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/32eac6bb2b3e39c7.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/0434e79b071ef635.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a55eaadaf3ea1269.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/8d7ab6b976beacde.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/9a748bb16678295a.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/8d06f93cab1ca8b7.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/631a881983ea1431.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/d8d35ae3ef3c922d.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/c27450b39335702f.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/e80f9b61a154b976.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/19e137fb1a1e9007.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/ceca83b606189478.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/0e7bccc4968c93e1.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/8b301c647b25bde4.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/5d2b2475010a55fd.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/6e75a56ada4d5f65.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/bda0e3ae06c4a31a.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/10400312184ac209.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/9048aaefca2ea198.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/1782a0fe4a021767.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/570307a80c35dcae.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/f6ce070827f41552.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/5c32f06ac0cfe70a.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/fa75d51e5aa71e86.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/f03d158e26420491.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/716b43b4dbbc981d.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/52d386812cf9047c.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/5d2af61c4999e5c8.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a91e0bcf706a641b.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/69ffa7916a025479.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a6e4de70941b9181.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/8089b7391bcfdd76.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/2f4f2da393bb4b57.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/649bcc268e9be37d.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/f903d556368d335c.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/7fe1a68391645393.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/d5616822db4718bb.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/c5fa3909aa573292.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/b26f61e1a36cd7d6.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/0cbef48c64ad8fbb.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/d56399794953d1e6.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/f323e23e43d749ff.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/ec3bc6ee0ed30eb1.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/073e42e77e7199b6.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/e68843d060862070.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/42d1b77567031f31.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/f1a93dd62c2843ca.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a9452504068fe3b2.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/c35f57b26b43ce50.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/edc5466801f7e80a.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/1b689791f556b90f.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/cc73a2da6a7cb331.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/78242e1559ed4687.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a48093826e1c469d.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/adfe8231874da583.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/d3bb585012f58e32.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/3dfc214c4105ad89.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/c5b5849c2159bf12.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/3207ae5296919cab.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/06a16409dbc20444.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/81432e22fafddf66.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/663ef98752c937cf.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/d572c8312886e52f.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/ee467e42df410e25.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a9f6fa890be25746.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/8acd1e62f20976ce.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/c19a010604593eb2.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/cf694ffdaf1dd604.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/779f60a49818d1e9.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/16cedb61ae2e25ef.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/bc79dd5255b0c8cb.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/da9e2e2668cc2cf3.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/c63391b1d69ef032.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/9797ecd626028915.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/8d3c82ccfbb248ff.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/07dfc307bebe431f.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/61460a77e95c54d1.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/4e14c63076267731.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/942aface6bebd018.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a3d156727fc525a4.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/82b13f49d7c34e79.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/4a3bbc6bd2a9ed6e.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/d877f974032720ea.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/3160a7b19b16ba87.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/d7cd4bb056d7eda6.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/8e2e67a9355dfbc4.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/c49cedb59d1cb337.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/23198cdeb38755d7.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a6a568e1cf313f9c.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/c5ae6d6e34f7e08c.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/11571f4a483b304d.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/44edc5a7a2d01ffe.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/11bd7e0d241412ab.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/d8a1d12f56a6dbad.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/7c33ceaf9442c98d.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/9cee2f53756f9ab3.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/f7cb5cf52e5b813b.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/5a2f99728cae1f6c.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a21170a2dda95d6b.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/f69c6ab4b2700d8d.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/d1da50e1ea4d148e.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/8473f6c812b48dcc.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/edfa4ccd0af44d67.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/98c32c5884c11b47.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/77d96135415e82e3.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/9ea3677e62bf4056.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/37a7f88fff87c00a.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/e7d57540798ec267.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/5b237844ffcb90cf.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/f974d677d1cba341.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/71261ab177cd61d3.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/10da7f29e55494a9.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/d54372f965ec72c4.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/e38592919813587e.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/cb8ab19f25eecb1e.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/aa02482740d8d5c6.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/3dd34f37d9bed41c.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/328b49005159a848.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/38377af78ffd394a.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/307118d203298918.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/2e688f1e2d99e1d0.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/a45ea1aa2e2eccb2.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/52d6eabfcab1035d.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15)",
+  "https://media.aquatome.com/glaser/041668ff34615f06.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/0737181d0edaed98.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/09088ba4dc2022af.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/0b3529c3e1421588.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/0bcafff2a91f3c97.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/0c4a89a64bf9d5c4.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/17e5e623ae3415c1.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/1c377dd1cb5e2594.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/1ea4fd28086e5fc2.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/21fb2cf13b7c0a5f.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/22b4e1cfa1ca2ad3.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/234ad1d5dab0ba84.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/247b68a8de005586.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/29a9967bfa103811.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/3271b784dcf72bcb.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/3719112cd9d5fa7d.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/37b1e6e51520c81a.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/3e2bb5aa7824e882.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/3f8a53d8400c3c40.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/482063927e625df8.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/4c3ae413c2caaa19.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/51494a7783d1b11b.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/538ab0d8bd7e7f88.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/53e46c73af765920.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/5a133b7691a19f50.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/5e7328bd3bfba86a.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/680b74cb16862cb9.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/6bcf8da57dc51d6a.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/6d976800d868df8f.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/70f10f3a1f805703.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/736f26a2ccb318f8.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/7449e394df287090.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/760f2b4903fca57c.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/7eec32ee4c9f7741.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/85e81f138db99a6f.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/868540adbbdd6629.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/86a5012be848ff12.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/8ca34ed44c44a661.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/91e9f981f7acfa92.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/93db133bc9047918.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/983576fc6c281490.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/9944748ec1dbee2d.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/a1364017dbc77ed7.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/a3e6f84d15abf8ce.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/a4f9eba27d4e1902.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/a59c57e889116c28.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/a6821835bb9c23f6.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/a70f7407d2331762.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/af2a38d79b192763.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/b05935e6212650fb.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/b215c98339b01236.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/b4be28cdfdf6e55f.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/ba2b3b7b41506895.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/bc233e8090f187d8.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/bd162d41a5cb0acb.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/beabe6dfa8eff2d5.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/c9826fc59340b066.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/d027af90c5ffb79f.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/d2f9b183b0b97aff.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/d70ad0e9d3146b1f.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/d7d27c2e9b1f3c0a.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/dc30fbe19dff9b59.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/dd29d828607e5c12.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/df5ffa505a243f03.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/dfe341dcae0f5343.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/e0434be375ec15d2.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/e103f5b331cf4607.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/e5925e3b130bef80.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards wherever it sits on its page, so a reorder can't make it a card; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/f803e08fe3458363.webp": "a wholesaler's logo banner with lettering across the photo: kept off cards; it stays the page's head until a clean photo comes (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/73955b0c3790e96a.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/1ee6712ce772172a.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/0de848cfd3b3ce69.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/99557db83336f0db.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/c6b04f0df65c3b46.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/22121263868452ff.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/5b8e42811030ccf3.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/9374f3c3a8839250.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/0ed2e421b127145a.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/10958ed748c644a8.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/a42d9b037d213b0a.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/22dc56c9cfed7272.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/24ec1921b6b00c2f.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/4fca38f7fd599d17.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)",
+  "https://media.aquatome.com/glaser/96d480f324799661.webp": "a wholesaler's logo banner with lettering across the photo: an album's original, kept off cards so a reorder can't make it one; it stays in the album (chief of staff, 2026-11-15; held after the 15 Nov photos runs)"
  },
  "todayCut": {
   "https://media.aquatome.com/commons/92d29fe557075047-large.webp": "kribensis: the card cuts its head at the right edge (looked at on the card, 2026-11-11)",
@@ -694,19 +1747,18 @@
  "off": {
   "breeds/ranchu-goldfish": "reader fit: source, units",
   "species/betta-splendens": "reader fit: elsewhere",
-  "species/boraras-maculatus": "reader fit: source",
+  "species/boraras-brigittae": "reader fit: units",
   "species/boraras-merah": "reader fit: source, elsewhere",
   "species/channa-asiatica": "reader fit: source",
   "species/channa-gachua": "reader fit: source",
   "species/hemigrammus-erythrozonus": "reader fit: elsewhere",
   "species/mikrogeophagus-ramirezi": "reader fit: source",
   "species/oryzias-latipes": "reader fit: elsewhere",
+  "species/paracheirodon-innesi": "reader fit: elsewhere",
   "species/poecilia-reticulata": "reader fit: elsewhere",
   "species/pristella-maxillaris": "reader fit: elsewhere",
-  "species/pterophyllum-scalare": "reader fit: source",
   "species/symphysodon-aequifasciatus": "reader fit: source",
-  "species/tanichthys-albonubes": "reader fit: source, elsewhere",
-  "species/thayeria-boehlkei": "reader fit: elsewhere"
+  "species/tanichthys-albonubes": "reader fit: source, elsewhere"
  },
  "searches": {
   "vi": [
@@ -754,7 +1806,10 @@
   {
    "id": "ali",
    "names": {
-    "vi": "Ali"
+    "vi": "Ali",
+    "id": "Cichlid Afrika",
+    "th": "ปลาหมอสีแอฟริกา",
+    "ms": "Cichlid Afrika"
    },
    "match": {
     "group": [
@@ -788,7 +1843,10 @@
   {
    "id": "cichlid-chau-my",
    "names": {
-    "vi": "Cichlid châu Mỹ"
+    "vi": "Cichlid châu Mỹ",
+    "id": "Cichlid Amerika",
+    "th": "ปลาหมอสีอเมริกา",
+    "ms": "Cichlid Amerika"
    },
    "match": {
     "group": [
@@ -812,7 +1870,8 @@
    "names": {
     "vi": "Lau kiếng",
     "id": "Sapu-sapu",
-    "th": "ซัคเกอร์"
+    "th": "ซักเกอร์",
+    "ms": "Bandaraya"
    },
    "match": {
     "family": [
@@ -830,7 +1889,8 @@
    "names": {
     "vi": "Tép",
     "id": "Udang hias",
-    "th": "กุ้ง"
+    "th": "กุ้ง",
+    "ms": "Udang hiasan"
    },
    "match": {
     "group": [
@@ -861,7 +1921,9 @@
    "id": "dia",
    "names": {
     "vi": "Dĩa",
-    "id": "Discus"
+    "id": "Discus",
+    "th": "ปลาปอมปาดัวร์",
+    "ms": "Discus"
    },
    "match": {
     "genus": [
@@ -874,7 +1936,8 @@
    "names": {
     "vi": "Ông tiên",
     "id": "Manfish",
-    "th": "ปลาเทวดา"
+    "th": "ปลาเทวดา",
+    "ms": "Angel"
    },
    "match": {
     "genus": [
@@ -886,7 +1949,9 @@
    "id": "la-han",
    "names": {
     "vi": "La hán",
-    "id": "Louhan"
+    "id": "Louhan",
+    "th": "ฟลาวเวอร์ฮอร์น",
+    "ms": "Louhan"
    },
    "match": {
     "breeds": [
@@ -899,7 +1964,8 @@
    "names": {
     "vi": "Betta",
     "id": "Cupang",
-    "th": "ปลากัด"
+    "th": "ปลากัด",
+    "ms": "Laga"
    },
    "match": {
     "genus": [
@@ -911,7 +1977,9 @@
    "id": "ca-sac",
    "names": {
     "vi": "Cá sặc",
-    "th": "ปลากระดี่"
+    "id": "Gurami",
+    "th": "ปลากระดี่",
+    "ms": "Sepat"
    },
    "match": {
     "genus": [
@@ -933,7 +2001,8 @@
    "names": {
     "vi": "Bảy màu",
     "id": "Guppy",
-    "th": "ปลาหางนกยูง"
+    "th": "ปลาหางนกยูง",
+    "ms": "Guppy"
    },
    "match": {
     "species": [
@@ -947,7 +2016,8 @@
    "names": {
     "vi": "Cá vàng",
     "id": "Koki",
-    "th": "ปลาทอง"
+    "th": "ปลาทอง",
+    "ms": "Ikan emas"
    },
    "match": {
     "species": [
@@ -960,7 +2030,8 @@
    "names": {
     "vi": "Cá rồng",
     "id": "Arwana",
-    "th": "อะโรวาน่า"
+    "th": "อะโรวาน่า",
+    "ms": "Arowana"
    },
    "match": {
     "family": [
@@ -972,7 +2043,9 @@
    "id": "koi",
    "names": {
     "vi": "Koi",
-    "id": "Koi"
+    "id": "Koi",
+    "th": "ปลาคาร์ป",
+    "ms": "Koi"
    },
    "match": {
     "genus": [
@@ -988,7 +2061,8 @@
    "names": {
     "vi": "Tetra",
     "id": "Tetra",
-    "th": "เตตร้า"
+    "th": "เตตร้า",
+    "ms": "Tetra"
    },
    "match": {
     "group": [
@@ -1000,7 +2074,9 @@
    "id": "chach",
    "names": {
     "vi": "Chạch",
-    "th": "ปลาหมู"
+    "id": "Loach",
+    "th": "ปลาหมู",
+    "ms": "Loach"
    },
    "match": {
     "group": [
@@ -1013,7 +2089,8 @@
    "names": {
     "vi": "Cá chuột",
     "id": "Corydoras",
-    "th": "ปลาแพะ"
+    "th": "ปลาแพะ",
+    "ms": "Cory"
    },
    "match": {
     "family": [
@@ -1029,7 +2106,10 @@
   {
    "id": "killi",
    "names": {
-    "vi": "Killi"
+    "vi": "Killi",
+    "id": "Killifish",
+    "th": "ปลาคิลลี่",
+    "ms": "Killifish"
    },
    "match": {
     "group": [
@@ -1042,7 +2122,8 @@
    "names": {
     "vi": "Lòng tong",
     "id": "Rasbora",
-    "th": "ปลาซิว"
+    "th": "ปลาซิว",
+    "ms": "Rasbora"
    },
    "match": {
     "group": [
@@ -1054,7 +2135,9 @@
    "id": "oc",
    "names": {
     "vi": "Ốc",
-    "th": "หอย"
+    "id": "Keong",
+    "th": "หอย",
+    "ms": "Siput"
    },
    "match": {
     "group": [

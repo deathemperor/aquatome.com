@@ -33,6 +33,79 @@
           ]
         }
       ]
+    },
+    "records": {
+      "taxonKey": 2411739,
+      "total": 467,
+      "fetched": "2026-11-14",
+      "countries": [
+        [
+          "AU",
+          466
+        ]
+      ],
+      "cells": [
+        [
+          133.59375,
+          -26.71875,
+          3,
+          3
+        ],
+        [
+          150.46875,
+          -23.90625,
+          20,
+          20
+        ],
+        [
+          151.875,
+          -30.9375,
+          147,
+          147
+        ],
+        [
+          151.875,
+          -29.53125,
+          26,
+          26
+        ],
+        [
+          151.875,
+          -28.125,
+          41,
+          41
+        ],
+        [
+          151.875,
+          -26.71875,
+          82,
+          82
+        ],
+        [
+          151.875,
+          -25.3125,
+          19,
+          19
+        ],
+        [
+          151.875,
+          29.53125,
+          1,
+          0
+        ],
+        [
+          153.28125,
+          -29.53125,
+          80,
+          80
+        ],
+        [
+          153.28125,
+          -28.125,
+          48,
+          48
+        ]
+      ]
     }
   },
   "dataCard": {
@@ -96,7 +169,48 @@
       "html": "<p>As plant spawners they show their full color only in well planted tanks, most likely early in the morning when the sun rises.</p>"
     }
   ],
-  "photos": [],
+  "photos": [
+    {
+      "url": "https://media.aquatome.com/glaser/1c377dd1cb5e2594.webp",
+      "thumb": "https://media.aquatome.com/glaser/1c377dd1cb5e2594-480.webp",
+      "width": 850,
+      "height": 567,
+      "licence": "dùng với sự cho phép",
+      "author": "Aquarium Glaser",
+      "sourceUrl": "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/rhadinocentrus-ornatus-2/",
+      "source": "glaser"
+    },
+    {
+      "url": "https://media.aquatome.com/glaser/b4be28cdfdf6e55f.webp",
+      "thumb": "https://media.aquatome.com/glaser/b4be28cdfdf6e55f-480.webp",
+      "width": 850,
+      "height": 567,
+      "licence": "dùng với sự cho phép",
+      "author": "Aquarium Glaser",
+      "sourceUrl": "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/rhadinocentrus-ornatus-2/",
+      "source": "glaser"
+    },
+    {
+      "url": "https://media.aquatome.com/glaser/dfe341dcae0f5343.webp",
+      "thumb": "https://media.aquatome.com/glaser/dfe341dcae0f5343-480.webp",
+      "width": 850,
+      "height": 567,
+      "licence": "dùng với sự cho phép",
+      "author": "Aquarium Glaser",
+      "sourceUrl": "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/rhadinocentrus-ornatus-2/",
+      "source": "glaser"
+    },
+    {
+      "url": "https://media.aquatome.com/glaser/d70ad0e9d3146b1f.webp",
+      "thumb": "https://media.aquatome.com/glaser/d70ad0e9d3146b1f-480.webp",
+      "width": 850,
+      "height": 567,
+      "licence": "dùng với sự cho phép",
+      "author": "Aquarium Glaser",
+      "sourceUrl": "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/rhadinocentrus-ornatus-2/",
+      "source": "glaser"
+    }
+  ],
   "videos": [],
   "productSlots": [
     {

@@ -8,6 +8,7 @@ import { categoryLabel, GROUP_LABELS, GUIDE_KIND_LABELS, PLANT_LABELS } from './
 import { easyPlants, featuredSpecies, groupTiles, leadGuides, listOrder } from './home'
 import { resizeOf, sameShape, smallSrc } from './img'
 import { appPath, served, translator, type Lang } from './i18n'
+import { termListing } from './glossary-page'
 import { guideImage, mentionIndex } from './mentions'
 import { toIndexItem } from './species-index'
 import { appRange, capitalized, countryNames, originPages, regionNames, type AppCountry, type AppRange } from './range'
@@ -17,13 +18,18 @@ import { seriesGuides } from './video'
 /**
  * The handbook's index for the native app (/app/<lang>.json): the pages of one language that the app can search and
  * list. Fish, plants, guides, glossary terms, video series and equipment are every one the site's own lists show (a page out of
- * search engines too). The app opens the page itself in a web view, so an item is only what a search result shows and
- * what the app browses it by. Fish come in the site's list order (the well-known ones first).
+ * search engines too). Vietnamese materials are searchable during their noindex pilot. An item holds what a search
+ * result shows and what the app browses it by. Fish come in the site's list order (the well-known ones first).
  */
 export type AppItem = {
-  /** `video`: a series of video guides (/vi/video/<slug>/). `equipment`: a kind of kit (/vi/thiet-bi/<category>/). */
-  kind: 'fish' | 'plant' | 'guide' | 'glossary' | 'tool' | 'video' | 'equipment'
-  /** The page's content id, the same in every language (fish, plants): what a saved tank lists them by. */
+  /** `video`: a series of video guides (/vi/video/<slug>/). `equipment`: a kind of kit (/vi/thiet-bi/<category>/). `material`: a Vietnamese material page, opened on the web. */
+  kind: 'fish' | 'plant' | 'guide' | 'glossary' | 'tool' | 'video' | 'equipment' | 'material'
+  /**
+   * The page's content id, the same in every language: a fish's, plant's, guide's, glossary term's or material's folder, a
+   * video series' playlist, an equipment category. A saved tank lists fish and plants by it, and the app finds an open
+   * page's copy in another language by it. Unique within a kind only: a glossary term and a material are both "lua", and
+   * a term and an equipment category both "co2".
+   */
   id?: string
   name: string
   /** Scientific name (fish, plants); a video series' channel. */
@@ -73,6 +79,10 @@ export type AppItem = {
    * when no source states it; breeds have none.
    */
   lifeYears?: Range
+  /** A glossary term's meaning, plain text: its definition, as its card and page give it, whole (the app cuts it to two lines). */
+  def?: string
+  /** A glossary term: how many pages use it, the number its page gives under "Dùng trong". None when none does. */
+  uses?: number
   /** Where a species lives in the wild and its wild records (lib/range.ts, protocols/range-vectors.json); breeds have none. */
   range?: AppRange
   /**
@@ -174,7 +184,8 @@ export type AppHome = {
  * one photo of a member whose fish a 3:2 crop keeps (`img`, `imgBox`). `guides` and `videos`: the paths of the guides
  * about the group, written and on video, in the index's order (chipGuides); none where it has none.
  */
-export type AppChip = { id: string; name: string; order: number; count: number; members: string[]; img?: string; imgBox?: Box; guides?: string[]; videos?: string[] }
+/** `imgOf`: the member whose photo `img` is (one of `members`), so a chip names and links the fish its photo shows. */
+export type AppChip = { id: string; name: string; order: number; count: number; members: string[]; img?: string; imgBox?: Box; imgOf?: string; guides?: string[]; videos?: string[] }
 /**
  * The guides about a chip's group, by their titles (the chief of staff, 14 Nov): a guide whose title holds the chip's
  * word or one of a member's names, as this index has them, whole words (Thai, written without spaces, anywhere in it).
@@ -236,11 +247,12 @@ export const refusedByCards = (p: Photo): boolean => p.headFit === 'contain' || 
 /**
  * The switch for a fish's, a breed's or a plant's page photo the cards refuse. On, its card and its head are that photo
  * with its whole area as the box (photoBox), which the v2 Lab's build draws whole. Off, they have no photo, as before 14
- * Nov: today's build ignores the box and would crop it, for 41 fish in Vietnamese on 13 Nov (Esomus caudiocellatus losing
- * about half its length on a card). Turned on, in a one-line change, the day the Lab's build that reads the box is on
- * TestFlight (the chief of staff, 13 Nov). An object, so a test holds both ways.
+ * Nov: a build before 375 ignores the box and would crop it (Esomus caudiocellatus losing about half its length on a card).
+ * On since build 375, the Lab's frames build, on TestFlight 14 Nov 20:01: 53 fish and breed pages in Vietnamese, 41 in
+ * Indonesian, 42 in Thai and 6 in Malay get their photo back (the chief of staff, 13 Nov; the Lab, 14 Nov). An object,
+ * so a test holds both ways.
  */
-export const APP_WHOLE_PHOTOS = { on: false }
+export const APP_WHOLE_PHOTOS = { on: true }
 const realPhoto = (photos: Photo[]) => photos.find(p => !p.generated)
 /**
  * The one photo a page's card and its head both show, for a fish, a breed or a plant: the page's first photo that isn't
@@ -303,22 +315,25 @@ export function chipsFor(lang: Lang, c: Content, everySpecies: Content['species'
   })
   // Pictures go to the chips with fewest fish first, so a group of one fish keeps its best photo when a wider group holds
   // it too (Dĩa inside Cichlid châu Mỹ).
-  const used = new Set<string>(), pic = new Map<string, Photo>()
+  const used = new Set<string>(), pic = new Map<string, { p: Photo; of: string }>()
   for (const x of [...held].sort((a, b) => a.members.length - b.members.length)) {
     const cover = x.chip.cover ?? [], at = (id: string) => (cover.includes(id) ? cover.indexOf(id) : cover.length)
     const ranked = [...x.members].sort((a, b) => at(a.id) - at(b.id) || Math.min(b.photos.length, 3) - Math.min(a.photos.length, 3) || a.t.name.localeCompare(b.t.name, lang))
     // The members' heads first, the photo each card leads with and the engine ranked best; then their other photos, so a
     // head that doesn't qualify leaves the member's next photo in the running. 640 px wide or more first, within each.
     const fits = (p: Photo) => !p.generated && unmarked(p) && !refusedByCards(p) && foundBox(p) && frameOf(p.width / p.height, boxFractions(p), CHIP_RATIO).fit === 'cover'
-    const heads = ranked.flatMap(m => { const h = cleanPhoto(m.photos); return h && fits(h) ? [h] : [] }), head = new Set(heads)
-    const others = ranked.flatMap(m => m.photos.filter(p => !head.has(p) && fits(p)))
+    // Whose each photo is, the first member to show it: a head, or a photo from a member's page text (Cá chuột's).
+    const owner = new Map<Photo, string>()
+    const own = (p: Photo, id: string) => { if (!owner.has(p)) owner.set(p, id); return p }
+    const heads = ranked.flatMap(m => { const h = cleanPhoto(m.photos); return h && fits(h) ? [own(h, m.id)] : [] }), head = new Set(heads)
+    const others = ranked.flatMap(m => m.photos.filter(p => !head.has(p) && fits(p)).map(p => own(p, m.id)))
     const wide = (ps: Photo[]) => [...ps.filter(p => p.width >= 640), ...ps]
     const p = [...wide(heads), ...wide(others)].find(p => !used.has(p.url))
-    if (p) { used.add(p.url); pic.set(x.chip.id, p) }
+    if (p) { used.add(p.url); pic.set(x.chip.id, { p, of: owner.get(p)! }) }
   }
   return held.map((x, i) => {
-    const p = pic.get(x.chip.id)
-    return { id: x.chip.id, name: x.name, order: i + 1, count: x.members.length, members: x.members.map(m => m.id), ...(p ? { img: cardSrc(p), imgBox: photoBox(p) } : {}) }
+    const got = pic.get(x.chip.id)
+    return { id: x.chip.id, name: x.name, order: i + 1, count: x.members.length, members: x.members.map(m => m.id), ...(got ? { img: cardSrc(got.p), imgBox: photoBox(got.p), imgOf: got.of } : {}) }
   })
 }
 
@@ -337,7 +352,7 @@ export function appIndex(lang: Lang, c: Content, traits: Map<string, Traits> = n
   const items: AppItem[] = []
   const home: AppHome = { groups: [], fish: [], plants: [], guides: [] }
   /** Each guide's path in this index, by its id. */
-  const guideAt = new Map<string, string>()
+  const guideAt = new Map<string, string>(), guideLead = new Map<string, string>()
   const words = (labels: Record<string | number, string>) => Object.fromEntries(Object.entries(labels).map(([k, v]) => [k, t(v)]))
   const labels: AppLabels = {
     group: words(GROUP_LABELS), section: words(GUIDE_KIND_LABELS), ...(Object.fromEntries(Object.entries(PLANT_LABELS).map(([k, v]) => [k, words(v)])) as Pick<AppLabels, keyof typeof PLANT_LABELS>),
@@ -382,11 +397,11 @@ export function appIndex(lang: Lang, c: Content, traits: Map<string, Traits> = n
         of, card: Object.keys(card).length ? card : undefined, ...(of ? {} : { tempC, ph, gh, sizeCm, tankCm, difficulty }),
       }))
     }
-    home.groups = groupTiles(lang, c).map(g => {
+    home.groups = groupTiles(lang, c, undefined, cur?.calendar.avoid).map(g => {
       const box = g.photo && resizeOf(g.photo, smallSrc(g.photo)) ? photoBox(g.photo) : undefined
       return g.photo ? { id: g.group, img: smallSrc(g.photo), ...(box ? { imgBox: box } : {}) } : { id: g.group }
     })
-    home.fish = featuredSpecies(lang, c, 30).map(s => at(`/vi/ca/${s.t.slug}/`))
+    home.fish = featuredSpecies(lang, c, 30, cur?.calendar.avoid).map(s => at(`/vi/ca/${s.t.slug}/`))
   }
   if (served(lang, '/vi/cay/x/')) {
     for (const p of appPlants(lang, c)) {
@@ -405,23 +420,30 @@ export function appIndex(lang: Lang, c: Content, traits: Map<string, Traits> = n
       const ph = guideImage(c, g)
       const path = at(`/vi/huong-dan/${g.t.slug}/`)
       guideAt.set(g.id, path)
-      items.push(clean({ kind: 'guide', name: g.t.name, aka: aka(g.t.altNames), path, img: ph && cardSrc(ph), imgBox: boxOf(ph), section: g.kind, about: about.length ? about : undefined, video: g.video?.durationSec }))
+      // The picture its page opens on (guide-page.ts, app-page.ts), by its large copy as a day's card loads a head.
+      if (ph) guideLead.set(`guides/${g.id}`, (ph.large ?? ph).url)
+      items.push(clean({ kind: 'guide', id: g.id, name: g.t.name, aka: aka(g.t.altNames), path, img: ph && cardSrc(ph), imgBox: boxOf(ph), section: g.kind, about: about.length ? about : undefined, video: g.video?.durationSec }))
     }
     home.guides = leadGuides(c).map(g => at(`/vi/huong-dan/${g.t.slug}/`))
   }
   if (served(lang, '/vi/thuat-ngu/x/')) {
     // A term's English name is among its other names: the chat's search and the app's read them from here.
-    for (const g of appGlossary(lang, c)) items.push(clean({ kind: 'glossary', name: g.t.name, aka: aka([g.t.name, ...g.t.altNames].includes(g.en) ? g.t.altNames : [...g.t.altNames, g.en]), path: at(`/vi/thuat-ngu/${g.t.slug}/`) }))
+    for (const g of appGlossary(lang, c)) items.push(clean({ kind: 'glossary', id: g.id, name: g.t.name, aka: aka([g.t.name, ...g.t.altNames].includes(g.en) ? g.t.altNames : [...g.t.altNames, g.en]), path: at(`/vi/thuat-ngu/${g.t.slug}/`), ...termListing(lang, c, g) }))
+  }
+  // Vietnamese pilot pages stay out of Google. No native page shards yet: an app opens them on the web once it knows the
+  // kind, and today's skips them, as it does any kind it doesn't know (AquaTomeKit's Handbook.swift).
+  if (lang === 'vi') for (const m of c.materials) {
+    items.push(clean({ kind: 'material', id: m.id, name: m.t.name, aka: aka([...m.t.altNames, ...m.names]), path: at(`/vi/vat-lieu/${m.t.slug}/`), img: m.photos[0] && smallSrc(m.photos[0]) }))
   }
   // A series as its page lists it; the same series the app gets pages of.
   for (const { s, guides } of appSeries(lang, c)) {
     const ph = guideImage(c, guides[0]!)
-    items.push(clean({ kind: 'video', name: s.vi.name, sub: s.channel, path: at(`/vi/video/${s.vi.slug}/`), img: ph && cardSrc(ph), imgBox: boxOf(ph), parts: guides.length }))
+    items.push(clean({ kind: 'video', id: s.id, name: s.vi.name, sub: s.channel, path: at(`/vi/video/${s.vi.slug}/`), img: ph && cardSrc(ph), imgBox: boxOf(ph), parts: guides.length }))
   }
   // An equipment category as its page names it; the same categories the app gets pages of.
   for (const u of appEquipment(lang, c)) {
     const g = c.equipment.find(e => e.category === u.category)
-    items.push(clean({ kind: 'equipment', name: g?.name ?? t(categoryLabel(u.category)), path: at(`/vi/thiet-bi/${u.category}/`), img: g && cardSrc(g.hero), imgBox: boxOf(g?.hero) }))
+    items.push(clean({ kind: 'equipment', id: u.category, name: g?.name ?? t(categoryLabel(u.category)), path: at(`/vi/thiet-bi/${u.category}/`), img: g && cardSrc(g.hero), imgBox: boxOf(g?.hero) }))
   }
   for (const [vi, name, own, short] of TOOLS) {
     if (served(lang, vi)) items.push(clean({ kind: 'tool', name: t(name), path: at(vi), words: own.map(w => t(w)), short: short && t(short) }))
@@ -467,7 +489,7 @@ export function appIndex(lang: Lang, c: Content, traits: Map<string, Traits> = n
       if (p.large && sameShape(p, p.large)) copy(p.large.url, box)
     }
     const boxAt = (u: string) => (own.has(u) ? own.get(u) : copies.get(u) ?? undefined)
-    Object.assign(home, curationFor(cur.calendar, lang, cur.today, ref => { const p = refs.get(ref); return p && paths.has(p) ? p : undefined }, c.cards, c.photoWaits, boxAt))
+    Object.assign(home, curationFor(cur.calendar, lang, cur.today, ref => { const p = refs.get(ref); return p && paths.has(p) ? p : undefined }, c.cards, c.photoWaits, boxAt, ref => guideLead.get(ref)))
     const chips = chipsFor(lang, c, everySpecies, cur.calendar.chips, { species: appSpecies(lang, c), breeds: appBreeds(lang, c) })
     const guidePath = new Map(appGuides(lang, c).map(g => [g.id, at(`/vi/huong-dan/${g.t.slug}/`)]))
     const hand = (ids: string[] = []) => ids.flatMap(id => guidePath.get(id) ?? [])

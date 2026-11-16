@@ -87,7 +87,7 @@ struct ChatComposer: View {
     guard let s = model.route.subject else { return String(localized: "Hỏi về cá, cây, bể…") }
     if s.tank { return String(localized: "Hỏi về bể này…") }
     if size.isAccessibilitySize || s.fromPhoto {
-      return s.plant ? String(localized: "Hỏi về cây này…") : String(localized: "Hỏi về cá này…")
+      return s.plant ? String(localized: "Hỏi về cây này…") : s.fish ? String(localized: "Hỏi về cá này…") : String(localized: "Hỏi về loài này…")
     }
     return String(localized: "Hỏi về \(ChatNames.inSentence(s.name))…")
   }

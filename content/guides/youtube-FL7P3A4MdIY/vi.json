@@ -30,6 +30,7 @@
       "a": "Ốc lava không ăn cây khỏe, chỉ ăn lá đang mục. Phần đó thải ra lại thành phân cho cây."
     }
   ],
+  "cover": "Không lọc vẫn xanh mướt",
   "quality": {
     "score": 0.75,
     "indexable": true,
@@ -39,9 +40,8 @@
   },
   "held": {
     "checks": [
-      "source",
-      "units"
+      "source"
     ],
-    "at": "2026-11-14"
+    "at": "2026-11-16"
   }
 }

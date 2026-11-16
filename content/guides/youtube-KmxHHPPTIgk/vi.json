@@ -43,17 +43,12 @@
     "Chọn tép",
     "Thả tép vào bể mới"
   ],
+  "cover": "Bể tép chỉ một hòn đá",
   "quality": {
     "score": 0.7,
     "indexable": false,
     "bySource": {
       "youtube": 0.7
     }
-  },
-  "held": {
-    "checks": [
-      "units"
-    ],
-    "at": "2026-11-14"
   }
 }

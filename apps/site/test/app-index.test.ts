@@ -1,10 +1,11 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { FIRST_GUIDES, FIRST_PLANTS, POPULAR, slugify, STAPLE_SPECIES, type Content } from '@aq/schema'
+import { CurationSchema, FIRST_GUIDES, FIRST_PLANTS, POPULAR, slugify, STAPLE_SPECIES, type Content } from '@aq/schema'
 import { pageShard, PageShard } from '@aq/schema/app-page'
 import { isVietnamese } from '@aq/schema/text'
-import { appBreeds, appIndex, appPlants, appSpecies, breedGroup, type AppIndex, type AppItem } from '../src/lib/app-index'
-import { easyPlants, leadGuides } from '../src/lib/home'
+import { appBreeds, appEquipment, appGlossary, appGuides, appIndex, appPlants, appSeries, appSpecies, breedGroup, type AppIndex, type AppItem } from '../src/lib/app-index'
+import { glossaryParts } from '../src/lib/glossary-page'
+import { easyPlants, groupTiles, leadGuides } from '../src/lib/home'
 import { getContent } from '../src/lib/content'
 import { appPath, LANGS, localizePath, OTHER_LANGS } from '../src/lib/i18n'
 import { appHref, appPage, DIST, page } from './dist'
@@ -31,9 +32,19 @@ test('one index per language, every item a built page of that language', () => {
 test('the Vietnamese index has fish with scientific names, plants, guides, glossary and the tools', () => {
   const items = index('vi').items
   const kinds = new Set(items.map(i => i.kind))
-  for (const k of ['fish', 'plant', 'guide', 'glossary', 'tool'] as const) expect(kinds, k).toContain(k)
+  for (const k of ['fish', 'plant', 'guide', 'glossary', 'tool', 'material'] as const) expect(kinds, k).toContain(k)
   expect(items.filter(i => i.kind === 'fish').every(i => i.sub || i.path)).toBe(true)
   expect(items.find(i => i.path === '/vi/cong-cu/den-chihiros/')?.name).toBe('Đèn Chihiros')
+})
+
+test('material index items open web pages and add no native page shard kind', () => {
+  const vi = index('vi')
+  expect(vi.items.filter(i => i.kind === 'material').map(i => i.path).sort()).toEqual([
+    '/vi/vat-lieu/lua-mopani/', '/vi/vat-lieu/lua-sa-tung/', '/vi/vat-lieu/lua/',
+  ])
+  expect(vi.shards).not.toHaveProperty('material')
+  expect(vi.pages).not.toHaveProperty('material')
+  for (const lang of OTHER_LANGS) expect(index(lang).items.some(i => i.kind === 'material')).toBe(false)
 })
 
 test('other languages list their own names and addresses', () => {
@@ -51,6 +62,29 @@ test('fish and plants carry their content id (the page folder), so a saved tank 
   expect(index('vi').items.some(i => i.kind === 'plant')).toBe(true)
   for (const [lang, path] of [['vi', '/vi/cong-cu/be-cua-toi/'], ['id', '/id/alat/akuarium-saya/'], ['th', '/th/tools/my-tanks/']]) {
     expect(index(lang!).items.some(i => i.path === path), path).toBe(true)
+  }
+})
+
+// The app's language switch finds an open page's copy in the new language by its id (the iOS lead, 16 Nov 2026).
+test('guides, glossary terms, video series and kinds of kit carry their content id, the same in every language', async () => {
+  const kinds = ['guide', 'glossary', 'video', 'equipment'] as const
+  const of: Record<string, Record<string, (string | undefined)[]>> = {}
+  for (const lang of LANGS) {
+    const c = await getContent(lang)
+    const items = appIndex(lang, c).items
+    const ids = (kind: AppItem['kind']) => items.filter(i => i.kind === kind).map(i => i.id)
+    expect(ids('guide'), lang).toEqual(appGuides(lang, c).map(g => g.id))
+    expect(ids('glossary'), lang).toEqual(appGlossary(lang, c).map(g => g.id))
+    expect(ids('video'), lang).toEqual(appSeries(lang, c).map(x => x.s.id))
+    expect(ids('equipment'), lang).toEqual(appEquipment(lang, c).map(u => u.category))
+    of[lang] = Object.fromEntries(kinds.map(k => [k, ids(k)]))
+  }
+  for (const kind of kinds) {
+    // The fixture has each kind in Vietnamese, so the checks aren't empty, and every item has its id.
+    expect(of.vi![kind]!.length, kind).toBeGreaterThan(0)
+    expect(of.vi![kind]!.every(Boolean), kind).toBe(true)
+    // Another language's page has its Vietnamese copy's id: the same content, so the switch finds it.
+    for (const lang of OTHER_LANGS) for (const id of of[lang]![kind]!) expect(of.vi![kind], `${lang} ${kind} ${id}`).toContain(id)
   }
 })
 
@@ -128,6 +162,43 @@ test('the index lists every glossary term the glossary list shows, a page out of
       const item = items.find(i => slugOf(i) === g.t.slug)!
       expect([item.name, ...(item.aka ?? [])], `${lang} ${g.t.slug}`).toContain(g.en)
     }
+  }
+})
+
+// The app's glossary list (the chief of staff and the Site lead, 14 Nov 2026): each term's meaning and how many pages use
+// it, as its own page gives them. The meaning is the definition the page leads with, its links taken out; the count is
+// the number under "Dùng trong", none where the page has no such section.
+test('a glossary term carries its meaning and the number of pages that use it, as its built page gives them', () => {
+  let used = 0
+  for (const lang of LANGS) {
+    for (const i of index(lang).items.filter(x => x.kind === 'glossary')) {
+      const { dom } = appPage(i.path)
+      expect(i.def, `${lang} ${i.path}`).toBe(dom.querySelector('p.def')?.text.trim())
+      const heading = dom.querySelector('#dung-trong')?.text
+      expect(i.uses, `${lang} ${i.path}`).toBe(heading ? Number(heading.replace(/\D/g, '')) : undefined)
+      if (i.uses) used++
+    }
+  }
+  expect(used, 'the fixture has terms other pages use').toBeGreaterThan(0)
+})
+
+// Codex, 14 Nov 2026: the fixture's Indonesian and Thai indexes hold no glossary term, so the test above can't see theirs.
+// Each language's index takes a term's meaning from its own text, as it stands (a "<" or "&" in it too), and its count
+// from the page's own code.
+test('in every language, a glossary term\'s meaning is its own text and its count is its page\'s', async () => {
+  const vi = await getContent('vi')
+  const own = 'Nước có pH < 7 & mềm, theo bản dịch.'
+  const c: Content = { ...vi, glossary: vi.glossary.map((g, i) => (i ? g : { ...g, t: { ...g.t, definition: own } })) }
+  for (const lang of LANGS) {
+    const items = appIndex(lang, c).items.filter(i => i.kind === 'glossary')
+    expect(items.length, lang).toBe(c.glossary.length)
+    expect(items.find(i => slugOf(i) === c.glossary[0]!.t.slug)?.def, lang).toBe(own)
+    for (const g of c.glossary) {
+      const item = items.find(i => slugOf(i) === g.t.slug)!
+      expect(item.def, `${lang} ${g.t.slug}`).toBe(g.t.definition?.trim() || undefined)
+      expect(item.uses, `${lang} ${g.t.slug}`).toBe(glossaryParts(lang, c, g).total || undefined)
+    }
+    expect(items.some(i => i.uses), `${lang}: the fixture has terms other pages use`).toBe(true)
   }
 })
 
@@ -544,4 +615,19 @@ test('a breed\'s group: what it\'s a form of first (a species, or a breed in tur
   expect(breedGroup({ parents: [{ name: 'Amphilophus trimaculatus', certain: true }, { name: 'Cá đĩa', species: 'symphysodon-aequifasciatus', certain: false }] }, groups, breeds)).toBe('cichlids')
   expect(breedGroup({ basedOn: 'unknown', parents: [{ name: 'x', species: 'carassius-auratus', certain: true }] }, groups, breeds)).toBe('other')
   expect(breedGroup({ basedOn: 'loop-a', parents: [] }, groups, breeds), 'a loop ends').toBeUndefined()
+})
+
+test("the app's featured fish and group tiles leave out a head the calendar keeps off cards, as the home page does", async () => {
+  const c = await getContent('vi')
+  // An empty calendar: the test content has none, and only its avoid list matters here.
+  const calendar = CurationSchema.parse({ version: 1, weeks: [], days: [] }), today = '2026-11-15'
+  const before = appIndex('vi', c, undefined, c.species, { calendar, today })
+  const fish = c.species.find(s => before.home.fish[0]!.endsWith(`/${s.t.slug}/`))!
+  const tile = groupTiles('vi', c, undefined, calendar.avoid).find(t => t.photo)!
+  const avoid = { ...calendar.avoid, [fish.photos.find(p => !p.generated)!.url]: 'a drawing', [tile.photo!.url]: 'a figure plate' }
+  const after = appIndex('vi', c, undefined, c.species, { calendar: { ...calendar, avoid }, today })
+  expect(after.home.fish).not.toContain(before.home.fish[0])
+  const img = (x: AppIndex) => x.home.groups.find(g => g.id === tile.group)?.img
+  expect(img(before)).toBeDefined()
+  expect(img(after)).not.toBe(img(before))
 })

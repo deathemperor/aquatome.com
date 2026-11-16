@@ -448,7 +448,7 @@ test('units: a figure the page\'s English gives in metric itself isn\'t counted;
   expect(units(fish('<p>ลึกประมาณ 2.5–4 ซม.</p>', '<p>About 2.5–4 cm deep.</p>', { lang: 'th' }), [{ part: 'P1', quote: 'ลึกประมาณ 2.5–4 ซม.' }])).toEqual([])
   // Converted by the writer: the English has gallons or inches only, or one of the quote's figures isn't the English's.
   expect(units(fish('<p>Bể 38 lít là đủ.</p>', '<p>A 10-gallon tank is enough.</p>'))).toEqual(['38 lít'])
-  expect(units(fish('<p>Nền dày 2,5–5 cm.</p>', '<p>A substrate 1–2 inches (2.5 cm) deep.</p>'), [{ part: 'P1', quote: 'Nền dày 2,5–5 cm' }])).toEqual(['Nền dày 2,5–5 cm'])
+  expect(units(fish('<p>Nền dày 2,54–5,08 cm.</p>', '<p>A substrate 1–2 inches (2.5 cm) deep.</p>'), [{ part: 'P1', quote: 'Nền dày 2,54–5,08 cm' }])).toEqual(['Nền dày 2,54–5,08 cm'])
   // A US unit left on the page counts, whatever the English gives beside it.
   expect(units(fish('<p>Bể 10 gallon (38 lít).</p>', '<p>A 10-gallon (38 litre) tank.</p>'))).toEqual(['gallon'])
   // A section AquaTome wrote from many sources' facts has no English of its own: its figures still count.
@@ -460,6 +460,38 @@ test('units: a figure the page\'s English gives in metric itself isn\'t counted;
   expect(units(fish('<p>Bể 38 lít là đủ.</p>', '<p>Kept in 38 litres.</p>'), [{ part: '', quote: 'Bể 38 lít là đủ' }, { part: 'P9', quote: 'bể 40 lít' }])).toEqual(['bể 40 lít'])
   // A guide keeps its source elsewhere: still counted.
   expect(units(page('<p>Bể 38 lít là đủ.</p>'))).toEqual(['38 lít'])
+})
+
+// The chief of staff's lengths ruling (16 Nov 2026): under 10 cm a whole or half centimetre is a keeper's figure and
+// stays; a converted oddity still fails. The plants guide (youtube-pLRJzD035Co) was held on its first line below.
+test('units: a length a keeper writes isn\'t counted, under 10 cm a whole or half centimetre; a converted oddity is', () => {
+  const units = (html: string, quote: string, o: Partial<Page> = {}) => fitFindings(page(`<p>${html}</p>`, o), { at: '2026-11-16', hash: 'h', model: 'm', products: [], findings: [{ check: 'units', part: 'P1', quote, why: 'converted', by: 'model' }] }).filter(f => f.check === 'units').map(f => f.quote)
+  for (const [html, quote, lang] of [
+    ['Không châm thêm nước thì sau một tuần mực nước có thể tụt gần 2,5 cm.', 'sau một tuần mực nước có thể tụt gần 2,5 cm', 'vi'],
+    ['Rải lớp sỏi dày khoảng 2,5 – 5 cm dưới đáy bể.', 'rải lớp sỏi dày khoảng 2,5 – 5 cm', 'vi'],
+    ['Cá dài 4 cm.', 'dài 4 cm', 'vi'],
+    ['ลึกประมาณ 2.5–4 ซม.', 'ลึกประมาณ 2.5–4 ซม.', 'th'],
+  ] as const) expect(units(html, quote, { lang }), quote).toEqual([])
+  for (const [html, quote, lang] of [
+    ['Lớp nền dày 2,54 cm.', 'dày 2,54 cm', 'vi'],
+    ['Lớp sỏi dày 3,8 cm.', 'lớp sỏi dày 3,8 cm', 'vi'],
+    ['Lót tấm neoprene dày khoảng 1,3 cm.', 'dày khoảng 1,3 cm', 'vi'],
+    // a pipe's size (keepers buy pipe by its mm size); another figure beside the length; a length per something (a
+    // source's per inch); a tank's sides; 10 cm and up
+    ['Lắp uniseal và ống PVC 2,5 cm.', 'lắp uniseal và ống PVC 2,5 cm', 'vi'],
+    // an imperial word with no figure of its own; Indonesian and Thai per-length words
+    ['Mỗi inch (2,5 cm) chiều dài cá cần thêm nước.', 'inch (2,5 cm)', 'vi'],
+    ['Nền dày 2,5 cm (một inch).', '2,5 cm (một inch)', 'vi'],
+    ['Sediakan 40 liter, tiap 2,5 cm panjang ikan.', 'tiap 2,5 cm panjang ikan', 'id'],
+    ['ทุก 2.5 ซม. ของปลา', 'ทุก 2.5 ซม. ของปลา', 'th'],
+    // a quote that starts at the figure: the page's words before it say it's a pipe
+    ['Lắp ống PVC 2,5 cm vào lỗ thoát.', '2,5 cm', 'vi'],
+    ['Lấy ống PVC đường kính 2,5–5 cm.', 'Lấy ống PVC đường kính 2,5–5 cm', 'vi'],
+    ['Bể 38 lít, nền dày 2,5 cm.', 'Bể 38 lít, nền dày 2,5 cm', 'vi'],
+    ['Kira-kira 40 liter air bagi setiap 2.5 cm panjang ikan.', 'bagi setiap 2.5 cm panjang ikan', 'ms'],
+    ['Bể 91 × 38 × 30 cm.', 'Bể 91 × 38 × 30 cm', 'vi'],
+    ['Bể dài 91 cm.', 'Bể dài 91 cm', 'vi'],
+  ] as const) expect(units(html, quote, { lang }), quote).toContain(quote)
 })
 
 // The 16 Vietnamese matches the chief of staff's count was checked by hand on (13 Nov 2026), as the site had them: half a
@@ -487,6 +519,16 @@ test('a dealer\'s own current batch or stock is the source check\'s; trade histo
     'Trong đợt cá hoang dã mới nhập gần đây có một con đực màu đỏ.',
     // A bare "lô này" after a sentence cut short by a genus's initial.
     'Congo có ba loài cá phổi: Protopterus aethiopicus, P. annectens và P. dolloi. Lô này có ít nhất hai loài là P. aethiopicus và P. dolloi.',
+    // The batch's own fish, which the read passed on the Crenuchus guide (the chief of staff, 14 Nov 2026).
+    'Những con trong lô dài khoảng 5 cm và đã phân biệt rõ đực cái.',
+    'Các cá thể của đợt nhập này đều còn nhỏ.',
+    'Cá trong đợt nhập hiện nay có hoa văn rất đồng đều.',
+    'Những con trong đợt cá mới nhập về dài khoảng 4 cm.',
+    // A lot's own fish that differ among themselves (Grok's read).
+    'Những con trong lô khác nhau về kích cỡ.',
+    'Những con trong lô khác biệt hẳn về màu.',
+    'Màu của mấy con trong lô gần như không khác gì cá đã ghi nhận trước đây.',
+    'Cá trong lô vừa nhập về dài 6 cm.',
   ]
   const history = [
     'Cũng có con có thêm những đốm trắng nhỏ. Hai dạng màu này có thể lẫn chung trong cùng một lô nhập.',
@@ -517,6 +559,74 @@ test('a dealer\'s own current batch or stock is the source check\'s; trade histo
     // A dated batch with a quoted question inside its sentence: still one sentence, its year still read (Astra's read).
     'Năm 2002, nhà cung cấp hỏi “Có cá không?” rồi nhận một lô. Cá trong lô này rất lớn.',
     'Năm 2002, một lô cá do ông A. Werner nhập về. Cá trong lô này rất lớn.',
+    // Fish that come in other batches or mixed ones, a museum's lots, a round of treatment: not this batch's fish.
+    'Đôi khi có vài con trong lô cá khác.',
+    'Những con trong lô hàng trộn thường nhỏ hơn.',
+    'Những con trong lô mẫu ở bảo tàng đều là cá cái.',
+    'Các con trong đợt điều trị đều khỏe lại.',
+    // A spawning, a migration, another import lot (Grok's read).
+    'Những con trong đợt cá đẻ đều là cá bột.',
+    'Cá của đợt cá sinh sản đã tách riêng.',
+    'Những con trong đợt mới đẻ còn rất nhỏ.',
+    'Cá trong đợt vừa đẻ đang bơi.',
+    'Những con trong đợt nhập cư bơi ngược sông.',
+    'Có vài con trong lô nhập khác.',
+    // Another import, a mixed one, the first, a calendar round, a wave, a later or earlier round, another lot (Grok's
+    // second read); a bare "đợt (lần) này", as often a spawning or a treatment.
+    'Có vài con trong đợt nhập khác.',
+    'Những con trong đợt hàng trộn thường nhỏ hơn.',
+    'Những con trong đợt nhập đầu tiên chỉ toàn cá bệnh.',
+    'Những con trong đợt hàng tháng thường nhỏ.',
+    'Những con trong đợt hàng loạt đều chết.',
+    'Cá trong đợt về sau lớn hơn hẳn.',
+    'Cá trong đợt về trước nhỏ hơn.',
+    'Đôi khi có vài con trong lô cá hoang dã khác.',
+    'Những con trong lô trước nhỏ hơn.',
+    'Có vài con trong lô loài khác.',
+    'Những con trong lô cá nhập về khác.',
+    'Những con trong đợt này đều là cá bột.',
+    'Các con trong đợt này đều khỏe lại sau khi tắm muối.',
+    'Những con trong đợt lần này dài khoảng 5 cm.',
+    // Just in, but another, an earlier or a later one, a migration, or a lot nearby (Grok's third read).
+    'Những con trong lô nhập về lần trước nhỏ hơn.',
+    'Những con trong đợt mới nhập về khác thường nhỏ hơn.',
+    'Những con trong đợt mới nhập đầu tiên chỉ toàn cá bệnh.',
+    'Những con trong đợt vừa về sau lớn hơn hẳn.',
+    'Những con trong lô gần đó nhỏ hơn hẳn.',
+    // Just in, but an earlier or a later one, told in words no list of others can hold (Grok's fourth read).
+    'Những con trong lô nhập về nọ nhỏ hơn.',
+    'Những con trong lô nhập về năm ngoái nhỏ hơn.',
+    'Những con trong lô nhập về đã lâu không còn.',
+    'Những con trong đợt mới nhập năm ngoái nhỏ hơn.',
+    'Những con trong lô nhập về đợt tới nhỏ hơn.',
+    // Words as often the start of something else: a time, leftovers, a maybe, another round, a breed, brought back
+    // (Grok's fifth read).
+    'Những con trong lô nhập về khá lâu rồi.',
+    'Những con trong lô nhập về rất lâu không còn.',
+    'Những con trong lô nhập về hơi lâu rồi.',
+    'Những con trong lô nhập về được vài năm.',
+    'Những con trong lô nhập về còn lại từ năm ngoái.',
+    'Những con trong lô không phải của đợt này.',
+    'Những con trong lô chưa được nhập về.',
+    'Những con trong lô nhập về không phải hàng mới.',
+    'Những con trong lô nhập về có thể là cá của đợt trước.',
+    'Những con trong lô là cá của đợt trước.',
+    'Những con trong lô là mẫu vật bảo tàng.',
+    'Những con trong lô chỉ là cá của đợt trước.',
+    'Những con trong lô thì thuộc đợt nhập trước.',
+    'Những con trong lô cũng là cá của năm ngoái.',
+    'Đôi khi có vài con trong lô giống khác.',
+    'Những con trong lô mang về từ năm ngoái.',
+    // A hedge, a time, a longer while, a smaller lot, a recovery, a stop before another clause (Grok's sixth read).
+    'Những con trong lô gần như là cá của đợt trước.',
+    'Những con trong lô nhập về gần như là cá của đợt trước.',
+    'Những con trong lô nhập về khoảng 2 năm trước.',
+    'Cá trong lô chừng 3 tháng là bán hết.',
+    'Những con trong lô nhập về dài lâu rồi.',
+    'Những con trong lô dài hơn một năm mới lớn hẳn.',
+    'Những con của lô nhỏ hơn toàn là cá của đợt trước.',
+    'Những con trong lô đều khỏe lại sau đợt bệnh.',
+    'Những con trong lô; chúng là cá của năm ngoái.',
   ]
   const dealer = (text: string) => fitRules(page(`<p>${text}</p>`, { kind: 'species' })).filter(f => f.check === 'source' && f.why.startsWith('a dealer'))
   for (const t of news) expect(dealer(t).length, t).toBeGreaterThan(0)
@@ -535,4 +645,27 @@ test('a dealer\'s own current batch or stock is the source check\'s; trade histo
   expect(fitRules(page('<h3>Cây về yếu thì chuyện gì đã xảy ra</h3><p>Cây ở lô này nằm ngoài nước khá lâu và được cất trong tủ lạnh trước khi trồng.</p>', { kind: 'species' })).filter(f => f.why.startsWith('a dealer'))).toEqual([])
   // Only Vietnamese, for now.
   expect(fitRules(page('<p>Bây giờ dạng thuần đã có hàng trở lại.</p>', { lang: 'id', path: '/id/panduan/g/' })).filter(f => f.why.startsWith('a dealer'))).toEqual([])
+})
+
+// The Writing Lead, 14 Nov 2026: the glowlight tetra's "Lá dẻ gai hay lá sồi đều dùng được" passed the read.
+test('the elsewhere check names leaves and wood keepers here don\'t buy or gather, and nothing to use instead', () => {
+  expect(fitPrompt('vi')).toMatch(/- elsewhere: [^\n]*Leaves, wood and other things for the tank that keepers in Vietnam don't buy or gather, such as beech or oak leaves and wood from European trees: an elsewhere finding\. Quote the words\. Not:/)
+  // Nothing to use instead: a writer given "lá bàng" would say what the source didn't (the Writing Lead).
+  expect(fitPrompt('vi')).not.toContain('lá bàng')
+  // It names Vietnam and what keepers there use: no other language's reader is judged by it (Astra's read).
+  for (const lang of ['id', 'th', 'ms'] as const) {
+    expect(fitPrompt(lang), lang).not.toContain('Leaves, wood and other things')
+    expect(fitPrompt(lang), lang).not.toContain('{{LEAVES_NOTE}}')
+  }
+})
+
+// The chief of staff, 14 Nov 2026: on a guide written from the video above it, the video's build told as a worked example
+// that names its own size and figures is the guide's own, not the source talking (the Writing Lead's words).
+test('a video guide\'s read takes the video\'s build told as a worked example; no other page\'s does', () => {
+  expect(fitPrompt('vi', 'guides', true)).toContain('On a guide written from the video above it: the video\'s build written as an example that names its own size and figures ("Ví dụ, một bể dài 45 cm…"')
+  expect(fitPrompt('vi', 'guides', true)).toContain('Still a finding: a first-person story, a bare "bể này", "ở đây", "lần này" or "hôm đó", "bể mẫu"')
+  for (const [lang, kind, video] of [['vi', 'guides', false], ['vi', 'species', false], ['th', 'guides', true]] as const) {
+    expect(fitPrompt(lang, kind, video)).not.toContain('On a guide written from the video')
+    expect(fitPrompt(lang, kind, video)).not.toContain('{{VIDEO_NOTE}}')
+  }
 })

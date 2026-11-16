@@ -5,12 +5,12 @@ import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { LlmError } from '../src/claude'
 import { fitRules } from '../src/fit'
 import type { Page } from '../src/pages'
 import { logReviews, readReviews } from '../src/review-log'
-import { chaptersFrom, crowdLines, lowVideoGuides, parseTranscript, recheckedGuides, retry403, reviewDraft, storyboardInterval, videoGuides, ytApi, type VideoMeta, type YouTube } from '../src/youtube'
+import { chaptersFrom, crowdLines, editDraft, flatEntries, lowVideoGuides, parseTranscript, recheckedGuides, retry403, reviewDraft, storyboardInterval, videoGuides, ytApi, ytDlp, type VideoMeta, type YouTube } from '../src/youtube'
 
 const ev = (s: number, text: string) => ({ tStartMs: s * 1000, segs: [{ utf8: text }] })
 
@@ -568,6 +568,40 @@ test('ytApi: playlist pages and video details from the Data API, with the key; p
   expect(asked).toHaveLength(4)
 })
 
+test("ytApi: an email address in a playlist's or a video's title is taken out before anything stores it (the chief of staff, 16 Nov)", async () => {
+  const get = async (u: string) => {
+    if (u.includes('/playlists?')) return { items: [{ snippet: { title: 'Bettas fishroom@example.com', channelTitle: 'C', channelId: 'UC1' } }] }
+    if (u.includes('/playlistItems?')) return { items: [{ snippet: { title: 'Part 1 (fishroom@example.com)', resourceId: { videoId: 'a1' } } }] }
+    return { items: [{ snippet: { title: 'Part 1 (fishroom@example.com)', channelTitle: 'C', channelId: 'UC1', description: '', thumbnails: {} }, contentDetails: { duration: 'PT1M' }, status: { embeddable: true, privacyStatus: 'public' } }] }
+  }
+  const yt = ytApi('K', get)
+  expect(await yt.playlist('PL1')).toMatchObject({ title: 'Bettas', videos: [{ id: 'a1', title: 'Part 1' }] })
+  expect((await yt.video('a1')).title).toBe('Part 1')
+})
+
+test("yt-dlp's reader, used with no API key: an email address in a playlist's, its videos' or a video's title is taken out before anything stores it (the chief of staff, 16 Nov)", async () => {
+  // A stand-in yt-dlp first on the path, answering the playlist and the video calls; nothing reaches YouTube.
+  const bin = await mkdtemp(join(tmpdir(), 'aq-yt-dlp-'))
+  await writeFile(join(bin, 'playlist.json'), JSON.stringify({ title: 'Bettas fishroom@example.com', entries: [{ id: 'a1', title: 'Part 1 (fishroom@example.com)' }] }))
+  await writeFile(join(bin, 'video.json'), JSON.stringify({ title: 'Part 1 (fishroom@example.com)', duration: 60, availability: 'public', language: 'en' }))
+  await writeFile(join(bin, 'yt-dlp'), `#!/bin/sh\ncase "$*" in *--flat-playlist*) cat "${bin}/playlist.json" ;; *) cat "${bin}/video.json" ;; esac\n`, { mode: 0o755 })
+  const path = process.env.PATH
+  process.env.PATH = `${bin}:${path}`
+  vi.stubGlobal('fetch', async () => ({ ok: true }))
+  try {
+    expect(await ytDlp.playlist('PL1')).toMatchObject({ title: 'Bettas', videos: [{ id: 'a1', title: 'Part 1' }] })
+    expect((await ytDlp.video('a1')).title).toBe('Part 1')
+  } finally {
+    process.env.PATH = path
+    vi.unstubAllGlobals()
+  }
+})
+
+test("yt-dlp's searches and a channel's playlists: an email address in a found title is taken out before anything stores it (the chief of staff, 16 Nov)", () => {
+  expect(flatEntries({ channel: 'C', entries: [{ id: 'a1', title: 'Wild bettas | fishroom@example.com' }, { id: 'a2', title: 'Discus care' }, { title: 'no id' }] }))
+    .toEqual([{ id: 'a1', title: 'Wild bettas', channel: 'C' }, { id: 'a2', title: 'Discus care', channel: 'C' }])
+})
+
 test('chapters: only when the description lists at least three, from 0:00, in order', () => {
   expect(chaptersFrom('1:00 a\n2:00 b\n3:00 c')).toEqual([])
   expect(chaptersFrom('0:00 a\n2:00 b')).toEqual([])
@@ -593,4 +627,16 @@ test('videos follow-up pictures stop on admission or usage, but can follow the w
   expect(videoBudgetStopped(r)).toBe(false)
   expect(videoBudgetStopped({ ...r, stopped: 'not started' })).toBe(true)
   expect(videoBudgetStopped({ ...r, errors: ["claude failed: the engine's daily limit reached for videos"] })).toBe(true)
+})
+
+// Astra's read of 14 Nov 2026: the editor a guide's slip goes to kept every idea, a story of the day too, which the writer,
+// its reviewer and the mender drop (the Writing Lead, 14 Nov 2026).
+test('the editor of a guide that names its video drops a story of the day, and writes the video\'s tank as an example', async () => {
+  const prompts: string[] = []
+  const llm = (async (a: { prompt: string }) => { prompts.push(a.prompt); return {} }) as never
+  const d = { relevant: true, kind: 'howto', title: 'T', summary: ['a'], body: '<p>Trong video, hôm đó làm đến tối.</p>', faq: [], chapters: [] }
+  await editDraft(llm, d as never)
+  expect(prompts[0]).toContain('câu chỉ kể chuyện hôm làm ("Hôm đó làm đến tối") thì bỏ')
+  expect(prompts[0]).toContain('viết thành một ví dụ tự nói rõ cỡ bể ("Ví dụ, một bể dài 45 cm…")')
+  expect(prompts[0]).not.toContain('thì viết lại thành lời nói thẳng')
 })
