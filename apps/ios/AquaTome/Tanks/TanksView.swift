@@ -213,6 +213,8 @@ private struct TankDetail: View {
               .frame(maxWidth: .infinity)
               .listRowBackground(Color.clear)
               .listRowSeparator(.hidden)
+              // A row with a link gets List's chevron, outside the capsule (as Tìm's kit grid did).
+              .navigationLinkIndicatorVisibility(.hidden)
           }
         }
         // As the site lists them: fish (with how many), then plants, each opening its page (TankLife.swift).
