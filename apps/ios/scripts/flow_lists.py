@@ -126,7 +126,7 @@ TANKS_TAB = ['TanksFlowTests', 'TankLifeFlowTests', 'TankCheckFlowTests', 'Accou
              'NativePageFlowTests/testAToolItNamesOpensItsTab', 'HandbookFlowTests/testFiltersTheFishToMyTank',
              'HandbookFlowTests/testFiltersThePlantsToTheTanksLight',
              'ReaderPostFlowTests/testABlockedPosterIsListedInTheAccountSheet', 'TankVolumeFlowTests',
-             'TankMatesFlowTests', 'TelemetryFlowTests'] + LIGHTS_ON_TANKS
+             'TankMatesFlowTests', 'TelemetryFlowTests', 'ChatFlowTests/testASavedTanksChatOpensOnceTheAccountHoldsIt'] + LIGHTS_ON_TANKS
 KEPT_ROW = 'OfflineFlowTests/testTheAccountSheetCountsTheKeptPagesAndOpensTheirShelfOnTim'
 ACCOUNT_SHEET = ['AccountFlowTests', 'ReaderPostFlowTests', 'FishIdFlowTests', 'OwnerFlowTests', 'TelemetryFlowTests',
                  'ProfilePictureFlowTests'] + shots('account')

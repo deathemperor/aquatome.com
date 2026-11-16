@@ -835,6 +835,39 @@ final class ChatFlowTests: XCTestCase {
     XCTAssertTrue(element(app, "chat-answer").waitForExistence(timeout: 30), "no whole answer")
   }
 
+  /// "Hỏi về bể này" on a saved tank, once the account holds it: none signed out or before the tank's first sync; then the
+  /// chat about it, its card naming the tank and what's in it, and its own title, starters and box (the chief, Thu 19).
+  func testASavedTanksChatOpensOnceTheAccountHoldsIt() {
+    let app = launch("-seed-tanks", "life")
+    app.openTab("Bể của tôi")
+    let tank = app.buttons.matching(identifier: "tank").matching(NSPredicate(format: "label BEGINSWITH %@", "Bể cá neon")).firstMatch
+    XCTAssertTrue(tank.waitForExistence(timeout: 5), "no seeded tank")
+    tank.tap()
+    let entry = element(app, "chat-entry")
+    XCTAssertTrue(element(app, "facts").waitForExistence(timeout: 5), "the tank didn't open")
+    XCTAssertFalse(entry.exists, "the tank's chat offered signed out: the Worker can't read a tank the account doesn't hold")
+    app.pageBack.tap()
+    // Signed in: the first sync takes the tank to the account, and then its chat is offered.
+    app.openAccount()
+    let apple = element(app, "apple-sign-in")
+    XCTAssertTrue(apple.waitForExistence(timeout: 5), "no sign-in in the sheet")
+    apple.tap()
+    XCTAssertTrue(app.staticTexts["account-status"].waitForExistence(timeout: 10), "not signed in")
+    let synced = expectation(for: NSPredicate { _, _ in (Int(app.staticTexts["account-status"].value as? String ?? "") ?? 0) >= 1 }, evaluatedWith: nil)
+    XCTAssertEqual(XCTWaiter().wait(for: [synced], timeout: 10), .completed, "no sync after signing in")
+    app.closeAccount()
+    tank.tap()
+    XCTAssertTrue(entry.waitForExistence(timeout: 5), "no Hỏi về bể này once the account holds the tank")
+    XCTAssertEqual(entry.label, "Hỏi về Bể cá neon", "VoiceOver doesn't name the tank")
+    entry.tap()
+    XCTAssertTrue(app.staticTexts["Hỏi gì về bể này?"].waitForExistence(timeout: 5), "not the tank's empty screen")
+    let about = element(app, "chat-about")
+    XCTAssertTrue(about.label.contains("Bể cá neon"), "the card doesn't name the tank: \(about.label)")
+    XCTAssertTrue(about.label.contains("Cá neon × 12"), "the card doesn't say what's in it: \(about.label)")
+    XCTAssertTrue(app.buttons["Nuôi thêm được cá gì?"].exists, "not the tank's starters")
+    XCTAssertEqual(element(app, "chat-box").placeholderValue, "Hỏi về bể này…")
+  }
+
   private func launch(_ more: String...) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-fake-accounts", "on",

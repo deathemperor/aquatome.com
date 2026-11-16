@@ -153,6 +153,15 @@ func facts(_ t: Tank) -> [String] {
   return out
 }
 
+/// What's in a tank, for its chat's card: its fish with how many, then its plants, by their names in the handbook (the
+/// id until the index is here), as its page lists them; beyond three, "và n loài khác". Nil for an empty tank.
+@MainActor func tankContents(_ t: Tank, name: (String) -> String) -> String? {
+  let all = t.species.map { s in s.count.map { "\(name(s.id)) × \($0)" } ?? name(s.id) } + t.plants.map(name)
+  guard !all.isEmpty else { return nil }
+  let shown = all.prefix(3).joined(separator: ", ")
+  return all.count > 3 ? shown + " " + String(localized: "và \(all.count - 3) loài khác") : shown
+}
+
 private struct TankDetail: View {
   let id: String
   @Environment(TanksModel.self) private var tanks
@@ -164,6 +173,8 @@ private struct TankDetail: View {
   /// The chat's check of this tank, opened from its answer.
   @State private var trial: TankTrial?
   @Environment(TelemetryModel.self) private var telemetry
+  @Environment(ChatStore.self) private var chat
+  @Environment(AccountModel.self) private var account
 
   var body: some View {
     ScrollViewReader { proxy in
@@ -181,6 +192,8 @@ private struct TankDetail: View {
     .ownerScreen("tank")
   }
 
+  private func contents(_ t: Tank) -> String? { tankContents(t) { handbook.page($0)?.name ?? $0 } }
+
   @ViewBuilder private var tank: some View {
     if let t = tanks.tanks.first(where: { $0.id == id }) {
       let lights = tanks.devices(in: t).filter { $0.kind == "light" }
@@ -189,6 +202,16 @@ private struct TankDetail: View {
           let f = facts(t)
           Text(f.isEmpty ? String(localized: "Chưa có kích thước.") : f.joined(separator: " · ")).accessibilityIdentifier("facts")
           if let n = t.notes { Text(n).accessibilityIdentifier("notes") }
+        }
+        // "Hỏi về bể này": where chat is on and the account held this tank at its last sync (the Worker reads the tank
+        // from the account's copy, so one added since or never synced can't be asked about yet).
+        if chat.on, account.holds(t) {
+          Section {
+            AskEntry(route: ChatRoute(tank: t.id, name: t.name, contents: contents(t)))
+              .frame(maxWidth: .infinity)
+              .listRowBackground(Color.clear)
+              .listRowInsets(EdgeInsets())
+          }
         }
         // As the site lists them: fish (with how many), then plants, each opening its page (TankLife.swift).
         TankLifeSections(tank: t, sheet: $lifeSheet)
