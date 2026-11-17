@@ -434,6 +434,14 @@ final class HandbookModel {
         home?.chips[i] = .init(id: "dia", name: "Dĩa", order: 1, count: 2, members: ["symphysodon-aequifasciatus", "pigeon-blood-discus"],
                                img: "https://media.aquatome.com/a/dia-large.webp", imgOf: "pigeon-blood-discus")
       }
+      // `-familiar N`: Khám phá's fish shelf runs long, N fish after the fixture's own, as the hobbyists' list does. Before
+      // the photo flags below, so they give these fish a photo too (the owner's glass trial check, 17 Nov).
+      if let n = args.firstIndex(of: "-familiar").flatMap({ $0 + 1 < args.count ? Int(args[$0 + 1]) : nil }), n > 0 {
+        let more = (1...n).map { HandbookIndex.Item(kind: .fish, contentId: "quen-\($0)", name: "Cá quen \($0)", sub: "Genus familiaris", path: "/vi/ca/ca-quen-\($0)/", group: "tetras") }
+        items += more
+        let browse = HandbookIndex.Home.Browse(fish: (home?.fish ?? []) + more.map(\.path), plants: home?.plants ?? [], guides: home?.guides ?? [])
+        home?.browse = browse
+      }
       // `-wide-pictures`: each fish and plant has a photo (a wide stand-in, `-fixed-pictures`) with its fish's box across
       // nearly all of it, and each group one: a photo the frame rule shows whole wherever it goes (WholePhotoFlowTests).
       if args.contains("-wide-pictures") {
@@ -459,13 +467,6 @@ final class HandbookModel {
           o["img"] = "https://aquatome.com/img/square-\(i.contentId ?? i.name)-480.webp"
           return (try? JSONSerialization.data(withJSONObject: o)).flatMap { try? JSONDecoder().decode(HandbookIndex.Item.self, from: $0) } ?? i
         }
-      }
-      // `-familiar N`: Khám phá's fish shelf runs long, N fish after the fixture's own, as the hobbyists' list does.
-      if let n = args.firstIndex(of: "-familiar").flatMap({ $0 + 1 < args.count ? Int(args[$0 + 1]) : nil }), n > 0 {
-        let more = (1...n).map { HandbookIndex.Item(kind: .fish, contentId: "quen-\($0)", name: "Cá quen \($0)", sub: "Genus familiaris", path: "/vi/ca/ca-quen-\($0)/", group: "tetras") }
-        items += more
-        let browse = HandbookIndex.Home.Browse(fish: (home?.fish ?? []) + more.map(\.path), plants: home?.plants ?? [], guides: home?.guides ?? [])
-        home?.browse = browse
       }
       if args.contains("-plan") { home?.days = HandbookIndex.fixtureDays }
       // `-site-telemetry`: the site takes the app's anonymous telemetry (the fixed index says nothing of it otherwise).
