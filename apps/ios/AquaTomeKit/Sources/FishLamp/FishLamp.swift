@@ -106,6 +106,11 @@ public enum FishLamp {
     return b
   }
 
+  /// Byte 0 from the one count the lamp's card and the master button share (`last`, kept by the app), or, before either
+  /// has taken one from it, from the card's own last (`card`), kept before the count was shared: so neither sends the
+  /// other's last again, and a phone updated goes on from the card's.
+  public static func sequence(shared last: UInt8?, card: UInt8?) -> UInt8 { sequence(after: last ?? card ?? 0) }
+
   /// When a slider's or colour wheel's value is broadcast: once the finger has paused for `pause`, or at once when it
   /// lifts, and never sooner than `gap` after the last broadcast ends (`lastEnded` is ahead while one is on air). The
   /// caller sends only the latest value and drops any older one still waiting. Fish lamp's own slider sent nine steps in

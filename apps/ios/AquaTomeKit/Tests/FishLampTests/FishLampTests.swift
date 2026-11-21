@@ -123,6 +123,21 @@ private func hex(_ b: ArraySlice<UInt8>) -> String { b.map { String(format: "%02
   #expect(FishLamp.sequence(after: 0xFF) < 0x80)
 }
 
+// The card's and the master button's built commands take byte 0 from one count, started from the card's own last: the
+// first goes on from the card's, each after from the last taken, by either; never the last again (Fable, 21 Nov).
+@Test func theCardAndTheButtonShareOneByteZero() {
+  let card: UInt8 = 9
+  let first = FishLamp.sequence(shared: nil, card: card)
+  #expect(first == FishLamp.sequence(after: card) && first != card)
+  // The button's put-back, then the card's next: each after the one before, whatever the card had kept.
+  let button = FishLamp.sequence(shared: first, card: card)
+  let next = FishLamp.sequence(shared: button, card: card)
+  #expect(button == FishLamp.sequence(after: first) && next == FishLamp.sequence(after: button))
+  #expect(Set([card, first, button, next]).count == 4)
+  // Neither ever kept one: from 0.
+  #expect(FishLamp.sequence(shared: nil, card: nil) == FishLamp.sequence(after: 0))
+}
+
 // A slider's value goes out once the finger pauses, or at once when it lifts, and never sooner than the gap after the last
 // broadcast ends, even one still on air.
 @Test func aSlidersValueGoesOnPauseOrLiftAndNotBeforeTheGap() {

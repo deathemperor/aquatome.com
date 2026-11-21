@@ -113,8 +113,8 @@ enum LampMemory {
   /// other's last again (whether the light drops one it has seen lately is open, FishLamp.sequence). `card`: the card's
   /// own last, kept before this count was shared, which it starts from.
   static func nextByte(after card: UInt8?) -> UInt8 {
-    let last = (UserDefaults.standard.object(forKey: byteKey) as? Int).map { UInt8(truncatingIfNeeded: $0) } ?? card ?? 0
-    let b = FishLamp.sequence(after: last)
+    let last = (UserDefaults.standard.object(forKey: byteKey) as? Int).map { UInt8(truncatingIfNeeded: $0) }
+    let b = FishLamp.sequence(shared: last, card: card)
     UserDefaults.standard.set(Int(b), forKey: byteKey)
     return b
   }
@@ -236,7 +236,8 @@ final class LampSender {
       try? await Task.sleep(for: LoveEcologyModel.seconds)
       LampRadio.stop(by: self)
     }
-    LampMemory.remember(c, look: look)
+    // The look only when its frame went: one that couldn't be built went back as the recordings say (Fable, 21 Nov).
+    LampMemory.remember(c, look: list.map(\.id) == Self.recordings(c).map(\.id) ? nil : look)
     return nil
   }
 }

@@ -57,7 +57,8 @@ final class MasterFlowTests: XCTestCase {
 
   /// The card's yellow below 100%, then a wheel colour: each press's end puts the lamp back as the card left it, at the
   /// card's level and in the wheel's colour, not as a recording has it (Codex, 20 Nov: it went back at full, and a
-  /// wheel colour as plain "on"). Built as the card builds its sends, with the next byte 0 of the count the card shares.
+  /// wheel colour as plain "on"). Built as the card builds its sends (byte 0's shared count: the kit's
+  /// `theCardAndTheButtonShareOneByteZero`). What went is read from the button's own sends, not its log alone.
   func testTheEndPutsTheLampBackAtTheCardsLevelAndInTheWheelsColour() {
     let app = launch(["-master-ends-in", "6"])
     // Before any colour, the slider sends white at its level; then yellow at it.
@@ -68,8 +69,9 @@ final class MasterFlowTests: XCTestCase {
     make(app, end: "tap", light: true)
     tap(app, "master-start")
     expect(app, "master-log", contains: "lamp on+white", timeout: 40)
-    expect(app, "master-log", contains: "lamp back on+yellow@\(n)", timeout: 40)
-    expect(app, "master-lamp-sent", contains: "on+yellow@\(n)")
+    // At that level exactly (`@35`, not `@3`): the log's lines end at " | ", the sends at "+".
+    matches(app, "master-log", ".*lamp back on\\+yellow@\(n)( \\|.*|$)", timeout: 40)
+    matches(app, "master-lamp-sent", "(.*\\+)?on\\+yellow@\(n)(\\+.*|$)")
     XCTAssertTrue(element(app, "master-start").waitForExistence(timeout: 20), "not ready again")
     // A colour from the wheel at that level, and the button again: back on in it.
     top(app)
@@ -86,9 +88,9 @@ final class MasterFlowTests: XCTestCase {
     XCTAssertTrue(sent.hasSuffix("@\(n)"), "the card's wheel send not at its level: \(sent)")
     top(app)
     tap(app, "master-start")
-    let back = NSPredicate(format: "label MATCHES %@", ".*lamp back on\\+\(sent)( \\|.*|$)")
-    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: back, object: element(app, "master-log"))], timeout: 60), .completed,
-                   "not back in the card's wheel colour \(sent): \(element(app, "master-log").label)")
+    matches(app, "master-log", ".*lamp back on\\+\(sent)( \\|.*|$)", timeout: 60)
+    // And it went: the button's last sends are "on" then that colour (Fable, 21 Nov: the log names what it would send).
+    matches(app, "master-lamp-sent", ".*\\+on\\+\(sent)", timeout: 10)
   }
 
   /// The card's send cut short by the button's lamp step isn't shown as gone, nor as not sent: it may have reached the
@@ -805,6 +807,10 @@ final class MasterFlowTests: XCTestCase {
 
   /// Back to the top of Đèn before a shot, as the taps scroll it up (at the largest text the card's heading goes under
   /// the bar). Only on the tab itself: a drag down on a sheet would close it.
+  private func top(_ app: XCUIApplication) {
+    for _ in 0..<3 { app.swipeDown(velocity: .fast) }
+  }
+
   /// The card's slider dragged to about `position` (0 to 1) in one movement and let go, and the value it landed on.
   private func slide(_ app: XCUIApplication, _ id: String, to position: CGFloat) -> String {
     let s = reveal(app, id)
@@ -814,8 +820,13 @@ final class MasterFlowTests: XCTestCase {
     return element(app, id).value as? String ?? ""
   }
 
-  private func top(_ app: XCUIApplication) {
-    for _ in 0..<3 { app.swipeDown(velocity: .fast) }
+  /// `id`'s label matches `pattern` (NSPredicate's MATCHES: the whole label) within `timeout`.
+  private func matches(_ app: XCUIApplication, _ id: String, _ pattern: String, timeout: TimeInterval = 5,
+                       file: StaticString = #filePath, line: UInt = #line) {
+    let e = element(app, id)
+    let p = NSPredicate(format: "label MATCHES %@", pattern)
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: p, object: e)], timeout: timeout), .completed,
+                   "\(id): not \(pattern): \(e.label)", file: file, line: line)
   }
 
   /// The app on Đèn as the owner, the stand-in Tuya cloud's keys entered and the master flows' tank with its strips.

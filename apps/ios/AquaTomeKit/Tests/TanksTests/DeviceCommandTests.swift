@@ -229,8 +229,9 @@ func theLampGoesBackAtTheCardsLevel() {
   // Left off, a look kept from before says nothing: back off.
   let off = back(lampWhite, DeviceCommand(device: lampId, on: false), yellow35)
   #expect(off?.command == DeviceCommand(device: lampId, on: false) && off?.look == nil)
-  // A look kept with another colour than the command's says nothing of it.
-  #expect(back(lampWhite, DeviceCommand(device: lampId, on: true, colour: "red"), yellow35)?.look == nil)
+  // A look kept with another colour than the command's says nothing of it: back to red, as its recording.
+  let red = back(lampWhite, DeviceCommand(device: lampId, on: true, colour: "red"), yellow35)
+  #expect(red?.command == DeviceCommand(device: lampId, on: true, colour: "red") && red?.look == nil)
   // No look: as before, nothing when it's what the button sends.
   #expect(back(lampWhite, DeviceCommand(device: lampId, on: true, colour: "white"), nil) == nil)
   // A run kept before the look decodes, and reads it as none (not passed by failing to decode, Codex, 21 Nov).
@@ -238,6 +239,14 @@ func theLampGoesBackAtTheCardsLevel() {
   let kept = try? JSONDecoder().decode(MasterRun.Back.self, from: Data(old.utf8))
   #expect(kept?.command == DeviceCommand(device: "x", on: true, colour: "yellow"))
   #expect(kept != nil && kept?.look == nil)
+  // Owed from an earlier press, it keeps its look through the next press (Fable, 21 Nov).
+  let owed = MasterRun.Back(command: DeviceCommand(device: lampId, on: true, colour: "yellow"), look: yellow35)
+  let again = MasterRun(MasterButton(name: "x", steps: [lampWhite], minutes: 60), at: m0, before: { _ in nil },
+                        lamp: DeviceCommand(device: lampId, on: true, colour: "white"), owed: [owed]).back
+  #expect(again.count == 1 && again.first?.command == owed.command && again.first?.look == yellow35)
+  // And through a save of the run, as the phone keeps it across a launch.
+  let saved = (try? JSONEncoder().encode(owed)).flatMap { try? JSONDecoder().decode(MasterRun.Back.self, from: $0) }
+  #expect(saved == owed)
 }
 
 @Test("What an earlier press still owes stays owed, and for a device this press sets too it is what goes back")
