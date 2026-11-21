@@ -411,10 +411,6 @@ final class MasterModel {
   /// Noted once in a row: what is asked again and again (each tick) reads once.
   private func noteOnce(_ s: String) { if log.last != s { note(s) } }
 
-  /// A sign-out tapped and not yet answered: waits for its answer (its requests: a moment, longer only as one times
-  /// out), noted once; true if it waited. Then the owner is signed in still (it failed) or not (it went), and `owner`
-  /// and the gate say which: what came due meanwhile goes, or is withdrawn, as it would have without the wait. Withdrawn
-  /// at the tap, a step or a put-back stayed undone after a sign-out that failed (Codex, Fable, 21 Nov).
   /// `signOutAnswered`, for the lamp: the app away while it waited (iOS broadcasts nothing to the lamp from the
   /// background), kept in `awayMeanwhile`, and nothing more goes to the lamp. True while it may.
   private func lampMayGo(_ what: String) async -> Bool {
@@ -423,6 +419,10 @@ final class MasterModel {
     return !awayMeanwhile
   }
 
+  /// A sign-out tapped and not yet answered: waits for its answer (its requests: a moment, longer only as one times
+  /// out), noted once; true if it waited. Then the owner is signed in still (it failed) or not (it went), and `owner`
+  /// and the gate say which: what came due meanwhile goes, or is withdrawn, as it would have without the wait. Withdrawn
+  /// at the tap, a step or a put-back stayed undone after a sign-out that failed (Codex, Fable, 21 Nov).
   @discardableResult
   private func signOutAnswered(_ what: String) async -> Bool {
     guard signingOut() else { return false }

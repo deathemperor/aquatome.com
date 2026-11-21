@@ -467,6 +467,9 @@ def check(runs, left, reached, ran):
     assert reached([KIT + 'Sources/Plugs/NewSource.swift']) == {'PlugFlowTests'} | set(LIGHT_OUTLET)
     assert reached([APP + 'Plugs/PlugsSection.swift']) == reached([KIT + 'Sources/Plugs/NewSource.swift'])
     assert reached([APP + 'Plugs/PlugsModel.swift']) == reached([KIT + 'Sources/Plugs/NewSource.swift']) | set(STAND_IN_HAND)
+    # The owner's answer: its folder's flows, and the master button's and the Love Ecology card's, which send by it.
+    assert reached([KIT + 'Sources/AccountSync/OwnerAccess.swift']) == (reached([KIT + 'Sources/AccountSync/NewFile.swift'])
+                                                                        | {'MasterFlowTests'} | set(LOVE_ECOLOGY))
     # The anonymous statistics: their own folders run their flows, and a light connected is one of the events sent.
     for p in (APP + 'Telemetry/TelemetryModel.swift', KIT + 'Sources/Telemetry/Outbox.swift'):
         assert reached([p]) == {'TelemetryFlowTests'}, p

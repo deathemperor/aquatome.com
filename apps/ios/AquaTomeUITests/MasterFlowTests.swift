@@ -612,8 +612,9 @@ final class MasterFlowTests: XCTestCase {
     // Kết thúc's put-back waits for the sign-out's answer, and meanwhile a hand switches the light's outlet back on (the
     // stand-in cloud, at the test's gate, once the end has read the outlets). The sign-out fails: the outlets are read
     // again, and the one switched is left, said so. It was put back on the reading from before the wait (Fable, 21 Nov).
-    // The hand at a time after the press could come before the end's first reading, which then saw it (Codex, 21 Nov):
-    // its gate's fallback is ten minutes, so without the gate the hand never comes in this flow, and it fails.
+    // The hand at a time after the press could come before the end's first reading, which then saw it (Codex, 21 Nov).
+    // With `-test-gates` the hand waits for its gate alone; its time is ten minutes so that, were the stand-in's gate ever
+    // taken back to a plain timer, the hand wouldn't come in this flow and it would fail, not pass.
     let gates = Gates()
     let app = launch(["-master-back-wait", "120", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path,
                       "-stand-in-hand", "switch_1=on,600"])
