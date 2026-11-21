@@ -312,7 +312,7 @@ final class MasterFlowTests: XCTestCase {
     let pressed = Date()
     app.openAccount()
     app.scrollToAndTap("sign-out")
-    XCTAssertTrue(signedOut(app), "still signed in")
+    XCTAssertTrue(app.signedOut(), "still signed in")
     // Past the step's turn, signed out; then the owner again, to read the card.
     let out = Date().timeIntervalSince(tapped)
     XCTAssertLessThan(out, stepWait, "signed out \(Int(out)) s after the press, the step due at \(Int(stepWait)) s: the step went signed in, and this proves nothing")
@@ -355,7 +355,7 @@ final class MasterFlowTests: XCTestCase {
     expect(app, "master-log", contains: "switch_3 off", timeout: 20)
     app.openAccount()
     app.scrollToAndTap("sign-out")
-    XCTAssertTrue(signedOut(app), "still signed in")
+    XCTAssertTrue(app.signedOut(), "still signed in")
     RunLoop.current.run(until: Date().addingTimeInterval(35))
     app.signInWithStandInApple()
     app.openTab("Đèn")
@@ -378,7 +378,7 @@ final class MasterFlowTests: XCTestCase {
     expect(app, "master-lamp-asked", contains: "on", timeout: 15)
     app.openAccount()
     app.scrollToAndTap("sign-out")
-    XCTAssertTrue(signedOut(app), "still signed in")
+    XCTAssertTrue(app.signedOut(), "still signed in")
     // Past the wait, so the answer comes while signed out (Fable, 17 Nov: 20 s was tight for a busy runner).
     RunLoop.current.run(until: Date().addingTimeInterval(45))
     app.signInWithStandInApple()
@@ -399,7 +399,7 @@ final class MasterFlowTests: XCTestCase {
     tap(app, "master-start")
     app.openAccount()
     app.scrollToAndTap("sign-out")
-    XCTAssertTrue(signedOut(app), "still signed in")
+    XCTAssertTrue(app.signedOut(), "still signed in")
     app.signInWithStandInApple()
     app.openTab("Đèn")
     expect(app, "master-problems", contains: "Chưa gửi vì bạn đã đăng xuất.", timeout: 60)
@@ -430,7 +430,7 @@ final class MasterFlowTests: XCTestCase {
     let stepped = Date()
     app.openAccount()
     app.scrollToAndTap("sign-out")
-    XCTAssertTrue(signedOut(app), "still signed in")
+    XCTAssertTrue(app.signedOut(), "still signed in")
     let out = Date().timeIntervalSince(tapped)
     XCTAssertLessThan(out, endsIn, "signed out \(Int(out)) s after the press, its end due at \(Int(endsIn)) s: the end came signed in, and this proves nothing")
     // Past the end, signed out.
@@ -849,22 +849,6 @@ final class MasterFlowTests: XCTestCase {
   private func add(_ app: XCUIApplication, _ id: String) {
     tap(app, "master-add")
     tap(app, id)
-  }
-
-  /// Apple's button on the Tài khoản sheet, signed out. Signed out at the sheet's foot (`sign-out` scrolled to), its ways
-  /// to sign in are at its top, which a sheet this long no longer draws from there (as AccountFlowTests' `reached`).
-  private func signedOut(_ app: XCUIApplication) -> Bool {
-    let apple = element(app, "apple-sign-in")
-    // Landed first, within main's 10 s: "Đăng xuất" is drawn only while signed in. Only then scrolled back up, so a drag
-    // never reaches the sheet's top before the sign-out has landed and pulls the sheet down (Fable, 21 Nov).
-    guard element(app, "sign-out").waitForNonExistence(timeout: 10) else { return apple.exists }
-    if apple.waitForExistence(timeout: 2) { return true }
-    repeatUntil(apple.exists, times: 8) {
-      app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).press(
-        forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)), withVelocity: .fast,
-        thenHoldForDuration: 0.2)
-    }
-    return apple.exists
   }
 
   private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
