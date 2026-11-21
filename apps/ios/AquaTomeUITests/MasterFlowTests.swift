@@ -470,25 +470,40 @@ final class MasterFlowTests: XCTestCase {
   func testAStepDueAfterTheSignOutTapDoesntGoWhileTheServerAnswers() {
     // The fan's step and the sign-out's request each wait for the test (`-test-gates`): the step's turn comes after the
     // tap on "Đăng xuất" and before the server has answered it. It went then: the account was signed in until the answer.
+    // It waits for the answer now (its own note), and the sign-out done, it doesn't go.
     let gates = Gates()
     let app = launch(["-master-steps-wait", "120", "-sign-out-slow", "-test-gates", gates.path])
-    tap(app, "master-create")
-    add(app, "master-add-Quạt")
-    expect(app, "master-step-Quạt", contains: "Ổ cắm · Tắt")
-    tap(app, "master-end-60")
-    tap(app, "master-done")
+    fanButton(app)
     tap(app, "master-start")
-    app.openAccount()
-    app.scrollToAndTap("sign-out")
-    XCTAssertFalse(element(app, "apple-sign-in").waitForExistence(timeout: 3), "signed out before the server answered: this proves nothing")
-    app.closeAccount()
+    signOutHeld(app)
     gates.open("master-step")
-    expect(app, "master-problems", contains: "Chưa gửi vì bạn đã đăng xuất.", timeout: 20)
+    expect(app, "master-log", contains: "step waits for the sign-out's answer", timeout: 20)
     let log = element(app, "master-log")
-    XCTAssertFalse(log.exists && log.label.contains("switch_3"), log.exists ? log.label : "")
+    XCTAssertFalse(log.label.contains("switch_3"), "the step went while signing out: \(log.label)")
     gates.open("sign-out-answer")
     app.openAccount()
     XCTAssertTrue(element(app, "apple-sign-in").waitForExistence(timeout: 10), "still signed in after the server answered")
+    // The owner again, to read the card.
+    app.signInWithStandInApple()
+    app.openTab("Đèn")
+    expect(app, "master-problems", contains: "Chưa gửi vì bạn đã đăng xuất.", timeout: 40)
+    XCTAssertFalse(log.exists && log.label.contains("switch_3"), log.exists ? log.label : "")
+  }
+
+  func testAStepDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed() {
+    // As above, the sign-out failing (500): the owner still signed in, the step that waited for its answer goes. It was
+    // withdrawn at the tap, "Chưa gửi" though the owner never signed out (Fable, 21 Nov).
+    let gates = Gates()
+    let app = launch(["-master-steps-wait", "120", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path])
+    fanButton(app)
+    tap(app, "master-start")
+    signOutHeld(app)
+    gates.open("master-step")
+    expect(app, "master-log", contains: "step waits for the sign-out's answer", timeout: 20)
+    gates.open("sign-out-answer")
+    expect(app, "master-log", contains: "switch_3 off", timeout: 20)
+    let problems = element(app, "master-problems")
+    XCTAssertFalse(problems.exists && problems.label.contains("Chưa gửi"), problems.exists ? problems.label : "")
   }
 
   func testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes() {
@@ -552,6 +567,61 @@ final class MasterFlowTests: XCTestCase {
     expect(app, "master-log", contains: "switch_1 back on", timeout: 20)
     let problems = element(app, "master-problems")
     XCTAssertFalse(problems.exists && problems.label.contains("Chưa gửi"), problems.exists ? problems.label : "")
+  }
+
+  func testAPutBackThatWaitedForTheSignOutAcrossTheBackgroundLeavesTheLampForTraLai() {
+    // Kết thúc's first put-back waits for the sign-out's answer, and the app goes to the background meanwhile. The sign-out
+    // fails: the plugs go back, and the lamp waits for Trả lại near it, as after an end come while away. It was broadcast
+    // once the app came back, wherever the phone was (Fable, 21 Nov).
+    let gates = Gates()
+    let app = launch(["-master-back-wait", "120", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path])
+    make(app, end: "60", light: true)
+    tap(app, "master-start")
+    expect(app, "master-log", contains: "lamp on+white", timeout: 40)
+    expect(app, "master-log", contains: "switch_1 off")
+    tap(app, "master-end")
+    signOutHeld(app)
+    gates.open("master-back")
+    expect(app, "master-log", contains: "put-back waits for the sign-out's answer", timeout: 20)
+    XCUIDevice.shared.press(.home)
+    RunLoop.current.run(until: Date().addingTimeInterval(5))
+    gates.open("sign-out-answer")
+    app.activate()
+    expect(app, "master-problems", contains: "Đèn chưa về như cũ: đứng gần đèn rồi bấm Trả lại.", timeout: 40)
+    expect(app, "master-log", contains: "switch_1 back on")
+    expect(app, "master-log", lacks: "lamp back")
+  }
+
+  func testAnOutletSwitchedByHandWhileAPutBackWaitsForTheSignOutIsLeftAsItIs() {
+    // Kết thúc's put-back waits for the sign-out's answer, and meanwhile a hand switches the light's outlet back on (the
+    // stand-in cloud, 40 s after the press switched it off). The sign-out fails: the outlets are read again, and the one
+    // switched is left, said so. It was put back on the reading from before the wait (Fable, 21 Nov).
+    let hand: TimeInterval = 40
+    let gates = Gates()
+    let app = launch(["-master-back-wait", "120", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path,
+                      "-stand-in-hand", "switch_1=on,\(Int(hand))"])
+    tap(app, "master-create")
+    add(app, "master-add-Đèn")
+    tap(app, "master-step-Đèn")
+    tap(app, "master-choice-Tắt")
+    app.navigationBars.buttons.element(boundBy: 0).tap()
+    tap(app, "master-end-60")
+    tap(app, "master-done")
+    tap(app, "master-start")
+    expect(app, "master-log", contains: "switch_1 off", timeout: 40)
+    // The hand's 40 s run from the stand-in's command, before this.
+    let stepped = Date()
+    tap(app, "master-end")
+    let ended = Date().timeIntervalSince(stepped)
+    XCTAssertLessThan(ended, hand - 10, "Kết thúc \(Int(ended)) s after the step, near the hand's \(Int(hand)) s: the end may have read the hand's change, and this proves nothing")
+    signOutHeld(app)
+    gates.open("master-back")
+    expect(app, "master-log", contains: "put-back waits for the sign-out's answer", timeout: 20)
+    // Past the hand, then the sign-out's answer.
+    RunLoop.current.run(until: stepped.addingTimeInterval(hand + 5))
+    gates.open("sign-out-answer")
+    expect(app, "master-notes", contains: "Ổ Đèn đã đổi trong lúc chạy nên AquaTome để nguyên.", timeout: 40)
+    expect(app, "master-log", lacks: "switch_1 back")
   }
 
   func testALampStepBluetoothNeverAnswersIsGivenUpAndThePressEnds() {
@@ -657,6 +727,24 @@ final class MasterFlowTests: XCTestCase {
     tap(app, "master-end-\(end)")
     if let shots { shoot("sheet-\(shots)") }
     tap(app, "master-done")
+  }
+
+  /// A button with the fan's outlet off, ending in an hour.
+  private func fanButton(_ app: XCUIApplication) {
+    tap(app, "master-create")
+    add(app, "master-add-Quạt")
+    expect(app, "master-step-Quạt", contains: "Ổ cắm · Tắt")
+    tap(app, "master-end-60")
+    tap(app, "master-done")
+  }
+
+  /// "Đăng xuất" tapped, its request held by the stand-in server (`-sign-out-slow`): still signed in, then back on Đèn.
+  private func signOutHeld(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    app.openAccount()
+    app.scrollToAndTap("sign-out")
+    XCTAssertFalse(element(app, "apple-sign-in").waitForExistence(timeout: 3), "signed out before the server answered: this proves nothing",
+                   file: file, line: line)
+    app.closeAccount()
   }
 
   /// "Thêm thiết bị", then the device.

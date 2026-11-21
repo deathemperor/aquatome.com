@@ -92,12 +92,12 @@ let masterCardList = #"""
 - finish · `].unsent(unread) } }` · each owed put-back's line is the tank list's words (nothing on what went); one never tried is kept as one no try of which went, so that line isn't taken for a try (`Back.unsent`; Fable, 18 Nov); `mayHaveGone` of one tried is kept.
 - finish · `run = r` · Shown.
 - finish · `keep()` · Saved.
-- finish · `let read = board.listError == nil` · The list not read again: no outlet's state now is known, so none is sent (`.unread`).
+- finish · `var read: Bool { board.listError == nil }` · The list not read again: no outlet's state now is known, so none is sent (`.unread`). As read last: again after a wait for a sign-out's answer.
 - finish · `if let gone = switcher.gone(c) {` · Its device deleted from the tanks:
 - finish · `r.back[i].done = true` · done, nothing sent now;
 - finish · `r.back[i].problem = nil` · its line goes;
 - finish · `tell(gone)` · the note says the device is gone, not that nothing went.
-- finish · `if away && !byReader {` · The lamp, the end come while away and not Trả lại:
+- finish · `if away && !byReader || awayMeanwhile {` · The lamp, the end come while away and not Trả lại, or away while a put-back waited for a sign-out's answer:
 - finish · `r.back[i].failed(String(localized:` · nothing sent now; says the lamp isn't back, or, a try before it may have gone, that it's not known (`Back.failed`).
 - finish · `let unknown = String(localized:` · The note that it isn't known whether a command reached the outlet, AquaTome left it, look at it: for an outlet whose press step was only guessed, and for a heater after a put-back try that may have gone. True of this end, which sends it nothing.
 - finish · `let changed = b.guessed == true` · The note for an outlet the end leaves: that one, when only guessed;

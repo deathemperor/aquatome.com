@@ -147,7 +147,10 @@ SIGNING_OUT = ['MasterFlowTests/' + t for t in (
     'testSigningOutMidPressSendsNoMoreSteps', 'testSigningOutBetweenTheLampsOnAndItsColourSendsNoColour',
     'testSigningOutWhileBluetoothIsntReadySendsNothingToTheLamp', 'testSigningOutAndInAgainMidPressDoesntLetItGoOn',
     'testAnEndDueWhileSignedOutWaitsForTheOwner', 'testAStepDueAfterTheSignOutTapDoesntGoWhileTheServerAnswers',
-    'testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes', 'testAnEndCutShortByASignOutThatFailsPutsBackOnceItHasFailed')] + [
+    'testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes', 'testAnEndCutShortByASignOutThatFailsPutsBackOnceItHasFailed',
+    'testAStepDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed',
+    'testAPutBackThatWaitedForTheSignOutAcrossTheBackgroundLeavesTheLampForTraLai',
+    'testAnOutletSwitchedByHandWhileAPutBackWaitsForTheSignOutIsLeftAsItIs')] + [
     'LightFlowTests/' + t for t in (
     'testSigningOutDropsWhatWaits', 'testSigningOutOnAnotherTabStopsTheCardsSendOnAir',
     'testTheCardsSendOnAirStopsAtTheSignOutTap')]
@@ -158,6 +161,9 @@ LAMP_ANSWER = ['MasterFlowTests/testALampStepBluetoothNeverAnswersIsGivenUpAndTh
 SIGN_OUT_HELD = ['MasterFlowTests/testAStepDueAfterTheSignOutTapDoesntGoWhileTheServerAnswers',
                  'MasterFlowTests/testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes',
                  'MasterFlowTests/testAnEndCutShortByASignOutThatFailsPutsBackOnceItHasFailed',
+                 'MasterFlowTests/testAStepDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed',
+                 'MasterFlowTests/testAPutBackThatWaitedForTheSignOutAcrossTheBackgroundLeavesTheLampForTraLai',
+                 'MasterFlowTests/testAnOutletSwitchedByHandWhileAPutBackWaitsForTheSignOutIsLeftAsItIs',
                  'LightFlowTests/testTheCardsSendOnAirStopsAtTheSignOutTap']
 # The tanks tab: a tank's own flows, its plugs section and its hint that opens the Tài khoản sheet (where the account and
 # the posters blocked are, not here), a page's links and the handbook's tools that open it, and the lights kept on a tank.

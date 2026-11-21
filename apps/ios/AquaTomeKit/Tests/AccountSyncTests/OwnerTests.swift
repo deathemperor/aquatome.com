@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import Testing
 @testable import AccountSync
 import Tanks
@@ -964,6 +965,23 @@ func anEndedOwnersAnswerIsNotTheNextAccounts() async throws {
   await a.check()
   #expect(a.isOwner(for: "acct-b") == false && a.isOwner(for: "acct-a") == nil)
 }
+
+@MainActor @Test("The owner's answer for an account, watched before the account is asked about, is heard when it comes")
+func theAnswerForAnAccountIsHeardWhenItComes() async throws {
+  // Signed in, not asked about yet: what shows the owner's cards (the light's) reads nil, and must hear the answer. It
+  // didn't when the read stopped at the account not asked about (Fable, 21 Nov: the light's card stayed hidden).
+  let who = Who("acct-a")
+  let stub = Stub([(200, dashboardReply)])
+  let a = access(who, store()) { try await stub.send($0) }
+  let heard = Heard()
+  #expect(withObservationTracking { a.isOwner(for: "acct-a") } onChange: { heard.yes = true } == nil)
+  await a.check()
+  #expect(heard.yes)
+  #expect(a.isOwner(for: "acct-a") == true)
+}
+
+/// Set by an observation's change, told on the thread that made it.
+private final class Heard: @unchecked Sendable { var yes = false }
 
 @MainActor @Test("An answer that comes after the session changed is dropped: it never makes the owner, and never signs anyone out")
 func aLateAnswerIsDropped() async throws {

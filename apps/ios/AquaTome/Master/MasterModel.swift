@@ -161,6 +161,8 @@ final class MasterModel {
         for _ in 0..<240 where !(session >= pressed + n && owner() == true) { try? await Task.sleep(for: .milliseconds(500)) }
       }
       #endif
+      // A sign-out tapped and not yet answered: the step waits for its answer, then goes on as signed in or not.
+      await signOutAnswered("step")
       // Signed out, or no longer the owner's, since the press: the rest don't go. Each is checked against its outlet's
       // role and the owner as it goes, and again right before its command leaves (Switcher.send): CO2 is never switched
       // on, whatever changed since the press.
@@ -197,6 +199,7 @@ final class MasterModel {
   private func sendLamp(_ steps: [DeviceCommand], still: @escaping @MainActor @Sendable () -> Bool) async -> [MasterRun.Failed] {
     var failed: [MasterRun.Failed] = []
     for s in steps {
+      await signOutAnswered("lamp step")
       guard still() else {
         failed.append(.init(target: s.target, line: Self.signedOut))
         continue
@@ -240,10 +243,26 @@ final class MasterModel {
     }
     await switcher.plugs.refresh()
     let board = switcher.plugs.board
-    // The list not read again: no outlet's state now is known (the last list's is old), so none goes back.
-    let read = board.listError == nil
+    // The list not read again: no outlet's state now is known (the last list's is old), so none goes back. As read last:
+    // again after a wait for a sign-out's answer, below.
+    var read: Bool { board.listError == nil }
+    // Away while a put-back waited for a sign-out's answer: the lamp waits for Trả lại near it, as after an end come while
+    // away (Fable, 21 Nov).
+    var awayMeanwhile = false
     for b in r.pending {
       guard let i = r.back.firstIndex(of: b) else { continue }
+      #if DEBUG
+      if let backWait { try? await TestGate.wait("master-back", or: .seconds(backWait)) }
+      #endif
+      // A sign-out tapped and not yet answered: the put-back waits for its answer. Failed, the owner still signed in, it
+      // goes; done, it's withdrawn below as signed out, and stays owed for Trả lại. Withdrawn at the tap, it stayed owed
+      // after a sign-out that failed (Codex, 21 Nov). After the wait the outlets are read again: one switched meanwhile (a
+      // hand, its schedule) is left as it is (Fable, 21 Nov).
+      let waitedFrom = now()
+      if await signOutAnswered("put-back") {
+        await switcher.plugs.refresh()
+        if inBackground || frontSince > waitedFrom { awayMeanwhile = true }
+      }
       let c = b.command
       let name = switcher.name(c)
       // Its record gone from the tanks (the plug or the lamp deleted): nothing to put back to.
@@ -254,7 +273,7 @@ final class MasterModel {
         continue
       }
       if c.isLamp {
-        if away && !byReader {
+        if away && !byReader || awayMeanwhile {
           r.back[i].failed(String(localized: "Đèn chưa về như cũ: đứng gần đèn rồi bấm Trả lại."), mayHaveSent: false,
                            notKnown: switcher.notKnown(c), before: r.back[i].earlier)
           continue
@@ -294,16 +313,6 @@ final class MasterModel {
           }
           continue
         }
-      }
-      #if DEBUG
-      if let backWait { try? await TestGate.wait("master-back", or: .seconds(backWait)) }
-      #endif
-      // A sign-out tapped and not yet answered: the put-back waits for its answer. Failed, the owner still signed in, it
-      // goes; done, it's withdrawn below as signed out, and stays owed for Trả lại. Withdrawn at the tap, it stayed owed
-      // after a sign-out that failed, the owner still signed in (Codex, 21 Nov).
-      if signingOut() { noteOnce("put-back waits for the sign-out's answer") }
-      while signingOut() {
-        do { try await Task.sleep(for: .milliseconds(200)) } catch { break }
       }
       // Kept and shown before it goes: the app closed before its answer, it counts and reads as one that may have gone
       // (Codex, 18 Nov).
@@ -379,6 +388,20 @@ final class MasterModel {
   private func note(_ s: String) { log.append(s) }
   /// Noted once in a row: what is asked again and again (each tick) reads once.
   private func noteOnce(_ s: String) { if log.last != s { note(s) } }
+
+  /// A sign-out tapped and not yet answered: waits for its answer (its requests: a moment, longer only as one times
+  /// out), noted once; true if it waited. Then the owner is signed in still (it failed) or not (it went), and `owner`
+  /// and the gate say which: what came due meanwhile goes, or is withdrawn, as it would have without the wait. Withdrawn
+  /// at the tap, a step or a put-back stayed undone after a sign-out that failed (Codex, Fable, 21 Nov).
+  @discardableResult
+  private func signOutAnswered(_ what: String) async -> Bool {
+    guard signingOut() else { return false }
+    noteOnce("\(what) waits for the sign-out's answer")
+    while signingOut() {
+      do { try await Task.sleep(for: .milliseconds(200)) } catch { break }
+    }
+    return true
+  }
   private func tell(_ s: String) { if !notes.contains(s) { notes.append(s) } }
 }
 

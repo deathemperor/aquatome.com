@@ -59,8 +59,13 @@ public final class OwnerAccess {
 
   /// `isOwner`, for the account `id` (the one signed in now): nil while the answer is another account's. After a session
   /// the server ended, the last account's answer stays with its row, and the next account to sign in read it until it was
-  /// asked about (Fable, 20 Nov): what sends to the owner's devices asks this.
-  public func isOwner(for id: String) -> Bool? { askedFor == id ? isOwner : nil }
+  /// asked about (Fable, 20 Nov): what sends to the owner's devices asks this. `isOwner` is read first, whoever was asked
+  /// about: a view or a watch that asks before the account is asked about hears the answer when it comes (`askedFor`
+  /// isn't watched; Fable, 21 Nov: the light's card stayed hidden after a sign-in).
+  public func isOwner(for id: String) -> Bool? {
+    let answer = isOwner
+    return askedFor == id ? answer : nil
+  }
 
   /// The overview, read again.
   public func overview() async throws {
