@@ -1,5 +1,5 @@
 {
- "day": "2026-11-19",
+ "day": "2026-11-22",
  "baseline": {
   "day": "2026-11-08",
   "pct": {
@@ -11,32 +11,32 @@
  },
  "langs": {
   "vi": {
-   "pages": 4783,
-   "read": 4085,
-   "wrong": 1581,
-   "pct": 39,
-   "held": 544
+   "pages": 5065,
+   "read": 4399,
+   "wrong": 1604,
+   "pct": 37,
+   "held": 605
   },
   "id": {
-   "pages": 1628,
-   "read": 1469,
-   "wrong": 415,
+   "pages": 1691,
+   "read": 1548,
+   "wrong": 427,
    "pct": 28,
-   "held": 161
+   "held": 173
   },
   "th": {
-   "pages": 1621,
-   "read": 1442,
-   "wrong": 382,
-   "pct": 27,
-   "held": 140
+   "pages": 1689,
+   "read": 1537,
+   "wrong": 401,
+   "pct": 26,
+   "held": 157
   },
   "ms": {
-   "pages": 496,
-   "read": 453,
-   "wrong": 133,
-   "pct": 30,
-   "held": 89
+   "pages": 566,
+   "read": 525,
+   "wrong": 147,
+   "pct": 28,
+   "held": 101
   }
  },
  "labels": {
@@ -58,46 +58,36 @@
  },
  "sample": [
   {
-   "lang": "th",
-   "path": "/th/fish/trigonopoma-gracile/",
-   "url": "https://aquatome.com/th/fish/trigonopoma-gracile/",
-   "title": "ซิวกราซิลิส",
-   "wrong": [
-    {
-     "check": "source",
-     "quote": "ได้รับการนำเข้ามาอีกครั้งผ่านทางสิงคโปร์ แหล่งที่มา: สิงคโปร์ ขนาดที่มีจำหน่าย: 3–4 ซม."
-    }
-   ]
-  },
-  {
    "lang": "vi",
-   "path": "/vi/huong-dan/pha-be-cu-chuan-bi-set-be-biotope-song-rio-negro/",
-   "url": "https://aquatome.com/huong-dan/pha-be-cu-chuan-bi-set-be-biotope-song-rio-negro/",
-   "title": "Phá bể cũ, chuẩn bị set bể biotope sông Rio Negro",
-   "wrong": [
-    {
-     "check": "elsewhere",
-     "quote": "Phòng có sưởi sẵn thì không cần lo khoản này."
-    },
-    {
-     "check": "source",
-     "quote": "Bể cũ có một khối lũa lớn chìa từ trên xuống, che thành một vùng tối ở phía sau."
-    },
-    {
-     "check": "source",
-     "quote": "Nước bể cũ nhìn qua thì trong, nhưng múc ra soi lên mới thấy có khá nhiều tannin"
-    }
-   ]
+   "path": "/vi/ca/ca-nheo-guitar-nho/",
+   "url": "https://aquatome.com/ca/ca-nheo-guitar-nho/",
+   "title": "Cá nheo guitar nhỏ",
+   "wrong": []
   },
   {
    "lang": "id",
-   "path": "/id/ikan/betta-pallifina/",
-   "url": "https://aquatome.com/id/ikan/betta-pallifina/",
-   "title": "Betta pallifina",
+   "path": "/id/peralatan/test-nuoc/",
+   "url": "https://aquatome.com/id/peralatan/test-nuoc/",
+   "title": "Test kit air",
+   "wrong": []
+  },
+  {
+   "lang": "vi",
+   "path": "/vi/huong-dan/xu-ly-reu-toc-o-be-thuy-sinh-ha-lan-moi-set/",
+   "url": "https://aquatome.com/huong-dan/xu-ly-reu-toc-o-be-thuy-sinh-ha-lan-moi-set/",
+   "title": "Xử lý rêu tóc ở bể thủy sinh Hà Lan mới set",
    "wrong": [
     {
-     "check": "elsewhere",
-     "quote": "kayu beech atau oak biasa aman dipakai asalkan benar-benar kering dan kulit kayunya sudah dikupas"
+     "check": "source",
+     "quote": "Bể Hà Lan 60 cm này trồng toàn các loại cây cắt cắm phổ biến."
+    },
+    {
+     "check": "source",
+     "quote": "Bể 60 cm này chỉ dùng hai đèn giá rẻ."
+    },
+    {
+     "check": "words",
+     "quote": "Một cách tự nhiên"
     }
    ]
   }
