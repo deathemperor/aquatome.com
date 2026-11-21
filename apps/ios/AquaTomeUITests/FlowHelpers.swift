@@ -54,6 +54,9 @@ extension XCUIApplication {
 
   /// Apple's button on the Tài khoản sheet, signed out. Signed out at the sheet's foot (`sign-out` scrolled to), its ways
   /// to sign in are at its top, which a sheet this long no longer draws from there (as AccountFlowTests' `reached`).
+  /// When the sheet goes back to its top at once after "Đăng xuất" (Design's ruling, 21 Nov; the Lab's change), the drags
+  /// come out of this check, for every flow that calls it, and Apple's button gets a plain short wait again (the chief,
+  /// 22 Nov).
   func signedOut() -> Bool {
     let apple = descendants(matching: .any).matching(identifier: "apple-sign-in").firstMatch
     // Landed first, within main's 10 s: "Đăng xuất" is drawn only while signed in. Only then scrolled back up, so a drag
