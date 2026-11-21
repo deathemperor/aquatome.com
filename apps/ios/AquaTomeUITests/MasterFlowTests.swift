@@ -57,8 +57,10 @@ final class MasterFlowTests: XCTestCase {
 
   /// The card's yellow below 100%, then a wheel colour: each press's end puts the lamp back as the card left it, at the
   /// card's level and in the wheel's colour, not as a recording has it (Codex, 20 Nov: it went back at full, and a
-  /// wheel colour as plain "on"). Built as the card builds its sends (byte 0's shared count: the kit's
-  /// `theCardAndTheButtonShareOneByteZero`). What went is read from the button's own sends, not its log alone.
+  /// wheel colour as plain "on"). Built as the card builds its sends. What went is read from the button's own sends, not
+  /// its log alone, and from the stand-in broadcaster's record of the bytes it was handed (`lamp-heard`), not their names:
+  /// the put-back's colour carries the card's last colour and level, and no two colours built in the run share byte 0, as
+  /// the card and the button take it from one count (Fable, 21 Nov).
   func testTheEndPutsTheLampBackAtTheCardsLevelAndInTheWheelsColour() {
     let app = launch(["-master-ends-in", "6"])
     // Before any colour, the slider sends white at its level; then yellow at it.
@@ -66,12 +68,14 @@ final class MasterFlowTests: XCTestCase {
     let n = level.dropLast()
     tap(app, "lamp-yellow")
     expect(app, "lamp-status", contains: "Đã gửi “Vàng”, \(level) lúc", timeout: 20)
+    let yellow = lastColour(app)
     make(app, end: "tap", light: true)
     tap(app, "master-start")
     expect(app, "master-log", contains: "lamp on+white", timeout: 40)
     // At that level exactly (`@35`, not `@3`): the log's lines end at " | ", the sends at "+".
     matches(app, "master-log", ".*lamp back on\\+yellow@\(n)( \\|.*|$)", timeout: 40)
     matches(app, "master-lamp-sent", "(.*\\+)?on\\+yellow@\(n)(\\+.*|$)")
+    putBack(app, yellow)
     XCTAssertTrue(element(app, "master-start").waitForExistence(timeout: 20), "not ready again")
     // A colour from the wheel at that level, and the button again: back on in it.
     top(app)
@@ -86,11 +90,14 @@ final class MasterFlowTests: XCTestCase {
     let sent = element(app, "lamp-sent").label.split(separator: " ").last.map(String.init) ?? ""
     XCTAssertNotNil(sent.range(of: #"^wheel:[0-9a-f]{4}:[0-9a-f]{4}@[0-9]+$"#, options: .regularExpression), "the card's wheel send: \(sent)")
     XCTAssertTrue(sent.hasSuffix("@\(n)"), "the card's wheel send not at its level: \(sent)")
+    let colour = lastColour(app)
     top(app)
     tap(app, "master-start")
     matches(app, "master-log", ".*lamp back on\\+\(sent)( \\|.*|$)", timeout: 60)
     // And it went: the button's last sends are "on" then that colour (Fable, 21 Nov: the log names what it would send).
     matches(app, "master-lamp-sent", ".*\\+on\\+\(sent)", timeout: 10)
+    putBack(app, colour)
+    builtByteZerosDiffer(app)
   }
 
   /// The card's send cut short by the button's lamp step isn't shown as gone, nor as not sent: it may have reached the
@@ -826,7 +833,35 @@ final class MasterFlowTests: XCTestCase {
     let e = element(app, id)
     let p = NSPredicate(format: "label MATCHES %@", pattern)
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: p, object: e)], timeout: timeout), .completed,
-                   "\(id): not \(pattern): \(e.label)", file: file, line: line)
+                   "\(id): not \(pattern): \(e.exists ? e.label : "(missing)")", file: file, line: line)
+  }
+
+  /// What the stand-in broadcaster was handed, each broadcast's plain bytes in hex (44 digits), oldest first.
+  private func heard(_ app: XCUIApplication) -> [String] {
+    element(app, "lamp-heard").label.split(separator: " ").map(String.init)
+  }
+
+  /// The last broadcast's bytes 8 to 15, a colour's: `02 07`, then its hue, saturation and brightness.
+  private func lastColour(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) -> String {
+    let last = heard(app).last ?? ""
+    let colour = last.count == 44 ? String(last.dropFirst(16).prefix(16)) : ""
+    XCTAssertTrue(colour.hasPrefix("0207"), "the last broadcast isn't a colour: \(last)", file: file, line: line)
+    return colour
+  }
+
+  /// The stand-in's last two broadcasts: the recorded "on" (bytes 8 and 9 `00 01`), then `colour` (bytes 8 to 15).
+  private func putBack(_ app: XCUIApplication, _ colour: String, file: StaticString = #filePath, line: UInt = #line) {
+    matches(app, "lamp-heard", "(.* )?[0-9a-f]{16}0001[0-9a-f]{24} [0-9a-f]{16}\(colour)[0-9a-f]{12}", timeout: 10,
+            file: file, line: line)
+  }
+
+  /// No two colours built in the run went with the same byte 0. The recordings' colours are at full (`ff ff`, bytes 14 and
+  /// 15) and keep their own byte 0; every colour built in the run is at the card's level, below it.
+  private func builtByteZerosDiffer(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    let built = heard(app).filter { $0.count == 44 && $0.dropFirst(16).hasPrefix("0207") && !$0.dropFirst(28).hasPrefix("ffff") }
+    let bytes = built.map { String($0.prefix(2)) }
+    XCTAssertGreaterThanOrEqual(bytes.count, 4, "too few colours built to tell: \(bytes)", file: file, line: line)
+    XCTAssertEqual(Set(bytes).count, bytes.count, "a byte 0 went twice: \(bytes)", file: file, line: line)
   }
 
   /// The app on Đèn as the owner, the stand-in Tuya cloud's keys entered and the master flows' tank with its strips.

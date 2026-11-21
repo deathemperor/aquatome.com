@@ -97,6 +97,19 @@ public enum FishLamp {
     return Int((Double(UInt16(p[14]) << 8 | UInt16(p[15])) / 65535 * 100).rounded())
   }
 
+  /// The plain bytes a broadcast's service UUIDs carry (`Command.uuids` read back: `004E`, then 11 little-endian pairs),
+  /// unscrambled: what went, whatever it was named. The stand-in broadcaster's record, for the flows (Fable, 21 Nov). Nil
+  /// for any other list.
+  public static func plain(uuids: [String]) -> [UInt8]? {
+    guard uuids.count == 12, uuids.first == "004E" else { return nil }
+    var sent: [UInt8] = []
+    for u in uuids.dropFirst() {
+      guard u.count == 4, u.allSatisfy(\.isHexDigit), let v = UInt16(u, radix: 16) else { return nil }
+      sent += [UInt8(v & 0xFF), UInt8(v >> 8)]
+    }
+    return unscramble(sent)
+  }
+
   private static func colour(_ h: UInt16, _ s: UInt16, brightness: Double, sequence: UInt8) -> Command? {
     guard let on = loveEcology.first(where: { $0.id == "on" }) else { return nil }
     let v = UInt16((min(max(brightness, 0), 1) * 255).rounded()) * 257

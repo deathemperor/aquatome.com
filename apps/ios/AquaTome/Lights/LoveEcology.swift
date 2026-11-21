@@ -93,10 +93,14 @@ final class FakeLampAir: LampAir {
   private(set) var starts = 0
   /// The broadcasts stopped by their holder, the same way.
   private(set) var stops = 0
+  /// What each broadcast begun carried, oldest first: its plain bytes in hex, read back from the UUIDs this was handed
+  /// (`FishLamp.plain(uuids:)`), not from what the sender named it; "?" for a list that isn't a command. A cut or silent
+  /// one too, since it may have gone (Fable, 21 Nov: the flows read only the sender's names).
+  private(set) var heard: [String] = []
   private var ready = !ProcessInfo.processInfo.arguments.contains("-fake-lamp-waits")
   private var begun = 0
   /// The start not answered yet, by its number: `handed` once Bluetooth has it.
-  private var pending: (n: Int, handed: Bool, done: @MainActor (LampAirError?) -> Void)?
+  private var pending: (n: Int, handed: Bool, uuids: [String], done: @MainActor (LampAirError?) -> Void)?
 
   private static func number(_ flag: String) -> Double? {
     let args = ProcessInfo.processInfo.arguments
@@ -107,7 +111,7 @@ final class FakeLampAir: LampAir {
     tellPending()
     starts += 1
     let n = starts
-    pending = (n, false, done)
+    pending = (n, false, uuids, done)
     let late = n == 1 ? Self.number("-fake-lamp-late-first") : nil
     let wait: Double = ready ? (late ?? 0) : max(Self.number("-fake-lamp-waits") ?? 0, late ?? 0)
     guard wait > 0 else { return begin(n, allowed) }
@@ -134,8 +138,9 @@ final class FakeLampAir: LampAir {
       return p.done(refusal)
     }
     begun += 1
+    heard.append(FishLamp.plain(uuids: p.uuids).map { $0.map { String(format: "%02x", $0) }.joined() } ?? "?")
     if Self.number("-fake-lamp-silent").map(Int.init) == begun {
-      pending = (n, true, p.done)
+      pending = (n, true, p.uuids, p.done)
       return
     }
     pending = nil

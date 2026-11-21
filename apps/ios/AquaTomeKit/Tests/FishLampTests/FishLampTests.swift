@@ -137,6 +137,25 @@ private func hex(_ b: ArraySlice<UInt8>) -> String { b.map { String(format: "%02
   #expect(FishLamp.loveEcology.first { $0.id == "on" }.flatMap(FishLamp.level(of:)) == nil)
 }
 
+// What a broadcast carries, read back from the UUIDs it was handed, byte for byte: every recording, every trial and a
+// built colour (the pairs low byte first, the hex upper case as `uuids` writes it, lower case too); nothing for any
+// other list.
+@Test func aBroadcastsBytesReadBackFromItsUUIDs() throws {
+  let built = try #require(FishLamp.colour(hue: 200, saturation: 0.6, brightness: 0.35, sequence: 5))
+  for c in FishLamp.loveEcology + FishLamp.trials + [built] {
+    #expect(FishLamp.plain(uuids: c.uuids) == c.plain, Comment(rawValue: c.id))
+    #expect(FishLamp.plain(uuids: c.uuids.map { $0.lowercased() }) == c.plain, Comment(rawValue: c.id))
+  }
+  #expect(FishLamp.plain(uuids: built.uuids).map { hex($0[14..<16]) } == "59 59")
+  let u = built.uuids
+  #expect(FishLamp.plain(uuids: Array(u.dropFirst())) == nil)
+  #expect(FishLamp.plain(uuids: ["004F"] + u.dropFirst()) == nil)
+  #expect(FishLamp.plain(uuids: Array(u.dropLast())) == nil)
+  #expect(FishLamp.plain(uuids: u + ["0000"]) == nil)
+  #expect(FishLamp.plain(uuids: [u[0], "+abc"] + u.dropFirst(2)) == nil)
+  #expect(FishLamp.plain(uuids: [u[0], "12345"] + u.dropFirst(2)) == nil)
+}
+
 // The card's and the master button's built commands take byte 0 from one count, started from the card's own last: the
 // first goes on from the card's, each after from the last taken, by either; never the last again (Fable, 21 Nov).
 @Test func theCardAndTheButtonShareOneByteZero() {
