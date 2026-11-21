@@ -2136,6 +2136,118 @@
   ],
   "sourceRead": true
  },
+ "id/guides/aquatome-lam-trong-nuoc-be-ca-bi-duc-va-xu-ly-nuoc-be": {
+  "at": "2026-11-21",
+  "hash": "dc9ae56d70e9a71f",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [
+   {
+    "check": "dose",
+    "part": "P1",
+    "quote": "Seachem Clarity\n| 1 tutup (5 mL) per 80 L",
+    "why": "Amount per volume of a named commercial clarifier.",
+    "by": "model",
+    "product": "Seachem Clarity"
+   },
+   {
+    "check": "dose",
+    "part": "P1",
+    "quote": "satu unit Seachem Purigen 250 mL bisa menangani hingga 1.000 L",
+    "why": "Amount per volume of a named commercial filter medium.",
+    "by": "model",
+    "product": "Seachem Purigen"
+   },
+   {
+    "check": "dose",
+    "part": "P1",
+    "quote": "5 mL per 200 L air baru",
+    "why": "Amount per volume of a named commercial water conditioner.",
+    "by": "model",
+    "product": "Seachem Prime"
+   },
+   {
+    "check": "dose",
+    "part": "P1",
+    "quote": "larutan 4 sendok makan Seachem Prime per cangkir air",
+    "why": "Amount per volume of a named commercial conditioner for regenerating media.",
+    "by": "model",
+    "product": "Seachem Prime"
+   }
+  ],
+  "products": [
+   "Seachem Clarity",
+   "Seachem Purigen",
+   "Seachem Prime"
+  ],
+  "doses": [
+   {
+    "treatment": "seachem clarity",
+    "strength": "",
+    "amount": 5,
+    "amountMax": 0,
+    "unit": "ml",
+    "per": 80,
+    "perUnit": "litre",
+    "use": "other",
+    "method": "wholeTank",
+    "quote": "1 tutup (5 mL) per 80 L"
+   },
+   {
+    "treatment": "bleach",
+    "strength": "8,25%",
+    "amount": 1,
+    "amountMax": 0,
+    "unit": "part",
+    "per": 1,
+    "perUnit": "part water",
+    "use": "disinfecting",
+    "method": "other",
+    "quote": "rendam 24 jam dalam campuran 1:1 pemutih biasa 8,25% dan air"
+   },
+   {
+    "treatment": "seachem prime",
+    "strength": "",
+    "amount": 5,
+    "amountMax": 0,
+    "unit": "ml",
+    "per": 200,
+    "perUnit": "litre",
+    "use": "water",
+    "method": "wholeTank",
+    "quote": "5 mL per 200 L air baru"
+   },
+   {
+    "treatment": "seachem prime",
+    "strength": "",
+    "amount": 5,
+    "amountMax": 0,
+    "unit": "times normal dose",
+    "per": 0,
+    "perUnit": "",
+    "use": "other",
+    "method": "wholeTank",
+    "quote": "Amonia atau nitrit di atas 2 ppm\n| Hingga 5 kali dosis normal"
+   }
+  ],
+  "sourceRead": true
+ },
+ "id/guides/aquatome-loc-thung-loc-treo-loc-tran-chon-va-lap-dat": {
+  "at": "2026-11-21",
+  "hash": "0b972593637eba7f",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [
+   {
+    "check": "units",
+    "part": "P1",
+    "quote": "ikan tropis biasanya tahan air bersuhu akhir 80-an hingga sekitar 33 °C",
+    "why": "\"Late 80s\" is a Fahrenheit temperature left unconverted; a reader in Indonesia would read it as about 80 °C.",
+    "by": "model"
+   }
+  ],
+  "products": []
+ },
  "id/guides/aquatome-loc-tran-tren-cach-lap-dat-va-su-dung": {
   "at": "2026-11-08",
   "hash": "a2063a025ee5d03f",
@@ -7811,12 +7923,27 @@
   "products": []
  },
  "id/species/aplocheilus-blockii": {
-  "at": "2026-11-08",
-  "hash": "3c7cde66c62bc4d0",
+  "at": "2026-11-21",
+  "hash": "19557cd151b18617",
   "model": "opus",
-  "checklist": 2,
+  "checklist": 3,
   "findings": [],
-  "products": []
+  "products": [],
+  "doses": [
+   {
+    "treatment": "salt",
+    "strength": "",
+    "amount": 1,
+    "amountMax": 0,
+    "unit": "teaspoon",
+    "per": 10,
+    "perUnit": "litre",
+    "use": "water",
+    "method": "wholeTank",
+    "quote": "tambahkan satu sendok teh garam (garam untuk akuarium reef) per 10 liter air"
+   }
+  ],
+  "sourceRead": true
  },
  "id/species/aplocheilus-lineatus": {
   "at": "2026-11-21",
@@ -9785,8 +9912,8 @@
   "products": []
  },
  "id/species/betta-brownorum": {
-  "at": "2026-11-17",
-  "hash": "3b12df1b18e6bb0a",
+  "at": "2026-11-21",
+  "hash": "7762f59e9797cf87",
   "model": "opus",
   "checklist": 3,
   "findings": [],
@@ -9801,8 +9928,8 @@
   "products": []
  },
  "id/species/betta-channoides": {
-  "at": "2026-11-18",
-  "hash": "7750641cecfc8fab",
+  "at": "2026-11-21",
+  "hash": "8bfe121ba30313dd",
   "model": "opus",
   "checklist": 3,
   "findings": [],
@@ -10267,8 +10394,8 @@
   "products": []
  },
  "id/species/betta-patoti": {
-  "at": "2026-11-19",
-  "hash": "5d77953d20d1311f",
+  "at": "2026-11-21",
+  "hash": "8cc61708f45c6181",
   "model": "opus",
   "checklist": 3,
   "findings": [
@@ -10276,21 +10403,14 @@
     "check": "elsewhere",
     "part": "P9",
     "quote": "kayu beech atau oak aman dipakai asalkan sudah benar-benar kering dan dikupas kulitnya",
-    "why": "Beech and oak are European woods that are hard to get in Indonesia, so this advice was written for a European reader.",
-    "by": "model"
-   },
-   {
-    "check": "source",
-    "part": "P1",
-    "quote": "varian Tanah Grogot ini tubuhnya lebih kemerahan dibanding tipe biasa",
-    "why": "This refers to the source shop's own wild-caught stock as if the reader knew it.",
+    "why": "Beech and oak are European trees a keeper in Indonesia would not collect wood from.",
     "by": "model"
    },
    {
     "check": "source",
     "part": "P19",
     "quote": "lihat catatan di atas tentang pemberian artemia untuk anakan Betta",
-    "why": "This points to a note about artemia that is not on this page.",
+    "why": "Points to a note about feeding artemia that this page does not contain.",
     "by": "model"
    }
   ],
@@ -10480,7 +10600,7 @@
   "products": []
  },
  "id/species/betta-smaragdina": {
-  "at": "2026-11-19",
+  "at": "2026-11-21",
   "hash": "5807a62c2983dd82",
   "model": "opus",
   "checklist": 3,
@@ -10701,8 +10821,8 @@
   "products": []
  },
  "id/species/boraras-merah": {
-  "at": "2026-11-20",
-  "hash": "3afb20f31d364dfc",
+  "at": "2026-11-21",
+  "hash": "d41ae96e8742b966",
   "model": "opus",
   "checklist": 3,
   "findings": [
@@ -10710,7 +10830,7 @@
     "check": "elsewhere",
     "part": "P9",
     "quote": "kayu beech atau oak aman dipakai asalkan sudah dikeringkan sepenuhnya dan dikupas kulitnya",
-    "why": "Beech and oak are temperate European trees that a keeper in Indonesia would not have to hand as a driftwood substitute.",
+    "why": "Beech and oak are temperate European/North American trees a keeper in Indonesia would not find to collect.",
     "by": "model"
    }
   ],
@@ -10932,16 +11052,16 @@
   "products": []
  },
  "id/species/brachygobius-doriae": {
-  "at": "2026-11-10",
-  "hash": "bb79148dfea4554d",
+  "at": "2026-11-21",
+  "hash": "be5b838062adb4c2",
   "model": "opus",
   "checklist": 3,
   "findings": [
    {
     "check": "source",
-    "part": "P18",
-    "quote": "meskipun foto-foto telah dikelompokkan ke masing-masing profil berdasarkan kecocokannya dengan kunci identifikasi Inger (1958)",
-    "why": "Refers to the source site's photos and profiles, which this page does not have.",
+    "part": "P16",
+    "quote": "meskipun gambar-gambar telah dimasukkan ke profil masing-masing berdasarkan kecocokannya dengan kunci identifikasi Inger (1958)",
+    "why": "Refers to the source site's own profile images, which this page does not have.",
     "by": "model"
    }
   ],
@@ -10957,7 +11077,7 @@
     "perUnit": "litre",
     "use": "water",
     "method": "wholeTank",
-    "quote": "Menambahkan sedikit garam ke air (1–2 gram per liter)"
+    "quote": "Penambahan sedikit garam (1–2 gram per liter) baik untuk ikan ini"
    }
   ],
   "sourceRead": true
@@ -11451,12 +11571,16 @@
   "products": []
  },
  "id/species/cambarellus-patzcuarensis": {
-  "at": "2026-11-16",
-  "hash": "a69e89453a23a8fa",
+  "at": "2026-11-21",
+  "hash": "468f9e723051b706",
   "model": "opus",
   "checklist": 3,
   "findings": [],
-  "products": []
+  "products": [
+   "Hikari Shrimp Cuisine",
+   "Hikari Micro Wafers",
+   "Hikari Tropical Crab Cuisine"
+  ]
  },
  "id/species/cambarellus-texanus": {
   "at": "2026-11-18",
@@ -12943,8 +13067,8 @@
   "products": []
  },
  "id/species/clarotes-laticeps": {
-  "at": "2026-11-10",
-  "hash": "d53328abdc5ee454",
+  "at": "2026-11-21",
+  "hash": "b857ae7918c4887e",
   "model": "opus",
   "checklist": 3,
   "findings": [],
@@ -13345,7 +13469,7 @@
  },
  "id/species/corydoras-adolfoi": {
   "at": "2026-11-21",
-  "hash": "ff372fcd8090e7dd",
+  "hash": "1c4a481ede675a15",
   "model": "opus",
   "checklist": 3,
   "findings": [
@@ -13353,7 +13477,7 @@
     "check": "source",
     "part": "P3",
     "quote": "Asal ikan yang dijual: hasil penangkaran (tank-bred).",
-    "why": "Refers to the source shop's own stock for sale.",
+    "why": "Refers to the source shop's own stock for sale, which the reader doesn't know.",
     "by": "model"
    }
   ],
@@ -13656,7 +13780,7 @@
  },
  "id/species/corydoras-elegans": {
   "at": "2026-11-21",
-  "hash": "7df7f3ee53dec06f",
+  "hash": "b6b140a4bcef0cfd",
   "model": "opus",
   "checklist": 3,
   "findings": [],
@@ -14287,7 +14411,7 @@
   "products": []
  },
  "id/species/corydoras-pygmaeus": {
-  "at": "2026-11-08",
+  "at": "2026-11-21",
   "hash": "1ee9f9e39c4a61e9",
   "model": "opus",
   "checklist": 3,
@@ -16917,6 +17041,14 @@
   ],
   "products": []
  },
+ "id/species/engina-mendicaria": {
+  "at": "2026-11-21",
+  "hash": "3174b7bd868d9121",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
  "id/species/enneacampus-ansorgii": {
   "at": "2026-11-17",
   "hash": "8a460cf99aafb779",
@@ -17587,6 +17719,18 @@
   "findings": [],
   "products": []
  },
+ "id/species/geosesarma-dennerle": {
+  "at": "2026-11-21",
+  "hash": "e964a638c7c6da1d",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": [
+   "Seachem Prime",
+   "Salty Shrimp GH/KH+",
+   "GH+"
+  ]
+ },
  "id/species/geosesarma-hagen": {
   "at": "2026-11-10",
   "hash": "06993d3eb8929196",
@@ -17620,9 +17764,25 @@
   "findings": [],
   "products": []
  },
+ "id/species/glossolepis-pseudoincisus": {
+  "at": "2026-11-21",
+  "hash": "388aa9ddb002e309",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
  "id/species/glyptothorax-major": {
   "at": "2026-11-14",
   "hash": "f5b5092dc1746491",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
+ "id/species/glyptothorax-schmidti": {
+  "at": "2026-11-21",
+  "hash": "7fe2ea40d20f1215",
   "model": "opus",
   "checklist": 3,
   "findings": [],
@@ -17648,6 +17808,14 @@
   "at": "2026-11-07",
   "hash": "6705eb0421944db4",
   "model": "opus",
+  "findings": [],
+  "products": []
+ },
+ "id/species/gymnochanda-flamea": {
+  "at": "2026-11-21",
+  "hash": "8ea6a38c7eef50c9",
+  "model": "opus",
+  "checklist": 3,
   "findings": [],
   "products": []
  },
@@ -18895,24 +19063,40 @@
   "findings": [],
   "products": []
  },
+ "id/species/microphis-brachyurus": {
+  "at": "2026-11-21",
+  "hash": "ff59893dafff34b5",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [
+   {
+    "check": "source",
+    "part": "P2",
+    "quote": "Pada ikan dari impor baru-baru ini, para jantan terlihat sedang bercumbu.",
+    "why": "Refers to the source importer's own recent shipment as if the reader knew it.",
+    "by": "model"
+   }
+  ],
+  "products": []
+ },
  "id/species/mikrogeophagus-ramirezi": {
-  "at": "2026-11-18",
-  "hash": "1502dbf9e6632156",
+  "at": "2026-11-21",
+  "hash": "e8ae37cfbafd39b7",
   "model": "opus",
   "checklist": 3,
   "findings": [
    {
     "check": "source",
     "part": "P4",
-    "quote": "Saat ini tersedia ramirezi tangkapan alam asal Venezuela yang sudah berukuran dewasa penuh.",
-    "why": "This is the source shop's stock news, which the reader cannot buy from.",
+    "quote": "salah satu spesimen di foto disebut dikoleksi dari rio Purus",
+    "why": "Refers to a photo from the source that the page does not have.",
     "by": "model"
    },
    {
     "check": "source",
-    "part": "P5",
-    "quote": "salah satu spesimen dalam foto disebut dikoleksi dari Sungai Purus",
-    "why": "It refers to a photo that is not on this page.",
+    "part": "P10",
+    "quote": "Ketika ikan jantan hasil ternakan berukuran jumbo dan jantan tangkapan alam akan difoto bersama",
+    "why": "Tells the source writer's own photo-session story as if the reader knew it.",
     "by": "model"
    }
   ],
@@ -19396,6 +19580,14 @@
   ],
   "products": []
  },
+ "id/species/oligolepis-acutipennis": {
+  "at": "2026-11-21",
+  "hash": "ed165c168052205e",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
  "id/species/oliotius-oligolepis": {
   "at": "2026-11-10",
   "hash": "f243186506e906df",
@@ -19868,6 +20060,14 @@
   "findings": [],
   "products": []
  },
+ "id/species/parosphromenus-gunawani": {
+  "at": "2026-11-21",
+  "hash": "57cc30f0d21cbf6b",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
  "id/species/parosphromenus-linkei": {
   "at": "2026-11-20",
   "hash": "92346e2e4ed1b3fb",
@@ -19886,10 +20086,18 @@
  },
  "id/species/parosphromenus-ornaticauda": {
   "at": "2026-11-21",
-  "hash": "f7c6e53352686bf8",
+  "hash": "6244bd9fd149bb3c",
   "model": "opus",
   "checklist": 3,
-  "findings": [],
+  "findings": [
+   {
+    "check": "elsewhere",
+    "part": "P3",
+    "quote": "Ikan impor sering kondisinya lemah dan rentan infeksi bakteri serta velvet",
+    "why": "Frames the fish as an import, written for buyers abroad, though it is native to Indonesia and the reader likely buys it locally.",
+    "by": "model"
+   }
+  ],
   "products": []
  },
  "id/species/parosphromenus-parvulus": {
@@ -22808,6 +23016,23 @@
   ],
   "sourceRead": true
  },
+ "ms/guides/aquatome-ca-koi-thuc-an-cho-an-sinh-san-dieu-kien-nuoi": {
+  "at": "2026-11-21",
+  "hash": "4f6ab5764fd25932",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [
+   {
+    "check": "words",
+    "part": "P1",
+    "quote": "Gunakan teratai atau kain teduh (shade sail) untuk menurunkan suhu kolam",
+    "why": "\"Kain teduh (shade sail)\" is a calque of the English term; Malaysian keepers say shade net or jaring teduh.",
+    "by": "model",
+    "fix": "jaring teduh (shade net)"
+   }
+  ],
+  "products": []
+ },
  "ms/guides/aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly": {
   "at": "2026-11-16",
   "hash": "9132cfdd86a6aafd",
@@ -22906,6 +23131,65 @@
     "use": "disinfecting",
     "method": "dip",
     "quote": "larutan peluntur dan air pada nisbah 1:20"
+   }
+  ],
+  "sourceRead": true
+ },
+ "ms/guides/aquatome-cach-tang-cuong-he-mien-dich-va-phong-benh-cho-ca-canh-vitamin-toi-muoi": {
+  "at": "2026-11-21",
+  "hash": "baf08b52a1980af0",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": [],
+  "doses": [
+   {
+    "treatment": "salt",
+    "strength": "",
+    "amount": 1,
+    "amountMax": 0,
+    "unit": "tablespoon",
+    "per": 11.4,
+    "perUnit": "litre",
+    "use": "bacteria",
+    "method": "wholeTank",
+    "quote": "1 sudu besar bagi setiap 11.4 liter"
+   },
+   {
+    "treatment": "salt",
+    "strength": "",
+    "amount": 1,
+    "amountMax": 0,
+    "unit": "tablespoon",
+    "per": 7.6,
+    "perUnit": "litre",
+    "use": "ich",
+    "method": "wholeTank",
+    "quote": "1 sudu besar bagi setiap 7.6 liter"
+   },
+   {
+    "treatment": "salt",
+    "strength": "",
+    "amount": 1,
+    "amountMax": 0,
+    "unit": "tablespoon",
+    "per": 11.4,
+    "perUnit": "litre",
+    "use": "quarantine",
+    "method": "wholeTank",
+    "quote": "Tahap 1: 1 sudu besar bagi setiap 11.4 liter"
+   },
+   {
+    "treatment": "salt",
+    "strength": "1peratus",
+    "amount": 0,
+    "amountMax": 0,
+    "unit": "",
+    "per": 0,
+    "perUnit": "",
+    "use": "parasites",
+    "method": "bath",
+    "quote": "Larutan garam 1 peratus"
    }
   ],
   "sourceRead": true
@@ -24741,6 +25025,55 @@
   "checklist": 3,
   "findings": [],
   "products": []
+ },
+ "ms/plants/pogostemon-helferi": {
+  "at": "2026-11-21",
+  "hash": "a72292d92e5965c0",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": [
+   "ADA Amazonia aqua soil",
+   "Carib Sea Eco-Complete",
+   "Seachem Fluorite"
+  ]
+ },
+ "ms/plants/pogostemon-quadrifolius": {
+  "at": "2026-11-21",
+  "hash": "b2cbec9566486712",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": [
+   "ADA Amazonia aqua soil",
+   "Nano Cube"
+  ]
+ },
+ "ms/plants/pogostemon-stellatus": {
+  "at": "2026-11-21",
+  "hash": "d195310d8c44b9bd",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
+ "ms/plants/proserpinaca-palustris": {
+  "at": "2026-11-21",
+  "hash": "5d567b9bdd44906d",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [
+   {
+    "check": "source",
+    "part": "P11",
+    "quote": "Kultivar Tropica ini berasal dari Isla de la Juventud di luar pantai Cuba.",
+    "why": "Tropica's own product description of its cultivar, presented as if the reader knows that stock.",
+    "by": "model"
+   }
+  ],
+  "products": [
+   "Tropica"
+  ]
  },
  "ms/species/acanthicus-adonis": {
   "at": "2026-11-16",
@@ -26740,8 +27073,8 @@
   "products": []
  },
  "ms/species/aphyosemion-australe": {
-  "at": "2026-11-18",
-  "hash": "29d4bdb69d116f39",
+  "at": "2026-11-21",
+  "hash": "571fd27e29dda607",
   "model": "opus",
   "checklist": 3,
   "findings": [],
@@ -27636,6 +27969,85 @@
   ],
   "products": []
  },
+ "ms/species/apteronotus-macrostomus": {
+  "at": "2026-11-21",
+  "hash": "0d623bc02264196f",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
+ "ms/species/argonectes-longiceps": {
+  "at": "2026-11-21",
+  "hash": "c36c7964a31600d2",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
+ "ms/species/ariopsis-assimilis": {
+  "at": "2026-11-21",
+  "hash": "4d0aa90c97efacfb",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
+ "ms/species/ariopsis-felis": {
+  "at": "2026-11-21",
+  "hash": "a6b407b8f90d2395",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
+ "ms/species/ariopsis-guatemalensis": {
+  "at": "2026-11-21",
+  "hash": "055496239fccad12",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
+ "ms/species/ariopsis-seemanni": {
+  "at": "2026-11-21",
+  "hash": "8667d33fcc4bd4cf",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [
+   {
+    "check": "units",
+    "part": "P7",
+    "quote": "tangki 183 cm atau lebih besar sesuai untuk empat ekor ikan dewasa",
+    "why": "183 cm is a 6-foot tank converted from imperial; keepers in Malaysia would not size a tank this way.",
+    "by": "model"
+   },
+   {
+    "check": "elsewhere",
+    "part": "P9",
+    "quote": "kayu beech biasa boleh digunakan jika dikeringkan dahulu dan dibuang kulitnya",
+    "why": "Common beech wood is a European resource presented as readily available to the reader.",
+    "by": "model"
+   }
+  ],
+  "products": []
+ },
+ "ms/species/aristochromis-christyi": {
+  "at": "2026-11-21",
+  "hash": "a292f5146bb608e3",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
+ "ms/species/arius-africanus": {
+  "at": "2026-11-21",
+  "hash": "edb71f28dab6b7c9",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
  "ms/species/astronotus-ocellatus": {
   "at": "2026-11-16",
   "hash": "acf123a9d92c1f22",
@@ -28303,23 +28715,23 @@
   "products": []
  },
  "ms/species/mikrogeophagus-ramirezi": {
-  "at": "2026-11-10",
-  "hash": "a84b043e83287b49",
+  "at": "2026-11-21",
+  "hash": "ec606f63afb369fa",
   "model": "opus",
   "checklist": 3,
   "findings": [
    {
     "check": "source",
     "part": "P4",
-    "quote": "Ram dewasa tangkapan liar dari Venezuela kini ada dijual.",
-    "why": "This is the source shop's stock news, not something the reader can act on.",
+    "quote": "salah satu spesimen dalam gambar dikatakan dikutip di rio Purus, Brazil",
+    "why": "Refers to a photo from the source article that this page does not have.",
     "by": "model"
    },
    {
     "check": "source",
-    "part": "P5",
-    "quote": "salah satu spesimen dalam gambar dikatakan ditangkap di Sungai Purus, Brazil",
-    "why": "It refers to a photo from the source that this page does not have.",
+    "part": "P10",
+    "quote": "Semasa ikan ternakan bersaiz jumbo dan jantan tangkapan liar hendak diambil gambar bersama",
+    "why": "Tells the source writer's own photo-session story as though the reader knows about it.",
     "by": "model"
    }
   ],
@@ -30567,6 +30979,29 @@
   ],
   "sourceRead": true
  },
+ "th/guides/aquatome-ca-koi-thuc-an-cho-an-sinh-san-dieu-kien-nuoi": {
+  "at": "2026-11-21",
+  "hash": "57cf483aca70e7d3",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": [],
+  "doses": [
+   {
+    "treatment": "astaxanthin",
+    "strength": "",
+    "amount": 250,
+    "amountMax": 0,
+    "unit": "mg",
+    "per": 1,
+    "perUnit": "kg",
+    "use": "other",
+    "method": "food",
+    "quote": "สารกลุ่มแอสตาแซนทิน 250 มก. ต่ออาหาร 1 กก."
+   }
+  ],
+  "sourceRead": true
+ },
  "th/guides/aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly": {
   "at": "2026-11-08",
   "hash": "add638f65797e8f3",
@@ -30753,6 +31188,75 @@
     "use": "disinfecting",
     "method": "dip",
     "quote": "จุ่มในน้ำยาฟอกขาว 1 ส่วนต่อน้ำ 20 ส่วน"
+   }
+  ],
+  "sourceRead": true
+ },
+ "th/guides/aquatome-cach-tang-cuong-he-mien-dich-va-phong-benh-cho-ca-canh-vitamin-toi-muoi": {
+  "at": "2026-11-21",
+  "hash": "b71402f6b6841199",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [
+   {
+    "check": "source",
+    "part": "P1",
+    "quote": "ผู้ร่วมกระทู้ที่ผู้เลี้ยงรายนี้ยกมาบอกว่ากระเทียมรักษาโรคครีบเปื่อยโดยตรงไม่ได้",
+    "why": "Points the reader at a forum thread and its participant, quoted in the source writer's article, which the page doesn't have.",
+    "by": "model"
+   }
+  ],
+  "products": [
+   "Garlic Guard"
+  ],
+  "doses": [
+   {
+    "treatment": "salt",
+    "strength": "1%",
+    "amount": 1,
+    "amountMax": 0,
+    "unit": "%",
+    "per": 0,
+    "perUnit": "",
+    "use": "parasites",
+    "method": "bath",
+    "quote": "อาจพักปลาน้ำจืดในน้ำเกลือ 1 เปอร์เซ็นต์ (น้ำกร่อย) นาน 30 นาทีจนถึงหลายชั่วโมง"
+   },
+   {
+    "treatment": "salt",
+    "strength": "",
+    "amount": 1,
+    "amountMax": 0,
+    "unit": "tablespoon",
+    "per": 11,
+    "perUnit": "litre",
+    "use": "quarantine",
+    "method": "wholeTank",
+    "quote": "1 ช้อนโต๊ะ ต่อ 11 ลิตร"
+   },
+   {
+    "treatment": "salt",
+    "strength": "",
+    "amount": 1,
+    "amountMax": 0,
+    "unit": "tablespoon",
+    "per": 11,
+    "perUnit": "litre",
+    "use": "bacteria",
+    "method": "wholeTank",
+    "quote": "1 ช้อนโต๊ะ ต่อ 11 ลิตร"
+   },
+   {
+    "treatment": "salt",
+    "strength": "",
+    "amount": 1,
+    "amountMax": 0,
+    "unit": "tablespoon",
+    "per": 8,
+    "perUnit": "litre",
+    "use": "ich",
+    "method": "wholeTank",
+    "quote": "1 ช้อนโต๊ะ ต่อ 8 ลิตร"
    }
   ],
   "sourceRead": true
@@ -36333,23 +36837,16 @@
   "products": []
  },
  "th/species/aphyosemion-australe": {
-  "at": "2026-11-08",
+  "at": "2026-11-21",
   "hash": "e1ce8427630e286d",
   "model": "opus",
-  "checklist": 2,
+  "checklist": 3,
   "findings": [
-   {
-    "check": "units",
-    "part": "P11",
-    "quote": "ใส่น้ำจากตู้เพาะไว้ลึก 2.5–5 ซม.",
-    "why": "Water depth converted from 1–2 inches.",
-    "by": "model"
-   },
    {
     "check": "words",
     "part": "P9",
-    "quote": "ปลาแมวที่นิสัยสงบ",
-    "why": "Literal calque of 'catfish'; Thai keepers do not call them ปลาแมว.",
+    "quote": "ปลาแมวที่นิสัยสงบ เช่น ปลาแพะในสกุล Corydoras",
+    "why": "'ปลาแมว' is a literal calque of 'catfish' and in Thai names a different fish; Thai keepers say แคทฟิช.",
     "by": "model",
     "fix": "ปลาแคทฟิช"
    }
@@ -36367,7 +36864,7 @@
     "per": 0,
     "perUnit": "",
     "use": "fungus",
-    "method": "wholeTank",
+    "method": "other",
     "quote": "เติมเมทิลีนบลู 1–3 หยด ตามปริมาณน้ำ"
    }
   ],
@@ -37014,21 +37511,27 @@
   "products": []
  },
  "th/species/aplocheilus-blockii": {
-  "at": "2026-11-08",
-  "hash": "94a9a2af87862bdd",
+  "at": "2026-11-21",
+  "hash": "069ddcbc7d9f6a0c",
   "model": "opus",
-  "checklist": 2,
-  "findings": [
+  "checklist": 3,
+  "findings": [],
+  "products": [],
+  "doses": [
    {
-    "check": "words",
-    "part": "P1",
-    "quote": "กรีนแพนแชกซ์ (Aplocheilus blockii)",
-    "why": "Transliterates the English common name 'green panchax' instead of the Thai hobby name.",
-    "by": "model",
-    "fix": "ปลาหัวตะกั่วเขียว"
+    "treatment": "reef salt",
+    "strength": "",
+    "amount": 1,
+    "amountMax": 0,
+    "unit": "teaspoon",
+    "per": 10,
+    "perUnit": "litre",
+    "use": "water",
+    "method": "",
+    "quote": "ควรเติมเกลือสำหรับตู้ปะการัง 1 ช้อนชาต่อน้ำ 10 ลิตร"
    }
   ],
-  "products": []
+  "sourceRead": true
  },
  "th/species/aplocheilus-lineatus": {
   "at": "2026-11-21",
@@ -39146,11 +39649,19 @@
   "products": []
  },
  "th/species/betta-brownorum": {
-  "at": "2026-11-17",
-  "hash": "6c7c37b817cc51aa",
+  "at": "2026-11-21",
+  "hash": "f60370f5cb713289",
   "model": "opus",
   "checklist": 3,
-  "findings": [],
+  "findings": [
+   {
+    "check": "source",
+    "part": "P3",
+    "quote": "ส่วนปลากลุ่มนี้มาจากประชากรไม่กี่กลุ่มที่อยู่ข้ามพรมแดนไปในกาลิมันตันตะวันตก",
+    "why": "Refers to the source shop's own batch of stock as if the reader knew it.",
+    "by": "model"
+   }
+  ],
   "products": []
  },
  "th/species/betta-burdigala": {
@@ -39162,8 +39673,8 @@
   "products": []
  },
  "th/species/betta-channoides": {
-  "at": "2026-11-18",
-  "hash": "f560d35f3d4cc65a",
+  "at": "2026-11-21",
+  "hash": "5a2e2badb6212c20",
   "model": "opus",
   "checklist": 3,
   "findings": [],
@@ -39833,11 +40344,20 @@
   "products": []
  },
  "th/species/betta-smaragdina": {
-  "at": "2026-11-17",
-  "hash": "3f7953dd78363019",
+  "at": "2026-11-21",
+  "hash": "4c3f678bcbb6ec6e",
   "model": "opus",
   "checklist": 3,
-  "findings": [],
+  "findings": [
+   {
+    "check": "words",
+    "part": "P11",
+    "quote": "ให้กินแบล็กเวิร์ม (blackworm) แบบมีชีวิต",
+    "why": "Transliterated English term for a live food that is little used in the Thai hobby; Thai keepers feed and name tubifex worms.",
+    "by": "model",
+    "fix": "ไส้เดือนน้ำ"
+   }
+  ],
   "products": []
  },
  "th/species/betta-spilotogena": {
@@ -40034,7 +40554,7 @@
   "products": []
  },
  "th/species/boraras-merah": {
-  "at": "2026-11-20",
+  "at": "2026-11-21",
   "hash": "5c1dbb0b6657ce69",
   "model": "opus",
   "checklist": 3,
@@ -40042,9 +40562,10 @@
    {
     "check": "elsewhere",
     "part": "P9",
-    "quote": "สามารถใช้กิ่งต้นบีช (common beech) หรือต้นโอ๊กได้อย่างปลอดภัย",
-    "why": "Beech and oak branches are European trees a keeper would collect there; this advice was written for a European reader, not someone in Thailand.",
-    "by": "model"
+    "quote": "สามารถใช้กิ่งต้นบีช (common beech) หรือต้นโอ๊กได้อย่างปลอดภัย หากตากจนแห้งสนิทและลอกเปลือกออกแล้ว",
+    "why": "Beech and oak branches are European woodland material a keeper in Thailand cannot easily collect.",
+    "by": "model",
+    "fix": "Suggest dried branches of a locally available safe hardwood, or ready-made driftwood or aquarium wood."
    }
   ],
   "products": []
@@ -40298,16 +40819,16 @@
   "products": []
  },
  "th/species/brachygobius-doriae": {
-  "at": "2026-11-10",
-  "hash": "efb3f9864760f01a",
+  "at": "2026-11-21",
+  "hash": "6e71c774bc11d0b2",
   "model": "opus",
   "checklist": 3,
   "findings": [
    {
     "check": "source",
-    "part": "P18",
-    "quote": "แม้ภาพประกอบจะถูกจัดเข้ากับแต่ละชนิดตามความสอดคล้องกับรูปวิธานของ Inger (1958)",
-    "why": "Refers to illustrations from the source that this page does not have.",
+    "part": "P16",
+    "quote": "แม้ภาพประกอบจะถูกจัดเข้ากับแต่ละชนิดตามความสอดคล้องกับกุญแจจำแนกของ Inger (1958)",
+    "why": "Refers to the source's illustrations, which this page does not have.",
     "by": "model"
    }
   ],
@@ -40323,7 +40844,7 @@
     "perUnit": "litre",
     "use": "water",
     "method": "wholeTank",
-    "quote": "การเติมเกลือลงในน้ำเล็กน้อย (1–2 กรัมต่อลิตร)"
+    "quote": "การเติมเกลือเล็กน้อย (1-2 กรัมต่อลิตร) ส่งผลดีต่อปลา"
    }
   ],
   "sourceRead": true
@@ -40804,6 +41325,14 @@
   ],
   "sourceRead": true
  },
+ "th/species/caelatoglanis-zonatus": {
+  "at": "2026-11-21",
+  "hash": "070a10cc2e2d35b7",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
  "th/species/callochromis-macrops": {
   "at": "2026-11-13",
   "hash": "4e4c526654a93072",
@@ -40836,6 +41365,32 @@
   "findings": [],
   "products": []
  },
+ "th/species/cambarellus-puer": {
+  "at": "2026-11-21",
+  "hash": "7d92eb1ffc2b4754",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [
+   {
+    "check": "elsewhere",
+    "part": "P7",
+    "quote": "ที่เหมาะสมคือ 20–24 °C แต่ทนได้ในช่วงกว้าง 15–30 °C ดังนั้นในกรณีส่วนใหญ่อุณหภูมิห้องก็เหมาะสม",
+    "why": "Assumes a room temperature near 20–24 °C, which is a cooler climate than Thailand's.",
+    "by": "model"
+   },
+   {
+    "check": "words",
+    "part": "P6",
+    "quote": "ควรปรับสภาพน้ำ (acclimate) อย่างถูกวิธีเมื่อนำลงตู้",
+    "why": "A calque of 'acclimate'. Thai keepers use ปรับสภาพน้ำ for treating water, not for getting new animals used to the tank.",
+    "by": "model",
+    "fix": "ลอยถุงปรับอุณหภูมิ / ปรับตัวให้กุ้งก่อนปล่อยลงตู้"
+   }
+  ],
+  "products": [
+   "Salty Shrimp GH/KH+"
+  ]
+ },
  "th/species/cambarellus-texanus": {
   "at": "2026-11-18",
   "hash": "a42ab6577d671e5a",
@@ -40859,6 +41414,14 @@
  "th/species/camposcia-retusa": {
   "at": "2026-11-14",
   "hash": "aad21775a54a13d1",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
+ "th/species/campylomormyrus-tamandua": {
+  "at": "2026-11-21",
+  "hash": "de9e040646b76391",
   "model": "opus",
   "checklist": 3,
   "findings": [],
@@ -42203,8 +42766,8 @@
   "products": []
  },
  "th/species/clarotes-laticeps": {
-  "at": "2026-11-10",
-  "hash": "1c986711f83548da",
+  "at": "2026-11-21",
+  "hash": "1a66b875c2243cd8",
   "model": "opus",
   "checklist": 3,
   "findings": [],
@@ -42924,7 +43487,7 @@
  },
  "th/species/corydoras-elegans": {
   "at": "2026-11-21",
-  "hash": "8bab95050c99a8e5",
+  "hash": "5eadd52eeba8b38e",
   "model": "opus",
   "checklist": 3,
   "findings": [],
@@ -43541,7 +44104,7 @@
   "products": []
  },
  "th/species/corydoras-pygmaeus": {
-  "at": "2026-11-08",
+  "at": "2026-11-21",
   "hash": "ce49aa984bc7442f",
   "model": "opus",
   "checklist": 3,
@@ -43550,7 +44113,7 @@
     "check": "source",
     "part": "P20",
     "quote": "Corydoras pygmaeus เหล่านี้เป็นปลาที่เพาะพันธุ์ในที่เลี้ยง",
-    "why": "Refers to the source shop's own stock of fish as if the reader were buying them.",
+    "why": "\"These\" points at the source shop's own stock, which the reader does not know.",
     "by": "model"
    }
   ],
@@ -46140,6 +46703,14 @@
   ],
   "products": []
  },
+ "th/species/engina-mendicaria": {
+  "at": "2026-11-21",
+  "hash": "7a3d543b3901a1c9",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
  "th/species/enneacampus-ansorgii": {
   "at": "2026-11-17",
   "hash": "d7aa0029656b9184",
@@ -46749,6 +47320,22 @@
   "findings": [],
   "products": []
  },
+ "th/species/filopaludina-martensi-cambodjensis": {
+  "at": "2026-11-21",
+  "hash": "5c74e68f943b8856",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [
+   {
+    "check": "source",
+    "part": "P5",
+    "quote": "นับเป็นครั้งแรกที่มีการนำเข้าหอยชนิดนี้จากประเทศไทย",
+    "why": "This is the importing shop abroad announcing its own stock; a reader in Thailand would find being told about an import from their own country odd.",
+    "by": "model"
+   }
+  ],
+  "products": []
+ },
  "th/species/garra-borneensis": {
   "at": "2026-11-08",
   "hash": "d1b229d473f94789",
@@ -46846,6 +47433,18 @@
   "findings": [],
   "products": []
  },
+ "th/species/geosesarma-dennerle": {
+  "at": "2026-11-21",
+  "hash": "a907ae512d63ff5c",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": [
+   "Seachem Prime",
+   "Salty Shrimp GH/KH+",
+   "GH+"
+  ]
+ },
  "th/species/geosesarma-hagen": {
   "at": "2026-11-10",
   "hash": "3779c1b405aca098",
@@ -46888,9 +47487,25 @@
   ],
   "products": []
  },
+ "th/species/glossolepis-pseudoincisus": {
+  "at": "2026-11-21",
+  "hash": "b86607205a9e4208",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
  "th/species/glyptothorax-major": {
   "at": "2026-11-16",
   "hash": "d65bbf25c944a70c",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
+ "th/species/glyptothorax-schmidti": {
+  "at": "2026-11-21",
+  "hash": "b08c4f19e37e43c0",
   "model": "opus",
   "checklist": 3,
   "findings": [],
@@ -46916,6 +47531,14 @@
   "hash": "fb79854b06c32fe6",
   "model": "opus",
   "checklist": 2,
+  "findings": [],
+  "products": []
+ },
+ "th/species/gymnochanda-flamea": {
+  "at": "2026-11-21",
+  "hash": "03c13ec75d319a87",
+  "model": "opus",
+  "checklist": 3,
   "findings": [],
   "products": []
  },
@@ -48149,24 +48772,33 @@
   "findings": [],
   "products": []
  },
- "th/species/mikrogeophagus-ramirezi": {
-  "at": "2026-11-09",
-  "hash": "ce44ed68620fb2df",
+ "th/species/microphis-brachyurus": {
+  "at": "2026-11-21",
+  "hash": "07cb575c6b7866c1",
   "model": "opus",
   "checklist": 3,
   "findings": [
    {
     "check": "source",
-    "part": "P4",
-    "quote": "ขณะนี้มีปลาแรมโตเต็มวัยที่จับจากธรรมชาติในเวเนซุเอลาวางจำหน่าย",
-    "why": "This is the source supplier's stock news, not something the reader can act on.",
+    "part": "P2",
+    "quote": "ในปลาล็อตที่นำเข้ามาไม่นานนี้",
+    "why": "Refers to the source importer's own recently arrived stock as if the reader knew it.",
     "by": "model"
-   },
+   }
+  ],
+  "products": []
+ },
+ "th/species/mikrogeophagus-ramirezi": {
+  "at": "2026-11-21",
+  "hash": "b460af58163f742b",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [
    {
     "check": "source",
-    "part": "P5",
-    "quote": "มีปลาตัวอย่างหนึ่งในภาพ",
-    "why": "Refers to a picture that the page does not have.",
+    "part": "P10",
+    "quote": "เมื่อจะถ่ายภาพปลาเพาะตัวใหญ่ (จัมโบ้) ร่วมกับปลาตัวผู้ที่จับจากธรรมชาติ",
+    "why": "Retells the source writer's own photo shoot as if the reader knew about it.",
     "by": "model"
    }
   ],
@@ -48584,6 +49216,14 @@
     "by": "model"
    }
   ],
+  "products": []
+ },
+ "th/species/oligolepis-acutipennis": {
+  "at": "2026-11-21",
+  "hash": "fb016ce6e601a037",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
   "products": []
  },
  "th/species/oliotius-oligolepis": {
@@ -49042,6 +49682,14 @@
   "findings": [],
   "products": []
  },
+ "th/species/parosphromenus-gunawani": {
+  "at": "2026-11-21",
+  "hash": "3705f0a5faef272f",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
+ },
  "th/species/parosphromenus-linkei": {
   "at": "2026-11-20",
   "hash": "45770379326c0ac0",
@@ -49059,17 +49707,18 @@
   "products": []
  },
  "th/species/parosphromenus-ornaticauda": {
-  "at": "2026-11-08",
-  "hash": "3ee4125983881eb9",
+  "at": "2026-11-21",
+  "hash": "7b66ca2a7b87f420",
   "model": "opus",
-  "checklist": 2,
+  "checklist": 3,
   "findings": [
    {
-    "check": "units",
-    "part": "P6",
-    "quote": "ตู้ปลาขนาดประมาณ 19 ลิตรขึ้นไป",
-    "why": "19 litres is a converted 5-gallon tank size, not one a Thai keeper would say.",
-    "by": "model"
+    "check": "words",
+    "part": "P14",
+    "quote": "หนอนจิ๋ว (micro worm)",
+    "why": "Literal translation of 'micro worm'; Thai keepers just use the transliterated name.",
+    "by": "model",
+    "fix": "ไมโครเวิร์ม"
    }
   ],
   "products": []
@@ -64491,20 +65140,11 @@
   "products": []
  },
  "vi/guides/aquatome-cac-loai-thuc-an-cho-ca-thuc-an-song-trun-chi-trung-huyet-artemia-bobo": {
-  "at": "2026-11-20",
-  "hash": "bbd717ed96d0f3e2",
+  "at": "2026-11-21",
+  "hash": "928000af190a3697",
   "model": "opus",
   "checklist": 3,
-  "findings": [
-   {
-    "check": "words",
-    "part": "P1",
-    "quote": "Một số loài như cichlid vùng Rift Valley có thể ăn trùn chỉ tới phát bệnh.",
-    "why": "English region name left untranslated; Vietnamese keepers call these African lake cichlids by a local name.",
-    "by": "model",
-    "fix": "cá Phi (cichlid hồ Malawi, Tanganyika)"
-   }
-  ],
+  "findings": [],
   "products": []
  },
  "vi/guides/aquatome-cach-chon-va-lap-may-loc-cho-be-ca-loc-thung-loc-treo-loc-tran-loc-day": {
@@ -64864,6 +65504,22 @@
   "model": "opus",
   "checklist": 3,
   "findings": [],
+  "products": []
+ },
+ "vi/guides/aquatome-cho-ca-an-khi-di-vang-va-khi-mat-dien": {
+  "at": "2026-11-21",
+  "hash": "97242c2524b5160a",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [
+   {
+    "check": "units",
+    "part": "P1",
+    "quote": "mất điện lâu hơn số phút bằng số gallon của bể thì có thể thành chuyện nghiêm trọng",
+    "why": "The rule measures the tank's size in gallons, a unit keepers in Vietnam don't use.",
+    "by": "model"
+   }
+  ],
   "products": []
  },
  "vi/guides/aquatome-cho-ca-an-khi-vang-nha-di-xa-va-dip-tet": {
@@ -66038,6 +66694,14 @@
    "Sobo",
    "SunSun"
   ]
+ },
+ "vi/guides/aquatome-tao-xanh-va-tao-nau-trong-be-ca": {
+  "at": "2026-11-21",
+  "hash": "f71053d6cc6caf2b",
+  "model": "opus",
+  "checklist": 3,
+  "findings": [],
+  "products": []
  },
  "vi/guides/aquatome-tha-ca-moi-mua-vao-be-cach-thuan-nuoc-dung": {
   "at": "2026-11-08",
@@ -75568,11 +76232,19 @@
   "products": []
  },
  "vi/guides/youtube-3jqe5KGD9lI": {
-  "at": "2026-11-15",
-  "hash": "da575dd3f291f11d",
+  "at": "2026-11-21",
+  "hash": "952e0f683eb65bd8",
   "model": "opus",
   "checklist": 3,
-  "findings": [],
+  "findings": [
+   {
+    "check": "source",
+    "part": "P1",
+    "quote": "Người nuôi trong bài chỉ chê một điều: lúc quay phim, đèn hơi nhấp nháy.",
+    "why": "Refers to the source video's keeper and their filming, someone the reader doesn't know.",
+    "by": "model"
+   }
+  ],
   "products": []
  },
  "vi/guides/youtube-3O3L-qZTRps": {
@@ -76818,12 +77490,22 @@
   ]
  },
  "vi/guides/youtube-5yH835oMU04": {
-  "at": "2026-11-18",
-  "hash": "546630a0e20ee279",
+  "at": "2026-11-21",
+  "hash": "fa3fd85efac1689a",
   "model": "opus",
   "checklist": 3,
-  "findings": [],
-  "products": []
+  "findings": [
+   {
+    "check": "source",
+    "part": "P1",
+    "quote": "Bể cá thần tiên kiểu rừng rậm trong bài đã có nền từ hai tập trước và đá từ tập trước.",
+    "why": "Refers to the source video's tank and its earlier episodes, which the reader has not seen.",
+    "by": "model"
+   }
+  ],
+  "products": [
+   "keo 502"
+  ]
  },
  "vi/guides/youtube-609KjgRjavo": {
   "at": "2026-11-16",
@@ -77320,11 +78002,19 @@
   ]
  },
  "vi/guides/youtube-6MVlcgTchtE": {
-  "at": "2026-11-16",
-  "hash": "496209debdcd3445",
+  "at": "2026-11-21",
+  "hash": "ca85380fb864b27c",
   "model": "opus",
   "checklist": 3,
-  "findings": [],
+  "findings": [
+   {
+    "check": "source",
+    "part": "P1",
+    "quote": "Ở bể trong bài, cây cạn phía trên còn có ánh sáng tự nhiên hắt vào từ cửa",
+    "why": "Refers to the source article's own tank as if the reader knew it.",
+    "by": "model"
+   }
+  ],
   "products": []
  },
  "vi/guides/youtube-6mYLnYSWKWE": {
@@ -92102,11 +92792,19 @@
   ]
  },
  "vi/guides/youtube-LiotY1HIneo": {
-  "at": "2026-11-16",
-  "hash": "1bbb13a2b396ce97",
+  "at": "2026-11-21",
+  "hash": "0d05e0a833db050d",
   "model": "opus",
   "checklist": 3,
-  "findings": [],
+  "findings": [
+   {
+    "check": "source",
+    "part": "P1",
+    "quote": "biết đâu lần này có cá con sống sót",
+    "why": "A bare \"lần này\" carries over the original writer's own breeding story, which the reader doesn't know.",
+    "by": "model"
+   }
+  ],
   "products": [
    "Dremel"
   ]
@@ -94110,16 +94808,37 @@
   "products": []
  },
  "vi/guides/youtube-N_35ut9PWGM": {
-  "at": "2026-11-18",
-  "hash": "eb42cb67ad524fe4",
+  "at": "2026-11-21",
+  "hash": "53f224fdd867f326",
   "model": "opus",
   "checklist": 3,
   "findings": [
    {
     "check": "source",
     "part": "P1",
-    "quote": "vài loại cây đã thử với cá vàng mà không bị phá",
-    "why": "Refers to the original writer's own trials, which the reader doesn't know about.",
+    "quote": "Ở bể trong bài, cây không trồng xuống nền, chỉ buộc chì dưới gốc rồi thả vào",
+    "why": "Refers to the source article's own tank as if the reader knew it.",
+    "by": "model"
+   },
+   {
+    "check": "source",
+    "part": "P1",
+    "quote": "Đàn cá vàng của người nuôi không ăn cây này ở bể trước, và ở bể trong bài cũng chưa ăn.",
+    "why": "Tells the source keeper's own story about their previous and current tanks.",
+    "by": "model"
+   },
+   {
+    "check": "source",
+    "part": "L4",
+    "quote": "Ở bể trong bài, cá vàng không phá nát rong đuôi chồn (milfoil)",
+    "why": "Refers to the source article's own tank.",
+    "by": "model"
+   },
+   {
+    "check": "source",
+    "part": "L10",
+    "quote": "Người nuôi trong bài thấy cá vàng không phá nát rong đuôi chồn (milfoil)",
+    "why": "Introduces the source's keeper, a person the reader doesn't know.",
     "by": "model"
    }
   ],
@@ -112663,26 +113382,10 @@
  },
  "vi/species/aphyosemion-australe": {
   "at": "2026-11-21",
-  "hash": "bf7c15b6f79c4cb8",
+  "hash": "3c9c3df34f343962",
   "model": "opus",
   "checklist": 3,
-  "findings": [
-   {
-    "check": "elsewhere",
-    "part": "P16",
-    "quote": "hộp bơ thực vật là vừa nhất",
-    "why": "A margarine tub is a Western household container, not a usual item in Vietnamese homes.",
-    "by": "model"
-   },
-   {
-    "check": "words",
-    "part": "P16",
-    "quote": "một đoạn dây khí thổi nhẹ",
-    "why": "Keepers in Vietnam call airline tubing dây hơi or dây sủi, not dây khí.",
-    "by": "model",
-    "fix": "dây hơi"
-   }
-  ],
+  "findings": [],
   "products": [
    "liquifry"
   ],
@@ -114735,18 +115438,10 @@
  },
  "vi/species/atya-gabonensis": {
   "at": "2026-11-21",
-  "hash": "7d394328233306d8",
+  "hash": "c054b2a393325b3d",
   "model": "opus",
   "checklist": 3,
-  "findings": [
-   {
-    "check": "source",
-    "part": "P12",
-    "quote": "Bể được chạy vi sinh bốn tuần",
-    "why": "Describes the source breeder's own breeding tank as if the reader knew it.",
-    "by": "model"
-   }
-  ],
+  "findings": [],
   "products": [
    "Liquizell"
   ]
@@ -116194,26 +116889,11 @@
   "products": []
  },
  "vi/species/betta-brownorum": {
-  "at": "2026-11-16",
-  "hash": "2b6e83b633b0d329",
+  "at": "2026-11-21",
+  "hash": "9731d28658cee4a0",
   "model": "opus",
   "checklist": 3,
-  "findings": [
-   {
-    "check": "source",
-    "part": "P3",
-    "quote": "Nhóm cá này lấy từ vài quần thể ít ỏi bên kia biên giới, thuộc Tây Kalimantan, Indonesia.",
-    "why": "It describes the source shop's own batch of fish as if the reader knew about it.",
-    "by": "model"
-   },
-   {
-    "check": "source",
-    "part": "P12",
-    "quote": "Đã cho ăn trùn chỉ đen (blackworm) sống, trùng huyết đông lạnh và cám viên.",
-    "why": "It reports what the source shop fed its own stock, in the shop's voice.",
-    "by": "model"
-   }
-  ],
+  "findings": [],
   "products": []
  },
  "vi/species/betta-burdigala": {
@@ -116234,38 +116914,33 @@
   "products": []
  },
  "vi/species/betta-channoides": {
-  "at": "2026-11-17",
-  "hash": "b7a90dde2ef2cef9",
+  "at": "2026-11-21",
+  "hash": "65c3b24babd3aec2",
   "model": "opus",
   "checklist": 3,
   "findings": [
    {
-    "check": "source",
-    "part": "P1",
-    "quote": "Cá \"Melak\" F1 là cá đẻ trong bể, con của cặp bố mẹ Melak bắt ngoài tự nhiên.",
-    "why": "Describes the source shop's own stock of fish, which the reader does not know.",
-    "by": "model"
-   },
-   {
-    "check": "source",
-    "part": "P12",
-    "quote": "Thức ăn hiện dùng gồm trùn chỉ đen sống, trùng huyết đông lạnh và thức ăn viên.",
-    "why": "The source shop's own current feeding of its stock, told in its own voice.",
-    "by": "model"
+    "check": "words",
+    "part": "P13",
+    "quote": "Một số loài cá chép nhỏ và cá chạch sống ở môi trường tương tự",
+    "why": "Calque of 'small cyprinids'; 'cá chép' to a Vietnamese keeper means carp specifically.",
+    "by": "model",
+    "fix": "cá họ chép cỡ nhỏ (như cá rasbora)"
    }
   ],
   "products": []
  },
  "vi/species/betta-chloropharynx": {
-  "at": "2026-11-07",
-  "hash": "4643d7d9518b1e28",
+  "at": "2026-11-21",
+  "hash": "5658224137184b1d",
   "model": "opus",
+  "checklist": 3,
   "findings": [
    {
     "check": "elsewhere",
     "part": "P5",
-    "quote": "bạn có thể dùng gỗ dẻ gai (beech) thông thường hoặc gỗ sồi",
-    "why": "Beech and oak are common woods in Europe, where the source was written, not woods a keeper in Vietnam can easily find.",
+    "quote": "Lá dẻ gai, lá sồi hay lá bàng (Ketapang) đều hợp.",
+    "why": "Beech and oak leaves are European leaves that keepers in Vietnam don't buy or gather.",
     "by": "model"
    }
   ],
@@ -116297,23 +116972,16 @@
   "products": []
  },
  "vi/species/betta-cracens": {
-  "at": "2026-11-08",
-  "hash": "1ec870e17432ed04",
+  "at": "2026-11-21",
+  "hash": "fd66e5b1bf9c4d01",
   "model": "opus",
-  "checklist": 2,
+  "checklist": 3,
   "findings": [
    {
     "check": "elsewhere",
     "part": "P5",
-    "quote": "bạn vẫn dùng được gỗ dẻ gai (beech) hoặc gỗ sồi (oak) thông thường",
-    "why": "Beech and oak wood (and leaves) are everyday materials for European keepers, not for a hobbyist in Vietnam.",
-    "by": "model"
-   },
-   {
-    "check": "source",
-    "part": "P8",
-    "quote": "vì những lý do đã nhắc ở trên",
-    "why": "Refers to reasons given earlier in the original article that this page does not contain.",
+    "quote": "Lá dẻ gai, lá sồi hay lá bàng (Ketapang) đều dùng được.",
+    "why": "Beech and oak leaves come from European trees that keepers in Vietnam don't buy or gather.",
     "by": "model"
    }
   ],
@@ -116432,16 +117100,16 @@
   "products": []
  },
  "vi/species/betta-gladiator": {
-  "at": "2026-11-10",
-  "hash": "d56d5391669df01d",
+  "at": "2026-11-21",
+  "hash": "fc1caf23b1f139c8",
   "model": "opus",
   "checklist": 3,
   "findings": [
    {
     "check": "elsewhere",
     "part": "P5",
-    "quote": "Không tìm được lũa đúng dáng thì dùng gỗ beech hoặc gỗ sồi cũng an toàn",
-    "why": "Collecting beech or oak wood is advice for European readers; beech isn't easy to find in Vietnam.",
+    "quote": "Lá beech, lá sồi hay lá bàng đều hợp.",
+    "why": "Beech and oak leaves are European leaves that keepers in Vietnam don't buy or gather.",
     "by": "model"
    }
   ],
@@ -122124,29 +122792,15 @@
  },
  "vi/species/corydoras-pygmaeus": {
   "at": "2026-11-21",
-  "hash": "c227028c11291671",
+  "hash": "7fbf8fb024891e61",
   "model": "opus",
   "checklist": 3,
   "findings": [
    {
     "check": "elsewhere",
-    "part": "P13",
-    "quote": "bạn có thể dùng gỗ dẻ gai (beech) thông thường",
-    "why": "Beech wood comes from European trees, and keepers in Vietnam don't buy or gather it.",
-    "by": "model"
-   },
-   {
-    "check": "elsewhere",
-    "part": "P13",
-    "quote": "Lá dẻ gai vẫn là lựa chọn tốt, lá sồi (oak) cũng dùng được",
-    "why": "Beech and oak leaves are European leaves that keepers in Vietnam don't use.",
-    "by": "model"
-   },
-   {
-    "check": "elsewhere",
     "part": "P29",
     "quote": "Mùa mưa ở đó rơi vào cùng thời điểm với mùa đông ở Anh.",
-    "why": "It times breeding by the British winter, as if the reader lived in Britain.",
+    "why": "Spawning timing is pegged to the UK's seasons as if they were the reader's own.",
     "by": "model"
    }
   ],
@@ -123128,18 +123782,10 @@
  },
  "vi/species/curimatopsis-macrolepis": {
   "at": "2026-11-21",
-  "hash": "9fd8940a8c28ea55",
+  "hash": "fc8aea72ef2c678b",
   "model": "opus",
   "checklist": 3,
-  "findings": [
-   {
-    "check": "source",
-    "part": "P2",
-    "quote": "Đã có một ít cá Curimatopsis nhập từ Venezuela về",
-    "why": "This is the source shop's or writer's own import news, presented as if the reader knew about it.",
-    "by": "model"
-   }
-  ],
+  "findings": [],
   "products": []
  },
  "vi/species/cyathopharynx-furcifer": {
@@ -127019,18 +127665,10 @@
  },
  "vi/species/glyptothorax-housei": {
   "at": "2026-11-21",
-  "hash": "3e94b1f861ca5302",
+  "hash": "9c9ccbdd1eb3b94f",
   "model": "opus",
   "checklist": 3,
-  "findings": [
-   {
-    "check": "source",
-    "part": "P7",
-    "quote": "có màu thân gần giống đàn cá nhập về",
-    "why": "Refers to the source's own imported batch of fish as though the reader knew about it.",
-    "by": "model"
-   }
-  ],
+  "findings": [],
   "products": []
  },
  "vi/species/glyptothorax-major": {
@@ -129759,15 +130397,15 @@
  },
  "vi/species/hyphessobrycon-micropterus": {
   "at": "2026-11-21",
-  "hash": "8db15f80b99f07b4",
+  "hash": "38ca29921b098cee",
   "model": "opus",
   "checklist": 3,
   "findings": [
    {
     "check": "source",
     "part": "P2",
-    "quote": "Hiện giờ có lẽ đã nhập được một trong các loài đó, là Hyphessobrycon micropterus.",
-    "why": "This is the original importer's stock news, presented as if the reader knew where the fish were arriving.",
+    "quote": "Mấy con tetra xinh xắn đang nhập từ Rio Sao Francisco",
+    "why": "This is the source wholesaler's news about its own current imports, which this reader doesn't know about.",
     "by": "model"
    }
   ],
@@ -138859,7 +139497,7 @@
  },
  "vi/species/pimelodina-flavipinnis": {
   "at": "2026-11-21",
-  "hash": "6529ea4d3ce34645",
+  "hash": "dd785a3aa4073a42",
   "model": "opus",
   "checklist": 3,
   "findings": [
@@ -138867,14 +139505,14 @@
     "check": "source",
     "part": "P3",
     "quote": "Con cá nhập về có nguồn gốc từ Rio Negro ở Brazil",
-    "why": "Refers to the source's own imported specimen as if the reader knew it.",
+    "why": "Refers to the source writer's own imported fish as if the reader knew it.",
     "by": "model"
    },
    {
     "check": "source",
     "part": "P8",
-    "quote": "Chỉ biết con cá nhập về khá điềm tĩnh và không hay quẫy loạn.",
-    "why": "Describes the source's own imported fish, a stock story the reader doesn't know.",
+    "quote": "mấy vết thương nhẹ trên con cá lúc mới nhập về",
+    "why": "Refers to the source's own specimen as if the reader knew it.",
     "by": "model"
    }
   ],
@@ -140330,7 +140968,7 @@
  },
  "vi/species/pseudolithoxus-kelsorum": {
   "at": "2026-11-21",
-  "hash": "99fd8b9e1622d019",
+  "hash": "8b355fc269d3e25b",
   "model": "opus",
   "checklist": 3,
   "findings": [
@@ -140338,14 +140976,7 @@
     "check": "units",
     "part": "P5",
     "quote": "bể ít nhất 122 x 46 x 46 cm",
-    "why": "Tank sides converted from 48 x 18 x 18 inches; no keeper in Vietnam sizes a tank this way.",
-    "by": "model"
-   },
-   {
-    "check": "source",
-    "part": "P12",
-    "quote": "nhìn là nhận ra (xem ảnh)",
-    "why": "Points to a photo the page does not have.",
+    "why": "A 48 × 18 × 18 inch tank converted to centimetres; keepers in Vietnam don't give tank sizes like this.",
     "by": "model"
    }
   ],
@@ -145330,18 +145961,10 @@
  },
  "vi/species/toxotes-mekongensis": {
   "at": "2026-11-21",
-  "hash": "4c44e9c76b270cff",
+  "hash": "e53561d565d8a553",
   "model": "opus",
   "checklist": 3,
-  "findings": [
-   {
-    "check": "source",
-    "part": "P2",
-    "quote": "Số cá này được nhập về từ Việt Nam.",
-    "why": "This is the source shop talking about its own imported stock, which the reader has never seen.",
-    "by": "model"
-   }
-  ],
+  "findings": [],
   "products": []
  },
  "vi/species/toxotes-siamensis": {
