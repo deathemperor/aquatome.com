@@ -42,13 +42,15 @@ from flow_lists import ALL, APP, FLOW_SECONDS, KIT, NONE, REACH, SHOTS, TEST_SEC
 
 TESTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', UI)
 
-# The jobs of a full run on GitHub's Macs: nine, each building the app on one of GitHub's five Macs. Main's full run on
-# 789ca5218 (2026-11-17, 43963190389) had six; two passed GitHub's 120 minutes and were stopped, 107 and 106 minutes of
-# flows each, while OwnerFlowTests, PhotoGridFlowTests, PhotoViewerFlowTests, WholePhotoFlowTests and most of
-# ViAtRootFlowTests never ran. Every flow then took 32,600 s on those Macs, and this week's changes add about 3,400 s:
-# nine jobs hold about 4,000 s of flows each, about 77 minutes with a build of 8 to 14 minutes. Ten since 21 Nov: the
-# sign-out's flows and language step one's came to 41,127 s, more than nine jobs hold under LINE_SECONDS (40,500), so
-# a fifth part of `app`, about one build more on a full run, rather than a longer line or fewer flows (the chief).
+# The jobs of a full run on GitHub's Macs: ten (nine until 21 Nov, below), each building the app on one of GitHub's five
+# Macs. Main's full run on 789ca5218 (2026-11-17, 43963190389) had six; two passed GitHub's 120 minutes and were
+# stopped, 107 and 106 minutes of flows each, while OwnerFlowTests, PhotoGridFlowTests, PhotoViewerFlowTests,
+# WholePhotoFlowTests and most of ViAtRootFlowTests never ran. Every flow then took 32,600 s on those Macs, and this
+# week's changes add about 3,400 s: nine jobs hold about 4,000 s of flows each, about 77 minutes with a build of 8 to 14
+# minutes. Ten since 21 Nov: with the sign-out's flows and the master button's put-back's, every flow came to 40,433 s,
+# and nine jobs packed one to 4,506 s, over LINE_SECONDS (4,500); language step one's flows add about 940 s more, past
+# what nine hold (40,500). So a fifth part of `app`, about one build more on a full run, rather than a longer line or
+# fewer flows (the chief).
 PARTS = {'app': 5, 'handbook': 3, 'lights': 2}
 # The job of the full run that names none of its flows: it runs every flow but those the others name and those run
 # elsewhere, so a class or a test the reading of the files missed still runs.
@@ -346,7 +348,7 @@ def test():
         assert not any('-skip-testing' in a for j, a in everything.items() if j != REST)
         return names
 
-    # The full run, on GitHub's Macs and on the own Mac: all nine job parts; every class or test packed into one job,
+    # The full run, on GitHub's Macs and on the own Mac: all ten job parts; every class or test packed into one job,
     # each class whole or by test, and every test of a split class once; the page shots in job `handbook` only.
     for own_mac in (False, True):
         jobs, load = packed(own_mac)
