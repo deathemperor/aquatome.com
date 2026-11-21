@@ -3,7 +3,7 @@
 xcodebuild's -only-testing and -skip-testing arguments.
 
 `--full`: every flow, as main runs them (after merges, nightly and by hand) and a pull request labelled `ios-full`:
-packed by their time into the nine jobs (`packed`); `--full --own-mac` on the repository's own Mac, which runs the
+packed by their time into the ten jobs (`packed`); `--full --own-mac` on the repository's own Mac, which runs the
 light flows alone in job `lights`.
 Otherwise the changed paths of a pull request come on stdin, one a line. A pull request runs:
 - the smoke set (SMOKE, a few flows across the app's main journeys), when its change can reach any flow;
@@ -24,7 +24,7 @@ tests the others name (`home`), and in the full run job `app (2)` runs every flo
 test or a class the reading of the files misses (in an extension, in another file, declared some way the patterns
 don't match) still runs, there.
 
-Prints `app=[parts]`, `app_1=` to `app_4=`, `handbook=[parts]`, `handbook_1=` to `handbook_3=`, `lights=[parts]`,
+Prints `app=[parts]`, `app_1=` to `app_5=`, `handbook=[parts]`, `handbook_1=` to `handbook_3=`, `lights=[parts]`,
 `lights_1=`, `lights_2=`, `left=` and `ran=` (what each job part runs, by class, for a notice) for $GITHUB_OUTPUT: a
 job's part with no arguments is left out, and a job with no parts is skipped. `--test` checks how it picks (on
 stand-ins for the lists), that the full run names every class and test once and no job's flows pass LINE_SECONDS, what
@@ -46,8 +46,10 @@ TESTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', UI)
 # 789ca5218 (2026-11-17, 43963190389) had six; two passed GitHub's 120 minutes and were stopped, 107 and 106 minutes of
 # flows each, while OwnerFlowTests, PhotoGridFlowTests, PhotoViewerFlowTests, WholePhotoFlowTests and most of
 # ViAtRootFlowTests never ran. Every flow then took 32,600 s on those Macs, and this week's changes add about 3,400 s:
-# nine jobs hold about 4,000 s of flows each, about 77 minutes with a build of 8 to 14 minutes.
-PARTS = {'app': 4, 'handbook': 3, 'lights': 2}
+# nine jobs hold about 4,000 s of flows each, about 77 minutes with a build of 8 to 14 minutes. Ten since 21 Nov: the
+# sign-out's flows and language step one's came to 41,127 s, more than nine jobs hold under LINE_SECONDS (40,500), so
+# a fifth part of `app`, about one build more on a full run, rather than a longer line or fewer flows (the chief).
+PARTS = {'app': 5, 'handbook': 3, 'lights': 2}
 # The job of the full run that names none of its flows: it runs every flow but those the others name and those run
 # elsewhere, so a class or a test the reading of the files missed still runs.
 REST = 'app_2'
@@ -215,7 +217,7 @@ def parts(name, args):
 
 
 def packed(own_mac=False):
-    """Every flow, packed by time into the nine jobs: ({job part: units}, {job part: seconds}). The page shots first,
+    """Every flow, packed by time into the ten jobs: ({job part: units}, {job part: seconds}). The page shots first,
     into job `handbook`, whose parts upload them; then each class (or past SPLIT_SECONDS each of its tests), longest
     first; each unit into the least loaded job it may go in, the first of them on a tie. On the own Mac, the light flows'
     units in job `lights` and nothing else there: it runs one simulator, and its light flows took 1.25 to 1.5 times

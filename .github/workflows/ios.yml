@@ -52,6 +52,7 @@ jobs:
       app_2: ${{ steps.pick.outputs.app_2 }}
       app_3: ${{ steps.pick.outputs.app_3 }}
       app_4: ${{ steps.pick.outputs.app_4 }}
+      app_5: ${{ steps.pick.outputs.app_5 }}
       handbook: ${{ steps.pick.outputs.handbook }}
       handbook_1: ${{ steps.pick.outputs.handbook_1 }}
       handbook_2: ${{ steps.pick.outputs.handbook_2 }}
@@ -144,7 +145,7 @@ jobs:
       # Mac's jobs for their longer limit and the copies' clean-up). The Mac is also someone's working machine: with two
       # copies a 0.4 s job on it took 5 to 12 s, with three ten times as long (2026-11-08). GitHub's Macs (three cores)
       # keep one too. Job `lights` there runs the light flows alone (flows-to-run.py `--own-mac`); on GitHub's Macs a full
-      # run packs every flow into all nine jobs by their time.
+      # run packs every flow into all ten jobs by their time.
       - id: where
         env:
           LOCAL: >-
@@ -171,10 +172,10 @@ jobs:
       # run by hand against a real light), then the tests run.
       - run: swift build && swift test
         working-directory: apps/ios/AquaTomeKit
-  # In four parts, `handbook` in three and `lights` in two: main's full run packs every flow into the nine by its time
+  # In five parts, `handbook` in three and `lights` in two: main's full run packs every flow into the ten by its time
   # (`packed` in flows-to-run.py), as two of its six jobs were stopped at GitHub's 120 minutes on 2026-11-17 with flows
-  # left to run. A pull request's flows are packed into as few job parts as hold them (`pack` in flows-to-run.py). The
-  # matrix's `half` is the part's number.
+  # left to run (nine then; ten since 21 Nov, when the flows outgrew nine jobs' line). A pull request's flows are packed
+  # into as few job parts as hold them (`pack` in flows-to-run.py). The matrix's `half` is the part's number.
   app:
     # No matrix value in the name: Actions adds "(1)" and "(2)", and a skipped job then reads as a plain name.
     name: "iOS app: other flows"
@@ -296,7 +297,7 @@ jobs:
           path: build/perf.xcresult
           if-no-files-found: ignore
   # Once the handbook's flows, on their own runners, beside jobs `app` and `lights`; now whichever flows a run packs here,
-  # with the page shots (in three parts, as `app` is in four: see there). On 2026-11-01
+  # with the page shots (in three parts, as `app` is in five: see there). On 2026-11-01
   # `app` ran out of its hour on a slow runner, in the performance tests after 52 minutes of flows (15 of them the
   # build), with only the facts card added to main; the handbook stack (#313 to #341) adds more. Then this job alone
   # took 53 to 58 minutes on every pull request of 2026-11-03, and ran out of its hour with the tank volume flows
@@ -390,7 +391,7 @@ jobs:
   # a minute or more): in two parts, beside jobs `app` and `handbook`. One runner outgrew its hour on 2026-11-01 (#312:
   # 58 minutes of flows, 37 of them the lights'), then the lights alone reached 51 minutes on a slow runner (#315). On
   # 2026-11-17 the light flows took 73 minutes on GitHub's Macs: they go by test now, as any class past 25 minutes, into
-  # whichever jobs have room, on a pull request as in a full run, where every flow is packed into the nine jobs by its
+  # whichever jobs have room, on a pull request as in a full run, where every flow is packed into the ten jobs by its
   # time (flows-to-run.py). On the own Mac, which runs one simulator, the light flows run here alone, and nothing else.
   lights:
     # No matrix value in the name: Actions adds "(1)" and "(2)", and a skipped job then reads as a plain name.
