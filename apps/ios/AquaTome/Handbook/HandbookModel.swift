@@ -494,6 +494,7 @@ final class HandbookModel {
         : launch.contains("-long-part") ? HandbookIndex.fixturePagesWithLongParts
         : launch.contains("-long-guide") ? HandbookIndex.fixturePagesWithALongGuide
         : launch.contains("-lead-in-gallery") ? HandbookIndex.fixturePagesLeadInGallery
+        : launch.contains("-one-photo") ? HandbookIndex.fixturePagesOnePhoto
         : launch.contains("-crab") ? HandbookIndex.fixturePagesWithACrab : HandbookIndex.fixturePages
       // `-slow-pages`: a page that takes its time to be read.
       let slow = launch.contains("-slow-pages")
@@ -738,6 +739,24 @@ extension HandbookIndex {
     guide["blocks"] = blocks
     guide["talk"] = ["comments": "guide:nuoi-ca-neon"]
     pages["/vi/huong-dan/nuoi-ca-neon/"] = guide
+    all["pages"] = pages
+    return try! JSONSerialization.data(withJSONObject: all)
+  }()
+  /// UI tests (`-one-photo`): the fixture's pages, the neon's album one photo, which isn't its top photo: the row under
+  /// the top shows it alone (Design, 21 Nov).
+  static let fixturePagesOnePhoto: Data = {
+    var all = try! JSONSerialization.jsonObject(with: fixturePages) as! [String: Any]
+    var pages = all["pages"] as! [String: Any]
+    var neon = pages["/vi/ca/ca-neon/"] as! [String: Any]
+    neon["blocks"] = (neon["blocks"] as! [[String: Any]]).map { block in
+      guard block["t"] as? String == "gallery" else { return block }
+      var one = block
+      one["photos"] = Array((block["photos"] as! [Any]).prefix(1))
+      one["strip"] = [0]
+      one["note"] = "1 ảnh từ iNaturalist, giấy phép mở."
+      return one
+    }
+    pages["/vi/ca/ca-neon/"] = neon
     all["pages"] = pages
     return try! JSONSerialization.data(withJSONObject: all)
   }()

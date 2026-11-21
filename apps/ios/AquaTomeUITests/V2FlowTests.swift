@@ -642,6 +642,19 @@ final class V2FlowTests: XCTestCase {
     }
   }
 
+  /// One photo besides the top's: the row under the top shows it alone, with no count of the photos and no tile to all of
+  /// them, which start at 6 (Design, 21 Nov: the photo row shows from one photo that isn't the banner's).
+  func testOnePhotoBesidesTheTopsShowsInTheRowAlone() {
+    let app = openNeon("-one-photo")
+    let row = app.descendants(matching: .any)["v2-photos-row"].firstMatch
+    reveal(app, row)
+    XCTAssertTrue(row.exists, "no photo row for one photo besides the top's")
+    XCTAssertEqual(row.buttons.count, 1, "the row doesn't hold the one photo alone")
+    XCTAssertFalse(app.buttons["v2-gallery-all"].exists, "a tile to all the photos, for one")
+    XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Xem tất cả")).firstMatch.exists,
+                   "a count of the photos, for one")
+  }
+
   /// The viewer counts the photos its note counts: opened from the photos under the top, where the top photo is the first
   /// of the gallery's, its "2/3" is the gallery's (the owner, 10 Nov: "1/8", then "9 ảnh").
   func testTheViewerCountsTheGalleryItsNoteCounts() {
