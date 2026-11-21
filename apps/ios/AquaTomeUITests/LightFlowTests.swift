@@ -1000,8 +1000,12 @@ final class LightFlowTests: XCTestCase {
     expect(app, "lamp-status", contains: "Đã gửi “Trắng”, \(level) lúc", timeout: 15)
     XCTAssertEqual(element(app, "lamp-sent").label, "white@\(level.dropLast())")
     app.terminate()
-    // The light's gap made 8 s (`-lamp-gap`), so green still waits when the app leaves the front on a slow Mac.
-    app = launch("-fake-accounts", "on", "-fake-owner", "ui-apple", "-lamp-gap", "8", reset: false)
+    // The light's gap made 8 s (`-lamp-gap`), and held past it until the test opens it (`-lamp-gap-held`): green still
+    // waits when the app leaves the front, however slow the taps. On 21 Nov GitHub's Mac took 11 and 13 s from red's tap
+    // to green's, past red's three seconds and the gap, so green had gone in full and the card rightly said so.
+    let gates = Gates()
+    app = launch("-fake-accounts", "on", "-fake-owner", "ui-apple", "-lamp-gap", "8", "-lamp-gap-held", "-test-gates", gates.path,
+                 reset: false)
     expect(app, "lamp-status", contains: "Lần cuối máy này gửi: “Trắng”, \(level) · ", timeout: 20)
     expect(app, "lamp-level", value: level)
     let under = gap(app, "lamp-level", "lamp-trial-off")
@@ -1012,10 +1016,18 @@ final class LightFlowTests: XCTestCase {
     leaveAndComeBack(app)
     expect(app, "lamp-status", contains: "Gửi “Xanh lá”, \(level) bị ngắt vì bạn rời ứng dụng.")
     XCTAssertEqual(gap(app, "lamp-level", "lamp-trial-off"), under, accuracy: 0.5, "Gửi lại moved the trial row")
+    // Red alone went: green hadn't gone when the app left (held, or still in its gap on a quick run; a hold that didn't
+    // hold fails here on a slow one, never passes). The hold let go, and past the gap (8 s from red's end, a second's look
+    // at the gate) green still doesn't go: leaving dropped it, not the hold.
+    let n = level.dropLast()
+    XCTAssertEqual(element(app, "lamp-sent").label, "red@\(n)", "green went before the app left: the flow proves nothing")
+    gates.open("lamp-gap")
+    let more = expectation(for: NSPredicate(format: "label != %@", "red@\(n)"), evaluatedWith: element(app, "lamp-sent"))
+    more.isInverted = true
+    XCTAssertEqual(XCTWaiter.wait(for: [more], timeout: 12), .completed, "green went after the app left: \(element(app, "lamp-sent").label)")
     tap(app, "lamp-again")
     expect(app, "lamp-status", contains: "Đã gửi “Xanh lá”, \(level) lúc", timeout: 15)
-    let sent = element(app, "lamp-sent").label
-    XCTAssertTrue(sent.hasPrefix("red@") && sent.hasSuffix("green@\(level.dropLast())"), sent)
+    XCTAssertEqual(element(app, "lamp-sent").label, "red@\(n) green@\(n)")
   }
 
   /// Khác's wheel: a drag on it sends once, when the finger lifts, its colour at the slider's level. VoiceOver reads it as
@@ -1133,7 +1145,7 @@ final class LightFlowTests: XCTestCase {
     let out = app.descendants(matching: .any)["sign-out"].firstMatch
     repeatUntil(out.exists && out.isHittable, times: 10) { app.swipeUp() }
     out.tap()
-    XCTAssertTrue(app.descendants(matching: .any)["apple-sign-in"].firstMatch.waitForExistence(timeout: 10), "not signed out")
+    XCTAssertTrue(app.signedOut(), "not signed out")
     XCTAssertLessThan(Date().timeIntervalSince(red), 60, "signed out after green's turn: the check proves nothing")
     app.closeAccount()
     // Past green's turn (red's 3 s, then the minute's gap): the lamp was started once, for red.
@@ -1154,7 +1166,7 @@ final class LightFlowTests: XCTestCase {
     let out = app.descendants(matching: .any)["sign-out"].firstMatch
     repeatUntil(out.exists && out.isHittable, times: 10) { app.swipeUp() }
     out.tap()
-    XCTAssertTrue(app.descendants(matching: .any)["apple-sign-in"].firstMatch.waitForExistence(timeout: 10), "not signed out")
+    XCTAssertTrue(app.signedOut(), "not signed out")
     app.closeAccount()
     app.openTab("Đèn")
     wait(app, "lamp-stops", NSPredicate(format: "label == '1'"), "red stopped at the sign-out", file: #filePath, line: #line)

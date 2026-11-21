@@ -341,8 +341,14 @@ final class MasterFlowTests: XCTestCase {
   }
 
   func testSigningOutMidPressSendsNoMoreSteps() {
-    // The fan's step waits 30 s before it goes (a debug launch argument): the owner signs out meanwhile.
-    let app = launch(["-master-steps-wait", "30"])
+    // The fan's step waits for the test (`-master-steps-wait` with `-test-gates`): the owner signs out meanwhile, then the
+    // step's turn comes, and the app notes it refused, signed out (debug builds), before the owner signs in again to read
+    // the card. Its wait was a time (90 s, 30 before 21 Nov) counted from the plug list's read: a read slower than the
+    // flow's 10 s margin brought the step's turn after the owner was back, refused for the new session alone, and the flow
+    // passed without the step ever being checked signed out (Fable, 21 Nov). Held for the test, it can't go before the
+    // sign-out either, as it did when the sign-out landed late on GitHub's Mac (21 Nov).
+    let gates = Gates()
+    let app = launch(["-master-steps-wait", "120", "-test-gates", gates.path])
     tap(app, "master-create")
     add(app, "master-add-Quạt")
     expect(app, "master-step-Quạt", contains: "Ổ cắm · Tắt")
@@ -351,9 +357,12 @@ final class MasterFlowTests: XCTestCase {
     tap(app, "master-start")
     app.openAccount()
     app.scrollToAndTap("sign-out")
-    XCTAssertTrue(element(app, "apple-sign-in").waitForExistence(timeout: 10), "still signed in")
-    // Past the step's turn, signed out; then the owner again, to read the card.
-    RunLoop.current.run(until: Date().addingTimeInterval(35))
+    XCTAssertTrue(app.signedOut(), "still signed in")
+    app.closeAccount()
+    // The step's turn, signed out, however long the plug list took; then the owner again, to read the card.
+    gates.open("master-step")
+    expect(app, "master-log", contains: "step refused, signed out", timeout: 60)
+    app.openAccount()
     app.signInWithStandInApple()
     app.openTab("Đèn")
     expect(app, "master-problems", contains: "Chưa gửi vì bạn đã đăng xuất.", timeout: 40)
@@ -392,7 +401,7 @@ final class MasterFlowTests: XCTestCase {
     expect(app, "master-log", contains: "switch_3 off", timeout: 20)
     app.openAccount()
     app.scrollToAndTap("sign-out")
-    XCTAssertTrue(element(app, "apple-sign-in").waitForExistence(timeout: 10), "still signed in")
+    XCTAssertTrue(app.signedOut(), "still signed in")
     RunLoop.current.run(until: Date().addingTimeInterval(35))
     app.signInWithStandInApple()
     app.openTab("Đèn")
@@ -415,7 +424,7 @@ final class MasterFlowTests: XCTestCase {
     expect(app, "master-lamp-asked", contains: "on", timeout: 15)
     app.openAccount()
     app.scrollToAndTap("sign-out")
-    XCTAssertTrue(element(app, "apple-sign-in").waitForExistence(timeout: 10), "still signed in")
+    XCTAssertTrue(app.signedOut(), "still signed in")
     // Past the wait, so the answer comes while signed out (Fable, 17 Nov: 20 s was tight for a busy runner).
     RunLoop.current.run(until: Date().addingTimeInterval(45))
     app.signInWithStandInApple()
@@ -436,7 +445,7 @@ final class MasterFlowTests: XCTestCase {
     tap(app, "master-start")
     app.openAccount()
     app.scrollToAndTap("sign-out")
-    XCTAssertTrue(element(app, "apple-sign-in").waitForExistence(timeout: 10), "still signed in")
+    XCTAssertTrue(app.signedOut(), "still signed in")
     app.signInWithStandInApple()
     app.openTab("Đèn")
     expect(app, "master-problems", contains: "Chưa gửi vì bạn đã đăng xuất.", timeout: 60)
@@ -445,11 +454,13 @@ final class MasterFlowTests: XCTestCase {
   }
 
   func testAnEndDueWhileSignedOutWaitsForTheOwner() {
-    // Ends a minute after the press; the owner signs out well before then. Nothing goes back while signed out: the light's
-    // outlet goes back once they're signed in again (the master log notes each account change, "account"). At 25 s, on
-    // GitHub's Mac (main, 19 Nov, both tries) the sign-out landed after the end came due: the end went while still signed
-    // in, so the flow failed though the app had sent nothing signed out. It now says so if the sign-out lands that late.
-    let endsIn: TimeInterval = 60
+    // Ends two minutes after the press; the owner signs out well before then. Nothing goes back while signed out: the
+    // light's outlet goes back once they're signed in again (the master log notes each account change, "account"). At 25 s,
+    // on GitHub's Mac (main, 19 Nov, both tries) the sign-out landed after the end came due: the end went while still
+    // signed in, so the flow failed though the app had sent nothing signed out. It now says so if the sign-out lands that
+    // late. A minute then; two since 21 Nov, as the Lab's signed-out check (#1768) can take about 25 s longer, and the time
+    // is read after it.
+    let endsIn: TimeInterval = 120
     let app = launch(["-master-ends-in", "\(Int(endsIn))"])
     tap(app, "master-create")
     add(app, "master-add-Đèn")
@@ -465,7 +476,7 @@ final class MasterFlowTests: XCTestCase {
     let stepped = Date()
     app.openAccount()
     app.scrollToAndTap("sign-out")
-    XCTAssertTrue(element(app, "apple-sign-in").waitForExistence(timeout: 10), "still signed in")
+    XCTAssertTrue(app.signedOut(), "still signed in")
     let out = Date().timeIntervalSince(tapped)
     XCTAssertLessThan(out, endsIn, "signed out \(Int(out)) s after the press, its end due at \(Int(endsIn)) s: the end came signed in, and this proves nothing")
     // Past the end, signed out.

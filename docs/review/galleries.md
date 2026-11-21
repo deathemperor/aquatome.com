@@ -7,10 +7,10 @@ Written by `pnpm engine gallery` (2026-11-21). Targets: packages/engine/src/gall
 | staple | 100 | 12 | 0 | 0 | 5 | 7 |
 | shop | 60 | 131 | 81 | 24 | 37 | 199 |
 | popular | 40 | 20 | 0 | 0 | 1 | 19 |
-| covered | 30 | 826 | 32 | 9 | 28 | 839 |
-| rest | 20 | 1894 | 81 | 0 | 114 | 1861 |
+| covered | 30 | 866 | 32 | 9 | 28 | 879 |
+| rest | 20 | 1926 | 81 | 0 | 120 | 1887 |
 
-## Short of target: every source read (710)
+## Short of target: every source read (771)
 
 Open-licence photos run out for these; each is read again 30 days after it ran dry.
 
@@ -20,7 +20,7 @@ Open-licence photos run out for these; each is read again 30 days after it ran d
 | species/ageneiosus-inermis | rest | 0 | 20 |
 | species/amphilius-frieli | rest | 0 | 20 |
 | species/amphilius-kivuensis | rest | 0 | 20 |
-| species/barbodes-dunckeri | rest | 4 | 20 |
+| species/barbodes-dunckeri | covered | 4 | 30 |
 | species/cryptarius-truncatus | covered | 0 | 30 |
 | species/hemiancistrus-landoni | covered | 0 | 30 |
 | species/hypostomus-hemicochliodon | covered | 0 | 30 |
@@ -33,12 +33,77 @@ Open-licence photos run out for these; each is read again 30 days after it ran d
 | species/paravandellia-oxyptera | covered | 1 | 30 |
 | species/wallago-attu | covered | 1 | 30 |
 | species/neolamprologus-pulcher | covered | 3 | 30 |
+| species/amphilius-lujani | rest | 0 | 20 |
+| species/amphilius-zairensis | rest | 0 | 20 |
+| species/ariopsis-guatemalensis | rest | 0 | 20 |
+| species/arius-latiscutatus | covered | 0 | 30 |
+| species/arius-leptonotacanthus | rest | 0 | 20 |
+| species/arius-subrostratus | rest | 0 | 20 |
+| species/arius-venosus | rest | 0 | 20 |
+| species/aspistor-luniscutis | rest | 0 | 20 |
+| species/aspredo-aspredo | rest | 0 | 20 |
+| species/cathorops-arenatus | rest | 0 | 20 |
+| species/congoglanis-alula | rest | 0 | 20 |
+| species/corydoras-lacrimostigmata | rest | 0 | 20 |
+| species/cyclocheilos-enoplos | rest | 0 | 20 |
+| species/danio-flagrans | rest | 0 | 20 |
+| species/eirmotus-insignis | rest | 0 | 20 |
+| species/garra-nambulica | rest | 0 | 20 |
+| species/gastromyzon-aeroides | rest | 0 | 20 |
+| species/hoplomyzon-papillatus | rest | 0 | 20 |
+| species/hoplomyzon-sexpapilostoma | rest | 0 | 20 |
+| species/hyphessobrycon-acaciae | rest | 0 | 20 |
+| species/labiobarbus-fasciatus | rest | 0 | 20 |
+| species/lepidocephalichthys-zeppelini | rest | 0 | 20 |
+| species/liobagrus-chengduensis | rest | 0 | 20 |
+| species/neoarius-pectoralis | rest | 0 | 20 |
+| species/pangasius-conchophilus | rest | 0 | 20 |
+| species/peckoltia-bachi | rest | 0 | 20 |
+| species/polypterus-retropinnis | covered | 0 | 30 |
+| species/pseudacanthicus-major | rest | 0 | 20 |
+| species/pseudobagarius-filifer | rest | 0 | 20 |
+| species/pseudobunocephalus-bifidus | rest | 0 | 20 |
+| species/puntigrus-navjotsodhii | rest | 0 | 20 |
+| species/sciades-couma | rest | 2 | 20 |
+| species/sciades-parkeri | rest | 0 | 20 |
+| species/sciades-paucus | rest | 2 | 20 |
+| species/serrasalmus-gouldingi | rest | 0 | 20 |
+| species/sinibotia-superciliaris | rest | 0 | 20 |
+| species/synodontis-pleurops | rest | 0 | 20 |
+| species/xyliphius-barbatus | rest | 0 | 20 |
+| species/zaireichthys-conspicuus | rest | 0 | 20 |
+| species/zaireichthys-pallidus | rest | 0 | 20 |
+| species/amphiarius-phrygiatus | rest | 0 | 20 |
+| species/arius-africanus | rest | 0 | 20 |
+| species/arius-manillensis | rest | 0 | 20 |
+| species/arius-oetik | rest | 0 | 20 |
+| species/aspredinichthys-tibicen | rest | 0 | 20 |
+| species/astroblepus-ardiladuartei | rest | 0 | 20 |
+| species/astroblepus-bellezaensis | rest | 0 | 20 |
+| species/astroblepus-cacharas | rest | 0 | 20 |
+| species/astroblepus-caquetae | rest | 0 | 20 |
+| species/astroblepus-eigenmanni | rest | 0 | 20 |
+| species/astroblepus-fissidens | rest | 0 | 20 |
+| species/astroblepus-grixalvii | rest | 0 | 20 |
+| species/astroblepus-huallagaensis | rest | 0 | 20 |
+| species/astroblepus-latidens | rest | 0 | 20 |
+| species/astroblepus-mindoensis | rest | 1 | 20 |
+| species/astroblepus-mojicai | rest | 0 | 20 |
+| species/astroblepus-nettoferreirai | rest | 0 | 20 |
+| species/astroblepus-onzagaensis | rest | 0 | 20 |
+| species/astroblepus-quispei | rest | 0 | 20 |
+| species/bagre-panamensis | rest | 0 | 20 |
+| species/diplomystes-nahuelbutaensis | covered | 0 | 30 |
+| species/hyphessobrycon-heterorhabdus | covered | 0 | 30 |
+| species/hypostomus-isbrueckeri | covered | 0 | 30 |
+| species/leporinus-arcus | covered | 0 | 30 |
+| species/mochokus-niloticus | covered | 0 | 30 |
 | species/paracheirodon-innesi | staple | 21 | 100 |
-| species/paracheirodon-axelrodi | staple | 30 | 100 |
+| species/paracheirodon-axelrodi | staple | 29 | 100 |
 | species/trigonostigma-heteromorpha | staple | 26 | 100 |
 | species/symphysodon-aequifasciatus | staple | 63 | 100 |
 | species/puntius-titteya | staple | 14 | 100 |
-| species/danio-rerio | staple | 44 | 100 |
+| species/danio-rerio | staple | 43 | 100 |
 | species/mikrogeophagus-ramirezi | staple | 28 | 100 |
 | breeds/balloon-molly | shop | 2 | 60 |
 | species/anentome-helena | shop | 14 | 60 |
@@ -281,6 +346,7 @@ Open-licence photos run out for these; each is read again 30 days after it ran d
 | species/betta-siamorientalis | covered | 0 | 30 |
 | species/betta-simorum | covered | 0 | 30 |
 | species/betta-unimaculata | covered | 1 | 30 |
+| species/boraras-maculatus | covered | 1 | 30 |
 | species/boraras-merah | covered | 3 | 30 |
 | species/brachyplatystoma-vaillantii | covered | 1 | 30 |
 | species/brevibora-dorsiocellata | covered | 4 | 30 |
@@ -297,13 +363,14 @@ Open-licence photos run out for these; each is read again 30 days after it ran d
 | species/corydoras-splendens | covered | 4 | 30 |
 | species/denticetopsis-seducta | covered | 0 | 30 |
 | species/dianema-urostriatum | covered | 0 | 30 |
+| species/erethistes-pusillus | covered | 1 | 30 |
+| species/farlowella-amazonum | covered | 0 | 30 |
 | species/farlowella-platorynchus | covered | 0 | 30 |
 | species/hisonotus-notatus | covered | 0 | 30 |
 | species/hoplosternum-punctatum | covered | 0 | 30 |
 | species/hypancistrus-inspector | covered | 0 | 30 |
 | species/hypancistrus-zebra | covered | 0 | 30 |
 | species/hyphessobrycon-vilmae | covered | 2 | 30 |
-| species/hypostomus-isbrueckeri | covered | 0 | 30 |
 | species/hypostomus-luteus | covered | 0 | 30 |
 | species/kryptopterus-geminus | covered | 0 | 30 |
 | species/lepthoplosternum-pectorale | covered | 3 | 30 |
@@ -375,7 +442,6 @@ Open-licence photos run out for these; each is read again 30 days after it ran d
 | species/apistogramma-trifasciata | covered | 3 | 30 |
 | species/ariopsis-felis | covered | 20 | 30 |
 | species/ariopsis-seemanni | covered | 0 | 30 |
-| species/arius-latiscutatus | covered | 0 | 30 |
 | species/aspidoras-pauciradiatus | covered | 4 | 30 |
 | species/aspidoras-taurus | covered | 3 | 30 |
 | species/asterophysus-batrachus | covered | 1 | 30 |
@@ -436,7 +502,6 @@ Open-licence photos run out for these; each is read again 30 days after it ran d
 | species/biotodoma-cupido | covered | 1 | 30 |
 | species/biotodoma-wavrini | covered | 0 | 30 |
 | species/biotoecus-opercularis | covered | 0 | 30 |
-| species/boraras-maculatus | covered | 1 | 30 |
 | species/boraras-micros | covered | 1 | 30 |
 | species/boraras-naevus | covered | 2 | 30 |
 | species/botia-histrionica | covered | 1 | 30 |
@@ -547,7 +612,6 @@ Open-licence photos run out for these; each is read again 30 days after it ran d
 | species/dichotomyctere-ocellatus | covered | 0 | 30 |
 | species/dicrossus-filamentosus | covered | 1 | 30 |
 | species/dicrossus-maculatus | covered | 2 | 30 |
-| species/diplomystes-nahuelbutaensis | covered | 0 | 30 |
 | species/discherodontus-ashmeadi | covered | 0 | 30 |
 | species/distichodus-affinis | covered | 0 | 30 |
 | species/distichodus-lusosso | covered | 0 | 30 |
@@ -561,7 +625,6 @@ Open-licence photos run out for these; each is read again 30 days after it ran d
 | species/enteromius-jae | covered | 1 | 30 |
 | species/entomocorus-benjamini | covered | 0 | 30 |
 | species/epiplatys-dageti | covered | 0 | 30 |
-| species/erethistes-pusillus | covered | 1 | 30 |
 | species/eretmodus-cyanostictus | covered | 0 | 30 |
 | species/ernstichthys-megistus | covered | 0 | 30 |
 | species/erythrinus-erythrinus | covered | 0 | 30 |
@@ -569,7 +632,6 @@ Open-licence photos run out for these; each is read again 30 days after it ran d
 | species/etroplus-maculatus | covered | 24 | 30 |
 | species/exodon-paradoxus | covered | 3 | 30 |
 | species/exostoma-labiatum | covered | 0 | 30 |
-| species/farlowella-amazonum | covered | 0 | 30 |
 | species/farlowella-oxyrryncha | covered | 0 | 30 |
 | species/farlowella-vittata | covered | 1 | 30 |
 | species/gagata-cenia | covered | 0 | 30 |
@@ -624,7 +686,6 @@ Open-licence photos run out for these; each is read again 30 days after it ran d
 | species/hyphessobrycon-eschwartzae | covered | 0 | 30 |
 | species/hyphessobrycon-flammeus | covered | 8 | 30 |
 | species/hyphessobrycon-haraldschultzi | covered | 0 | 30 |
-| species/hyphessobrycon-heterorhabdus | covered | 1 | 30 |
 | species/hyphessobrycon-loretoensis | covered | 1 | 30 |
 | species/hyphessobrycon-melanostichos | covered | 0 | 30 |
 | species/hyphessobrycon-pyrrhonotus | covered | 0 | 30 |
@@ -679,7 +740,6 @@ Open-licence photos run out for these; each is read again 30 days after it ran d
 | species/leporacanthicus-galaxias | covered | 0 | 30 |
 | species/leporacanthicus-triactis | covered | 0 | 30 |
 | species/leporellus-vittatus | covered | 7 | 30 |
-| species/leporinus-arcus | covered | 0 | 30 |
 | species/leporinus-friderici | covered | 5 | 30 |
 | species/leptobarbus-hoevenii | covered | 2 | 30 |
 | species/leptobotia-elongata | covered | 2 | 30 |
@@ -718,7 +778,6 @@ Open-licence photos run out for these; each is read again 30 days after it ran d
 | species/parosphromenus-anjunganensis | covered | 1 | 30 |
 | species/parosphromenus-bintan | covered | 0 | 30 |
 | species/pelvicachromis-taeniatus | covered | 11 | 30 |
-| species/polypterus-retropinnis | covered | 0 | 30 |
 | species/pseudoplatystoma-corruscans | covered | 1 | 30 |
 | species/retroculus-acherontos | covered | 0 | 30 |
 | species/rhadinoloricaria-rhami | covered | 0 | 30 |
@@ -726,3 +785,5 @@ Open-licence photos run out for these; each is read again 30 days after it ran d
 | species/rineloricaria-eigenmanni | covered | 0 | 30 |
 | species/rita-kuturnee | covered | 0 | 30 |
 | species/serrasalmus-brandtii | covered | 3 | 30 |
+| species/eutropiichthys-vacha | rest | 1 | 20 |
+| species/hyphessobrycon-compressus | rest | 1 | 20 |
