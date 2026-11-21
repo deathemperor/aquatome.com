@@ -13,7 +13,8 @@ import Tanks
 /// `-server-offline`: it can't be reached, as with no network. `-slow-session`: who is signed in is answered after 15 s,
 /// as on a slow network, so a test can close the Tài khoản sheet while it's asked. `-session-fails`: who is signed in is
 /// answered 500, as a server fault. `-sign-out-slow`: a sign-out's request is answered once the test opens
-/// `sign-out-answer` (with `-test-gates`), or after 60 s, so a test acts while it's on its way; `-sign-out-fails`: it's
+/// `sign-out-answer` (with `-test-gates`; the next ones `sign-out-answer-2`, `-3`…), or after 60 s, so a test acts while
+/// it's on its way; `-sign-out-fails`: it's
 /// answered 500, as a server fault, and the account stays signed in. `-sync-busy N`: the next N syncs answer 409 busy (the app
 /// tries one 4 times); `-sync-refuses`: every record a sync sends is refused; `-sync-full`: syncs answer 422 too_many;
 /// `-sync-newer-store`: syncs answer with a store from a newer app; `-end-sessions <account>`: that account's sessions end, as signing out on another device does. `-slow-post`: a reader's comment or photo takes 6 s to
@@ -31,6 +32,8 @@ final class FakeServer {
   private let sessionFails: Bool
   private let slowSignOut: Bool
   private let signOutFails: Bool
+  /// The sign-outs asked so far (`-sign-out-slow`'s gates).
+  private var signOuts = 0
   private let file = FileManager.default.temporaryDirectory.appendingPathComponent("fake-accounts.json")
   private let slowFishId: Bool
   private let fishIdRefusesSession: Bool
@@ -100,7 +103,9 @@ final class FakeServer {
     // A request whose task is cancelled meanwhile fails as cancelled, as URLSession's does.
     if slowSession, r.url?.path == "/api/v1/session" { try await Task.sleep(for: .seconds(15)) }
     if r.url?.path == "/api/v1/auth/logout" {
-      if slowSignOut { try await TestGate.wait("sign-out-answer", or: .seconds(60)) }
+      signOuts += 1
+      let n = signOuts
+      if slowSignOut { try await TestGate.wait(n == 1 ? "sign-out-answer" : "sign-out-answer-\(n)", or: .seconds(60)) }
       if signOutFails {
         return (Data(#"{"error":"internal"}"#.utf8), HTTPURLResponse(url: r.url!, statusCode: 500, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!)
       }

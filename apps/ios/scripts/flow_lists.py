@@ -147,7 +147,7 @@ SIGNING_OUT = ['MasterFlowTests/' + t for t in (
     'testSigningOutMidPressSendsNoMoreSteps', 'testSigningOutBetweenTheLampsOnAndItsColourSendsNoColour',
     'testSigningOutWhileBluetoothIsntReadySendsNothingToTheLamp', 'testSigningOutAndInAgainMidPressDoesntLetItGoOn',
     'testAnEndDueWhileSignedOutWaitsForTheOwner', 'testAStepDueAfterTheSignOutTapDoesntGoWhileTheServerAnswers',
-    'testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes', 'testAnEndCutShortByASignOutThatFailsPutsBackOnceItHasFailed',
+    'testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes', 'testAnEndCutShortBySignOutsThatFailPutsBackOnceTheyHaveFailed',
     'testAStepAndAColourDueWhileASignOutThatFailsIsOnItsWayGoOnceItHasFailed',
     'testAPutBackThatWaitedForTheSignOutAcrossTheBackgroundLeavesTheLampForTraLai',
     'testAnOutletSwitchedByHandWhileAPutBackWaitsForTheSignOutIsLeftAsItIs',
@@ -163,7 +163,7 @@ LAMP_ANSWER = ['MasterFlowTests/testALampStepBluetoothNeverAnswersIsGivenUpAndTh
 # The flows that hold the stand-in server's sign-out for the test (`-sign-out-slow`, `-test-gates`).
 SIGN_OUT_HELD = ['MasterFlowTests/testAStepDueAfterTheSignOutTapDoesntGoWhileTheServerAnswers',
                  'MasterFlowTests/testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes',
-                 'MasterFlowTests/testAnEndCutShortByASignOutThatFailsPutsBackOnceItHasFailed',
+                 'MasterFlowTests/testAnEndCutShortBySignOutsThatFailPutsBackOnceTheyHaveFailed',
                  'MasterFlowTests/testAStepAndAColourDueWhileASignOutThatFailsIsOnItsWayGoOnceItHasFailed',
                  'MasterFlowTests/testAPutBackThatWaitedForTheSignOutAcrossTheBackgroundLeavesTheLampForTraLai',
                  'MasterFlowTests/testAnOutletSwitchedByHandWhileAPutBackWaitsForTheSignOutIsLeftAsItIs',

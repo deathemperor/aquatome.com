@@ -40,6 +40,9 @@ final class MasterModel {
   /// test opens `master-back`, so a flow can sign out while an end is going back.
   @ObservationIgnored private let backWait = ProcessInfo.processInfo.arguments.firstIndex(of: "-master-back-wait")
     .flatMap { i in ProcessInfo.processInfo.arguments.dropFirst(i + 1).first.flatMap(TimeInterval.init) }
+  /// `-master-reread-wait` with `-test-gates`: a put-back that waited for a sign-out's answer reads the outlets again,
+  /// then waits until the test opens `master-reread`, so a flow can tap "Đăng xuất" again meanwhile.
+  @ObservationIgnored private let rereadWait = ProcessInfo.processInfo.arguments.contains("-master-reread-wait")
   /// `-master-role-mid-press <code>=<role>`: that outlet's role changes once a press has read the plugs, as another
   /// phone's sync might change it, so a flow can see a step checked as it is sent.
   @ObservationIgnored private let roleMidPress: (code: String, role: String)? = {
@@ -263,10 +266,17 @@ final class MasterModel {
       // A sign-out tapped and not yet answered: the put-back waits for its answer. Failed, the owner still signed in, it
       // goes; done, it's withdrawn below as signed out, and stays owed for Trả lại. Withdrawn at the tap, it stayed owed
       // after a sign-out that failed (Codex, 21 Nov). After the wait the outlets are read again: one switched meanwhile (a
-      // hand, its schedule) is left as it is (Fable, 21 Nov).
+      // hand, its schedule) is left as it is (Fable, 21 Nov). Another sign-out tapped as they're read waits the same: it
+      // was withdrawn, and owed after both had failed (Codex, 21 Nov).
       let waitedFrom = now()
-      if await signOutAnswered("put-back") {
+      while await signOutAnswered("put-back") {
         await switcher.plugs.refresh()
+        #if DEBUG
+        if rereadWait {
+          noteOnce("outlets read again, wait for the test")
+          try? await TestGate.wait("master-reread", or: .zero)
+        }
+        #endif
         read = board.listError == nil
         if inBackground || frontSince > waitedFrom { awayMeanwhile = true }
       }

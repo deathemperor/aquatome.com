@@ -547,12 +547,14 @@ final class MasterFlowTests: XCTestCase {
     expect(app, "master-log", contains: "switch_1 back on", timeout: 20)
   }
 
-  func testAnEndCutShortByASignOutThatFailsPutsBackOnceItHasFailed() {
+  func testAnEndCutShortBySignOutsThatFailPutsBackOnceTheyHaveFailed() {
     // Kết thúc's put-back waits for the test (`-master-back-wait`, `-test-gates`), and the sign-out tapped meanwhile is
     // held, then fails (500). The put-back waits for the sign-out's answer and goes once it has failed. It was withdrawn
-    // at the tap, and stayed owed for Trả lại though the owner was still signed in (Codex, 21 Nov).
+    // at the tap, and stayed owed for Trả lại though the owner was still signed in (Codex, 21 Nov). A second sign-out,
+    // tapped as the outlets are read again (`-master-reread-wait`), is waited for too, and fails too: it was withdrawn
+    // then, and owed after both (Codex, 21 Nov).
     let gates = Gates()
-    let app = launch(["-master-back-wait", "120", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path])
+    let app = launch(["-master-back-wait", "120", "-master-reread-wait", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path])
     tap(app, "master-create")
     add(app, "master-add-Đèn")
     tap(app, "master-step-Đèn")
@@ -563,15 +565,21 @@ final class MasterFlowTests: XCTestCase {
     tap(app, "master-start")
     expect(app, "master-log", contains: "switch_1 off", timeout: 40)
     tap(app, "master-end")
-    app.openAccount()
-    app.scrollToAndTap("sign-out")
-    XCTAssertFalse(element(app, "apple-sign-in").waitForExistence(timeout: 3), "signed out before the server answered: this proves nothing")
-    app.closeAccount()
+    signOutHeld(app)
     gates.open("master-back")
     expect(app, "master-log", contains: "put-back waits for the sign-out's answer", timeout: 20)
     let log = element(app, "master-log")
     XCTAssertFalse(log.label.contains("switch_1 back"), "put back while signing out: \(log.label)")
     gates.open("sign-out-answer")
+    expect(app, "master-log", contains: "outlets read again, wait for the test", timeout: 20)
+    signOutHeld(app)
+    gates.open("master-reread")
+    // The second wait noted after the reading: twice in all.
+    let twice = NSPredicate(format: "label MATCHES %@", "(?s).*put-back waits for the sign-out's answer.*put-back waits for the sign-out's answer.*")
+    XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: twice, evaluatedWith: log)], timeout: 20), .completed,
+                   "the put-back didn't wait for the second sign-out: \(log.label)")
+    XCTAssertFalse(log.label.contains("switch_1 back"), "put back while signing out again: \(log.label)")
+    gates.open("sign-out-answer-2")
     expect(app, "master-log", contains: "switch_1 back on", timeout: 20)
     let problems = element(app, "master-problems")
     XCTAssertFalse(problems.exists && problems.label.contains("Chưa gửi"), problems.exists ? problems.label : "")
@@ -604,10 +612,11 @@ final class MasterFlowTests: XCTestCase {
     // Kết thúc's put-back waits for the sign-out's answer, and meanwhile a hand switches the light's outlet back on (the
     // stand-in cloud, at the test's gate, once the end has read the outlets). The sign-out fails: the outlets are read
     // again, and the one switched is left, said so. It was put back on the reading from before the wait (Fable, 21 Nov).
-    // The hand at a time after the press could come before the end's first reading, which then saw it (Codex, 21 Nov).
+    // The hand at a time after the press could come before the end's first reading, which then saw it (Codex, 21 Nov):
+    // its gate's fallback is ten minutes, so without the gate the hand never comes in this flow, and it fails.
     let gates = Gates()
     let app = launch(["-master-back-wait", "120", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path,
-                      "-stand-in-hand", "switch_1=on,0"])
+                      "-stand-in-hand", "switch_1=on,600"])
     tap(app, "master-create")
     add(app, "master-add-Đèn")
     tap(app, "master-step-Đèn")
