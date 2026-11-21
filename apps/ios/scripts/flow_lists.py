@@ -182,6 +182,9 @@ SIGN_OUT_HELD = ['MasterFlowTests/testAStepDueAfterTheSignOutTapDoesntGoWhileThe
                  'MasterFlowTests/testAPutBacksColourThatWaitedForTheSignOutAcrossTheBackgroundLeavesTheLampForTraLai',
                  'MasterFlowTests/testAPressColourThatWaitedForTheSignOutAcrossTheBackgroundIsntSentFromThere',
                  'LightFlowTests/testTheCardsSendOnAirStopsAtTheSignOutTap']
+# The flows that hold one of the app's waits for the test (`TestGate`, with `-test-gates` and `Gates`).
+GATED = (['FishIdFlowTests', 'TankLifeFlowTests/testFishAddedByNameBeforeTheIndexIsReadAreSentOnceItIs',
+          'LightFlowTests/testTheLoveEcologyCardKeepsWhatWasSentAndWhatLeavingCutOff'] + SIGN_OUT_HELD)
 # The master button's flows that switch an outlet by hand through the stand-in cloud (`-stand-in-hand`, PlugsModel).
 STAND_IN_HAND = ['MasterFlowTests/testAnOutletSwitchedByHandAfterTwoPressesIsLeftWhateverTheFirstOwes',
                  'MasterFlowTests/testAnOutletSwitchedByHandWhileAPutBackWaitsForTheSignOutIsLeftAsItIs']
@@ -254,9 +257,11 @@ REACH = {
     # The photo picker both screens open (the flows hand them a photo, as picked).
     APP + 'Handbook/ImagePicker.swift': ['FishIdFlowTests', 'ReaderPostFlowTests'],
     # The waits a flow moves on itself (`-test-gates`): the fish-ID flows and those that hold the sign-out open them (the
-    # page shots' fish-ID screens get the plain wait it replaced, as with FakeServer's), and the tank flow that holds the
-    # index while fish are added.
-    APP + 'TestGate.swift': ['FishIdFlowTests', 'TankLifeFlowTests/testFishAddedByNameBeforeTheIndexIsReadAreSentOnceItIs'] + SIGN_OUT_HELD,
+    # page shots' fish-ID screens get the plain wait it replaced, as with FakeServer's), the tank flow that holds the
+    # index while fish are added, and the light's flow that leaves the app while a send waits (`-lamp-gap-held`).
+    APP + 'TestGate.swift': GATED,
+    # The flows' side of those waits (`Gates`), in a file of its own as several classes' flows share it.
+    f'apps/ios/{UI}/Gates.swift': GATED,
     APP + 'Handbook/TankVolumeView.swift': ['TankVolumeFlowTests'],
     # Its flows, and a fish page's link that opens it.
     APP + 'Handbook/TankMatesView.swift': ['TankMatesFlowTests', 'NativePageFlowTests/testTheTankMatesToolOpensSetToTheFish'],
@@ -502,7 +507,9 @@ def check(runs, left, reached, ran):
               KIT + 'Sources/AccountSync/Accounts.swift'):
         assert 'FishIdFlowTests' in reached([p]), p
     assert reached([APP + 'Handbook/ImagePicker.swift']) == {'FishIdFlowTests', 'ReaderPostFlowTests'}
-    assert reached([APP + 'TestGate.swift']) == {'FishIdFlowTests', 'TankLifeFlowTests/testFishAddedByNameBeforeTheIndexIsReadAreSentOnceItIs'} | set(SIGN_OUT_HELD)
+    assert reached([APP + 'TestGate.swift']) == {'FishIdFlowTests', 'TankLifeFlowTests/testFishAddedByNameBeforeTheIndexIsReadAreSentOnceItIs',
+                                                 'LightFlowTests/testTheLoveEcologyCardKeepsWhatWasSentAndWhatLeavingCutOff'} | set(SIGN_OUT_HELD)
+    assert reached([f'apps/ios/{UI}/Gates.swift']) == reached([APP + 'TestGate.swift'])
     assert 'AppLinkFlowTests' in reached([APP + 'Handbook/HandbookModel.swift'])
     # The chat: its contract and its stand-in reach its flows and its shots (drawn from the stand-in's recordings); the
     # events' reader its flows alone; its entries, a fish's page and fish ID's result.
