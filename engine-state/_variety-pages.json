@@ -1,4 +1,9 @@
 {
+  "https://aquariumbreeder.com/blue-velvet-shrimp-detailed-guide-care-diet-and-breeding/": {
+    "species": "neocaridina-davidi",
+    "variety": "Blue Velvet",
+    "at": "2026-11-21"
+  },
   "https://bwaquatics.com/products/alien-betta-copper-hybrid-rare-bettas": {
     "species": "betta-splendens",
     "variety": "Copper Alien",
@@ -23,6 +28,11 @@
     "species": "betta-mahachaiensis",
     "variety": "Grey",
     "at": "2026-11-16"
+  },
+  "https://bwaquatics.com/products/betta-palifina-red-wild-type-bettas": {
+    "species": "betta-pallifina",
+    "variety": "Red",
+    "at": "2026-11-21"
   },
   "https://bwaquatics.com/products/betta-smaragdina-guitar-copper-wild-type-rare-bettas": {
     "species": "betta-smaragdina",
@@ -109,6 +119,11 @@
     "variety": "Gold",
     "at": "2026-11-10"
   },
+  "https://www.aquariumglaser.de/en/02-living-fossils/red-gars/": {
+    "species": "lepisosteus-oculatus",
+    "variety": "Red gar",
+    "at": "2026-11-21"
+  },
   "https://www.aquariumglaser.de/en/03-bony-tongues/chitala-ornata-striped-en/": {
     "species": "chitala-ornata",
     "variety": "Striped",
@@ -169,6 +184,11 @@
     "variety": "Golden",
     "at": "2026-11-13"
   },
+  "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/shubunkin-2/": {
+    "species": "carassius-auratus",
+    "variety": "Shubunkin",
+    "at": "2026-11-21"
+  },
   "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/tanichthys_albonubes_gold__en/": {
     "species": "tanichthys-albonubes",
     "variety": "Gold",
@@ -228,6 +248,16 @@
     "species": "hyphessobrycon-rosaceus",
     "variety": "White Fin",
     "at": "2026-11-19"
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/inpaichthys-kerri-super-blue-2/": {
+    "species": "inpaichthys-kerri",
+    "variety": "Super Blue",
+    "at": "2026-11-21"
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/paracheirodon-axelrodi-gold-2/": {
+    "species": "paracheirodon-axelrodi",
+    "variety": "Gold",
+    "at": "2026-11-21"
   },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/phenacogrammus_interruptus_albino__en/": {
     "species": "phenacogrammus-interruptus",
@@ -484,6 +514,26 @@
     "variety": "Yellow Taxi Glass Belly",
     "at": "2026-11-18"
   },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/poecilia-velifera-dalmatiner-2/": {
+    "species": "poecilia-velifera",
+    "variety": "Dalmatian",
+    "at": "2026-11-21"
+  },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/poecilia-velifera-green/": {
+    "species": "poecilia-velifera",
+    "variety": "Green",
+    "at": "2026-11-21"
+  },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/poecilia-velifera-silver/": {
+    "species": "poecilia-velifera",
+    "variety": "Silver",
+    "at": "2026-11-21"
+  },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/poecilia-wingei-endler-campona-no48-black-green-snakeskin-2/": {
+    "species": "poecilia-wingei",
+    "variety": "Campona No48 black green snakeskin",
+    "at": "2026-11-21"
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/25a-perchlike-fishes-1-labyrinth-fishes/a_new_sport_of_paradise_fish_en/": {
     "species": "macropodus-opercularis",
     "variety": "Blue/Red band",
@@ -694,10 +744,20 @@
     "variety": "Opal",
     "at": "2026-11-19"
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/apistogramma-elizabethae-4/": {
+    "species": "apistogramma-elizabethae",
+    "variety": "Red Belly",
+    "at": "2026-11-21"
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/astronotus-ocellatus-colombia/": {
     "species": "astronotus-ocellatus",
     "variety": "Colombia",
     "at": "2026-11-18"
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/aulonocara-rubescens-2/": {
+    "species": "aulonocara-stuartgranti",
+    "variety": "Rubescens",
+    "at": "2026-11-21"
   },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/betta-splendens-black-knight-pla-kat-2/": {
     "species": "betta-splendens",
@@ -724,15 +784,30 @@
     "variety": "Pla Kat Hellboy and Giant Halfmoon",
     "at": "2026-11-19"
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/betta-splendens-pla-kat-yellow-cheek-spadetail-2/": {
+    "species": "betta-splendens",
+    "variety": "Pla kat Yellow cheek Spadetail",
+    "at": "2026-11-21"
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/betta-splendens-veiltail/": {
     "species": "betta-splendens",
     "variety": "Veiltail",
+    "at": "2026-11-21"
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/colisa-labiosa-orange-2/": {
+    "species": "trichogaster-labiosa",
+    "variety": "Orange",
     "at": "2026-11-21"
   },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/dimidiochromis-compressiceps-albino-2/": {
     "species": "dimidiochromis-compressiceps",
     "variety": "Albino",
     "at": "2026-11-18"
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/etroplus-suratensis-bred/": {
+    "species": "etroplus-suratensis",
+    "variety": "Bow and scroll pattern",
+    "at": "2026-11-21"
   },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/macropodus-opercularis-albino-2/": {
     "species": "macropodus-opercularis",

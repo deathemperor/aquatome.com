@@ -1,9 +1,7 @@
 {
  "queue": [],
  "judged": [],
- "hashes": {
-  "https://media.aquatome.com/scotcat/86759a4e333522ba.webp": "2064e0c4c8c36000"
- },
+ "hashes": {},
  "inat": {
   "taxon": 786149,
   "pass": "done",
@@ -16,5 +14,13 @@
  "gbif": {
   "key": 9416656,
   "next": null
- }
+ },
+ "openverse": {
+  "next": null
+ },
+ "inatNc": {
+  "after": 0,
+  "done": true
+ },
+ "exhausted": "2026-11-21"
 }
