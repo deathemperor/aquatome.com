@@ -96,7 +96,8 @@ func theAppsLampGlueIsAsPinned() throws {
     (lights, "static let commands = FishLamp.loveEcology"),
     // The trial row as Love Ecology's card has it since 15 Nov: its four built Bật and Tắt, no trial green.
     (lights, #"static let trials = FishLamp.trials.filter { ["trial-off", "trial-on", "trial-off-recorded", "trial-on-recorded"].contains($0.id) }"#),
-    (lights, "LampRadio.start(command.uuids, by: self)"),
+    // With the owner checked again as Bluetooth takes it (Codex, 20 Nov).
+    (lights, "LampRadio.start(command.uuids, by: self, allowed: allowed)"),
     (lights, "core.start(uuids, allowed: allowed, done: done)"),
     (lights, "manager?.startAdvertising([CBAdvertisementDataServiceUUIDsKey: uuids.map { CBUUID(string: $0) }])"),
     (sender, #"let ids = !c.on ? ["off"] : ["on"] + (c.colour.map { [$0] } ?? [])"#),

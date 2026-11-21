@@ -194,6 +194,7 @@ let masterCardList = #"""
 - send · `guard !list.isEmpty else { return .failed }` · No recording: nothing went.
 - send · `guard allowed() else {` · Asked before each recording:
 - send · `return .failed` · Not allowed before a recording: it and the rest don't go; one before it went (in `sent`).
+- send · `LampRadio.stop(by: self)` · No answer in the card's five seconds: the start is stopped, and the broadcaster answers it at once, below (cut if Bluetooth had it: may have gone; failed if not).
 - send · `LampRadio.start(r.uuids, by: self, allowed: allowed)` · Each recording's own UUIDs (`theButtonsCommandsGoAsRecorded`).
 - send · `if started == .cut { cut.append(r.id) }` · Cut after it was handed: may have gone, counted.
 - send · `return started` · Why it didn't start: cut, or Bluetooth's own answer that it didn't.

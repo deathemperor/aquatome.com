@@ -52,7 +52,8 @@ struct LeaveSection: View {
   var body: some View {
     if account.user != nil {
       Section {
-        Button("Đăng xuất") { Task { await account.signOut() } }
+        // At the tap, not once a task has started: from here nothing more goes to the owner's devices.
+        Button("Đăng xuất") { account.signOut() }
           .disabled(account.working)
           .accessibilityIdentifier("sign-out")
         Button("Xóa tài khoản", role: .destructive) { confirmDelete = true }

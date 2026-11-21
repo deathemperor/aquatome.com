@@ -133,7 +133,7 @@ LOVE_ECOLOGY = ['LightFlowTests/' + t for t in (
     'testLeavingTheLightsScreenDropsWhatWaits', 'testAStartThatDoesntAnswerGivesUpAndItsLateAnswerCreditsNothing',
     'testSigningOutDropsWhatWaits', 'testSigningOutOnAnotherTabStopsTheCardsSendOnAir',
     'testAStartBluetoothHadThatNeverAnswersIsNotSaidNotSent',
-    'testWhatWaitsAfterAStartBluetoothCutStillWaitsTheGap')]
+    'testWhatWaitsAfterAStartBluetoothCutStillWaitsTheGap', 'testTheCardsSendOnAirStopsAtTheSignOutTap')]
 # The master button's flows that share the lamp's broadcast with the Love Ecology card: its put-back to the colour the
 # card sent, the card's send its lamp step cuts short, and the light's gap both ways (the card's next send after the
 # step, seen or not; the step after the card's send).
@@ -141,6 +141,19 @@ MASTER_LAMP = ['MasterFlowTests/' + t for t in (
     'testEndsByTheClockAndPutsBackTheLastColourSentToTheLamp', 'testACardSendTheButtonsLampStepCutsIsNotShownAsSent',
     'testTheCardsNextSendWaitsTheGapAfterTheButtonsLampStep', 'testTheButtonsLampStepWaitsTheGapAfterTheCardsSend',
     'testTheCardsSendWaitsTheGapAfterALampStepPutBackWhileAway')]
+# What stops sending to the owner's devices at a sign-out, from its tap (the account's `signingOut`, and the owner's
+# answer for the account signed in now): the master button's flows that sign out mid-press, and the Love Ecology card's.
+SIGNING_OUT = ['MasterFlowTests/' + t for t in (
+    'testSigningOutMidPressSendsNoMoreSteps', 'testSigningOutBetweenTheLampsOnAndItsColourSendsNoColour',
+    'testSigningOutWhileBluetoothIsntReadySendsNothingToTheLamp', 'testSigningOutAndInAgainMidPressDoesntLetItGoOn',
+    'testAnEndDueWhileSignedOutWaitsForTheOwner', 'testAStepDueAfterTheSignOutTapDoesntGoWhileTheServerAnswers',
+    'testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes')] + ['LightFlowTests/' + t for t in (
+    'testSigningOutDropsWhatWaits', 'testSigningOutOnAnotherTabStopsTheCardsSendOnAir',
+    'testTheCardsSendOnAirStopsAtTheSignOutTap')]
+# The flows that hold the stand-in server's sign-out for the test (`-sign-out-slow`, `-test-gates`).
+SIGN_OUT_HELD = ['MasterFlowTests/testAStepDueAfterTheSignOutTapDoesntGoWhileTheServerAnswers',
+                 'MasterFlowTests/testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes',
+                 'LightFlowTests/testTheCardsSendOnAirStopsAtTheSignOutTap']
 # The tanks tab: a tank's own flows, its plugs section and its hint that opens the Tài khoản sheet (where the account and
 # the posters blocked are, not here), a page's links and the handbook's tools that open it, and the lights kept on a tank.
 TANKS_TAB = ['TanksFlowTests', 'TankLifeFlowTests', 'TankCheckFlowTests', 'AccountFlowTests', 'PlugFlowTests',
@@ -208,9 +221,9 @@ REACH = {
     APP + 'Handbook/ReaderPost.swift': ['ReaderPostFlowTests'],
     # The photo picker both screens open (the flows hand them a photo, as picked).
     APP + 'Handbook/ImagePicker.swift': ['FishIdFlowTests', 'ReaderPostFlowTests'],
-    # The waits a flow moves on itself (`-test-gates`): only the fish-ID flows open them (the page shots' fish-ID screens
-    # get the plain wait it replaced, as with FakeServer's).
-    APP + 'TestGate.swift': ['FishIdFlowTests'],
+    # The waits a flow moves on itself (`-test-gates`): the fish-ID flows and those that hold the sign-out open them (the
+    # page shots' fish-ID screens get the plain wait it replaced, as with FakeServer's).
+    APP + 'TestGate.swift': ['FishIdFlowTests'] + SIGN_OUT_HELD,
     APP + 'Handbook/TankVolumeView.swift': ['TankVolumeFlowTests'],
     # Its flows, and a fish page's link that opens it.
     APP + 'Handbook/TankMatesView.swift': ['TankMatesFlowTests', 'NativePageFlowTests/testTheTankMatesToolOpensSetToTheFish'],
@@ -245,7 +258,7 @@ REACH = {
     APP + 'Master/': ['MasterFlowTests'] + LOVE_ECOLOGY,
     # Fish ID sends as the reader's account (signed out, its sign-in comes first); the account also holds the owner's
     # dashboard (its session, and signing out on a 401).
-    APP + 'Account/': ['AccountFlowTests', 'ReaderPostFlowTests', 'FishIdFlowTests', 'OwnerFlowTests', 'ProfilePictureFlowTests', 'ChatFlowTests'],
+    APP + 'Account/': ['AccountFlowTests', 'ReaderPostFlowTests', 'FishIdFlowTests', 'OwnerFlowTests', 'ProfilePictureFlowTests', 'ChatFlowTests'] + SIGNING_OUT,
     # The Tài khoản sheet and the button that opens it on every tab: the flows that go through it (the account, the
     # blocked, the owner's dashboard, the anonymous statistics' switch), and the page shots, which take it; its card's
     # Apple and Google buttons too.
@@ -263,7 +276,7 @@ REACH = {
     # The stand-in server also takes the names readers want pages for (a fish put on a tank by name), and serves the
     # owner's dashboard.
     APP + 'Account/FakeServer.swift': ['AccountFlowTests', 'ReaderPostFlowTests', 'TankLifeFlowTests', 'FishIdFlowTests',
-                                       'OwnerFlowTests', 'ChatFlowTests'],
+                                       'OwnerFlowTests', 'ChatFlowTests'] + SIGN_OUT_HELD,
     # The stand-in chat: the chat's flows alone.
     APP + 'Account/FakeChat.swift': ['ChatFlowTests'] + shots('chat'),
     # The chat screen, opened from a fish's page and fish ID's result.
@@ -285,7 +298,7 @@ REACH = {
                              'PlugFlowTests', 'HandbookFlowTests/testFiltersTheFishToMyTank',
                              'TankVolumeFlowTests', 'TankMatesFlowTests'] + LIGHTS_ON_TANKS,
     KIT + 'Sources/AccountSync/': ['AccountFlowTests', 'ReaderPostFlowTests', 'TankLifeFlowTests', 'FishIdFlowTests',
-                                   'OwnerFlowTests', 'ProfilePictureFlowTests', 'ChatFlowTests'],
+                                   'OwnerFlowTests', 'ProfilePictureFlowTests', 'ChatFlowTests'] + SIGNING_OUT,
     KIT + 'Sources/Plugs/': ['PlugFlowTests'] + LIGHT_OUTLET,
     # The master button's steps and run, worked out in the kit (job `kit`), and the commands it and the chat send.
     KIT + 'Sources/Tanks/MasterButton.swift': ['MasterFlowTests'],
@@ -435,7 +448,7 @@ def check(runs, left, reached, ran):
               KIT + 'Sources/AccountSync/Accounts.swift'):
         assert 'FishIdFlowTests' in reached([p]), p
     assert reached([APP + 'Handbook/ImagePicker.swift']) == {'FishIdFlowTests', 'ReaderPostFlowTests'}
-    assert reached([APP + 'TestGate.swift']) == {'FishIdFlowTests'}
+    assert reached([APP + 'TestGate.swift']) == {'FishIdFlowTests'} | set(SIGN_OUT_HELD)
     # The chat: its contract and its stand-in reach its flows and its shots (drawn from the stand-in's recordings); the
     # events' reader its flows alone; its entries, a fish's page and fish ID's result.
     for p in (KIT + 'Sources/Handbook/Chat.swift', APP + 'Chat/ChatView.swift', APP + 'Account/FakeChat.swift',

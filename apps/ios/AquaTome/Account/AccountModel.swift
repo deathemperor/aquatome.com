@@ -49,6 +49,10 @@ final class AccountModel {
   private(set) var message: (text: String, bad: Bool)?
   /// Signing in, out, or deleting the account.
   private(set) var working = false
+  /// From the tap on "Đăng xuất" (or the account's deletion going ahead) until the server has answered: the owner counts
+  /// as signed out for whatever sends to their devices, the master button and the light's card (`AquaTomeApp`), so none
+  /// of them sends in the moment before the sign-out is done (Codex, 20 Nov). Back to false if it fails: still signed in.
+  private(set) var signingOut = false
   private(set) var syncing = false
   /// Syncs done since launch (the UI tests wait on it).
   private(set) var syncs = 0
@@ -511,10 +515,20 @@ final class AccountModel {
     }
   }
 
-  func signOut() async {
+  /// "Đăng xuất": from the tap, nothing more goes to the owner's devices (`signingOut`, set before anything waits). A
+  /// command already on its way when it's tapped can't be recalled.
+  func signOut() {
     guard let token, !working else { return }
     working = true
-    defer { working = false }
+    signingOut = true
+    Task { await signOut(token) }
+  }
+
+  private func signOut(_ token: String) async {
+    defer {
+      working = false
+      signingOut = false
+    }
     // While the session holds: the site stops sending the owner's notifications to this phone.
     await push.signingOut()
     do {
@@ -533,7 +547,10 @@ final class AccountModel {
   func deleteAccount() async {
     guard let token, !working else { return }
     working = true
-    defer { working = false }
+    defer {
+      working = false
+      signingOut = false
+    }
     message = nil
     var code: String?
     if signsInWithApple {
@@ -544,6 +561,8 @@ final class AccountModel {
         return
       }
     }
+    // Going ahead: as signed out from here (`signingOut`), as at "Đăng xuất".
+    signingOut = true
     await push.signingOut()
     do {
       try await api.deleteAccount(token: token, appleCode: code)

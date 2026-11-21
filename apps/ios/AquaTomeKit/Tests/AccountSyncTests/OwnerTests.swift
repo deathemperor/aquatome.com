@@ -948,6 +948,23 @@ func aSessionThatEnded() async throws {
   #expect(!a.sessionEnded && a.isOwner == true && sent.count == 2)
 }
 
+@MainActor @Test("After a session the server ended, the owner's answer is the ended account's alone: another account signed in isn't the owner by it before it's asked about")
+func anEndedOwnersAnswerIsNotTheNextAccounts() async throws {
+  let who = Who("acct-a")
+  let stub = Stub([(200, dashboardReply), (401, #"{"error":"signed_out"}"#), (404, notTheOwner)])
+  let a = access(who, store()) { try await stub.send($0) }
+  await a.check()
+  #expect(a.isOwner(for: "acct-a") == true)
+  do { _ = try await a.ask { try await $0.section("doc-gia") } } catch { await a.failed(error, overview: false) }
+  await a.check()
+  // Another account signs in; its check hasn't run yet. The row's answer stays (Fable, 20 Nov), but not as this account's.
+  who.now = ("acct-b", "token-b")
+  #expect(a.isOwner == true)
+  #expect(a.isOwner(for: "acct-b") == nil)
+  await a.check()
+  #expect(a.isOwner(for: "acct-b") == false && a.isOwner(for: "acct-a") == nil)
+}
+
 @MainActor @Test("An answer that comes after the session changed is dropped: it never makes the owner, and never signs anyone out")
 func aLateAnswerIsDropped() async throws {
   let who = Who("acct-a")

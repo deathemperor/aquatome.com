@@ -1164,6 +1164,30 @@ final class LightFlowTests: XCTestCase {
   // MARK: Helpers
 
   /// The owner signed in on the stand-in server, on Đèn.
+  /// Signing out with the card's colour on air (five minutes, `-lamp-on-air`) and the server's answer held for the test
+  /// (`-sign-out-slow`, `-test-gates`): the broadcast stops at the tap on "Đăng xuất", not at the answer. It went on until
+  /// the answer (Codex, 20 Nov).
+  func testTheCardsSendOnAirStopsAtTheSignOutTap() {
+    let gates = Gates()
+    let app = signedIn("-lamp-on-air", "300", "-sign-out-slow", "-test-gates", gates.path)
+    tap(app, "lamp-red")
+    let red = Date()
+    expect(app, "lamp-status", contains: "Đang gửi “Đỏ”, 100%…")
+    wait(app, "lamp-starts", NSPredicate(format: "label == '1'"), "red on air", file: #filePath, line: #line)
+    app.openAccount()
+    let out = app.descendants(matching: .any)["sign-out"].firstMatch
+    repeatUntil(out.exists && out.isHittable, times: 10) { app.swipeUp() }
+    out.tap()
+    let signIn = app.descendants(matching: .any)["apple-sign-in"].firstMatch
+    XCTAssertFalse(signIn.waitForExistence(timeout: 3), "signed out before the server answered: this proves nothing")
+    app.closeAccount()
+    wait(app, "lamp-stops", NSPredicate(format: "label == '1'"), "red stopped at the tap", file: #filePath, line: #line)
+    XCTAssertLessThan(Date().timeIntervalSince(red), 290, "past red's five minutes on air: the check proves nothing")
+    gates.open("sign-out-answer")
+    app.openAccount()
+    XCTAssertTrue(signIn.waitForExistence(timeout: 10), "still signed in after the server answered")
+  }
+
   private func signedIn(_ args: String...) -> XCUIApplication {
     let app = launch(["-fake-accounts", "on", "-reset-fake-server", "-fake-owner", "ui-apple"] + args)
     app.openAccount()

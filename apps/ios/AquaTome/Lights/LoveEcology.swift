@@ -266,8 +266,16 @@ final class LoveEcologyModel {
     #endif
     return seconds
   }
-  /// How long a start's answer may take: Bluetooth says within a moment whether a broadcast started, or never.
-  static let answer: Duration = .seconds(5)
+  /// How long a start's answer may take, the card's and the master button's lamp step's: Bluetooth says within a moment
+  /// whether a broadcast started, or never. `-lamp-answer-wait <seconds>` in a debug build, so a flow can sign out while a
+  /// start waits for Bluetooth to be ready.
+  static let answer: Duration = {
+    #if DEBUG
+    let args = ProcessInfo.processInfo.arguments
+    if let i = args.firstIndex(of: "-lamp-answer-wait"), i + 1 < args.count, let s = Double(args[i + 1]) { return .seconds(s) }
+    #endif
+    return .seconds(5)
+  }()
   #if DEBUG
   /// `-lamp-drag-holds` in a debug build: a drag's pause and lift send nothing, so its words ("Ngừng kéo để gửi…") stay
   /// for the Design Lead's screenshot of a drag (a test's finger lifts before it can take one).
@@ -415,8 +423,12 @@ final class LoveEcologyModel {
     }
   }
 
-  /// Whether the card is for this account: the owner's, signed in.
-  static func owns(_ account: AccountModel) -> Bool { account.owner.isOwner == true && account.user != nil }
+  /// Whether the card is for this account: the owner's, signed in, on the answer for that account, and not signing out
+  /// (from the tap on "Đăng xuất", AccountModel.signingOut).
+  static func owns(_ account: AccountModel) -> Bool {
+    guard let user = account.user, !account.signingOut else { return false }
+    return account.owner.isOwner(for: user.id) == true
+  }
 
   /// The account the card shows for, heard from then on, whatever screen is showing (a tab off screen may not run the
   /// card's own checks): signed out, or no longer the owner's, the card's broadcast stops.
@@ -540,8 +552,10 @@ final class LoveEcologyModel {
       self.stopOnAir()
       self.next()
     }
-    // The phone's one broadcaster, shared with the master button.
-    LampRadio.start(command.uuids, by: self) { [weak self] e in
+    // The phone's one broadcaster, shared with the master button. The owner checked again as Bluetooth takes it, after any
+    // wait for Bluetooth: one signed out meanwhile, or signing out (from the tap), doesn't go (Codex, 20 Nov).
+    let allowed: @MainActor () -> Bool = { [weak self] in self?.account.map(Self.owns) ?? false }
+    LampRadio.start(command.uuids, by: self, allowed: allowed) { [weak self] e in
       guard let self, self.latest == mine, self.onAir?.n == q.n else { return }
       self.watchdog?.cancel()
       self.watchdog = nil

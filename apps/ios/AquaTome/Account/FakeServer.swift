@@ -12,7 +12,9 @@ import Tanks
 /// `fish-id-answer`), then fails it as a request's time running out does, and `-fish-id-session-refused` refuses it the account's session (401 `session`) while the session itself holds.
 /// `-server-offline`: it can't be reached, as with no network. `-slow-session`: who is signed in is answered after 15 s,
 /// as on a slow network, so a test can close the Tài khoản sheet while it's asked. `-session-fails`: who is signed in is
-/// answered 500, as a server fault. `-sync-busy N`: the next N syncs answer 409 busy (the app
+/// answered 500, as a server fault. `-sign-out-slow`: a sign-out's request is answered once the test opens
+/// `sign-out-answer` (with `-test-gates`), or after 60 s, so a test acts while it's on its way; `-sign-out-fails`: it's
+/// answered 500, as a server fault, and the account stays signed in. `-sync-busy N`: the next N syncs answer 409 busy (the app
 /// tries one 4 times); `-sync-refuses`: every record a sync sends is refused; `-sync-full`: syncs answer 422 too_many;
 /// `-sync-newer-store`: syncs answer with a store from a newer app; `-end-sessions <account>`: that account's sessions end, as signing out on another device does. `-slow-post`: a reader's comment or photo takes 6 s to
 /// arrive, as on a slow network, so a test sees it being sent. `-fake-owner <account>` serves the owner's dashboard to
@@ -27,6 +29,8 @@ final class FakeServer {
   private let slowPost: Bool
   private let slowSession: Bool
   private let sessionFails: Bool
+  private let slowSignOut: Bool
+  private let signOutFails: Bool
   private let file = FileManager.default.temporaryDirectory.appendingPathComponent("fake-accounts.json")
   private let slowFishId: Bool
   private let fishIdRefusesSession: Bool
@@ -38,6 +42,8 @@ final class FakeServer {
     slowPost = args.contains("-slow-post")
     slowSession = args.contains("-slow-session")
     sessionFails = args.contains("-session-fails")
+    slowSignOut = args.contains("-sign-out-slow")
+    signOutFails = args.contains("-sign-out-fails")
     fake.accountsOn = args.firstIndex(of: "-fake-accounts").map { $0 + 1 < args.count && args[$0 + 1] == "on" } ?? false
     if args.contains("-seed-passkey") { fake.addPasskey(FakePasskeySignIn.credentialId, to: "ui-apple") }
     if let i = args.firstIndex(of: "-fake-owner"), i + 1 < args.count {
@@ -93,6 +99,12 @@ final class FakeServer {
     if slowPost, r.httpMethod == "POST", ["/_c", "/_p"].contains(r.url?.path) { try? await Task.sleep(for: .seconds(6)) }
     // A request whose task is cancelled meanwhile fails as cancelled, as URLSession's does.
     if slowSession, r.url?.path == "/api/v1/session" { try await Task.sleep(for: .seconds(15)) }
+    if r.url?.path == "/api/v1/auth/logout" {
+      if slowSignOut { try await TestGate.wait("sign-out-answer", or: .seconds(60)) }
+      if signOutFails {
+        return (Data(#"{"error":"internal"}"#.utf8), HTTPURLResponse(url: r.url!, statusCode: 500, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!)
+      }
+    }
     if let answer = await chat.answer(r) { return answer }
     if let status = chat.status(r) {
       if fake.offline { throw URLError(.notConnectedToInternet) }

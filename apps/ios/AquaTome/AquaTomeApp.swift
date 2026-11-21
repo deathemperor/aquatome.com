@@ -78,8 +78,12 @@ struct AquaTomeApp: App {
     let plugs = AquaTomeApp.plugs()
     _plugs = State(initialValue: plugs)
     let master = MasterModel(switcher: Switcher(tanks: tanks, plugs: plugs))
-    // The master button is the owner's: a press stops sending once the owner signs out (MasterCard shows it to them alone).
-    master.owner = { account.user == nil ? false : account.owner.isOwner }
+    // The master button is the owner's: a press stops sending once the owner signs out (MasterCard shows it to them alone),
+    // from the tap on "Đăng xuất" (`signingOut`), and only on the answer for the account signed in now.
+    master.owner = {
+      guard let user = account.user, !account.signingOut else { return false }
+      return account.owner.isOwner(for: user.id)
+    }
     _master = State(initialValue: master)
     // Each records where it knows how an action went.
     let telemetry = TelemetryModel(lang: handbook.lang)
@@ -156,8 +160,10 @@ struct AquaTomeApp: App {
       .onChange(of: tanks.store) { account.changed() }
       // Signed out or in: what the master button was still to send doesn't go (MasterModel.accountChanged).
       .onChange(of: account.user?.id) { master.accountChanged() }
-      // The owner known (at each launch, once the account answers): an end due goes then.
+      // The owner known (at each launch, once the account answers): an end due goes then. So too once a sign-out that
+      // failed has put the owner back (`signingOut`).
       .onChange(of: account.owner.isOwner) { master.tick() }
+      .onChange(of: account.signingOut) { if !account.signingOut { master.tick() } }
       .onChange(of: phase, initial: true) {
         // The latest chat's answer stops in the background, and is asked for again on return (ChatStore).
         if phase == .background { chat.inFront(false) }

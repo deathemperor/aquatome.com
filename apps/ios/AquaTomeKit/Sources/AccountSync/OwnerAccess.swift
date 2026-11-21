@@ -57,6 +57,11 @@ public final class OwnerAccess {
     do { try await overview() } catch { await failed(error, overview: true) }
   }
 
+  /// `isOwner`, for the account `id` (the one signed in now): nil while the answer is another account's. After a session
+  /// the server ended, the last account's answer stays with its row, and the next account to sign in read it until it was
+  /// asked about (Fable, 20 Nov): what sends to the owner's devices asks this.
+  public func isOwner(for id: String) -> Bool? { askedFor == id ? isOwner : nil }
+
   /// The overview, read again.
   public func overview() async throws {
     let d = try await ask { try await $0.dashboard() }

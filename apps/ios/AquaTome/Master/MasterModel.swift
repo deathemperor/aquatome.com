@@ -28,7 +28,8 @@ final class MasterModel {
   /// `-master-ends-in <seconds>`: a press ends that soon, so a flow can see the end come.
   @ObservationIgnored private let endsIn = ProcessInfo.processInfo.arguments.firstIndex(of: "-master-ends-in")
     .flatMap { i in ProcessInfo.processInfo.arguments.dropFirst(i + 1).first.flatMap(TimeInterval.init) }
-  /// `-master-steps-wait <seconds>`: each outlet step waits that long before it goes, so a flow can sign out mid-press.
+  /// `-master-steps-wait <seconds>`: each outlet step waits that long before it goes, so a flow can sign out mid-press;
+  /// with `-test-gates`, until the test opens `master-step` instead, however long its own steps took.
   @ObservationIgnored private let stepsWait = ProcessInfo.processInfo.arguments.firstIndex(of: "-master-steps-wait")
     .flatMap { i in ProcessInfo.processInfo.arguments.dropFirst(i + 1).first.flatMap(TimeInterval.init) }
   /// `-master-steps-wait-account <n>`: each outlet step waits until the account has changed n times since the press and
@@ -148,7 +149,7 @@ final class MasterModel {
     var uncertain: Set<DeviceTarget> = []
     for step in r.steps where !step.isLamp {
       #if DEBUG
-      if let stepsWait { try? await Task.sleep(for: .seconds(stepsWait)) }
+      if let stepsWait { try? await TestGate.wait("master-step", or: .seconds(stepsWait)) }
       if let n = stepsWaitAccount {
         for _ in 0..<240 where !(session >= pressed + n && owner() == true) { try? await Task.sleep(for: .milliseconds(500)) }
       }

@@ -115,6 +115,8 @@ final class LampSender {
   private(set) var cut: [String] = []
   /// How many recordings went out, or may have.
   var mayHaveGone: Int { sent.count + cut.count }
+  /// A recording's start is waiting for its answer (the watchdog's to give up).
+  @ObservationIgnored private var answering = false
 
   static func recordings(_ c: DeviceCommand) -> [FishLamp.Command] {
     let ids = !c.on ? ["off"] : ["on"] + (c.colour.map { [$0] } ?? [])
@@ -149,10 +151,23 @@ final class LampSender {
         return .failed
       }
       asked.append(r.id)
+      // Given up after the card's five seconds with no answer, as the card gives up: stopped, the broadcaster answers it at
+      // once, `.cut` if Bluetooth had it (it may have gone), `.failed` if not. Without it, a start Bluetooth never answered
+      // held the press for good (Codex, 20 Nov).
+      answering = true
+      let watchdog = Task { [weak self] in
+        try? await Task.sleep(for: LoveEcologyModel.answer)
+        guard !Task.isCancelled, let self, self.answering else { return }
+        LampRadio.stop(by: self)
+      }
       // Answered once: when the broadcast started, or why not.
       let started: LampAirError? = await withCheckedContinuation { done in
-        LampRadio.start(r.uuids, by: self, allowed: allowed) { done.resume(returning: $0) }
+        LampRadio.start(r.uuids, by: self, allowed: allowed) { [weak self] e in
+          self?.answering = false
+          done.resume(returning: e)
+        }
       }
+      watchdog.cancel()
       if let started {
         if started == .cut { cut.append(r.id) }
         // "On" went out and its colour didn't: the lamp is on, in a colour not known.
