@@ -64,6 +64,9 @@ final class MasterModel {
   @ObservationIgnored private var frontSince: Date
   /// In the background now (iOS broadcasts nothing to the lamp from there).
   @ObservationIgnored private var inBackground = false
+  /// An end's put-back waited for a sign-out's answer while the app was away (`finish`): the lamp waits for Trả lại near
+  /// it, as after an end come while away (Fable, 21 Nov).
+  @ObservationIgnored private var awayMeanwhile = false
 
   private static let buttonKey = "master.button", runKey = "master.run"
 
@@ -198,6 +201,8 @@ final class MasterModel {
 
   private func sendLamp(_ steps: [DeviceCommand], still: @escaping @MainActor @Sendable () -> Bool) async -> [MasterRun.Failed] {
     var failed: [MasterRun.Failed] = []
+    // A colour due after "on", the light's gap passed, waits for a sign-out's answer as the step did (Codex, 21 Nov).
+    let held: @MainActor () async -> Bool = { await self.signOutAnswered("lamp step"); return true }
     for s in steps {
       await signOutAnswered("lamp step")
       guard still() else {
@@ -205,7 +210,7 @@ final class MasterModel {
         continue
       }
       // Each of its recordings checked as it goes: signed out after "on", its colour doesn't go.
-      if case .failed(let line) = await switcher.setByButton(s, still: still) { failed.append(.init(target: s.target, line: line)) } else { note("lamp \(LampSender.recordings(s).map(\.id).joined(separator: "+"))") }
+      if case .failed(let line) = await switcher.setByButton(s, still: still, hold: held) { failed.append(.init(target: s.target, line: line)) } else { note("lamp \(LampSender.recordings(s).map(\.id).joined(separator: "+"))") }
     }
     return failed
   }
@@ -245,10 +250,8 @@ final class MasterModel {
     let board = switcher.plugs.board
     // The list not read again: no outlet's state now is known (the last list's is old), so none goes back. As read last:
     // again after a wait for a sign-out's answer, below.
-    var read: Bool { board.listError == nil }
-    // Away while a put-back waited for a sign-out's answer: the lamp waits for Trả lại near it, as after an end come while
-    // away (Fable, 21 Nov).
-    var awayMeanwhile = false
+    var read = board.listError == nil
+    awayMeanwhile = false
     for b in r.pending {
       guard let i = r.back.firstIndex(of: b) else { continue }
       #if DEBUG
@@ -261,6 +264,7 @@ final class MasterModel {
       let waitedFrom = now()
       if await signOutAnswered("put-back") {
         await switcher.plugs.refresh()
+        read = board.listError == nil
         if inBackground || frontSince > waitedFrom { awayMeanwhile = true }
       }
       let c = b.command
@@ -321,7 +325,14 @@ final class MasterModel {
       going.ended = endedBefore
       store(going)
       run = r
-      let (result, mayHaveSent) = await switcher.send(c, still: still)
+      // Each of the lamp's recordings waits again as it's due, after the light's gap: a sign-out tapped meanwhile and
+      // failed, it goes; away meanwhile, it and the rest wait for Trả lại (Codex, 21 Nov).
+      let held: @MainActor () async -> Bool = {
+        let from = self.now()
+        if await self.signOutAnswered("put-back"), self.inBackground || self.frontSince > from { self.awayMeanwhile = true }
+        return !self.awayMeanwhile
+      }
+      let (result, mayHaveSent) = await switcher.send(c, still: still, hold: held)
       switch result {
       case .done:
         r.back[i].done = true

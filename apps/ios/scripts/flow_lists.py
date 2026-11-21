@@ -150,7 +150,9 @@ SIGNING_OUT = ['MasterFlowTests/' + t for t in (
     'testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes', 'testAnEndCutShortByASignOutThatFailsPutsBackOnceItHasFailed',
     'testAStepDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed',
     'testAPutBackThatWaitedForTheSignOutAcrossTheBackgroundLeavesTheLampForTraLai',
-    'testAnOutletSwitchedByHandWhileAPutBackWaitsForTheSignOutIsLeftAsItIs')] + [
+    'testAnOutletSwitchedByHandWhileAPutBackWaitsForTheSignOutIsLeftAsItIs',
+    'testAColourDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed',
+    'testAPutBacksColourDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed')] + [
     'LightFlowTests/' + t for t in (
     'testSigningOutDropsWhatWaits', 'testSigningOutOnAnotherTabStopsTheCardsSendOnAir',
     'testTheCardsSendOnAirStopsAtTheSignOutTap')]
@@ -164,7 +166,12 @@ SIGN_OUT_HELD = ['MasterFlowTests/testAStepDueAfterTheSignOutTapDoesntGoWhileThe
                  'MasterFlowTests/testAStepDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed',
                  'MasterFlowTests/testAPutBackThatWaitedForTheSignOutAcrossTheBackgroundLeavesTheLampForTraLai',
                  'MasterFlowTests/testAnOutletSwitchedByHandWhileAPutBackWaitsForTheSignOutIsLeftAsItIs',
+                 'MasterFlowTests/testAColourDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed',
+                 'MasterFlowTests/testAPutBacksColourDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed',
                  'LightFlowTests/testTheCardsSendOnAirStopsAtTheSignOutTap']
+# The master button's flows that switch an outlet by hand through the stand-in cloud (`-stand-in-hand`, PlugsModel).
+STAND_IN_HAND = ['MasterFlowTests/testAnOutletSwitchedByHandAfterTwoPressesIsLeftWhateverTheFirstOwes',
+                 'MasterFlowTests/testAnOutletSwitchedByHandWhileAPutBackWaitsForTheSignOutIsLeftAsItIs']
 # The tanks tab: a tank's own flows, its plugs section and its hint that opens the Tài khoản sheet (where the account and
 # the posters blocked are, not here), a page's links and the handbook's tools that open it, and the lights kept on a tank.
 TANKS_TAB = ['TanksFlowTests', 'TankLifeFlowTests', 'TankCheckFlowTests', 'AccountFlowTests', 'PlugFlowTests',
@@ -267,6 +274,8 @@ REACH = {
     # The Week Aqua screen, which the page shots take too.
     APP + 'Lights/WeekAquaView.swift': ['LightFlowTests', CONNECT_SENT] + shots('light'),
     APP + 'Plugs/': ['PlugFlowTests'] + LIGHT_OUTLET,
+    # Its stand-in cloud's hand too.
+    APP + 'Plugs/PlugsModel.swift': ['PlugFlowTests'] + LIGHT_OUTLET + STAND_IN_HAND,
     # The master button on Đèn (its card, sheet and run), and the broadcaster it shares with the Love Ecology light's card.
     APP + 'Master/': ['MasterFlowTests'] + LOVE_ECOLOGY,
     # Fish ID sends as the reader's account (signed out, its sign-in comes first); the account also holds the owner's
@@ -449,7 +458,8 @@ def check(runs, left, reached, ran):
     assert 'OwnerFlowTests' not in reached([APP + 'Tanks/TankForm.swift'])
     # A new file in a folder that has a rule takes that folder's flows: the plugs', and the light's outlet's.
     assert reached([KIT + 'Sources/Plugs/NewSource.swift']) == {'PlugFlowTests'} | set(LIGHT_OUTLET)
-    assert reached([APP + 'Plugs/PlugsModel.swift']) == reached([KIT + 'Sources/Plugs/NewSource.swift'])
+    assert reached([APP + 'Plugs/PlugsSection.swift']) == reached([KIT + 'Sources/Plugs/NewSource.swift'])
+    assert reached([APP + 'Plugs/PlugsModel.swift']) == reached([KIT + 'Sources/Plugs/NewSource.swift']) | set(STAND_IN_HAND)
     # The anonymous statistics: their own folders run their flows, and a light connected is one of the events sent.
     for p in (APP + 'Telemetry/TelemetryModel.swift', KIT + 'Sources/Telemetry/Outbox.swift'):
         assert reached([p]) == {'TelemetryFlowTests'}, p

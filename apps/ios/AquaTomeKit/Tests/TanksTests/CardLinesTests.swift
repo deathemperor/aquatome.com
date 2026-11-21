@@ -92,7 +92,8 @@ let masterCardList = #"""
 - finish · `].unsent(unread) } }` · each owed put-back's line is the tank list's words (nothing on what went); one never tried is kept as one no try of which went, so that line isn't taken for a try (`Back.unsent`; Fable, 18 Nov); `mayHaveGone` of one tried is kept.
 - finish · `run = r` · Shown.
 - finish · `keep()` · Saved.
-- finish · `var read: Bool { board.listError == nil }` · The list not read again: no outlet's state now is known, so none is sent (`.unread`). As read last: again after a wait for a sign-out's answer.
+- finish · `var read = board.listError == nil` · The list not read again: no outlet's state now is known, so none is sent (`.unread`).
+- finish · `read = board.listError == nil` · As read last: again after a wait for a sign-out's answer.
 - finish · `if let gone = switcher.gone(c) {` · Its device deleted from the tanks:
 - finish · `r.back[i].done = true` · done, nothing sent now;
 - finish · `r.back[i].problem = nil` · its line goes;
@@ -141,7 +142,7 @@ let masterCardList = #"""
 - send · `return (.failed(words(why, c)), false)` · Withdrawn before any of it went (signed out, the role no longer allows it, the device no longer on a tank): said so, and nothing went.
 - send · `let allowed: @MainActor @Sendable () -> Bool = { [unowned self] in self.withdrawal(` · Asked right before each command leaves (Tuya's request, each recording): the same reasons as when it was sent (`withdrawal`: the owner still signed in, the role still allowing it, the device still on a tank); no, and it doesn't leave.
 - send · `await set(c, allowed: allowed, withdrawn:` · Sends it, checked again right before each command leaves.
-- setByButton · `await send(c, still: still).result` · The lamp's, by the button.
+- setByButton · `await send(c, still: still, hold: hold).result` · The lamp's, by the button.
 - withdrawal · `return .signedOut` · Why it would be withdrawn now.
 - withdrawal · `return .role` · The same, or the device no longer on a tank (`gone`): its role can't be read.
 - words · `case .signedOut: MasterModel.signedOut` · "Chưa gửi…": only where nothing of it went (above, and CommandEnd).
@@ -192,7 +193,7 @@ let masterCardList = #"""
 - take · `air.stop()` · its broadcast ends here (a start handed and not yet answered is told cut, LampAirCore), and the step waits the gap after it.
 - mayHaveGone · `var mayHaveGone: Int { sent.count + cut.count }` · Recordings sent, or cut after they were handed to Bluetooth.
 - send · `guard !list.isEmpty else { return .failed }` · No recording: nothing went.
-- send · `guard allowed() else {` · Asked before each recording:
+- send · `guard await hold(), allowed() else {` · Asked before each recording, after the master button's wait for a sign-out's answer:
 - send · `return .failed` · Not allowed before a recording: it and the rest don't go; one before it went (in `sent`).
 - send · `LampRadio.stop(by: self)` · No answer in the card's five seconds: the start is stopped, and the broadcaster answers it at once, below (cut if Bluetooth had it: may have gone; failed if not).
 - send · `LampRadio.start(r.uuids, by: self, allowed: allowed)` · Each recording's own UUIDs (`theButtonsCommandsGoAsRecorded`).
@@ -354,7 +355,7 @@ private let walked: [(file: String, finds: [String], in: Set<String>?)] = [
                                       "String(localized:", "MasterModel.signedOut", ": .done", "await set(", "await send(", "return .signedOut",
                                       "return .role", "MasterButton.allows(", "let allowed:"], nil),
   ("AquaTome/Master/LampSender.swift", ["return .failed", "return started", "return nil", "cut.append(", "sent.append(", "LampRadio.start(",
-                                        "LampRadio.stop(", "air.start(", "air.stop(", "String(localized:", "mayHaveGone", "guard allowed()", "holder"], nil),
+                                        "LampRadio.stop(", "air.start(", "air.stop(", "String(localized:", "mayHaveGone", "allowed() else", "holder"], nil),
   ("AquaTome/Lights/LoveEcology.swift", ["core.start(", "core.stop(", "core?.", "LampAirCore(", "CBPeripheralManager(", "startAdvertising(",
                                          "stopAdvertising(", "case .powered", "case .unauthorized?", "case .unsupported?", "default: .notYet"], nil),
   ("AquaTomeKit/Sources/Tanks/MasterButton.swift", ["problem = ", "problem != nil", "mayHaveGone", "self.failed = ", "removeAll", "return ",

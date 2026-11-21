@@ -38,16 +38,19 @@ final class Switcher {
   /// press's session). Checked as it is sent, and again right before each command leaves: a plug's after any wait for
   /// a token, and once more if it is sent again for a stale one; each of the lamp's recordings (Codex, 17 Nov). With
   /// whether its command may have reached the device (false when refused before anything went).
-  func send(_ c: DeviceCommand, still: @escaping @MainActor @Sendable () -> Bool) async -> (result: SwitchResult, mayHaveSent: Bool) {
+  /// `hold`: the lamp's, asked as each of its recordings is due (`LampSender.send`).
+  func send(_ c: DeviceCommand, still: @escaping @MainActor @Sendable () -> Bool,
+            hold: @MainActor () async -> Bool = { true }) async -> (result: SwitchResult, mayHaveSent: Bool) {
     if let why = withdrawal(c, still: still) { return (.failed(words(why, c)), false) }
     let allowed: @MainActor @Sendable () -> Bool = { [unowned self] in self.withdrawal(c, still: still) == nil }
     // Withdrawn as it was about to go: why, in the button's words, only when nothing of it went (CommandEnd).
-    let (result, sent) = await set(c, allowed: allowed, withdrawn: { self.withdrawal(c, still: still) })
+    let (result, sent) = await set(c, allowed: allowed, withdrawn: { self.withdrawal(c, still: still) }, hold: hold)
     return (result, sent)
   }
 
-  func setByButton(_ c: DeviceCommand, still: @escaping @MainActor @Sendable () -> Bool) async -> SwitchResult {
-    await send(c, still: still).result
+  func setByButton(_ c: DeviceCommand, still: @escaping @MainActor @Sendable () -> Bool,
+                   hold: @MainActor () async -> Bool = { true }) async -> SwitchResult {
+    await send(c, still: still, hold: hold).result
   }
 
   private func withdrawal(_ c: DeviceCommand, still: @MainActor () -> Bool) -> CommandEnd.Withdrawal? {
@@ -108,11 +111,12 @@ final class Switcher {
   /// ended: why it would be withdrawn now. With whether the command may have reached the device: a plug's answer lost
   /// or not confirmed may still have switched it; one refused, withdrawn or not sent didn't (CommandEnd).
   private func set(_ c: DeviceCommand, allowed: @escaping @MainActor @Sendable () -> Bool,
-                   withdrawn: @MainActor () -> CommandEnd.Withdrawal?) async -> (result: SwitchResult, sent: Bool) {
+                   withdrawn: @MainActor () -> CommandEnd.Withdrawal?,
+                   hold: @MainActor () async -> Bool = { true }) async -> (result: SwitchResult, sent: Bool) {
     if let gone = gone(c) { return (.failed(gone), false) }
     if c.isLamp {
       let before = lamp.sent.count
-      let e = await lamp.send(c, allowed: allowed)
+      let e = await lamp.send(c, allowed: allowed, hold: hold)
       let end = CommandEnd.lamp(sentAny: lamp.sent.count > before, cut: e == .cut, failed: e != nil,
                                 withReason: e != nil && e != .failed && e != .cut, withdrawn: withdrawn())
       return (said(end, c, name: name(c), lamp: e), !end.nothingSent)

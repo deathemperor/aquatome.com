@@ -124,15 +124,20 @@ final class LampSender {
   }
 
   #if DEBUG
-  /// `-lamp-colour-wait <seconds>`: a colour waits that much longer after "on", so a flow can sign out between them.
+  /// `-lamp-colour-wait <seconds>`: a colour waits that much longer after "on", so a flow can sign out between them; with
+  /// `-test-gates`, until the test opens `lamp-colour-<n>` (n: 1 for the first colour due since launch, 2 for the next).
   private static let colourWait = ProcessInfo.processInfo.arguments.firstIndex(of: "-lamp-colour-wait")
     .flatMap { i in ProcessInfo.processInfo.arguments.dropFirst(i + 1).first.flatMap(TimeInterval.init) }
+  private static var colours = 0
   #endif
 
   /// Nil when every recording went out; why not otherwise (then the rest aren't sent). `allowed` is asked before each
   /// recording, and again as its broadcast begins, after any wait for Bluetooth: no, and it and the rest don't go (the
-  /// master button's owner signed out since, Codex, 17 Nov).
-  func send(_ c: DeviceCommand, allowed: @escaping @MainActor () -> Bool = { true }) async -> LampAirError? {
+  /// master button's owner signed out since, Codex, 17 Nov). `hold`, first, as each recording is due (after the light's
+  /// gap): the master button's wait for a sign-out tapped and not yet answered, then whether it may still go. A colour due
+  /// while a sign-out that then failed was on its way was dropped (Codex, 21 Nov).
+  func send(_ c: DeviceCommand, allowed: @escaping @MainActor () -> Bool = { true },
+            hold: @MainActor () async -> Bool = { true }) async -> LampAirError? {
     let list = Self.recordings(c)
     guard !list.isEmpty else { return .failed }
     for (i, r) in list.enumerated() {
@@ -143,9 +148,12 @@ final class LampSender {
         await LampRadio.gapPassed()
       }
       #if DEBUG
-      if i > 0, let wait = Self.colourWait { try? await Task.sleep(for: .seconds(wait)) }
+      if i > 0, let wait = Self.colourWait {
+        Self.colours += 1
+        try? await TestGate.wait("lamp-colour-\(Self.colours)", or: .seconds(wait))
+      }
       #endif
-      guard allowed() else {
+      guard await hold(), allowed() else {
         // "On" went out and its colour doesn't: the lamp is on, in a colour not known.
         if i > 0 { LampMemory.remember(DeviceCommand(device: c.device, on: true)) }
         return .failed

@@ -594,12 +594,12 @@ final class MasterFlowTests: XCTestCase {
 
   func testAnOutletSwitchedByHandWhileAPutBackWaitsForTheSignOutIsLeftAsItIs() {
     // Kết thúc's put-back waits for the sign-out's answer, and meanwhile a hand switches the light's outlet back on (the
-    // stand-in cloud, 40 s after the press switched it off). The sign-out fails: the outlets are read again, and the one
-    // switched is left, said so. It was put back on the reading from before the wait (Fable, 21 Nov).
-    let hand: TimeInterval = 40
+    // stand-in cloud, at the test's gate, once the end has read the outlets). The sign-out fails: the outlets are read
+    // again, and the one switched is left, said so. It was put back on the reading from before the wait (Fable, 21 Nov).
+    // The hand at a time after the press could come before the end's first reading, which then saw it (Codex, 21 Nov).
     let gates = Gates()
     let app = launch(["-master-back-wait", "120", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path,
-                      "-stand-in-hand", "switch_1=on,\(Int(hand))"])
+                      "-stand-in-hand", "switch_1=on,0"])
     tap(app, "master-create")
     add(app, "master-add-Đèn")
     tap(app, "master-step-Đèn")
@@ -609,19 +609,60 @@ final class MasterFlowTests: XCTestCase {
     tap(app, "master-done")
     tap(app, "master-start")
     expect(app, "master-log", contains: "switch_1 off", timeout: 40)
-    // The hand's 40 s run from the stand-in's command, before this.
-    let stepped = Date()
     tap(app, "master-end")
-    let ended = Date().timeIntervalSince(stepped)
-    XCTAssertLessThan(ended, hand - 10, "Kết thúc \(Int(ended)) s after the step, near the hand's \(Int(hand)) s: the end may have read the hand's change, and this proves nothing")
     signOutHeld(app)
     gates.open("master-back")
+    // The end read the outlets before its put-backs (Đèn off, as the press left it): the put-back now waits.
     expect(app, "master-log", contains: "put-back waits for the sign-out's answer", timeout: 20)
-    // Past the hand, then the sign-out's answer.
-    RunLoop.current.run(until: stepped.addingTimeInterval(hand + 5))
+    gates.open("stand-in-hand")
+    // The stand-in looks for its gate every 0.1 s: past it, the sign-out's answer.
+    RunLoop.current.run(until: Date().addingTimeInterval(3))
     gates.open("sign-out-answer")
     expect(app, "master-notes", contains: "Ổ Đèn đã đổi trong lúc chạy nên AquaTome để nguyên.", timeout: 40)
     expect(app, "master-log", lacks: "switch_1 back")
+  }
+
+  func testAColourDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed() {
+    // The lamp's "on" goes; its colour waits for the test (`-lamp-colour-wait` with `-test-gates`), comes due while the
+    // sign-out is on its way, and waits for its answer. The sign-out fails (500): the owner still signed in, the colour
+    // goes. It was dropped as it came due, said not sent "vì bạn đã đăng xuất" (Codex, 21 Nov).
+    let gates = Gates()
+    let app = launch(["-lamp-colour-wait", "120", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path])
+    make(app, end: "60")
+    tap(app, "master-start")
+    expect(app, "master-lamp-sent", contains: "on", timeout: 20)
+    expect(app, "master-log", contains: "switch_3 off", timeout: 20)
+    signOutHeld(app)
+    gates.open("lamp-colour-1")
+    expect(app, "master-log", contains: "lamp step waits for the sign-out's answer", timeout: 20)
+    gates.open("sign-out-answer")
+    expect(app, "master-lamp-sent", contains: "on+white", timeout: 20)
+    let problems = element(app, "master-problems")
+    XCTAssertFalse(problems.exists && problems.label.contains("đăng xuất"), problems.exists ? problems.label : "")
+  }
+
+  func testAPutBacksColourDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed() {
+    // Kết thúc puts the lamp back to the card's yellow: its "on" goes, its colour (the second, after the press's white)
+    // waits for the test, comes due while the sign-out is on its way, and waits for its answer. The sign-out fails: the
+    // colour goes. It was dropped as it came due, after the put-back's own wait (Codex, 21 Nov).
+    let gates = Gates()
+    let app = launch(["-lamp-colour-wait", "120", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path])
+    tap(app, "lamp-yellow")
+    expect(app, "lamp-status", contains: "Đã gửi “Vàng”")
+    make(app, end: "tap", light: true)
+    tap(app, "master-start")
+    gates.open("lamp-colour-1")
+    expect(app, "master-log", contains: "lamp on+white", timeout: 40)
+    tap(app, "master-end")
+    // The put-back's "on" gone, and its colour held: the sign-out lands after the put-back's own wait.
+    expect(app, "master-lamp-sent", contains: "on+white+on", timeout: 40)
+    signOutHeld(app)
+    gates.open("lamp-colour-2")
+    expect(app, "master-log", contains: "put-back waits for the sign-out's answer", timeout: 20)
+    gates.open("sign-out-answer")
+    expect(app, "master-log", contains: "lamp back on+yellow", timeout: 20)
+    let problems = element(app, "master-problems")
+    XCTAssertFalse(problems.exists && problems.label.contains("đăng xuất"), problems.exists ? problems.label : "")
   }
 
   func testALampStepBluetoothNeverAnswersIsGivenUpAndThePressEnds() {
