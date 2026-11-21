@@ -174,6 +174,10 @@ final class MasterModel {
       // role and the owner as it goes, and again right before its command leaves (Switcher.send): CO2 is never switched
       // on, whatever changed since the press.
       guard still() else {
+        #if DEBUG
+        // The step's turn checked, for a flow that holds it (`-master-steps-wait`) and signs in again only after this.
+        if stepsWait != nil { note(owner() == false ? "step refused, signed out" : "step refused, not signed out") }
+        #endif
         failed.append(.init(target: step.target, line: Self.signedOut))
         continue
       }

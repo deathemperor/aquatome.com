@@ -184,7 +184,8 @@ SIGN_OUT_HELD = ['MasterFlowTests/testAStepDueAfterTheSignOutTapDoesntGoWhileThe
                  'LightFlowTests/testTheCardsSendOnAirStopsAtTheSignOutTap']
 # The flows that hold one of the app's waits for the test (`TestGate`, with `-test-gates` and `Gates`).
 GATED = (['FishIdFlowTests', 'TankLifeFlowTests/testFishAddedByNameBeforeTheIndexIsReadAreSentOnceItIs',
-          'LightFlowTests/testTheLoveEcologyCardKeepsWhatWasSentAndWhatLeavingCutOff'] + SIGN_OUT_HELD)
+          'LightFlowTests/testTheLoveEcologyCardKeepsWhatWasSentAndWhatLeavingCutOff',
+          'MasterFlowTests/testSigningOutMidPressSendsNoMoreSteps'] + SIGN_OUT_HELD)
 # The master button's flows that switch an outlet by hand through the stand-in cloud (`-stand-in-hand`, PlugsModel).
 STAND_IN_HAND = ['MasterFlowTests/testAnOutletSwitchedByHandAfterTwoPressesIsLeftWhateverTheFirstOwes',
                  'MasterFlowTests/testAnOutletSwitchedByHandWhileAPutBackWaitsForTheSignOutIsLeftAsItIs']
@@ -258,7 +259,8 @@ REACH = {
     APP + 'Handbook/ImagePicker.swift': ['FishIdFlowTests', 'ReaderPostFlowTests'],
     # The waits a flow moves on itself (`-test-gates`): the fish-ID flows and those that hold the sign-out open them (the
     # page shots' fish-ID screens get the plain wait it replaced, as with FakeServer's), the tank flow that holds the
-    # index while fish are added, and the light's flow that leaves the app while a send waits (`-lamp-gap-held`).
+    # index while fish are added, the light's flow that leaves the app while a send waits (`-lamp-gap-held`), and the
+    # master button's flow that holds its step until signed out.
     APP + 'TestGate.swift': GATED,
     # The flows' side of those waits (`Gates`), in a file of its own as several classes' flows share it.
     f'apps/ios/{UI}/Gates.swift': GATED,
@@ -508,7 +510,8 @@ def check(runs, left, reached, ran):
         assert 'FishIdFlowTests' in reached([p]), p
     assert reached([APP + 'Handbook/ImagePicker.swift']) == {'FishIdFlowTests', 'ReaderPostFlowTests'}
     assert reached([APP + 'TestGate.swift']) == {'FishIdFlowTests', 'TankLifeFlowTests/testFishAddedByNameBeforeTheIndexIsReadAreSentOnceItIs',
-                                                 'LightFlowTests/testTheLoveEcologyCardKeepsWhatWasSentAndWhatLeavingCutOff'} | set(SIGN_OUT_HELD)
+                                                 'LightFlowTests/testTheLoveEcologyCardKeepsWhatWasSentAndWhatLeavingCutOff',
+                                                 'MasterFlowTests/testSigningOutMidPressSendsNoMoreSteps'} | set(SIGN_OUT_HELD)
     assert reached([f'apps/ios/{UI}/Gates.swift']) == reached([APP + 'TestGate.swift'])
     assert 'AppLinkFlowTests' in reached([APP + 'Handbook/HandbookModel.swift'])
     # The chat: its contract and its stand-in reach its flows and its shots (drawn from the stand-in's recordings); the

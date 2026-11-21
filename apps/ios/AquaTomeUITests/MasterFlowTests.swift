@@ -295,28 +295,28 @@ final class MasterFlowTests: XCTestCase {
   }
 
   func testSigningOutMidPressSendsNoMoreSteps() {
-    // The fan's step waits a minute and a half before it goes (a debug launch argument): the owner signs out meanwhile. At
-    // 30 s, on GitHub's Mac (main, 21 Nov, both tries) the sign-out landed 31 and 33 s after the press: the step went while
-    // still signed in, as it should, and the flow failed though nothing went signed out. It now says so if the sign-out
-    // lands that late; the time is read after the signed-out check, which can take a while longer (scrolled back up).
-    let stepWait: TimeInterval = 90
-    let app = launch(["-master-steps-wait", "\(Int(stepWait))"])
+    // The fan's step waits for the test (`-master-steps-wait` with `-test-gates`): the owner signs out meanwhile, then the
+    // step's turn comes, and the app notes it refused, signed out (debug builds), before the owner signs in again to read
+    // the card. Its wait was a time (90 s, 30 before 21 Nov) counted from the plug list's read: a read slower than the
+    // flow's 10 s margin brought the step's turn after the owner was back, refused for the new session alone, and the flow
+    // passed without the step ever being checked signed out (Fable, 21 Nov). Held for the test, it can't go before the
+    // sign-out either, as it did when the sign-out landed late on GitHub's Mac (21 Nov).
+    let gates = Gates()
+    let app = launch(["-master-steps-wait", "120", "-test-gates", gates.path])
     tap(app, "master-create")
     add(app, "master-add-Quạt")
     expect(app, "master-step-Quạt", contains: "Ổ cắm · Tắt")
     tap(app, "master-end-60")
     tap(app, "master-done")
-    // The step's wait starts after this, and before the press has landed: the wait for its turn below counts from then.
-    let tapped = Date()
     tap(app, "master-start")
-    let pressed = Date()
     app.openAccount()
     app.scrollToAndTap("sign-out")
     XCTAssertTrue(app.signedOut(), "still signed in")
-    // Past the step's turn, signed out; then the owner again, to read the card.
-    let out = Date().timeIntervalSince(tapped)
-    XCTAssertLessThan(out, stepWait, "signed out \(Int(out)) s after the press, the step due at \(Int(stepWait)) s: the step went signed in, and this proves nothing")
-    RunLoop.current.run(until: pressed.addingTimeInterval(stepWait + 10))
+    app.closeAccount()
+    // The step's turn, signed out, however long the plug list took; then the owner again, to read the card.
+    gates.open("master-step")
+    expect(app, "master-log", contains: "step refused, signed out", timeout: 60)
+    app.openAccount()
     app.signInWithStandInApple()
     app.openTab("Đèn")
     expect(app, "master-problems", contains: "Chưa gửi vì bạn đã đăng xuất.", timeout: 40)
