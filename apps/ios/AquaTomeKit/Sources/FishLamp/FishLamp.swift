@@ -89,6 +89,14 @@ public enum FishLamp {
     return colour(UInt16(p[10]) << 8 | UInt16(p[11]), UInt16(p[12]) << 8 | UInt16(p[13]), brightness: brightness, sequence: sequence)
   }
 
+  /// A colour command's level (1 to 100%), read from its own bytes (its brightness, bytes 14 and 15): what it sets, for
+  /// a name that says what went, not what was asked (Codex, 21 Nov). nil for one that isn't a colour.
+  public static func level(of command: Command) -> Int? {
+    let p = command.plain
+    guard p.count >= 16, p[8] == 0x02, p[9] == 0x07 else { return nil }
+    return Int((Double(UInt16(p[14]) << 8 | UInt16(p[15])) / 65535 * 100).rounded())
+  }
+
   private static func colour(_ h: UInt16, _ s: UInt16, brightness: Double, sequence: UInt8) -> Command? {
     guard let on = loveEcology.first(where: { $0.id == "on" }) else { return nil }
     let v = UInt16((min(max(brightness, 0), 1) * 255).rounded()) * 257

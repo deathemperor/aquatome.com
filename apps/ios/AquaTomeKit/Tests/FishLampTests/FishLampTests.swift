@@ -123,6 +123,20 @@ private func hex(_ b: ArraySlice<UInt8>) -> String { b.map { String(format: "%02
   #expect(FishLamp.sequence(after: 0xFF) < 0x80)
 }
 
+// A built colour's level reads back from its own bytes, at every level, the wheel's and a swatch's: the master button's
+// put-back names its sends by it, so a name says the brightness that went (Codex, 21 Nov).
+@Test func aBuiltColoursLevelReadsBackFromItsBytes() {
+  let yellow = FishLamp.loveEcology.first { $0.id == "yellow" }
+  #expect(yellow != nil)
+  for level in 1...100 {
+    let b = Double(level) / 100
+    #expect(FishLamp.colour(hue: 200, saturation: 0.6, brightness: b, sequence: 1).flatMap(FishLamp.level(of:)) == level)
+    #expect(yellow.flatMap { FishLamp.colour(like: $0, brightness: b, sequence: 1) }.flatMap(FishLamp.level(of:)) == level)
+  }
+  // "On" isn't a colour.
+  #expect(FishLamp.loveEcology.first { $0.id == "on" }.flatMap(FishLamp.level(of:)) == nil)
+}
+
 // The card's and the master button's built commands take byte 0 from one count, started from the card's own last: the
 // first goes on from the card's, each after from the last taken, by either; never the last again (Fable, 21 Nov).
 @Test func theCardAndTheButtonShareOneByteZero() {

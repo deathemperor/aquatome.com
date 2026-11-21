@@ -145,7 +145,8 @@ final class LampSender {
 
   /// What goes out for `c`: its recordings, or with the card's `look`, "on" then the card's colour built at its level
   /// (as the card builds it: a swatch at the hue and saturation Fish lamp sent for it, or the wheel's), named for the
-  /// flows as the card names its sends (`yellow@35`, `wheel:hhhh:ssss@60`). Byte 0 is taken only when one is built
+  /// flows as the card names its sends (`yellow@35`, `wheel:hhhh:ssss@60`), the level and the wheel's colour read from
+  /// the frame's own bytes (`FishLamp.level(of:)`), so the name says what went. Byte 0 is taken only when one is built
   /// (`sequence`, from `LampMemory.nextByte`).
   static func commands(_ c: DeviceCommand, look: LampLook?, sequence: () -> UInt8) -> [FishLamp.Command] {
     guard c.on, let look, look.colour == c.colour else { return recordings(c) }
@@ -154,11 +155,11 @@ final class LampSender {
     let built: FishLamp.Command?
     if let colour = look.colour {
       built = FishLamp.loveEcology.first { $0.id == colour }.flatMap { FishLamp.colour(like: $0, brightness: brightness, sequence: sequence()) }
-        .map { FishLamp.Command(id: "\(colour)@\(level)", sent: $0.sent) }
+        .flatMap { b in FishLamp.level(of: b).map { FishLamp.Command(id: "\(colour)@\($0)", sent: b.sent) } }
     } else if let hue = look.hue, let saturation = look.saturation {
-      built = FishLamp.colour(hue: hue, saturation: saturation, brightness: brightness, sequence: sequence()).map { b in
+      built = FishLamp.colour(hue: hue, saturation: saturation, brightness: brightness, sequence: sequence()).flatMap { b in
         let p = b.plain, hex = { (i: Int) in String(format: "%02x%02x", p[i], p[i + 1]) }
-        return FishLamp.Command(id: "wheel:\(hex(10)):\(hex(12))@\(level)", sent: b.sent)
+        return FishLamp.level(of: b).map { FishLamp.Command(id: "wheel:\(hex(10)):\(hex(12))@\($0)", sent: b.sent) }
       }
     } else {
       built = nil
