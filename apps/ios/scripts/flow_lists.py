@@ -140,7 +140,7 @@ LOVE_ECOLOGY = ['LightFlowTests/' + t for t in (
 MASTER_LAMP = ['MasterFlowTests/' + t for t in (
     'testEndsByTheClockAndPutsBackTheLastColourSentToTheLamp', 'testACardSendTheButtonsLampStepCutsIsNotShownAsSent',
     'testTheCardsNextSendWaitsTheGapAfterTheButtonsLampStep', 'testTheButtonsLampStepWaitsTheGapAfterTheCardsSend',
-    'testTheCardsSendWaitsTheGapAfterALampStepPutBackWhileAway')]
+    'testTheCardsSendWaitsTheGapAfterALampStepPutBackWhileAway', 'testTheEndPutsTheLampBackAtTheCardsLevelAndInTheWheelsColour')]
 # What stops sending to the owner's devices at a sign-out, from its tap (the account's `signingOut`, and the owner's
 # answer for the account signed in now): the master button's flows that sign out mid-press, and the Love Ecology card's.
 SIGNING_OUT = ['MasterFlowTests/' + t for t in (

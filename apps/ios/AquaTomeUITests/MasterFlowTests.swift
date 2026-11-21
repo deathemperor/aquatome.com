@@ -55,6 +55,37 @@ final class MasterFlowTests: XCTestCase {
     XCTAssertTrue(element(app, "master-start").waitForExistence(timeout: 10), "not ready again")
   }
 
+  /// The card's yellow below 100%, then a wheel colour: each press's end puts the lamp back as the card left it, at the
+  /// card's level and in the wheel's colour, not as a recording has it (Codex, 20 Nov: it went back at full, and a
+  /// wheel colour as plain "on"). Built as the card builds its sends, with the next byte 0 of the count the card shares.
+  func testTheEndPutsTheLampBackAtTheCardsLevelAndInTheWheelsColour() {
+    let app = launch(["-master-ends-in", "6"])
+    // Before any colour, the slider sends white at its level; then yellow at it.
+    let level = slide(app, "lamp-level", to: 0.35)
+    let n = level.dropLast()
+    tap(app, "lamp-yellow")
+    expect(app, "lamp-status", contains: "Đã gửi “Vàng”, \(level) lúc", timeout: 20)
+    make(app, end: "tap", light: true)
+    tap(app, "master-start")
+    expect(app, "master-log", contains: "lamp on+white", timeout: 40)
+    expect(app, "master-log", contains: "lamp back on+yellow@\(n)", timeout: 40)
+    expect(app, "master-lamp-sent", contains: "on+yellow@\(n)")
+    XCTAssertTrue(element(app, "master-start").waitForExistence(timeout: 20), "not ready again")
+    // A colour from the wheel at that level, and the button again: back on in it.
+    top(app)
+    tap(app, "lamp-other")
+    let wheel = element(app, "lamp-wheel")
+    XCTAssertTrue(wheel.waitForExistence(timeout: 5), "no wheel")
+    wheel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: wheel.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+    element(app, "wheel-done").tap()
+    expect(app, "lamp-status", contains: "Đã gửi màu tự chọn, \(level) lúc", timeout: 20)
+    top(app)
+    tap(app, "master-start")
+    let back = NSPredicate(format: "label MATCHES %@", ".*lamp back on\\+wheel:[0-9a-f]{4}:[0-9a-f]{4}@\(n)( \\|.*|$)")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: back, object: element(app, "master-log"))], timeout: 60), .completed,
+                   "not back in the wheel's colour: \(element(app, "master-log").label)")
+  }
+
   /// The card's send cut short by the button's lamp step isn't shown as gone, nor as not sent: it may have reached the
   /// light, so the line says that isn't known (since Fri 20, with main's Bluetooth core), never yesterday's white again,
   /// and nothing more is broadcast. The card's send is held on air two minutes here, so the step surely comes during it.
@@ -769,6 +800,15 @@ final class MasterFlowTests: XCTestCase {
 
   /// Back to the top of Đèn before a shot, as the taps scroll it up (at the largest text the card's heading goes under
   /// the bar). Only on the tab itself: a drag down on a sheet would close it.
+  /// The card's slider dragged to about `position` (0 to 1) in one movement and let go, and the value it landed on.
+  private func slide(_ app: XCUIApplication, _ id: String, to position: CGFloat) -> String {
+    let s = reveal(app, id)
+    let row = s.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5))
+    let x = 14 + s.normalizedSliderPosition * (s.frame.width - 28)
+    row.withOffset(CGVector(dx: x, dy: 0)).press(forDuration: 0.1, thenDragTo: row.withOffset(CGVector(dx: 14 + position * (s.frame.width - 28), dy: 0)))
+    return element(app, id).value as? String ?? ""
+  }
+
   private func top(_ app: XCUIApplication) {
     for _ in 0..<3 { app.swipeDown(velocity: .fast) }
   }

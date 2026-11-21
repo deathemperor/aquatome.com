@@ -74,29 +74,49 @@ enum LampRadio {
 /// The last command this phone sent the lamp (its card's off, on or a colour, or the master button's), kept across
 /// launches: the lamp reports nothing, so this is all the phone knows of it, and what the master button puts it back to.
 enum LampMemory {
-  private static let key = "lamp.last", atKey = "lamp.lastAt"
+  private static let key = "lamp.last", atKey = "lamp.lastAt", lookKey = "lamp.look", byteKey = "lamp.byte0"
 
   static var last: DeviceCommand? {
     UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(DeviceCommand.self, from: $0) }
   }
 
+  /// How the card left the lamp with `last`, when its recording alone can't say it: a swatch below 100%, or a wheel
+  /// colour (`LampLook`). Nil when the recording says it, or when the lamp is off.
+  static var look: LampLook? {
+    UserDefaults.standard.data(forKey: lookKey).flatMap { try? JSONDecoder().decode(LampLook.self, from: $0) }
+  }
+
   /// When it was sent.
   static var lastAt: Date? { UserDefaults.standard.object(forKey: atKey) as? Date }
 
-  static func remember(_ c: DeviceCommand) {
+  /// Every write sets the look with the command, or clears it: one off, one on in a colour not known, and one as its
+  /// recording leave none.
+  static func remember(_ c: DeviceCommand, look: LampLook? = nil) {
     let kept = DeviceCommand(device: c.device, on: c.on, colour: c.on ? c.colour : nil)
     UserDefaults.standard.set(try? JSONEncoder().encode(kept), forKey: key)
+    UserDefaults.standard.set(c.on ? look.flatMap { try? JSONEncoder().encode($0) } : nil, forKey: lookKey)
     UserDefaults.standard.set(Date(), forKey: atKey)
   }
 
-  /// The card sent one of its recordings: off, on or a colour. Its trials say nothing of what the lamp shows.
-  static func sent(_ id: String) {
+  /// The card sent one of its recordings: off, on or a colour; or a swatch at a level below 100% (`look`). "On" keeps the
+  /// colour and look the lamp was last left in. Its trials say nothing of what the lamp shows.
+  static func sent(_ id: String, look: LampLook? = nil) {
     switch id {
     case "off": remember(DeviceCommand(device: "", on: false))
-    case "on": remember(DeviceCommand(device: "", on: true, colour: last?.on == true ? last?.colour : nil))
-    case _ where DeviceCommand.colours.contains(id): remember(DeviceCommand(device: "", on: true, colour: id))
+    case "on": remember(DeviceCommand(device: "", on: true, colour: last?.on == true ? last?.colour : nil), look: last?.on == true ? Self.look : nil)
+    case _ where DeviceCommand.colours.contains(id): remember(DeviceCommand(device: "", on: true, colour: id), look: look)
     default: break
     }
+  }
+
+  /// Byte 0 for a lamp command built anew, the card's or the master button's: one count for both, so neither sends the
+  /// other's last again (whether the light drops one it has seen lately is open, FishLamp.sequence). `card`: the card's
+  /// own last, kept before this count was shared, which it starts from.
+  static func nextByte(after card: UInt8?) -> UInt8 {
+    let last = (UserDefaults.standard.object(forKey: byteKey) as? Int).map { UInt8(truncatingIfNeeded: $0) } ?? card ?? 0
+    let b = FishLamp.sequence(after: last)
+    UserDefaults.standard.set(Int(b), forKey: byteKey)
+    return b
   }
 }
 
@@ -123,6 +143,36 @@ final class LampSender {
     return ids.compactMap { id in FishLamp.loveEcology.first { $0.id == id } }
   }
 
+  /// What goes out for `c`: its recordings, or with the card's `look`, "on" then the card's colour built at its level
+  /// (as the card builds it: a swatch at the hue and saturation Fish lamp sent for it, or the wheel's), named for the
+  /// flows as the card names its sends (`yellow@35`, `wheel:hhhh:ssss@60`). Byte 0 is taken only when one is built
+  /// (`sequence`, from `LampMemory.nextByte`).
+  static func commands(_ c: DeviceCommand, look: LampLook?, sequence: () -> UInt8) -> [FishLamp.Command] {
+    guard c.on, let look, look.colour == c.colour else { return recordings(c) }
+    let on = recordings(DeviceCommand(device: c.device, on: true))
+    let level = min(max(look.level, 1), 100), brightness = Double(level) / 100
+    let built: FishLamp.Command?
+    if let colour = look.colour {
+      built = FishLamp.loveEcology.first { $0.id == colour }.flatMap { FishLamp.colour(like: $0, brightness: brightness, sequence: sequence()) }
+        .map { FishLamp.Command(id: "\(colour)@\(level)", sent: $0.sent) }
+    } else if let hue = look.hue, let saturation = look.saturation {
+      built = FishLamp.colour(hue: hue, saturation: saturation, brightness: brightness, sequence: sequence()).map { b in
+        let p = b.plain, hex = { (i: Int) in String(format: "%02x%02x", p[i], p[i + 1]) }
+        return FishLamp.Command(id: "wheel:\(hex(10)):\(hex(12))@\(level)", sent: b.sent)
+      }
+    } else {
+      built = nil
+    }
+    // A look that can't be built (a colour no recording has) goes back as the recordings say it.
+    guard let built, on.count == 1 else { return recordings(c) }
+    return on + [built]
+  }
+
+  /// How `c` reads in the master button's log, by what `commands` sends, with nothing built.
+  static func names(_ c: DeviceCommand, look: LampLook?) -> String {
+    commands(c, look: look, sequence: { 0 }).map(\.id).joined(separator: "+")
+  }
+
   #if DEBUG
   /// `-lamp-colour-wait <seconds>`: a colour waits that much longer after "on", so a flow can sign out between them; with
   /// `-test-gates`, until the test opens `lamp-colour-<n>` (n: 1 for the first colour due since launch, 2 for the next).
@@ -136,9 +186,9 @@ final class LampSender {
   /// master button's owner signed out since, Codex, 17 Nov). `hold`, first, as each recording is due (after the light's
   /// gap): the master button's wait for a sign-out tapped and not yet answered, then whether it may still go. A colour due
   /// while a sign-out that then failed was on its way was dropped (Codex, 21 Nov).
-  func send(_ c: DeviceCommand, allowed: @escaping @MainActor () -> Bool = { true },
+  func send(_ c: DeviceCommand, look: LampLook? = nil, allowed: @escaping @MainActor () -> Bool = { true },
             hold: @MainActor () async -> Bool = { true }) async -> LampAirError? {
-    let list = Self.recordings(c)
+    let list = Self.commands(c, look: look, sequence: { LampMemory.nextByte(after: LoveEcologyModel.keptByte0) })
     guard !list.isEmpty else { return .failed }
     for (i, r) in list.enumerated() {
       if i > 0 {
@@ -186,7 +236,7 @@ final class LampSender {
       try? await Task.sleep(for: LoveEcologyModel.seconds)
       LampRadio.stop(by: self)
     }
-    LampMemory.remember(c)
+    LampMemory.remember(c, look: look)
     return nil
   }
 }

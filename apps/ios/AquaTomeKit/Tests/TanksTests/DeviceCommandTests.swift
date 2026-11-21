@@ -211,6 +211,33 @@ func theLampGoesBack() {
   #expect(back(DeviceCommand(device: lampId, on: false), DeviceCommand(device: lampId, on: false, colour: "red")) == nil)
 }
 
+@Test("The lamp goes back at the card's level or in its wheel colour, even when the button sends the same colour")
+func theLampGoesBackAtTheCardsLevel() {
+  func back(_ step: DeviceCommand, _ last: DeviceCommand?, _ look: LampLook?) -> MasterRun.Back? {
+    MasterRun(MasterButton(name: "x", steps: [step], minutes: 60), at: m0, before: { _ in nil }, lamp: last, look: look).back.first
+  }
+  let yellow35 = LampLook(colour: "yellow", level: 35), white35 = LampLook(colour: "white", level: 35)
+  let wheel = LampLook(hue: 200, saturation: 0.8, level: 60)
+  // The card's yellow at 35%: back on, yellow, at 35%.
+  let b = back(lampWhite, DeviceCommand(device: lampId, on: true, colour: "yellow"), yellow35)
+  #expect(b?.command == DeviceCommand(device: lampId, on: true, colour: "yellow") && b?.look == yellow35)
+  // The card's white at 35%, the button's white (its recording, 100%): the lamp changed, so it goes back, at 35%.
+  let w = back(lampWhite, DeviceCommand(device: lampId, on: true, colour: "white"), white35)
+  #expect(w?.command == DeviceCommand(device: lampId, on: true, colour: "white") && w?.look == white35)
+  // The wheel's colour: on, no recorded colour, in the wheel's.
+  #expect(back(lampWhite, DeviceCommand(device: lampId, on: true), wheel)?.look == wheel)
+  // Left off, a look kept from before says nothing: back off.
+  let off = back(lampWhite, DeviceCommand(device: lampId, on: false), yellow35)
+  #expect(off?.command == DeviceCommand(device: lampId, on: false) && off?.look == nil)
+  // A look kept with another colour than the command's says nothing of it.
+  #expect(back(lampWhite, DeviceCommand(device: lampId, on: true, colour: "red"), yellow35)?.look == nil)
+  // No look: as before, nothing when it's what the button sends.
+  #expect(back(lampWhite, DeviceCommand(device: lampId, on: true, colour: "white"), nil) == nil)
+  // A run kept before the look reads it as none.
+  let old = #"{"command":{"device":"x","on":true,"colour":"yellow"},"done":false}"#
+  #expect((try? JSONDecoder().decode(MasterRun.Back.self, from: Data(old.utf8)))?.look == nil)
+}
+
 @Test("What an earlier press still owes stays owed, and for a device this press sets too it is what goes back")
 func whatIsOwed() {
   // Owed from an end while the app was away: the lamp back off, the fan back on.

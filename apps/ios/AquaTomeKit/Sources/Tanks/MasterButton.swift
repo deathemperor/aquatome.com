@@ -24,6 +24,31 @@ public struct MasterButton: Sendable, Equatable, Codable {
   }
 }
 
+/// How the lamp's card last left the lamp when its recording alone can't say it: a swatch below 100% (`colour`, at
+/// `level`), or a wheel colour (`hue`, `saturation`, at `level`). The lamp reports nothing; the phone keeps it with the
+/// last command it sent (DeviceCommand, whose schema has no level), so the master button puts back the card's level
+/// too (Codex, 20 Nov: it was lost since the slider, #1473).
+public struct LampLook: Sendable, Hashable, Codable {
+  /// A swatch, one of `DeviceCommand.colours`; nil for the wheel's.
+  public var colour: String?
+  /// The wheel's hue in degrees and saturation from 0 to 1; nil for a swatch.
+  public var hue: Double?
+  public var saturation: Double?
+  /// 1–100%.
+  public var level: Int
+
+  public init(colour: String, level: Int) {
+    self.colour = colour
+    self.level = level
+  }
+
+  public init(hue: Double, saturation: Double, level: Int) {
+    self.hue = hue
+    self.saturation = saturation
+    self.level = level
+  }
+}
+
 /// One press of the button, kept on the phone until what it changed is back.
 public struct MasterRun: Sendable, Equatable, Codable {
   public struct Back: Sendable, Equatable, Codable {
@@ -45,8 +70,14 @@ public struct MasterRun: Sendable, Equatable, Codable {
     /// A try to put it back may have reached the device (its answer lost or not confirmed, the lamp's cut): nil when
     /// none did, or in runs kept before it.
     public var mayHaveGone: Bool?
+    /// The lamp's: the card's level or wheel colour it goes back to, with `command`'s on and colour (`LampLook`). nil for
+    /// a plug, for the lamp as its recording has it, and in runs kept before it.
+    public var look: LampLook?
 
-    public init(command: DeviceCommand) { self.command = command }
+    public init(command: DeviceCommand, look: LampLook? = nil) {
+      self.command = command
+      self.look = look
+    }
 
     /// Whether a try before may have reached the device: as kept, or, in a run kept before `mayHaveGone`, whether a try
     /// before left a line (Codex, 18 Nov).
@@ -104,10 +135,12 @@ public struct MasterRun: Sendable, Equatable, Codable {
 
   /// A press at `now`: what each step puts back at the end. An outlet goes back to the state it had before (`before`;
   /// one already as asked has nothing to put back, and one whose state isn't known goes back the other way). The lamp
-  /// reports nothing: it goes back to the last command this phone sent it (`lamp`), or the other way when there is none.
-  /// What an earlier press still owes (`owed`: an end while the app was away, a plug not reached) stays owed, held as it
+  /// reports nothing: it goes back to the last command this phone sent it (`lamp`), at the card's level or in its wheel
+  /// colour when the card left it so (`look`), or the other way when there is none; nothing when the button sends that,
+  /// and a lamp the card left at another level than its recording's goes back even then. What an earlier press still owes (`owed`: an end while the app was away, a plug not reached) stays owed, held as it
   /// was, and for a device this press sets too it is what goes back: the state from before both.
-  public init(_ button: MasterButton, at now: Date, before: (DeviceCommand) -> Bool?, lamp: DeviceCommand?, owed: [Back] = []) {
+  public init(_ button: MasterButton, at now: Date, before: (DeviceCommand) -> Bool?, lamp: DeviceCommand?, look: LampLook? = nil,
+              owed: [Back] = []) {
     started = now
     ends = button.minutes.map { now.addingTimeInterval(TimeInterval($0 * 60)) }
     steps = button.steps
@@ -117,8 +150,10 @@ public struct MasterRun: Sendable, Equatable, Codable {
     back = owed.map { var b = $0; if b.earlier { b.mayHaveGone = true }; b.problem = nil; return b } + button.steps.filter { !owedTargets.contains($0.target) }.compactMap { step in
       if step.isLamp {
         let last = lamp.map { DeviceCommand(device: step.device, on: $0.on, colour: $0.on ? $0.colour : nil) }
-        if let last, last.on == step.on, last.colour == step.colour { return nil }
-        return Back(command: last ?? DeviceCommand(device: step.device, on: !step.on))
+        // The look only with the command it was kept with: on, in its colour (none for the wheel's).
+        let kept = last.flatMap { l in l.on && look?.colour == l.colour ? look : nil }
+        if let last, last.on == step.on, last.colour == step.colour, kept == nil { return nil }
+        return Back(command: last ?? DeviceCommand(device: step.device, on: !step.on), look: kept)
       }
       if before(step) == step.on { return nil }
       return Back(command: DeviceCommand(device: step.device, outlet: step.outlet, on: !step.on))

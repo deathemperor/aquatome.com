@@ -147,7 +147,7 @@ final class MasterModel {
     }
     var states: [DeviceTarget: Bool] = [:]
     for s in button.steps { if let key = switcher.outlet(s)?.key, let on = switcher.plugs.board.on(key) { states[s.target] = on } }
-    var r = MasterRun(button, at: now(), before: { states[$0.target] }, lamp: LampMemory.last, owed: owed)
+    var r = MasterRun(button, at: now(), before: { states[$0.target] }, lamp: LampMemory.last, look: LampMemory.look, owed: owed)
     // CO2 switched off stays off at the end, whatever its role reads by then.
     for i in r.back.indices where r.back[i].command.on && role(r.back[i].command) == "co2" { r.back[i].held = true }
     #if DEBUG
@@ -341,7 +341,7 @@ final class MasterModel {
       // Each of the lamp's recordings waits again as it's due, after the light's gap: a sign-out tapped meanwhile and
       // failed, it goes; away meanwhile, it and the rest wait for Trả lại (Codex, 21 Nov).
       let held: @MainActor () async -> Bool = { await self.lampMayGo("broadcast") }
-      let (result, mayHaveSent) = await switcher.send(c, still: still, hold: held)
+      let (result, mayHaveSent) = await switcher.send(c, look: b.look, still: still, hold: held)
       switch result {
       case .done:
         r.back[i].done = true
@@ -352,7 +352,7 @@ final class MasterModel {
         var kept = r
         kept.ended = endedBefore
         store(kept)
-        note(c.isLamp ? "lamp back \(LampSender.recordings(c).map(\.id).joined(separator: "+"))" : "\(c.outlet ?? "") back \(c.on ? "on" : "off")")
+        note(c.isLamp ? "lamp back \(LampSender.names(c, look: b.look))" : "\(c.outlet ?? "") back \(c.on ? "on" : "off")")
       // One that may have gone before isn't said not sent by a try that sent nothing (MasterRun.Back.failed); kept at
       // once, as one that went is.
       case .failed(let line):

@@ -142,7 +142,7 @@ let masterCardList = #"""
 ### AquaTome/Master/Switcher.swift
 - send · `return (.failed(words(why, c)), false)` · Withdrawn before any of it went (signed out, the role no longer allows it, the device no longer on a tank): said so, and nothing went.
 - send · `let allowed: @MainActor @Sendable () -> Bool = { [unowned self] in self.withdrawal(` · Asked right before each command leaves (Tuya's request, each recording): the same reasons as when it was sent (`withdrawal`: the owner still signed in, the role still allowing it, the device still on a tank); no, and it doesn't leave.
-- send · `await set(c, allowed: allowed, withdrawn:` · Sends it, checked again right before each command leaves.
+- send · `await set(c, look: look, allowed: allowed, withdrawn:` · Sends it (the lamp's at the card's level or wheel colour), checked again right before each command leaves.
 - setByButton · `await send(c, still: still, hold: hold).result` · The lamp's, by the button.
 - withdrawal · `return .signedOut` · Why it would be withdrawn now.
 - withdrawal · `return .role` · The same, or the device no longer on a tank (`gone`): its role can't be read.
@@ -238,8 +238,8 @@ let masterCardList = #"""
 - failed · `mayHaveGone = mayHaveSent || before` · Never unset by a try that sent nothing.
 - failed · `problem = before ? notKnown : line` · Its line; after a try that may have gone, not known: its own line would say what of it didn't go, and the try before may have sent it (`aPutBackTriedAgain`).
 - init · `back = owed.map { var b = $0; if b.earlier { b.mayHaveGone = true }; b.problem = nil; return b }` · Owed by an earlier press: its line goes, whether it may have gone stays.
-- init · `if let last, last.on == step.on, last.colour == step.colour { return nil }` · The lamp as this phone last sent it is what the step sets: nothing to put back.
-- init · `return Back(command: last ?? DeviceCommand(device: step.device, on: !step.on))` · Else back to what this phone last sent it, or the other way.
+- init · `if let last, last.on == step.on, last.colour == step.colour, kept == nil { return nil }` · The lamp as this phone last sent it is what the step sets, not at another level or in the wheel's colour: nothing to put back.
+- init · `return Back(command: last ?? DeviceCommand(device: step.device, on: !step.on), look: kept)` · Else back to what this phone last sent it, at the card's level or in its wheel colour, or the other way.
 - init · `if before(step) == step.on { return nil }` · An outlet read as the step sets it: nothing to put back.
 - init · `return Back(command: DeviceCommand(device: step.device, outlet: step.outlet, on: !step.on))` · Else back the other way.
 - settle · `self.failed = failed` · The press's lines, as Switcher wrote them.

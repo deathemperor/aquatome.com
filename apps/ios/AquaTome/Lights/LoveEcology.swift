@@ -622,10 +622,16 @@ final class LoveEcologyModel {
     }
   }
 
+  /// From the count the master button's put-backs share (`LampMemory.nextByte`), started from this card's own last.
   private func nextByte0() -> UInt8 {
-    let b = FishLamp.sequence(after: kept.byte0 ?? 0)
+    let b = LampMemory.nextByte(after: kept.byte0)
     kept.byte0 = b
     return b
+  }
+
+  /// The card's own last byte 0 as kept, before the count was shared: where the shared count starts.
+  static var keptByte0: UInt8? {
+    UserDefaults.standard.string(forKey: key).flatMap { try? JSONDecoder().decode(Kept.self, from: Data($0.utf8)) }?.byte0
   }
 
   /// A wheel colour with the hue and saturation it went as (`wheel:0000:0000@35`, white).
@@ -639,12 +645,14 @@ final class LoveEcologyModel {
     }
   }
 
-  /// What the master button puts the lamp back to (`LampMemory`): Bật, Tắt or a swatch by its recording, at the
-  /// recording's own brightness; a wheel colour as the lamp on in a colour no recording has. Trials say nothing of it.
+  /// What the master button puts the lamp back to (`LampMemory`): Bật, Tắt or a swatch by its recording, at 100% at the
+  /// recording's own brightness, below it at the card's level; a wheel colour as the lamp on in it, at the card's level
+  /// (Codex, 20 Nov: it lost the level). Trials say nothing of it.
   private static func remember(_ s: Send) {
     switch s.choice {
-    case .recording(let id), .swatch(let id): LampMemory.sent(id)
-    case .wheel: LampMemory.remember(DeviceCommand(device: "", on: true))
+    case .recording(let id): LampMemory.sent(id)
+    case .swatch(let id): LampMemory.sent(id, look: s.level < 100 ? LampLook(colour: id, level: s.level) : nil)
+    case .wheel(let w): LampMemory.remember(DeviceCommand(device: "", on: true), look: LampLook(hue: w.hue, saturation: w.saturation, level: s.level))
     }
   }
 }
