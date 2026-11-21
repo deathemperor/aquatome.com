@@ -59,8 +59,9 @@ final class MasterFlowTests: XCTestCase {
   /// card's level and in the wheel's colour, not as a recording has it (Codex, 20 Nov: it went back at full, and a
   /// wheel colour as plain "on"). Built as the card builds its sends. What went is read from the button's own sends, not
   /// its log alone, and from the stand-in broadcaster's record of the bytes it was handed (`lamp-heard`), not their names:
-  /// the put-back's colour carries the card's last colour and level, and no two colours built in the run share byte 0, as
-  /// the card and the button take it from one count (Fable, 21 Nov).
+  /// the put-back's colour is the frame the card last sent, every byte but byte 0 and the checksum that follows from it
+  /// (the chief, 21 Nov: byte for byte the frame that went), and no two colours built in the run share byte 0, as the
+  /// card and the button take it from one count (Fable, 21 Nov).
   func testTheEndPutsTheLampBackAtTheCardsLevelAndInTheWheelsColour() {
     let app = launch(["-master-ends-in", "6"])
     // Before any colour, the slider sends white at its level; then yellow at it.
@@ -841,17 +842,18 @@ final class MasterFlowTests: XCTestCase {
     element(app, "lamp-heard").label.split(separator: " ").map(String.init)
   }
 
-  /// The last broadcast's bytes 8 to 15, a colour's: `02 07`, then its hue, saturation and brightness.
+  /// The last broadcast's bytes 1 to 19, a colour's (bytes 8 and 9 `02 07`, then its hue, saturation and brightness):
+  /// all but byte 0, which each frame built takes anew, and the checksum after it (bytes 20 and 21).
   private func lastColour(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) -> String {
     let last = heard(app).last ?? ""
-    let colour = last.count == 44 ? String(last.dropFirst(16).prefix(16)) : ""
-    XCTAssertTrue(colour.hasPrefix("0207"), "the last broadcast isn't a colour: \(last)", file: file, line: line)
-    return colour
+    let frame = last.count == 44 ? String(last.dropFirst(2).prefix(38)) : ""
+    XCTAssertTrue(frame.dropFirst(14).hasPrefix("0207"), "the last broadcast isn't a colour: \(last)", file: file, line: line)
+    return frame
   }
 
-  /// The stand-in's last two broadcasts: the recorded "on" (bytes 8 and 9 `00 01`), then `colour` (bytes 8 to 15).
-  private func putBack(_ app: XCUIApplication, _ colour: String, file: StaticString = #filePath, line: UInt = #line) {
-    matches(app, "lamp-heard", "(.* )?[0-9a-f]{16}0001[0-9a-f]{24} [0-9a-f]{16}\(colour)[0-9a-f]{12}", timeout: 10,
+  /// The stand-in's last two broadcasts: the recorded "on" (bytes 8 and 9 `00 01`), then `frame` (bytes 1 to 19).
+  private func putBack(_ app: XCUIApplication, _ frame: String, file: StaticString = #filePath, line: UInt = #line) {
+    matches(app, "lamp-heard", "(.* )?[0-9a-f]{16}0001[0-9a-f]{24} [0-9a-f]{2}\(frame)[0-9a-f]{4}", timeout: 10,
             file: file, line: line)
   }
 
