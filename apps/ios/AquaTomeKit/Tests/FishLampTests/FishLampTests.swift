@@ -150,6 +150,7 @@ private func hex(_ b: ArraySlice<UInt8>) -> String { b.map { String(format: "%02
   let u = built.uuids
   #expect(FishLamp.plain(uuids: Array(u.dropFirst())) == nil)
   #expect(FishLamp.plain(uuids: ["004F"] + u.dropFirst()) == nil)
+  #expect(FishLamp.plain(uuids: ["004f"] + u.dropFirst()) == nil)
   #expect(FishLamp.plain(uuids: Array(u.dropLast())) == nil)
   #expect(FishLamp.plain(uuids: u + ["0000"]) == nil)
   #expect(FishLamp.plain(uuids: [u[0], "+abc"] + u.dropFirst(2)) == nil)

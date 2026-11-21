@@ -101,7 +101,7 @@ public enum FishLamp {
   /// unscrambled: what went, whatever it was named. The stand-in broadcaster's record, for the flows (Fable, 21 Nov). Nil
   /// for any other list.
   public static func plain(uuids: [String]) -> [UInt8]? {
-    guard uuids.count == 12, uuids.first == "004E" else { return nil }
+    guard uuids.count == 12, uuids.first?.uppercased() == "004E" else { return nil }
     var sent: [UInt8] = []
     for u in uuids.dropFirst() {
       guard u.count == 4, u.allSatisfy(\.isHexDigit), let v = UInt16(u, radix: 16) else { return nil }
