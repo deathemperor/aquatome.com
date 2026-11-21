@@ -79,11 +79,16 @@ final class MasterFlowTests: XCTestCase {
     wheel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: wheel.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
     element(app, "wheel-done").tap()
     expect(app, "lamp-status", contains: "Đã gửi màu tự chọn, \(level) lúc", timeout: 20)
+    // The card's own last send, as it named it (its hue and saturation as they went): the end must send that one, not
+    // any wheel colour at the level (Codex, 21 Nov).
+    let sent = element(app, "lamp-sent").label.split(separator: " ").last.map(String.init) ?? ""
+    XCTAssertNotNil(sent.range(of: #"^wheel:[0-9a-f]{4}:[0-9a-f]{4}@[0-9]+$"#, options: .regularExpression), "the card's wheel send: \(sent)")
+    XCTAssertTrue(sent.hasSuffix("@\(n)"), "the card's wheel send not at its level: \(sent)")
     top(app)
     tap(app, "master-start")
-    let back = NSPredicate(format: "label MATCHES %@", ".*lamp back on\\+wheel:[0-9a-f]{4}:[0-9a-f]{4}@\(n)( \\|.*|$)")
+    let back = NSPredicate(format: "label MATCHES %@", ".*lamp back on\\+\(sent)( \\|.*|$)")
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: back, object: element(app, "master-log"))], timeout: 60), .completed,
-                   "not back in the wheel's colour: \(element(app, "master-log").label)")
+                   "not back in the card's wheel colour \(sent): \(element(app, "master-log").label)")
   }
 
   /// The card's send cut short by the button's lamp step isn't shown as gone, nor as not sent: it may have reached the

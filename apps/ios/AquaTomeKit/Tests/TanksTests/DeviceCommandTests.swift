@@ -233,9 +233,11 @@ func theLampGoesBackAtTheCardsLevel() {
   #expect(back(lampWhite, DeviceCommand(device: lampId, on: true, colour: "red"), yellow35)?.look == nil)
   // No look: as before, nothing when it's what the button sends.
   #expect(back(lampWhite, DeviceCommand(device: lampId, on: true, colour: "white"), nil) == nil)
-  // A run kept before the look reads it as none.
+  // A run kept before the look decodes, and reads it as none (not passed by failing to decode, Codex, 21 Nov).
   let old = #"{"command":{"device":"x","on":true,"colour":"yellow"},"done":false}"#
-  #expect((try? JSONDecoder().decode(MasterRun.Back.self, from: Data(old.utf8)))?.look == nil)
+  let kept = try? JSONDecoder().decode(MasterRun.Back.self, from: Data(old.utf8))
+  #expect(kept?.command == DeviceCommand(device: "x", on: true, colour: "yellow"))
+  #expect(kept != nil && kept?.look == nil)
 }
 
 @Test("What an earlier press still owes stays owed, and for a device this press sets too it is what goes back")
