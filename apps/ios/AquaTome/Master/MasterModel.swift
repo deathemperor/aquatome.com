@@ -36,6 +36,10 @@ final class MasterModel {
   /// the owner is known again (two minutes at most), so a flow can sign out and in again before it goes.
   @ObservationIgnored private let stepsWaitAccount = ProcessInfo.processInfo.arguments.firstIndex(of: "-master-steps-wait-account")
     .flatMap { i in ProcessInfo.processInfo.arguments.dropFirst(i + 1).first.flatMap { Int($0) } }
+  /// `-master-back-wait <seconds>`: each put-back at the end waits that long before it goes; with `-test-gates`, until the
+  /// test opens `master-back`, so a flow can sign out while an end is going back.
+  @ObservationIgnored private let backWait = ProcessInfo.processInfo.arguments.firstIndex(of: "-master-back-wait")
+    .flatMap { i in ProcessInfo.processInfo.arguments.dropFirst(i + 1).first.flatMap(TimeInterval.init) }
   /// `-master-role-mid-press <code>=<role>`: that outlet's role changes once a press has read the plugs, as another
   /// phone's sync might change it, so a flow can see a step checked as it is sent.
   @ObservationIgnored private let roleMidPress: (code: String, role: String)? = {
@@ -49,6 +53,9 @@ final class MasterModel {
   /// the account's answer not back, as at each launch). A press and an end send only while true; an end due waits until
   /// it is (`AquaTomeApp` sets it to the account's, and ticks when it changes).
   @ObservationIgnored var owner: @MainActor () -> Bool? = { nil }
+  /// A sign-out tapped and not yet answered (AccountModel.signingOut; `AquaTomeApp` sets it): `owner` is false meanwhile,
+  /// and an end's put-back waits for the answer rather than being withdrawn.
+  @ObservationIgnored var signingOut: @MainActor () -> Bool = { false }
   /// Counts the account's changes (signed out, signed in): a press or an end sends only in the session it began in, so
   /// one signed out and in again doesn't go on (Codex, 17 Nov). `AquaTomeApp` calls `accountChanged`.
   @ObservationIgnored private var session = 0
@@ -288,6 +295,16 @@ final class MasterModel {
           continue
         }
       }
+      #if DEBUG
+      if let backWait { try? await TestGate.wait("master-back", or: .seconds(backWait)) }
+      #endif
+      // A sign-out tapped and not yet answered: the put-back waits for its answer. Failed, the owner still signed in, it
+      // goes; done, it's withdrawn below as signed out, and stays owed for Trả lại. Withdrawn at the tap, it stayed owed
+      // after a sign-out that failed, the owner still signed in (Codex, 21 Nov).
+      if signingOut() { noteOnce("put-back waits for the sign-out's answer") }
+      while signingOut() {
+        do { try await Task.sleep(for: .milliseconds(200)) } catch { break }
+      }
       // Kept and shown before it goes: the app closed before its answer, it counts and reads as one that may have gone
       // (Codex, 18 Nov).
       let before = r.back[i].trying(notKnown: switcher.notKnown(c))
@@ -338,7 +355,7 @@ final class MasterModel {
   func tick() {
     guard let r = run, !sending else { return }
     if !r.isDue(at: now()) { return watch() }
-    if owner() == true { Task { await finish(byReader: false) } }
+    if owner() == true { Task { await finish(byReader: false) } } else { noteOnce("end due, waits for the owner") }
   }
 
   /// Wakes at the end while it runs (the app open).
@@ -360,6 +377,8 @@ final class MasterModel {
   private func store(_ r: MasterRun) { UserDefaults.standard.set(try? JSONEncoder().encode(r), forKey: Self.runKey) }
 
   private func note(_ s: String) { log.append(s) }
+  /// Noted once in a row: what is asked again and again (each tick) reads once.
+  private func noteOnce(_ s: String) { if log.last != s { note(s) } }
   private func tell(_ s: String) { if !notes.contains(s) { notes.append(s) } }
 }
 

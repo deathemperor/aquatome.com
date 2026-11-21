@@ -514,12 +514,44 @@ final class MasterFlowTests: XCTestCase {
     let out = Date().timeIntervalSince(tapped)
     XCTAssertLessThan(out, endsIn, "\"Đăng xuất\" tapped \(Int(out)) s after the press, its end due at \(Int(endsIn)) s: the end came before, and this proves nothing")
     app.closeAccount()
-    // Past the end, the sign-out still on its way.
+    // Past the end, the sign-out still on its way: the end came due and waited (its own note, so a late timer can't pass
+    // this unseen, Codex, 21 Nov), and nothing went back.
     RunLoop.current.run(until: stepped.addingTimeInterval(endsIn + 5))
+    expect(app, "master-log", contains: "end due, waits for the owner", timeout: 20)
     let log = element(app, "master-log")
     XCTAssertFalse(log.label.contains("switch_1 back"), "put back while signing out: \(log.label)")
     gates.open("sign-out-answer")
     expect(app, "master-log", contains: "switch_1 back on", timeout: 20)
+  }
+
+  func testAnEndCutShortByASignOutThatFailsPutsBackOnceItHasFailed() {
+    // Kết thúc's put-back waits for the test (`-master-back-wait`, `-test-gates`), and the sign-out tapped meanwhile is
+    // held, then fails (500). The put-back waits for the sign-out's answer and goes once it has failed. It was withdrawn
+    // at the tap, and stayed owed for Trả lại though the owner was still signed in (Codex, 21 Nov).
+    let gates = Gates()
+    let app = launch(["-master-back-wait", "120", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path])
+    tap(app, "master-create")
+    add(app, "master-add-Đèn")
+    tap(app, "master-step-Đèn")
+    tap(app, "master-choice-Tắt")
+    app.navigationBars.buttons.element(boundBy: 0).tap()
+    tap(app, "master-end-60")
+    tap(app, "master-done")
+    tap(app, "master-start")
+    expect(app, "master-log", contains: "switch_1 off", timeout: 40)
+    tap(app, "master-end")
+    app.openAccount()
+    app.scrollToAndTap("sign-out")
+    XCTAssertFalse(element(app, "apple-sign-in").waitForExistence(timeout: 3), "signed out before the server answered: this proves nothing")
+    app.closeAccount()
+    gates.open("master-back")
+    expect(app, "master-log", contains: "put-back waits for the sign-out's answer", timeout: 20)
+    let log = element(app, "master-log")
+    XCTAssertFalse(log.label.contains("switch_1 back"), "put back while signing out: \(log.label)")
+    gates.open("sign-out-answer")
+    expect(app, "master-log", contains: "switch_1 back on", timeout: 20)
+    let problems = element(app, "master-problems")
+    XCTAssertFalse(problems.exists && problems.label.contains("Chưa gửi"), problems.exists ? problems.label : "")
   }
 
   func testALampStepBluetoothNeverAnswersIsGivenUpAndThePressEnds() {

@@ -147,12 +147,17 @@ SIGNING_OUT = ['MasterFlowTests/' + t for t in (
     'testSigningOutMidPressSendsNoMoreSteps', 'testSigningOutBetweenTheLampsOnAndItsColourSendsNoColour',
     'testSigningOutWhileBluetoothIsntReadySendsNothingToTheLamp', 'testSigningOutAndInAgainMidPressDoesntLetItGoOn',
     'testAnEndDueWhileSignedOutWaitsForTheOwner', 'testAStepDueAfterTheSignOutTapDoesntGoWhileTheServerAnswers',
-    'testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes')] + ['LightFlowTests/' + t for t in (
+    'testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes', 'testAnEndCutShortByASignOutThatFailsPutsBackOnceItHasFailed')] + [
+    'LightFlowTests/' + t for t in (
     'testSigningOutDropsWhatWaits', 'testSigningOutOnAnotherTabStopsTheCardsSendOnAir',
     'testTheCardsSendOnAirStopsAtTheSignOutTap')]
+# The button's lamp step's flows that read the card's time for Bluetooth's answer: given up after it, and made longer.
+LAMP_ANSWER = ['MasterFlowTests/testALampStepBluetoothNeverAnswersIsGivenUpAndThePressEnds',
+               'MasterFlowTests/testSigningOutWhileBluetoothIsntReadySendsNothingToTheLamp']
 # The flows that hold the stand-in server's sign-out for the test (`-sign-out-slow`, `-test-gates`).
 SIGN_OUT_HELD = ['MasterFlowTests/testAStepDueAfterTheSignOutTapDoesntGoWhileTheServerAnswers',
                  'MasterFlowTests/testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes',
+                 'MasterFlowTests/testAnEndCutShortByASignOutThatFailsPutsBackOnceItHasFailed',
                  'LightFlowTests/testTheCardsSendOnAirStopsAtTheSignOutTap']
 # The tanks tab: a tank's own flows, its plugs section and its hint that opens the Tài khoản sheet (where the account and
 # the posters blocked are, not here), a page's links and the handbook's tools that open it, and the lights kept on a tank.
@@ -246,7 +251,9 @@ REACH = {
     APP + 'Telemetry/TelemetrySwitch.swift': ACCOUNT_SHEET,
     APP + 'Lights/': ['LightFlowTests', CONNECT_SENT],
     # The Love Ecology light's card sends through the broadcaster it shares with the master button.
-    APP + 'Lights/LoveEcology.swift': ['LightFlowTests', CONNECT_SENT] + MASTER_LAMP,
+    # Its five seconds for Bluetooth's answer (`LoveEcologyModel.answer`, and `-lamp-answer-wait`) are the button's lamp
+    # step's too.
+    APP + 'Lights/LoveEcology.swift': ['LightFlowTests', CONNECT_SENT] + MASTER_LAMP + LAMP_ANSWER,
     # The light's card, which the page shots also take (with its outlet's warning), for a change's before and after.
     APP + 'Lights/LightsView.swift': ['LightFlowTests', CONNECT_SENT] + shots('light') + [
                                       'AccountFlowTests/testTheAccountIsInTheProfileSheetFromEveryTab'],
@@ -379,7 +386,7 @@ def check(runs, left, reached, ran):
                   ['apps/ios/scripts/a-new-script.sh', 'apps/ios/design/at-1024.png']):
         assert runs(paths) == [] and left(paths) == '', paths
     assert reached([KIT + 'Sources/FishLamp/love-ecology.json']) == set(LOVE_ECOLOGY)
-    assert reached([APP + 'Lights/LoveEcology.swift']) == {'LightFlowTests', CONNECT_SENT, *MASTER_LAMP}
+    assert reached([APP + 'Lights/LoveEcology.swift']) == {'LightFlowTests', CONNECT_SENT, *MASTER_LAMP, *LAMP_ANSWER}
     # What it leaves to main: the classes of the flows it reaches that it doesn't run.
     assert left([APP + 'Handbook/HomeList.swift']) == ' '.join(sorted(set(HANDBOOK_FLOWS + ['TankVolumeFlowTests', 'ViAtRootFlowTests'])))
     assert left([APP + 'Lights/Radio.swift']) == 'LightFlowTests TelemetryFlowTests'

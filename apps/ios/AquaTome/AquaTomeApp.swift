@@ -84,6 +84,7 @@ struct AquaTomeApp: App {
       guard let user = account.user, !account.signingOut else { return false }
       return account.owner.isOwner(for: user.id)
     }
+    master.signingOut = { account.signingOut }
     _master = State(initialValue: master)
     // Each records where it knows how an action went.
     let telemetry = TelemetryModel(lang: handbook.lang)
