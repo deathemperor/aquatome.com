@@ -313,9 +313,10 @@ final class MasterFlowTests: XCTestCase {
     app.scrollToAndTap("sign-out")
     XCTAssertTrue(app.signedOut(), "still signed in")
     app.closeAccount()
-    // The step's turn, signed out, however long the plug list took; then the owner again, to read the card.
+    // The step's turn, signed out, however long the plug list took; then the owner again, to read the card. Read from the
+    // app's root: the card and its log are the owner's alone, gone while signed out.
     gates.open("master-step")
-    expect(app, "master-log", contains: "step refused, signed out", timeout: 60)
+    expect(app, "master-steps-checked", contains: "step refused, signed out", timeout: 60)
     app.openAccount()
     app.signInWithStandInApple()
     app.openTab("Đèn")

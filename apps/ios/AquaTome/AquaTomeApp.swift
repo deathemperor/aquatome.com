@@ -141,11 +141,12 @@ struct AquaTomeApp: App {
       .tabBarNeverMinimizes()
       .titleOverWhatScrolls()
       #if DEBUG
-      // Whatever tab or page is showing, for the video tests: the pages' players still alive; and for the lamp's: its
-      // broadcasts started and stopped.
+      // Whatever tab or page is showing, for the video tests: the pages' players still alive; for the lamp's: its
+      // broadcasts started and stopped; and for the master button's: its steps refused at their check, signed out too.
       .background {
         PlayerCount()
         LampCount()
+        MasterStepsChecked()
       }
       #endif
       // The owner's report button, and its offer after a screenshot (OwnerReport): the owner's account alone. Inside the
