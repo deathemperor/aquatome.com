@@ -254,3 +254,16 @@ extension MasterModel {
   }
 
 }
+#if DEBUG
+
+/// The master button's steps refused at their check, for the UI tests: on the app's root, as the card's own log is the
+/// owner's alone and goes with the sign-out, so a flow reads them signed out too (Codex, 22 Nov).
+struct MasterStepsChecked: View {
+  @Environment(MasterModel.self) private var master
+
+  var body: some View {
+    Text(verbatim: master.log.filter { $0.hasPrefix("step refused") }.joined(separator: " | ")).font(.system(size: 1)).opacity(0.01)
+      .accessibilityIdentifier("master-steps-checked")
+  }
+}
+#endif
