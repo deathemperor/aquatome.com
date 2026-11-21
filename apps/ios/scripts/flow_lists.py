@@ -148,11 +148,12 @@ SIGNING_OUT = ['MasterFlowTests/' + t for t in (
     'testSigningOutWhileBluetoothIsntReadySendsNothingToTheLamp', 'testSigningOutAndInAgainMidPressDoesntLetItGoOn',
     'testAnEndDueWhileSignedOutWaitsForTheOwner', 'testAStepDueAfterTheSignOutTapDoesntGoWhileTheServerAnswers',
     'testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes', 'testAnEndCutShortByASignOutThatFailsPutsBackOnceItHasFailed',
-    'testAStepDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed',
+    'testAStepAndAColourDueWhileASignOutThatFailsIsOnItsWayGoOnceItHasFailed',
     'testAPutBackThatWaitedForTheSignOutAcrossTheBackgroundLeavesTheLampForTraLai',
     'testAnOutletSwitchedByHandWhileAPutBackWaitsForTheSignOutIsLeftAsItIs',
-    'testAColourDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed',
-    'testAPutBacksColourDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed')] + [
+    'testAPutBacksColourDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed',
+    'testAPutBacksColourThatWaitedForTheSignOutAcrossTheBackgroundLeavesTheLampForTraLai',
+    'testAPressColourThatWaitedForTheSignOutAcrossTheBackgroundIsntSentFromThere')] + [
     'LightFlowTests/' + t for t in (
     'testSigningOutDropsWhatWaits', 'testSigningOutOnAnotherTabStopsTheCardsSendOnAir',
     'testTheCardsSendOnAirStopsAtTheSignOutTap')]
@@ -163,11 +164,12 @@ LAMP_ANSWER = ['MasterFlowTests/testALampStepBluetoothNeverAnswersIsGivenUpAndTh
 SIGN_OUT_HELD = ['MasterFlowTests/testAStepDueAfterTheSignOutTapDoesntGoWhileTheServerAnswers',
                  'MasterFlowTests/testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes',
                  'MasterFlowTests/testAnEndCutShortByASignOutThatFailsPutsBackOnceItHasFailed',
-                 'MasterFlowTests/testAStepDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed',
+                 'MasterFlowTests/testAStepAndAColourDueWhileASignOutThatFailsIsOnItsWayGoOnceItHasFailed',
                  'MasterFlowTests/testAPutBackThatWaitedForTheSignOutAcrossTheBackgroundLeavesTheLampForTraLai',
                  'MasterFlowTests/testAnOutletSwitchedByHandWhileAPutBackWaitsForTheSignOutIsLeftAsItIs',
-                 'MasterFlowTests/testAColourDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed',
                  'MasterFlowTests/testAPutBacksColourDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed',
+                 'MasterFlowTests/testAPutBacksColourThatWaitedForTheSignOutAcrossTheBackgroundLeavesTheLampForTraLai',
+                 'MasterFlowTests/testAPressColourThatWaitedForTheSignOutAcrossTheBackgroundIsntSentFromThere',
                  'LightFlowTests/testTheCardsSendOnAirStopsAtTheSignOutTap']
 # The master button's flows that switch an outlet by hand through the stand-in cloud (`-stand-in-hand`, PlugsModel).
 STAND_IN_HAND = ['MasterFlowTests/testAnOutletSwitchedByHandAfterTwoPressesIsLeftWhateverTheFirstOwes',
@@ -321,6 +323,11 @@ REACH = {
                              'TankVolumeFlowTests', 'TankMatesFlowTests'] + LIGHTS_ON_TANKS,
     KIT + 'Sources/AccountSync/': ['AccountFlowTests', 'ReaderPostFlowTests', 'TankLifeFlowTests', 'FishIdFlowTests',
                                    'OwnerFlowTests', 'ProfilePictureFlowTests', 'ChatFlowTests'] + SIGNING_OUT,
+    # The owner's answer for the account signed in now, which the master button and the Love Ecology card send by
+    # (`isOwner(for:)`): their flows too (Fable, 21 Nov).
+    KIT + 'Sources/AccountSync/OwnerAccess.swift': ['AccountFlowTests', 'ReaderPostFlowTests', 'TankLifeFlowTests',
+                                                    'FishIdFlowTests', 'OwnerFlowTests', 'ProfilePictureFlowTests',
+                                                    'ChatFlowTests', 'MasterFlowTests'] + SIGNING_OUT + LOVE_ECOLOGY,
     KIT + 'Sources/Plugs/': ['PlugFlowTests'] + LIGHT_OUTLET,
     # The master button's steps and run, worked out in the kit (job `kit`), and the commands it and the chat send.
     KIT + 'Sources/Tanks/MasterButton.swift': ['MasterFlowTests'],

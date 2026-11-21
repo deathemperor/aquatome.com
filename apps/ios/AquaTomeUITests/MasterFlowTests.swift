@@ -490,20 +490,28 @@ final class MasterFlowTests: XCTestCase {
     XCTAssertFalse(log.exists && log.label.contains("switch_3"), log.exists ? log.label : "")
   }
 
-  func testAStepDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed() {
-    // As above, the sign-out failing (500): the owner still signed in, the step that waited for its answer goes. It was
-    // withdrawn at the tap, "Chưa gửi" though the owner never signed out (Fable, 21 Nov).
+  func testAStepAndAColourDueWhileASignOutThatFailsIsOnItsWayGoOnceItHasFailed() {
+    // As above, the sign-out failing (500), and the lamp's colour due after its "on" too (`-lamp-colour-wait`, held by
+    // the test): the owner still signed in, the step and the colour, each waiting for the sign-out's answer, go. The step
+    // was withdrawn at the tap (Fable, 21 Nov), and the colour as it came due (Codex, 21 Nov), "Chưa gửi" or "vì bạn đã
+    // đăng xuất" though the owner never signed out.
     let gates = Gates()
-    let app = launch(["-master-steps-wait", "120", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path])
-    fanButton(app)
+    let app = launch(["-master-steps-wait", "120", "-lamp-colour-wait", "120", "-sign-out-slow", "-sign-out-fails",
+                      "-test-gates", gates.path])
+    make(app, end: "60")
     tap(app, "master-start")
+    expect(app, "master-lamp-sent", contains: "on", timeout: 20)
     signOutHeld(app)
     gates.open("master-step")
+    gates.open("lamp-colour-1")
     expect(app, "master-log", contains: "step waits for the sign-out's answer", timeout: 20)
+    expect(app, "master-log", contains: "broadcast waits for the sign-out's answer", timeout: 20)
     gates.open("sign-out-answer")
     expect(app, "master-log", contains: "switch_3 off", timeout: 20)
+    expect(app, "master-lamp-sent", contains: "on+white", timeout: 20)
     let problems = element(app, "master-problems")
-    XCTAssertFalse(problems.exists && problems.label.contains("Chưa gửi"), problems.exists ? problems.label : "")
+    XCTAssertFalse(problems.exists && (problems.label.contains("Chưa gửi") || problems.label.contains("đăng xuất")),
+                   problems.exists ? problems.label : "")
   }
 
   func testAFailedSignOutPutsTheOwnerBackAndAnEndDueMeanwhileGoes() {
@@ -622,25 +630,6 @@ final class MasterFlowTests: XCTestCase {
     expect(app, "master-log", lacks: "switch_1 back")
   }
 
-  func testAColourDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed() {
-    // The lamp's "on" goes; its colour waits for the test (`-lamp-colour-wait` with `-test-gates`), comes due while the
-    // sign-out is on its way, and waits for its answer. The sign-out fails (500): the owner still signed in, the colour
-    // goes. It was dropped as it came due, said not sent "vì bạn đã đăng xuất" (Codex, 21 Nov).
-    let gates = Gates()
-    let app = launch(["-lamp-colour-wait", "120", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path])
-    make(app, end: "60")
-    tap(app, "master-start")
-    expect(app, "master-lamp-sent", contains: "on", timeout: 20)
-    expect(app, "master-log", contains: "switch_3 off", timeout: 20)
-    signOutHeld(app)
-    gates.open("lamp-colour-1")
-    expect(app, "master-log", contains: "lamp step waits for the sign-out's answer", timeout: 20)
-    gates.open("sign-out-answer")
-    expect(app, "master-lamp-sent", contains: "on+white", timeout: 20)
-    let problems = element(app, "master-problems")
-    XCTAssertFalse(problems.exists && problems.label.contains("đăng xuất"), problems.exists ? problems.label : "")
-  }
-
   func testAPutBacksColourDueWhileASignOutThatFailsIsOnItsWayGoesOnceItHasFailed() {
     // Kết thúc puts the lamp back to the card's yellow: its "on" goes, its colour (the second, after the press's white)
     // waits for the test, comes due while the sign-out is on its way, and waits for its answer. The sign-out fails: the
@@ -658,11 +647,58 @@ final class MasterFlowTests: XCTestCase {
     expect(app, "master-lamp-sent", contains: "on+white+on", timeout: 40)
     signOutHeld(app)
     gates.open("lamp-colour-2")
-    expect(app, "master-log", contains: "put-back waits for the sign-out's answer", timeout: 20)
+    expect(app, "master-log", contains: "broadcast waits for the sign-out's answer", timeout: 20)
     gates.open("sign-out-answer")
     expect(app, "master-log", contains: "lamp back on+yellow", timeout: 20)
     let problems = element(app, "master-problems")
     XCTAssertFalse(problems.exists && problems.label.contains("đăng xuất"), problems.exists ? problems.label : "")
+  }
+
+  func testAPutBacksColourThatWaitedForTheSignOutAcrossTheBackgroundLeavesTheLampForTraLai() {
+    // As above, the app sent to the background while the colour waits for the sign-out's answer, which then fails. The
+    // colour isn't sent from there (iOS broadcasts nothing to the lamp from the background), and the line says to stand
+    // near the lamp and tap Trả lại, not "Thử lại" (Fable, 21 Nov).
+    let gates = Gates()
+    let app = launch(["-lamp-colour-wait", "120", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path])
+    tap(app, "lamp-yellow")
+    expect(app, "lamp-status", contains: "Đã gửi “Vàng”")
+    make(app, end: "tap", light: true)
+    tap(app, "master-start")
+    gates.open("lamp-colour-1")
+    expect(app, "master-log", contains: "lamp on+white", timeout: 40)
+    tap(app, "master-end")
+    expect(app, "master-lamp-sent", contains: "on+white+on", timeout: 40)
+    signOutHeld(app)
+    gates.open("lamp-colour-2")
+    expect(app, "master-log", contains: "broadcast waits for the sign-out's answer", timeout: 20)
+    XCUIDevice.shared.press(.home)
+    RunLoop.current.run(until: Date().addingTimeInterval(5))
+    gates.open("sign-out-answer")
+    app.activate()
+    expect(app, "master-problems", contains: "Đèn chưa về như cũ: đứng gần đèn rồi bấm Trả lại.", timeout: 40)
+    expect(app, "master-lamp-sent", lacks: "yellow")
+    expect(app, "master-log", lacks: "lamp back")
+  }
+
+  func testAPressColourThatWaitedForTheSignOutAcrossTheBackgroundIsntSentFromThere() {
+    // The press's "on" goes; its colour comes due while the sign-out is on its way and waits for its answer; the app goes
+    // to the background, and the sign-out fails. The colour isn't sent from there, where the lamp hears nothing, nor
+    // counted as sent: the line says the lamp is on and its colour didn't follow (Fable, 21 Nov).
+    let gates = Gates()
+    let app = launch(["-lamp-colour-wait", "120", "-sign-out-slow", "-sign-out-fails", "-test-gates", gates.path])
+    make(app, end: "60")
+    tap(app, "master-start")
+    expect(app, "master-lamp-sent", contains: "on", timeout: 20)
+    expect(app, "master-log", contains: "switch_3 off", timeout: 20)
+    signOutHeld(app)
+    gates.open("lamp-colour-1")
+    expect(app, "master-log", contains: "broadcast waits for the sign-out's answer", timeout: 20)
+    XCUIDevice.shared.press(.home)
+    RunLoop.current.run(until: Date().addingTimeInterval(5))
+    gates.open("sign-out-answer")
+    app.activate()
+    expect(app, "master-problems", contains: "Đèn Love Ecology đã bật nhưng chưa đổi màu. Thử lại.", timeout: 40)
+    expect(app, "master-lamp-sent", lacks: "white")
   }
 
   func testALampStepBluetoothNeverAnswersIsGivenUpAndThePressEnds() {

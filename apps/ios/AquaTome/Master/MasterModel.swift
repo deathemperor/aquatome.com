@@ -64,8 +64,9 @@ final class MasterModel {
   @ObservationIgnored private var frontSince: Date
   /// In the background now (iOS broadcasts nothing to the lamp from there).
   @ObservationIgnored private var inBackground = false
-  /// An end's put-back waited for a sign-out's answer while the app was away (`finish`): the lamp waits for Trả lại near
-  /// it, as after an end come while away (Fable, 21 Nov).
+  /// A press's lamp step or an end's put-back waited for a sign-out's answer while the app was away (`lampMayGo`, and
+  /// `finish`): nothing more goes to the lamp from this press or end, and an end's lamp waits for Trả lại near it, as
+  /// after an end come while away (Fable, 21 Nov).
   @ObservationIgnored private var awayMeanwhile = false
 
   private static let buttonKey = "master.button", runKey = "master.run"
@@ -201,10 +202,12 @@ final class MasterModel {
 
   private func sendLamp(_ steps: [DeviceCommand], still: @escaping @MainActor @Sendable () -> Bool) async -> [MasterRun.Failed] {
     var failed: [MasterRun.Failed] = []
-    // A colour due after "on", the light's gap passed, waits for a sign-out's answer as the step did (Codex, 21 Nov).
-    let held: @MainActor () async -> Bool = { await self.signOutAnswered("lamp step"); return true }
+    awayMeanwhile = false
+    // Each of its broadcasts, as it comes due after the light's gap, waits for a sign-out's answer as the step did
+    // (Codex, 21 Nov); away meanwhile, it isn't sent from there (Fable, 21 Nov).
+    let held: @MainActor () async -> Bool = { await self.lampMayGo("broadcast") }
     for s in steps {
-      await signOutAnswered("lamp step")
+      _ = await lampMayGo("lamp step")
       guard still() else {
         failed.append(.init(target: s.target, line: Self.signedOut))
         continue
@@ -327,11 +330,7 @@ final class MasterModel {
       run = r
       // Each of the lamp's recordings waits again as it's due, after the light's gap: a sign-out tapped meanwhile and
       // failed, it goes; away meanwhile, it and the rest wait for Trả lại (Codex, 21 Nov).
-      let held: @MainActor () async -> Bool = {
-        let from = self.now()
-        if await self.signOutAnswered("put-back"), self.inBackground || self.frontSince > from { self.awayMeanwhile = true }
-        return !self.awayMeanwhile
-      }
+      let held: @MainActor () async -> Bool = { await self.lampMayGo("broadcast") }
       let (result, mayHaveSent) = await switcher.send(c, still: still, hold: held)
       switch result {
       case .done:
@@ -347,7 +346,9 @@ final class MasterModel {
       // One that may have gone before isn't said not sent by a try that sent nothing (MasterRun.Back.failed); kept at
       // once, as one that went is.
       case .failed(let line):
-        r.back[i].failed(line, mayHaveSent: mayHaveSent, notKnown: switcher.notKnown(c), before: before)
+        // The lamp held back as it came due, the app away meanwhile: what to do, as above, not "Thử lại" (Fable, 21 Nov).
+        let said = c.isLamp && awayMeanwhile ? String(localized: "Đèn chưa về như cũ: đứng gần đèn rồi bấm Trả lại.") : line
+        r.back[i].failed(said, mayHaveSent: mayHaveSent, notKnown: switcher.notKnown(c), before: before)
         var kept = r
         kept.ended = endedBefore
         store(kept)
@@ -404,6 +405,14 @@ final class MasterModel {
   /// out), noted once; true if it waited. Then the owner is signed in still (it failed) or not (it went), and `owner`
   /// and the gate say which: what came due meanwhile goes, or is withdrawn, as it would have without the wait. Withdrawn
   /// at the tap, a step or a put-back stayed undone after a sign-out that failed (Codex, Fable, 21 Nov).
+  /// `signOutAnswered`, for the lamp: the app away while it waited (iOS broadcasts nothing to the lamp from the
+  /// background), kept in `awayMeanwhile`, and nothing more goes to the lamp. True while it may.
+  private func lampMayGo(_ what: String) async -> Bool {
+    let from = now()
+    if await signOutAnswered(what), inBackground || frontSince > from { awayMeanwhile = true }
+    return !awayMeanwhile
+  }
+
   @discardableResult
   private func signOutAnswered(_ what: String) async -> Bool {
     guard signingOut() else { return false }

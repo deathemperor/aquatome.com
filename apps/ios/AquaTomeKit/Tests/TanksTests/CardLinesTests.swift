@@ -125,7 +125,8 @@ let masterCardList = #"""
 - finish · `if b.guessed == true { tell(` · the press's step not known to have gone (its answer lost or not reported): says AquaTome put the outlet back, and to look at it (the chief, 18 Nov).
 - finish · `kept.ended = endedBefore` · Saved with the end as it was,
 - finish · `store(kept)` · at once.
-- finish · `r.back[i].failed(line, mayHaveSent:` · Failed: its line when it may have gone or no try before it may have; else not known (`Back.failed`).
+- finish · `let said = c.isLamp && awayMeanwhile ? String(localized:` · The lamp held back as it came due, the app away meanwhile: the lamp's words above (stand near it, Trả lại).
+- finish · `r.back[i].failed(said, mayHaveSent:` · Failed: its line when it may have gone or no try before it may have; else not known (`Back.failed`).
 - finish · `kept.ended = endedBefore` · Saved with the end as it was,
 - finish · `store(kept)` · at once.
 - finish · `run = r` · Shown.
