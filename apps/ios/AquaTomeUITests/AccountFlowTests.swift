@@ -31,6 +31,20 @@ final class AccountFlowTests: XCTestCase {
     XCTAssertEqual(Set(app.buttons.matching(identifier: "tank").allElementsBoundByIndex.map { $0.label.components(separatedBy: ",")[0] }), ["Bể phòng khách", "Bể tép"])
   }
 
+  /// Signed out from the sheet's foot (Đăng xuất), the sheet is back at its top at once, its way to sign in on screen
+  /// with no scroll: what says the sign-out took (Design, 21 Nov). Before, the sheet stayed at its foot and didn't draw
+  /// Apple's button at all, so a check reading it read "still signed in".
+  func testSigningOutAtTheSheetsFootGoesBackToItsTop() {
+    let app = launch(resetServer: true)
+    signIn(app)
+    tap(app, "sign-out")
+    let apple = element(app, "apple-sign-in")
+    XCTAssertTrue(apple.waitForExistence(timeout: 2), "the sheet stayed at its foot after Đăng xuất")
+    XCTAssertTrue(apple.isHittable, "Apple's button isn't on screen")
+    let bar = app.navigationBars["Tài khoản"]
+    XCTAssertGreaterThanOrEqual(apple.frame.minY, bar.frame.maxY, "Apple's button is under the sheet's bar")
+  }
+
   func testSigningOutKeepsTheTanksAndDeletingTheAccountEmptiesIt() {
     var app = launch(resetServer: true)
     add(app, "Bể tép", first: true)

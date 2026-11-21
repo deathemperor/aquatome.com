@@ -9,41 +9,53 @@ import UIKit
 struct AccountView: View {
   @Environment(AccountModel.self) private var account
   @Environment(\.dismiss) private var dismiss
+  /// The sheet's first section, the account's, where signing out takes it back to.
+  private static let top = "account-top"
 
   var body: some View {
     NavigationStack {
-      List {
-        AccountSection()
-        OwnerEntry()
-        AppSection()
-        if #available(iOS 18, *) { OldLookSection() }
-        PrivacySection()
-        AboutSection()
-        LeaveSection()
-        Section {} footer: {
-          Text(verbatim: Self.version)
-            .frame(maxWidth: .infinity)
-            .accessibilityIdentifier("app-version")
+      ScrollViewReader { list in
+        List {
+          AccountSection().id(Self.top)
+          OwnerEntry()
+          AppSection()
+          if #available(iOS 18, *) { OldLookSection() }
+          PrivacySection()
+          AboutSection()
+          LeaveSection()
+          Section {} footer: {
+            Text(verbatim: Self.version)
+              .frame(maxWidth: .infinity)
+              .accessibilityIdentifier("app-version")
+          }
+        }
+        // The first card close under the title, as the mock.
+        .contentMargins(.top, 14, for: .scrollContent)
+        .modifier(ClearUnderTopBar(shown: true, ground: Color(.systemGroupedBackground)))
+        .navigationTitle("Tài khoản")
+        .navigationBarTitleDisplayMode(.inline)
+        .modifier(RowLabel())
+        .toolbar {
+          ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() }.accessibilityIdentifier("account-done") }
+        }
+        .ownerDashboard()
+        // Not reached at launch (no network then): asked again each time the sheet opens.
+        .task { if account.state == .unknown { await account.refresh() } }
+        .onAppear { account.sheetOpened() }
+        // A session that ends while the sheet is open is seen here: no dot for it after closing.
+        .onChange(of: account.endedWays) { account.sheetOpened() }
+        #if DEBUG
+        .background { AppearanceProbe(id: "appearance-sheet") }
+        #endif
+        // Signed out (Đăng xuất, at the sheet's foot): back at its top at once, with no scrolling, as it turns to the
+        // signed-out form, whose way to sign in again is what says the sign-out took (Design, 21 Nov).
+        .onChange(of: account.user == nil) { _, out in
+          guard out else { return }
+          var still = Transaction()
+          still.disablesAnimations = true
+          withTransaction(still) { list.scrollTo(Self.top, anchor: .top) }
         }
       }
-      // The first card close under the title, as the mock.
-      .contentMargins(.top, 14, for: .scrollContent)
-      .modifier(ClearUnderTopBar(shown: true, ground: Color(.systemGroupedBackground)))
-      .navigationTitle("Tài khoản")
-      .navigationBarTitleDisplayMode(.inline)
-      .modifier(RowLabel())
-      .toolbar {
-        ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() }.accessibilityIdentifier("account-done") }
-      }
-      .ownerDashboard()
-      // Not reached at launch (no network then): asked again each time the sheet opens.
-      .task { if account.state == .unknown { await account.refresh() } }
-      .onAppear { account.sheetOpened() }
-      // A session that ends while the sheet is open is seen here: no dot for it after closing.
-      .onChange(of: account.endedWays) { account.sheetOpened() }
-      #if DEBUG
-      .background { AppearanceProbe(id: "appearance-sheet") }
-      #endif
     }
     // On the stack, not its first screen: the pages pushed onto it read their environment from here.
     .environment(\.closeAccountSheet, { dismiss() })
