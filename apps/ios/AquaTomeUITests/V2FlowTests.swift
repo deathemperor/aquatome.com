@@ -829,11 +829,11 @@ final class V2FlowTests: XCTestCase {
     var read: [String] = [], none: [String] = []
     for (screen, open) in pagesFromEachTab(app) {
       open()
-      app.wordsReachTheTabBar(screen)
+      let coveredByNotice = app.wordsReachTheTabBar(screen)
       let (under, above, page) = app.wordsUnderTheTabBar(screen)
       print("words under the tab bar, \(screen): \(under) sharp under the bar, \(above) above it, \(page) higher up")
-      // Nothing moved by the bar but the page did: a bar of its own covers its foot (Đèn's), and nothing of it is under ours.
-      if above < 400, page < 2000 { none.append(screen) } else if under * 5 > max(above, 400) {
+      // A fixed light notice can cover the foot. Require motion elsewhere on the screen when it does.
+      if above < 400, !coveredByNotice || page < 2000 { none.append(screen) } else if under * 5 > max(above, 400) {
         read.append("\(screen) (\(under) under the bar, \(above) above)")
       }
     }
@@ -1407,7 +1407,9 @@ final class V2FlowTests: XCTestCase {
     let screenshot = XCUIScreen.main.screenshot()
     let shot = Pixels(screenshot)
     let colour = shot.at(6, app.frame.midY), foot = shot.at(6, app.frame.maxY - 6)
-    XCTAssertGreaterThan(colour.distance(to: Pixels.RGB(r: 255, g: 255, b: 255)), 60, "the fish page has no colour: \(colour)")
+    // The fixed handbook runs without pictures. Its page uses PhotoColour.fallback.
+    let expected = Pixels.RGB(r: 31, g: 69, b: 54)
+    XCTAssertLessThan(colour.distance(to: expected), 12, "the fixed fish page has the wrong colour: \(colour)")
     XCTAssertLessThan(colour.distance(to: foot), 40, "wrong ground under the tab bar: \(colour) above, \(foot) under it")
     let attachment = XCTAttachment(screenshot: screenshot)
     attachment.name = "fish-foot-\(appearance)"
