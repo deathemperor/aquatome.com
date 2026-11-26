@@ -13,9 +13,26 @@ extension XCUIApplication {
     tab.tap()
   }
 
-  /// Flung to the end of the screen, until its scrolling page stops moving, then whether every word on it, fixed or not,
-  /// ends above the tab bar.
-  func endsAboveTheTabBar(_ screen: String, file: StaticString = #filePath, line: UInt = #line) {
+  /// From a fish's post on Hôm nay, which has no tab bar, to Bể của tôi by its "Thêm vào bể" and "Xem trong Bể của tôi →"
+  /// (`-seed-tanks litres`: one tank, "Bể cũ"), then back from the tank to the tab's first screen. The post stays open
+  /// behind it, as every tab keeps its place (spec-post-push.md, Design, 17 Nov).
+  func toTanksFromAPost(file: StaticString = #filePath, line: UInt = #line) {
+    let add = buttons["v2-add"], save = buttons["put-save"], open = buttons["put-open"]
+    XCTAssertTrue(add.waitForExistence(timeout: 5), "no Thêm vào bể on the post", file: file, line: line)
+    add.tap()
+    XCTAssertTrue(save.waitForExistence(timeout: 5), "no Thêm vào bể sheet", file: file, line: line)
+    save.tap()
+    XCTAssertTrue(open.waitForExistence(timeout: 5), "no Xem trong Bể của tôi", file: file, line: line)
+    open.tap()
+    XCTAssertTrue(navigationBars["Bể cũ"].waitForExistence(timeout: 5), "Xem trong Bể của tôi didn't open the tank", file: file, line: line)
+    XCTAssertTrue(tabBars.buttons["Bể của tôi"].isSelected, "the tank opened off its tab", file: file, line: line)
+    pageBack.tap()
+    XCTAssertTrue(navigationBars["Bể cũ"].waitForNonExistence(timeout: 5), "not back from the tank", file: file, line: line)
+  }
+
+  /// Scroll to the end and return the number of flings that settled the page.
+  @discardableResult
+  func flungToTheEnd(_ screen: String, file: StaticString = #filePath, line: UInt = #line) -> Int? {
     // At the end once two flings in a row leave the page where it was. With one, a kind of kit's page stopped after its
     // second fling (main's run, 21 Nov): 877.7 read after both, under the screen's foot, though its recording shows the
     // page moving between them; the retry flung five times and passed. Where it was: read from the page that scrolls,
@@ -28,7 +45,8 @@ extension XCUIApplication {
     var from: Reading?, last: Reading?, still = 0, flings = 0
     while still < 2 {
       guard flings < 30 else {
-        return XCTFail("\(screen): not still after 30 flings: \(last?.what ?? "no reading of the screen")", file: file, line: line)
+        XCTFail("\(screen): not still after 30 flings: \(last?.what ?? "no reading of the screen")", file: file, line: line)
+        return nil
       }
       swipeUp()
       flings += 1
@@ -37,6 +55,13 @@ extension XCUIApplication {
       if let now, let from, let last, now.isStill(from), now.isStill(last) { still += 1 } else { still = 0; from = now }
       last = now
     }
+    return flings
+  }
+
+  /// Flung to the end of the screen, until its scrolling page stops moving, then whether every word on it, fixed or not,
+  /// ends above the tab bar.
+  func endsAboveTheTabBar(_ screen: String, file: StaticString = #filePath, line: UInt = #line) {
+    guard let flings = flungToTheEnd(screen, file: file, line: line) else { return }
     let bar = tabBars.firstMatch
     XCTAssertTrue(bar.exists, "\(screen): no tab bar", file: file, line: line)
     // Every word on screen but the tab bar's own, the fixed ones too: none may end under it.
