@@ -1,11 +1,7 @@
 import UIKit
 import XCTest
 
-/// The app's v2 (V2Root) behind the Tài khoản sheet's switch: off by default, v1's three tabs; turned on, v2's tabs, and
-/// turned off again, v1's, with the same tanks, and Tìm with the page Khám phá or Hôm nay had open (v2's whole-page
-/// screen, which v1 has none for, cut); a link to a tank opens it in v2, and the app's home from outside is Hôm nay's top. The
-/// switch's own flow runs with UIKit's animations on (a plain `launch()`): the switch swaps the whole tab bar under the
-/// open sheet.
+/// The app's Hôm nay, Khám phá and search tabs, their navigation and handbook pages.
 final class V2FlowTests: XCTestCase {
   private func launch(_ args: String...) -> XCUIApplication {
     let app = XCUIApplication()
@@ -13,7 +9,7 @@ final class V2FlowTests: XCTestCase {
     return app
   }
 
-  /// The app's look on a new phone, and on a phone from before that never touched the switch: v2's tabs.
+  /// The app opens on Hôm nay with the current tabs on a clean installation.
   func testV2IsTheLookByDefault() {
     let app = launch()
     app.launchForFlow(nil)
@@ -24,39 +20,34 @@ final class V2FlowTests: XCTestCase {
     XCTAssertFalse(app.tabBars.buttons["Tìm"].exists, "the old look's Tìm tab by default")
   }
 
-  func testTheSwitchGoesToTheOldLookAndBackKeepingTheTanks() {
-    let app = launch("-seed-tanks", "clash")
-    app.launch()
-    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "v2 didn't open")
-
-    flip(app)
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 5), "the old look didn't open")
-    XCTAssertFalse(app.tabBars.buttons["Hôm nay"].exists, "v2's tabs still there")
+  func testAnUpgradeFromTheOldLookOpensTheNewLookAndKeepsTheTank() {
+    let app = launch("-seed-tanks", "clash", "-seed-old-look-preference")
+    app.launchForFlow(.old)
+    XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 10), "the old shell didn't open")
     app.openTab("Bể của tôi")
-    XCTAssertTrue(app.buttons["tank"].firstMatch.waitForExistence(timeout: 5), "the old look lost the tank")
-    XCTAssertTrue(app.buttons["tank"].firstMatch.label.contains("Bể 60"), app.buttons["tank"].firstMatch.label)
-
-    flip(app)
-    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 5), "v2 didn't come back")
-    XCTAssertTrue(app.tabBars.buttons["Khám phá"].exists)
-    app.openTab("Bể của tôi")
-    XCTAssertTrue(app.buttons["tank"].firstMatch.waitForExistence(timeout: 5), "v2 lost the tank")
-  }
-
-  /// The old look switched on by hand stays, across a relaunch: a default doesn't take it back.
-  func testTheOldLookSwitchedOnStaysAfterARelaunch() {
-    var app = launch()
-    app.launch()
-    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "v2 didn't open")
-    flip(app)
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 5), "the old look didn't open")
+    let tank = app.buttons["tank"].firstMatch
+    XCTAssertTrue(tank.waitForExistence(timeout: 5), "the old shell didn't load the tank")
+    XCTAssertTrue(tank.label.contains("Bể 60"), tank.label)
     app.terminate()
 
-    app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook"]
-    app.launch()
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 10), "the old look, switched on by hand, didn't stay")
-    XCTAssertFalse(app.tabBars.buttons["Hôm nay"].exists, "v2 came back over the reader's choice")
+    app.launchForFlow(nil)
+    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "the saved preference opened the old look")
+    app.openAccount()
+    let version = app.descendants(matching: .any)["app-version"].firstMatch
+    let oldLook = app.switches["old-look-switch"]
+    let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+    let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+    repeatUntil(version.exists && version.isHittable, times: 12) {
+      XCTAssertFalse(oldLook.exists, "the old look's switch is still offered")
+      from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.1)
+    }
+    XCTAssertTrue(version.exists && version.isHittable, "the account's settings didn't reach the end")
+    XCTAssertFalse(oldLook.exists, "the old look's switch is still offered")
+    app.closeAccount()
+    app.openTab("Bể của tôi")
+    XCTAssertTrue(tank.waitForExistence(timeout: 5), "the upgrade lost the tank")
+    XCTAssertTrue(tank.label.contains("Bể 60"), tank.label)
   }
 
   func testATankCardOpensTheTankInV2() {
@@ -108,136 +99,6 @@ final class V2FlowTests: XCTestCase {
     XCTAssertTrue(entry.waitForExistence(timeout: 5), "no Hỏi về on the fish's page")
     XCTAssertEqual(entry.label, "Hỏi về cá neon", "VoiceOver doesn't hear the fish's name")
     return (app, add, entry)
-  }
-
-  func testSwitchingBackWithAWholePageOpenLeavesTimTheFishsPage() {
-    let app = launch("-newer-part")
-    app.launchForFlow(nil)
-    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "v2 didn't open")
-    app.openTab("Khám phá")
-    let fish = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cá neon")).firstMatch
-    XCTAssertTrue(fish.waitForExistence(timeout: 5), "no Cá neon on Khám phá")
-    fish.tap()
-    let full = app.buttons["v2-part-elsewhere"]
-    repeatUntil(full.exists && full.isHittable, times: 8) { app.swipeUp() }
-    XCTAssertTrue(full.isHittable, "no Xem phần này ở trang đầy đủ on the fish's page")
-    full.tap()
-    app.openTab("Hôm nay")
-    flip(app)
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 5), "the old look didn't open")
-    // The fish's page, one step from Tìm's top.
-    let back = app.navigationBars.buttons.element(boundBy: 0)
-    XCTAssertTrue(back.waitForExistence(timeout: 5), "Tìm shows no page")
-    back.tap()
-    XCTAssertTrue(app.navigationBars["Tìm"].waitForExistence(timeout: 5), "the fish's page wasn't one step from Tìm's top")
-  }
-
-  /// A Hôm nay post (the fish of the day) open as the switch goes: the old look's Tìm shows its page, not a blank one with
-  /// SwiftUI's warning triangle and a back button (20 Nov). Switched to the new look again with it open, Khám phá, which
-  /// shares Tìm's stack, shows it with iOS's back button, where a post on Hôm nay has none (the Codex read of 21 Nov).
-  func testSwitchingBackWithAPageOpenOnHomNayLeavesItOnTim() {
-    // A day the editors haven't planned: Hôm nay's own fish, Cá neon.
-    let app = launch("-seed-tanks", "litres", "-plan", "-today", "2026-11-15")
-    app.launchForFlow(nil)
-    let fish = app.buttons["v2-fish-of-the-day"]
-    XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
-    XCTAssertTrue(fish.label.contains("Cá neon"), fish.label)
-    fish.tap()
-    XCTAssertTrue(app.descendants(matching: .any)["v2-species"].waitForExistence(timeout: 5), "the fish's page didn't open")
-    // The post hides the tab bar. Its link to the tank brings the tabs back and leaves the post open. Switch looks
-    // from Khám phá, which shares its tab with Tìm. The open post should become Tìm's native page.
-    app.toTanksFromAPost()
-    app.openTab("Khám phá")
-    flip(app)
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 5), "the old look didn't open")
-    // v1's page, the app's own (Cá neon's, in the fixture), drawn: not its head while it's read.
-    XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 8), "Tìm shows a page it can't draw, not the post's")
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].isSelected, "the old look opened another tab")
-    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 5), "Tìm shows another page than the post's")
-
-    app.openTab("Bể của tôi")
-    flip(app)
-    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 5), "v2 didn't come back")
-    app.openTab("Khám phá")
-    XCTAssertTrue(app.descendants(matching: .any)["v2-species"].waitForExistence(timeout: 5), "Khám phá doesn't show the fish's page")
-    XCTAssertTrue(app.pageBack.waitForExistence(timeout: 5), "the fish's page on Khám phá has no back button")
-    app.pageBack.tap()
-    XCTAssertTrue(app.descendants(matching: .any)["v2-browse"].waitForExistence(timeout: 5), "the fish's page wasn't one step from Khám phá's top")
-  }
-
-  /// A group's page (a chip's) is v2's own, and v1's Tìm, which shares Khám phá's stack, has no screen for it: switched
-  /// back, Tìm opens at its top (the Codex read of 18 Nov).
-  func testSwitchingBackWithAGroupsPageOpenLeavesTimAtItsTop() {
-    let app = launch()
-    app.launchForFlow(nil)
-    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "v2 didn't open")
-    app.openTab("Khám phá")
-    let chip = app.buttons.matching(identifier: "v2-chip").matching(NSPredicate(format: "label BEGINSWITH %@", "Cá nhỏ")).firstMatch
-    XCTAssertTrue(chip.waitForExistence(timeout: 5), "no Cá nhỏ chip on Khám phá")
-    chip.tap()
-    XCTAssertTrue(app.descendants(matching: .any)["v2-chip-page"].waitForExistence(timeout: 5), "Cá nhỏ's page didn't open")
-    app.openTab("Hôm nay")
-    flip(app)
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 5), "the old look didn't open")
-    XCTAssertTrue(app.navigationBars["Tìm"].waitForExistence(timeout: 5), "Tìm isn't at its top")
-    XCTAssertTrue(app.searchFields.firstMatch.isHittable, "no search field on Tìm's top")
-  }
-
-  /// A fish's page above a group's: a push, which keeps the mark at the group's page, so the switch cuts both (a fresh read,
-  /// 19 Nov: a push the path's equality took for a replacement would hand v1 the group's page).
-  func testSwitchingBackWithAFishOpenFromAGroupsPageLeavesTimAtItsTop() {
-    let app = launch()
-    app.launchForFlow(nil)
-    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "v2 didn't open")
-    app.openTab("Khám phá")
-    let chip = app.buttons.matching(identifier: "v2-chip").matching(NSPredicate(format: "label BEGINSWITH %@", "Cá nhỏ")).firstMatch
-    XCTAssertTrue(chip.waitForExistence(timeout: 5), "no Cá nhỏ chip on Khám phá")
-    chip.tap()
-    XCTAssertTrue(app.descendants(matching: .any)["v2-chip-page"].waitForExistence(timeout: 5), "Cá nhỏ's page didn't open")
-    let neon = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cá neon")).firstMatch
-    XCTAssertTrue(neon.waitForExistence(timeout: 5), "no Cá neon on Cá nhỏ's page")
-    neon.tap()
-    XCTAssertTrue(app.descendants(matching: .any)["v2-species"].waitForExistence(timeout: 5), "Cá neon's page didn't open")
-    app.openTab("Hôm nay")
-    flip(app)
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 5), "the old look didn't open")
-    XCTAssertTrue(app.navigationBars["Tìm"].waitForExistence(timeout: 5), "Tìm isn't at its top")
-    XCTAssertTrue(app.searchFields.firstMatch.isHittable, "no search field on Tìm's top")
-  }
-
-  /// A group's page at Khám phá's root, then the sheet's kept row, which replaces the path with the kept shelf (the same
-  /// length, one): switched back, Tìm shows that shelf, which the old look draws, not its top (a fresh read, 19 Nov).
-  func testSwitchingBackAfterTheKeptRowReplacedAGroupsPageLeavesTheShelf() {
-    let app = launch()
-    app.launchForFlow(nil)
-    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "v2 didn't open")
-    // A guide kept, on the old look's Tìm (as testTheSheetsKeptRowOpensItsShelfOnKhamPhaFromHomNay), then v2 again.
-    flip(app)
-    XCTAssertTrue(app.handbookShown(timeout: 10), "no handbook")
-    let topic = app.buttons.matching(NSPredicate(format: "identifier == 'shelf' AND label BEGINSWITH %@", "Chăm sóc")).firstMatch
-    app.scrolledDown(to: topic).tap()
-    XCTAssertTrue(app.navigationBars["Chăm sóc"].waitForExistence(timeout: 5), "not the topic's guides")
-    app.buttons["keep-offline"].tap()
-    XCTAssertTrue(app.buttons["Đã tải về đọc offline"].waitForExistence(timeout: 10), "not kept")
-    app.navigationBars.buttons.element(boundBy: 0).tap()
-    flip(app)
-    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 5), "v2 didn't open")
-    app.openTab("Khám phá")
-    let chip = app.buttons.matching(identifier: "v2-chip").matching(NSPredicate(format: "label BEGINSWITH %@", "Cá nhỏ")).firstMatch
-    XCTAssertTrue(chip.waitForExistence(timeout: 5), "no Cá nhỏ chip on Khám phá")
-    chip.tap()
-    XCTAssertTrue(app.descendants(matching: .any)["v2-chip-page"].waitForExistence(timeout: 5), "Cá nhỏ's page didn't open")
-    app.openTab("Hôm nay")
-    app.openAccount()
-    let row = app.buttons["kept-row"]
-    repeatUntil(row.exists && row.isHittable, times: 6) { app.swipeUp() }
-    XCTAssertTrue(row.exists, "the sheet doesn't list the kept pages")
-    row.tap()
-    XCTAssertTrue(app.navigationBars["Đã tải để đọc offline"].waitForExistence(timeout: 5), "the kept shelf didn't show")
-    app.openTab("Hôm nay")
-    flip(app)
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 5), "the old look didn't open")
-    XCTAssertTrue(app.navigationBars["Đã tải để đọc offline"].waitForExistence(timeout: 5), "Tìm lost the kept shelf")
   }
 
   func testTheHomeFromOutsideIsHomNaysTop() {
@@ -449,13 +310,12 @@ final class V2FlowTests: XCTestCase {
     XCTAssertTrue(app.tabBars.buttons["Khám phá"].isSelected, "the link opened on another tab")
   }
 
-  /// The row replaces Khám phá's path with one of the same length, from another tab that shares v1's: still it shows.
-  /// The guide is kept on the old look's Tìm, then v2 is switched back on.
+  /// The account's kept row replaces a nested Khám phá path. The guide is first kept from Tìm kiếm.
   func testTheSheetsKeptRowOpensItsShelfOnKhamPhaFromHomNay() {
     let app = launch("-newer-part")
     app.launchForFlow(nil)
     XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "v2 didn't open")
-    flip(app)
+    app.openTab("Tìm kiếm")
     XCTAssertTrue(app.handbookShown(timeout: 10), "no handbook")
     // A topic's guides: the fixed index's one written guide is the shelf's pick, so the shelf has no whole list.
     let topic = app.buttons.matching(NSPredicate(format: "identifier == 'shelf' AND label BEGINSWITH %@", "Chăm sóc")).firstMatch
@@ -464,8 +324,6 @@ final class V2FlowTests: XCTestCase {
     app.buttons["keep-offline"].tap()
     XCTAssertTrue(app.buttons["Đã tải về đọc offline"].waitForExistence(timeout: 10), "not kept")
     app.navigationBars.buttons.element(boundBy: 0).tap()
-    flip(app)
-    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 5), "v2 didn't open")
     app.openTab("Khám phá")
     let neon = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cá neon")).firstMatch
     XCTAssertTrue(neon.waitForExistence(timeout: 5), "no Cá neon on Khám phá")
@@ -2332,16 +2190,6 @@ final class V2FlowTests: XCTestCase {
     XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5), "the app isn't in front")
   }
 
-  /// The sheet's switch to the old look, tapped, and the sheet closed.
-  private func flip(_ app: XCUIApplication) {
-    app.openAccount()
-    let toggle = app.switches["old-look-switch"]
-    repeatUntil(toggle.exists && toggle.isHittable, times: 6) { app.swipeUp() }
-    XCTAssertTrue(toggle.exists, "no switch to the old look in the Tài khoản sheet")
-    // A switch's own control, at its trailing end: a tap on the row's middle doesn't flip it.
-    toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-    app.closeAccount()
-  }
 }
 
 /// A screenshot's colours, by the screen's points.

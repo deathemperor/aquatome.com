@@ -3,9 +3,7 @@ import SwiftUI
 import UIKit
 
 /// The app's v2 (the App Store's approach: editorial cards that open into their pages, artwork-led shelves, colour drawn
-/// from the photos): the app's look, unless the reader turns the old one on in the Tài khoản sheet (V2Switch).
-/// It runs on the app's own models (AquaTomeApp's environment), so switching back and forth keeps the tanks, the
-/// account and the pages kept and saved. Its tabs: Hôm nay; Khám phá, the handbook's shelves, where links from pages and
+/// from the photos). It runs on the existing tanks, account, and handbook stores. Its tabs: Hôm nay; Khám phá, the handbook's shelves, where links from pages and
 /// from outside the app open (v1's Tìm tab, `handbookPath`); Bể của tôi and Đèn, v1's own; and Tìm, the search tab
 /// (v1's Tìm screen as it is, its search and its lists; a fish found there opens v1's page).
 @available(iOS 18, *)
@@ -132,13 +130,17 @@ struct V2Root: View {
 /// v2's tabs.
 enum V2Tab: Hashable { case today, browse, tanks, lights, search }
 
-/// v2 or the old look. v2 is the app's look for everyone (the owner, 2026-11-08), installs from before too: on unless
-/// the reader turned it off by hand (a stored false), where it stays off. The Tài khoản sheet's switch offers the old
-/// look back; iOS 17 has the old look alone, as v2 needs iOS 18. `-v2 NO` gives a launch the old look, `-v2 YES` v2.
+/// Existing UI flows can still launch the three-tab shell in debug builds while their coverage moves to the new look.
 enum V2Switch {
-  /// The UserDefaults key, and its value where the reader never set it.
-  static let key = "v2"
-  static let byDefault = true
+  static let enabled: Bool = {
+    #if DEBUG
+    let args = ProcessInfo.processInfo.arguments
+    if let i = args.firstIndex(of: "-v2"), args.indices.contains(i + 1) {
+      return args[i + 1] != "NO"
+    }
+    #endif
+    return true
+  }()
 }
 
 @available(iOS 18, *)

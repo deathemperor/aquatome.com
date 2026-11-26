@@ -23,8 +23,6 @@ struct PageView: View {
   @Environment(\.dynamicTypeSize) private var size
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.accessibilityReduceTransparency) private var opaque
-  /// The app's look: the lighter top is v2's (V2Switch); the old look keeps the old top.
-  @AppStorage(V2Switch.key) private var v2 = V2Switch.byDefault
   /// The way round a long guide (PageNavigator), its title in the bar: the owner's alone for now.
   @State private var navigator = PageNavigator()
   /// The lighter top's: the words under the photo have reached the bar, so the band comes and the shade goes.
@@ -185,7 +183,7 @@ struct PageView: View {
   /// under the bar and the status bar, iOS's back, one ⋯), and the owner's navigator on a long one. Every other page, and
   /// the old look, keeps its top.
   private var lighter: Bool {
-    guard #available(iOS 18, *), v2 else { return false }
+    guard #available(iOS 18, *), V2Switch.enabled else { return false }
     guard item.kind == .guide || item.kind == .equipment, handbook.drawsItself(item), !onWeb else { return false }
     guard let first = pieces?.first else { return !tried && item.img != nil }
     if case .photo(_, _, _, _, _, _, _, true) = first { return true }
