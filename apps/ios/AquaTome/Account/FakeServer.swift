@@ -54,7 +54,11 @@ final class FakeServer {
       }
       fake.owner?.sessionEndsAtNextSection = args.contains("-owner-session-ends")
       fake.owner?.storageDownAtNextSection = args.contains("-owner-storage-down")
-      if let j = args.firstIndex(of: "-owner-overview"), j + 1 < args.count { fake.owner?.overview = args[j + 1] }
+      if let name = ProcessInfo.processInfo.environment["AQ_OWNER_OVERVIEW"] {
+        fake.owner?.overview = name
+      } else if let j = args.firstIndex(of: "-owner-overview"), j + 1 < args.count {
+        fake.owner?.overview = args[j + 1]
+      }
     }
     if let i = args.firstIndex(of: "-fish-id-used"), i + 1 < args.count, let n = Int(args[i + 1]) { fake.fishIdUsedBefore = n }
     if args.contains("-fish-id-busy") { fake.fishIdSiteLeft = 0 }

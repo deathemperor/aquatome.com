@@ -58,13 +58,13 @@ final class OwnerFlowTests: XCTestCase {
   /// The cards from the overview's other replies: the readers' beacon down says so on the Readers card, and the engine
   /// quiet is the one thing that needs the owner.
   func testTheCardsSayWhatTheirPartCouldntRead() {
-    var app = launch("-owner-overview", "dashboard: the readers' beacon down")
+    var app = launch(overview: "dashboard: the readers' beacon down")
     signIn(app)
     open(app, "owner-dashboard")
     XCTAssertEqual(card(app, "readers").label, "Readers, —, Couldn’t load the readers’ beacon, needs fixing")
     XCTAssertTrue(card(app, "needs").label.hasPrefix("Needs you, 6, needs fixing, "), card(app, "needs").label)
     app.terminate()
-    app = launch("-owner-overview", "dashboard: the engine quiet")
+    app = launch(overview: "dashboard: the engine quiet")
     signIn(app)
     open(app, "owner-dashboard")
     XCTAssertEqual(card(app, "needs").label, "Needs you, 1, needs fixing, Nothing new published, Since Tue 3 Nov, 3:17, needs fixing")
@@ -444,10 +444,11 @@ final class OwnerFlowTests: XCTestCase {
 
   /// A new phone, the stand-in's accounts empty, `owner` its owner's account (`ui-apple`: the stand-in Apple sign-in's), in
   /// the Tài khoản sheet.
-  private func launch(owner: String = "ui-apple", _ args: String...) -> XCUIApplication {
+  private func launch(owner: String = "ui-apple", overview: String? = nil, _ args: String...) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-v2", "YES", "-fake-accounts", "on", "-reset-defaults",
                            "-reset-fake-server", "-fake-owner", owner] + args
+    if let overview { app.launchEnvironment["AQ_OWNER_OVERVIEW"] = overview }
     app.launch()
     app.openAccount()
     return app
