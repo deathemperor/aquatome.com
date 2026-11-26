@@ -174,7 +174,6 @@ struct PageView: View {
   /// under the bar and the status bar, iOS's back, one ⋯), and the owner's navigator on a long one. Every other page, and
   /// the old look, keeps its top.
   private var lighter: Bool {
-    guard #available(iOS 18, *), V2Switch.enabled else { return false }
     guard item.kind == .guide || item.kind == .equipment, handbook.drawsItself(item), !onWeb else { return false }
     guard let first = pieces?.first else { return !tried && item.img != nil }
     if case .photo(_, _, _, _, _, _, _, true) = first { return true }

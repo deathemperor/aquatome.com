@@ -8,29 +8,22 @@ import UIKit
 /// (v1's Tìm screen as it is, its search and its lists; a fish found there opens v1's page).
 @available(iOS 18, *)
 struct V2Root: View {
-  /// v1's tab: the app's links set it (AquaTomeApp.open), and v2 follows; v2 sets it for the tabs both have.
+  /// The app's links select a tab through AquaTomeApp.open.
   @Binding var tab: AquaTomeApp.Tab
   @Binding var handbookPath: NavigationPath
   @Binding var tanksPath: NavigationPath
   /// The tab in front: the app keeps it, so a language picked in the Tài khoản sheet, which draws the tabs again, leaves
   /// it in front.
   @Binding var selection: V2Tab
-  /// The language the tabs were drawn in: they're drawn again in another (AquaTomeApp.speak).
-  let lang: String
   @State private var todayPath = NavigationPath()
   @State private var searchPath = NavigationPath()
   @Environment(HandbookModel.self) private var handbook
-  /// Where the first of v2's own screens (FullPage, a group's page) sits on `handbookPath`, which v1 shares, and on Hôm
-  /// nay's: v1 has no screen for it, so switching back cuts the path there.
-  @State private var ownFrom: Int?
-  @State private var todayOwnFrom: Int?
 
   var body: some View {
     TabView(selection: $selection) {
       Tab("Hôm nay", systemImage: "sparkles", value: V2Tab.today) {
         TodayView(path: $todayPath)
           .environment(\.v2OpenFull) { item, at in
-            if todayOwnFrom == nil { todayOwnFrom = todayPath.count }
             todayPath.append(FullPage(item: item, at: at))
           }
           .v2ClearUnderTabBar()
@@ -38,17 +31,7 @@ struct V2Root: View {
       Tab("Khám phá", systemImage: "square.grid.2x2", value: V2Tab.browse) {
         BrowseHome(path: $handbookPath, front: selection == .browse)
           .environment(\.v2OpenFull) { item, at in
-            if ownFrom == nil { ownFrom = handbookPath.count }
             handbookPath.append(FullPage(item: item, at: at))
-          }
-          // A group's page as it appears, if it's the path's last: pushed by a chip's own link, not through here. One
-          // drawn again as the tab comes back after a link replaced the stack (the kept pages' row) isn't on it now.
-          .environment(\.v2OwnScreen) { route in
-            guard ownFrom == nil, !handbookPath.isEmpty else { return }
-            var p = handbookPath
-            p.removeLast()
-            p.append(route)
-            if p == handbookPath { ownFrom = handbookPath.count - 1 }
           }
           .v2ClearUnderTabBar()
       }
@@ -59,7 +42,6 @@ struct V2Root: View {
       Tab("Đèn", systemImage: "lightbulb", value: V2Tab.lights) { LightsView().v2ClearUnderTabBar(on: Color(.systemGroupedBackground), fade: 10) }
       Tab(value: V2Tab.search, role: .search) {
         HandbookView(path: $searchPath).v2StackLinks($searchPath)
-          .environment(\.v2Pages, true)
           .environment(\.v2OpenFull) { item, at in searchPath.append(FullPage(item: item, at: at)) }
           .v2ClearUnderTabBar(on: Color(.systemGroupedBackground), fade: V2Fade.height)
       }
@@ -67,14 +49,7 @@ struct V2Root: View {
     // A link opening a tab or a page (AquaTomeApp.open): its tab here. A page pushed on the handbook's stack shows on
     // Khám phá, whichever tab was in front; one on the tanks' stack, on Bể của tôi.
     .onChange(of: tab) { follow(tab) }
-    // From another tab this stack changes only by a link (the kept pages' row replaces it, whatever its length).
-    .onChange(of: handbookPath) { old, new in
-      if !new.isEmpty { selection = .browse }
-      // Popped to where v2's own began or below, or replaced by a link (the kept pages' row, from another tab, whatever its length): what was v2's own
-      // isn't on the path now, where a group's page at its root would leave the same count.
-      if let f = ownFrom, new.count <= f || !(Self.starts(new, with: old) || Self.starts(old, with: new)) { ownFrom = nil }
-    }
-    .onChange(of: todayPath.count) { if let f = todayOwnFrom, todayPath.count <= f { todayOwnFrom = nil } }
+    .onChange(of: handbookPath) { if !handbookPath.isEmpty { selection = .browse } }
     .onChange(of: tanksPath) { if !tanksPath.isEmpty { selection = .tanks } }
     .onChange(of: selection) {
       switch selection {
@@ -91,15 +66,6 @@ struct V2Root: View {
       selection = .search
     }
     .ownerShowsTab("\(selection)")
-    // Switched back to v1: its Tìm tab shows `handbookPath`, up to the first screen only v2 draws; with nothing open on
-    // Khám phá, what Hôm nay had open, or else the search tab (which pushes only v1's own screens).
-    .onDisappear {
-      // Drawn again in another language: every stack starts at its first screen, none taken over.
-      guard AppLanguageNow.shared.code == lang else { return }
-      if let f = ownFrom, handbookPath.count > f { handbookPath.removeLast(handbookPath.count - f) }
-      if let f = todayOwnFrom, todayPath.count > f { todayPath.removeLast(todayPath.count - f) }
-      if handbookPath.isEmpty { handbookPath = todayPath.isEmpty ? searchPath : todayPath }
-    }
     // The app's home from outside (`aquatome://`, the site's home): AquaTomeApp empties Khám phá's stack, which v2 can't
     // tell from no change; v2's home is Hôm nay, at its top.
     .onOpenURL { url in
@@ -108,14 +74,6 @@ struct V2Root: View {
       searchPath = NavigationPath()
       selection = .today
     }
-  }
-
-  /// Whether `path` begins with all of `start`: a push or a pop, where a link's replacement doesn't.
-  private static func starts(_ path: NavigationPath, with start: NavigationPath) -> Bool {
-    guard start.count <= path.count else { return false }
-    var front = path
-    front.removeLast(path.count - start.count)
-    return front == start
   }
 
   private func follow(_ tab: AquaTomeApp.Tab) {
@@ -129,19 +87,6 @@ struct V2Root: View {
 
 /// v2's tabs.
 enum V2Tab: Hashable { case today, browse, tanks, lights, search }
-
-/// Existing UI flows can still launch the three-tab shell in debug builds while their coverage moves to the new look.
-enum V2Switch {
-  static let enabled: Bool = {
-    #if DEBUG
-    let args = ProcessInfo.processInfo.arguments
-    if let i = args.firstIndex(of: "-v2"), args.indices.contains(i + 1) {
-      return args[i + 1] != "NO"
-    }
-    #endif
-    return true
-  }()
-}
 
 @available(iOS 18, *)
 extension View {
@@ -271,11 +216,6 @@ extension EnvironmentValues {
   /// A fish's or plant's page as v1 draws it (FullPage), pushed on the stack in front where v2's holds a part it can't draw
   /// ("Xem phần này ở trang đầy đủ"), counted for switching back to v1 (V2Root).
   @Entry var v2OpenFull: (HandbookIndex.Item, _ at: String?) -> Void = { _, _ in }
-  /// A screen of v2's own that v1 has no screen for (a group's page), on Khám phá's stack: it calls this with its route
-  /// as it appears, so switching back to v1 cuts the path there (V2Root's `ownFrom`).
-  @Entry var v2OwnScreen: (ChipRoute) -> Void = { _ in }
-  /// On v2's search tab, whose screen is v1's (HandbookView): a fish's or plant's page opens as v2 draws it there too.
-  @Entry var v2Pages = false
   /// What the tab stands on under its bar and fade, for a page whose colour reaches them (ClearUnderTabBar).
   @Entry var v2FootGround: Binding<FootGround?>?
   /// Hôm nay's posts (`Post`), on Hôm nay's stack; nil on the others.
@@ -297,7 +237,6 @@ struct FootGround: Equatable {
 /// support left edge swipe and close button"). It's pushed full screen, with iOS's back drawn as ✕ (`PostBack`), so iOS's
 /// swipe from the left edge takes it back at any speed. A page opened from inside it has iOS's own back button, and no
 /// tab bar either (spec-post-push.md, 13 Nov).
-/// On another tab after switching looks, the same route opens as a regular page.
 struct Post: Hashable {
   let item: HandbookIndex.Item
 }
@@ -325,25 +264,16 @@ private struct Destinations: ViewModifier {
       // A post is pushed as any page (spec-post-push.md, 13 Nov): iOS's push and pop, which go back at any speed, where the
       // zoom's swipe ignored a quick one. Its way out is iOS's own back button, drawn as ✕ (`PostBack`).
       .navigationDestination(for: Post.self) { post in
-        if posts == nil {
-          page(post.item)
-        } else {
-          page(post.item)
-            .background(PostBack())
-            .modifier(ClosesPost(posts: posts, always: true))
-            .onAppear { posts?.open.wrappedValue = true }
-        }
+        page(post.item)
+          .background(PostBack())
+          .modifier(ClosesPost(posts: posts, always: true))
+          .onAppear { posts?.open.wrappedValue = true }
       }
       .navigationDestination(for: PostList.self) { post in
-        let list = BrowseView(browse: post.browse).v2ClearOfTheFade()
-        if posts == nil {
-          list
-        } else {
-          list
-            .background(PostBack())
-            .modifier(ClosesPost(posts: posts, always: true))
-            .onAppear { posts?.open.wrappedValue = true }
-        }
+        BrowseView(browse: post.browse).v2ClearOfTheFade()
+          .background(PostBack())
+          .modifier(ClosesPost(posts: posts, always: true))
+          .onAppear { posts?.open.wrappedValue = true }
       }
       .navigationDestination(for: FullPage.self) {
         PageView(item: $0.item, url: handbook.url($0.item), at: $0.at).v2ClearOfTheFade().modifier(ClosesPost(posts: posts, always: false))

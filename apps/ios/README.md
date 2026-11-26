@@ -1,6 +1,6 @@
 # AquaTome for iOS
 
-The native app: device control (Chihiros lights first) and the handbook. SwiftUI, iOS 17+.
+The native app: device control (Chihiros lights first) and the handbook. SwiftUI, iOS 18+.
 
 Three tabs: **Tìm** opens on a home of shelves as the site arranges its pages (fish groups, plants by where they go,
 guides by subject, the video series and video guides, equipment, tools, the glossary by letter; fish filtered to a tank, its water and difficulty, plants to its
@@ -72,12 +72,11 @@ build on an iPhone can use them, so the simulator never runs the real passkey sh
 
 **v2**, the App Store's approach (editorial cards that open into their pages with a zoom, shelves of pages, colour drawn
 from each photo), is the app's look on iOS 18 and later. An upgrade ignores the previous appearance switch and keeps
-the same tanks, account, saved pages and downloads. Debug builds still accept `-v2 NO` to run the three-tab shell's
-remaining flows while they move to the new look. Its tabs: Hôm nay (a fish of the day, a guide, the northern
+the same tanks, account, saved pages and downloads. Its tabs: Hôm nay (a fish of the day, a guide, the northern
 winter's fish that need a heater, the reader's tank, a video series, what's new), Khám phá (the handbook's shelves;
 links from pages and from outside open there, as on v1's Tìm), v1's Bể của tôi and Đèn, and Tìm as the search tab. A
 fish opens v2's page (its photo's colour behind its name, facts and gallery, following the photo shown), with v1's whole
-page one tap away. iOS 17 still uses the three-tab shell.
+page one tap away.
 
 The site's owner signed in sees one more row in "Bể của tôi", **Bảng điều khiển**: the owner's dashboard (the site's
 /_ab/ pages), drawn by the app from the site's JSON (`protocols/owner-dashboard.openapi.json`) with the account's

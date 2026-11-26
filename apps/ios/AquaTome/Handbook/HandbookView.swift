@@ -10,7 +10,6 @@ struct HandbookView: View {
   @Binding var path: NavigationPath
   @Environment(HandbookModel.self) private var handbook
   /// On v2's search tab: a fish's or plant's page as v2 draws it (SpeciesPage), with v1's for a part it can't (FullPage).
-  @Environment(\.v2Pages) private var v2Pages
 
   var body: some View {
     @Bindable var handbook = handbook
@@ -49,15 +48,11 @@ struct HandbookView: View {
       .navigationTitle("Tìm")
       .profileButton()
       .navigationDestination(for: HandbookIndex.Item.self) { item in
-        if #available(iOS 18, *), v2Pages, item.kind == .fish || item.kind == .plant { SpeciesPage(item: item) } else {
+        if item.kind == .fish || item.kind == .plant { SpeciesPage(item: item) } else {
           PageView(item: item, url: handbook.url(item))
         }
       }
       .navigationDestination(for: FullPage.self) { PageView(item: $0.item, url: handbook.url($0.item), at: $0.at) }
-      // A Hôm nay post v2 had open, handed to the old look by its switch (V2Root): the post's page, as v1 draws a page.
-      // Without it, a blank page with SwiftUI's warning triangle.
-      .navigationDestination(for: Post.self) { PageView(item: $0.item, url: handbook.url($0.item)) }
-      .navigationDestination(for: PostList.self) { BrowseView(browse: $0.browse) }
       .navigationDestination(for: Browse.self) { BrowseView(browse: $0) }
       .navigationDestination(for: VolumeTool.self) { TankVolumeView(query: $0.query) }
       .navigationDestination(for: FishIdRoute.self) { _ in FishIdView() }
