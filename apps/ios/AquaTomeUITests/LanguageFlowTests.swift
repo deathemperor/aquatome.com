@@ -26,11 +26,13 @@ final class LanguageFlowTests: XCTestCase {
   /// then Tiếng Việt again. None comes back on any tab (v2 hands Hôm nay's open post to Khám phá when it goes, but not for
   /// a language). Đèn's stack is the lights' own, above the redraw: it stayed open (Codex, 21 Nov).
   func testAPickedLanguageShowsAtOnceOnV2() {
-    let app = launch(.v2, "-plan", "-today", "2026-11-13")
+    let app = launch(.v2, "-plan", "-today", "2026-11-15", "-seed-tanks", "litres")
     let card = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(card.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     card.tap()
-    XCTAssertTrue(app.buttons["v2-close-post"].firstMatch.waitForExistence(timeout: 5), "Hôm nay's post didn't open")
+    XCTAssertTrue(app.descendants(matching: .any)["v2-species"].waitForExistence(timeout: 5), "Hôm nay's post didn't open")
+    XCTAssertTrue(app.pageBack.waitForExistence(timeout: 5), "the post has no close button")
+    app.toTanksFromAPost()
     app.openTab("Khám phá")
     let neon = fish(app, Self.vi.fish)
     XCTAssertTrue(neon.waitForExistence(timeout: 10), "no Cá neon on Khám phá")
@@ -45,12 +47,12 @@ final class LanguageFlowTests: XCTestCase {
     app.openTab("ไฟ")
     XCTAssertFalse(app.buttons["wa-scan"].waitForExistence(timeout: 3), "Week Aqua's screen is still open on Đèn")
     app.openTab("วันนี้")
-    XCTAssertFalse(app.buttons["v2-close-post"].firstMatch.exists, "Hôm nay's post is still open")
+    XCTAssertTrue(card.waitForExistence(timeout: 5), "Hôm nay's post is still open")
+    XCTAssertFalse(app.pageBack.exists, "Hôm nay isn't at its first screen")
     app.openTab("สำรวจ")
     XCTAssertTrue(fish(app, Self.th.fish).waitForExistence(timeout: 10), "Khám phá's fish aren't in Thai")
     XCTAssertFalse(fish(app, Self.vi.fish).exists, "a Vietnamese name on Khám phá in Thai")
     XCTAssertFalse(app.buttons["v2-add"].exists, "the page opened before is still there")
-    XCTAssertFalse(app.buttons["v2-close-post"].firstMatch.exists, "Hôm nay's post moved to Khám phá")
     XCTAssertFalse(app.pageBack.exists, "Khám phá isn't at its first screen")
 
     pick(app, "Tiếng Việt", Self.vi, tab: "Khám phá")
