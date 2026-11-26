@@ -4,7 +4,7 @@ import XCTest
 /// and its words change under the finger; every tab goes back to its first screen in that language, as opening the app in
 /// it would, the tab in front staying in front; the lights, the plugs and the account stay as they were. The language is
 /// read off the app's words (the tab bar, the sheet's title, SwiftUI's own) and off the handbook's (a fish's name in the
-/// test index: Cá neon, ปลานีออน), on v2 and on the old look, and "Theo máy" both ways.
+/// test index: Cá neon, ปลานีออน), across the tabs, and "Theo máy" both ways.
 final class LanguageFlowTests: XCTestCase {
   override func setUp() { continueAfterFailure = false }
 
@@ -60,24 +60,22 @@ final class LanguageFlowTests: XCTestCase {
     XCTAssertFalse(fish(app, Self.th.fish).exists, "a Thai name on Khám phá in Vietnamese")
   }
 
-  /// The old look: a fish's page open on Tìm (from its every-fish shelf), Thai picked from Bể của tôi, then Tiếng Việt
-  /// again from Tìm.
-  func testAPickedLanguageShowsAtOnceOnTheOldLook() {
-    let app = launch(.old)
+  /// A fish's page open on the search tab, Thai picked from Bể của tôi, then Vietnamese from search.
+  func testAPickedLanguageShowsAtOnceOnTheSearchTab() {
+    let app = launch(.v2)
+    app.openSearchTab()
     openEveryFish(app, Self.vi.fish).tap()
     XCTAssertTrue(app.pageBack.waitForExistence(timeout: 5), "Cá neon's page didn't open")
     app.openTab("Bể của tôi")
 
-    let th = Words(fish: Self.th.fish, sheet: Self.th.sheet, done: Self.th.done, privacy: Self.th.privacy, tabs: ["ค้นหา", "ตู้ของฉัน", "ไฟ"])
-    pick(app, "ภาษาไทย", th)
-    app.openTab("ค้นหา")
+    pick(app, "ภาษาไทย", Self.th)
+    app.openSearchTab()
     XCTAssertFalse(app.pageBack.exists, "the page opened before is still there")
     XCTAssertTrue(openEveryFish(app, Self.th.fish).exists, "Tìm's fish aren't in Thai")
     XCTAssertFalse(item(app, Self.vi.fish).exists, "a Vietnamese name on Tìm in Thai")
     app.pageBack.tap()
 
-    let vi = Words(fish: Self.vi.fish, sheet: Self.vi.sheet, done: Self.vi.done, privacy: Self.vi.privacy, tabs: ["Tìm", "Bể của tôi", "Đèn"])
-    pick(app, "Tiếng Việt", vi, tab: "Tìm")
+    pick(app, "Tiếng Việt", Self.vi, tab: "Tìm kiếm")
     XCTAssertTrue(openEveryFish(app, Self.vi.fish).exists, "Tìm's fish aren't in Vietnamese again")
   }
 

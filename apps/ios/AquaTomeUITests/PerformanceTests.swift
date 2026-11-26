@@ -9,18 +9,18 @@ final class PerformanceTests: XCTestCase {
   /// From a tap on the icon to the first screen answering touches: v2's, the app's look.
   func testLaunch() {
     let app = XCUIApplication()
-    app.launchArguments = args + ["-v2", Look.v2.rawValue]
+    app.launchArguments = args
     measure(metrics: [XCTApplicationLaunchMetric(waitUntilResponsive: true)]) { app.launch() }
   }
 
   /// The handbook's fish, more than the site has: the app's CPU time and its memory while flinging down through them.
   /// The simulator reports no scroll hitches, only the length of the deceleration animation, which the app doesn't
   /// set; the hosted runners' virtual Macs read CPU instructions and cycles as 0, so the budget is on CPU time.
-  /// On the old look, whose "Tất cả loài" lists every fish on one long list.
   func testFlingingThroughTheFish() {
     let app = XCUIApplication()
-    app.launchArguments = args + ["-v2", Look.old.rawValue]
+    app.launchArguments = args
     app.launch()
+    app.openSearchTab()
     // Every fish: the home's "Tất cả loài", as photo cards, under the fish shelf's picks.
     app.homeRow("all-fish").tap()
     let list = app.scrollViews["shelf-pages"]
@@ -37,7 +37,7 @@ final class PerformanceTests: XCTestCase {
   /// A long fish page on v2, whole, at the largest text: the app's CPU time and its memory while flinging down through it.
   func testFlingingThroughALongFishPageAtTheLargestText() {
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-long-page", "-v2", "YES",
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-long-page",
                            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
     app.launch()
     XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "v2 didn't open")
@@ -56,11 +56,11 @@ final class PerformanceTests: XCTestCase {
   }
 
   /// A gallery of 300 photos in its grid (`-hundreds-gallery`, stand-in pictures): the same, flinging down through them.
-  /// On the old look, whose page opens the grid.
   func testFlingingThroughThePhotoGrid() {
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-fixed-pictures", "-hundreds-gallery", "-v2", Look.old.rawValue]
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-fixed-pictures", "-hundreds-gallery"]
     app.launch()
+    app.openSearchTab()
     let field = app.searchFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 10))
     field.tap()
@@ -68,7 +68,7 @@ final class PerformanceTests: XCTestCase {
     let row = app.descendants(matching: .any).matching(identifier: "item").matching(NSPredicate(format: "label BEGINSWITH 'Cá neon'")).firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 10))
     row.tap()
-    let lead = app.buttons["lead-photo-grid"]
+    let lead = app.buttons["v2-lead-photo-grid"]
     XCTAssertTrue(lead.waitForExistence(timeout: 10))
     lead.tap()
     XCTAssertTrue(app.buttons["grid-photo-1"].waitForExistence(timeout: 10))
