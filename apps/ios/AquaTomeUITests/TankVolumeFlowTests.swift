@@ -130,7 +130,7 @@ final class TankVolumeFlowTests: XCTestCase {
     XCTAssertEqual(app.staticTexts["facts"].label, "60 × 30 × 36 cm · 64,8 lít")
 
     // Back to the tool, still open on the Tìm tab: a cylinder onto the same tank, now picked.
-    app.openTab("Tìm")
+    app.openSearchTab()
     XCTAssertTrue(app.navigationBars["Bể bao nhiêu lít?"].waitForExistence(timeout: 5))
     shape(app, "Trụ tròn")
     field(app, "d").clearAndType("40")
@@ -170,7 +170,8 @@ final class TankVolumeFlowTests: XCTestCase {
   private func launch(_ more: String...) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook"] + more
-    app.launchForFlow(.old)
+    app.launchForFlow()
+    app.openSearchTab()
     return app
   }
 

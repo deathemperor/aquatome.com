@@ -82,8 +82,8 @@ final class FishIdFlowTests: XCTestCase {
     XCTAssertEqual(open.label, "Xem hồ sơ Cá neon")
     reveal(app, open)
     open.tap()
-    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 5), "the page didn't open")
-    XCTAssertTrue(element(app, "native-page").waitForExistence(timeout: 5), "not drawn by the app")
+    XCTAssertTrue(element(app, "v2-species").waitForExistence(timeout: 5), "the page didn't open")
+    XCTAssertTrue(app.staticTexts["Cá neon"].exists, "the guess opened a different fish")
     app.navigationBars.buttons.element(boundBy: 0).tap()
     let genus = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "1 loài Paracheirodon có trong cẩm nang")).firstMatch
     reveal(app, genus)
@@ -93,7 +93,7 @@ final class FishIdFlowTests: XCTestCase {
     XCTAssertTrue(page.label.hasPrefix("Cá neon"), page.label)
     reveal(app, page)
     page.tap()
-    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 5), "the genus's page didn't open")
+    XCTAssertTrue(element(app, "v2-species").waitForExistence(timeout: 5), "the genus's page didn't open")
   }
 
   /// Signed out, the screen says why it needs the account and offers the sign-in; signed in, the tool takes its place
@@ -224,7 +224,7 @@ final class FishIdFlowTests: XCTestCase {
     let open = element(app, "fish-id-open")
     reveal(app, open)
     open.tap()
-    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 5), "the page didn't open")
+    XCTAssertTrue(element(app, "v2-species").waitForExistence(timeout: 5), "the page didn't open")
     app.navigationBars.buttons.element(boundBy: 0).tap()
     XCTAssertTrue(element(app, "fish-id").waitForExistence(timeout: 5), "not back on the fish-ID screen")
     XCTAssertTrue(first.waitForExistence(timeout: 5), "back from the page, the guesses are gone")
@@ -251,8 +251,8 @@ final class FishIdFlowTests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-fake-accounts", accounts,
                            "-reset-fake-server"] + more
-    // The old look's: every flow here finds the tool through Tìm's search.
-    app.launchForFlow(.old)
+    app.launchForFlow()
+    app.openSearchTab()
     return app
   }
 

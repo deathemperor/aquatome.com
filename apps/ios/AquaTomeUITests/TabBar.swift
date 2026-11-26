@@ -20,7 +20,8 @@ extension XCUIApplication {
     guard bar.waitForExistence(timeout: 5), bar.buttons.count > 0 else {
       return XCTFail("no tab bar for search", file: file, line: line)
     }
-    bar.buttons.element(boundBy: bar.buttons.count - 1).tap()
+    let search = bar.buttons.element(boundBy: bar.buttons.count - 1)
+    if !search.isSelected { search.tap() }
   }
 
   /// From a fish's post on Hôm nay, which has no tab bar, to Bể của tôi by its "Thêm vào bể" and "Xem trong Bể của tôi →"
