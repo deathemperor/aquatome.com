@@ -13,6 +13,16 @@ extension XCUIApplication {
     tab.tap()
   }
 
+  /// The system search tab is last in every language.
+  func openSearchTab(file: StaticString = #filePath, line: UInt = #line) {
+    closeAccount()
+    let bar = tabBars.firstMatch
+    guard bar.waitForExistence(timeout: 5), bar.buttons.count > 0 else {
+      return XCTFail("no tab bar for search", file: file, line: line)
+    }
+    bar.buttons.element(boundBy: bar.buttons.count - 1).tap()
+  }
+
   /// From a fish's post on Hôm nay, which has no tab bar, to Bể của tôi by its "Thêm vào bể" and "Xem trong Bể của tôi →"
   /// (`-seed-tanks litres`: one tank, "Bể cũ"), then back from the tank to the tab's first screen. The post stays open
   /// behind it, as every tab keeps its place (spec-post-push.md, Design, 17 Nov).

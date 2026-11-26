@@ -8,8 +8,8 @@ final class OfflineFlowTests: XCTestCase {
   override func setUp() { continueAfterFailure = false }
 
   /// The Tài khoản sheet counts the pages kept ("Đã tải để đọc offline"), and its row closes the sheet and opens their
-  /// shelf on Tìm; with none kept, it has no row.
-  func testTheAccountSheetCountsTheKeptPagesAndOpensTheirShelfOnTim() {
+  /// shelf on Khám phá. With none kept, it has no row.
+  func testTheAccountSheetCountsTheKeptPagesAndOpensTheirShelf() {
     let app = openGuides()
     app.buttons["keep-offline"].tap()
     XCTAssertTrue(app.buttons["Đã tải về đọc offline"].waitForExistence(timeout: 10), "not kept")
@@ -97,7 +97,8 @@ final class OfflineFlowTests: XCTestCase {
     // Next launch the index has the guides in 2 shards: the kept shard is another count's file.
     app.terminate()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-pages-count", "2"]
-    app.launchForFlow(.old)
+    app.launchForFlow()
+    app.openSearchTab()
     XCTAssertTrue(app.handbookShown(), "no handbook")
     XCTAssertFalse(keptRow(app).exists, "listed as kept")
     app.buttons["account-done"].tap()
@@ -128,7 +129,8 @@ final class OfflineFlowTests: XCTestCase {
   private func launch(_ more: [String] = [], reset: Bool = true) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook"] + (reset ? ["-reset-defaults"] : []) + more
-    app.launchForFlow(.old)
+    app.launchForFlow()
+    app.openSearchTab()
     return app
   }
 
