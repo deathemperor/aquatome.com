@@ -74,6 +74,7 @@ struct TanksView: View {
                 let devices = tanks.devices(in: t).filter { $0.kind == "light" || $0.kind == "plug" }.count
                 NavigationLink(value: t.id) { TankRow(tank: t, devices: devices) }
                   .accessibilityIdentifier("tank")
+                  .accessibilityValue(Text(verbatim: t.substrate.map(Substrate.label) ?? ""))
                   .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
               }
               // In the list too, where it's seen: the + in the bar above is easy to miss.
@@ -86,6 +87,7 @@ struct TanksView: View {
             }
             PlugKeysSection()
           }
+          .task { if !tanks.tanks.isEmpty { await handbook.appear() } }
         }
       }
       #if DEBUG
@@ -136,7 +138,7 @@ private struct TankRow: View {
 
   var body: some View {
     let unlisted = tank.unlisted
-    let plants = tank.plants.count + unlisted.filter(\.isPlant).count
+    let plants = plantKinds(unlisted.filter(\.isPlant))
     let fish = tank.species.reduce(0) { $0 + ($1.count ?? 0) }
       + unlisted.filter { !$0.isPlant }.reduce(0) { $0 + ($1.count ?? 0) }
     let fishText = Text("\(fish) con")
@@ -180,6 +182,16 @@ private struct TankRow: View {
       .fixedSize(horizontal: false, vertical: true)
     }
     .accessibilityElement(children: .combine)
+  }
+
+  private func plantKinds(_ unlisted: [UnlistedEntry]) -> Int {
+    var known = Set(tank.plants)
+    var unmatched = 0
+    for entry in unlisted {
+      if let id = handbook.page(for: entry)?.contentId { known.insert(id) }
+      else { unmatched += 1 }
+    }
+    return known.count + unmatched
   }
 
   @ViewBuilder private func count(_ count: Int, _ text: Text, icon: String) -> some View {

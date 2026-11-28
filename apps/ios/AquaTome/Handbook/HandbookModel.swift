@@ -415,6 +415,11 @@ final class HandbookModel {
       // `-index-changes-after <s>`: a read that long after the one before finds the site's index changed, and so does every
       // read after it: a fish just added comes first on Khám phá's shelf ("Cá mới đến").
       let args = ProcessInfo.processInfo.arguments
+      if args.contains("-index-fail-first"), reads == 1 {
+        status = .failed
+        settle()
+        return
+      }
       if let i = args.firstIndex(of: "-index-changes-after"), i + 1 < args.count, let s = TimeInterval(args[i + 1]),
          let readAt, Date().timeIntervalSince(readAt) >= s {
         siteChanged = true
