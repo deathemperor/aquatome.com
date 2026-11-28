@@ -23,6 +23,7 @@ final class TankCare {
   #if DEBUG
   let testsPermission = ProcessInfo.processInfo.arguments.contains("-fake-tank-reminder-permission")
   private(set) var permissionRequests = 0
+  private(set) var refreshesForTests = 0
   #endif
 
   init(defaults: UserDefaults = .standard) {
@@ -46,8 +47,11 @@ final class TankCare {
     }
   }
 
-  func openFromNotification(tankID: String, reminderID: UUID) {
-    notification = items.first { $0.id == reminderID && $0.tankID == tankID }
+  @discardableResult
+  func openFromNotification(tankID: String, reminderID: UUID) -> Bool {
+    guard let item = items.first(where: { $0.id == reminderID && $0.tankID == tankID }) else { return false }
+    notification = item
+    return true
   }
 
   func takeNotification(for tankID: String) -> TankReminder? {
@@ -63,7 +67,7 @@ final class TankCare {
   }
 
   func tankDeleted(_ id: String, tanks: [Tank]) {
-    // An unreadable preferences value is left alone. Refresh still cancels notices for the missing tank.
+    // A readable store can identify and remove the notices for a deleted tank.
     let gone = items.filter { $0.tankID == id }
     if !gone.isEmpty {
       try? replace(items.filter { $0.tankID != id })
@@ -83,6 +87,9 @@ final class TankCare {
   private static func noticeID(_ item: TankReminder) -> String { noticePrefix + item.id.uuidString }
 
   func refresh(tanks: [Tank]) {
+    #if DEBUG
+    if testsPermission { refreshesForTests += 1 }
+    #endif
     tankNames = Dictionary(tanks.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     reconcileNotices()
   }
@@ -110,6 +117,7 @@ final class TankCare {
   }
 
   private func reconcileNotices() {
+    guard !unreadable else { return }
     scheduling?.cancel()
     let current = UUID()
     refreshID = current
@@ -153,6 +161,7 @@ final class TankCare {
   private func permissionStatus(_ center: UNUserNotificationCenter) async -> UNAuthorizationStatus {
     #if DEBUG
     if testsPermission { return permissionRequests < 2 ? .notDetermined : .denied }
+    if ProcessInfo.processInfo.arguments.contains("-tank-reminder-notifications-off") { return .denied }
     #endif
     return await center.notificationSettings().authorizationStatus
   }
@@ -170,15 +179,25 @@ final class TankCare {
 
   #if DEBUG
   private enum PermissionTestError: Error { case unavailable }
+
+  func seedExamples(for tank: Tank) {
+    let now = Date()
+    var overdue = TankReminder(tankID: tank.id, due: now.addingTimeInterval(-86_400))
+    overdue.interval = .weekly
+    overdue.notify = true
+    var done = TankReminder(tankID: tank.id, due: now.addingTimeInterval(-172_800))
+    done.kind = .trim
+    done.complete(at: done.due, in: .current)
+    try? replace([overdue, done])
+  }
   #endif
 }
 
 struct TankCareSection: View {
   let tank: Tank
+  let edit: (TankReminder) -> Void
   @Environment(TanksModel.self) private var tanks
   @Environment(\.openURL) private var openURL
-  @State private var editing: TankReminder?
-  @State private var nextEditor: TankReminder?
 
   var body: some View {
     let care = tanks.care
@@ -186,25 +205,32 @@ struct TankCareSection: View {
       .sorted { ($0.finished ? 1 : 0, $0.due, $0.id.uuidString) < ($1.finished ? 1 : 0, $1.due, $1.id.uuidString) }
     Section {
       ForEach(items) { item in
-        Button { editing = item } label: {
-          VStack(alignment: .leading, spacing: 4) {
-            Text(item.kind.title.inApp).foregroundStyle(.primary)
-            if item.finished {
-              Text("Đã làm").font(.subheadline).foregroundStyle(.secondary)
-            } else {
-              Text(item.due.formatted(.dateTime.day().month().year().hour().minute().locale(.app)))
-                .font(.subheadline).foregroundStyle(item.due < .now ? Color.warning : .secondary)
+        Button { edit(item) } label: {
+          HStack {
+            VStack(alignment: .leading, spacing: 2) {
+              Text(item.kind.title.inApp).foregroundStyle(.primary)
+              if item.finished {
+                Text("Đã làm").font(.subheadline).foregroundStyle(.secondary)
+              } else {
+                Text(item.due.formatted(.dateTime.day().month().year().hour().minute().locale(.app)))
+                  .font(.subheadline).foregroundStyle(item.due < .now ? Color.warning : .secondary)
+              }
             }
+            Spacer()
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+              .foregroundStyle(.tertiary).accessibilityHidden(true)
           }
+          .contentShape(.rect)
           .accessibilityElement(children: .combine)
         }
+        .buttonStyle(.plain)
         .accessibilityIdentifier("tank-reminder")
       }
       if care.unreadable {
         Text("Không đọc được lời nhắc trên máy này.").foregroundStyle(Color.warning)
       } else {
         Button {
-          editing = TankReminder(tankID: tank.id, due: Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now)
+          edit(TankReminder(tankID: tank.id, due: Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now))
         } label: {
           Label("Thêm lời nhắc", systemImage: "plus")
         }
@@ -213,47 +239,43 @@ struct TankCareSection: View {
     } header: {
       Text("Việc cần làm")
     } footer: {
-      Text("Lời nhắc lưu trên máy này.")
-      if items.contains(where: { $0.notify && !$0.finished }) {
-        if care.notificationsOff {
-          Text("AquaTome chưa được phép gửi thông báo.")
-          Button("Mở Cài đặt") {
-            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+      VStack(alignment: .leading, spacing: 4) {
+        Text("Lời nhắc lưu trên máy này.")
+        if items.contains(where: { $0.notify && !$0.finished }) {
+          if care.notificationsOff {
+            Text("AquaTome chưa được phép gửi thông báo.")
+            Button("Mở Cài đặt") {
+              if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+            .buttonStyle(.plain).foregroundStyle(.tint)
+            .accessibilityIdentifier("tank-reminder-settings")
+          } else if care.authorizationFailed {
+            Text("Chưa xin được quyền gửi thông báo.")
+            Button("Thử lại") { care.requestPermission() }
+              .buttonStyle(.plain).foregroundStyle(.tint)
+              .accessibilityIdentifier("tank-reminder-permission-retry")
           }
-        } else if care.authorizationFailed {
-          Text("Chưa xin được quyền gửi thông báo.")
-          Button("Thử lại") { care.requestPermission() }.accessibilityIdentifier("tank-reminder-permission-retry")
+          if care.schedulingFailed { Text("Chưa lên lịch được thông báo. Mở lại ứng dụng để thử lại.") }
         }
-        if care.schedulingFailed { Text("Chưa lên lịch được thông báo. Mở lại ứng dụng để thử lại.") }
       }
-    }
-    .onChange(of: care.notification, initial: true) {
-      guard let target = care.takeNotification(for: tank.id), editing?.id != target.id else { return }
-      if nextEditor != nil {
-        nextEditor = target
-      } else if editing == nil {
-        editing = target
-      } else {
-        nextEditor = target
-        editing = nil
-      }
-    }
-    .sheet(item: $editing, onDismiss: {
-      if let nextEditor {
-        self.nextEditor = nil
-        editing = nextEditor
-      }
-    }) { item in
-      TankReminderEditor(item: item, saved: items.contains(where: { $0.id == item.id }))
     }
   }
 }
 
-private struct TankReminderEditor: View {
+struct TankReminderEditor: View {
   @Environment(TanksModel.self) private var tanks
   @Environment(\.dismiss) private var dismiss
-  @State var item: TankReminder
+  @Environment(\.dynamicTypeSize) private var textSize
+  @State private var item: TankReminder
   let saved: Bool
+  private let originalDue: Date
+
+  init(item: TankReminder, saved: Bool) {
+    _item = State(initialValue: item)
+    originalDue = item.due
+    self.saved = saved
+  }
+
   @State private var failed = false
   @State private var deleting = false
 
@@ -264,7 +286,21 @@ private struct TankReminderEditor: View {
           ForEach(TankReminder.Kind.allCases, id: \.self) { kind in Text(kind.title.inApp).tag(kind) }
         }
         .accessibilityIdentifier("tank-reminder-kind")
-        DatePicker("Ngày nhắc", selection: $item.due)
+        if textSize.isAccessibilitySize {
+          VStack(alignment: .leading, spacing: 8) {
+            Text("Ngày nhắc").accessibilityHidden(true)
+            ViewThatFits(in: .horizontal) {
+              dateControl
+              dateControl.dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            }
+            DatePicker("Giờ", selection: $item.due, displayedComponents: .hourAndMinute)
+              .datePickerStyle(.compact).labelsHidden()
+              .accessibilityIdentifier("tank-reminder-time")
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+          DatePicker("Ngày nhắc", selection: $item.due)
+        }
         Picker("Nhắc lại sau khi làm", selection: $item.interval) {
           ForEach(TankReminder.Repeat.allCases, id: \.self) { interval in Text(interval.title.inApp).tag(interval) }
         }
@@ -275,8 +311,8 @@ private struct TankReminderEditor: View {
           LabeledContent("Lần làm gần nhất", value: last.formatted(.dateTime.day().month().year().hour().minute().locale(.app)))
         }
         if saved {
-          Section {
-            if !item.finished {
+          if !item.finished {
+            Section {
               Button("Đã làm") {
                 var completed = item
                 completed.complete(at: .now, in: .current)
@@ -284,6 +320,8 @@ private struct TankReminderEditor: View {
               }
               .accessibilityIdentifier("tank-reminder-done")
             }
+          }
+          Section {
             Button("Xóa lời nhắc", role: .destructive) { deleting = true }
               .confirmationDialog("Xóa lời nhắc?", isPresented: $deleting, titleVisibility: .visible) {
                 Button("Xóa", role: .destructive) {
@@ -294,29 +332,31 @@ private struct TankReminderEditor: View {
         }
         if failed { Text("Chưa lưu được lời nhắc. Thử lại.").foregroundStyle(Color.warning) }
         #if DEBUG
-        if tanks.care.testsPermission,
-           let other = tanks.care.items.first(where: { $0.tankID == item.tankID && $0.id != item.id }) {
-          Button {
-            tanks.care.openFromNotification(tankID: other.tankID, reminderID: other.id)
-          } label: { Text(verbatim: "Open other reminder") }
-          .accessibilityIdentifier("tank-reminder-test-notification")
-        }
+        TankReminderTestTap(tankID: item.tankID, excluding: item.id)
         #endif
       }
+      .modifier(ClearUnderTopBar(shown: true, ground: Color(.systemGroupedBackground)))
       .navigationTitle("Lời nhắc")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) { Button("Hủy") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
           Button("Lưu") {
-            if item.finished { item.reopen() }
+            if item.finished && item.due != originalDue { item.reopen() }
             finish { try tanks.care.save(item, tanks: tanks.tanks) }
           }
-          .disabled(item.due <= .now)
+          .disabled(item.due <= .now && (!saved || item.due != originalDue))
           .accessibilityIdentifier("tank-reminder-save")
         }
       }
     }
+  }
+
+  private var dateControl: some View {
+    DatePicker("Ngày nhắc", selection: $item.due, displayedComponents: .date)
+      .datePickerStyle(.compact).labelsHidden()
+      .fixedSize(horizontal: true, vertical: false)
+      .accessibilityIdentifier("tank-reminder-date")
   }
 
   private func finish(_ change: () throws -> Void) {
@@ -324,6 +364,28 @@ private struct TankReminderEditor: View {
     catch { failed = true }
   }
 }
+
+#if DEBUG
+/// Exercise the route used after iOS hands the app a tank and reminder ID, without presenting a system prompt.
+struct TankReminderTestTap: View {
+  let tankID: String
+  var excluding: UUID? = nil
+  @Environment(TanksModel.self) private var tanks
+  @Environment(\.openScreen) private var openScreen
+
+  var body: some View {
+    if tanks.care.testsPermission,
+       let target = tanks.care.items.first(where: { $0.tankID == tankID && $0.id != excluding && $0.kind == .trim }) {
+      Button {
+        if tanks.care.openFromNotification(tankID: target.tankID, reminderID: target.id) {
+          openScreen(.tanks(target.tankID))
+        }
+      } label: { Text(verbatim: "Open trimming reminder") }
+      .accessibilityIdentifier("tank-reminder-test-notification")
+    }
+  }
+}
+#endif
 
 private extension TankReminder.Kind {
   var title: LocalizedStringResource {

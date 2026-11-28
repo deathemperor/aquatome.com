@@ -176,7 +176,7 @@ struct AquaTomeApp: App {
       // Signed in: a change to the tanks goes to the account a moment later; coming to the front, the account's come back.
       .onChange(of: tanks.store) {
         account.changed()
-        tanks.care.refresh(tanks: tanks.tanks)
+        tanks.refreshReminders()
       }
       // Signed out or in: what the master button was still to send doesn't go (MasterModel.accountChanged).
       .onChange(of: account.user?.id) { master.accountChanged() }
@@ -187,7 +187,7 @@ struct AquaTomeApp: App {
         if phase == .background { chat.inFront(false) }
         guard phase == .active else { return }
         chat.inFront(true)
-        tanks.care.refresh(tanks: tanks.tanks)
+        tanks.refreshReminders()
         Task { await account.refresh() }
         // The index again if this run's is old (HandbookModel.staleAfter): what's new and the day's card come with it.
         Task { await handbook.cameToFront() }
@@ -213,9 +213,16 @@ struct AquaTomeApp: App {
       .task {
         notifications.received = { token in Task { await account.push.received(token) } }
         notifications.openReminder = { tank, id in
-          tanks.care.openFromNotification(tankID: tank, reminderID: id)
-          open(.tanks(tank))
+          if tanks.care.openFromNotification(tankID: tank, reminderID: id) {
+            open(.tanks(tank))
+          }
         }
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-open-tank-reminder-at-launch"),
+           let reminder = tanks.care.items.first(where: { $0.kind == .trim }) {
+          notifications.openReminder?(reminder.tankID, reminder.id)
+        }
+        #endif
         await OwnerNotifications.register(account.push)
       }
       // Whatever tab is showing: a light left on a test colour goes back to its schedule (LightsModel.leave).
@@ -279,7 +286,7 @@ struct AquaTomeApp: App {
     telemetry.speaks(to.code)
     handbook.speak(to.code)
     language.use(to)
-    tanks.care.refresh(tanks: tanks.tanks)
+    tanks.refreshReminders()
     // After the words: the press's end notification, waiting, in them.
     Task { await master.speaks() }
   }

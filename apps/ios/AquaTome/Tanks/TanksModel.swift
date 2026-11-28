@@ -35,6 +35,18 @@ final class TanksModel {
   init(file: URL = TanksModel.defaultFile()) {
     self.file = file
     load()
+    #if DEBUG
+    if ProcessInfo.processInfo.arguments.contains("-seed-tank-reminders"), let tank = tanks.first {
+      care.seedExamples(for: tank)
+    }
+    #endif
+  }
+
+  func refreshReminders() {
+    if problem == .unreadable { load() }
+    // Reconcile deletions only after reading the tank store.
+    guard canEdit else { return }
+    care.refresh(tanks: tanks)
   }
 
   var tanks: [Tank] { store.liveTanks }
@@ -232,9 +244,15 @@ final class TanksModel {
   }
 
   private func load() {
-    guard FileManager.default.fileExists(atPath: file.path) else { return } // none yet
-    // A file there that can't be read (or read yet) is kept as it is, like one that can't be understood.
-    do { store = try TankStore(data: Data(contentsOf: file)) } catch TankStoreError.unknownVersion { problem = .newerStore } catch { problem = .unreadable }
+    guard FileManager.default.fileExists(atPath: file.path) else { return }
+    do {
+      store = try TankStore(data: Data(contentsOf: file))
+      problem = nil
+    } catch TankStoreError.unknownVersion {
+      problem = .newerStore
+    } catch {
+      problem = .unreadable
+    }
   }
 
   static func defaultFile() -> URL {

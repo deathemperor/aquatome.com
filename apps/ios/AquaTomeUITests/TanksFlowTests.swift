@@ -252,10 +252,17 @@ final class TanksFlowTests: XCTestCase {
     XCTAssertTrue(reminder.waitForExistence(timeout: 5))
     let permission = app.staticTexts["tank-reminder-permission"]
     XCTAssertEqual(permission.label, "0")
+    let originalDue = reminder.label
     reminder.tap()
-    app.switches["tank-reminder-notify"].tap()
+    let notify = app.switches["tank-reminder-notify"]
+    XCTAssertTrue(notify.isHittable)
+    notify.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+    XCTAssertEqual(notify.value as? String, "1", "the switch didn't turn on")
     XCTAssertTrue(app.scrolledDown(to: done).isHittable)
     done.tap()
+    XCTAssertTrue(reminder.waitForExistence(timeout: 5))
+    XCTAssertNotEqual(reminder.label, originalDue, "completing the weekly reminder should change its due date")
+    XCTAssertFalse(reminder.label.contains("Đã làm"), "the next weekly occurrence should remain open")
     let asked = NSPredicate(format: "label == %@", "1")
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: asked, object: permission)], timeout: 5), .completed)
     let retry = app.buttons["tank-reminder-permission-retry"]
@@ -273,6 +280,7 @@ final class TanksFlowTests: XCTestCase {
     let water = app.buttons.matching(identifier: "tank-reminder")
       .matching(NSPredicate(format: "label CONTAINS %@", "Thay nước")).firstMatch
     XCTAssertTrue(water.waitForExistence(timeout: 5))
+    XCTAssertTrue(app.scrolledDown(to: water).isHittable)
     water.tap()
     let other = app.buttons["tank-reminder-test-notification"]
     XCTAssertTrue(app.scrolledDown(to: other).isHittable)
@@ -280,6 +288,42 @@ final class TanksFlowTests: XCTestCase {
     let kind = app.buttons["tank-reminder-kind"]
     let trimming = NSPredicate { _, _ in kind.exists && ((kind.value as? String) == "Cắt tỉa cây" || kind.label.contains("Cắt tỉa cây")) }
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: trimming, object: nil)], timeout: 10), .completed)
+
+    // The tank edit form also occupies this tank's sheet when the notification arrives.
+    app.buttons["Hủy"].tap()
+    app.buttons["edit"].tap()
+    XCTAssertTrue(app.buttons["save"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.scrolledDown(to: other).isHittable)
+    other.tap()
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: trimming, object: nil)], timeout: 10), .completed)
+    XCTAssertFalse(app.buttons["save"].exists, "the tank form kept the reminder from opening")
+  }
+
+  func testAReminderNotificationAtLaunchOpensItsTankAndEditor() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook",
+                           "-v2", "YES", "-seed-tanks", "two", "-seed-tank-reminders", "-open-tank-reminder-at-launch"]
+    app.launchForFlow()
+    let kind = app.buttons["tank-reminder-kind"]
+    XCTAssertTrue(kind.waitForExistence(timeout: 10), "the notification didn't present a reminder")
+    XCTAssertTrue((kind.value as? String) == "Cắt tỉa cây" || kind.label.contains("Cắt tỉa cây"),
+                  "the notification opened a different reminder")
+    app.buttons["Hủy"].tap()
+    XCTAssertTrue(app.navigationBars["Bể 60"].waitForExistence(timeout: 5), "the notification opened a different tank")
+  }
+
+  func testAnUnreadableTankStoreDoesNotReconcileReminders() {
+    var app = launch("-seed-tanks", "two", "-seed-tank-reminders", "-fake-tank-reminder-permission")
+    let refreshes = app.staticTexts["tank-reminder-refreshes"]
+    XCTAssertTrue(refreshes.waitForExistence(timeout: 5))
+    XCTAssertGreaterThan(Int(refreshes.label) ?? 0, 0, "a readable store should reconcile its reminders")
+    app.terminate()
+
+    app = launch(reset: false, "-seed-tanks", "unreadable", "-fake-tank-reminder-permission")
+    XCTAssertTrue(text(app, "Không đọc được các bể").waitForExistence(timeout: 5))
+    let blocked = app.staticTexts["tank-reminder-refreshes"]
+    XCTAssertTrue(blocked.exists)
+    XCTAssertEqual(blocked.label, "0", "an unreadable store can't tell which reminders to cancel")
   }
 
   private func launch(reset: Bool = true, _ args: String...) -> XCUIApplication {

@@ -867,17 +867,69 @@ final class PageShotsFlowTests: XCTestCase {
     snap("\(name)-03")
   }
 
-  @MainActor func testTheTankReminderEditor() {
-    let app = launch(dark: false, ["-seed-tanks", "two"], look: .v2)
-    app.openTab("Bể của tôi")
-    let tank = app.buttons["tank"].firstMatch
-    XCTAssertTrue(tank.waitForExistence(timeout: 5))
-    tank.tap()
+  func testTheTankReminderEditor() { shootReminders("tank-reminders-light") }
+  func testTheTankReminderEditorInTheDark() { shootReminders("tank-reminders-dark", dark: true) }
+  func testTheTankReminderEditorInTheLargestText() { shootReminders("tank-reminders-largest", size: largest) }
+  func testTheTankReminderEditorInTheDarkAtTheLargestText() { shootReminders("tank-reminders-dark-largest", dark: true, size: largest) }
+
+  private func shootReminders(_ name: String, dark: Bool = false, size: String? = nil) {
+    let openTank = { (app: XCUIApplication) in
+      app.openTab("Bể của tôi")
+      let tank = app.buttons["tank"].firstMatch
+      XCTAssertTrue(tank.waitForExistence(timeout: 5))
+      tank.tap()
+    }
+
+    let args = ["-seed-tanks", "life"]
+    var app = launch(dark: dark, size: size, args, look: .v2)
+    openTank(app)
     let add = app.buttons["tank-reminder-add"]
     XCTAssertTrue(app.scrolledDown(to: add).isHittable)
+    snap(name + "-empty")
     add.tap()
-    XCTAssertTrue(app.buttons["tank-reminder-save"].waitForExistence(timeout: 5))
-    capture(app, "tank-reminder-editor-light", dark: false, large: true, screens: 1)
+    var save = app.buttons["tank-reminder-save"]
+    XCTAssertTrue(save.waitForExistence(timeout: 5))
+    capture(app, name + "-add", dark: dark, large: true, screens: size == nil ? 1 : 3)
+    app.buttons["Hủy"].tap()
+    let life = app.buttons["life"].firstMatch
+    XCTAssertTrue(app.scrolledDown(to: life).isHittable)
+    snap(name + "-reference-list")
+    app.buttons["edit"].tap()
+    XCTAssertTrue(app.buttons["save"].waitForExistence(timeout: 5))
+    snap(name + "-reference-form")
+
+    app.terminate()
+    app = launch(dark: dark, size: size, args + ["-seed-tank-reminders", "-tank-reminder-notifications-off"], look: .v2)
+    openTank(app)
+    let rows = app.buttons.matching(identifier: "tank-reminder")
+    let overdue = rows.matching(NSPredicate(format: "label CONTAINS %@", "Thay nước")).firstMatch
+    let completed = rows.matching(NSPredicate(format: "label CONTAINS %@", "Đã làm")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: overdue).isHittable)
+    snap(name + "-populated")
+    XCTAssertTrue(app.scrolledDown(to: completed).isHittable)
+    snap(name + "-completed")
+    let settings = app.buttons["tank-reminder-settings"]
+    XCTAssertTrue(app.scrolledDown(to: settings).isHittable, "no Settings action while notification permission is denied")
+    snap(name + "-settings")
+    repeatUntil(overdue.isHittable, times: 8) { app.swipeDown(velocity: .slow) }
+    XCTAssertTrue(overdue.isHittable)
+    overdue.tap()
+    save = app.buttons["tank-reminder-save"]
+    XCTAssertTrue(save.waitForExistence(timeout: 5))
+    if size != nil {
+      let width = app.windows.firstMatch.frame
+      for id in ["tank-reminder-date", "tank-reminder-time"] {
+        let control = app.descendants(matching: .any)[id].firstMatch
+        XCTAssertTrue(control.exists, "\(id) is missing")
+        XCTAssertGreaterThanOrEqual(control.frame.minX, width.minX + 20, "\(id) extends past the form's left edge")
+        XCTAssertLessThanOrEqual(control.frame.maxX, width.maxX - 20, "\(id) extends past the form's right edge")
+      }
+    }
+    capture(app, name + "-edit", dark: dark, large: true, screens: size == nil ? 2 : 5)
+    if size != nil {
+      let delete = app.buttons["Xóa lời nhắc"]
+      XCTAssertTrue(app.scrolledDown(to: delete).isHittable, "delete is unreachable in the largest text")
+    }
   }
 
   private func snap(_ name: String) {

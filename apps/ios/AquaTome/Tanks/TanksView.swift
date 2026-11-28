@@ -90,6 +90,10 @@ struct TanksView: View {
       .background {
         // For the UI tests (debug builds only): the server has said whether it offers accounts, and to whom.
         if account.state != .unknown { Text(verbatim: "answered").font(.system(size: 1)).opacity(0.01).accessibilityIdentifier("account-answered") }
+        if tanks.care.testsPermission {
+          Text(verbatim: "\(tanks.care.refreshesForTests)").font(.system(size: 1)).opacity(0.01)
+            .accessibilityIdentifier("tank-reminder-refreshes")
+        }
       }
       #endif
       .modifier(ClearUnderLargeTitle(ground: Color(.systemGroupedBackground)))
@@ -158,12 +162,53 @@ private struct TankDetail: View {
   @Environment(TanksModel.self) private var tanks
   @Environment(HandbookModel.self) private var handbook
   @Environment(\.dismiss) private var dismiss
-  @State private var editing = false
+  @State private var sheet: DetailSheet?
+  @State private var dismissingSheet = false
   @State private var confirmDelete = false
-  @State private var lifeSheet: LifeSheet?
   /// The chat's check of this tank, opened from its answer.
   @State private var trial: TankTrial?
   @Environment(TelemetryModel.self) private var telemetry
+
+  private enum DetailSheet: Identifiable {
+    case editTank
+    case life(LifeSheet)
+    case reminder(TankReminder)
+
+    var id: String {
+      switch self {
+      case .editTank: "edit"
+      case .life(let life): "life:\(life.id)"
+      case .reminder(let reminder): "reminder:\(reminder.id)"
+      }
+    }
+  }
+
+  private var lifeSheet: Binding<LifeSheet?> {
+    Binding {
+      if case .life(let life) = sheet { return life }
+      return nil
+    } set: { sheet = $0.map(DetailSheet.life) }
+  }
+
+  private var presentedSheet: Binding<DetailSheet?> {
+    Binding { sheet } set: {
+      if $0 == nil && sheet != nil { dismissingSheet = true }
+      sheet = $0
+    }
+  }
+
+  private func openReminder() {
+    let care = tanks.care
+    guard let target = care.notification, target.tankID == id, !dismissingSheet else { return }
+    if case .reminder(let editing) = sheet, editing.id == target.id {
+      _ = care.takeNotification(for: id)
+    } else if sheet != nil {
+      dismissingSheet = true
+      sheet = nil
+    } else if let reminder = care.takeNotification(for: id) {
+      sheet = .reminder(reminder)
+    }
+  }
 
   var body: some View {
     ScrollViewReader { proxy in
@@ -191,9 +236,9 @@ private struct TankDetail: View {
           Text(f.isEmpty ? String(localized: "Chưa có kích thước.", bundle: .app) : f.joined(separator: " · ")).accessibilityIdentifier("facts")
           if let n = t.notes { Text(n).accessibilityIdentifier("notes") }
         }
-        TankCareSection(tank: t)
+        TankCareSection(tank: t) { sheet = .reminder($0) }
         // As the site lists them: fish (with how many), then plants, each opening its page (TankLife.swift).
-        TankLifeSections(tank: t, sheet: $lifeSheet)
+        TankLifeSections(tank: t, sheet: lifeSheet)
         // Whether its fish go together and fit the tank, as the site's tank-mates tool says (TankCheckView.swift): after
         // them, so a long answer never hides what's in the tank.
         TankCheckSection(tank: t, trial: trial)
@@ -222,9 +267,19 @@ private struct TankDetail: View {
       .navigationTitle(t.name)
       // Fish and plants are named from the handbook's index, which may not be loaded yet if the Tìm tab wasn't opened.
       .task { if !t.species.isEmpty || !t.plants.isEmpty || !t.unlisted.isEmpty { await handbook.appear() } }
-      .toolbar { Button("Sửa") { editing = true }.accessibilityIdentifier("edit") }
-      .sheet(isPresented: $editing) { TankForm(editing: t).ownerScreen("sheet tank-form") }
-      .sheet(item: $lifeSheet) { LifeSheetView(sheet: $0, tankId: t.id).ownerScreen("sheet tank-life") }
+      .toolbar { Button("Sửa") { sheet = .editTank }.accessibilityIdentifier("edit") }
+      .onChange(of: tanks.care.notification, initial: true) { openReminder() }
+      .sheet(item: presentedSheet, onDismiss: {
+        dismissingSheet = false
+        openReminder()
+      }) { shown in
+        switch shown {
+        case .editTank: TankForm(editing: t).ownerScreen("sheet tank-form")
+        case .life(let life): LifeSheetView(sheet: life, tankId: t.id).ownerScreen("sheet tank-life")
+        case .reminder(let item):
+          TankReminderEditor(item: item, saved: tanks.care.items.contains { $0.id == item.id }).ownerScreen("sheet tank-reminder")
+        }
+      }
     } else {
       ContentUnavailableView("Bể này đã bị xóa.", systemImage: "trash")
     }

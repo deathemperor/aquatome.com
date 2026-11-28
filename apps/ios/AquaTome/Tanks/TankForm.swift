@@ -56,6 +56,9 @@ struct TankForm: View {
         if failed {
           Text("Chưa lưu được thay đổi. Thử lại.").foregroundStyle(Color.warning)
         }
+        #if DEBUG
+        if let editing { TankReminderTestTap(tankID: editing.id) }
+        #endif
       }
       .modifier(ClearUnderTopBar(shown: true, ground: Color(.systemGroupedBackground)))
       .navigationTitle(editing == nil ? "Thêm bể" : "Sửa")
