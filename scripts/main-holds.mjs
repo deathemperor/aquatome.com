@@ -139,8 +139,8 @@ const withHarm = held => (held ? { ...held, checks: [...new Set([...held.checks,
 
 // Check review coverage with the gate’s loader. The small content tree contains only the candidate pages, their entities,
 // and the inputs that select their text. Read it from HEAD before any holds are written to the worktree.
-function publishedReviews(candidates, fit, previous, outgoing) {
-  if (!candidates.length) return { reviews: {}, newlyVisible: [], textChanged: [], sectionsExposed: [] }
+function publishedReviews(candidates, fit, previous, outgoing, run) {
+  if (!candidates.length) return { reviews: {}, newlyVisible: [], comparedMain: [], sameMain: [], needsFreshReview: [] }
   const root = mkdtempSync(join(tmpdir(), 'aq-publish-fit-'))
   const engine = fileURLToPath(new URL('../packages/engine/', import.meta.url))
   const paths = candidates.map(c => c.f)
@@ -158,9 +158,10 @@ function publishedReviews(candidates, fit, previous, outgoing) {
   try {
     const current = copy('HEAD', root)
     const before = previous && { root: copy(previous.rev, join(root, 'before')), fit: select(previous.fit) }
+    const runRoot = run && copy(run, join(root, 'run'))
     const langs = [...new Set(paths.map(f => FILE.exec(f)[3]))]
     const request = join(root, 'reviews.json')
-    writeFileSync(request, JSON.stringify({ current: select(fit), before, cards: candidates.filter(c => c.checkCardCountry).map(c => c.key) }))
+    writeFileSync(request, JSON.stringify({ current: select(fit), before, runRoot }))
     const stdout = execFileSync(process.execPath, ['--import', 'tsx', 'scripts/publish-fit-hashes.ts', current, request, ...langs], { cwd: engine, encoding: 'utf8' })
     return JSON.parse(stdout)
   } finally {
@@ -228,17 +229,17 @@ function recoveryHolds(main, run, changed, readAt, unread) {
   atAll('HEAD', paths)
   const candidates = paths.map(f => {
     const [, kind, id, lang] = FILE.exec(f)
-    return { f, key: `${lang}/${kind}/${id}`, checkCardCountry: cardCountries.has(dirOf(f)), hand: manual.get(f), ours: at('HEAD', f) }
+    return { f, key: `${lang}/${kind}/${id}`, hand: manual.get(f), ours: at('HEAD', f) }
   })
-  const { reviews, newlyVisible, textChanged } = publishedReviews(candidates.filter(c =>
+  const { reviews, newlyVisible, comparedMain, sameMain } = publishedReviews(candidates.filter(c =>
     !c.hand && at('HEAD', `${dirOf(c.f)}/entity.json`)
   ), fit, { rev: main, fit: prior })
-  const opened = new Set(newlyVisible), wordsChanged = new Set(textChanged)
+  const opened = new Set(newlyVisible), compared = new Set(comparedMain), unchanged = new Set(sameMain)
   const written = new Map(), harmed = new Set()
   for (const { f, key, hand, ours } of candidates) {
     const review = reviews[key]
     const theirs = changed.has(f) ? at(main, f) : undefined
-    const mainText = theirs && !wordsChanged.has(key) && same(readAt('HEAD', f, ours), readAt(main, f, theirs))
+    const mainText = theirs && (compared.has(key) ? unchanged.has(key) : same(readAt('HEAD', f, ours), readAt(main, f, theirs)))
     const opening = !theirs || !!theirs.held || restored.has(dirOf(f)) || opened.has(key)
     const call = !opening && !mainText ? review?.liveEdit : undefined
     if (!hand && call?.action === 'revert') {
@@ -301,13 +302,14 @@ function main() {
   const withSelection = (list, a, b) => [...new Set([...list, ...[...selectionChanged(a, b)].flatMap(d => files(d))])]
   const changed = new Set(different(main, 'HEAD'))
   const unread = { checks: [], at: new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10) }
-  const sourceChanges = new Set()
   if (run) {
     for (const f of withSelection([...changed], main, 'HEAD')) changed.add(f)
     if (mode === 'recovery') return recoveryHolds(main, run, changed, readAt, unread)
+    for (const file of changedContent(main, 'HEAD')) {
+      if (ENTITY.test(file)) for (const f of files(dirOf(file))) changed.add(f)
+    }
     if (!same(at(main, SOURCES), at('HEAD', SOURCES))) {
       for (const dir of changedSourcePages(main)) {
-        sourceChanges.add(dir)
         for (const f of files(dir)) changed.add(f)
       }
     }
@@ -351,13 +353,16 @@ function main() {
     const release = mainRead && mainText && !theirs.held && (ours.held || mine?.held)
     const opening = !theirs || !!theirs.held || release
     const savedReview = !ours.held && theirs && !mainText && mainRecord && recordWon
-    comparisons.push({ f, key, ours, theirs, mine, mainRead, mainText, runText, opening, proof: run && (release || savedReview) })
+    comparisons.push({ f, key, ours, theirs, mine, mainRead, mainText, runText, opening, release, proof: run && (release || savedReview) })
   }
-  const { reviews } = publishedReviews(comparisons.filter(c => c.proof && typeof fit.head[c.key]?.hash === 'string'), fit.head)
-  for (const { f, key, ours, theirs, mine, mainRead, mainText, runText, opening, proof } of comparisons) {
+  const { reviews, sameMain } = publishedReviews(comparisons.filter(c => c.proof && typeof fit.head[c.key]?.hash === 'string'), fit.head, { rev: main, fit: fit.main })
+  const unchanged = new Set(sameMain)
+  for (const { f, key, ours, theirs, mine, mainRead, mainText: rawMainText, runText, opening, release, proof } of comparisons) {
+    const mainText = rawMainText || unchanged.has(key)
     const review = reviews[key]
     const blocking = opening ? review?.checks : review?.always
-    if (proof && (!review || blocking?.length)) {
+    const alreadyOpen = !release && unchanged.has(key) && !theirs.held
+    if (proof && !alreadyOpen && (!review || blocking?.length)) {
       const held = ours.held ?? mine?.held ?? (mainText ? theirs.held : undefined) ?? unread
       const checks = blocking?.length ? [...new Set([...held.checks, ...blocking])].sort() : held.checks
       const next = { ...held, checks }
@@ -421,19 +426,16 @@ function main() {
       : written.get(f)?.[1] ?? at(taken.has(f) ? main : 'HEAD', f)]))
     const candidates = all.filter(f => !manual.has(f) && at('HEAD', `${dirOf(f)}/entity.json`)).map(f => {
       const [, kind, id, lang] = FILE.exec(f)
-      const oldEntity = kind === 'cards' ? at(run, `${dirOf(f)}/entity.json`) : undefined
-      return { f, key: `${lang}/${kind}/${id}`, checkCardCountry: !!oldEntity &&
-        oldEntity.event?.country !== at('HEAD', `${dirOf(f)}/entity.json`)?.event?.country }
+      return { f, key: `${lang}/${kind}/${id}` }
     })
-    const { reviews: finalReviews, newlyVisible, sectionsExposed } = publishedReviews(candidates, fit.head, { rev: run, fit: at(run, FIT) ?? {} }, outgoing)
-    const exposed = new Set([...newlyVisible, ...sectionsExposed])
+    const { reviews: finalReviews, sameMain, needsFreshReview } = publishedReviews(candidates, fit.head, { rev: main, fit: fit.main }, outgoing, run)
+    const unchanged = new Set(sameMain), unchecked = new Set(needsFreshReview)
     for (const { f, key } of candidates) {
       const page = outgoing.get(f), review = finalReviews[key]
       let hold = page.held
       if (review?.checks.includes('harm')) hold = withHarm(hold ?? at('HEAD', f)?.held ?? unread)
-      else if (!hold && exposed.has(key)) {
-        const prior = at(main, f)
-        const alreadyPublished = prior && !prior.held && !sourceChanges.has(dirOf(f)) && same(readAt(main, f, prior), readAt('HEAD', f, page))
+      else if (!hold && unchecked.has(key)) {
+        const alreadyPublished = unchanged.has(key) && !at(main, f)?.held
         if (!alreadyPublished && (!review || review.checks.length)) hold = { ...unread, checks: review?.checks ?? [] }
       }
       if (same(hold, page.held)) continue
