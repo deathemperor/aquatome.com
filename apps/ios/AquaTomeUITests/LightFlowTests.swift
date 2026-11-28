@@ -1145,7 +1145,7 @@ final class LightFlowTests: XCTestCase {
     let out = app.descendants(matching: .any)["sign-out"].firstMatch
     repeatUntil(out.exists && out.isHittable, times: 10) { app.swipeUp() }
     out.tap()
-    XCTAssertTrue(app.descendants(matching: .any)["apple-sign-in"].firstMatch.waitForExistence(timeout: 10), "not signed out")
+    XCTAssertTrue(app.signedOut(), "not signed out")
     XCTAssertLessThan(Date().timeIntervalSince(red), 60, "signed out after green's turn: the check proves nothing")
     app.closeAccount()
     // Past green's turn (red's 3 s, then the minute's gap): the lamp was started once, for red.
@@ -1166,7 +1166,7 @@ final class LightFlowTests: XCTestCase {
     let out = app.descendants(matching: .any)["sign-out"].firstMatch
     repeatUntil(out.exists && out.isHittable, times: 10) { app.swipeUp() }
     out.tap()
-    XCTAssertTrue(app.descendants(matching: .any)["apple-sign-in"].firstMatch.waitForExistence(timeout: 10), "not signed out")
+    XCTAssertTrue(app.signedOut(), "not signed out")
     app.closeAccount()
     app.openTab("Đèn")
     wait(app, "lamp-stops", NSPredicate(format: "label == '1'"), "red stopped at the sign-out", file: #filePath, line: #line)

@@ -51,6 +51,22 @@ extension XCUIApplication {
     }
     return e
   }
+
+  /// Apple's button on the Tài khoản sheet, signed out. Signed out at the sheet's foot (`sign-out` scrolled to), its ways
+  /// to sign in are at its top, which a sheet this long no longer draws from there (as AccountFlowTests' `reached`).
+  func signedOut() -> Bool {
+    let apple = descendants(matching: .any).matching(identifier: "apple-sign-in").firstMatch
+    // Landed first, within main's 10 s: "Đăng xuất" is drawn only while signed in. Only then scrolled back up, so a drag
+    // never reaches the sheet's top before the sign-out has landed and pulls the sheet down (Fable, 21 Nov).
+    guard descendants(matching: .any).matching(identifier: "sign-out").firstMatch.waitForNonExistence(timeout: 10) else { return apple.exists }
+    if apple.waitForExistence(timeout: 2) { return true }
+    repeatUntil(apple.exists, times: 8) {
+      coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).press(
+        forDuration: 0.05, thenDragTo: coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)), withVelocity: .fast,
+        thenHoldForDuration: 0.2)
+    }
+    return apple.exists
+  }
 }
 
 /// `step` until `done`, at most `times` times. `done` is asked before each step and not again once it holds: a
