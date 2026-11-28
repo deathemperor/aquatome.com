@@ -14,15 +14,16 @@ const { current, before, runRoot } = json(requestFile) as {
   current: FitState; before?: { root: string; fit: FitState }; runRoot?: string
 }
 const langs = LANGS.filter(lang => requested.includes(lang))
-const load = async (path: string) => [...await loadPages(path, langs), ...await loadCards(path, langs)]
+const load = async (path: string) => [...await loadPages(path, langs, { publication: true }), ...await loadCards(path, langs)]
 const pages = before || Object.keys(current).length ? await load(root) : []
 const oldPages = new Map(before && pages.length ? (await load(before.root)).map(p => [fitKey(p), p]) : [])
 const runPages = new Map(runRoot && pages.length ? (await load(runRoot)).map(p => [fitKey(p), p]) : [])
 const newlyVisible: string[] = [], comparedMain: string[] = [], sameMain: string[] = [], needsFreshReview: string[] = []
 // Keep the raw hash for matching saved reads. Publication decisions use the sections the build actually displays.
 const publicText = (page: Page) => {
-  const fields = page.fields.filter(field => !field.field.startsWith('sections.') || Object.hasOwn(page.en ?? {}, field.field))
-  return fields.length === page.fields.length ? page : { ...page, fields }
+  const { publicFields: fields } = page
+  return !fields || fields.length === page.fields.length && fields.every((field, i) =>
+    field.field === page.fields[i]?.field && field.html === page.fields[i]?.html) ? page : { ...page, fields }
 }
 const shownIn = (path: string, page: Page) => page.kind !== 'cards' ||
   cardShownIn(CardSchema.parse(json(join(path, 'cards', page.id, 'entity.json'))), page.lang)
@@ -33,13 +34,17 @@ function publicReview(raw: Page, visible: Page, entry?: FitEntry): FitEntry | un
   const words = (page: Page) => fitText(page).parts.map(part => norm(part.text))
   const all = words(raw), shown = words(visible)
   const shownFields = new Set(fitText(visible).parts.map(part => part.field))
-  const hiddenParts = new Set(fitText(raw).parts.filter(part => !shownFields.has(part.field)).map(part => part.id))
+  const hiddenParts = new Map(fitText(raw).parts.filter(part => !shownFields.has(part.field)).map(part => [part.id, norm(part.text)]))
   const relevant = (quote: string) => {
     const q = norm(quote)
     return !q || shown.some(part => part.includes(q)) || !all.some(part => part.includes(q))
   }
+  const shownFinding = (finding: FitEntry['findings'][number]) => {
+    const quote = norm(finding.quote)
+    return (!quote || !hiddenParts.get(finding.part)?.includes(quote)) && relevant(finding.quote)
+  }
   // A recorded finding or dose can be attached to a quote the public page never showed.
-  return { ...entry, findings: (entry.findings ?? []).filter(f => !hiddenParts.has(f.part) && relevant(f.quote)), products: (entry.products ?? []).filter(relevant),
+  return { ...entry, findings: (entry.findings ?? []).filter(shownFinding), products: (entry.products ?? []).filter(relevant),
     ...(entry.doses ? { doses: entry.doses.filter(d => relevant(d.quote)) } : {}) }
 }
 const results = pages.flatMap(page => {

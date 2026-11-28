@@ -38,6 +38,7 @@ type Side = { held?: Held; body?: string; sections?: Record<string, string>; ext
 const KINDS = {
   guides: { dir: 'content/guides/youtube-x', key: 'vi/guides/youtube-x' },
   species: { dir: 'content/species/ca-x', key: 'vi/species/ca-x' },
+  plants: { dir: 'content/plants/cay-x', key: 'vi/plants/cay-x' },
   cards: { dir: 'content/cards/the-x', key: 'vi/cards/the-x' },
 }
 
@@ -69,7 +70,8 @@ function push(kind: keyof typeof KINDS, sides: { base: Side; main: Side; run: Si
     ...(includeFit ? { 'engine-state/_fit.json': fit(s) } : {}),
     ...s.files,
   })
-  const entity = kind === 'cards' ? JSON.parse(eventCard('TH')) : { ...JSON.parse(fixtureJson(kind === 'guides' ? 'guides/youtube-r53ZQW0m8VM/entity.json' : 'species/paracheirodon-innesi/entity.json')), id: pageDir.split('/').at(-1) }
+  const example = { guides: 'guides/youtube-r53ZQW0m8VM', species: 'species/paracheirodon-innesi', plants: 'plants/cryptocoryne-wendtii' }
+  const entity = kind === 'cards' ? JSON.parse(eventCard('TH')) : { ...JSON.parse(fixtureJson(`${example[kind]}/entity.json`)), id: pageDir.split('/').at(-1) }
   if (kind === 'species') entity.sections = [{ ...entity.sections[0], source: 'youtube' }]
   const seedEntity = write({ [`${pageDir}/entity.json`]: JSON.stringify(entity) })
   const pushFn = readFileSync(join(ROOT, 'scripts/engine-cycle.sh'), 'utf8').match(/^push\(\) \{[\s\S]*?^\}$/m)![0]
@@ -906,7 +908,7 @@ test('a fresh push checks a concurrent rewrite when only the run enabled the sou
   expect(r.pushed.held?.checks).toEqual([])
 })
 
-test.each(['hidden edit', 'new public finding'] as const)('recovery distinguishes stored text from visible text for a %s', change => {
+test.each(['hidden edit', 'new public finding', 'finding with an incorrect hidden part'] as const)('recovery distinguishes stored text from visible text for a %s', change => {
   const fish = JSON.parse(fixtureJson('species/paracheirodon-innesi/entity.json'))
   const entity = { ...fish, id: 'ca-x', sections: [
     { ...fish.sections[0], source: 'youtube' },
@@ -923,11 +925,47 @@ test.each(['hidden edit', 'new public finding'] as const)('recovery distinguishe
   const hidden = change === 'hidden edit'
   const proposed = hidden
     ? { ...sections, 'maintenance:aquatome': '<p>Chăm cây mỗi tuần.</p>' }
-    : { ...sections, 'quickFacts:youtube': '<p>Hãy mua ở cửa hàng của tôi.</p>' }
-  const fit = hidden ? oldFit : { ...heldFor('source'), hash: hash(proposed), quote: 'cửa hàng của tôi', part: 'P1' }
+    : { ...sections, 'quickFacts:youtube': '<p>Chỗ bán bên kia đường.</p>' }
+  const fit = hidden ? oldFit : { ...heldFor('source'), hash: hash(proposed), quote: 'bên kia đường', part: change === 'new public finding' ? 'P1' : 'P2' }
   const r = push('species', { base: main, main, run: { sections: proposed, files, fit } }, { kept: true, mainDidNotMove: true })
   expect(r.out).toContain(hidden ? 'CODE 0' : 'CODE 1')
   expect(r.pushed.sections).toEqual(hidden ? proposed : sections)
+  expect(r.pushed.held).toBeUndefined()
+})
+
+test('a fresh merge checks a plant fact enabled by a card change', () => {
+  const path = 'content/plants/cay-x/entity.json'
+  const plant = JSON.parse(fixtureJson('plants/cryptocoryne-wendtii/entity.json'))
+  const entity = { ...plant, id: 'cay-x', sections: [{ ...plant.sections[0], source: 'youtube', html: '<ul><li>CO2 demand: Low</li></ul>' }] }
+  const files = { [path]: JSON.stringify({ ...entity, co2: 'none' }) }
+  const sections = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li></ul>' }
+  const edited = { 'quickFacts:youtube': '<ul><li>Cần ít CO₂.</li></ul>' }
+  const r = push('plants', {
+    base: { sections, files },
+    main: { sections: edited, files },
+    run: { sections, files: { [path]: JSON.stringify({ ...entity, co2: 'optional' }) } },
+  })
+  expect(r.out).toContain('CODE 0')
+  expect(r.pushed.sections).toEqual(edited)
+  expect(r.pushed.held?.checks).toEqual([])
+})
+
+test('a recovered hidden edit keeps main’s concurrent public edit open', () => {
+  const fish = JSON.parse(fixtureJson('species/paracheirodon-innesi/entity.json'))
+  const entity = { ...fish, id: 'ca-x', sections: [
+    { ...fish.sections[0], source: 'youtube' },
+    { ...fish.sections[0], key: 'maintenance', source: 'aquatome' },
+  ] }
+  const files = { 'content/species/ca-x/entity.json': JSON.stringify(entity) }
+  const sections = { 'quickFacts:youtube': '<p>Cá cỡ nhỏ.</p>', 'maintenance:aquatome': '<p>Bể có cây.</p>' }
+  const visible = '<p>Cá thường bơi gần cây.</p>', hidden = '<p>Thả cá vào bể có cây.</p>'
+  const r = push('species', {
+    base: { sections, files },
+    main: { sections: { ...sections, 'quickFacts:youtube': visible }, files },
+    run: { sections: { ...sections, 'maintenance:aquatome': hidden }, files },
+  }, { kept: true })
+  expect(r.out).toContain('CODE 0')
+  expect(r.pushed.sections).toEqual({ 'quickFacts:youtube': visible, 'maintenance:aquatome': hidden })
   expect(r.pushed.held).toBeUndefined()
 })
 

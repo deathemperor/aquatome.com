@@ -1,6 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { CardTextSchema, controlOf, LANGS, loadAll, SECTION_ORDER, type Content, type DataCardField, type Lang, type Translation, type WrittenLang } from '@aq/schema'
+import { CardTextSchema, controlOf, dropCardRepeats, dropLowCo2, dropOffItems, LANGS, loadAll, SECTION_ORDER, type Content, type DataCardField, type Lang, type Section, type Translation, type WrittenLang } from '@aq/schema'
 import { LANG } from '@aq/schema/langs'
 
 /** The kinds of page that carry written text (places and taxa pages are lists). */
@@ -12,6 +12,8 @@ export type CardValue = { field: DataCardField; source: string; value: number | 
 
 /** One published page as a reader gets it: its title, its text in reading order, its photo captions and data card. */
 export type Page = {
+  /** Rendered section text for publication comparisons. The gate still hashes the original translation fields. */
+  publicFields?: Page['fields']
   lang: Lang
   kind: PageKind
   id: string
@@ -92,6 +94,15 @@ const textOf = (t: Extra, sections: Record<string, string> = {}) => ({
   // A guide's, breed's or product's summary and FAQ are plain text on the page.
   lines: [...(t.summary ?? []).map((s, i) => ({ field: `summary.${i}`, text: s })), ...(t.faq ?? []).flatMap((f, i) => [{ field: `faq.${i}.q`, text: f.q }, { field: `faq.${i}.a`, text: f.a }])],
 })
+/** The rows displayed by the site and app's section-parts.ts, using the same schema filters. */
+const publicFields = (t: Translation, sections: Section[], quickFacts: (section: Section, html: string) => string) =>
+  textOf(t, Object.fromEntries(sections.flatMap(section => {
+    const key = `${section.key}:${section.source}`
+    const text = t.sections[key]
+    if (!text) return []
+    const html = section.key === 'quickFacts' ? quickFacts(section, text) : text
+    return html ? [[key, html]] : []
+  }))).fields
 /** The Latin names among a page's other names: "Corydoras paleatus", a cultivar's "Echinodorus 'Vesuvius'". */
 const latin = (names: string[]) => names.filter(n => /^[A-Z][a-z]+ (?:[a-z]{3,}|['‘’"][A-Z])/.test(n))
 const commonsFile = (sourceUrl = '') => {
@@ -112,7 +123,7 @@ export const reviewLines = (t: Pick<Translation, 'reviews' | 'tested'>) => [
 ]
 
 /** Every published page in a language, from the content a public build reads (loadAll), in a stable order. */
-export function pagesOf(lang: Lang, c: Content): Page[] {
+export function pagesOf(lang: Lang, c: Content, publication = false): Page[] {
   const base = (kind: SitePageKind, id: string, slug: string, title: string) => ({ lang, kind, id, title, path: pagePath(lang, kind, slug) })
   const card = (dc: Content['species'][number]['dataCard']): CardValue[] =>
     Object.entries(dc).flatMap(([field, vs]) => (vs ?? []).map(v => ({ field: field as DataCardField, source: v.source, value: v.value })))
@@ -122,11 +133,15 @@ export function pagesOf(lang: Lang, c: Content): Page[] {
       captions: captionsOf([...s.photos, ...(c.galleries[s.id] ?? [])]), own: s.photos.map(x => x.url), gallery: (c.galleries[s.id] ?? []).map(x => x.url), sci: s.scientificName, latinNames: latin(s.t.altNames), card: card(s.dataCard),
       family: s.family, ...(s.lNumber ? { lNumber: s.lNumber } : {}),
       en: Object.fromEntries(s.sections.map(x => [`sections.${x.key}:${x.source}`, x.html])),
+      ...(publication ? { publicFields: publicFields(s.t, s.sections,
+        (section, html) => dropOffItems(s.dataCard, section.source, dropCardRepeats(section.html, html, section.source, s.dataCard))) } : {}),
     })),
     ...c.plants.map(p => ({
       ...base('plants', p.id, p.t.slug, p.t.name), ...textOf(p.t, p.t.sections), ...(p.t.nameFixed ? { nameFixed: true } : {}),
       captions: captionsOf([...p.photos, ...(c.galleries[p.id] ?? [])]), sci: p.scientificName, latinNames: latin(p.t.altNames), card: [],
       en: Object.fromEntries(p.sections.map(x => [`sections.${x.key}:${x.source}`, x.html])),
+      ...(publication ? { publicFields: publicFields(p.t, p.sections,
+        (section, html) => p.co2 ? dropLowCo2(section.html, html, p.co2) : html) } : {}),
     })),
     ...c.guides.map(g => ({ ...base('guides', g.id, g.t.slug, g.t.name), ...textOf(g.t), ...(g.t.nameFixed ? { nameFixed: true } : {}), ...(g.t.chapters?.length ? { chapters: g.t.chapters } : {}), captions: captionsOf(g.photos), latinNames: [], card: [], origin: { source: g.source, url: g.sourceUrl }, ...(g.video ? { credited: [g.video.channel] } : {}) })),
     ...c.breeds.map(b => ({
@@ -170,10 +185,10 @@ export async function fixedParts(dir: string): Promise<Set<string>> {
   return new Set((e.sections ?? []).filter(s => s.fixed).map(s => `sections.${s.key}:${s.source}`))
 }
 
-export async function loadPages(contentRoot: string, langs: readonly Lang[] = LANGS): Promise<Page[]> {
+export async function loadPages(contentRoot: string, langs: readonly Lang[] = LANGS, { publication = false } = {}): Promise<Page[]> {
   const picks = JSON.parse(await readFile(join(contentRoot, '..', 'engine-state', '_photo-head-picks.json'), 'utf8').catch(() => '{}')) as Record<string, string>
   const out: Page[] = []
-  for (const lang of langs) for (const p of pagesOf(lang, await loadAll({ root: contentRoot, lang, publicBuild: true }))) {
+  for (const lang of langs) for (const p of pagesOf(lang, await loadAll({ root: contentRoot, lang, publicBuild: true }), publication)) {
     const picked = picks[`${p.kind}/${p.id}`]
     out.push(picked ? { ...p, picked } : p)
   }

@@ -355,7 +355,10 @@ function main() {
     const savedReview = !ours.held && theirs && !mainText && mainRecord && recordWon
     comparisons.push({ f, key, ours, theirs, mine, mainRead, mainText, runText, opening, release, proof: run && (release || savedReview) })
   }
-  const { reviews, sameMain } = publishedReviews(comparisons.filter(c => c.proof && typeof fit.head[c.key]?.hash === 'string'), fit.head, { rev: main, fit: fit.main })
+  // A merge of raw sections can be identical to main's public text. Compare it before writing an unread hold.
+  const toCompare = comparisons.filter(c => c.proof && typeof fit.head[c.key]?.hash === 'string' ||
+    c.mine && both.has(c.f) && !c.mainText && !c.runText && at('HEAD', `${dirOf(c.f)}/entity.json`))
+  const { reviews, sameMain } = publishedReviews(toCompare, fit.head, { rev: main, fit: fit.main })
   const unchanged = new Set(sameMain)
   for (const { f, key, ours, theirs, mine, mainRead, mainText: rawMainText, runText, opening, release, proof } of comparisons) {
     const mainText = rawMainText || unchanged.has(key)
