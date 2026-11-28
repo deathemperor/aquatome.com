@@ -35,6 +35,7 @@ private struct OwnerReports: ViewModifier {
 
   func body(content: Content) -> some View {
     content
+      .environment(overlay)
       .onChange(of: account.owner.isOwner == true && account.user != nil, initial: true) { _, isOwner in
         overlay.show(isOwner ? account.owner : nil, place: place)
       }
@@ -71,7 +72,7 @@ private final class OwnerReportWindow: UIWindow {}
 
 @MainActor
 @Observable
-private final class OwnerReportOverlay {
+final class OwnerReportOverlay {
   /// A screenshot was just taken: the button offers it in words, for a few seconds.
   fileprivate var offering = false
   private var owner: OwnerAccess?
@@ -82,6 +83,7 @@ private final class OwnerReportOverlay {
   private var offered: (jpeg: Data?, place: OwnerReportPlace)?
   private var offerEnds: Task<Void, Never>?
   private var watching: NSObjectProtocol?
+  private var toolbarButtons: Set<UUID> = []
 
   fileprivate static let size = CGSize(width: 48, height: 48)
   private static let offerSize = CGSize(width: 190, height: 48)
@@ -110,8 +112,8 @@ private final class OwnerReportOverlay {
     let host = UIHostingController(rootView: OwnerReportButton(overlay: self))
     host.view.backgroundColor = .clear
     window.rootViewController = host
-    window.isHidden = false
     buttonWindow = window
+    updateButtonVisibility()
     position(window, offering: false)
     watching = NotificationCenter.default.addObserver(forName: UIApplication.userDidTakeScreenshotNotification, object: nil, queue: .main) { [weak self] _ in
       MainActor.assumeIsolated { self?.screenshotTaken() }
@@ -139,6 +141,15 @@ private final class OwnerReportOverlay {
 
   fileprivate func fit() {
     if let buttonWindow { position(buttonWindow, offering: offering) }
+  }
+
+  func showInToolbar(_ id: UUID, visible: Bool) {
+    if visible { toolbarButtons.insert(id) } else { toolbarButtons.remove(id) }
+    updateButtonVisibility()
+  }
+
+  private func updateButtonVisibility() {
+    buttonWindow?.isHidden = sheetWindow != nil || !toolbarButtons.isEmpty
   }
 
   private func position(_ window: UIWindow, offering: Bool) {
@@ -202,9 +213,28 @@ private final class OwnerReportOverlay {
     window?.rootViewController?.dismiss(animated: true) { [weak self] in
       window?.isHidden = true
       self?.sheetWindow = nil
-      self?.buttonWindow?.isHidden = false
+      self?.updateButtonVisibility()
       OwnerShot.appWindow?.makeKey()
     }
+  }
+}
+
+/// The overview's report control sits beside its bell, clear of the figures and the last row.
+struct OwnerReportToolbarButton: View {
+  let covered: Bool
+  @Environment(OwnerReportOverlay.self) private var overlay
+  @State private var id = UUID()
+
+  var body: some View {
+    Button { overlay.tapped() } label: {
+      Image(systemName: overlay.offering ? "photo.on.rectangle.angled" : "exclamationmark.bubble.fill")
+    }
+    .accessibilityLabel(Text(verbatim: "Báo lỗi màn hình này"))
+    .accessibilityValue(Text(verbatim: overlay.offering ? "ảnh vừa chụp" : ""))
+    .accessibilityIdentifier("owner-report")
+    .onAppear { overlay.showInToolbar(id, visible: !covered) }
+    .onChange(of: covered) { overlay.showInToolbar(id, visible: !covered) }
+    .onDisappear { overlay.showInToolbar(id, visible: false) }
   }
 }
 

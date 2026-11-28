@@ -30,6 +30,7 @@ struct OwnerScreen: View {
 
   var body: some View {
     let owner = account.owner
+    let overview = key.isEmpty && !needs
     let shown = owner.isOwner == true && account.user != nil
     let draw = OwnerDraw(key: key, period: section?.period, working: working, run: run, send: send, open: { at = $0 },
                          item: { handbook.item(at: $0) ?? handbook.item(at: "/vi" + $0) }, site: owner.page)
@@ -51,7 +52,8 @@ struct OwnerScreen: View {
         .padding(.horizontal)
         .padding(.bottom)
       }
-      .clearOfOwnerReport()
+      .accessibilityIdentifier(overview ? "owner-overview-scroll" : "owner-section-scroll")
+      .clearOfOwnerReport(overview ? [] : .bottom)
       .background(Color(uiColor: .systemGroupedBackground))
       // Read the first time: at the heading the link named.
       .onChange(of: section == nil) { if let anchor { proxy.scrollTo(anchor, anchor: .top) } }
@@ -61,8 +63,9 @@ struct OwnerScreen: View {
                           : key.isEmpty ? "Dashboard" : section?.title ?? owner.dashboard?.name(of: key) ?? ""))
     .navigationBarTitleDisplayMode(.large)
     .toolbar {
-      if key.isEmpty && !needs && shown {
-        ToolbarItem(placement: .topBarTrailing) {
+      if overview && shown {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+          OwnerReportToolbarButton(covered: bell)
           Button { bell = true } label: { Image(systemName: "bell.badge") }
             .accessibilityLabel(Text(verbatim: "Daily report"))
             .accessibilityIdentifier("owner-bell")

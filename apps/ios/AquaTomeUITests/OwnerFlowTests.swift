@@ -19,12 +19,13 @@ final class OwnerFlowTests: XCTestCase {
     // What needs the owner, counted: the first three, said whole, and how many more.
     let needs = card(app, "needs")
     XCTAssertTrue(needs.label.hasPrefix("Needs you, 5, needs fixing, Fish ID and chat are down, Every key resting, the first until Wed 4 Nov, 16:30., needs fixing, "), needs.label)
-    XCTAssertTrue(needs.label.hasSuffix(", No new video guides, Since Tue 27 Oct, 3:17, needs fixing, 2 more"), needs.label)
+    XCTAssertTrue(needs.label.hasSuffix(", No new video guides, Since Tue 27 Oct, 3:17, needs fixing, "
+                        + "2Hr Aquarist needs a browser check, 2Hr Aquarist since Wed 4 Nov, 5:00, waiting for you, 2 more"), needs.label)
     // New pages: the kinds' totals added up and what today added so far, then a line a kind.
-    XCTAssertEqual(card(app, "pages").label, "New pages, 1,132 pages, 0 today, Species pages, 730, 0 today, Guides, 310, 0 today, "
-                   + "Video guides, 0, 0 today, Plant pages, 92, 0 today")
+    XCTAssertEqual(card(app, "pages").label, "Content · pages written, 1,132 written, 0 today, Species, 730, 0 today, Video guides, 0, 0 today, "
+                   + "Guides, 310, 0 today, Plants, 92, 0 today")
     XCTAssertEqual(card(app, "readers").label, "Readers, 21, this week, −12% vs the same point last week, needs fixing")
-    XCTAssertEqual(card(app, "shipped").label, "Shipped in 24 hours, 3, 1 site · 1 app · 1 engine, Comments held for review now show on the owner's dashboard.")
+    XCTAssertEqual(card(app, "shipped").label, "Shipped, 24 h, 3, 1 site · 1 app · 1 engine, Comments held for review now show on the owner's dashboard.")
     XCTAssertEqual(card(app, "cost").label, "Fish ID cost, this week, $0.63, 58 Claude calls")
 
     // The Needs card opens every one of them; the keys' opens their section at its heading.
@@ -68,7 +69,7 @@ final class OwnerFlowTests: XCTestCase {
     signIn(app)
     open(app, "owner-dashboard")
     XCTAssertEqual(card(app, "needs").label, "Needs you, 1, needs fixing, Nothing new published, Since Tue 3 Nov, 3:17, needs fixing")
-    XCTAssertTrue(card(app, "pages").label.hasPrefix("New pages, 1,132 pages, 0 today, "), card(app, "pages").label)
+    XCTAssertTrue(card(app, "pages").label.hasPrefix("Content · pages written, 1,132 written, 0 today, "), card(app, "pages").label)
   }
 
   /// v2, the app's look (the owner, 8 Nov): the dashboard opens from its profile button, as from v1's.
@@ -82,18 +83,21 @@ final class OwnerFlowTests: XCTestCase {
     XCTAssertTrue(app.navigationBars["Fish ID"].waitForExistence(timeout: 10), "the cost card didn't open its page")
   }
 
-  /// The report button floats over every screen of the owner's: the overview's last row ends above it.
-  func testTheOverviewsLastRowEndsAboveTheReportButton() {
+  /// The report button remains accessible without covering the overview's cards or its final row.
+  func testTheReportButtonClearsTheDashboardCardsAndLastRow() {
     let app = launch()
     signIn(app)
     open(app, "owner-dashboard")
     XCTAssertTrue(app.buttons["owner-card-needs"].waitForExistence(timeout: 10), "the overview didn't load")
     let button = app.buttons["owner-report"]
     XCTAssertTrue(button.waitForExistence(timeout: 10), "no report button")
-    for _ in 0..<12 { app.swipeUp() }
+    let needs = card(app, "needs")
+    XCTAssertLessThanOrEqual(button.frame.maxY, needs.frame.minY, "the report button covers the first card")
     let last = app.buttons.matching(identifier: "owner-page").allElementsBoundByIndex.last
-    XCTAssertNotNil(last, "no pages")
-    XCTAssertLessThanOrEqual(last!.frame.maxY, button.frame.minY, "the last row ends under the report button")
+    guard let last else { return XCTFail("no pages") }
+    repeatUntil(last.isHittable, times: 12) { app.swipeUp() }
+    XCTAssertTrue(last.isHittable, "the last row can't be reached")
+    XCTAssertFalse(last.frame.intersects(button.frame), "the report button covers the last row")
   }
 
   func testNothingNeedingTheOwnerSaysSoInOneLine() {

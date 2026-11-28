@@ -711,24 +711,48 @@ final class PageShotsFlowTests: XCTestCase {
       app.buttons["owner-bell"].tap()
       XCTAssertTrue(app.switches["owner-email"].waitForExistence(timeout: 10), "the bell's sheet didn't open")
     }
-    // Drag in the gutter outside the buttons. At large text a drag starting on a tall card can open it.
-    let title = section == nil && !bell ? (needs ? "Needs you" : "Dashboard") : nil
+    let overview = section == nil && !bell && !needs
+    let overviewScroll = app.scrollViews["owner-overview-scroll"].firstMatch
+    let onScreen: (() -> Bool)? = overview ? {
+      overviewScroll.waitForExistence(timeout: 3) || app.buttons["owner-card-cost"].exists
+        || app.buttons.matching(identifier: "owner-page").firstMatch.exists
+    } : needs ? { app.buttons["owner-need"].firstMatch.exists } : nil
     capture(app, name, dark: dark, large: size != nil || bell, screens: screens ?? (bell ? 1 : size != nil ? 30 : 16),
-            x: 0.025, screenTitle: title)
+            x: 0.025, staysOn: onScreen, swipe: overview) {
+      if overview && size == nil {
+        let cost = app.buttons["owner-card-cost"]
+        let window = app.windows.firstMatch.frame
+        XCTAssertTrue(cost.isHittable && cost.frame.maxY <= window.maxY - 34,
+                      "the five cards don't fit above the home indicator: cost \(cost.frame), window \(window)")
+      }
+    }
+    if overview {
+      let last = app.buttons.matching(identifier: "owner-page").allElementsBoundByIndex.last
+      XCTAssertEqual(last?.isHittable, true, "\(name) didn't reach the last page row")
+    }
   }
 
   /// Each screen from where it is, scrolled most of a screen at a time without a fling (from `from` of the height, above a
   /// bar pinned to the bottom; at `x` of the width, the right edge to stay clear of sliders), to its end.
   private func capture(_ app: XCUIApplication, _ name: String, dark: Bool, large: Bool = false, screens: Int = 12,
-                       from: CGFloat = 0.8, x: CGFloat = 0.5, screenTitle: String? = nil) {
+                       from: CGFloat = 0.8, x: CGFloat = 0.5, staysOn: (() -> Bool)? = nil, swipe: Bool = false,
+                       verifyFirst: (() -> Void)? = nil) {
     var seen: [[UInt8]] = []
     var ended = false
     for n in 1...screens {
       settle()
-      if let screenTitle {
-        XCTAssertTrue(app.navigationBars[screenTitle].exists, "\(name) left \(screenTitle) while scrolling")
-      }
       let shot = XCUIScreen.main.screenshot()
+      if let staysOn, !staysOn() {
+        let failure = XCTAttachment(screenshot: shot)
+        failure.name = "Screen after scrolling \(name)"
+        failure.lifetime = .keepAlways
+        add(failure)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "Accessibility after scrolling \(name)"
+        tree.lifetime = .keepAlways
+        add(tree)
+        return XCTFail("\(name) left its screen while scrolling")
+      }
       // The end of the page: a screen already kept (scrolling there moves nothing, or bounces between two). Told by how
       // the page looks below the bars (the status bar's clock moves on, the glass bar's tint shifts): not by its bytes.
       let look = look(shot.image)
@@ -740,9 +764,14 @@ final class PageShotsFlowTests: XCTestCase {
       a.name = String(format: "shot-%@-%02d", name, n)
       a.lifetime = .keepAlways
       add(a)
-      let start = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: from))
-      start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: from - 0.55)), withVelocity: .slow,
-                  thenHoldForDuration: 0.2)
+      if n == 1 { verifyFirst?() }
+      if swipe {
+        app.swipeUp(velocity: .slow)
+      } else {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: from))
+        start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: from - 0.55)), withVelocity: .slow,
+                    thenHoldForDuration: 0.2)
+      }
     }
     // A whole screen (not the large text's top screens) ends before the shots run out: else its end wasn't seen, and the
     // shots repeat it to the last.

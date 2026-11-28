@@ -2,7 +2,7 @@ import AccountSync
 import SwiftUI
 
 /// The overview's first screen, as Design's board has it (board2, 14 Nov; the cards' parts, 15 Nov): when the figures were
-/// read, then five cards, each one tap into its page: Needs you, New pages, Readers and Shipped side by side, the cost;
+/// read, then five cards, each one tap into its page: Needs you, Content, Readers and Shipped side by side, the cost;
 /// then every page, grouped. Drawn from the overview's reply as it is: what the board shows and the server doesn't send
 /// yet (countries, pages held, the day's spend against its cap) isn't drawn. Its own words in English, as the
 /// dashboard's are.
@@ -17,7 +17,10 @@ struct OwnerOverview: View {
   var body: some View {
     let d = dashboard
     VStack(alignment: .leading, spacing: 10) {
-      if let at = d.asOf { Text(verbatim: Self.read(at, tz: d.tz)).font(.subheadline).foregroundStyle(.secondary).padding(.horizontal, 4) }
+      if let at = d.asOf {
+        Text(verbatim: Self.read(at, tz: d.tz)).font(.subheadline).foregroundStyle(.secondary)
+          .padding(.horizontal, 4).padding(.top, size.isAccessibilitySize ? 0 : -10)
+      }
       needsCard(d)
       if let p = d.publishing { pagesCard(p, d) }
       if size.isAccessibilitySize {
@@ -99,16 +102,20 @@ struct OwnerOverview: View {
   /// all-clear line, and the owner's last action under it. Opens every one of them on a page of its own.
   private func needsCard(_ d: Owner.Dashboard) -> AnyView {
     let tile = d.tiles.first { $0.key == "needs" }
-    let label = tile?.label ?? "Needs you", tone = d.needs.isEmpty ? Owner.Tone.good : tile?.tone ?? .plain
-    // The board's name is in the text's colour, its triangle too; all clear, a green tick.
+    let label = tile?.label ?? "Needs you"
+    let entries = OwnerNeeds.ordered(d.needs)
+    let ordered = entries.map { ($0, OwnerNeeds.tone($0)) }
+    let tone: Owner.Tone = ordered.isEmpty ? .good : ordered.first?.1 ?? .plain
     var name = Text(verbatim: "")
-    if tone == .good { name = Text(Image(systemName: "checkmark.circle.fill")).foregroundStyle(Owner.Tone.good.color) + Text(verbatim: " ") }
+    if tone == .good { name = Text(Image(systemName: "checkmark.circle.fill")).foregroundStyle(tone.color) + Text(verbatim: " ") }
     else if tone != .plain { name = Text(Image(systemName: "exclamationmark.triangle.fill")) + Text(verbatim: " ") }
     name = name + Text(verbatim: label)
-    if !d.needs.isEmpty { name = name + Text(verbatim: " · \(d.needs.count)").foregroundStyle(.secondary) }
-    let shown = d.needs.prefix(Self.needsShown), more = d.needs.count - shown.count
-    let head: String = OwnerDraw.said(label, d.needs.isEmpty ? d.needsEmpty : String(d.needs.count), tone.said)
-    let lines: [String] = shown.map { OwnerDraw.said($0.text, $0.sub, $0.tone.said) }
+    if !entries.isEmpty && !size.isAccessibilitySize {
+      name = name + Text(verbatim: " · \(entries.count)").foregroundStyle(.secondary)
+    }
+    let shown = ordered.prefix(Self.needsShown), more = entries.count - shown.count
+    let head = OwnerDraw.said(label, entries.isEmpty ? d.needsEmpty : String(entries.count), tone.said)
+    let lines = shown.map { OwnerDraw.said($0.0.text, $0.0.sub, $0.1.said) }
     let rest: String? = more > 0 ? "\(more) more" : nil
     let said = ([head] + lines + [rest].compactMap { $0 }).joined(separator: ", ")
     return card(name, "owner-card-needs", said: said, to: nil, needs: true) {
@@ -117,16 +124,21 @@ struct OwnerOverview: View {
         if let a = d.lastAction { Text(verbatim: a.title + (a.figure.map { " · " + $0 } ?? "")).font(.footnote).foregroundStyle(.secondary) }
       } else {
         VStack(alignment: .leading, spacing: 0) {
-          ForEach(Array(shown.enumerated()), id: \.offset) { i, n in
+          if size.isAccessibilitySize {
+            Text(verbatim: entries.count == 1 ? "1 item" : "\(entries.count) items")
+              .font(.footnote).foregroundStyle(.secondary)
+          }
+          ForEach(Array(shown.enumerated()), id: \.offset) { i, entry in
+            let (n, tone) = entry
             if i > 0 { Divider() }
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-              Image(systemName: "circle.fill").font(.system(size: 8)).foregroundStyle(n.tone.color).frame(width: 12)
+              Image(systemName: "circle.fill").font(.system(size: 8)).foregroundStyle(tone.color).frame(width: 12)
               VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: n.text).font(.subheadline.weight(.semibold)).lineLimit(size.isAccessibilitySize ? 3 : 1)
                 if let sub = n.sub { Text(verbatim: sub).font(.footnote).foregroundStyle(.secondary).lineLimit(size.isAccessibilitySize ? nil : 1) }
               }
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, size.isAccessibilitySize ? 6 : 3)
           }
           if more > 0 { Text(verbatim: "\(more) more").font(.footnote).foregroundStyle(.secondary).padding(.leading, 22).padding(.top, 2) }
         }
@@ -137,39 +149,51 @@ struct OwnerOverview: View {
   /// New pages by kind: the four kinds' totals added up, what today has added so far, then a line a kind: its name, its
   /// last seven days as small bars, its total and today's.
   private func pagesCard(_ p: Owner.Publishing, _ d: Owner.Dashboard) -> AnyView {
-    let totals = p.kinds.map { Self.count($0.total) }
+    let order = ["fish", "videoGuide", "guide", "plant"]
+    let kinds = order.compactMap { key in p.kinds.first { $0.key == key } }
+      + p.kinds.filter { !order.contains($0.key) }
+    let totals = kinds.map { Self.count($0.total) }
     let total: Int? = totals.contains(nil) ? nil : totals.compactMap { $0 }.reduce(0, +)
-    let todays = p.kinds.compactMap(Self.today)
+    let todays = kinds.compactMap(Self.today)
     let today: Int? = todays.isEmpty ? nil : todays.reduce(0, +)
-    let window = p.kinds.compactMap(\.bars).first.map(Self.week)
-    let head: String = OwnerDraw.said(p.title, total.map { Self.written($0) + " pages" }, today.map { Self.signed($0) + " today" })
-    let lines: [String] = p.kinds.map { k in OwnerDraw.said(k.label, k.total, Self.today(k).map { Self.signed($0) + " today" }) }
+    let window = kinds.compactMap(\.bars).first
+    let title = "Content · pages written"
+    let head = OwnerDraw.said(title, total.map { Self.written($0) + " written" }, today.map { Self.signed($0) + " today" })
+    let lines = kinds.map { k in OwnerDraw.said(Self.kindLabel(k), k.total, Self.today(k).map { Self.signed($0) + " today" }) }
     let said = ([head] + lines).joined(separator: ", ")
-    return card(Text(verbatim: p.title), "owner-card-pages", said: said, to: section("noi-dung", d)) {
-      HStack(alignment: .firstTextBaseline) {
-        if let total { figure(Self.written(total)) + Text(verbatim: " pages").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary) }
-        Spacer(minLength: 4)
-        if let today { (Text(verbatim: Self.signed(today)).foregroundStyle(today > 0 ? Owner.Tone.good.color : .secondary) + Text(verbatim: " today").foregroundStyle(.secondary)).font(.footnote) }
+    let name = Text(verbatim: "Content") + Text(verbatim: " · pages written").foregroundStyle(.secondary)
+    return card(name, "owner-card-pages", said: said, to: section("noi-dung", d)) {
+      let summary = ViewThatFits(in: .horizontal) {
+        HStack(alignment: .firstTextBaseline) {
+          publishingTotal(total)
+          Spacer(minLength: 4)
+          publishingToday(today)
+        }
+        VStack(alignment: .leading, spacing: 2) {
+          publishingTotal(total)
+          publishingToday(today)
+        }
       }
+      summary
       if size.isAccessibilitySize {
         VStack(alignment: .leading, spacing: 10) {
-          ForEach(p.kinds.indices, id: \.self) { i in
-            let k = p.kinds[i]
+          ForEach(kinds.indices, id: \.self) { i in
+            let k = kinds[i]
             VStack(alignment: .leading, spacing: 4) {
-              HStack(alignment: .firstTextBaseline) { kindName(k); Spacer(); kindTotal(k); kindToday(k) }
+              HStack(alignment: .firstTextBaseline) { kindName(k); Spacer(minLength: 8); kindTotal(k); kindToday(k) }
               kindBars(k)
             }
           }
           if let window {
-            days(window)
+            days(window.days, in: Self.week(window))
             Text(verbatim: Self.written).font(.caption2).foregroundStyle(.secondary).accessibilityHidden(true)
           }
         }
         .padding(.top, 4)
       } else {
         Grid(alignment: .bottomLeading, horizontalSpacing: 8, verticalSpacing: 6) {
-          ForEach(p.kinds.indices, id: \.self) { i in
-            let k = p.kinds[i]
+          ForEach(kinds.indices, id: \.self) { i in
+            let k = kinds[i]
             GridRow {
               kindName(k)
               kindBars(k)
@@ -180,7 +204,7 @@ struct OwnerOverview: View {
           if let window {
             GridRow {
               Text(verbatim: Self.written).font(.caption2).foregroundStyle(.secondary).lineLimit(1).accessibilityHidden(true)
-              days(window)
+              days(window.days, in: Self.week(window))
             }
           }
         }
@@ -190,7 +214,8 @@ struct OwnerOverview: View {
   }
 
   private func kindName(_ k: Owner.PublishingKind) -> some View {
-    Text(verbatim: k.label).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+    Text(verbatim: Self.kindLabel(k)).font(.footnote).foregroundStyle(.secondary).lineLimit(size.isAccessibilitySize ? nil : 1)
+      .fixedSize(horizontal: false, vertical: true)
   }
 
   private func kindBars(_ k: Owner.PublishingKind) -> some View {
@@ -212,10 +237,32 @@ struct OwnerOverview: View {
       .frame(minWidth: 28, alignment: .trailing)
   }
 
+  private static func kindLabel(_ kind: Owner.PublishingKind) -> String {
+    switch kind.key {
+    case "fish": kind.label.hasPrefix("Fish") ? "Fish" : "Species"
+    case "videoGuide": "Video guides"
+    case "guide": "Guides"
+    case "plant": "Plants"
+    default: kind.label
+    }
+  }
+
+  @ViewBuilder private func publishingTotal(_ total: Int?) -> some View {
+    if let total {
+      figure(Self.written(total)) + Text(verbatim: " written").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+    }
+  }
+
+  @ViewBuilder private func publishingToday(_ today: Int?) -> some View {
+    if let today {
+      (Text(verbatim: Self.signed(today)).foregroundStyle(today > 0 ? Owner.Tone.good.color : .secondary)
+       + Text(verbatim: " today").foregroundStyle(.secondary)).font(.footnote)
+    }
+  }
+
   /// The week's first day and its last, under the bars.
-  private func days(_ r: Range<Int>) -> some View {
-    let all = dashboard.publishing?.kinds.compactMap(\.bars).first?.days ?? []
-    return HStack {
+  private func days(_ all: [String], in r: Range<Int>) -> some View {
+    HStack {
       Text(verbatim: all.indices.contains(r.lowerBound) ? Self.day(all[r.lowerBound]) : "")
       Spacer()
       Text(verbatim: all.indices.contains(r.upperBound - 1) ? Self.day(all[r.upperBound - 1]) : "")
@@ -250,12 +297,12 @@ struct OwnerOverview: View {
   /// Changes shipped in the last 24 hours, by where, and the newest in its words.
   private func shippedCard(_ d: Owner.Dashboard) -> AnyView {
     let tile = d.tiles.first { $0.key == "shipped" }, newest = d.shipped?.lines.first?.text
-    let name = tile?.label ?? d.shipped?.title ?? "Shipped"
+    let name = "Shipped, 24 h"
     return card(Text(verbatim: name), "owner-card-shipped", said: OwnerDraw.said(name, tile?.value, tile?.sub, newest), to: d.shipped?.more?.to) {
       if let v = tile?.value { figure(v) }
       if let s = tile?.sub { Text(verbatim: s).font(.footnote).foregroundStyle(.secondary) }
       if let newest {
-        Text(verbatim: newest).font(.footnote).lineLimit(size.isAccessibilitySize ? nil : 2).padding(.top, 2)
+        Text(verbatim: newest).font(.footnote).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
       }
     }
   }
@@ -275,7 +322,7 @@ struct OwnerOverview: View {
       if to != nil { OwnerRow.chevron }
     }
     let v = ViewThatFits(in: .horizontal) {
-      row
+      if !size.isAccessibilitySize { row }
       HStack(alignment: .top) {
         VStack(alignment: .leading, spacing: 2) {
           Text(verbatim: tile.label).font(.subheadline.weight(.semibold))
@@ -365,12 +412,14 @@ struct OwnerNeeds: View {
       }
     } else {
       VStack(alignment: .leading, spacing: 0) {
-        ForEach(d.needs.indices, id: \.self) { i in
-          let n = d.needs[i]
+        let ordered = Self.ordered(d.needs)
+        ForEach(ordered.indices, id: \.self) { i in
+          let n = ordered[i]
+          let tone = Self.tone(n)
           if i > 0 { Divider().padding(.leading, 16) }
           draw.go(n.to, AnyView(HStack(spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-              Image(systemName: Self.icon(n.kind)).font(.title3).foregroundStyle(n.tone.color).frame(width: 28).accessibilityHidden(true)
+              Image(systemName: Self.icon(n.kind)).font(.title3).foregroundStyle(tone.color).frame(width: 28).accessibilityHidden(true)
               VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: n.text).lineLimit(size.isAccessibilitySize ? 3 : 1)
                 if let sub = n.sub { Text(verbatim: sub).font(.subheadline).foregroundStyle(.secondary) }
@@ -386,11 +435,20 @@ struct OwnerNeeds: View {
           .padding(.horizontal, 16).padding(.vertical, 11)
           .contentShape(.rect)
           .accessibilityElement(children: .ignore)
-          .accessibilityLabel(Text(verbatim: OwnerDraw.said(n.text, n.sub, n.tone.said)))), "owner-need")
+          .accessibilityLabel(Text(verbatim: OwnerDraw.said(n.text, n.sub, tone.said)))), "owner-need")
         }
       }
       .ownerCard(padded: false)
     }
+  }
+
+  /// Earlier dashboard replies classified a source's browser check as an engine fault.
+  static func tone(_ need: Owner.Need) -> Owner.Tone {
+    need.kind == "engine" && need.text.hasSuffix("browser check") ? .wait : need.tone
+  }
+
+  static func ordered(_ needs: [Owner.Need]) -> [Owner.Need] {
+    needs.filter { tone($0) == .bad } + needs.filter { tone($0) != .bad }
   }
 
   static func icon(_ kind: String) -> String {
