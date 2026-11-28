@@ -733,12 +733,15 @@ test.each([false, true])('recovery holds a page the older publisher kept open wi
 })
 
 test.each([false, true])('recovery holds combined text when its saved review covered only the run’s edit (main advanced: %s)', mainAdvanced => {
-  const diet = { ...SECTIONS, 'diet:sf': '<p>Ăn tạp, thích trùn chỉ.</p>' }
-  const combined = { ...diet, 'care:sf': '<p>Nuôi rất dễ.</p>' }
+  const fish = JSON.parse(fixtureJson('species/paracheirodon-innesi/entity.json'))
+  const entity = { ...fish, id: 'ca-x', sections: ['diet', 'maintenance'].map(key => ({ ...fish.sections[0], key, source: 'youtube' })) }
+  const files = { 'content/species/ca-x/entity.json': JSON.stringify(entity) }
+  const diet = { 'diet:youtube': '<p>Ăn tạp, thích trùn chỉ.</p>', 'maintenance:youtube': '<p>Nuôi trong bể có cây.</p>' }
+  const combined = { ...diet, 'maintenance:youtube': '<p>Nuôi rất dễ.</p>' }
   const r = push('species', {
-    base: { sections: diet, fit: clean },
-    main: { sections: diet, fit: clean },
-    run: { sections: combined, fit: { ...clean, hash: 'care-only' } },
+    base: { sections: diet, files, fit: clean },
+    main: { sections: diet, files, fit: clean },
+    run: { sections: combined, files, fit: { ...clean, hash: 'care-only' } },
   }, { kept: true, mainOther: mainAdvanced, mainDidNotMove: !mainAdvanced })
   expect(r.out).toContain('CODE 0')
   expect(r.pushed.sections).toEqual(combined)
