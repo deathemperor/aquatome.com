@@ -1103,7 +1103,7 @@ reconcile_video_recheck() {
     fi
     if [ -n "$sweep" ] && ! sweep_merged strict; then exit 1; fi
     if [ -n "$calendar" ] && ! curate_merged_calendar strict; then exit 1; fi
-    if [ "$mode" = recovery ]; then
+    if [ "$mode" = recovery ] || [ -n "$sweep" ]; then
       main_holds "$batch" "$upstream" recovery || { [ "$?" = 1 ] || exit 1; }
     fi
     video_recheck_tree >/dev/null || exit 1
@@ -1452,8 +1452,13 @@ sweep_merged() {
 # its reports on content that loads (swept_clean), so the push goes ahead, and false otherwise, so the tests run again.
 swept_pull() {
   [ "$(git rev-parse '@{u}' 2>/dev/null)" = "$1" ] && return 0
-  local head; head=$(git rev-parse HEAD)
-  sweep_merged
+  local head status=0
+  head=$(git rev-parse HEAD) || return 2
+  sweep_merged || return 2
+  if [ -n "${2:-}" ]; then
+    main_holds "$2" '@{u}' recovery || status=$?
+    [ "$status" = 0 ] || return "$status"
+  fi
   swept_clean "$head" "$1" "$(git rev-parse '@{u}')"
 }
 # The sweep after a pull dates the pages main's commits changed (content/page-dates.json, the sitemap's dates), so it

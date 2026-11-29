@@ -164,7 +164,10 @@ function contentChanges(root: string): string[] {
   for (let i = 0; i < out.length; i++) {
     const e = out[i]!
     if (e.length < 4) continue
-    if (e[0] === 'R' || e[0] === 'C') i++ // the old name follows
+    if (e[0] === 'R' || e[0] === 'C') {
+      const from = out[++i]
+      if (e[0] === 'R' && (from === SOURCES_FILE || from === ONE_VOICE_FILE)) files.push(from)
+    }
     const file = e.slice(3)
     if (file === SOURCES_FILE || file === ONE_VOICE_FILE || (e[0] !== 'D' && e[1] !== 'D')) files.push(file)
   }

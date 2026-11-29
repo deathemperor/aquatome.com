@@ -145,7 +145,7 @@ test.each([['hidden', 'source'], ['public', 'source'], ['hidden', 'harm']] as co
   }
 })
 
-test('the gate reads a section exposed by deleting the one-voice registry', async () => {
+test.each(['deleting', 'renaming'])('the gate reads a section exposed by %s the one-voice registry', async change => {
   const root = await repo()
   const dir = 'content/species/paracheirodon-innesi'
   await edit(root, `${dir}/entity.json`, e => {
@@ -160,7 +160,8 @@ test('the gate reads a section exposed by deleting the one-voice registry', asyn
   await writeFile(join(root, 'content/one-voice.json'), JSON.stringify({ 'paracheirodon-innesi': { aquariumSize: false } }))
   git(root, 'add', dir, 'content/one-voice.json')
   git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'hide aquarium size')
-  await rm(join(root, 'content/one-voice.json'))
+  if (change === 'renaming') git(root, 'mv', 'content/one-voice.json', `${dir}/old-one-voice.json`)
+  else await rm(join(root, 'content/one-voice.json'))
   await gate(root, { llm: reader(), now, limit: 0 })
   expect((await readJson(root, `${dir}/vi.json`)).held?.checks).toEqual([])
 })

@@ -43,14 +43,16 @@ push() {
       if net git pull -q --rebase -X theirs; then
         replan_merged "$clash"
         main_holds "$run" || [ $? = 1 ] || { keep_lost_push "$PART" "main's holds couldn't be compared" "$run"; return 1; }
-        sweep_merged
+        sweep_merged || { keep_lost_push "$PART" "the merge sweep failed" "$run"; return 1; }
+        main_holds "$run" '@{u}' recovery || [ $? = 1 ] || { keep_lost_push "$PART" "the swept holds couldn't be compared" "$run"; return 1; }
         verify_cycle || { keep_unpublished "$PART"; log "build/tests failed after that merge, not publishing"; return 1; }
       else
         git rebase --abort 2>/dev/null || true
       fi
     else
       main_holds "$run" || case $? in 1) moved=1 ;; *) keep_lost_push "$PART" "main's holds couldn't be compared" "$run"; return 1 ;; esac
-      if ! swept_pull "$main" || [ -n "$moved" ]; then
+      swept_pull "$main" "$run" || case $? in 1) moved=1 ;; *) keep_lost_push "$PART" "the merge sweep or its hold comparison failed" "$run"; return 1 ;; esac
+      if [ -n "$moved" ]; then
         verify_cycle || { keep_unpublished "$PART"; log "build/tests failed after the sweep on main's changes, not publishing"; return 1; }
       fi
     fi
@@ -506,7 +508,8 @@ git commit -q -m "content: engine $PART $(date -u +%F)"
 # unless its tests only ran out of time: then it's kept, and the next cycle publishes it first (keep_unpublished).
 ran=$(git rev-parse HEAD)
 catch_up || { keep_lost_push "$PART" "main's holds couldn't be compared" "$ran"; exit 1; }
-sweep_merged
+sweep_merged || { keep_lost_push "$PART" "the merge sweep failed" "$ran"; exit 1; }
+main_holds "$ran" '@{u}' recovery || [ $? = 1 ] || { keep_lost_push "$PART" "the swept holds couldn't be compared" "$ran"; exit 1; }
 if ! verify_cycle; then
   keep_unpublished "$PART"
   log "build/tests failed, not publishing (see $TEST_LOG)"; exit 1

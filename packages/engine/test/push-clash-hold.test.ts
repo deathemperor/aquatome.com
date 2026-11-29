@@ -48,7 +48,7 @@ const KINDS = {
 function push(kind: keyof typeof KINDS, sides: { base: Side; main: Side; run: Side }, o: {
   mainOther?: boolean; mainDidNotMove?: boolean; kept?: boolean; catchUp?: boolean; lostPush?: Side;
   uncompared?: boolean | 'locked'; oldCaller?: boolean | 'strict'; deleteBeforeComparison?: boolean; video?: 'fresh' | 'kept';
-  holdFault?: 'process' | 'unreadable' | 'malformed'; baseWithoutFit?: boolean; baseWithoutEntity?: boolean; sweepBody?: string;
+  holdFault?: 'process' | 'unreadable' | 'malformed'; baseWithoutFit?: boolean; baseWithoutEntity?: boolean; sweepBody?: string; sweepFiles?: Record<string, string>;
 } = {}) {
   const { dir: pageDir, key } = KINDS[kind]
   const file = `${pageDir}/vi.json`
@@ -136,7 +136,7 @@ GIT
     replan_merged() { :; }
     pnpm() { [ "$1 $2 $3 $4" = '--filter @aq/engine... install --offline' ]; }
     sweep_merged() {
-      ${o.sweepBody ? `${write({ [file]: page({ ...sides.run, body: o.sweepBody }) })} && commit_reconciled_changes "content: fixture sweep"` : ':'}
+      ${o.sweepFiles || o.sweepBody ? `${write(o.sweepFiles ?? { [file]: page({ ...sides.run, body: o.sweepBody }) })} && commit_reconciled_changes "content: fixture sweep"` : ':'}
     }
     verify_cycle() {
       git show HEAD:${file} | node -e '
@@ -144,7 +144,7 @@ GIT
         console.log("VERIFY " + (page.held?.checks.join(",") ?? "clear"))
       '
     }
-    swept_pull() { :; }
+    ${o.sweepFiles ? '' : 'swept_pull() { :; }'}
     # On the kept retry, no sweep change can independently trigger verification.
     ${o.kept && o.lostPush ? 'swept_clean() { return 0; }' : ''}
     keep_unpublished() { echo "KEPT"; }
@@ -1012,6 +1012,31 @@ test.each(['Unknown at present.', 'Planted tank.', 'Care requires a planted tank
   expect(r.out).toContain('CODE 0')
   expect(r.pushed.sections).toEqual(sections)
   expect(r.pushed.held?.checks).toEqual(html.startsWith('Unknown') ? undefined : [])
+})
+
+test.each(['engine', 'video recheck'] as const)('a fresh %s push checks a row exposed by the merge sweep', kind => {
+  const path = 'content/species/ca-x/entity.json'
+  const sources = JSON.parse(fixtureJson('sources.json'))
+  const fish = JSON.parse(fixtureJson('species/paracheirodon-innesi/entity.json'))
+  const entity = { ...fish, id: 'ca-x', dataCard: { tankCm: [{ source: 'seriouslyfish', value: 60 }] }, sections: [
+    { ...fish.sections[0], source: 'youtube', html: '<ul><li>Minimum tank volume: 8 litres.</li><li>A small fish.</li></ul>' },
+  ] }
+  const base = {
+    sections: { 'quickFacts:youtube': '<ul><li>Dung tích bể tối thiểu: 8 lít.</li><li>Cá cỡ nhỏ.</li></ul>' },
+    files: {
+      [path]: JSON.stringify(entity),
+      'content/sources.json': JSON.stringify({ ...sources, seriouslyfish: { ...sources.seriouslyfish, publish: true, permission: sources.youtube.permission } }),
+    },
+  }
+  const sections = { 'quickFacts:youtube': '<ul><li>Dung tích bể tối thiểu: 9 lít.</li><li>Cá cỡ nhỏ.</li></ul>' }
+  const r = push('species', { base, main: base, run: { ...base, sections } }, {
+    mainOther: true, video: kind === 'video recheck' ? 'fresh' : undefined,
+    sweepFiles: { [path]: JSON.stringify({ ...entity, dataCard: {} }) },
+  })
+  expect(r.out).toContain('CODE 0')
+  expect(r.out).toContain('VERIFY \n')
+  expect(r.pushed.sections).toEqual(sections)
+  expect(r.pushed.held?.checks).toEqual([])
 })
 
 test('recovery checks a tank-volume row exposed by a data-card source permission change', () => {
