@@ -836,9 +836,9 @@ final class V2FlowTests: XCTestCase {
       let noticeTop = app.wordsReachTheTabBar(screen, bar: bar)
       let coveredByNotice = noticeTop != nil
       var sample = app.wordsUnderTheTabBar(screen, bar: bar, noticeTop: noticeTop)
-      // A short drag at the largest text can show only the List indicator. Require a second sample with moving words.
-      if sample.above < 400, sample.under == 0, !coveredByNotice {
-        sample = app.wordsUnderTheTabBar(screen, bar: bar, drag: 120)
+      // A short drag can move only the scroll indicator. Require motion in the next sample as well.
+      if sample.above < 400, sample.under == 0, !coveredByNotice || sample.page < 2000 {
+        sample = app.wordsUnderTheTabBar(screen, bar: bar, noticeTop: noticeTop, drag: 120)
       }
       let (under, above, page) = sample
       print("words under the tab bar, \(screen): \(under) sharp under the bar, \(above) above it, \(page) higher up")
