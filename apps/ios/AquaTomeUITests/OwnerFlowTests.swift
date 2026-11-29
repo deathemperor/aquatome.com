@@ -93,6 +93,42 @@ final class OwnerFlowTests: XCTestCase {
     }
   }
 
+  func testTheWrittenTotalIsUnavailableWhenAKindHasNoCount() {
+    let app = launch(overview: "dashboard: missing publishing total")
+    signIn(app)
+    open(app, "owner-dashboard")
+    let pages = card(app, "pages").label
+    XCTAssertTrue(pages.hasPrefix("Content · pages written, Written total unavailable, Today’s total unavailable"), pages)
+    XCTAssertTrue(pages.contains("Species, 730, 0 today"), pages)
+    XCTAssertTrue(pages.contains("Video guides, 0, 0 today"), pages)
+    XCTAssertTrue(pages.contains("Guides, 310, 0 today"), pages)
+  }
+
+  func testPublishingUsesTheOpenDayBeforeTheNightlySave() {
+    let app = launch(overview: "dashboard: before the nightly publishing save")
+    signIn(app)
+    open(app, "owner-dashboard")
+    XCTAssertTrue(app.staticTexts["Thursday 5 Nov · figures as of 2:00"].exists)
+    let pages = card(app, "pages").label
+    XCTAssertTrue(pages.hasPrefix("Content · pages written, 1,133 written, +2 on Wed 4 Nov"), pages)
+    XCTAssertTrue(pages.contains("Species, 730, +2 on Wed 4 Nov"), pages)
+  }
+
+  func testVoiceOverCanReadTheTwoGuideTrendsAndOpenContent() throws {
+    let app = launch(overview: "dashboard: before the nightly publishing save")
+    signIn(app)
+    open(app, "owner-dashboard")
+    let pages = card(app, "pages")
+    let trends = pages.value as? String ?? ""
+    let start = try XCTUnwrap(trends.range(of: "Video guides: "))
+    let end = try XCTUnwrap(trends.range(of: ". Guides: "))
+    XCTAssertLessThan(start.upperBound, end.lowerBound)
+    XCTAssertTrue(trends[start.upperBound..<end.lowerBound].contains("Tue 3 Nov, +1 video guide"), trends)
+    XCTAssertTrue(trends[end.upperBound...].contains("Tue 3 Nov, +5 guides"), trends)
+    pages.tap()
+    XCTAssertTrue(app.navigationBars["Content and engine"].waitForExistence(timeout: 10))
+  }
+
   /// v2, the app's look (the owner, 8 Nov): the dashboard opens from its profile button, as from v1's.
   func testTheDashboardOpensInV2() {
     let app = launch("-v2", "YES")

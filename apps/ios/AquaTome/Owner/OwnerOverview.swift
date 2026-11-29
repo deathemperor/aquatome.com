@@ -67,7 +67,7 @@ struct OwnerOverview: View {
 
   /// A card: its name and a chevron, then what it shows; the whole card one tap into its page (`needs`: the needs' own),
   /// said as one.
-  private func card<Content: View>(_ name: Text, _ id: String, said: String, to: Owner.Destination?, needs: Bool = false,
+  private func card<Content: View>(_ name: Text, _ id: String, said: String, to: Owner.Destination?, needs: Bool = false, details: String = "",
                                    @ViewBuilder _ content: () -> Content) -> AnyView {
     let v = VStack(alignment: .leading, spacing: 4) {
       HStack(alignment: .firstTextBaseline) {
@@ -82,6 +82,7 @@ struct OwnerOverview: View {
     .contentShape(.rect)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(verbatim: said))
+    .accessibilityValue(Text(verbatim: details))
     guard needs else { return draw.go(to, AnyView(v), id) }
     return AnyView(NavigationLink(value: OwnerRoute(key: "", anchor: OwnerNeeds.anchor)) { v }.buttonStyle(.plain).accessibilityIdentifier(id))
   }
@@ -153,27 +154,37 @@ struct OwnerOverview: View {
     let order = ["fish", "videoGuide", "guide", "plant"]
     let kinds = order.compactMap { key in p.kinds.first { $0.key == key } }
       + p.kinds.filter { !order.contains($0.key) }
-    let totals = kinds.map { Self.count($0.total) }
-    let total: Int? = totals.contains(nil) ? nil : totals.compactMap { $0 }.reduce(0, +)
-    let todays = kinds.compactMap(Self.today)
     let hasAllKinds = order.allSatisfy { key in kinds.contains { $0.key == key } }
-    let today = hasAllKinds && todays.count == kinds.count ? todays.reduce(0, +) : nil
+    let totals = kinds.compactMap { Self.count($0.total) }
+    let total = hasAllKinds && totals.count == kinds.count ? totals.reduce(0, +) : nil
+    let dates = Set(kinds.map(Self.openDay))
+    let amounts = kinds.compactMap(Self.today)
+    let amount = hasAllKinds && dates.count == 1 && amounts.count == kinds.count ? amounts.reduce(0, +) : nil
+    let openDate = dates.count == 1 ? dates.compactMap { $0 }.first : nil
+    let dashboardDate = d.asOf.map { Self.dateKey($0, tz: d.tz) }
+    let suffix = Self.publishingSuffix(openDate, dashboardDate: dashboardDate)
+    let unavailable = Self.publishingUnavailable(openDate, dashboardDate: dashboardDate)
     let window = kinds.compactMap(\.bars).first
     let title = "Content · pages written"
-    let head = OwnerDraw.said(title, total.map { Self.written($0) + " written" }, today.map { Self.signed($0) + " today" } ?? Self.todayUnavailable)
-    let lines = kinds.map { k in OwnerDraw.said(Self.kindLabel(k), k.total, Self.today(k).map { Self.signed($0) + " today" }) }
+    let head = OwnerDraw.said(title, total.map { Self.written($0) + " written" } ?? "Written total unavailable",
+                             amount.map { Self.signed($0) + suffix } ?? unavailable)
+    let lines = kinds.map { kind in
+      OwnerDraw.said(Self.kindLabel(kind), kind.total,
+                    Self.today(kind).map { Self.signed($0) + Self.publishingSuffix(Self.openDay(kind), dashboardDate: dashboardDate) })
+    }
     let said = ([head] + lines).joined(separator: ", ")
+    let trends = kinds.compactMap(Self.trendDetails).joined(separator: ". ")
     let name = Text(verbatim: "Content") + Text(verbatim: " · pages written").foregroundStyle(.secondary)
-    return card(name, "owner-card-pages", said: said, to: section("noi-dung", d)) {
+    return card(name, "owner-card-pages", said: said, to: section("noi-dung", d), details: trends) {
       let summary = ViewThatFits(in: .horizontal) {
         HStack(alignment: .firstTextBaseline) {
           publishingTotal(total)
           Spacer(minLength: 4)
-          publishingToday(today)
+          publishingAmount(amount, suffix: suffix, unavailable: unavailable)
         }
         VStack(alignment: .leading, spacing: 2) {
           publishingTotal(total)
-          publishingToday(today)
+          publishingAmount(amount, suffix: suffix, unavailable: unavailable)
         }
       }
       summary
@@ -252,18 +263,39 @@ struct OwnerOverview: View {
   @ViewBuilder private func publishingTotal(_ total: Int?) -> some View {
     if let total {
       figure(Self.written(total)) + Text(verbatim: " written").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+    } else {
+      Text(verbatim: "Written total unavailable").font(.footnote).foregroundStyle(.secondary)
     }
   }
 
-  private static let todayUnavailable = "Today’s total unavailable"
+  private static func publishingSuffix(_ date: String?, dashboardDate: String?) -> String {
+    guard let date else { return " on the open day" }
+    if date == dashboardDate { return " today" }
+    return " on " + day(date, format: "EEE d MMM")
+  }
 
-  @ViewBuilder private func publishingToday(_ today: Int?) -> some View {
-    if let today {
-      (Text(verbatim: Self.signed(today)).foregroundStyle(today > 0 ? Owner.Tone.good.color : .secondary)
-       + Text(verbatim: " today").foregroundStyle(.secondary)).font(.footnote)
+  private static func publishingUnavailable(_ date: String?, dashboardDate: String?) -> String {
+    guard let date else { return "Daily total unavailable" }
+    if date == dashboardDate { return "Today’s total unavailable" }
+    return "Total unavailable for " + day(date, format: "EEE d MMM")
+  }
+
+  @ViewBuilder private func publishingAmount(_ amount: Int?, suffix: String, unavailable: String) -> some View {
+    if let amount {
+      (Text(verbatim: Self.signed(amount)).foregroundStyle(amount > 0 ? Owner.Tone.good.color : .secondary)
+       + Text(verbatim: suffix).foregroundStyle(.secondary)).font(.footnote)
     } else {
-      Text(verbatim: Self.todayUnavailable).font(.footnote).foregroundStyle(.secondary)
+      Text(verbatim: unavailable).font(.footnote).foregroundStyle(.secondary)
     }
+  }
+
+  private static func trendDetails(_ kind: Owner.PublishingKind) -> String? {
+    guard let bars = kind.bars, !bars.readouts.isEmpty else { return nil }
+    let entries = week(bars).map { i in
+      let entry = bars.readouts[i]
+      return OwnerDraw.said(entry.detail, entry.title)
+    }
+    return "\(kindLabel(kind)): " + entries.joined(separator: ". ")
   }
 
   /// The week's first day and its last, under the bars.
@@ -376,6 +408,19 @@ struct OwnerOverview: View {
     k.bars.flatMap { b in b.today.flatMap { b.values[$0] } }.map { Int($0) }
   }
 
+  private static func openDay(_ kind: Owner.PublishingKind) -> String? {
+    guard let bars = kind.bars, let i = bars.today, bars.days.indices.contains(i) else { return nil }
+    return bars.days[i]
+  }
+
+  private static func dateKey(_ date: Date, tz: String) -> String {
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "en_US_POSIX")
+    f.timeZone = TimeZone(identifier: tz) ?? .current
+    f.dateFormat = "yyyy-MM-dd"
+    return f.string(from: date)
+  }
+
   /// A count the server wrote as a tile's value ("2,503"); nil for anything else.
   static func count(_ s: String) -> Int? {
     let digits = s.replacingOccurrences(of: ",", with: "")
@@ -386,13 +431,13 @@ struct OwnerOverview: View {
   static func signed(_ n: Int) -> String { n > 0 ? "+" + written(n) : written(n) }
 
   /// A bar's day, "2026-11-08", as "Sun 8".
-  static func day(_ s: String) -> String {
+  static func day(_ s: String, format: String = "EEE d") -> String {
     let f = DateFormatter()
     f.locale = Locale(identifier: "en_GB")
     f.timeZone = TimeZone(identifier: "UTC")
     f.dateFormat = "yyyy-MM-dd"
     guard let d = f.date(from: s) else { return "" }
-    f.dateFormat = "EEE d"
+    f.dateFormat = format
     return f.string(from: d)
   }
 }

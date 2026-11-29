@@ -254,33 +254,60 @@ public final class FakeOwner {
   /// The overview `overview` names.
   private var dashboard: JSON {
     let partial = overview == "dashboard: missing figures and links"
-    let name = partial ? "dashboard" : overview
-    let reply = replies.first { $0["name"]?.string == name }?["body"] ?? .null
-    guard partial, var body = reply.object else { return reply }
-    if var answers = body["answers"]?.object {
-      answers["figures"] = nil
-      body["answers"] = .object(answers)
+    let missingTotal = overview == "dashboard: missing publishing total"
+    let beforeSave = overview == "dashboard: before the nightly publishing save"
+    let usesBase = partial || missingTotal || beforeSave
+    let reply = replies.first { $0["name"]?.string == (usesBase ? "dashboard" : overview) }?["body"] ?? .null
+    guard usesBase, var body = reply.object else { return reply }
+    if partial {
+      if var answers = body["answers"]?.object {
+        answers["figures"] = nil
+        body["answers"] = .object(answers)
+      }
+      if var shipped = body["shipped"]?.object {
+        shipped["link"] = nil
+        body["shipped"] = .object(shipped)
+      }
+      if var costs = body["costs"]?.object {
+        costs["keys"] = nil
+        body["costs"] = .object(costs)
+      }
     }
-    if var shipped = body["shipped"]?.object {
-      shipped["link"] = nil
-      body["shipped"] = .object(shipped)
-    }
-    if var costs = body["costs"]?.object {
-      costs["keys"] = nil
-      body["costs"] = .object(costs)
-    }
-    if var publishing = body["publishing"]?.object, var kinds = publishing["kinds"]?.array,
-       let i = kinds.firstIndex(where: { $0.object?["key"]?.string == "plant" }),
-       var kind = kinds[i].object, var bars = kind["bars"]?.object, var values = bars["values"]?.array,
-       let today = bars["today"]?.int, values.indices.contains(today) {
-      values[today] = .null
-      bars["values"] = .array(values)
-      kind["bars"] = .object(bars)
-      kinds[i] = .object(kind)
+    if beforeSave { body["asOf"] = .string("2026-11-04T19:00:00.000Z") } // Thu 5 Nov, 02:00 in Vietnam.
+    if var publishing = body["publishing"]?.object, var kinds = publishing["kinds"]?.array {
+      if let i = kinds.firstIndex(where: { $0.object?["key"]?.string == "plant" }), var plant = kinds[i].object {
+        if missingTotal { plant["total"] = nil }
+        if partial { Self.setPublishingBar(&plant, offset: 0, value: nil, title: "Not counted") }
+        kinds[i] = .object(plant)
+      }
+      if beforeSave {
+        if let i = kinds.firstIndex(where: { $0.object?["key"]?.string == "fish" }), var fish = kinds[i].object {
+          Self.setPublishingBar(&fish, offset: 0, value: 2, title: "+2 species pages")
+          kinds[i] = .object(fish)
+        }
+        if let i = kinds.firstIndex(where: { $0.object?["key"]?.string == "videoGuide" }), var video = kinds[i].object {
+          video["total"] = .string("1")
+          Self.setPublishingBar(&video, offset: -1, value: 1, title: "+1 video guide")
+          kinds[i] = .object(video)
+        }
+      }
       publishing["kinds"] = .array(kinds)
       body["publishing"] = .object(publishing)
     }
     return .object(body)
+  }
+
+  private static func setPublishingBar(_ kind: inout [String: JSON], offset: Int, value: Double?, title: String) {
+    guard var bars = kind["bars"]?.object, let today = bars["today"]?.int,
+          var values = bars["values"]?.array, var readouts = bars["readouts"]?.array else { return }
+    let i = today + offset
+    guard values.indices.contains(i), readouts.indices.contains(i), var readout = readouts[i].object else { return }
+    values[i] = value.map(JSON.number) ?? .null
+    readout["title"] = .string(title)
+    readouts[i] = .object(readout)
+    bars["values"] = .array(values)
+    bars["readouts"] = .array(readouts)
+    kind["bars"] = .object(bars)
   }
 
   /// The photos the overview says wait, as their private addresses.

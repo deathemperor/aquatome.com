@@ -88,6 +88,12 @@ final class PageShotsFlowTests: XCTestCase {
   func testTheOwnersDashboardWithMissingFiguresAndLinks() {
     shootOwner("owner-missing-figures", section: nil, more: ["-owner-overview", "dashboard: missing figures and links"], fitCards: false)
   }
+  func testTheOwnersDashboardWithAMissingPublishingTotal() {
+    shootOwner("owner-missing-total", section: nil, fitCards: false, overview: "dashboard: missing publishing total")
+  }
+  func testTheOwnersDashboardBeforeTheNightlyPublishingSave() {
+    shootOwner("owner-before-nightly-save", section: nil, fitCards: false, overview: "dashboard: before the nightly publishing save")
+  }
   func testTheDailyReportsDelivery() { shootOwner("owner-bell-light", section: nil, bell: true) }
   func testAnOwnersSection() { shootOwner("owner-section-light", section: "Calls and keys") }
   func testAnOwnersSectionInTheDark() { shootOwner("owner-section-dark", section: "Calls and keys", dark: true) }
