@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { LANGS } from '@aq/schema'
-import { fitKey, fitText, publicationReview, type FitCheck, type FitState } from '../src/fit'
+import { fitKey, fitText, publicationLines, publicationReview, type FitCheck, type FitState } from '../src/fit'
 import { carriedChecks, gateCall, gateChecks, HAND_READ, HOLD_ALWAYS } from '../src/gate'
 import { loadCards, loadPages, publicationPage, type Page } from '../src/pages'
 
@@ -16,7 +16,7 @@ const load = async (path: string) => [...await loadPages(path, langs, { publicat
 const pages = before || Object.keys(current).length ? await load(root) : []
 const oldPages = new Map(before && pages.length ? (await load(before.root)).map(p => [fitKey(p), p]) : [])
 const runPages = new Map(runRoot && pages.length ? (await load(runRoot)).map(p => [fitKey(p), p]) : [])
-const newlyVisible: string[] = [], comparedMain: string[] = [], sameMain: string[] = [], sameRun: string[] = [], needsFreshReview: string[] = []
+const newlyVisible: string[] = [], comparedMain: string[] = [], sameMain: string[] = [], sameRun: string[] = [], needsFreshReview: string[] = [], addedMain: string[] = []
 const publicKey = (page: Page) => JSON.stringify([page.title,
   page.fields.filter(f => !f.field.startsWith('sections.references')), page.lines])
 
@@ -33,6 +33,10 @@ const results = pages.flatMap(page => {
     else {
       comparedMain.push(key)
       if (oldShown && publicKey(oldShown) === now) sameMain.push(key)
+      else {
+        const priorLines = new Set(old ? publicationLines(old) : [])
+        if (publicationLines(page).some(line => !priorLines.has(line))) addedMain.push(key)
+      }
     }
     if (runRoot) {
       const run = runPages.get(key)
@@ -61,4 +65,4 @@ const results = pages.flatMap(page => {
   })
   return [[key, { checks, always: checks.filter(c => HOLD_ALWAYS.includes(c)), liveEdit }] as const]
 })
-process.stdout.write(JSON.stringify({ reviews: Object.fromEntries(results), newlyVisible, comparedMain, sameMain, sameRun, needsFreshReview }))
+process.stdout.write(JSON.stringify({ reviews: Object.fromEntries(results), newlyVisible, comparedMain, sameMain, sameRun, needsFreshReview, addedMain }))

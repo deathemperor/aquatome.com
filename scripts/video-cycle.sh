@@ -119,7 +119,7 @@ for _ in 1 2 3; do
       main_holds "$run" || [ $? = 1 ] || { keep_lost_push videos "main's holds couldn't be compared" "$run"; exit 1; }
       before_sweep=$(git rev-parse HEAD) || exit 1
       sweep_merged || { keep_lost_push videos "the merge sweep failed" "$run"; exit 1; }
-      main_holds "$run" "$before_sweep" recovery || [ $? = 1 ] || { keep_lost_push videos "the swept holds couldn't be compared" "$run"; exit 1; }
+      main_holds "$run" "$before_sweep" sweep || [ $? = 1 ] || { keep_lost_push videos "the swept holds couldn't be compared" "$run"; exit 1; }
       verify_cycle || { keep_unpublished videos; log "tests failed after that merge, not publishing"; exit 1; }
     else
       git rebase --abort 2>/dev/null || true

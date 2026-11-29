@@ -7,7 +7,7 @@ import { LANGS, retiredTo, type Lang } from '@aq/schema'
 import { parse } from 'node-html-parser'
 import { LlmError, type Llm } from './claude'
 import { mentions, PRODUCTS } from './market'
-import { LANG_NAME, type Page, type PageKind } from './pages'
+import { LANG_NAME, publicationPage, type Page, type PageKind } from './pages'
 import { PHRASES, phraseQuotes } from './phrases'
 import { piece } from './pieces'
 import { label, norm, readable, render, RETRACTED } from './reader'
@@ -149,6 +149,10 @@ export function fitText(p: Page): { parts: { id: string; field: string; text: st
   const text = parts.map(x => (x.id === 'T' ? `TITLE: ${x.text}` : `[${x.id} ${label(x.field)}]\n${x.text}`)).join('\n\n')
   return { parts, text, hash: createHash('sha1').update(text).digest('hex').slice(0, 16) }
 }
+
+/** Compare each public line in its original field. Removing a row leaves the remaining lines already public. */
+export const publicationLines = (page: Page) => fitText(publicationPage(page)).parts.flatMap(({ field, text }) =>
+  text.split('\n').map(norm).filter(Boolean).map(line => `${field}\0${line}`))
 
 /** A matching saved read limited to the text the site shows, retaining its original part IDs for the comparison. */
 export function publicationReview(raw: Page, visible: Page, entry?: FitEntry, baseline = false): FitEntry | undefined {

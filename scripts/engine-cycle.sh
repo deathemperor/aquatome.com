@@ -45,7 +45,7 @@ push() {
         main_holds "$run" || [ $? = 1 ] || { keep_lost_push "$PART" "main's holds couldn't be compared" "$run"; return 1; }
         before_sweep=$(git rev-parse HEAD) || return 1
         sweep_merged || { keep_lost_push "$PART" "the merge sweep failed" "$run"; return 1; }
-        main_holds "$run" "$before_sweep" recovery || [ $? = 1 ] || { keep_lost_push "$PART" "the swept holds couldn't be compared" "$run"; return 1; }
+        main_holds "$run" "$before_sweep" sweep || [ $? = 1 ] || { keep_lost_push "$PART" "the swept holds couldn't be compared" "$run"; return 1; }
         verify_cycle || { keep_unpublished "$PART"; log "build/tests failed after that merge, not publishing"; return 1; }
       else
         git rebase --abort 2>/dev/null || true
@@ -511,7 +511,7 @@ ran=$(git rev-parse HEAD)
 catch_up || { keep_lost_push "$PART" "main's holds couldn't be compared" "$ran"; exit 1; }
 before_sweep=$(git rev-parse HEAD) || exit 1
 sweep_merged || { keep_lost_push "$PART" "the merge sweep failed" "$ran"; exit 1; }
-main_holds "$ran" "$before_sweep" recovery || [ $? = 1 ] || { keep_lost_push "$PART" "the swept holds couldn't be compared" "$ran"; exit 1; }
+main_holds "$ran" "$before_sweep" sweep || [ $? = 1 ] || { keep_lost_push "$PART" "the swept holds couldn't be compared" "$ran"; exit 1; }
 if ! verify_cycle; then
   keep_unpublished "$PART"
   log "build/tests failed, not publishing (see $TEST_LOG)"; exit 1

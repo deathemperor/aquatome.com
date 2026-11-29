@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { LANGS, RETIRED_HOLD, retiredTo, type Lang } from '@aq/schema'
 import { vnDay } from './ceiling'
 import { LlmError, type Llm } from './claude'
-import { doseGroups, FIT_KINDS, FIT_LABEL_VI, fitFindings, fitReport, productOf, publicationReview, fitKey, fitOrder, fitSource, fitText, readFit, type FitCheck, type FitEntry, type FitFinding, type FitState } from './fit'
+import { doseGroups, FIT_KINDS, FIT_LABEL_VI, fitFindings, fitReport, productOf, publicationLines, publicationReview, fitKey, fitOrder, fitSource, fitText, readFit, type FitCheck, type FitEntry, type FitFinding, type FitState } from './fit'
 import fitFront from './fit-front.json'
 import { PRODUCTS } from './market'
 import { loadCards, loadPages, pageUrl, publicationPage, type Page } from './pages'
@@ -182,10 +182,6 @@ const translationChanges = (files: string[]) => files.filter(file => {
 /** The served pages' and cards' language files the working tree changed against HEAD, new ones included. */
 export const changedFiles = (root: string) => translationChanges(contentChanges(root))
 
-/** Text in its original fields, so removing rows from a quick-facts list doesn't count as exposing the rows left. */
-const publicLines = (page: Page) => fitText(publicationPage(page)).parts.flatMap(({ field, text }) =>
-  text.split('\n').map(norm).filter(Boolean).map(line => `${field}\0${line}`))
-
 /** The changed pages as HEAD has them, from a copy of just those pages and what the loader needs beside them. */
 async function headPages(root: string, files: string[], metadata: string[] = []) {
   const withMetadata = new Map<string, Page>()
@@ -310,8 +306,8 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
   const exposed = new Set(visibilityCandidates.flatMap(p => {
     const key = fitKey(p), old = head.pages.get(key), updated = head.withMetadata.get(key)
     if (!updated || updated.published === false) return []
-    const seen = new Set(old && old.published !== false ? publicLines(old) : [])
-    return publicLines(updated).some(line => !seen.has(line)) ? [fileOf(p)] : []
+    const seen = new Set(old && old.published !== false ? publicationLines(old) : [])
+    return publicationLines(updated).some(line => !seen.has(line)) ? [fileOf(p)] : []
   }))
   const files = [...new Set([...changed, ...exposed])].filter(eligible)
   const findingsFor = (p: Page, entry?: FitEntry, baseline = false) => {

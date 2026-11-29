@@ -32,7 +32,7 @@
 // A page held for harm in one language as the push ends is held in every language, as gate.ts does ("beside <file>": the
 // run's hold with harm, or harm), whichever language main held, let out or this run added (a reader of #1703).
 //
-//   node scripts/main-holds.mjs <base> <main> <run> [recovery]
+//   node scripts/main-holds.mjs <base> <main> <run> [recovery|sweep]
 // prints "hold <file>" for each file to take from <main> whole, "text <file>" for each the merge holds already on a text
 // main's record didn't read, "harm <file>" for each release that waits on another language's harm, and, each written here,
 // "keep", "unread", "own", "beside", "manual" and "merge". HEAD is the merge, and <run> the run's commit before the pull.
@@ -140,7 +140,7 @@ const withHarm = held => (held ? { ...held, checks: [...new Set([...held.checks,
 // Check review coverage with the gate’s loader. The small content tree contains only the candidate pages, their entities,
 // and the inputs that select their text. Read it from HEAD before any holds are written to the worktree.
 function publishedReviews(candidates, fit, previous, outgoing, run) {
-  if (!candidates.length) return { reviews: {}, newlyVisible: [], comparedMain: [], sameMain: [], sameRun: [], needsFreshReview: [] }
+  if (!candidates.length) return { reviews: {}, newlyVisible: [], comparedMain: [], sameMain: [], sameRun: [], needsFreshReview: [], addedMain: [] }
   const root = mkdtempSync(join(tmpdir(), 'aq-publish-fit-'))
   const engine = fileURLToPath(new URL('../packages/engine/', import.meta.url))
   const paths = candidates.map(c => c.f)
@@ -206,10 +206,11 @@ function changedSourcePages(main) {
 }
 
 // Decide holds on the final swept tree. A regression on live text leaves the batch queued and main's text in place.
-function recoveryHolds(main, run, changed, readAt, unread) {
+function recoveryHolds(main, run, changed, readAt, unread, swept) {
   const restored = new Set(), entityChanges = new Set()
   const prior = at(main, FIT) ?? {}, fit = at('HEAD', FIT) ?? {}
   const pathsChanged = changedContent(main, 'HEAD')
+  const edited = new Set(pathsChanged.filter(f => FILE.test(f)))
   for (const f of pathsChanged) {
     const match = ENTITY.exec(f)
     if (!match) continue
@@ -236,16 +237,19 @@ function recoveryHolds(main, run, changed, readAt, unread) {
     const [, kind, id, lang] = FILE.exec(f)
     return { f, key: `${lang}/${kind}/${id}`, hand: manual.get(f), ours: at('HEAD', f) }
   })
-  const { reviews, newlyVisible, comparedMain, sameMain } = publishedReviews(candidates.filter(c =>
+  const { reviews, newlyVisible, comparedMain, sameMain, addedMain } = publishedReviews(candidates.filter(c =>
     !c.hand && at('HEAD', `${dirOf(c.f)}/entity.json`)
   ), fit, { rev: main, fit: prior }, undefined, run)
-  const opened = new Set(newlyVisible), compared = new Set(comparedMain), unchanged = new Set(sameMain)
+  const opened = new Set(newlyVisible), compared = new Set(comparedMain), unchanged = new Set(sameMain), added = new Set(addedMain)
   const written = new Map(), harmed = new Set()
   for (const { f, key, hand, ours } of candidates) {
     const review = reviews[key]
     const theirs = changed.has(f) ? at(main, f) : undefined
-    const mainText = theirs && (compared.has(key) ? unchanged.has(key) : same(readAt('HEAD', f, ours), readAt(main, f, theirs)))
-    const opening = !theirs || !!theirs.held || restored.has(dirOf(f)) || opened.has(key)
+    // When a fresh sweep only changes metadata, a row the gate already saw can disappear without a new review.
+    // A row it could not see before the sweep gets the gate's rules for newly public text.
+    const metadataOnly = swept && !edited.has(f) && compared.has(key)
+    const mainText = theirs && (metadataOnly ? !added.has(key) : compared.has(key) ? unchanged.has(key) : same(readAt('HEAD', f, ours), readAt(main, f, theirs)))
+    const opening = !theirs || !!theirs.held || restored.has(dirOf(f)) || opened.has(key) || (metadataOnly && added.has(key))
     const call = !opening && !mainText ? review?.liveEdit : undefined
     if (!hand && call?.action === 'revert') {
       throw new Error(`main-holds: recovered edit adds ${call.checks.join(', ')} on ${f}, keeping main's text live`)
@@ -280,7 +284,7 @@ function main() {
   const [base, main, caller, mode] = process.argv.slice(2)
   const strict = caller === '--strict', run = strict ? undefined : caller
   if (!base || !main) {
-    console.error('usage: node scripts/main-holds.mjs <base> <main> [--strict | <run> [recovery]]')
+    console.error('usage: node scripts/main-holds.mjs <base> <main> [--strict | <run> [recovery|sweep]]')
     process.exit(2)
   }
   // Which parts of a species or a plant show at <rev> (read's `selection`): its record's sources and its line in
@@ -310,7 +314,7 @@ function main() {
   const unread = { checks: [], at: new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10) }
   if (run) {
     for (const f of withSelection([...changed], main, 'HEAD')) changed.add(f)
-    if (mode === 'recovery') return recoveryHolds(main, run, changed, readAt, unread)
+    if (mode === 'recovery' || mode === 'sweep') return recoveryHolds(main, run, changed, readAt, unread, mode === 'sweep')
     for (const file of changedContent(main, 'HEAD')) {
       if (ENTITY.test(file)) for (const f of files(dirOf(file))) changed.add(f)
     }

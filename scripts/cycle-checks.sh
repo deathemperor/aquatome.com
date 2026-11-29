@@ -711,7 +711,7 @@ added_page_dirs() (
 # staff, 16 Nov 2026). Only the hold moves, and only on a page whose text is main's. One whose text isn't never goes out
 # open: it keeps the run's hold, or waits held for its next read, and one the merge holds already stays as merged and is
 # counted in the log (main-holds.mjs; the chief of staff, 20 Nov). Each in a commit of its own.
-# `main_holds <this run's HEAD before the pull> [<main>, @{u}] [recovery]` is 1 when it committed holds, so
+# `main_holds <this run's HEAD before the pull> [<baseline>, @{u}] [recovery|sweep]` is 1 when it committed holds, so
 # the caller checks again, as a clash does. It's 2 when the holds couldn't be compared, or their commit failed: the pull is
 # undone in the ordinary publishing checkout, and the caller keeps the original commit for another try. A private
 # video reconciliation leaves the snapshot available to archive and keeps the separately recorded batch.
@@ -742,6 +742,8 @@ main_holds() {
     if [ -n "$keeps" ]; then
       if [ "${3:-}" = recovery ]; then
         log "$(grep -c . <<<"$keeps") recovered pages held on the final tree: $(head -5 <<<"$keeps" | tr '\n' ' ')"
+      elif [ "${3:-}" = sweep ]; then
+        log "$(grep -c . <<<"$keeps") pages held after the sweep: $(head -5 <<<"$keeps" | tr '\n' ' ')"
       else
         log "$(grep -c . <<<"$keeps") pages main read during this run have main's record and this run's text: held until their next read: $(head -5 <<<"$keeps" | tr '\n' ' ')"
       fi
@@ -1080,7 +1082,7 @@ install_video_recheck_engine() {
 reconcile_video_recheck() {
   local mode=$1 batch=$2 upstream=$3 pulled=$4 calendar=$5 before=$6
   local checked=${7:-} must_check=${8:-}
-  local snapshot result reconciled migration recheck sweep='' hold_base
+  local snapshot result reconciled migration recheck sweep='' hold_base hold_mode
   snapshot=$(video_recheck_open_worktree reconcile "$pulled") || return 1
   result=$(git -C "$snapshot" rev-parse --absolute-git-dir) || return 1
   result="$result/aquatome-reconcile-result"
@@ -1102,12 +1104,12 @@ reconcile_video_recheck() {
       sweep=1
     fi
     # Fresh reconciliation already compared the merged inputs. Only reconsider what the sweep changed.
-    hold_base=$video_publish_head
-    if [ "$mode" = recovery ]; then hold_base=$upstream; fi
+    hold_base=$video_publish_head hold_mode=sweep
+    if [ "$mode" = recovery ]; then hold_base=$upstream hold_mode=recovery; fi
     if [ -n "$sweep" ] && ! sweep_merged strict; then exit 1; fi
     if [ -n "$calendar" ] && ! curate_merged_calendar strict; then exit 1; fi
     if [ "$mode" = recovery ] || [ -n "$sweep" ]; then
-      main_holds "$batch" "$hold_base" recovery || { [ "$?" = 1 ] || exit 1; }
+      main_holds "$batch" "$hold_base" "$hold_mode" || { [ "$?" = 1 ] || exit 1; }
     fi
     video_recheck_tree >/dev/null || exit 1
     printf '%s %s %s\n' "$video_publish_head" "${MIGRATE_FAILED:-0}" "${must_check:-0}" > "$result"
@@ -1459,7 +1461,7 @@ swept_pull() {
   head=$(git rev-parse HEAD) || return 2
   sweep_merged || return 2
   if [ -n "${2:-}" ]; then
-    main_holds "$2" "$head" recovery || status=$?
+    main_holds "$2" "$head" sweep || status=$?
     [ "$status" = 0 ] || return "$status"
   fi
   swept_clean "$head" "$1" "$(git rev-parse '@{u}')"
