@@ -55,10 +55,17 @@ export function blocks(html: string, { includeLooseText = false, tableRows = fal
     .filter(el => el.rawTagName === 'tr' ||
       ((!tableRows || !el.closest('tr')) && !el.querySelector('h3, p, li, td, th, ul, ol')))
   const parts: { node: Node; tag: string; text: string }[] = []
+  const cellText = (cell: HTMLElement) => {
+    if (!cell.querySelector('table')) return cell.text
+    const outer = cell.clone()
+    outer.querySelectorAll('table').forEach(table => table.remove())
+    return outer.text
+  }
   const addElement = (node: HTMLElement) => {
     const tag = node.rawTagName
     const text = tag === 'tr'
-      ? node.querySelectorAll('td, th').map(cell => cell.text.replace(/\s+/g, ' ').trim()).join(' | ')
+      ? node.querySelectorAll('td, th').filter(cell => cell.closest('tr') === node)
+        .map(cell => cellText(cell).replace(/\s+/g, ' ').trim()).join(' | ')
       : node.text
     parts.push({ node, tag, text })
   }
@@ -78,6 +85,8 @@ export function blocks(html: string, { includeLooseText = false, tableRows = fal
         if (marked.has(node)) {
           flush()
           addElement(node)
+          // An inner table's rows are separate clauses even when the outer row also has text.
+          if (node.rawTagName === 'tr') node.querySelectorAll('tr').forEach(addElement)
           return
         }
         // Inline markup does not divide words or numbers. Block boundaries still separate their text.

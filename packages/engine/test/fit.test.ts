@@ -463,6 +463,11 @@ test("a test's lethal level with its figure is found on any page, in each langua
   ] as const) expect(found('lethal', `<p>${s}</p>`, { lang }), s).toEqual([])
 })
 
+test('an inner table row does not inherit an outer row’s copper product', () => {
+  const html = '<table><tr><td>Cupramine</td><td><table><tr><td>Dùng CuSO4 1,5 ppm.</td></tr></table></td></tr></table>'
+  expect(found('harm', html)).toEqual(['CuSO4 1,5 ppm'])
+})
+
 test('a loose inline run keeps the visible number and changes the fit hash', () => {
   const separate = fitText(page('<p>Bể 1</p><p>20 lít</p>'))
   const inline = fitText(page('Bể 1<strong>20 lít</strong>'))
