@@ -1102,6 +1102,18 @@ test.each([
   expect(r.page.sections).toEqual(after)
 })
 
+test('a recovered unwrapped sentence keeps its deterministic harm hold', () => {
+  const plain = 'Tắm muối 30 g/L trong 20 phút.'
+  const body = `<p>${plain}</p>`
+  const fit = { ...clean, hash: guideHash(body) }
+  const base = { body, fit, held: hold('harm') }
+  expect(guideHash(plain)).toBe(fit.hash)
+  const r = push('guides', { base, main: base, run: { body: plain, fit } }, { kept: true, mainDidNotMove: true })
+  expect(r.out).toContain('CODE 0')
+  expect(r.pushed.body).toBe(plain)
+  expect(r.pushed.held?.checks).toEqual(['harm'])
+})
+
 test('a recovered run holds an inline quantity never covered by the saved review', () => {
   const body = '<p>Bể 1</p><p>20 lít</p>'
   const revised = 'Bể 1<strong>20 lít</strong>'

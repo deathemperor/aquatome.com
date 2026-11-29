@@ -46,17 +46,24 @@ const REFS_HEADING = /^(tài liệu tham khảo|tham khảo|nguồn tham khảo|
  * a reference list (under a "Tài liệu tham khảo" heading, or a list whose items carry years), written in the papers' own
  * language.
  */
-export function blocks(html: string, includeLooseText = false): { tag: string; text: string; refs: boolean }[] {
+export function blocks(html: string, { includeLooseText = false, tableRows = false } = {}): { tag: string; text: string; refs: boolean }[] {
   const root = parse(html)
   const refLists = root.querySelectorAll('ul, ol').filter(l => l.querySelectorAll('li').filter(li => YEAR.test(li.text)).length >= 2)
   const inside = (el: Node, l: HTMLElement) => { for (let n: Node | null = el; n; n = n.parentNode) if (n === l) return true; return false }
   let underRefs = false
-  const elements = root.querySelectorAll('h3, p, li, td, th')
-    .filter(el => !el.querySelector('h3, p, li, td, th, ul, ol'))
-  const marked = new Set(elements)
+  const elements = root.querySelectorAll(tableRows ? 'h3, p, li, tr' : 'h3, p, li, td, th')
+    .filter(el => el.rawTagName === 'tr' ||
+      ((!tableRows || !el.closest('tr')) && !el.querySelector('h3, p, li, td, th, ul, ol')))
   const parts: { node: Node; tag: string; text: string }[] = []
-  const addElement = (node: HTMLElement) => parts.push({ node, tag: node.rawTagName, text: node.text })
+  const addElement = (node: HTMLElement) => {
+    const tag = node.rawTagName
+    const text = tag === 'tr'
+      ? node.querySelectorAll('td, th').map(cell => cell.text.replace(/\s+/g, ' ').trim()).join(' | ')
+      : node.text
+    parts.push({ node, tag, text })
+  }
   if (includeLooseText) {
+    const marked = new Set(elements)
     let first: TextNode | undefined, text = ''
     const flush = () => {
       if (first) parts.push({ node: first, tag: '', text })

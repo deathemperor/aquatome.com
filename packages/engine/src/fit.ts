@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { LANGS, retiredTo, type Lang } from '@aq/schema'
 import { parse } from 'node-html-parser'
 import { LlmError, type Llm } from './claude'
+import { blocks } from './content-rules'
 import { mentions, PRODUCTS } from './market'
 import { LANG_NAME, publicationPage, type Page, type PageKind } from './pages'
 import { PHRASES, phraseQuotes } from './phrases'
@@ -477,10 +478,9 @@ const CLAUSE_END = /[.!?](?=\s|$)|[;\n]/g
  * A part's text for the harm rules: a block a line, as the reader reads it, but a table row on one line with its cells
  * joined, so that a row is one clause and the next row another.
  */
-export const rowsOf = (html: string) => parse(html).querySelectorAll('h3, p, li, tr')
-  .filter(el => el.rawTagName === 'tr' || (!el.closest('tr') && !el.querySelector('h3, p, li, td, th, ul, ol')))
-  .map(el => (el.rawTagName === 'tr' ? `| ${el.querySelectorAll('td, th').map(c => c.text.replace(/\s+/g, ' ').trim()).join(' | ')}` : `${el.rawTagName === 'li' ? '- ' : ''}${el.text.replace(/\s+/g, ' ').trim()}`))
-  .filter(t => t.replace(/^[-|]\s*/, ''))
+export const rowsOf = (html: string) => blocks(html, { includeLooseText: true, tableRows: true })
+  .map(({ tag, text }) => `${tag === 'tr' ? '| ' : tag === 'li' ? '- ' : ''}${text}`)
+  .filter(text => text.replace(/^[-|]\s*/, ''))
   .join('\n')
 
 /** Whether a fish is in the bath: a bath word not a plant's, stones' or a bag's, or a fish moved in before the strength. */
