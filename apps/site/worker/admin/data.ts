@@ -42,7 +42,7 @@ export async function accountStats(db: D1Database, now: Date, tz = 'UTC'): Promi
     db.prepare('SELECT date(created_at, ?) AS d, COUNT(*) AS n FROM users WHERE created_at >= ? GROUP BY d').bind(shift, since).all<{ d: string; n: number }>(),
     db.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM tank_records WHERE kind = 'tank' AND deleted = 0").first<{ n: number }>(),
     db.prepare('SELECT COUNT(*) AS n FROM sessions WHERE expires_at > ?').bind(now.toISOString()).first<{ n: number }>(),
-    db.prepare('SELECT kind, COUNT(*) AS n FROM credentials GROUP BY kind ORDER BY n DESC').all<{ kind: string; n: number }>(),
+    db.prepare('SELECT kind, COUNT(DISTINCT user_id) AS n FROM credentials GROUP BY kind ORDER BY n DESC').all<{ kind: string; n: number }>(),
     db.prepare('SELECT status, COUNT(*) AS n FROM comments GROUP BY status ORDER BY n DESC').all<{ status: string; n: number }>(),
     db.prepare('SELECT date(created_at, ?) AS d, COUNT(*) AS n FROM comments WHERE created_at >= ? GROUP BY d').bind(shift, since).all<{ d: string; n: number }>(),
   ])
