@@ -1,6 +1,9 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parse } from 'node-html-parser'
+import id from '../../../apps/site/src/i18n/id.json' with { type: 'json' }
+import ms from '../../../apps/site/src/i18n/ms.json' with { type: 'json' }
+import th from '../../../apps/site/src/i18n/th.json' with { type: 'json' }
 import { CardTextSchema, controlOf, dropCardRepeats, dropLowCo2, dropOffItems, foldNearEmpty, LANGS, loadAll, SECTION_ORDER, type Content, type DataCardField, type Lang, type Section, type Translation, type WrittenLang } from '@aq/schema'
 import { LANG } from '@aq/schema/langs'
 
@@ -115,10 +118,20 @@ const publicFields = (t: Translation, sections: Section[], quickFacts: (section:
     return [...(root.textContent.trim() ? [[key, root.toString()]] : []), ...moved]
   }))).fields
 
-function publicSpeciesFields(s: Content['species'][number]) {
-  const folded = foldNearEmpty(s.sections, s.t, label => label, (key, html) => `<li data-aq-fold="${key}">${html}</li>`)
+const SECTION_DICTIONARIES: Partial<Record<Lang, Record<string, string>>> = { id, ms, th }
+
+function publicSpeciesFields(lang: Lang, s: Content['species'][number]) {
+  const label = (vi: string) => SECTION_DICTIONARIES[lang]?.[vi] ?? vi
+  const folded = foldNearEmpty(s.sections, s.t, label, (key, html) => `<li data-aq-fold="${key}">${html}</li>`)
   return publicFields(folded.t, folded.sections,
     (section, html) => dropOffItems(s.dataCard, section.source, dropCardRepeats(section.html, html, section.source, s.dataCard)), s.t.sections)
+}
+
+/** The public projection for decisions after a saved review has been matched against the raw text. */
+export function publicationPage(page: Page): Page {
+  const fields = page.publicFields
+  return !fields || fields.length === page.fields.length && fields.every((field, i) =>
+    field.field === page.fields[i]?.field && field.html === page.fields[i]?.html) ? page : { ...page, fields }
 }
 /** The Latin names among a page's other names: "Corydoras paleatus", a cultivar's "Echinodorus 'Vesuvius'". */
 const latin = (names: string[]) => names.filter(n => /^[A-Z][a-z]+ (?:[a-z]{3,}|['‘’"][A-Z])/.test(n))
@@ -150,7 +163,7 @@ export function pagesOf(lang: Lang, c: Content, publication = false): Page[] {
       captions: captionsOf([...s.photos, ...(c.galleries[s.id] ?? [])]), own: s.photos.map(x => x.url), gallery: (c.galleries[s.id] ?? []).map(x => x.url), sci: s.scientificName, latinNames: latin(s.t.altNames), card: card(s.dataCard),
       family: s.family, ...(s.lNumber ? { lNumber: s.lNumber } : {}),
       en: Object.fromEntries(s.sections.map(x => [`sections.${x.key}:${x.source}`, x.html])),
-      ...(publication ? { publicFields: publicSpeciesFields(s) } : {}),
+      ...(publication ? { publicFields: publicSpeciesFields(lang, s) } : {}),
     })),
     ...c.plants.map(p => ({
       ...base('plants', p.id, p.t.slug, p.t.name), ...textOf(p.t, p.t.sections), ...(p.t.nameFixed ? { nameFixed: true } : {}),

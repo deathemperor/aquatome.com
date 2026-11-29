@@ -959,14 +959,16 @@ test('a fresh merge checks a plant fact enabled by a card change', () => {
   expect(r.pushed.held?.checks).toEqual([])
 })
 
-test.each(['photos', 'video'] as const)('recovery checks a plant fact made visible by an entity-only %s batch', kind => {
+test.each(['photos', 'video', 'fresh'] as const)('publication checks a plant fact made visible by an entity-only %s batch', kind => {
   const path = 'content/plants/cay-x/entity.json'
   const plant = JSON.parse(fixtureJson('plants/cryptocoryne-wendtii/entity.json'))
   const entity = { ...plant, id: 'cay-x', sections: [{ ...plant.sections[0], source: 'youtube', html: '<ul><li>CO2 demand: Low</li><li>Slow growth</li></ul>' }] }
   const sections = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li><li>Cây chậm lớn.</li></ul>' }
   const main = { sections, files: { [path]: JSON.stringify({ ...entity, co2: 'none' }) } }
   const run = { sections, files: { [path]: JSON.stringify({ ...entity, co2: 'optional' }) } }
-  const r = push('plants', { base: main, main, run }, { kept: true, video: kind === 'video' ? 'kept' : undefined, mainDidNotMove: true })
+  const r = push('plants', { base: main, main, run }, {
+    kept: kind !== 'fresh', video: kind === 'video' ? 'kept' : undefined, mainDidNotMove: kind !== 'fresh', mainOther: kind === 'fresh',
+  })
   expect(r.out).toContain('CODE 0')
   expect(r.pushed.sections).toEqual(sections)
   expect(r.pushed.held?.checks).toEqual([])
@@ -1052,7 +1054,7 @@ test.each(['matching', 'stale'] as const)('a fresh merge keeps the reviewed publ
   expect(r.pushed.held?.checks).toEqual(review === 'matching' ? undefined : [])
 })
 
-test.each(['matching', 'stale'] as const)('a fresh merge retains a %s run review when main edits a source-hidden section', review => {
+test.each([[false, 'matching'], [false, 'stale'], [true, 'matching'], [true, 'stale']] as const)('publication retains matching reviews after a source-hidden edit (kept: %s, review: %s)', (kept, review) => {
   const path = 'content/species/ca-x/entity.json'
   const fish = JSON.parse(fixtureJson('species/paracheirodon-innesi/entity.json'))
   const entity = { ...fish, id: 'ca-x', sections: [
@@ -1071,7 +1073,7 @@ test.each(['matching', 'stale'] as const)('a fresh merge retains a %s run review
     base,
     main: { ...base, sections: { ...sections, 'diet:aquatome': hidden } },
     run: { ...base, sections: proposed, fit: { ...clean, hash: review === 'matching' ? hash : 'old' } },
-  })
+  }, { kept })
   expect(r.out).toContain('CODE 0')
   expect(r.pushed.sections).toEqual({ 'diet:aquatome': hidden, 'maintenance:youtube': visible })
   expect(r.pushed.held?.checks).toEqual(review === 'matching' ? undefined : [])

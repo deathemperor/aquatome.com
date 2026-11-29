@@ -92,6 +92,41 @@ test('a new page that fails is held, and one that passes goes out', async () => 
   expect(report.hold).toHaveLength(1)
 })
 
+test.each([false, true])('the gate holds a plant whose entity exposes an unread row (translation edited: %s)', async edited => {
+  const root = await repo()
+  const dir = 'content/plants/cryptocoryne-wendtii'
+  await edit(root, `${dir}/entity.json`, e => {
+    e.co2 = 'none'
+    e.sections = [{ key: 'quickFacts', source: 'youtube', sourceUrl: 'https://example.org/p', html: '<ul><li>CO2 demand: Low</li><li>Slow growth</li></ul>' }]
+  })
+  await edit(root, `${dir}/vi.json`, t => { t.sections = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li><li>Cây chậm lớn.</li></ul>' } })
+  git(root, 'add', dir)
+  git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'seed quick facts')
+  await edit(root, `${dir}/entity.json`, e => { e.co2 = 'optional' })
+  if (edited) await edit(root, `${dir}/vi.json`, t => { t.sections = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li><li>Cây lớn chậm.</li></ul>' } })
+  const calls: string[] = []
+  await gate(root, { llm: reader(calls), now, limit: 0 })
+  expect(calls).toEqual([])
+  expect((await readJson(root, `${dir}/vi.json`)).held).toEqual({ checks: [], at: '2026-11-09' })
+})
+
+test('the public species fields use the translated labels when folding repeated facts', async () => {
+  const root = await repo()
+  const dir = 'content/species/paracheirodon-innesi'
+  await edit(root, `${dir}/entity.json`, e => {
+    e.sections = [
+      { key: 'diet', source: 'youtube', sourceUrl: 'https://example.org/p', html: '<p>Omnivore.</p>' },
+      { key: 'maintenance', source: 'youtube', sourceUrl: 'https://example.org/p', html: '<p>Brief care.</p>' },
+    ]
+  })
+  await writeFile(join(root, dir, 'id.json'), JSON.stringify({
+    slug: 'neon-tetra', name: 'Ikan neon', altNames: [], quality: { score: 0.9, indexable: true },
+    sections: { 'diet:youtube': '<p>Cacing kecil.</p>', 'maintenance:youtube': '<p>Pakan.</p>' },
+  }))
+  const page = (await loadPages(join(root, 'content'), ['id'], { publication: true })).find(p => p.id === 'paracheirodon-innesi')
+  expect(page?.publicFields).toEqual([{ field: 'sections.diet:youtube', html: '<p>Cacing kecil.</p>' }])
+})
+
 test('a live page that got worse gets its committed text back; one no worse keeps its new text', async () => {
   const root = await repo()
   const before = await readFile(join(root, GUIDE), 'utf8')

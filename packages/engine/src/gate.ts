@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { LANGS, RETIRED_HOLD, retiredTo, type Lang } from '@aq/schema'
@@ -9,7 +9,7 @@ import { LlmError, type Llm } from './claude'
 import { doseGroups, FIT_KINDS, FIT_LABEL_VI, fitFindings, fitReport, productOf, fitKey, fitOrder, fitSource, fitText, readFit, type FitCheck, type FitEntry, type FitFinding, type FitState } from './fit'
 import fitFront from './fit-front.json'
 import { PRODUCTS } from './market'
-import { loadCards, loadPages, pageUrl, type Page } from './pages'
+import { loadCards, loadPages, pageUrl, publicationPage, type Page } from './pages'
 import { norm } from './reader'
 import { REVIEW_KINDS, reviewFile, unkeep, type Store } from './review-log'
 import { restoreUnreadRecords } from './writer-records'
@@ -155,34 +155,63 @@ const fileOf = (p: Pick<Page, 'kind' | 'id' | 'lang'>) => `content/${p.kind}/${p
 const json = async <T>(path: string): Promise<T | undefined> => JSON.parse(await readFile(path, 'utf8').catch(() => 'null')) ?? undefined
 const heldOf = async (path: string) => (await json<{ held?: Held }>(path))?.held
 
-/** The served pages' and cards' language files the working tree changed against HEAD, new ones included. */
-export function changedFiles(root: string): string[] {
-  const out = git(root, ['status', '--porcelain', '-z', '--untracked-files=all', '--', ...GATED_KINDS.map(k => `content/${k}`)]).split('\0')
+const SOURCES_FILE = 'content/sources.json'
+const ONE_VOICE_FILE = 'content/one-voice.json'
+function contentChanges(root: string): string[] {
+  const out = git(root, ['status', '--porcelain', '-z', '--untracked-files=all', '--',
+    SOURCES_FILE, ONE_VOICE_FILE, ...GATED_KINDS.map(k => `content/${k}`)]).split('\0')
   const files: string[] = []
   for (let i = 0; i < out.length; i++) {
     const e = out[i]!
     if (e.length < 4) continue
     if (e[0] === 'R' || e[0] === 'C') i++ // the old name follows
-    const m = FILE.exec(e.slice(3))
-    if (e[0] !== 'D' && e[1] !== 'D' && m && (LANGS as readonly string[]).includes(m[3]!)) files.push(e.slice(3))
+    if (e[0] !== 'D' && e[1] !== 'D') files.push(e.slice(3))
   }
   return files
 }
 
+const translationChanges = (files: string[]) => files.filter(file => {
+  const match = FILE.exec(file)
+  return match && (LANGS as readonly string[]).includes(match[3]!)
+})
+
+/** The served pages' and cards' language files the working tree changed against HEAD, new ones included. */
+export const changedFiles = (root: string) => translationChanges(contentChanges(root))
+
+/** Text in its original fields, so removing rows from a quick-facts list doesn't count as exposing the rows left. */
+const publicLines = (page: Page) => fitText(publicationPage(page)).parts.flatMap(({ field, text }) =>
+  text.split('\n').map(norm).filter(Boolean).map(line => `${field}\0${line}`))
+
 /** The changed pages as HEAD has them, from a copy of just those pages and what the loader needs beside them. */
-async function headPages(root: string, files: string[]): Promise<{ pages: Map<string, Page>; held: Map<string, Held> }> {
-  if (!files.length) return { pages: new Map(), held: new Map() }
+async function headPages(root: string, files: string[], metadata: string[] = []) {
+  const withMetadata = new Map<string, Page>()
+  if (!files.length) return { pages: new Map<string, Page>(), held: new Map<string, Held>(), withMetadata }
   const dirs = [...new Set(files.map(f => f.replace(/\/[^/]+$/, '')))]
-  const want = ['content/sources.json', 'content/changelog.json', 'content/picture-hashes.json', 'content/one-voice.json', 'content/captions', ...dirs]
+  const want = [SOURCES_FILE, 'content/changelog.json', 'content/picture-hashes.json', ONE_VOICE_FILE, 'content/captions', ...dirs]
   const there = git(root, ['ls-tree', '--name-only', 'HEAD', '--', ...want]).split('\n').filter(Boolean)
   const dir = await mkdtemp(join(tmpdir(), 'gate-'))
   try {
     execFileSync('sh', ['-c', 'git archive HEAD -- "$@" | tar -x -C "$0"', dir, ...there], { cwd: root })
     const keys = new Set(files)
-    const pages = new Map([...await loadPages(join(dir, 'content')), ...await loadCards(join(dir, 'content'))].filter(p => keys.has(fileOf(p))).map(p => [fitKey(p), p]))
+    const content = join(dir, 'content')
+    const publication = metadata.length > 0
+    const pages = new Map([...await loadPages(content, LANGS, { publication }), ...await loadCards(content)].filter(p => keys.has(fileOf(p))).map(p => [fitKey(p), p]))
     const held = new Map<string, Held>()
     for (const f of files) { const h = await heldOf(join(dir, f)); if (h) held.set(f, h) }
-    return { pages, held }
+    if (publication) {
+      // See what the new entity and permissions would show even if the gate restored the old translation.
+      const archived = new Set(dirs)
+      for (const f of metadata) {
+        if (f.endsWith('/entity.json') && !archived.has(f.slice(0, -'/entity.json'.length))) continue
+        const path = join(dir, f)
+        await mkdir(join(path, '..'), { recursive: true })
+        await copyFile(join(root, f), path)
+      }
+      for (const p of await loadPages(content, LANGS, { publication: true })) {
+        if (keys.has(fileOf(p))) withMetadata.set(fitKey(p), p)
+      }
+    }
+    return { pages, held, withMetadata }
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
@@ -230,6 +259,9 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
   const checksFor = (p: Page, e?: FitEntry) => new Set(unkit(p, gateChecks(p, e)))
   const statePath = join(root, 'engine-state/_fit.json')
   const state: FitState = (await json<FitState>(statePath)) ?? {}
+  const edited = contentChanges(root)
+  const metadata = new Set(edited.filter(f => /^content\/(species|plants|guides)\/[^/]+\/entity\.json$/.test(f)))
+  const sourcesChanged = edited.includes(SOURCES_FILE), voiceChanged = edited.includes(ONE_VOICE_FILE)
   const pages = (await loadPages(join(root, 'content'))).filter(p => FIT_KINDS.includes(p.kind))
   // The cards are read and held like pages; what it returns, for the report and the owner's number, is the pages.
   const all = [...pages, ...await loadCards(join(root, 'content'))]
@@ -249,12 +281,26 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
     if (JSON.stringify(held.get(f)) !== JSON.stringify(want)) { await setHeld(root, f, want); handHeld.push(`${p.path} (${h.checks.join(', ')}, by hand)`) }
     held.set(f, want)
   }
-  const changed = new Set(changedFiles(root))
+  const changed = new Set(translationChanges(edited))
+  const metadataFiles = [...metadata, ...[SOURCES_FILE, ONE_VOICE_FILE].filter(f => edited.includes(f))]
+  const visibilityCandidates = metadataFiles.length ? pages.filter(p => {
+    if (byHand[`${p.kind}/${p.id}`]) return false
+    return metadata.has(`content/${p.kind}/${p.id}/entity.json`) ||
+      (voiceChanged && p.kind === 'species') ||
+      (sourcesChanged && (p.kind === 'species' || p.kind === 'plants' || p.kind === 'guides'))
+  }) : []
   // Every held page is looked at again: one left unread (the accounts out) is read now, and one a batch read has since
   // passed is let out. A saved read costs no call.
   for (const f of held.keys()) changed.add(f)
-  const files = [...changed].filter(f => byFile.has(f) && !byHand[`${byFile.get(f)!.kind}/${byFile.get(f)!.id}`])
-  const head = await headPages(root, files)
+  const eligible = (f: string) => byFile.has(f) && !byHand[`${byFile.get(f)!.kind}/${byFile.get(f)!.id}`]
+  const head = await headPages(root, [...new Set([...changed, ...visibilityCandidates.map(fileOf)])].filter(eligible), metadataFiles)
+  const exposed = new Set(visibilityCandidates.flatMap(p => {
+    const key = fitKey(p), old = head.pages.get(key), updated = head.withMetadata.get(key)
+    if (!updated) return []
+    const seen = new Set(old ? publicLines(old) : [])
+    return publicLines(updated).some(line => !seen.has(line)) ? [fileOf(p)] : []
+  }))
+  const files = [...new Set([...changed, ...exposed])].filter(eligible)
   const report: GateReport = { pass: [], hold: [...handHeld], release: [], revert: [], mended: [], refused: [], unread: [], failed: [], reads: 0 }
   let budget = d.limit ?? 150
   let mends = d.mend ? d.mends ?? 6 : 0
@@ -382,7 +428,8 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
     while (next < order.length) {
       const f = order[next++]!
       const p = byFile.get(f)!, old = head.pages.get(fitKey(p))
-      const isNew = !old, wasHeld = head.held.has(f) || held.has(f)
+      // Restoring the old translation cannot hide text exposed by metadata alone.
+      const isNew = !old || exposed.has(f), wasHeld = head.held.has(f) || held.has(f)
       // The old text's saved read, before this page's slot takes the new text's.
       const oldSaved = old && saved(old)
       try {

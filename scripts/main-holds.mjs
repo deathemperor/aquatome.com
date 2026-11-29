@@ -238,7 +238,7 @@ function recoveryHolds(main, run, changed, readAt, unread) {
   })
   const { reviews, newlyVisible, comparedMain, sameMain } = publishedReviews(candidates.filter(c =>
     !c.hand && at('HEAD', `${dirOf(c.f)}/entity.json`)
-  ), fit, { rev: main, fit: prior })
+  ), fit, { rev: main, fit: prior }, undefined, run)
   const opened = new Set(newlyVisible), compared = new Set(comparedMain), unchanged = new Set(sameMain)
   const written = new Map(), harmed = new Set()
   for (const { f, key, hand, ours } of candidates) {
@@ -305,7 +305,8 @@ function main() {
   }
   const different = (a, b) => changedContent(a, b).filter(f => FILE.test(f))
   const withSelection = (list, a, b) => [...new Set([...list, ...[...selectionChanged(a, b)].flatMap(d => files(d))])]
-  const changed = new Set(different(main, 'HEAD'))
+  const translationsChanged = new Set(different(main, 'HEAD'))
+  const changed = new Set(translationsChanged)
   const unread = { checks: [], at: new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10) }
   if (run) {
     for (const f of withSelection([...changed], main, 'HEAD')) changed.add(f)
@@ -437,13 +438,15 @@ function main() {
       const [, kind, id, lang] = FILE.exec(f)
       return { f, key: `${lang}/${kind}/${id}` }
     })
-    const { reviews: finalReviews, sameMain, needsFreshReview } = publishedReviews(candidates, fit.head, { rev: main, fit: fit.main }, outgoing, run)
+    const { reviews: finalReviews, newlyVisible, comparedMain, sameMain, needsFreshReview } =
+      publishedReviews(candidates, fit.head, { rev: main, fit: fit.main }, outgoing, run)
     const unchanged = new Set(sameMain), unchecked = new Set(needsFreshReview)
+    const visible = new Set([...newlyVisible, ...comparedMain])
     for (const { f, key } of candidates) {
       const page = outgoing.get(f), review = finalReviews[key]
       let hold = page.held
       if (review?.checks.includes('harm')) hold = withHarm(hold ?? at('HEAD', f)?.held ?? unread)
-      else if (!hold && unchecked.has(key)) {
+      else if (!hold && (unchecked.has(key) || (!translationsChanged.has(f) && visible.has(key)))) {
         const alreadyPublished = unchanged.has(key) && !at(main, f)?.held
         if (!alreadyPublished && (!review || review.checks.length)) hold = { ...unread, checks: review?.checks ?? [] }
       }

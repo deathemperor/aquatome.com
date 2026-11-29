@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { CardSchema, cardShownIn, LANGS } from '@aq/schema'
 import { fitKey, fitText, type FitCheck, type FitEntry, type FitState } from '../src/fit'
 import { carriedChecks, gateCall, gateChecks, HAND_READ, HOLD_ALWAYS } from '../src/gate'
-import { loadCards, loadPages, type Page } from '../src/pages'
+import { loadCards, loadPages, publicationPage, type Page } from '../src/pages'
 import { norm } from '../src/reader'
 
 // Reuse the gate’s comparison on pages copied from Git.
@@ -19,12 +19,6 @@ const pages = before || Object.keys(current).length ? await load(root) : []
 const oldPages = new Map(before && pages.length ? (await load(before.root)).map(p => [fitKey(p), p]) : [])
 const runPages = new Map(runRoot && pages.length ? (await load(runRoot)).map(p => [fitKey(p), p]) : [])
 const newlyVisible: string[] = [], comparedMain: string[] = [], sameMain: string[] = [], sameRun: string[] = [], needsFreshReview: string[] = []
-// Keep the raw hash for matching saved reads. Publication decisions use the sections the build actually displays.
-const publicText = (page: Page) => {
-  const { publicFields: fields } = page
-  return !fields || fields.length === page.fields.length && fields.every((field, i) =>
-    field.field === page.fields[i]?.field && field.html === page.fields[i]?.html) ? page : { ...page, fields }
-}
 const shownIn = (path: string, page: Page) => page.kind !== 'cards' ||
   cardShownIn(CardSchema.parse(json(join(path, 'cards', page.id, 'entity.json'))), page.lang)
 const publicKey = (page: Page) => JSON.stringify([page.title,
@@ -61,7 +55,7 @@ const results = pages.flatMap(page => {
   const key = fitKey(page), hash = fitText(page).hash, recorded = current[key]
   let entry = recorded?.hash === hash ? recorded : undefined
   const old = oldPages.get(key), oldHash = old && fitText(old).hash, saved = before?.fit[key]
-  const shown = publicText(page), oldShown = old && publicText(old)
+  const shown = publicationPage(page), oldShown = old && publicationPage(old)
   let reviewed = publicReview(page, shown, entry)
   if (before && shownIn(root, page)) {
     const now = publicKey(shown)
@@ -73,7 +67,7 @@ const results = pages.flatMap(page => {
     }
     if (runRoot) {
       const run = runPages.get(key)
-      const runShown = run && publicText(run)
+      const runShown = run && publicationPage(run)
       if (run && runShown && shownIn(runRoot, run) && publicKey(runShown) === now) {
         sameRun.push(key)
         // Hidden merge edits can change the stored hash without changing anything the run showed and reviewed.
