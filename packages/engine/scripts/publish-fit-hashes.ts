@@ -8,14 +8,16 @@ import { loadCards, loadPages, publicationPage, type Page } from '../src/pages'
 const [root, requestFile, ...requested] = process.argv.slice(2)
 if (!root || !requestFile) throw new Error('publish-fit-hashes needs a content root and reviews')
 const json = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'))
-const { current, before, runRoot } = json(requestFile) as {
-  current: FitState; before?: { root: string; fit: FitState }; runRoot?: string
+const { current, before, runRoot, sweepRoot } = json(requestFile) as {
+  current: FitState; before?: { root: string; fit: FitState }; runRoot?: string; sweepRoot?: string
 }
 const langs = LANGS.filter(lang => requested.includes(lang))
 const load = async (path: string) => [...await loadPages(path, langs, { publication: true }), ...await loadCards(path, langs, { publication: true })]
 const pages = before || Object.keys(current).length ? await load(root) : []
 const oldPages = new Map(before && pages.length ? (await load(before.root)).map(p => [fitKey(p), p]) : [])
 const runPages = new Map(runRoot && pages.length ? (await load(runRoot)).map(p => [fitKey(p), p]) : [])
+const sweepPages = new Map(sweepRoot && pages.length ? (await load(sweepRoot)).map(p => [fitKey(p), p]) : [])
+const exposedBySweep: string[] = []
 const newlyVisible: string[] = [], comparedMain: string[] = [], sameMain: string[] = [], sameRun: string[] = [], needsFreshReview: string[] = [], addedMain: string[] = []
 const publicKey = (page: Page) => JSON.stringify([page.title,
   page.fields.filter(f => !f.field.startsWith('sections.references')), page.lines])
@@ -32,10 +34,15 @@ const results = pages.flatMap(page => {
     if (!oldVisible) newlyVisible.push(key)
     else {
       comparedMain.push(key)
-      if (oldShown && publicKey(oldShown) === now) sameMain.push(key)
-      else {
+      const same = oldShown && publicKey(oldShown) === now
+      if (same) sameMain.push(key)
+      if (sweepRoot) {
         const priorLines = new Set(old ? publicationLines(old) : [])
-        if (publicationLines(page).some(line => !priorLines.has(line))) addedMain.push(key)
+        const adds = !same && publicationLines(page).some(line => !priorLines.has(line))
+        if (adds) addedMain.push(key)
+        const priorWithSweep = sweepPages.get(key)
+        if (adds && priorWithSweep && priorWithSweep.published !== false &&
+          publicationLines(priorWithSweep).some(line => !priorLines.has(line))) exposedBySweep.push(key)
       }
     }
     if (runRoot) {
@@ -65,4 +72,4 @@ const results = pages.flatMap(page => {
   })
   return [[key, { checks, always: checks.filter(c => HOLD_ALWAYS.includes(c)), liveEdit }] as const]
 })
-process.stdout.write(JSON.stringify({ reviews: Object.fromEntries(results), newlyVisible, comparedMain, sameMain, sameRun, needsFreshReview, addedMain }))
+process.stdout.write(JSON.stringify({ reviews: Object.fromEntries(results), newlyVisible, comparedMain, sameMain, sameRun, needsFreshReview, addedMain, exposedBySweep }))

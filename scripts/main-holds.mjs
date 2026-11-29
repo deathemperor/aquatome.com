@@ -139,15 +139,16 @@ const withHarm = held => (held ? { ...held, checks: [...new Set([...held.checks,
 
 // Check review coverage with the gate’s loader. The small content tree contains only the candidate pages, their entities,
 // and the inputs that select their text. Read it from HEAD before any holds are written to the worktree.
-function publishedReviews(candidates, fit, previous, outgoing, run) {
-  if (!candidates.length) return { reviews: {}, newlyVisible: [], comparedMain: [], sameMain: [], sameRun: [], needsFreshReview: [], addedMain: [] }
+function publishedReviews(candidates, fit, previous, outgoing, run, swept = false) {
+  if (!candidates.length) return { reviews: {}, newlyVisible: [], comparedMain: [], sameMain: [], sameRun: [], needsFreshReview: [], addedMain: [], exposedBySweep: [] }
   const root = mkdtempSync(join(tmpdir(), 'aq-publish-fit-'))
   const engine = fileURLToPath(new URL('../packages/engine/', import.meta.url))
   const paths = candidates.map(c => c.f)
-  const copy = (rev, folder) => {
+  const copy = (rev, folder, translations = rev) => {
     const dirs = new Set(paths.map(dirOf))
     for (const file of [SOURCES, 'content/one-voice.json', ...[...dirs].map(d => `${d}/entity.json`), ...paths]) {
-      const value = rev === 'HEAD' && outgoing?.has(file) ? outgoing.get(file) : at(rev, file)
+      const from = FILE.test(file) ? translations : rev
+      const value = from === 'HEAD' && outgoing?.has(file) ? outgoing.get(file) : at(from, file)
       if (value === undefined) continue
       mkdirSync(join(folder, dirname(file)), { recursive: true })
       writeFileSync(join(folder, file), JSON.stringify(value))
@@ -159,9 +160,10 @@ function publishedReviews(candidates, fit, previous, outgoing, run) {
     const current = copy('HEAD', root)
     const before = previous && { root: copy(previous.rev, join(root, 'before')), fit: select(previous.fit) }
     const runRoot = run && copy(run, join(root, 'run'))
+    const sweepRoot = swept && previous ? copy('HEAD', join(root, 'sweep'), previous.rev) : undefined
     const langs = [...new Set(paths.map(f => FILE.exec(f)[3]))]
     const request = join(root, 'reviews.json')
-    writeFileSync(request, JSON.stringify({ current: select(fit), before, runRoot }))
+    writeFileSync(request, JSON.stringify({ current: select(fit), before, runRoot, sweepRoot }))
     const stdout = execFileSync(process.execPath, ['--import', 'tsx', 'scripts/publish-fit-hashes.ts', current, request, ...langs], { cwd: engine, encoding: 'utf8' })
     return JSON.parse(stdout)
   } finally {
@@ -210,7 +212,6 @@ function recoveryHolds(main, run, changed, readAt, unread, swept) {
   const restored = new Set(), entityChanges = new Set()
   const prior = at(main, FIT) ?? {}, fit = at('HEAD', FIT) ?? {}
   const pathsChanged = changedContent(main, 'HEAD')
-  const edited = new Set(pathsChanged.filter(f => FILE.test(f)))
   for (const f of pathsChanged) {
     const match = ENTITY.exec(f)
     if (!match) continue
@@ -235,21 +236,24 @@ function recoveryHolds(main, run, changed, readAt, unread, swept) {
   atAll('HEAD', paths)
   const candidates = paths.map(f => {
     const [, kind, id, lang] = FILE.exec(f)
-    return { f, key: `${lang}/${kind}/${id}`, hand: manual.get(f), ours: at('HEAD', f) }
+    return { f, kind, key: `${lang}/${kind}/${id}`, hand: manual.get(f), ours: at('HEAD', f) }
   })
-  const { reviews, newlyVisible, comparedMain, sameMain, addedMain } = publishedReviews(candidates.filter(c =>
+  const { reviews, newlyVisible, comparedMain, sameMain, addedMain, exposedBySweep } = publishedReviews(candidates.filter(c =>
     !c.hand && at('HEAD', `${dirOf(c.f)}/entity.json`)
-  ), fit, { rev: main, fit: prior }, undefined, run)
+  ), fit, { rev: main, fit: prior }, undefined, run, swept)
   const opened = new Set(newlyVisible), compared = new Set(comparedMain), unchanged = new Set(sameMain), added = new Set(addedMain)
+  const exposed = new Set(exposedBySweep)
   const written = new Map(), harmed = new Set()
-  for (const { f, key, hand, ours } of candidates) {
+  for (const { f, kind, key, hand, ours } of candidates) {
     const review = reviews[key]
     const theirs = changed.has(f) ? at(main, f) : undefined
-    // When a fresh sweep only changes metadata, a row the gate already saw can disappear without a new review.
-    // A row it could not see before the sweep gets the gate's rules for newly public text.
-    const metadataOnly = swept && !edited.has(f) && compared.has(key)
-    const mainText = theirs && (metadataOnly ? !added.has(key) : compared.has(key) ? unchanged.has(key) : same(readAt('HEAD', f, ours), readAt(main, f, theirs)))
-    const opening = !theirs || !!theirs.held || restored.has(dirOf(f)) || opened.has(key) || (metadataOnly && added.has(key))
+    // A sweep can remove a public row and update fields the review never reads, such as alternate names.
+    // Decide additions from the old text under the new metadata, just as the gate does before it can restore that text.
+    const sameWrittenText = swept && theirs && same(read(ours, kind), read(theirs, kind))
+    const mainText = theirs && (compared.has(key)
+      ? unchanged.has(key) || (sameWrittenText && !added.has(key))
+      : same(readAt('HEAD', f, ours), readAt(main, f, theirs)))
+    const opening = !theirs || !!theirs.held || restored.has(dirOf(f)) || opened.has(key) || exposed.has(key)
     const call = !opening && !mainText ? review?.liveEdit : undefined
     if (!hand && call?.action === 'revert') {
       throw new Error(`main-holds: recovered edit adds ${call.checks.join(', ')} on ${f}, keeping main's text live`)
