@@ -1,4 +1,4 @@
-import { SECTION_LABELS } from './labels'
+import { SECTION_LABELS } from './labels.ts'
 import type { Section, SectionKey, SourceId, Translation } from './types'
 
 /**
