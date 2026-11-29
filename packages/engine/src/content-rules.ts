@@ -57,7 +57,7 @@ export function blocks(html: string, { includeLooseText = false, tableRows = fal
   const parts: { node: Node; tag: string; text: string }[] = []
   const cellText = (cell: HTMLElement) => {
     if (!cell.querySelector('table')) return cell.text
-    const outer = cell.clone()
+    const outer = parse(cell.innerHTML)
     outer.querySelectorAll('table').forEach(table => table.remove())
     return outer.text
   }
