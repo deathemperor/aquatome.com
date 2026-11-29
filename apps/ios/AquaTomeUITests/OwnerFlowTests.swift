@@ -62,14 +62,35 @@ final class OwnerFlowTests: XCTestCase {
     var app = launch(overview: "dashboard: the readers' beacon down")
     signIn(app)
     open(app, "owner-dashboard")
-    XCTAssertEqual(card(app, "readers").label, "Readers, —, Couldn’t load the readers’ beacon, needs fixing")
+    let readers = card(app, "readers")
+    XCTAssertEqual(readers.label, "Readers, Reader count unavailable, Couldn’t load the readers’ beacon, needs fixing")
     XCTAssertTrue(card(app, "needs").label.hasPrefix("Needs you, 6, needs fixing, "), card(app, "needs").label)
+    repeatUntil(readers.isHittable, times: 4) { app.swipeUp() }
+    readers.tap()
+    XCTAssertTrue(app.navigationBars["Scoreboard"].waitForExistence(timeout: 10))
     app.terminate()
     app = launch(overview: "dashboard: the engine quiet")
     signIn(app)
     open(app, "owner-dashboard")
     XCTAssertEqual(card(app, "needs").label, "Needs you, 1, needs fixing, Nothing new published, Since Tue 3 Nov, 3:17, needs fixing")
     XCTAssertTrue(card(app, "pages").label.hasPrefix("Content · pages written, 1,132 written, 0 today, "), card(app, "pages").label)
+  }
+
+  func testMissingFiguresStayUnavailableAndCardsKeepTheirSectionLinks() {
+    let app = launch(overview: "dashboard: missing figures and links")
+    signIn(app)
+    open(app, "owner-dashboard")
+    XCTAssertEqual(card(app, "readers").label, "Readers, Reader count unavailable")
+    XCTAssertEqual(card(app, "pages").label,
+                   "Content · pages written, 1,132 written, Today’s total unavailable, Species, 730, 0 today, "
+                   + "Video guides, 0, 0 today, Guides, 310, 0 today, Plants, 92")
+    for (name, title) in [("readers", "Readers"), ("shipped", "Changelog"), ("cost", "Fish ID")] {
+      let destination = card(app, name)
+      repeatUntil(destination.isHittable, times: 4) { app.swipeUp() }
+      destination.tap()
+      XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 10), "the \(name) card didn't open \(title)")
+      back(app)
+    }
   }
 
   /// v2, the app's look (the owner, 8 Nov): the dashboard opens from its profile button, as from v1's.
@@ -105,7 +126,7 @@ final class OwnerFlowTests: XCTestCase {
     signIn(app)
     open(app, "owner-dashboard")
     let needs = card(app, "needs")
-    XCTAssertEqual(needs.label, "Needs you, Nothing needs you right now, good")
+    XCTAssertEqual(needs.label, "Needs you, Nothing needs you right now, good, You hid a comment on Ikan neon (Indonesian), Wed 4 Nov, 8:00")
     // Its page: the line in one.
     needs.tap()
     XCTAssertTrue(app.descendants(matching: .any)["owner-needs-empty"].waitForExistence(timeout: 10), "not said in one line")
@@ -626,6 +647,27 @@ final class OwnerFlowTests: XCTestCase {
     XCTAssertTrue(app.images["owner-report-image"].exists, "the screenshot isn't attached")
     app.buttons["owner-report-close"].tap()
     XCTAssertTrue(button.waitForExistence(timeout: 10), "the button didn't come back")
+  }
+
+  func testTheDashboardToolbarOffersTheScreenshotAndRestoresItsReportButton() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-owner-screenshot-gates", "-test-gates", gates.path)
+    signIn(app)
+    open(app, "owner-dashboard")
+    XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 10))
+    let button = app.buttons["owner-report"]
+    let offered = NSPredicate(format: "value == %@", "ảnh vừa chụp")
+    gates.open("owner-screenshot-1")
+    wait(for: [XCTNSPredicateExpectation(predicate: offered, object: button)], timeout: 5)
+    XCTAssertFalse(app.buttons["owner-report-send"].exists)
+    XCTAssertTrue(report(app).hasPrefix("v2 today / account / dashboard home · "))
+
+    gates.open("owner-screenshot-2")
+    wait(for: [XCTNSPredicateExpectation(predicate: offered, object: button)], timeout: 5)
+    let ordinary = NSPredicate { _, _ in button.exists && (button.value as? String ?? "").isEmpty }
+    wait(for: [XCTNSPredicateExpectation(predicate: ordinary, object: nil)], timeout: 12)
+    XCTAssertTrue(button.isHittable)
   }
 
   /// Another account never sees it: the site would refuse it anyway.

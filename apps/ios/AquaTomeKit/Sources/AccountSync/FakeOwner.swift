@@ -252,7 +252,36 @@ public final class FakeOwner {
   }
 
   /// The overview `overview` names.
-  private var dashboard: JSON { replies.first { $0["name"]?.string == overview }?["body"] ?? .null }
+  private var dashboard: JSON {
+    let partial = overview == "dashboard: missing figures and links"
+    let name = partial ? "dashboard" : overview
+    let reply = replies.first { $0["name"]?.string == name }?["body"] ?? .null
+    guard partial, var body = reply.object else { return reply }
+    if var answers = body["answers"]?.object {
+      answers["figures"] = nil
+      body["answers"] = .object(answers)
+    }
+    if var shipped = body["shipped"]?.object {
+      shipped["link"] = nil
+      body["shipped"] = .object(shipped)
+    }
+    if var costs = body["costs"]?.object {
+      costs["keys"] = nil
+      body["costs"] = .object(costs)
+    }
+    if var publishing = body["publishing"]?.object, var kinds = publishing["kinds"]?.array,
+       let i = kinds.firstIndex(where: { $0.object?["key"]?.string == "plant" }),
+       var kind = kinds[i].object, var bars = kind["bars"]?.object, var values = bars["values"]?.array,
+       let today = bars["today"]?.int, values.indices.contains(today) {
+      values[today] = .null
+      bars["values"] = .array(values)
+      kind["bars"] = .object(bars)
+      kinds[i] = .object(kind)
+      publishing["kinds"] = .array(kinds)
+      body["publishing"] = .object(publishing)
+    }
+    return .object(body)
+  }
 
   /// The photos the overview says wait, as their private addresses.
   private var waiting: [String] {

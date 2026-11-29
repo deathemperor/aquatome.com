@@ -117,7 +117,8 @@ struct OwnerOverview: View {
     let head = OwnerDraw.said(label, entries.isEmpty ? d.needsEmpty : String(entries.count), tone.said)
     let lines = shown.map { OwnerDraw.said($0.0.text, $0.0.sub, $0.1.said) }
     let rest: String? = more > 0 ? "\(more) more" : nil
-    let said = ([head] + lines + [rest].compactMap { $0 }).joined(separator: ", ")
+    let lastAction = entries.isEmpty ? d.lastAction.map { OwnerDraw.said($0.title, $0.figure) } : nil
+    let said = ([head] + lines + [rest, lastAction].compactMap { $0 }).joined(separator: ", ")
     return card(name, "owner-card-needs", said: said, to: nil, needs: true) {
       if d.needs.isEmpty {
         Text(verbatim: d.needsEmpty).font(.subheadline)
@@ -155,10 +156,11 @@ struct OwnerOverview: View {
     let totals = kinds.map { Self.count($0.total) }
     let total: Int? = totals.contains(nil) ? nil : totals.compactMap { $0 }.reduce(0, +)
     let todays = kinds.compactMap(Self.today)
-    let today: Int? = todays.isEmpty ? nil : todays.reduce(0, +)
+    let hasAllKinds = order.allSatisfy { key in kinds.contains { $0.key == key } }
+    let today = hasAllKinds && todays.count == kinds.count ? todays.reduce(0, +) : nil
     let window = kinds.compactMap(\.bars).first
     let title = "Content · pages written"
-    let head = OwnerDraw.said(title, total.map { Self.written($0) + " written" }, today.map { Self.signed($0) + " today" })
+    let head = OwnerDraw.said(title, total.map { Self.written($0) + " written" }, today.map { Self.signed($0) + " today" } ?? Self.todayUnavailable)
     let lines = kinds.map { k in OwnerDraw.said(Self.kindLabel(k), k.total, Self.today(k).map { Self.signed($0) + " today" }) }
     let said = ([head] + lines).joined(separator: ", ")
     let name = Text(verbatim: "Content") + Text(verbatim: " · pages written").foregroundStyle(.secondary)
@@ -253,10 +255,14 @@ struct OwnerOverview: View {
     }
   }
 
+  private static let todayUnavailable = "Today’s total unavailable"
+
   @ViewBuilder private func publishingToday(_ today: Int?) -> some View {
     if let today {
       (Text(verbatim: Self.signed(today)).foregroundStyle(today > 0 ? Owner.Tone.good.color : .secondary)
        + Text(verbatim: " today").foregroundStyle(.secondary)).font(.footnote)
+    } else {
+      Text(verbatim: Self.todayUnavailable).font(.footnote).foregroundStyle(.secondary)
     }
   }
 
@@ -274,20 +280,27 @@ struct OwnerOverview: View {
   /// Readers this week against the same point last week; without them, why not.
   private func readersCard(_ d: Owner.Dashboard) -> AnyView {
     let f = d.answers?.figures.first { $0.label == "Readers" }, tile = d.tiles.first { $0.key == "answers" }
-    let name = f?.label ?? "Readers", value = f?.value ?? tile?.value ?? "—"
-    // Without the figure, the tile's line says why (the readers' beacon didn't load).
-    let line: String? = f == nil ? tile?.sub : f?.delta?.text
-    let tone: String? = f == nil ? tile?.tone.said : f?.delta?.tone.said
-    let said = OwnerDraw.said(name, value, f == nil ? nil : Self.thisWeek, line, tone)
-    return card(Text(verbatim: name), "owner-card-readers", said: said, to: section("doc-gia", d)) {
-      figure(value)
+    let name = f?.label ?? "Readers"
+    let unavailable = "Reader count unavailable"
+    let beaconDown = tile?.tone == .bad
+    let beaconNeed = d.needs.first {
+      if $0.kind == "failed", case .section("thanh-cong", _)? = $0.to { return true }
+      return false
+    }
+    let to = f == nil && beaconDown ? beaconNeed?.to ?? section("thanh-cong", d) : section("doc-gia", d)
+    let line = f?.delta?.text ?? (f == nil && beaconDown ? tile?.sub : nil)
+    let tone = f?.delta?.tone.said ?? (f == nil && beaconDown ? tile?.tone.said : nil)
+    let said = OwnerDraw.said(name, f?.value ?? unavailable, f == nil ? nil : Self.thisWeek, line, tone)
+    return card(Text(verbatim: name), "owner-card-readers", said: said, to: to) {
+      if let f { figure(f.value) }
+      else { Text(verbatim: unavailable).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary) }
       Group {
         if let f {
           // The contract's readers are this week's so far; the change's figure in its tone, its words grey (the board).
           Text(verbatim: Self.thisWeek + (f.delta == nil ? "" : " · ")).foregroundStyle(.secondary) + (f.delta.map(change) ?? Text(verbatim: ""))
           if let s = f.sub { Text(verbatim: s).foregroundStyle(.secondary) }
-        } else if let tile, let s = tile.sub {
-          Text(verbatim: s).foregroundStyle(tile.tone == .plain || tile.tone == .muted ? Color.secondary : tile.tone.color)
+        } else if beaconDown, let line {
+          Text(verbatim: line).foregroundStyle(Owner.Tone.bad.color)
         }
       }
       .font(.footnote)
@@ -298,7 +311,8 @@ struct OwnerOverview: View {
   private func shippedCard(_ d: Owner.Dashboard) -> AnyView {
     let tile = d.tiles.first { $0.key == "shipped" }, newest = d.shipped?.lines.first?.text
     let name = "Shipped, 24 h"
-    return card(Text(verbatim: name), "owner-card-shipped", said: OwnerDraw.said(name, tile?.value, tile?.sub, newest), to: d.shipped?.more?.to) {
+    let to = d.shipped?.more?.to ?? section("thay-doi", d)
+    return card(Text(verbatim: name), "owner-card-shipped", said: OwnerDraw.said(name, tile?.value, tile?.sub, newest), to: to) {
       if let v = tile?.value { figure(v) }
       if let s = tile?.sub { Text(verbatim: s).font(.footnote).foregroundStyle(.secondary) }
       if let newest {
@@ -310,8 +324,9 @@ struct OwnerOverview: View {
   /// What the server counts of the cost, on one row: its figure and what it's made of. Opens the keys' page.
   private func costCard(_ d: Owner.Dashboard) -> AnyView {
     let tile = d.tiles.first { $0.key == "cost" }
-    var to: Owner.Destination?
+    let to: Owner.Destination?
     if case .section(let k, _)? = d.costs?.keys?.to { to = .section(k, anchor: nil) }
+    else { to = section("nhan-dien-ca", d) }
     guard let tile else { return AnyView(EmptyView()) }
     let said = OwnerDraw.said(tile.label, tile.value, tile.sub)
     let row = HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -342,7 +357,7 @@ struct OwnerOverview: View {
 
   /// A section the overview lists, by its key.
   private func section(_ key: String, _ d: Owner.Dashboard) -> Owner.Destination? {
-    d.sections.contains { if case .section(key, _)? = $0.to { true } else { false } } ? .section(key, anchor: nil) : nil
+    d.name(of: key) == nil ? nil : .section(key, anchor: nil)
   }
 
   // MARK: Figures

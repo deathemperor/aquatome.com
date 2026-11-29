@@ -81,6 +81,13 @@ final class PageShotsFlowTests: XCTestCase {
   func testTheOwnersDashboardWithNothingToDoInTheDark() {
     shootOwner("owner-all-clear-dark", section: nil, dark: true, more: ["-owner-overview", "dashboard: nothing needs you"])
   }
+  func testTheOwnersDashboardWithTheBeaconDown() {
+    shootOwner("owner-beacon-down", section: nil, fitCards: false,
+               overview: "dashboard: the readers' beacon down", readersMessage: "Couldn’t load the readers’ beacon")
+  }
+  func testTheOwnersDashboardWithMissingFiguresAndLinks() {
+    shootOwner("owner-missing-figures", section: nil, more: ["-owner-overview", "dashboard: missing figures and links"], fitCards: false)
+  }
   func testTheDailyReportsDelivery() { shootOwner("owner-bell-light", section: nil, bell: true) }
   func testAnOwnersSection() { shootOwner("owner-section-light", section: "Calls and keys") }
   func testAnOwnersSectionInTheDark() { shootOwner("owner-section-dark", section: "Calls and keys", dark: true) }
@@ -693,12 +700,17 @@ final class PageShotsFlowTests: XCTestCase {
   /// The owner's dashboard, signed in as its owner on the stand-in server: the overview, or one of its sections.
   /// `shows`: what the section has once it's loaded.
   private func shootOwner(_ name: String, section: String?, shows: String = "owner-chart", dark: Bool = false, size: String? = nil,
-                          more: [String] = [], bell: Bool = false, needs: Bool = false, screens: Int? = nil) {
-    let app = launch(dark: dark, size: size, XCUIApplication.standInOwner + more, look: .v2)
+                          more: [String] = [], bell: Bool = false, needs: Bool = false, screens: Int? = nil,
+                          fitCards: Bool = true, overview: String? = nil, readersMessage: String? = nil) {
+    let environment = overview.map { ["AQ_OWNER_OVERVIEW": $0] } ?? [:]
+    let app = launch(dark: dark, size: size, XCUIApplication.standInOwner + more, look: .v2, environment: environment)
     app.openAccount()
     app.signInWithStandInApple()
     app.scrollToAndTap("owner-dashboard")
     XCTAssertTrue(app.buttons["owner-card-needs"].firstMatch.waitForExistence(timeout: 10), "the overview didn't load")
+    if let readersMessage {
+      XCTAssertTrue(app.buttons["owner-card-readers"].label.contains(readersMessage), "the readers fixture did not load")
+    }
     if let section {
       app.openOwnersSection(section)
       XCTAssertTrue(app.descendants(matching: .any)[shows].firstMatch.waitForExistence(timeout: 10), "\(section) didn't load")
@@ -711,22 +723,22 @@ final class PageShotsFlowTests: XCTestCase {
       app.buttons["owner-bell"].tap()
       XCTAssertTrue(app.switches["owner-email"].waitForExistence(timeout: 10), "the bell's sheet didn't open")
     }
-    let overview = section == nil && !bell && !needs
+    let isOverview = section == nil && !bell && !needs
     let overviewScroll = app.scrollViews["owner-overview-scroll"].firstMatch
-    let onScreen: (() -> Bool)? = overview ? {
+    let onScreen: (() -> Bool)? = isOverview ? {
       overviewScroll.waitForExistence(timeout: 3) || app.buttons["owner-card-cost"].exists
         || app.buttons.matching(identifier: "owner-page").firstMatch.exists
     } : needs ? { app.buttons["owner-need"].firstMatch.exists } : nil
     capture(app, name, dark: dark, large: size != nil || bell, screens: screens ?? (bell ? 1 : size != nil ? 30 : 16),
-            x: 0.025, staysOn: onScreen, swipe: overview) {
-      if overview && size == nil {
+            x: 0.025, staysOn: onScreen, swipe: isOverview) {
+      if isOverview && size == nil && fitCards {
         let cost = app.buttons["owner-card-cost"]
         let window = app.windows.firstMatch.frame
         XCTAssertTrue(cost.isHittable && cost.frame.maxY <= window.maxY - 34,
                       "the five cards don't fit above the home indicator: cost \(cost.frame), window \(window)")
       }
     }
-    if overview {
+    if isOverview {
       let last = app.buttons.matching(identifier: "owner-page").allElementsBoundByIndex.last
       XCTAssertEqual(last?.isHittable, true, "\(name) didn't reach the last page row")
     }
@@ -821,12 +833,14 @@ final class PageShotsFlowTests: XCTestCase {
     add(a)
   }
 
-  private func launch(dark: Bool, size: String? = nil, _ more: [String] = [], look: Look = .old) -> XCUIApplication {
+  private func launch(dark: Bool, size: String? = nil, _ more: [String] = [], look: Look = .old,
+                      environment: [String: String] = [:]) -> XCUIApplication {
     let app = XCUIApplication()
     // Dark by the app's own switch: the runner's appearance setting (XCUIDevice) left the shots light.
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-fixed-pictures"]
       + (dark ? ["-dark"] : [])
       + (size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? []) + more
+    app.launchEnvironment.merge(environment) { _, override in override }
     app.launchForFlow(look)
     return app
   }

@@ -121,6 +121,14 @@ final class OwnerReportOverlay {
     #if DEBUG
     // UI tests can't take a real screenshot: `-owner-screenshot-after <seconds>` posts what iOS does.
     let args = ProcessInfo.processInfo.arguments
+    if args.contains("-owner-screenshot-gates") {
+      Task { [weak self] in
+        for index in 1...2 {
+          try await TestGate.wait("owner-screenshot-\(index)", or: .seconds(0))
+          self?.screenshotTaken()
+        }
+      }
+    }
     if let i = args.firstIndex(of: "-owner-screenshot-after"), i + 1 < args.count, let s = Double(args[i + 1]) {
       Task { try? await Task.sleep(for: .seconds(s)); NotificationCenter.default.post(name: UIApplication.userDidTakeScreenshotNotification, object: nil) }
     }
