@@ -817,7 +817,7 @@ function givenBySource(p: Page, f: FitFinding, parts: { field: string; text: str
   if (f.check !== 'units' || !p.en) return false
   const q = norm(f.quote), at = parts.filter(x => norm(x.text).includes(q))
   const all = Object.entries(p.en).filter(([k]) => !k.endsWith(':aquatome')).map(([, v]) => v).join('\n')
-  return at.length > 0 && at.every(x => !x.field.endsWith(':aquatome') && sourceGives(f.quote, render(p.en![x.field] ?? (x.field.startsWith('sections.') ? '' : all)), p.lang))
+  return at.length > 0 && at.every(x => !x.field.endsWith(':aquatome') && sourceGives(f.quote, render(p.en![x.field] ?? (x.field.startsWith('sections.') ? '' : all), true), p.lang))
 }
 
 /** Product names the table has no row for: what to look up next, with how many pages name each. */

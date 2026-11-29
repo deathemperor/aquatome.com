@@ -54,19 +54,42 @@ export function blocks(html: string, includeLooseText = false): { tag: string; t
   const elements = root.querySelectorAll('h3, p, li, td, th')
     .filter(el => !el.querySelector('h3, p, li, td, th, ul, ol'))
   const marked = new Set(elements)
-  const withLooseText = (node: Node): (HTMLElement | TextNode)[] => {
-    if (node instanceof TextNode) return [node]
-    if (!(node instanceof HTMLElement) || /^(script|style|template|noscript)$/i.test(node.rawTagName)) return []
-    return marked.has(node) ? [node] : node.childNodes.flatMap(withLooseText)
+  const parts: { node: Node; tag: string; text: string }[] = []
+  const addElement = (node: HTMLElement) => parts.push({ node, tag: node.rawTagName, text: node.text })
+  if (includeLooseText) {
+    let first: TextNode | undefined, text = ''
+    const flush = () => {
+      if (first) parts.push({ node: first, tag: '', text })
+      first = undefined
+      text = ''
+    }
+    const read = (node: Node) => {
+      if (node instanceof TextNode) {
+        first ??= node
+        text += node.text
+      } else if (node instanceof HTMLElement && !/^(script|style|template|noscript)$/i.test(node.rawTagName)) {
+        if (marked.has(node)) {
+          flush()
+          addElement(node)
+          return
+        }
+        // Inline markup does not divide words or numbers. Block boundaries still separate their text.
+        const boundary = /^(h[1-6]|p|div|ul|ol|li|dl|dt|dd|br|hr|table|tr|td|th|caption|address|article|aside|blockquote|details|figure|figcaption|footer|header|main|nav|pre|section|summary)$/i.test(node.rawTagName)
+        if (boundary) flush()
+        node.childNodes.forEach(read)
+        if (boundary) flush()
+      }
+    }
+    read(root)
+    flush()
+  } else {
+    elements.forEach(addElement)
   }
-  return (includeLooseText ? withLooseText(root) : elements)
-    .map(el => {
-      const t = el.text.replace(/\s+/g, ' ').trim()
-      const tag = el instanceof HTMLElement ? el.rawTagName : ''
-      if (tag === 'h3') underRefs = REFS_HEADING.test(t)
-      return { tag, text: t, refs: underRefs || refLists.some(l => inside(el, l)) }
-    })
-    .filter(b => b.text)
+  return parts.map(({ node, tag, text }) => {
+    const t = text.replace(/\s+/g, ' ').trim()
+    if (tag === 'h3') underRefs = REFS_HEADING.test(t)
+    return { tag, text: t, refs: underRefs || refLists.some(l => inside(node, l)) }
+  }).filter(b => b.text)
 }
 /** A field's text, one block a line. */
 const lines = (html: string) => blocks(html).map(b => b.text).join('\n')

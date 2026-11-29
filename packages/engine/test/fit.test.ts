@@ -463,6 +463,23 @@ test("a test's lethal level with its figure is found on any page, in each langua
   ] as const) expect(found('lethal', `<p>${s}</p>`, { lang }), s).toEqual([])
 })
 
+test('a loose inline run keeps the visible number and changes the fit hash', () => {
+  const separate = fitText(page('<p>Bể 1</p><p>20 lít</p>'))
+  const inline = fitText(page('Bể 1<strong>20 lít</strong>'))
+  expect(inline.parts.find(part => part.field === 'body')?.text).toBe('Bể 120 lít')
+  expect(inline.hash).not.toBe(separate.hash)
+})
+
+test('plain source text can establish its own metric volume', () => {
+  const field = 'sections.aquariumSize:seriouslyfish'
+  const withSource = (en: string) => page('', { kind: 'species',
+    fields: [{ field, html: 'Bể tối thiểu 19 lít.' }], en: { [field]: en } })
+  expect(fitFindings(withSource('Minimum tank volume: five gallons')).filter(f => f.check === 'units'))
+    .toHaveLength(1)
+  expect(fitFindings(withSource('Minimum tank volume: 19 litres')).filter(f => f.check === 'units'))
+    .toEqual([])
+})
+
 test('units: a figure the page\'s English gives in metric itself isn\'t counted; one converted from US units is', () => {
   const fish = (vi: string, en: string, o: Partial<Page> = {}, field = 'sections.aquariumSize:seriouslyfish') =>
     page(vi, { kind: 'species', fields: [{ field, html: vi }], en: { [field]: en }, ...o })

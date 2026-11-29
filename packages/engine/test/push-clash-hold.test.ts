@@ -1102,6 +1102,17 @@ test.each([
   expect(r.page.sections).toEqual(after)
 })
 
+test('a recovered run holds an inline quantity never covered by the saved review', () => {
+  const body = '<p>Bể 1</p><p>20 lít</p>'
+  const revised = 'Bể 1<strong>20 lít</strong>'
+  const fit = { ...clean, hash: guideHash(body) }
+  const base = { body, fit }
+  const r = push('guides', { base, main: base, run: { body: revised, fit } }, { kept: true, mainDidNotMove: true })
+  expect(r.out).toContain('CODE 0')
+  expect(r.pushed.body).toBe(revised)
+  expect(r.pushed.held?.checks).toEqual([])
+})
+
 test('a fresh sweep holds an unread plain-text section that changes source', () => {
   const path = 'content/species/ca-x/entity.json'
   const sources = JSON.parse(fixtureJson('sources.json'))
