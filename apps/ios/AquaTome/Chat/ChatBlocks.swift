@@ -212,7 +212,7 @@ private struct SpeciesBlock: View {
     }
     .modifier(CardMenu(path: card.page.path, open: open))
     .accessibilityIdentifier("chat-card")
-    .sheet(isPresented: $putting) { if let item, let life = Life(item) { NavigationStack { PutOnTank(life: life) } } }
+    .putOnTankSheet(item, isPresented: $putting, opensTank: false)
   }
 
   @ViewBuilder private var openButton: some View {

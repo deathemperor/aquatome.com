@@ -62,17 +62,28 @@ public struct TankReminder: Codable, Equatable, Identifiable, Sendable {
   public mutating func complete(at now: Date, in calendar: Calendar) {
     guard !finished else { return }
     lastDone = now
-    guard let unit = interval.unit else {
+    guard interval != .once else {
       finished = true
       return
     }
-    guard let nextDay = calendar.date(byAdding: unit, value: 1, to: now) else { return }
+    scheduleNext(after: now, in: calendar)
+  }
+
+  /// Switching a completed one-off to a repeat starts its next interval without recording a new completion.
+  public mutating func resumeRecurrence(at now: Date, in calendar: Calendar) {
+    guard finished, interval != .once else { return }
+    scheduleNext(after: now, in: calendar)
+    if due > now { reopen() }
+  }
+
+  private mutating func scheduleNext(after now: Date, in calendar: Calendar) {
+    guard let unit = interval.unit, let nextDay = calendar.date(byAdding: unit, value: 1, to: now) else { return }
     rememberTime(in: calendar)
     let minute = chosenMinute ?? Self.minute(of: due, in: calendar)
     due = calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: nextDay,
                         matchingPolicy: .nextTime) ?? nextDay
   }
 
-  /// Editing a completed one-off creates a new due date while keeping the task's identity.
+  /// Reopening keeps the task's identity and last completion.
   public mutating func reopen() { finished = false }
 }

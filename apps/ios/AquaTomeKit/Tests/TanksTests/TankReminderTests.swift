@@ -45,6 +45,20 @@ struct TankReminderTests {
     #expect(decoded == reminder)
   }
 
+  @Test func resumingACompletedOneOffKeepsItsHistoryAndTime() throws {
+    let done = try day(2026, 11, 28, 12)
+    var reminder = TankReminder(tankID: "one", due: try day(2026, 11, 27, 18))
+    reminder.complete(at: done, in: calendar)
+    let id = reminder.id
+    reminder.interval = .weekly
+    reminder.resumeRecurrence(at: try day(2026, 11, 30, 20), in: calendar)
+    let next = try day(2026, 12, 7, 18)
+    #expect(reminder.id == id)
+    #expect(reminder.lastDone == done)
+    #expect(!reminder.finished)
+    #expect(reminder.due == next)
+  }
+
   @Test func changingARepeatingReminderToOneOffKeepsItsCompletionHistory() throws {
     let completed = try day(2026, 11, 27, 9)
     var reminder = TankReminder(tankID: "one", due: try day(2026, 11, 27, 7))

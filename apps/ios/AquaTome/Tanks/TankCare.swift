@@ -352,6 +352,7 @@ struct TankReminderEditor: View {
 
   @State private var failed = false
   @State private var deleting = false
+  @State private var dateExpired = false
 
   var body: some View {
     NavigationStack {
@@ -374,6 +375,10 @@ struct TankReminderEditor: View {
           .frame(maxWidth: .infinity, alignment: .leading)
         } else {
           DatePicker("Ngày nhắc", selection: dueSelection)
+        }
+        if dateExpired {
+          Text("Chọn thời gian nhắc trong tương lai.").foregroundStyle(Color.warning)
+            .accessibilityIdentifier("tank-reminder-future-required")
         }
         Picker("Nhắc lại sau khi làm", selection: $item.interval) {
           ForEach(TankReminder.Repeat.allCases, id: \.self) { interval in Text(interval.title.inApp).tag(interval) }
@@ -416,19 +421,20 @@ struct TankReminderEditor: View {
       .toolbar {
         ToolbarItem(placement: .cancellationAction) { Button("Hủy") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
-          Button("Lưu") {
-            if item.finished && item.due != originalDue { item.reopen() }
-            finish { try tanks.care.save(item, tanks: tanks.tanks) }
-          }
-          .disabled(item.due <= .now && (!saved || item.due != originalDue))
-          .accessibilityIdentifier("tank-reminder-save")
+          Button("Lưu") { save() }.accessibilityIdentifier("tank-reminder-save")
         }
       }
+      #if DEBUG
+      .task { await runExpiryTestGate() }
+      #endif
     }
   }
 
   private var dueSelection: Binding<Date> {
-    Binding { item.due } set: { item.reschedule(to: $0, in: .current) }
+    Binding { item.due } set: {
+      dateExpired = false
+      item.reschedule(to: $0, in: .current)
+    }
   }
 
   private var dateControl: some View {
@@ -442,6 +448,34 @@ struct TankReminderEditor: View {
     do { try change(); dismiss() }
     catch { failed = true }
   }
+
+  private func save() {
+    let now = Date.now
+    guard item.due > now || (saved && item.due == originalDue) else {
+      dateExpired = true
+      return
+    }
+    var edited = item
+    if edited.finished {
+      if edited.due != originalDue { edited.reopen() }
+      else { edited.resumeRecurrence(at: now, in: .current) }
+    }
+    finish { try tanks.care.save(edited, tanks: tanks.tanks) }
+  }
+
+  #if DEBUG
+  private func runExpiryTestGate() async {
+    let args = ProcessInfo.processInfo.arguments
+    guard !saved, args.contains("-expire-reminder-editor-on-gate"),
+          let i = args.firstIndex(of: "-test-gates"), args.indices.contains(i + 1) else { return }
+    do {
+      try await TestGate.wait("tank-reminder-start-expiry", or: .seconds(0))
+      item.reschedule(to: .now.addingTimeInterval(4), in: .current)
+      try await Task.sleep(for: .seconds(5))
+      try Data().write(to: URL(fileURLWithPath: args[i + 1]).appending(path: "tank-reminder-editor-expired"))
+    } catch { /* An interrupted test does not leave its gate running. */ }
+  }
+  #endif
 }
 
 #if DEBUG

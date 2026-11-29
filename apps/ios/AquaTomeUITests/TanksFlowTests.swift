@@ -345,6 +345,99 @@ final class TanksFlowTests: XCTestCase {
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: late, object: row)], timeout: 20), .completed)
   }
 
+  func testTheSpeciesPageKeepsItsFishCountDraftUntilTheReminderCanOpen() {
+    checkSpeciesPageDraft(v2: "YES")
+  }
+
+  func testTheOriginalHandbookPageKeepsItsFishCountDraftUntilTheReminderCanOpen() {
+    checkSpeciesPageDraft(v2: "NO")
+  }
+
+  private func checkSpeciesPageDraft(v2: String) {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-seed-tanks", "life", "-v2", v2, "-seed-tank-reminders",
+                     "-test-gates", gates.path, "-open-tank-reminder-on-gate")
+    app.buttons["tank"].firstMatch.tap()
+    let fish = app.buttons.matching(identifier: "life")
+      .matching(NSPredicate(format: "label CONTAINS %@", "Cá neon")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: fish).isHittable)
+    fish.tap()
+    let put = v2 == "YES" ? app.buttons["Thêm vào bể"] : app.buttons["put-on-tank"]
+    XCTAssertTrue(app.scrolledDown(to: put).isHittable)
+    put.tap()
+    let count = app.textFields["put-count"]
+    XCTAssertTrue(count.waitForExistence(timeout: 5))
+    count.clearAndType("19")
+    deliverReminder(gates)
+    let kind = app.buttons["tank-reminder-kind"]
+    XCTAssertFalse(kind.exists, "the notification interrupted the fish form")
+    XCTAssertEqual(count.value as? String, "19")
+    app.buttons["put-save"].tap()
+    XCTAssertTrue(app.staticTexts["put-saved"].waitForExistence(timeout: 5))
+    app.buttons["Xong"].tap()
+    XCTAssertTrue(kind.waitForExistence(timeout: 10))
+    XCTAssertTrue((kind.value as? String) == "Cắt tỉa cây" || kind.label.contains("Cắt tỉa cây"))
+    app.buttons["Hủy"].tap()
+    XCTAssertTrue(app.scrolledDown(to: fish).isHittable)
+    XCTAssertTrue(fish.label.contains("× 19"), fish.label)
+  }
+
+  func testACompletedOneOffCanBeMadeWeeklyWithoutLosingItsHistory() {
+    let app = launch("-seed-tanks", "two", "-seed-tank-reminders", "-fake-tank-reminder-permission")
+    app.buttons["tank"].firstMatch.tap()
+    let trim = app.buttons.matching(identifier: "tank-reminder")
+      .matching(NSPredicate(format: "label CONTAINS %@", "Cắt tỉa cây")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: trim).isHittable)
+    XCTAssertTrue(trim.label.contains("Đã làm"), trim.label)
+    trim.tap()
+    let history = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Lần làm gần nhất")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: history).exists)
+    let kept = history.label
+    let repeats = app.buttons["tank-reminder-repeat"]
+    if !repeats.isHittable { app.swipeDown() }
+    XCTAssertTrue(repeats.isHittable)
+    repeats.tap()
+    app.buttons["Hằng tuần"].tap()
+    let notify = app.switches["tank-reminder-notify"]
+    notify.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+    XCTAssertEqual(notify.value as? String, "1")
+    app.buttons["tank-reminder-save"].tap()
+    XCTAssertTrue(trim.waitForExistence(timeout: 5))
+    XCTAssertFalse(trim.label.contains("Đã làm"), trim.label)
+    XCTAssertFalse(trim.label.contains("Quá hạn"), trim.label)
+    XCTAssertTrue(app.scrolledDown(to: trim).isHittable)
+    trim.tap()
+    XCTAssertTrue(app.scrolledDown(to: history).exists)
+    XCTAssertEqual(history.label, kept)
+  }
+
+  func testSaveRejectsAReminderThatExpiredWhileItsEditorWasOpen() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-seed-tanks", "two", "-test-gates", gates.path, "-expire-reminder-editor-on-gate")
+    app.buttons["tank"].firstMatch.tap()
+    let add = app.buttons["tank-reminder-add"]
+    XCTAssertTrue(app.scrolledDown(to: add).isHittable)
+    add.tap()
+    let notify = app.switches["tank-reminder-notify"]
+    notify.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+    XCTAssertEqual(notify.value as? String, "1")
+    gates.open("tank-reminder-start-expiry")
+    waitForReminderReceipt("tank-reminder-editor-expired", gates, timeout: 15)
+    app.buttons["tank-reminder-save"].tap()
+    let error = app.staticTexts["tank-reminder-future-required"]
+    XCTAssertTrue(error.waitForExistence(timeout: 5), "an expired reminder was accepted")
+    XCTAssertEqual(error.label, "Chọn thời gian nhắc trong tương lai.")
+    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    shot.name = "tank-reminder-expired"
+    shot.lifetime = .keepAlways
+    self.add(shot)
+    app.buttons["Hủy"].tap()
+    XCTAssertTrue(add.waitForExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["tank-reminder"].exists)
+  }
+
   func testADeletedNotificationTargetLeavesTheOpenTankInPlace() {
     let gates = Gates()
     defer { try? FileManager.default.removeItem(atPath: gates.path) }
@@ -480,10 +573,10 @@ final class TanksFlowTests: XCTestCase {
     waitForReminderReceipt("tank-reminder-received", gates)
   }
 
-  private func waitForReminderReceipt(_ name: String, _ gates: Gates) {
+  private func waitForReminderReceipt(_ name: String, _ gates: Gates, timeout: TimeInterval = 5) {
     let receipt = URL(fileURLWithPath: gates.path).appending(path: name).path
     let received = NSPredicate { _, _ in FileManager.default.fileExists(atPath: receipt) }
-    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: received, object: nil)], timeout: 5), .completed)
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: received, object: nil)], timeout: timeout), .completed)
   }
 
   private func launch(reset: Bool = true, _ args: String...) -> XCUIApplication {
