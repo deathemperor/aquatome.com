@@ -110,6 +110,35 @@ test.each([false, true])('the gate holds a plant whose entity exposes an unread 
   expect((await readJson(root, `${dir}/vi.json`)).held).toEqual({ checks: [], at: '2026-11-09' })
 })
 
+test.each(['hidden', 'public'] as const)('the gate uses a saved finding in %s text when metadata exposes a plant row', async location => {
+  const root = await repo()
+  const dir = 'content/plants/cryptocoryne-wendtii'
+  await edit(root, `${dir}/entity.json`, e => {
+    e.co2 = 'none'
+    e.sections = [
+      { key: 'quickFacts', source: 'youtube', sourceUrl: 'https://example.org/p', html: '<ul><li>CO2 demand: Low</li><li>Slow growth</li></ul>' },
+      { key: 'maintenance', source: 'aquatome', sourceUrl: 'https://example.org/h', html: '<p>Shade.</p>' },
+    ]
+  })
+  await edit(root, `${dir}/vi.json`, t => {
+    t.sections = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li><li>Cây chậm lớn.</li></ul>', 'maintenance:aquatome': '<p>Cây hợp góc râm.</p>' }
+  })
+  const page = (await loadPages(join(root, 'content'), ['vi'])).find(p => p.kind === 'plants' && p.id === 'cryptocoryne-wendtii')!
+  const { hash, parts } = fitText(page)
+  const field = location === 'hidden' ? 'sections.maintenance:aquatome' : 'sections.quickFacts:youtube'
+  const part = parts.find(x => x.field === field)!
+  const quote = location === 'hidden' ? 'Cây hợp góc râm.' : 'Cây chậm lớn.'
+  const state: FitState = { [fitKey(page)]: { hash, at: '2026-11-09', model: 'fixture', products: [],
+    findings: [{ check: 'source', by: 'model', part: part.id, quote, why: 'Saved finding.' }] } }
+  await writeFile(join(root, 'engine-state/_fit.json'), JSON.stringify(state))
+  git(root, 'add', dir, 'engine-state/_fit.json')
+  git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'seed reviewed quick facts')
+  await edit(root, `${dir}/entity.json`, e => { e.co2 = 'optional' })
+  const { report } = await gate(root, { llm: reader(), now, limit: 0 })
+  expect(report.unread).toEqual([])
+  expect((await readJson(root, `${dir}/vi.json`)).held?.checks).toEqual(location === 'hidden' ? undefined : ['source'])
+})
+
 test('the public species fields use the translated labels when folding repeated facts', async () => {
   const root = await repo()
   const dir = 'content/species/paracheirodon-innesi'
@@ -735,6 +764,22 @@ async function card(root: string, id: string, text: Record<string, unknown>, lan
   await writeFile(join(root, 'content/cards', id, 'entity.json'), `${JSON.stringify(entity, null, 2)}\n`)
   await writeFile(join(root, 'content/cards', id, `${lang}.json`), `${JSON.stringify({ eyebrow: 'Có thể bạn chưa biết', title: 'Cá betta thở bằng mê lộ', ...text }, null, 2)}\n`)
 }
+
+test.each(['TH', 'US'])('the gate checks a translation newly visible when an event moves from %s to VN', async country => {
+  const root = await repo()
+  const dir = 'content/cards/event'
+  await card(root, 'event', { body: '<p>Triển lãm cá cảnh vào cuối tuần.</p>' })
+  await edit(root, `${dir}/entity.json`, e => {
+    e.type = 'event'
+    e.event = { country, place: 'Hội chợ', organiser: 'Hội', start: '2026-11-15', end: '2026-11-16' }
+  })
+  git(root, 'add', dir)
+  git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'seed event country')
+  await edit(root, `${dir}/entity.json`, e => { e.event = { ...e.event as object, country: 'VN' } })
+  const { report } = await gate(root, { llm: reader(), now, limit: 0 })
+  expect(report.unread).toEqual(country === 'TH' ? ['/vi/cards/event/'] : [])
+  expect((await readJson(root, `${dir}/vi.json`)).held?.checks).toEqual(country === 'TH' ? [] : undefined)
+})
 
 test("a card is read and held like a page; the report and the owner's number leave it out", async () => {
   const root = await repo()

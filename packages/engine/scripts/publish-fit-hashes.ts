@@ -1,10 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { CardSchema, cardShownIn, LANGS } from '@aq/schema'
-import { fitKey, fitText, type FitCheck, type FitEntry, type FitState } from '../src/fit'
+import { LANGS } from '@aq/schema'
+import { fitKey, fitText, publicationReview, type FitCheck, type FitState } from '../src/fit'
 import { carriedChecks, gateCall, gateChecks, HAND_READ, HOLD_ALWAYS } from '../src/gate'
 import { loadCards, loadPages, publicationPage, type Page } from '../src/pages'
-import { norm } from '../src/reader'
 
 // Reuse the gate’s comparison on pages copied from Git.
 const [root, requestFile, ...requested] = process.argv.slice(2)
@@ -14,52 +12,23 @@ const { current, before, runRoot } = json(requestFile) as {
   current: FitState; before?: { root: string; fit: FitState }; runRoot?: string
 }
 const langs = LANGS.filter(lang => requested.includes(lang))
-const load = async (path: string) => [...await loadPages(path, langs, { publication: true }), ...await loadCards(path, langs)]
+const load = async (path: string) => [...await loadPages(path, langs, { publication: true }), ...await loadCards(path, langs, { publication: true })]
 const pages = before || Object.keys(current).length ? await load(root) : []
 const oldPages = new Map(before && pages.length ? (await load(before.root)).map(p => [fitKey(p), p]) : [])
 const runPages = new Map(runRoot && pages.length ? (await load(runRoot)).map(p => [fitKey(p), p]) : [])
 const newlyVisible: string[] = [], comparedMain: string[] = [], sameMain: string[] = [], sameRun: string[] = [], needsFreshReview: string[] = []
-const shownIn = (path: string, page: Page) => page.kind !== 'cards' ||
-  cardShownIn(CardSchema.parse(json(join(path, 'cards', page.id, 'entity.json'))), page.lang)
 const publicKey = (page: Page) => JSON.stringify([page.title,
   page.fields.filter(f => !f.field.startsWith('sections.references')), page.lines])
-function publicReview(raw: Page, visible: Page, entry?: FitEntry, baseline = false): FitEntry | undefined {
-  if (!entry || raw === visible) return entry
-  const words = (page: Page) => fitText(page).parts.map(part => ({ ...part, text: norm(part.text) }))
-  const all = words(raw), shown = words(visible)
-  const parts = new Map(all.map(part => [part.id, part]))
-  const count = (items: typeof all, quote: string) =>
-    items.reduce((n, part) => n + part.text.split(quote).length - 1, 0)
-  const relevant = (quote: string) => {
-    const q = norm(quote)
-    if (!q) return !baseline
-    const from = count(all, q), to = count(shown, q)
-    return baseline ? from > 0 && to === from : to > 0 || from === 0
-  }
-  const shownFinding = (finding: FitEntry['findings'][number]) => {
-    const quote = norm(finding.quote)
-    const part = parts.get(finding.part)
-    if (quote && part?.text.includes(quote)) {
-      const from = count([part], quote), to = count(shown.filter(item => item.field === part.field), quote)
-      // A saved part ID identifies the whole list. A duplicate across a removed and a retained row cannot prove that
-      // main already exposed the finding. On outgoing text, keep the finding if its quote still appears in that part.
-      return baseline ? to === from : to > 0
-    }
-    return relevant(finding.quote)
-  }
-  // A recorded finding or dose can be attached to a quote the public page never showed.
-  return { ...entry, findings: (entry.findings ?? []).filter(shownFinding), products: (entry.products ?? []).filter(relevant),
-    ...(entry.doses ? { doses: entry.doses.filter(d => relevant(d.quote)) } : {}) }
-}
+
 const results = pages.flatMap(page => {
   const key = fitKey(page), hash = fitText(page).hash, recorded = current[key]
   let entry = recorded?.hash === hash ? recorded : undefined
   const old = oldPages.get(key), oldHash = old && fitText(old).hash, saved = before?.fit[key]
   const shown = publicationPage(page), oldShown = old && publicationPage(old)
-  let reviewed = publicReview(page, shown, entry)
-  if (before && shownIn(root, page)) {
+  let reviewed = publicationReview(page, shown, entry)
+  if (before && page.published !== false) {
     const now = publicKey(shown)
-    const oldVisible = old && shownIn(before.root, old)
+    const oldVisible = old && old.published !== false
     if (!oldVisible) newlyVisible.push(key)
     else {
       comparedMain.push(key)
@@ -68,12 +37,12 @@ const results = pages.flatMap(page => {
     if (runRoot) {
       const run = runPages.get(key)
       const runShown = run && publicationPage(run)
-      if (run && runShown && shownIn(runRoot, run) && publicKey(runShown) === now) {
+      if (run && runShown && run.published !== false && publicKey(runShown) === now) {
         sameRun.push(key)
         // Hidden merge edits can change the stored hash without changing anything the run showed and reviewed.
         if (!entry && recorded && recorded.hash === fitText(run).hash) {
           entry = recorded
-          reviewed = publicReview(run, runShown, recorded)
+          reviewed = publicationReview(run, runShown, recorded)
         }
       } else needsFreshReview.push(key)
     }
@@ -86,7 +55,7 @@ const results = pages.flatMap(page => {
   const liveEdit = before && gateCall(new Set(checks), {
     isNew: !old, wasHeld: false,
     ...(old && oldShown ? { before: new Set(unkit([
-      ...gateChecks(oldShown, publicReview(old, oldShown, saved?.hash === oldHash ? saved : undefined, true)),
+      ...gateChecks(oldShown, publicationReview(old, oldShown, saved?.hash === oldHash ? saved : undefined, true)),
       ...carriedChecks(shown, reviewed, oldShown),
     ])) } : {}),
   })

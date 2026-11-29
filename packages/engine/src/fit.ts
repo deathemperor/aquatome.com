@@ -150,6 +150,36 @@ export function fitText(p: Page): { parts: { id: string; field: string; text: st
   return { parts, text, hash: createHash('sha1').update(text).digest('hex').slice(0, 16) }
 }
 
+/** A matching saved read limited to the text the site shows, retaining its original part IDs for the comparison. */
+export function publicationReview(raw: Page, visible: Page, entry?: FitEntry, baseline = false): FitEntry | undefined {
+  if (!entry || raw === visible) return entry
+  const words = (page: Page) => fitText(page).parts.map(part => ({ ...part, text: norm(part.text) }))
+  const all = words(raw), shown = words(visible)
+  const parts = new Map(all.map(part => [part.id, part]))
+  const count = (items: typeof all, quote: string) =>
+    items.reduce((n, part) => n + part.text.split(quote).length - 1, 0)
+  const relevant = (quote: string) => {
+    const q = norm(quote)
+    if (!q) return !baseline
+    const from = count(all, q), to = count(shown, q)
+    return baseline ? from > 0 && to === from : to > 0 || from === 0
+  }
+  const shownFinding = (finding: FitEntry['findings'][number]) => {
+    const quote = norm(finding.quote)
+    const part = parts.get(finding.part)
+    if (quote && part?.text.includes(quote)) {
+      const from = count([part], quote), to = count(shown.filter(item => item.field === part.field), quote)
+      // A saved part ID identifies the whole list. A duplicate across a removed and a retained row cannot prove that
+      // main already exposed the finding. On outgoing text, keep the finding if its quote still appears in that part.
+      return baseline ? to === from : to > 0
+    }
+    return relevant(finding.quote)
+  }
+  // A recorded finding or dose can be attached to a quote the public page never showed.
+  return { ...entry, findings: (entry.findings ?? []).filter(shownFinding), products: (entry.products ?? []).filter(relevant),
+    ...(entry.doses ? { doses: entry.doses.filter(d => relevant(d.quote)) } : {}) }
+}
+
 const WORD = (s: string) => `(?<![\\p{L}\\p{N}])(?:${s})(?![\\p{L}\\p{N}])`
 /**
  * What a lot's own fish are like, straight after "trong lô": only as the site's lines say it, a length with its figure,

@@ -4,7 +4,7 @@ import { parse } from 'node-html-parser'
 import id from '../../../apps/site/src/i18n/id.json' with { type: 'json' }
 import ms from '../../../apps/site/src/i18n/ms.json' with { type: 'json' }
 import th from '../../../apps/site/src/i18n/th.json' with { type: 'json' }
-import { CardTextSchema, controlOf, dropCardRepeats, dropLowCo2, dropOffItems, foldNearEmpty, LANGS, loadAll, SECTION_ORDER, type Content, type DataCardField, type Lang, type Section, type Translation, type WrittenLang } from '@aq/schema'
+import { CardSchema, CardTextSchema, cardShownIn, controlOf, dropCardRepeats, dropLowCo2, dropOffItems, foldNearEmpty, LANGS, loadAll, SECTION_ORDER, type Content, type DataCardField, type Lang, type Section, type Translation, type WrittenLang } from '@aq/schema'
 import { LANG } from '@aq/schema/langs'
 
 /** The kinds of page that carry written text (places and taxa pages are lists). */
@@ -18,6 +18,8 @@ export type CardValue = { field: DataCardField; source: string; value: number | 
 export type Page = {
   /** Rendered section text for publication comparisons. The gate still hashes the original translation fields. */
   publicFields?: Page['fields']
+  /** An event card can keep text for a country where the app does not show it. */
+  published?: boolean
   lang: Lang
   kind: PageKind
   id: string
@@ -229,16 +231,19 @@ export async function loadPages(contentRoot: string, langs: readonly Lang[] = LA
  * the title, the body and the eyebrow. Held ones too, which `loadAll` leaves out, so the gate can let one out once it
  * passes. No page on the site: `path` (`/vi/cards/<id>/`) only names a card in a report.
  */
-export async function loadCards(contentRoot: string, langs: readonly Lang[] = LANGS): Promise<Page[]> {
+export async function loadCards(contentRoot: string, langs: readonly Lang[] = LANGS, { publication = false } = {}): Promise<Page[]> {
   const out: Page[] = []
   const dir = join(contentRoot, 'cards')
   for (const id of (await readdir(dir).catch(() => [] as string[])).sort()) {
-    if ((await readFile(join(dir, id, 'entity.json'), 'utf8').catch(() => null)) === null) continue
+    const rawEntity = await readFile(join(dir, id, 'entity.json'), 'utf8').catch(() => null)
+    if (rawEntity === null) continue
+    const entity = publication ? CardSchema.parse(JSON.parse(rawEntity)) : undefined
     for (const lang of langs) {
       const raw = await readFile(join(dir, id, `${lang}.json`), 'utf8').catch(() => null)
       if (raw === null) continue
       const t = CardTextSchema.parse(JSON.parse(raw))
       out.push({
+        ...(entity ? { published: cardShownIn(entity, lang) } : {}),
         lang, kind: 'cards', id, title: t.title, path: `${lang === 'vi' ? '/vi' : LANG[lang].prefix}/cards/${id}/`,
         fields: [{ field: 'body', html: t.body }], lines: [{ field: 'eyebrow', text: t.eyebrow }], captions: [], latinNames: [], card: [],
       })
