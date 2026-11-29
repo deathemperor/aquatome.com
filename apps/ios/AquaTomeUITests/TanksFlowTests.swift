@@ -26,10 +26,10 @@ final class TanksFlowTests: XCTestCase {
     XCTAssertTrue(app.staticTexts["facts"].label.contains("Cát"))
   }
 
-  func testTankRowsCountAResolvedPlantOnlyOnceAndKeepAnUnmatchedPlant() {
+  func testTankRowsCountEachScientificPlantKindOnceAndKeepAnUnnamedKind() {
     let app = launch("-seed-tanks", "plant-match")
     let row = app.buttons["tank"].firstMatch
-    let counted = NSPredicate(format: "label CONTAINS %@", "2 loại cây")
+    let counted = NSPredicate(format: "label CONTAINS %@", "3 loại cây")
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: counted, object: row)], timeout: 8), .completed, row.label)
   }
 

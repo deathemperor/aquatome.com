@@ -244,16 +244,31 @@ final class PageShotsFlowTests: XCTestCase {
   @MainActor func testTheTankRowsInTheDarkAtTheLargestText() { shootTankRows("tanks-rows-dark-largest", dark: true, size: largest) }
   @MainActor func testTheTankRowsSignedOut() { shootTankRows("tanks-rows-signed-out", signedOut: true) }
 
-  @MainActor func testTheTankRowsWithUnknownFishQuantities() { shootFishQuantities("tank-fish-quantities") }
-  @MainActor func testTheTankRowsWithUnknownFishQuantitiesAtAX5() { shootFishQuantities("tank-fish-quantities-ax5", size: largest) }
+  @MainActor func testTheTankRowsWithUnknownFishQuantities() { shootQuantities("tank-fish-quantities", fish: true) }
+  @MainActor func testTheTankRowsWithUnknownFishQuantitiesAtAX5() { shootQuantities("tank-fish-quantities-ax5", fish: true, size: largest) }
+  @MainActor func testTheTankRowsWithUnknownShrimpAndSnailQuantities() { shootQuantities("tank-other-quantities", fish: false) }
+  @MainActor func testTheTankRowsWithUnknownShrimpAndSnailQuantitiesAtAX5() { shootQuantities("tank-other-quantities-ax5", fish: false, size: largest) }
 
-  @MainActor private func shootFishQuantities(_ name: String, size: String? = nil) {
-    let app = launch(dark: false, size: size, ["-seed-tanks", "fish-quantities"], look: .v2)
+  @MainActor func testTheTankRowWithRepeatedPlantNames() {
+    let app = launch(dark: false, ["-seed-tanks", "plant-match"], look: .v2)
+    app.openTab("Bể của tôi")
+    let row = app.buttons.matching(identifier: "tank").firstMatch
+    let count = NSPredicate(format: "label CONTAINS %@", "3 loại cây")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: count, object: row)], timeout: 8), .completed, row.label)
+    settle()
+    snap("tank-repeated-plant-names")
+  }
+
+  @MainActor private func shootQuantities(_ name: String, fish: Bool, size: String? = nil) {
+    let app = launch(dark: false, size: size, ["-seed-tanks", fish ? "fish-quantities" : "other-quantities"], look: .v2)
     app.openTab("Bể của tôi")
     let rows = app.buttons.matching(identifier: "tank")
-    let expected = [
+    let expected = fish ? [
       ("Bể cá neon", "Ít nhất 2 con · còn cá chưa ghi số lượng", "mixed"),
-      ("Bể cá vàng", "Chưa ghi số lượng cá", "unknown")
+      ("Bể cá đĩa", "Chưa ghi số lượng cá", "unknown")
+    ] : [
+      ("Bể tép", "Ít nhất 2 con · chưa ghi đủ số lượng", "mixed"),
+      ("Bể ốc", "Chưa ghi số lượng", "unknown")
     ]
     for (tank, message, state) in expected {
       let row = rows.matching(NSPredicate(format: "label CONTAINS %@", tank)).firstMatch
@@ -265,7 +280,8 @@ final class PageShotsFlowTests: XCTestCase {
                     thenHoldForDuration: 0.2)
       }
       XCTAssertTrue(row.isHittable)
-      XCTAssertTrue(row.label.contains(message), row.label)
+      let wording = NSPredicate(format: "label ENDSWITH %@", message)
+      XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: wording, object: row)], timeout: 8), .completed, row.label)
       XCTAssertLessThanOrEqual(row.frame.maxY, bottom, "the fish quantity is under the tab bar")
       let titleBar = app.navigationBars.firstMatch
       if titleBar.exists {

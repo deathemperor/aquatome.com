@@ -74,7 +74,9 @@ SHOTS = {
               'testTheWeekAquaScreen', 'testTheWeekAquaScreenInTheDark'],
     'tanks': ['testTheTanksList', 'testTheTankRows', 'testTheTankRowsInTheDark', 'testTheTankRowsInTheLargestText',
               'testTheTankRowsInTheDarkAtTheLargestText', 'testTheTankRowsSignedOut',
-              'testTheTankRowsWithUnknownFishQuantities', 'testTheTankRowsWithUnknownFishQuantitiesAtAX5'],
+              'testTheTankRowsWithUnknownFishQuantities', 'testTheTankRowsWithUnknownFishQuantitiesAtAX5',
+              'testTheTankRowsWithUnknownShrimpAndSnailQuantities', 'testTheTankRowsWithUnknownShrimpAndSnailQuantitiesAtAX5',
+              'testTheTankRowWithRepeatedPlantNames'],
     # The Tài khoản sheet signed out and signed in as the owner (whose row is on it).
     'account': ['testSigningIn', 'testSigningInInTheDark', 'testSigningInInTheLargestText', 'testTheAccountSignedIn',
                 'testTheAccountSignedInInTheDark', 'testTheAccountSignedInInTheLargestText'],

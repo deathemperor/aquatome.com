@@ -139,7 +139,7 @@ private struct TankRow: View {
   var body: some View {
     let unlisted = tank.unlisted
     let plants = plantKinds(unlisted.filter(\.isPlant))
-    let fishText = fishSummary(tank.species.map { $0.count } + unlisted.filter { !$0.isPlant }.map(\.count))
+    let animalText = animalSummary(unlisted.filter { !$0.isPlant })
     let plantsText = plants > 0 ? Text("\(plants) loại cây") : nil
     let devicesText = devices > 0 ? Text("\(devices) thiết bị") : nil
     HStack(alignment: .top, spacing: 8) {
@@ -150,21 +150,21 @@ private struct TankRow: View {
         if !f.isEmpty {
           Text(f.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
         }
-        if fishText != nil || plantsText != nil || devicesText != nil {
+        if animalText != nil || plantsText != nil || devicesText != nil {
           ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
-              count(fishText, icon: "fish.fill")
+              count(animalText, icon: "fish.fill")
               count(plantsText, icon: "leaf")
               count(devicesText, icon: "powerplug")
             }
             VStack(alignment: .leading, spacing: 2) {
               ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
-                  count(fishText, icon: "fish.fill")
+                  count(animalText, icon: "fish.fill")
                   count(plantsText, icon: "leaf")
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                  count(fishText, icon: "fish.fill")
+                  count(animalText, icon: "fish.fill")
                   count(plantsText, icon: "leaf")
                 }
               }
@@ -184,23 +184,36 @@ private struct TankRow: View {
 
   private func plantKinds(_ unlisted: [UnlistedEntry]) -> Int {
     var known = Set(tank.plants)
-    var unmatched = 0
+    var scientificNames = Set<String>()
+    var withoutScientificName = 0
     for entry in unlisted {
-      if let id = handbook.page(for: entry)?.contentId { known.insert(id) }
-      else { unmatched += 1 }
+      if let id = handbook.page(for: entry)?.contentId {
+        known.insert(id)
+      } else if let name = entry.sci.map(PageMatcher.sciKey), name.contains(" ") {
+        scientificNames.insert(name)
+      } else {
+        withoutScientificName += 1
+      }
     }
-    return known.count + unmatched
+    return known.count + scientificNames.count + withoutScientificName
   }
 
-  private func fishSummary(_ quantities: [Int?]) -> Text? {
+  private func animalSummary(_ unlisted: [UnlistedEntry]) -> Text? {
+    let listed = tank.species
+    let quantities = listed.map { $0.count } + unlisted.map(\.count)
     guard !quantities.isEmpty else { return nil }
     let known = quantities.compactMap { $0 }
-    guard !known.isEmpty else { return Text("Chưa ghi số lượng cá") }
     let subtotal = known.reduce(0, +)
-    if known.count < quantities.count {
-      return Text("Ít nhất \(subtotal) con · còn cá chưa ghi số lượng")
+    guard known.count != quantities.count else { return Text("\(subtotal) con") }
+
+    let missingAreFish = listed.filter { $0.count == nil }.allSatisfy { handbook.page($0.id)?.isFish == true }
+      && unlisted.filter { $0.count == nil }.allSatisfy { handbook.page(for: $0)?.isFish == true }
+    if known.isEmpty {
+      return missingAreFish ? Text("Chưa ghi số lượng cá") : Text("Chưa ghi số lượng")
     }
-    return Text("\(subtotal) con")
+    return missingAreFish
+      ? Text("Ít nhất \(subtotal) con · còn cá chưa ghi số lượng")
+      : Text("Ít nhất \(subtotal) con · chưa ghi đủ số lượng")
   }
 
   @ViewBuilder private func count(_ text: Text?, icon: String) -> some View {
