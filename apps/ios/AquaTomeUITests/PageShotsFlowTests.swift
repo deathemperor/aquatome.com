@@ -244,6 +244,38 @@ final class PageShotsFlowTests: XCTestCase {
   @MainActor func testTheTankRowsInTheDarkAtTheLargestText() { shootTankRows("tanks-rows-dark-largest", dark: true, size: largest) }
   @MainActor func testTheTankRowsSignedOut() { shootTankRows("tanks-rows-signed-out", signedOut: true) }
 
+  @MainActor func testTheTankRowsWithUnknownFishQuantities() { shootFishQuantities("tank-fish-quantities") }
+  @MainActor func testTheTankRowsWithUnknownFishQuantitiesAtAX5() { shootFishQuantities("tank-fish-quantities-ax5", size: largest) }
+
+  @MainActor private func shootFishQuantities(_ name: String, size: String? = nil) {
+    let app = launch(dark: false, size: size, ["-seed-tanks", "fish-quantities"], look: .v2)
+    app.openTab("Bể của tôi")
+    let rows = app.buttons.matching(identifier: "tank")
+    let expected = [
+      ("Bể cá neon", "Ít nhất 2 con · còn cá chưa ghi số lượng", "mixed"),
+      ("Bể cá vàng", "Chưa ghi số lượng cá", "unknown")
+    ]
+    for (tank, message, state) in expected {
+      let row = rows.matching(NSPredicate(format: "label CONTAINS %@", tank)).firstMatch
+      let bar = app.tabBars.firstMatch
+      let bottom = bar.frame.minY - 24
+      let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+      repeatUntil(row.exists && row.frame.maxY <= bottom, times: 8) {
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -110)), withVelocity: .slow,
+                    thenHoldForDuration: 0.2)
+      }
+      XCTAssertTrue(row.isHittable)
+      XCTAssertTrue(row.label.contains(message), row.label)
+      XCTAssertLessThanOrEqual(row.frame.maxY, bottom, "the fish quantity is under the tab bar")
+      let titleBar = app.navigationBars.firstMatch
+      if titleBar.exists {
+        XCTAssertGreaterThanOrEqual(row.frame.minY, titleBar.frame.maxY, "the fish quantity is under the title bar")
+      }
+      settle()
+      snap("\(name)-\(state)")
+    }
+  }
+
   @MainActor private func shootTankRows(_ name: String, dark: Bool = false, size: String? = nil, signedOut: Bool = false) {
     let seed = signedOut ? "rows-signed-out" : "rows"
     let app = launch(dark: dark, size: size, ["-seed-tanks", seed, "-fake-accounts", "on", "-reset-fake-server"], look: .v2)

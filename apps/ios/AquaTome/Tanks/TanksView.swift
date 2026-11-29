@@ -139,11 +139,9 @@ private struct TankRow: View {
   var body: some View {
     let unlisted = tank.unlisted
     let plants = plantKinds(unlisted.filter(\.isPlant))
-    let fish = tank.species.reduce(0) { $0 + ($1.count ?? 0) }
-      + unlisted.filter { !$0.isPlant }.reduce(0) { $0 + ($1.count ?? 0) }
-    let fishText = Text("\(fish) con")
-    let plantsText = Text("\(plants) loại cây")
-    let devicesText = Text("\(devices) thiết bị")
+    let fishText = fishSummary(tank.species.map { $0.count } + unlisted.filter { !$0.isPlant }.map(\.count))
+    let plantsText = plants > 0 ? Text("\(plants) loại cây") : nil
+    let devicesText = devices > 0 ? Text("\(devices) thiết bị") : nil
     HStack(alignment: .top, spacing: 8) {
       if !textSize.isAccessibilitySize { TankRowDrawing(tank: tank, plants: plants) }
       VStack(alignment: .leading, spacing: 2) {
@@ -152,25 +150,25 @@ private struct TankRow: View {
         if !f.isEmpty {
           Text(f.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
         }
-        if fish > 0 || plants > 0 || devices > 0 {
+        if fishText != nil || plantsText != nil || devicesText != nil {
           ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
-              count(fish, fishText, icon: "fish.fill")
-              count(plants, plantsText, icon: "leaf")
-              count(devices, devicesText, icon: "powerplug")
+              count(fishText, icon: "fish.fill")
+              count(plantsText, icon: "leaf")
+              count(devicesText, icon: "powerplug")
             }
             VStack(alignment: .leading, spacing: 2) {
               ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
-                  count(fish, fishText, icon: "fish.fill")
-                  count(plants, plantsText, icon: "leaf")
+                  count(fishText, icon: "fish.fill")
+                  count(plantsText, icon: "leaf")
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                  count(fish, fishText, icon: "fish.fill")
-                  count(plants, plantsText, icon: "leaf")
+                  count(fishText, icon: "fish.fill")
+                  count(plantsText, icon: "leaf")
                 }
               }
-              count(devices, devicesText, icon: "powerplug")
+              count(devicesText, icon: "powerplug")
             }
           }
           .foregroundStyle(.secondary)
@@ -194,8 +192,19 @@ private struct TankRow: View {
     return known.count + unmatched
   }
 
-  @ViewBuilder private func count(_ count: Int, _ text: Text, icon: String) -> some View {
-    if count > 0 { rowPart(text, icon: icon) }
+  private func fishSummary(_ quantities: [Int?]) -> Text? {
+    guard !quantities.isEmpty else { return nil }
+    let known = quantities.compactMap { $0 }
+    guard !known.isEmpty else { return Text("Chưa ghi số lượng cá") }
+    let subtotal = known.reduce(0, +)
+    if known.count < quantities.count {
+      return Text("Ít nhất \(subtotal) con · còn cá chưa ghi số lượng")
+    }
+    return Text("\(subtotal) con")
+  }
+
+  @ViewBuilder private func count(_ text: Text?, icon: String) -> some View {
+    if let text { rowPart(text, icon: icon) }
   }
 
   private func rowPart(_ text: Text, icon: String) -> some View {

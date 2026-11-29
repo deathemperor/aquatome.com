@@ -73,7 +73,8 @@ SHOTS = {
     'light': ['testALightsCardWarningOfItsOutletsTimer', 'testTheLightsTab', 'testTheLightsTabInTheDark',
               'testTheWeekAquaScreen', 'testTheWeekAquaScreenInTheDark'],
     'tanks': ['testTheTanksList', 'testTheTankRows', 'testTheTankRowsInTheDark', 'testTheTankRowsInTheLargestText',
-              'testTheTankRowsInTheDarkAtTheLargestText', 'testTheTankRowsSignedOut'],
+              'testTheTankRowsInTheDarkAtTheLargestText', 'testTheTankRowsSignedOut',
+              'testTheTankRowsWithUnknownFishQuantities', 'testTheTankRowsWithUnknownFishQuantitiesAtAX5'],
     # The Tài khoản sheet signed out and signed in as the owner (whose row is on it).
     'account': ['testSigningIn', 'testSigningInInTheDark', 'testSigningInInTheLargestText', 'testTheAccountSignedIn',
                 'testTheAccountSignedInInTheDark', 'testTheAccountSignedInInTheLargestText'],

@@ -3279,6 +3279,28 @@
         }
       }
     },
+    "Chưa ghi số lượng cá": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jumlah ikan belum dicatat"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilangan ikan belum dicatat"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ได้ระบุจำนวนปลา"
+          }
+        }
+      }
+    },
     "Chưa có kích thước.": {
       "localizations": {
         "id": {
@@ -23493,6 +23515,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld อุปกรณ์"
+          }
+        }
+      }
+    },
+    "Ít nhất %lld con · còn cá chưa ghi số lượng": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setidaknya %lld ekor · jumlah sebagian ikan belum dicatat"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekurang-kurangnya %lld ekor · bilangan sebahagian ikan belum dicatat"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อย่างน้อย %lld ตัว · ยังไม่ได้ระบุจำนวนปลาบางชนิด"
           }
         }
       }
