@@ -472,14 +472,23 @@ test("a page both sides changed stays open when its read text is the run's", () 
 // own read passed it. The entity driver keeps both edits, and the record that stands is the run's, of its own text: nobody
 // read the page as it would go out. It waits held for its next read, with the gate's mark for a page not yet read.
 const SECTIONS = { 'care:sf': '<p>Nuôi dễ.</p>', 'diet:sf': '<p>Ăn tạp.</p>' }
+const PUBLIC_SECTIONS = { 'maintenance:youtube': '<p>Nuôi dễ.</p>', 'diet:youtube': '<p>Ăn tạp.</p>' }
+const sectionFixtureFish = JSON.parse(fixtureJson('species/paracheirodon-innesi/entity.json'))
+const PUBLIC_SECTION_ENTITY = {
+  'content/species/ca-x/entity.json': JSON.stringify({
+    ...sectionFixtureFish,
+    id: 'ca-x',
+    sections: ['maintenance', 'diet'].map(key => ({ ...sectionFixtureFish.sections[0], key, source: 'youtube' })),
+  }),
+}
 test("a page whose merged text is neither side's waits held for its next read", () => {
   const r = push('species', {
-    base: { sections: SECTIONS, fit: { at: '2026-11-14', hash: 'old', checks: [] } },
-    main: { sections: { ...SECTIONS, 'diet:sf': '<p>Ăn tạp, thích trùn chỉ.</p>' }, fit: { at: '2026-11-14', hash: 'old', checks: [] } },
-    run: { sections: { ...SECTIONS, 'care:sf': '<p>Nuôi rất dễ.</p>' }, fit: { at: '2026-11-15', hash: 'run', checks: [] } },
+    base: { sections: PUBLIC_SECTIONS, files: PUBLIC_SECTION_ENTITY, fit: { at: '2026-11-14', hash: 'old', checks: [] } },
+    main: { sections: { ...PUBLIC_SECTIONS, 'diet:youtube': '<p>Ăn tạp, thích trùn chỉ.</p>' }, fit: { at: '2026-11-14', hash: 'old', checks: [] } },
+    run: { sections: { ...PUBLIC_SECTIONS, 'maintenance:youtube': '<p>Nuôi rất dễ.</p>' }, fit: { at: '2026-11-15', hash: 'run', checks: [] } },
   })
   expect(r.out).toContain('CODE 0')
-  expect(r.pushed.sections).toEqual({ 'care:sf': '<p>Nuôi rất dễ.</p>', 'diet:sf': '<p>Ăn tạp, thích trùn chỉ.</p>' })
+  expect(r.pushed.sections).toEqual({ 'maintenance:youtube': '<p>Nuôi rất dễ.</p>', 'diet:youtube': '<p>Ăn tạp, thích trùn chỉ.</p>' })
   expect(r.pushedRecord.hash).toBe('run')
   expect(r.pushed.held.checks).toEqual([])
   expect(r.out).toContain('LOG 1 pages both sides changed, whose text together no record read: held until their next read')
@@ -512,12 +521,12 @@ test("a page whose read text is one side's stays open, whatever else both sides 
 test("a part main turned on that the run rewrote while it was off waits held for its next read", () => {
   const off = { 'content/one-voice.json': '{"ca-x":{"diet":false}}\n' }
   const r = push('species', {
-    base: { sections: SECTIONS, files: off, fit: { at: '2026-11-14', hash: 'old', checks: [] } },
-    main: { sections: SECTIONS, files: { 'content/one-voice.json': '{}\n' }, fit: { at: '2026-11-14', hash: 'old', checks: [] } },
-    run: { sections: { ...SECTIONS, 'diet:sf': '<p>Ăn tạp, nhiều loại.</p>' }, files: off, fit: { at: '2026-11-15', hash: 'run', checks: [] } },
+    base: { sections: PUBLIC_SECTIONS, files: { ...PUBLIC_SECTION_ENTITY, ...off }, fit: { at: '2026-11-14', hash: 'old', checks: [] } },
+    main: { sections: PUBLIC_SECTIONS, files: { 'content/one-voice.json': '{}\n' }, fit: { at: '2026-11-14', hash: 'old', checks: [] } },
+    run: { sections: { ...PUBLIC_SECTIONS, 'diet:youtube': '<p>Ăn tạp, nhiều loại.</p>' }, files: off, fit: { at: '2026-11-15', hash: 'run', checks: [] } },
   })
   expect(r.out).toContain('CODE 0')
-  expect(r.pushed.sections['diet:sf']).toBe('<p>Ăn tạp, nhiều loại.</p>')
+  expect(r.pushed.sections['diet:youtube']).toBe('<p>Ăn tạp, nhiều loại.</p>')
   expect(r.pushed.held.checks).toEqual([])
   expect(r.out).toContain('no record read')
 })
