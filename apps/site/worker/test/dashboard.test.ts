@@ -167,6 +167,42 @@ test('the web chart for video guides starts on the current day', () => {
   expect(chart?.querySelector('.cols li.today.on')).toBeTruthy()
 })
 
+test('growth counts breeds in the period, day and peak', () => {
+  const withBreeds = (vi: number): Totals => ({
+    ...STATS.totals,
+    kinds: { ...STATS.totals.kinds, breed: { vi, id: 0, th: 0, ms: 0 } },
+  })
+  const snapshot = (day: string, count: number): Snapshot => ({ day, totals: withBreeds(count) })
+  const input = {
+    ...CONTENT,
+    stats: { ...STATS, totals: withBreeds(4) },
+    snapshots: [snapshot('2026-11-02', 0), snapshot('2026-11-03', 1)],
+  }
+  const html = parse(contentPage(input))
+  const chart = html.querySelector('figure[aria-labelledby="n-added-t"]')
+  expect(chart?.querySelector('figcaption .fig')?.textContent).toBe('4 new items in 2 days')
+  expect(chart?.querySelector('.readout b')?.textContent).toBe('3')
+  expect(chart?.querySelector('#n-added-d')?.textContent).toContain('Highest: 4 Nov.')
+  const block = contentSection(input).blocks.find(b => b.kind === 'chart' && b.id === 'n-added')
+  expect(block).toMatchObject({ series: [{ label: 'Fish', values: [1, 3] }, { values: [0, 0] }, { values: [0, 0] }] })
+})
+
+test('affiliate shop shares include groups outside the top thirty', async () => {
+  const { testD1 } = await import('./d1')
+  const { affSummary } = await import('../dashboard')
+  const db = testD1()
+  for (let i = 0; i < 40; i++) {
+    await db.prepare("INSERT INTO clicks_daily VALUES ('2026-10-27','shopee',?,'species:x','search',1)").bind(`group-${i}`).run()
+  }
+  await db.prepare("INSERT INTO clicks_daily VALUES ('2026-10-01','shopee','old','species:x','search',100)").run()
+  const now = new Date('2026-10-28T00:00:00Z')
+  const summary = await affSummary(db, now)
+  const html = parse(affiliatePage({ days: [], clicks: [] }, summary, now))
+  const rows = html.querySelectorAll('tr.share')
+  expect(rows).toHaveLength(30)
+  expect(new Set(rows.map(row => row.getAttribute('style')))).toEqual(new Set(['--share:2.5%']))
+})
+
 test('dashboard: hide form and the hidden list with an unhide button per page', () => {
   const html = hiddenPage({ '/ca/x/': { at: '2026-10-29T10:00:00.000Z', note: '<b>wrong</b>' } })
   expect(html).toContain('action="/_ab/hidden"')

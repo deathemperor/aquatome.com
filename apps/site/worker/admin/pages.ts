@@ -20,7 +20,7 @@ import { OUR_RUNS } from './ae'
 
 /** Each admin page's HTML from what its loaders returned; a part that failed says so in its place. */
 
-export type AffSummary = { byNetwork: { network: string; category: string; n: number }[]; top: { entity_ref: string; n: number }[]; status: { status: string; n: number }[]; lastCheck: string | null }
+export type AffSummary = { byNetwork: { network: string; category: string; n: number }[]; totalClicks: number; top: { entity_ref: string; n: number }[]; status: { status: string; n: number }[]; lastCheck: string | null }
 /**
  * `moved_from`: the page it was sent for, when moderation found another fish and moved it to `entity_ref`. `comment`: a
  * comment's photo's comment (`entity_ref` "comment:<id>"): its page's key and, when this build has the page, its address.
@@ -657,6 +657,7 @@ function affiliateParts(clicks: Soft<Clicks>, a: Soft<AffSummary>, now: Date, tz
     chart: isFailed(clicks) ? clicks : ({ id: 'a-daily', title: 'Clicks by day · 30 days', days: clicks.days, series: [{ label: 'Clicks', values: clicks.clicks }], partialLast: true, empty: 'No clicks in 30 days.' } as DayChart),
     tables: isFailed(a) ? a : {
       networks: a.byNetwork.map(r => ({ label: `${esc(r.network)} <span class="muted">· ${esc(r.category)}</span>`, value: r.n })) as Ranked[],
+      totalClicks: a.totalClicks,
       top: a.top.map(r => ({ label: esc(r.entity_ref), value: r.n })) as Ranked[],
       products: `Products: ${a.status.map(s => `${esc(s.status)} ${fmt(s.n)}`).join(' · ') || 'none yet (search links for now)'} · last checked: ${a.lastCheck ? timeTag(a.lastCheck, tz, now) : 'never'}`,
     },
@@ -676,7 +677,7 @@ function productLinkStatus(a: AffSummary, now: Date, tz: string) {
 export function affiliatePage(clicks: Soft<Clicks>, a: Soft<AffSummary>, now = new Date(), tz = HOME_TZ): string {
   const p = affiliateParts(clicks, a, now, tz)
   const chartHtml = isFailed(p.chart) ? failedBox('clicks by day', p.chart) : dayChart({ ...p.chart, selectDay: true })
-  const tables = isFailed(p.tables) ? failedBox('the affiliate tables', p.tables) : `<div class="split"><section><h2>By shop · 14 days</h2>${rankTable(p.tables.networks, NETWORK_HEAD, undefined, { shareOf: p.tables.networks.reduce((sum, row) => sum + row.value, 0) })}</section>
+  const tables = isFailed(p.tables) ? failedBox('the affiliate tables', p.tables) : `<div class="split"><section><h2>By shop · 14 days</h2>${rankTable(p.tables.networks, NETWORK_HEAD, undefined, { shareOf: p.tables.totalClicks })}</section>
 <section><h2>Pages that send the most · 14 days</h2>${rankTable(p.tables.top, TOP_HEAD)}</section></div>
 ${isFailed(a) ? '' : productLinkStatus(a, now, tz)}`
   const window = `The last 30 days · ${esc(dayName(localDay(now, HOME_TZ)))} so far`

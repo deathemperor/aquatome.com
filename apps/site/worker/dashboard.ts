@@ -107,12 +107,13 @@ export const bearerOk = (req: Request, secret: string | undefined) => {
 export async function affSummary(db: D1Database, now: Date): Promise<AffSummary> {
   const since = new Date(now.getTime() - 14 * 86_400_000).toISOString().slice(0, 10)
   const [byNetwork, top, status, last] = await Promise.all([
-    db.prepare('SELECT network, category, SUM(n) AS n FROM clicks_daily WHERE date >= ? GROUP BY network, category ORDER BY n DESC LIMIT 30').bind(since).all<AffSummary['byNetwork'][number]>(),
+    db.prepare('SELECT network, category, SUM(n) AS n, SUM(SUM(n)) OVER () AS total FROM clicks_daily WHERE date >= ? GROUP BY network, category ORDER BY n DESC LIMIT 30').bind(since).all<AffSummary['byNetwork'][number] & { total: number }>(),
     db.prepare("SELECT entity_ref, SUM(n) AS n FROM clicks_daily WHERE date >= ? AND entity_ref != '' GROUP BY entity_ref ORDER BY n DESC LIMIT 10").bind(since).all<AffSummary['top'][number]>(),
     db.prepare('SELECT status, COUNT(*) AS n FROM products GROUP BY status').all<AffSummary['status'][number]>(),
     db.prepare('SELECT MAX(at) AS at FROM checks').first<{ at: string | null }>(),
   ])
-  return { byNetwork: byNetwork.results, top: top.results, status: status.results, lastCheck: last?.at ?? null }
+  const totalClicks = byNetwork.results[0]?.total ?? 0
+  return { byNetwork: byNetwork.results.map(({ network, category, n }) => ({ network, category, n })), totalClicks, top: top.results, status: status.results, lastCheck: last?.at ?? null }
 }
 
 const HTML = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer' }

@@ -105,7 +105,7 @@ const VARIANTS: Record<string, [string, () => string, () => Section][]> = {
   ],
   affiliate: [
     ['sample', () => affiliatePage(S.CLICKS, S.AFF, S.NOW, S.TZ), () => affiliateSection(S.CLICKS, S.AFF, S.NOW, S.TZ)],
-    ['empty, elsewhere', () => affiliatePage(S.CLICKS, { byNetwork: [], top: [], status: [], lastCheck: null }, S.NOW, 'Europe/Paris'), () => affiliateSection(S.CLICKS, { byNetwork: [], top: [], status: [], lastCheck: null }, S.NOW, 'Europe/Paris')],
+    ['empty, elsewhere', () => affiliatePage(S.CLICKS, { byNetwork: [], totalClicks: 0, top: [], status: [], lastCheck: null }, S.NOW, 'Europe/Paris'), () => affiliateSection(S.CLICKS, { byNetwork: [], totalClicks: 0, top: [], status: [], lastCheck: null }, S.NOW, 'Europe/Paris')],
     ['failed', () => affiliatePage(F, F, S.NOW, S.TZ), () => affiliateSection(F, F, S.NOW, S.TZ)],
   ],
   'muon-co': [

@@ -13,8 +13,10 @@ export const KIND: Record<PageKind, string> = {
   equipment: 'Equipment', place: 'Places', product: 'Products', gallery: 'Galleries', taxon: 'Taxa', group: 'Groups', tool: 'Tools', list: 'Lists', other: 'Other pages',
 }
 const ENTITY: EntityKind[] = ['fish', 'plant', 'breed', 'guide', 'videoGuide', 'series', 'glossary', 'equipment', 'place', 'product']
+const FISH_KINDS = ['fish', 'breed'] as const
+const GUIDE_KINDS = ['guide', 'videoGuide'] as const
 /** What the home page counts as the handbook's items: the pages a reader comes for. */
-export const MAIN: EntityKind[] = ['fish', 'plant', 'breed', 'guide', 'videoGuide']
+export const MAIN: EntityKind[] = [...FISH_KINDS, 'plant', ...GUIDE_KINDS]
 const OTHER: EntityKind[] = ['glossary', 'place', 'equipment', 'series', 'product']
 const GAP: Record<GapKey, string> = {
   noPhoto: 'No photo', noViName: 'Vietnamese name is still the scientific one', noSummary: 'No quick summary', noKeyFacts: 'No temperature, pH or size',
@@ -134,19 +136,19 @@ const BY_SOURCE_HEAD = ['Source', 'Items added']
 /** What "Growth" draws once two nights are kept: two charts, what each source added, and the note on how it's kept. */
 const growthNote = (now: Date, tz: string) => `The totals are saved once a night, ${savedNote(now, tz)} (your time): a day’s column is what the 24 hours to that save added. The last column is what was added since the last save, from the build on the site. A night that didn’t save is carried by the next save; a day with no figures is hatched.`
 
-function growthParts(now: Date, s: ContentStats, snaps: Snapshot[], tz: string) {
+function growthParts(now: Date, s: ContentStats, snaps: Snapshot[], tz: string, fishLabel = 'Fish') {
   const open = openDay(now)
   // From the first day with a save before it (earlier ones aren't days of this count) to the day the next save closes.
   const days = lastDays(new Date(`${open}T00:00:00Z`), 30).filter(d => d > snaps[0]!.day)
   // That day so far: the running build's totals, which are what the next save keeps, less the last save.
   const kept = snaps.some(x => x.day === open) ? snaps : [...snaps, { day: open, totals: s.totals }]
   const closes = { partialLast: true, ...(open === localDay(now, tz) ? {} : { lastSays: `closes at ${hourMinute(savedAt(now), tz)}` }) }
-  const v = (k: EntityKind) => (t: Totals) => t.kinds[k]?.vi ?? 0
+  const v = (...kinds: EntityKind[]) => (t: Totals) => kinds.reduce((sum, k) => sum + (t.kinds[k]?.vi ?? 0), 0)
   const missing = 'not saved that day'
   // New translations come in bursts: columns per day, not lines drawn between days as if they flowed.
   const charts: DayChart[] = [{
     id: 'n-added', title: 'New items by day (Vietnamese)', days, ...closes, missing,
-    series: [{ label: 'Fish', values: perDay(kept, days, v('fish')) }, { label: 'Plants', values: perDay(kept, days, v('plant')) }, { label: 'Guides and video guides', values: perDay(kept, days, t => v('guide')(t) + v('videoGuide')(t)) }],
+    series: [{ label: fishLabel, values: perDay(kept, days, v(...FISH_KINDS)) }, { label: 'Plants', values: perDay(kept, days, v('plant')) }, { label: 'Guides and video guides', values: perDay(kept, days, v(...GUIDE_KINDS)) }],
     empty: 'No new items on the days saved.',
   }, {
     id: 'n-langs', title: 'New translations by day', days, ...closes, missing,
@@ -170,7 +172,7 @@ function growthHtml(now: Date, s: ContentStats, snaps: Soft<Snapshot[]>, tz: str
   let out = '<section aria-labelledby="tang"><h2 id="tang">Growth</h2>'
   if (isFailed(snaps)) return `${out}${failedBox('the daily totals', snaps)}</section>`
   if (snaps.length < 2) return `${out}<p class="muted">${GROWTH_NONE}</p></section>`
-  const p = growthParts(now, s, snaps, tz)
+  const p = growthParts(now, s, snaps, tz, 'Fish and breeds')
   const [growth, translations] = p.charts
   out += `<div class="charts">${dayChart({ ...growth!, lanes: 'growth' })}${dayChart({ ...translations!, lanes: 'translations' })}`
   out += `<figure class="chart" aria-labelledby="n-src"><figcaption><h3 id="n-src">${p.sourceTitle}</h3></figcaption>${rankTable(p.sources, BY_SOURCE_HEAD, signed)}</figure></div></section>`

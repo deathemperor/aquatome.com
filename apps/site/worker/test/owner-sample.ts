@@ -156,6 +156,7 @@ export const KEPT = [
 export const CLICKS = { days: days30, clicks: wave(30, i => (i * 7) % 5) }
 export const AFF = {
   byNetwork: [{ network: 'shopee', category: 'thuc-an', n: 30 }, { network: 'lazada', category: 'loc', n: 4 }],
+  totalClicks: 34,
   top: [{ entity_ref: 'species:paracheirodon-axelrodi', n: 12 }],
   status: [{ status: 'active', n: 40 }, { status: 'inactive', n: 2 }],
   lastCheck: '2026-11-04T01:00:00.000Z',
