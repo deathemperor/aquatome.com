@@ -530,6 +530,10 @@ final class HandbookModel {
       if args.contains("-kit") { items += HandbookIndex.fixtureKits }
       // `-crab`: a crab among the fish pages, as the site lists about 90 that aren't fish (`fixtureCrab`).
       if args.contains("-crab") { items.append(HandbookIndex.fixtureCrab) }
+      if args.contains("-tank-sea-slug") {
+        items.append(.init(kind: .fish, contentId: "costasiella-kuroshimae", name: "Sên biển cừu lá",
+                           path: "/vi/ca/sen-bien-cuu-la/", group: "other", tax: ["", "Costasiellidae", "Costasiella"]))
+      }
       // `-series N`: N video series, the fixture's own first (0: none, as the Indonesian and Thai sites have).
       if let n = args.firstIndex(of: "-series").flatMap({ $0 + 1 < args.count ? Int(args[$0 + 1]) : nil }) {
         let own = items.filter { $0.kind == .video }

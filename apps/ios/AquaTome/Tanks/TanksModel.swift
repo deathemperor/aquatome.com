@@ -256,7 +256,7 @@ final class TanksModel {
     case "rows", "rows-signed-out":
       try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
       try? Data(rowFixture(signedOut: args[i + 1] == "rows-signed-out").utf8).write(to: file)
-    case "newer", "unreadable", "litres", "life", "plant-match", "fish-quantities", "other-quantities", "many", "clash", "plug", "breed", "two", "master":
+    case "newer", "unreadable", "litres", "life", "plant-match", "fish-quantities", "other-quantities", "substrate-without-size", "many", "clash", "plug", "breed", "two", "master":
       let many = (["paracheirodon-innesi"] + (1...19).map { "loai-thu-\($0)" }).map { #"{"id":"\#($0)","count":2}"# }.joined(separator: ",")
       let store = [
         "newer": #"{"v":2,"tanks":[],"devices":[]}"#,
@@ -266,6 +266,7 @@ final class TanksModel {
         "plant-match": #"{"v":1,"tanks":[{"id":"00000000-0000-4000-8000-000000000006","name":"Bể cây","species":[],"plants":[{"id":"rotala-rotundifolia"}],"unlisted":[{"id":"00000000-0000-4000-8000-000000000019","kind":"plant","name":"Rotala","sci":"Rotala rotundifolia"},{"id":"00000000-0000-4000-8000-000000000020","kind":"plant","name":"Cây chưa rõ tên"},{"id":"00000000-0000-4000-8000-000000000021","kind":"plant","name":"Cây đỏ","sci":"Rotala exemplaris"},{"id":"00000000-0000-4000-8000-000000000022","kind":"plant","name":"Cây lá tròn","sci":"rotala EXEMPLARIS"}],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}],"devices":[]}"#,
         "fish-quantities": Self.fishQuantityFixture,
         "other-quantities": Self.otherQuantityFixture,
+        "substrate-without-size": Self.substrateWithoutSizeFixture,
         "many": #"{"v":1,"tanks":[{"id":"00000000-0000-4000-8000-000000000004","name":"Bể đông","species":["# + many + #"],"plants":[],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}],"devices":[]}"#,
         "clash": #"{"v":1,"tanks":[{"id":"00000000-0000-4000-8000-000000000003","name":"Bể 60","dims":{"l":60,"w":30,"h":36},"species":[{"id":"symphysodon-aequifasciatus","count":2},{"id":"paracheirodon-innesi","count":12}],"plants":[],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}],"devices":[]}"#,
         "plug": #"{"v":1,"tanks":[{"id":"00000000-0000-4000-8000-000000000005","name":"Bể 60","species":[],"plants":[],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}],"devices":[{"id":"00000000-0000-4000-8000-000000000040","tankId":"00000000-0000-4000-8000-000000000005","kind":"plug","brand":"tuya","remoteId":"fake-strip-1","nickname":"Ổ cắm bể 60","outlets":[{"code":"switch_1","label":"Đèn"},{"code":"switch_2","label":"CO2"},{"code":"switch_3"}],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}]}"#,
@@ -293,6 +294,13 @@ final class TanksModel {
   {"v":1,"tanks":[
     {"id":"00000000-0000-4000-8000-000000000109","name":"Bể tép","species":[],"plants":[],"unlisted":[{"id":"00000000-0000-4000-8000-000000000110","kind":"fish","name":"Tép đỏ","count":2},{"id":"00000000-0000-4000-8000-000000000111","kind":"fish","name":"Tép xanh"}],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
     {"id":"00000000-0000-4000-8000-000000000112","name":"Bể ốc","species":[],"plants":[],"unlisted":[{"id":"00000000-0000-4000-8000-000000000113","kind":"fish","name":"Ốc vằn"}],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"}
+  ],"devices":[]}
+  """
+
+  private static let substrateWithoutSizeFixture = """
+  {"v":1,"tanks":[
+    {"id":"00000000-0000-4000-8000-000000000114","name":"Bể sên","substrate":"sand","species":[{"id":"costasiella-kuroshimae"}],"plants":[],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
+    {"id":"00000000-0000-4000-8000-000000000115","name":"Bể trống","species":[],"plants":[],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"}
   ],"devices":[]}
   """
 

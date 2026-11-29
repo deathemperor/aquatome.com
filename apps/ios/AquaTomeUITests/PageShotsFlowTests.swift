@@ -259,6 +259,52 @@ final class PageShotsFlowTests: XCTestCase {
     snap("tank-repeated-plant-names")
   }
 
+  @MainActor func testTheTankRowWithAnUncountedSeaSlug() {
+    let app = launch(dark: false, ["-seed-tanks", "substrate-without-size", "-tank-sea-slug"], look: .v2)
+    app.openTab("Bể của tôi")
+    let row = app.buttons.matching(identifier: "tank").firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    row.tap()
+    let slug = app.buttons.matching(identifier: "life")
+      .matching(NSPredicate(format: "label CONTAINS %@", "Sên biển cừu lá")).firstMatch
+    XCTAssertTrue(slug.waitForExistence(timeout: 5), "the handbook entry with a blank order must be loaded")
+    app.navigationBars.buttons.firstMatch.tap()
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    XCTAssertTrue(row.label.hasSuffix("Chưa ghi số lượng"), row.label)
+  }
+
+  @MainActor func testTheTankRowWithSandAndNoDimensions() {
+    let app = launch(dark: false, ["-seed-tanks", "substrate-without-size", "-tank-sea-slug"], look: .v2)
+    app.openTab("Bể của tôi")
+    let rows = app.buttons.matching(identifier: "tank")
+    let sand = rows.matching(NSPredicate(format: "label BEGINSWITH %@", "Bể sên")).firstMatch
+    let empty = rows.matching(NSPredicate(format: "label BEGINSWITH %@", "Bể trống")).firstMatch
+    XCTAssertTrue(sand.waitForExistence(timeout: 5))
+    XCTAssertTrue(empty.waitForExistence(timeout: 5))
+    XCTAssertEqual(sand.value as? String, "Cát")
+    settle()
+    snap("tank-sand-without-dimensions")
+    XCTAssertTrue(hasSandBand(sand.screenshot().image), "sand must show in the fallback tank drawing")
+    XCTAssertFalse(hasSandBand(empty.screenshot().image), "the tank with no substrate has no band")
+  }
+
+  private func hasSandBand(_ image: UIImage) -> Bool {
+    let width = 128, height = 32
+    var pixels = [UInt8](repeating: 0, count: width * height * 4)
+    guard let cg = image.cgImage, let srgb = CGColorSpace(name: CGColorSpace.sRGB),
+          let ctx = CGContext(data: &pixels, width: width, height: height, bitsPerComponent: 8,
+                              bytesPerRow: width * 4, space: srgb,
+                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+    ctx.draw(cg, in: CGRect(x: 0, y: 0, width: width, height: height))
+    var sandPixels = 0
+    for i in stride(from: 0, to: pixels.count, by: 4) {
+      if (190...216).contains(pixels[i]), (168...194).contains(pixels[i + 1]), (115...145).contains(pixels[i + 2]) {
+        sandPixels += 1
+      }
+    }
+    return sandPixels >= 12
+  }
+
   @MainActor private func shootQuantities(_ name: String, fish: Bool, size: String? = nil) {
     let app = launch(dark: false, size: size, ["-seed-tanks", fish ? "fish-quantities" : "other-quantities"], look: .v2)
     app.openTab("Bể của tôi")

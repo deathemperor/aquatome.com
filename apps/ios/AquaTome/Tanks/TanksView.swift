@@ -206,14 +206,21 @@ private struct TankRow: View {
     let subtotal = known.reduce(0, +)
     guard known.count != quantities.count else { return Text("\(subtotal) con") }
 
-    let missingAreFish = listed.filter { $0.count == nil }.allSatisfy { handbook.page($0.id)?.isFish == true }
-      && unlisted.filter { $0.count == nil }.allSatisfy { handbook.page(for: $0)?.isFish == true }
+    let missingAreFish = listed.filter { $0.count == nil }.allSatisfy { confirmedFish(handbook.page($0.id)) }
+      && unlisted.filter { $0.count == nil }.allSatisfy { confirmedFish(handbook.page(for: $0)) }
     if known.isEmpty {
       return missingAreFish ? Text("Chưa ghi số lượng cá") : Text("Chưa ghi số lượng")
     }
     return missingAreFish
       ? Text("Ít nhất \(subtotal) con · còn cá chưa ghi số lượng")
       : Text("Ít nhất \(subtotal) con · chưa ghi đủ số lượng")
+  }
+
+  private func confirmedFish(_ item: HandbookIndex.Item?) -> Bool {
+    guard let item, item.isFish else { return false }
+    let species = item.of.flatMap(handbook.page) ?? item
+    // The handbook's fish category also holds animals with no recorded order.
+    return species.tax?.first?.isEmpty == false && species.isFish
   }
 
   @ViewBuilder private func count(_ text: Text?, icon: String) -> some View {
@@ -256,7 +263,7 @@ private struct TankRowDrawing: View {
       var inside = context
       inside.clip(to: glass)
       inside.fill(glass, with: .color(.accentColor.opacity(0.09)))
-      let band = aspect == nil ? nil : substrateColor
+      let band = substrateColor
       let bandHeight = band == nil ? 0 : height * 0.15
       if let band {
         inside.fill(Path(CGRect(x: box.minX, y: box.maxY - bandHeight, width: width, height: bandHeight)), with: .color(band))
