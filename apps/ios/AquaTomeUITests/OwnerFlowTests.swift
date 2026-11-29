@@ -97,11 +97,33 @@ final class OwnerFlowTests: XCTestCase {
     let app = launch(overview: "dashboard: missing publishing total")
     signIn(app)
     open(app, "owner-dashboard")
-    let pages = card(app, "pages").label
-    XCTAssertTrue(pages.hasPrefix("Content · pages written, Written total unavailable, Today’s total unavailable"), pages)
+    let content = card(app, "pages")
+    let pages = content.label
+    XCTAssertTrue(pages.hasPrefix("Content · pages written, Written total unavailable, 0 today"), pages)
     XCTAssertTrue(pages.contains("Species, 730, 0 today"), pages)
     XCTAssertTrue(pages.contains("Video guides, 0, 0 today"), pages)
     XCTAssertTrue(pages.contains("Guides, 310, 0 today"), pages)
+    XCTAssertTrue(pages.contains("Plants, total unavailable, 0 today"), pages)
+    XCTAssertTrue((content.value as? String ?? "").contains("Plants:"))
+  }
+
+  func testPublishingReportsALossWithoutUsingTheBarHeight() {
+    let app = launch(overview: "dashboard: publishing loss")
+    signIn(app)
+    open(app, "owner-dashboard")
+    let pages = card(app, "pages")
+    XCTAssertTrue(pages.label.hasPrefix("Content · pages written, 1,132 written, -2 today"), pages.label)
+    XCTAssertTrue(pages.label.contains("Species, 730, -2 today"), pages.label)
+    XCTAssertTrue((pages.value as? String ?? "").contains("2 fewer"))
+  }
+
+  func testVoiceOverReadsTheReadersSubtitle() {
+    let app = launch(overview: "dashboard: publishing loss")
+    signIn(app)
+    open(app, "owner-dashboard")
+    let readers = card(app, "readers")
+    XCTAssertTrue(readers.label.hasSuffix("App and web"), readers.label)
+    XCTAssertTrue(app.buttons["owner-card-readers"].isHittable)
   }
 
   func testPublishingUsesTheOpenDayBeforeTheNightlySave() {

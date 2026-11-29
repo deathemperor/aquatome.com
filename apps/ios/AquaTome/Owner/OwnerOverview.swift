@@ -155,10 +155,10 @@ struct OwnerOverview: View {
     let kinds = order.compactMap { key in p.kinds.first { $0.key == key } }
       + p.kinds.filter { !order.contains($0.key) }
     let hasAllKinds = order.allSatisfy { key in kinds.contains { $0.key == key } }
-    let totals = kinds.compactMap { Self.count($0.total) }
+    let totals = kinds.compactMap { $0.total.flatMap(Self.count) }
     let total = hasAllKinds && totals.count == kinds.count ? totals.reduce(0, +) : nil
     let dates = Set(kinds.map(Self.openDay))
-    let amounts = kinds.compactMap(Self.today)
+    let amounts = kinds.compactMap(\.openChange)
     let amount = hasAllKinds && dates.count == 1 && amounts.count == kinds.count ? amounts.reduce(0, +) : nil
     let openDate = dates.count == 1 ? dates.compactMap { $0 }.first : nil
     let dashboardDate = d.asOf.map { Self.dateKey($0, tz: d.tz) }
@@ -169,8 +169,8 @@ struct OwnerOverview: View {
     let head = OwnerDraw.said(title, total.map { Self.written($0) + " written" } ?? "Written total unavailable",
                              amount.map { Self.signed($0) + suffix } ?? unavailable)
     let lines = kinds.map { kind in
-      OwnerDraw.said(Self.kindLabel(kind), kind.total,
-                    Self.today(kind).map { Self.signed($0) + Self.publishingSuffix(Self.openDay(kind), dashboardDate: dashboardDate) })
+      OwnerDraw.said(Self.kindLabel(kind), kind.total ?? "total unavailable",
+                    kind.openChange.map { Self.signed($0) + Self.publishingSuffix(Self.openDay(kind), dashboardDate: dashboardDate) })
     }
     let said = ([head] + lines).joined(separator: ", ")
     let trends = kinds.compactMap(Self.trendDetails).joined(separator: ". ")
@@ -240,13 +240,14 @@ struct OwnerOverview: View {
   }
 
   private func kindTotal(_ k: Owner.PublishingKind) -> some View {
-    Text(verbatim: k.total).font(.subheadline.weight(.semibold)).monospacedDigit()
+    Text(verbatim: k.total ?? "—").font(.subheadline.weight(.semibold)).monospacedDigit()
+      .foregroundStyle(k.total == nil ? Color.secondary : Color.primary)
   }
 
   private func kindToday(_ k: Owner.PublishingKind) -> some View {
-    let t = Self.today(k)
+    let t = k.openChange
     return Text(verbatim: t.map(Self.signed) ?? "").font(.footnote).monospacedDigit()
-      .foregroundStyle((t ?? 0) > 0 ? Owner.Tone.good.color : .secondary)
+      .foregroundStyle(Self.publishingTone(t ?? 0))
       .frame(minWidth: 28, alignment: .trailing)
   }
 
@@ -282,7 +283,7 @@ struct OwnerOverview: View {
 
   @ViewBuilder private func publishingAmount(_ amount: Int?, suffix: String, unavailable: String) -> some View {
     if let amount {
-      (Text(verbatim: Self.signed(amount)).foregroundStyle(amount > 0 ? Owner.Tone.good.color : .secondary)
+      (Text(verbatim: Self.signed(amount)).foregroundStyle(Self.publishingTone(amount))
        + Text(verbatim: suffix).foregroundStyle(.secondary)).font(.footnote)
     } else {
       Text(verbatim: unavailable).font(.footnote).foregroundStyle(.secondary)
@@ -322,7 +323,7 @@ struct OwnerOverview: View {
     let to = f == nil && beaconDown ? beaconNeed?.to ?? section("thanh-cong", d) : section("doc-gia", d)
     let line = f?.delta?.text ?? (f == nil && beaconDown ? tile?.sub : nil)
     let tone = f?.delta?.tone.said ?? (f == nil && beaconDown ? tile?.tone.said : nil)
-    let said = OwnerDraw.said(name, f?.value ?? unavailable, f == nil ? nil : Self.thisWeek, line, tone)
+    let said = OwnerDraw.said(name, f?.value ?? unavailable, f == nil ? nil : Self.thisWeek, line, tone, f?.sub)
     return card(Text(verbatim: name), "owner-card-readers", said: said, to: to) {
       if let f { figure(f.value) }
       else { Text(verbatim: unavailable).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary) }
@@ -403,9 +404,9 @@ struct OwnerOverview: View {
     return max(0, end - 7)..<end
   }
 
-  /// What a kind has added today so far; nil when today isn't among its bars, or wasn't counted.
-  static func today(_ k: Owner.PublishingKind) -> Int? {
-    k.bars.flatMap { b in b.today.flatMap { b.values[$0] } }.map { Int($0) }
+  private static func publishingTone(_ amount: Int) -> Color {
+    if amount < 0 { return Owner.Tone.bad.color }
+    return amount > 0 ? Owner.Tone.good.color : .secondary
   }
 
   private static func openDay(_ kind: Owner.PublishingKind) -> String? {

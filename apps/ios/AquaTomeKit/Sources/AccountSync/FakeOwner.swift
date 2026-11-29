@@ -256,7 +256,8 @@ public final class FakeOwner {
     let partial = overview == "dashboard: missing figures and links"
     let missingTotal = overview == "dashboard: missing publishing total"
     let beforeSave = overview == "dashboard: before the nightly publishing save"
-    let usesBase = partial || missingTotal || beforeSave
+    let loss = overview == "dashboard: publishing loss"
+    let usesBase = partial || missingTotal || beforeSave || loss
     let reply = replies.first { $0["name"]?.string == (usesBase ? "dashboard" : overview) }?["body"] ?? .null
     guard usesBase, var body = reply.object else { return reply }
     if partial {
@@ -272,6 +273,13 @@ public final class FakeOwner {
         costs["keys"] = nil
         body["costs"] = .object(costs)
       }
+    }
+    if loss, var answers = body["answers"]?.object, var figures = answers["figures"]?.array,
+       let i = figures.firstIndex(where: { $0.object?["label"]?.string == "Readers" }), var readers = figures[i].object {
+      readers["sub"] = .string("App and web")
+      figures[i] = .object(readers)
+      answers["figures"] = .array(figures)
+      body["answers"] = .object(answers)
     }
     if beforeSave { body["asOf"] = .string("2026-11-04T19:00:00.000Z") } // Thu 5 Nov, 02:00 in Vietnam.
     if var publishing = body["publishing"]?.object, var kinds = publishing["kinds"]?.array {
@@ -290,6 +298,10 @@ public final class FakeOwner {
           Self.setPublishingBar(&video, offset: -1, value: 1, title: "+1 video guide")
           kinds[i] = .object(video)
         }
+      }
+      if loss, let i = kinds.firstIndex(where: { $0.object?["key"]?.string == "fish" }), var fish = kinds[i].object {
+        Self.setPublishingBar(&fish, offset: 0, value: 0, title: "2 fewer")
+        kinds[i] = .object(fish)
       }
       publishing["kinds"] = .array(kinds)
       body["publishing"] = .object(publishing)

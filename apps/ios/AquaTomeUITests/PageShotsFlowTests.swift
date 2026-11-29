@@ -94,6 +94,10 @@ final class PageShotsFlowTests: XCTestCase {
   func testTheOwnersDashboardBeforeTheNightlyPublishingSave() {
     shootOwner("owner-before-nightly-save", section: nil, fitCards: false, overview: "dashboard: before the nightly publishing save")
   }
+  func testTheOwnersDashboardWithAPublishingLoss() {
+    shootOwner("owner-publishing-loss", section: nil, fitCards: false, overview: "dashboard: publishing loss",
+               readersMessage: "App and web")
+  }
   func testTheDailyReportsDelivery() { shootOwner("owner-bell-light", section: nil, bell: true) }
   func testAnOwnersSection() { shootOwner("owner-section-light", section: "Calls and keys") }
   func testAnOwnersSectionInTheDark() { shootOwner("owner-section-dark", section: "Calls and keys", dark: true) }

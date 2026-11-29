@@ -131,11 +131,22 @@ public enum Owner {
   public final class PublishingKind: Sendable {
     public let key: String
     public let label: String
-    public let total: String
+    public let total: String?
     public let bars: Bars?
     public let stalled: String?
 
-    init(key: String, label: String, total: String, bars: Bars?, stalled: String?) {
+    /// The final bar's signed change. The Worker clips a loss to zero for drawing and gives its magnitude as “N fewer”.
+    public var openChange: Int? {
+      guard let bars, let i = bars.today, let height = bars.values[i], let drawn = Int(exactly: height) else { return nil }
+      let title = bars.readouts[i].title
+      let loss = " fewer"
+      guard drawn == 0, title.hasSuffix(loss) else { return drawn }
+      let digits = title.dropLast(loss.count).replacingOccurrences(of: ",", with: "")
+      guard let amount = Int(digits), amount > 0 else { return nil }
+      return -amount
+    }
+
+    init(key: String, label: String, total: String?, bars: Bars?, stalled: String?) {
       self.key = key
       self.label = label
       self.total = total
@@ -638,8 +649,10 @@ extension Owner.Dashboard {
     }
     publishing = (obj(o, "publishing")).flatMap { p in
       let kinds = list(p, "kinds").compactMap { k -> Owner.PublishingKind? in
-        guard let key = str(k, "key"), let label = str(k, "label"), let total = str(k, "total") else { return nil }
-        return Owner.PublishingKind(key: key, label: label, total: total, bars: bars(k), stalled: (obj(k, "stalled")).flatMap { str($0, "text") })
+        guard let key = str(k, "key"), let label = str(k, "label") else { return nil }
+        let total = str(k, "total"), history = bars(k)
+        guard total != nil || history != nil else { return nil }
+        return Owner.PublishingKind(key: key, label: label, total: total, bars: history, stalled: (obj(k, "stalled")).flatMap { str($0, "text") })
       }
       guard let title = str(p, "title"), !kinds.isEmpty else { return nil }
       return Owner.Publishing(title: title, kinds: kinds, missing: str(p, "missing"), quiet: (obj(p, "quiet")).flatMap { str($0, "text") })
