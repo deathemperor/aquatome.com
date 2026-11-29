@@ -1,7 +1,7 @@
 import { parse } from 'node-html-parser'
 import { expect, test } from 'vitest'
 import { safeEqual } from '../dashboard'
-import { affiliatePage, areas, hiddenPage, log, todos, type Overview } from '../admin/pages'
+import { accountsPage, affiliatePage, areas, hiddenPage, log, todos, type Overview } from '../admin/pages'
 import { chipHtml, chipOf, lastDays } from '../admin/chart'
 import type { ContentStats, Snapshot, Totals } from '../admin/content'
 import { contentPage, contentSection, openDay, perDay, SAVED } from '../admin/content-page'
@@ -201,6 +201,43 @@ test('affiliate shop shares include groups outside the top thirty', async () => 
   const rows = html.querySelectorAll('tr.share')
   expect(rows).toHaveLength(30)
   expect(new Set(rows.map(row => row.getAttribute('style')))).toEqual(new Set(['--share:2.5%']))
+})
+
+test.each([
+  ['2026-10-28T16:59:59Z', 8, ['species:inside', 'species:leaving']],
+  ['2026-10-28T17:00:00Z', 12, ['species:today', 'species:inside']],
+] as const)('affiliate rankings use 14 Vietnam dates at %s', async (at, total, refs) => {
+  const { testD1 } = await import('./d1')
+  const { affSummary } = await import('../dashboard')
+  const db = testD1()
+  for (const [date, ref, clicks] of [
+    ['2026-10-14', 'species:expired', 100],
+    ['2026-10-15', 'species:leaving', 3],
+    ['2026-10-16', 'species:inside', 5],
+    ['2026-10-29', 'species:today', 7],
+  ] as const) {
+    await db.prepare("INSERT INTO clicks_daily VALUES (?,'shopee','filters',?,'search',?)").bind(date, ref, clicks).run()
+  }
+  const summary = await affSummary(db, new Date(at))
+  expect(summary.byNetwork).toEqual([{ network: 'shopee', category: 'filters', n: total }])
+  expect(summary.totalClicks).toBe(total)
+  expect(summary.top.map(row => row.entity_ref)).toEqual(refs)
+})
+
+test('each sign-in method counts distinct accounts against all accounts', async () => {
+  const { testD1 } = await import('./d1')
+  const { accountStats } = await import('../admin/data')
+  const db = testD1()
+  await db.prepare("INSERT INTO users (id, created_at) VALUES ('u1', '2026-11-01')").run()
+  await db.prepare("INSERT INTO credentials (id, user_id, kind, subject, created_at) VALUES ('c1', 'u1', 'passkey', 's1', '2026-11-01'), ('c2', 'u1', 'passkey', 's2', '2026-11-01'), ('c3', 'u1', 'google', 's3', '2026-11-01')").run()
+  const stats = await accountStats(db, NOW)
+  expect(stats.credentials).toEqual(expect.arrayContaining([{ kind: 'passkey', n: 1 }, { kind: 'google', n: 1 }]))
+  const rows = parse(accountsPage(stats, NOW)).querySelectorAll('tr.share')
+  expect(rows).toHaveLength(2)
+  for (const row of rows) {
+    expect(row.getAttribute('style')).toBe('--share:100%')
+    expect(row.querySelector('td')?.textContent).toBe('1')
+  }
 })
 
 test('dashboard: hide form and the hidden list with an unhide button per page', () => {

@@ -906,7 +906,7 @@ export function accountsPage(a: Soft<AccountStats>, now = new Date(), tz = HOME_
   const p = accountsParts(a)
   body += detailCard(p.tiles.slice(0, 2)) + tiles(p.tiles.slice(2))
   body += `<h2>By day</h2><div class="charts">${dayChart({ ...p.charts[0]!, selectDay: true, also: [{ label: 'the day before', values: a.days.map((_, i) => a.newUsers[i - 1] ?? null) }] })}</div>
-<h2>How they sign in</h2>${rankTable(p.credentials, CRED_HEAD, undefined, { shareOf: p.credentials.reduce((sum, row) => sum + row.value, 0) })}`
+<h2>How they sign in</h2>${rankTable(p.credentials, CRED_HEAD, undefined, { shareOf: a.users })}`
   return page('/_ab/tai-khoan/', 'Accounts', body + notes, now, tz)
 }
 

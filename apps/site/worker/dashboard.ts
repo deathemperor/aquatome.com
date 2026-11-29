@@ -11,6 +11,7 @@ import { DASHBOARD_HOST } from './paths'
 import { approveByOwner, photosLive, recentPhotos, removePhoto, waitingPhotos, waitingUpload, type PhotosEnv } from './photos'
 import { queryReaderDays, queryReaders } from './readers'
 import { queryAsks } from './lang-ask'
+import { lastDays } from './admin/chart'
 import { accountStats, clicksByDay, listWanted, livePhotos, moderationWaiting, ownerActs } from './admin/data'
 import { lastMondayStart, mondayOf, queryAppWeeks, queryBeacon, queryChecks, queryCommunity, scoreboardPage, scoreboardSection, summariseScoreboard, weeksTo, windowStart, type Scoreboard } from './admin/scoreboard'
 import { todayPage, type Today } from './admin/today'
@@ -105,10 +106,11 @@ export const bearerOk = (req: Request, secret: string | undefined) => {
 
 /** Last 14 days of affiliate clicks + catalog health, straight from D1. */
 export async function affSummary(db: D1Database, now: Date): Promise<AffSummary> {
-  const since = new Date(now.getTime() - 14 * 86_400_000).toISOString().slice(0, 10)
+  const days = lastDays(now, 14, HOME_TZ)
+  const since = days[0]!, through = days.at(-1)!
   const [byNetwork, top, status, last] = await Promise.all([
-    db.prepare('SELECT network, category, SUM(n) AS n, SUM(SUM(n)) OVER () AS total FROM clicks_daily WHERE date >= ? GROUP BY network, category ORDER BY n DESC LIMIT 30').bind(since).all<AffSummary['byNetwork'][number] & { total: number }>(),
-    db.prepare("SELECT entity_ref, SUM(n) AS n FROM clicks_daily WHERE date >= ? AND entity_ref != '' GROUP BY entity_ref ORDER BY n DESC LIMIT 10").bind(since).all<AffSummary['top'][number]>(),
+    db.prepare('SELECT network, category, SUM(n) AS n, SUM(SUM(n)) OVER () AS total FROM clicks_daily WHERE date BETWEEN ? AND ? GROUP BY network, category ORDER BY n DESC LIMIT 30').bind(since, through).all<AffSummary['byNetwork'][number] & { total: number }>(),
+    db.prepare("SELECT entity_ref, SUM(n) AS n FROM clicks_daily WHERE date BETWEEN ? AND ? AND entity_ref != '' GROUP BY entity_ref ORDER BY n DESC LIMIT 10").bind(since, through).all<AffSummary['top'][number]>(),
     db.prepare('SELECT status, COUNT(*) AS n FROM products GROUP BY status').all<AffSummary['status'][number]>(),
     db.prepare('SELECT MAX(at) AS at FROM checks').first<{ at: string | null }>(),
   ])
