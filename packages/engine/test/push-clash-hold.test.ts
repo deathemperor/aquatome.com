@@ -377,7 +377,7 @@ test("the pull ahead of the checks is undone when its holds can't be compared, a
   expect(r.out).toContain('CODE 1')
   expect(r.log).toEqual(['COMMIT content: this run', 'COMMIT main as the run started'])
   expect(r.page.held).toEqual(hold('source'))
-  expect(readFileSync(join(ROOT, 'scripts/engine-cycle.sh'), 'utf8')).toMatch(/\nran=\$\(git rev-parse HEAD\)\ncatch_up \|\| \{ keep_lost_push "\$PART" "[^"\n]+" "\$ran"; exit 1; \}\nsweep_merged\n/)
+  expect(readFileSync(join(ROOT, 'scripts/engine-cycle.sh'), 'utf8')).toMatch(/\nran=\$\(git rev-parse HEAD\)\ncatch_up \|\| \{ keep_lost_push "\$PART" "[^"\n]+" "\$ran"; exit 1; \}\nbefore_sweep[^\n]*\nsweep_merged[^\n]*\n/)
 })
 
 // A reader of #1703: a lock left in the index, and the pull can't be undone. The work kept is the run's own commit, by
@@ -1100,6 +1100,29 @@ test.each([
   expect(r.page.held?.checks).toEqual(exposing ? ['source'] : edit === 'visible row' ? [] : undefined)
   expect(r.page.altNames).toEqual(edit === 'alternate names' ? ['Ráy nhỏ'] : base.extra.altNames)
   expect(r.page.sections).toEqual(after)
+})
+
+test('a fresh sweep holds an unread plain-text section that changes source', () => {
+  const path = 'content/species/ca-x/entity.json'
+  const sources = JSON.parse(fixtureJson('sources.json'))
+  const fish = JSON.parse(fixtureJson('species/paracheirodon-innesi/entity.json'))
+  const entity = { ...fish, id: 'ca-x', sections: ['youtube', 'aquariumbreeder'].map(source => (
+    { ...fish.sections[0], key: 'behaviour', source, html: '<p>These fish swim together around plants when they have enough room.</p>' }
+  )) }
+  const plain = 'Cá thường bơi thành đàn giữa bụi cây. Chúng tản ra khi tìm thức ăn và tụ lại khi có cá lớn đi qua.'
+  const sections = { 'behaviour:youtube': '<p>Cá thường sống cùng đàn nhỏ.</p>', 'behaviour:aquariumbreeder': plain }
+  const registry = 'content/one-voice.json'
+  const base = { sections, files: {
+    [path]: JSON.stringify(entity),
+    [registry]: '{"ca-x":{"behaviour":"youtube"}}',
+    'content/sources.json': JSON.stringify({ ...sources, aquariumbreeder: { ...sources.aquariumbreeder, publish: true, permission: sources.youtube.permission } }),
+  } }
+  const run = { ...base, files: { ...base.files, 'engine-state/run.json': '{"fixture":true}' } }
+  const r = push('species', { base, main: base, run }, { mainDidNotMove: true, catchUp: 'sweep',
+    sweepFiles: { [registry]: '{"ca-x":{"behaviour":"aquariumbreeder"}}' } })
+  expect(r.out).toContain('CODE 0')
+  expect(r.out).toContain('VERIFY \n')
+  expect(r.page.held?.checks).toEqual([])
 })
 
 test('recovery checks a tank-volume row exposed by a data-card source permission change', () => {

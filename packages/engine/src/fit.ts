@@ -143,7 +143,7 @@ export function checklistLines(checks: readonly FitCheck[], lang: Lang, kind?: P
 export function fitText(p: Page): { parts: { id: string; field: string; text: string }[]; text: string; hash: string } {
   const parts = [
     { id: 'T', field: 'title', text: p.title },
-    ...readable(p).map((f, i) => ({ id: `P${i + 1}`, field: f.field, text: render(f.html) })),
+    ...readable(p).map((f, i) => ({ id: `P${i + 1}`, field: f.field, text: render(f.html, true) })),
     ...p.lines.map((l, i) => ({ id: `L${i + 1}`, field: l.field, text: l.text })),
   ]
   const text = parts.map(x => (x.id === 'T' ? `TITLE: ${x.text}` : `[${x.id} ${label(x.field)}]\n${x.text}`)).join('\n\n')

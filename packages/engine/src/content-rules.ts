@@ -1,6 +1,6 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { HTMLElement, parse, TextNode } from 'node-html-parser'
+import { HTMLElement, type Node, parse, TextNode } from 'node-html-parser'
 import { headingRoles, imperialLeft, LANGS, ownNumber, WRITTEN_LANGS, type DataCardField, type Lang, type WrittenLang } from '@aq/schema'
 import { tidyName } from './alt-names'
 import { showsLNumber, withLNumber } from './l-numbers'
@@ -46,17 +46,25 @@ const REFS_HEADING = /^(tài liệu tham khảo|tham khảo|nguồn tham khảo|
  * a reference list (under a "Tài liệu tham khảo" heading, or a list whose items carry years), written in the papers' own
  * language.
  */
-export function blocks(html: string): { tag: string; text: string; refs: boolean }[] {
+export function blocks(html: string, includeLooseText = false): { tag: string; text: string; refs: boolean }[] {
   const root = parse(html)
   const refLists = root.querySelectorAll('ul, ol').filter(l => l.querySelectorAll('li').filter(li => YEAR.test(li.text)).length >= 2)
-  const inside = (el: HTMLElement, l: HTMLElement) => { for (let n: HTMLElement | null = el; n; n = n.parentNode) if (n === l) return true; return false }
+  const inside = (el: Node, l: HTMLElement) => { for (let n: Node | null = el; n; n = n.parentNode) if (n === l) return true; return false }
   let underRefs = false
-  return root.querySelectorAll('h3, p, li, td, th')
+  const elements = root.querySelectorAll('h3, p, li, td, th')
     .filter(el => !el.querySelector('h3, p, li, td, th, ul, ol'))
+  const marked = new Set(elements)
+  const withLooseText = (node: Node): (HTMLElement | TextNode)[] => {
+    if (node instanceof TextNode) return [node]
+    if (!(node instanceof HTMLElement) || /^(script|style|template|noscript)$/i.test(node.rawTagName)) return []
+    return marked.has(node) ? [node] : node.childNodes.flatMap(withLooseText)
+  }
+  return (includeLooseText ? withLooseText(root) : elements)
     .map(el => {
       const t = el.text.replace(/\s+/g, ' ').trim()
-      if (el.rawTagName === 'h3') underRefs = REFS_HEADING.test(t)
-      return { tag: el.rawTagName, text: t, refs: underRefs || refLists.some(l => inside(el, l)) }
+      const tag = el instanceof HTMLElement ? el.rawTagName : ''
+      if (tag === 'h3') underRefs = REFS_HEADING.test(t)
+      return { tag, text: t, refs: underRefs || refLists.some(l => inside(el, l)) }
     })
     .filter(b => b.text)
 }

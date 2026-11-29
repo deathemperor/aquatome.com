@@ -193,6 +193,17 @@ test('a concurrent translation cannot inherit a finding from hidden text', async
   expect((await readJson(root, `${dir}/vi.json`)).sections).toEqual(old)
 })
 
+test('a fit review includes visible text outside marked paragraphs', () => {
+  const p: Page = { kind: 'species', id: 'fish', path: '/vi/ca/fish/', lang: 'vi', title: 'Cá bơi thành đàn',
+    fields: [{ field: 'sections.behaviour:youtube', html: '<p>Cá tìm thức ăn vào sáng sớm.</p> Chúng trú dưới lá vào trưa.' }],
+    lines: [], captions: [], latinNames: [], card: [] }
+  const first = fitText(p)
+  expect(first.parts.find(part => part.field === 'sections.behaviour:youtube')?.text)
+    .toBe('Cá tìm thức ăn vào sáng sớm.\nChúng trú dưới lá vào trưa.')
+  p.fields[0]!.html = p.fields[0]!.html.replace('lá', 'đá')
+  expect(fitText(p).hash).not.toBe(first.hash)
+})
+
 test('the public species fields use the translated labels when folding repeated facts', async () => {
   const root = await repo()
   const dir = 'content/species/paracheirodon-innesi'
