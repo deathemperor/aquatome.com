@@ -959,6 +959,62 @@ test('a fresh merge checks a plant fact enabled by a card change', () => {
   expect(r.pushed.held?.checks).toEqual([])
 })
 
+test.each(['photos', 'video'] as const)('recovery checks a plant fact made visible by an entity-only %s batch', kind => {
+  const path = 'content/plants/cay-x/entity.json'
+  const plant = JSON.parse(fixtureJson('plants/cryptocoryne-wendtii/entity.json'))
+  const entity = { ...plant, id: 'cay-x', sections: [{ ...plant.sections[0], source: 'youtube', html: '<ul><li>CO2 demand: Low</li><li>Slow growth</li></ul>' }] }
+  const sections = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li><li>Cây chậm lớn.</li></ul>' }
+  const main = { sections, files: { [path]: JSON.stringify({ ...entity, co2: 'none' }) } }
+  const run = { sections, files: { [path]: JSON.stringify({ ...entity, co2: 'optional' }) } }
+  const r = push('plants', { base: main, main, run }, { kept: true, video: kind === 'video' ? 'kept' : undefined, mainDidNotMove: true })
+  expect(r.out).toContain('CODE 0')
+  expect(r.pushed.sections).toEqual(sections)
+  expect(r.pushed.held?.checks).toEqual([])
+})
+
+test('recovery does not carry a finding from a removed quick-facts row into a public edit', () => {
+  const path = 'content/plants/cay-x/entity.json'
+  const plant = JSON.parse(fixtureJson('plants/cryptocoryne-wendtii/entity.json'))
+  const entity = { ...plant, id: 'cay-x', co2: 'none', sections: [
+    { ...plant.sections[0], source: 'youtube', html: '<ul><li>CO2 demand: Low</li><li>Slow growth</li></ul>' },
+  ] }
+  const files = { [path]: JSON.stringify(entity) }
+  const body = '<p>Nhu cầu CO₂ thay đổi theo ánh sáng.</p>'
+  const sections = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li><li>Cây chậm lớn.</li></ul>' }
+  const proposed = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li><li>Chỗ bán bên kia đường.</li></ul>' }
+  const hash = (parts: typeof sections) => fitText({
+    lang: 'vi', kind: 'plants', id: 'cay-x', path: '/vi/cay/ho-ca/', title: 'Hồ cá',
+    fields: [...sectionFields(parts), { field: 'body', html: body }], lines: [], captions: [], latinNames: [], card: [],
+  }).hash
+  const main = { body, sections, files, fit: { ...heldFor('source'), hash: hash(sections), quote: 'Nhu cầu CO₂', part: 'P1' } }
+  const run = { ...main, sections: proposed, fit: { ...heldFor('source'), hash: hash(proposed), quote: 'Chỗ bán bên kia đường', part: 'P1' } }
+  const r = push('plants', { base: main, main, run }, { kept: true, mainDidNotMove: true })
+  expect(r.out).toContain('CODE 1')
+  expect(r.out).toContain('QUEUED kept/photos/')
+  expect(r.pushed.sections).toEqual(sections)
+  expect(r.pushed.held).toBeUndefined()
+})
+
+test.each(['matching', 'stale'] as const)('a fresh merge keeps the reviewed public edit open through a hidden edit (%s review)', review => {
+  const voice = 'content/one-voice.json'
+  const sections = PUBLIC_SECTIONS
+  const visible = '<p>Nuôi trong bể có cây.</p>', hidden = '<p>Ăn tạp, nhiều loại.</p>'
+  const base = { sections, files: { ...PUBLIC_SECTION_ENTITY, [voice]: '{"ca-x":{"diet":false}}\n' } }
+  const hash = fitText({
+    lang: 'vi', kind: 'species', id: 'ca-x', path: '/vi/ca/ho-ca/', title: 'Hồ cá',
+    fields: [...sectionFields({ 'maintenance:youtube': visible }), { field: 'body', html: DEFAULT_BODY }],
+    lines: [], captions: [], latinNames: [], card: [],
+  }).hash
+  const r = push('species', {
+    base,
+    main: { ...base, sections: { ...sections, 'diet:youtube': hidden } },
+    run: { ...base, sections: { ...sections, 'maintenance:youtube': visible }, fit: { ...clean, hash: review === 'matching' ? hash : 'old' } },
+  })
+  expect(r.out).toContain('CODE 0')
+  expect(r.pushed.sections).toEqual({ 'diet:youtube': hidden, 'maintenance:youtube': visible })
+  expect(r.pushed.held?.checks).toEqual(review === 'matching' ? undefined : [])
+})
+
 test('a recovered hidden edit keeps main’s concurrent public edit open', () => {
   const fish = JSON.parse(fixtureJson('species/paracheirodon-innesi/entity.json'))
   const entity = { ...fish, id: 'ca-x', sections: [

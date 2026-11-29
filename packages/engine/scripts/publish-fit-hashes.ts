@@ -18,7 +18,7 @@ const load = async (path: string) => [...await loadPages(path, langs, { publicat
 const pages = before || Object.keys(current).length ? await load(root) : []
 const oldPages = new Map(before && pages.length ? (await load(before.root)).map(p => [fitKey(p), p]) : [])
 const runPages = new Map(runRoot && pages.length ? (await load(runRoot)).map(p => [fitKey(p), p]) : [])
-const newlyVisible: string[] = [], comparedMain: string[] = [], sameMain: string[] = [], needsFreshReview: string[] = []
+const newlyVisible: string[] = [], comparedMain: string[] = [], sameMain: string[] = [], sameRun: string[] = [], needsFreshReview: string[] = []
 // Keep the raw hash for matching saved reads. Publication decisions use the sections the build actually displays.
 const publicText = (page: Page) => {
   const { publicFields: fields } = page
@@ -31,17 +31,20 @@ const publicKey = (page: Page) => JSON.stringify([page.title,
   page.fields.filter(f => !f.field.startsWith('sections.references')), page.lines])
 function publicReview(raw: Page, visible: Page, entry?: FitEntry): FitEntry | undefined {
   if (!entry || raw === visible) return entry
-  const words = (page: Page) => fitText(page).parts.map(part => norm(part.text))
+  const words = (page: Page) => fitText(page).parts.map(part => ({ ...part, text: norm(part.text) }))
   const all = words(raw), shown = words(visible)
-  const shownFields = new Set(fitText(visible).parts.map(part => part.field))
-  const hiddenParts = new Map(fitText(raw).parts.filter(part => !shownFields.has(part.field)).map(part => [part.id, norm(part.text)]))
+  const parts = new Map(all.map(part => [part.id, part]))
   const relevant = (quote: string) => {
     const q = norm(quote)
-    return !q || shown.some(part => part.includes(q)) || !all.some(part => part.includes(q))
+    return !q || shown.some(part => part.text.includes(q)) || !all.some(part => part.text.includes(q))
   }
   const shownFinding = (finding: FitEntry['findings'][number]) => {
     const quote = norm(finding.quote)
-    return (!quote || !hiddenParts.get(finding.part)?.includes(quote)) && relevant(finding.quote)
+    const part = parts.get(finding.part)
+    if (quote && part?.text.includes(quote)) {
+      return shown.some(visible => visible.field === part.field && visible.text.includes(quote))
+    }
+    return relevant(finding.quote)
   }
   // A recorded finding or dose can be attached to a quote the public page never showed.
   return { ...entry, findings: (entry.findings ?? []).filter(shownFinding), products: (entry.products ?? []).filter(relevant),
@@ -60,8 +63,11 @@ const results = pages.flatMap(page => {
       comparedMain.push(key)
       if (oldShown && publicKey(oldShown) === now) sameMain.push(key)
     }
-    const run = runPages.get(key)
-    if (runRoot && (!run || !shownIn(runRoot, run) || publicKey(publicText(run)) !== now)) needsFreshReview.push(key)
+    if (runRoot) {
+      const run = runPages.get(key)
+      if (run && shownIn(runRoot, run) && publicKey(publicText(run)) === now) sameRun.push(key)
+      else needsFreshReview.push(key)
+    }
   }
   if (!before && !entry) return []
   const unkit = (checks: Iterable<FitCheck>) => [...checks].filter(c => c !== 'kit' || !(HAND_READ.has(key) || entry?.pass === true))
@@ -78,4 +84,4 @@ const results = pages.flatMap(page => {
   })
   return [[key, { checks, always: checks.filter(c => HOLD_ALWAYS.includes(c)), liveEdit }] as const]
 })
-process.stdout.write(JSON.stringify({ reviews: Object.fromEntries(results), newlyVisible, comparedMain, sameMain, needsFreshReview }))
+process.stdout.write(JSON.stringify({ reviews: Object.fromEntries(results), newlyVisible, comparedMain, sameMain, sameRun, needsFreshReview }))

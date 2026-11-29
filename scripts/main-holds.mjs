@@ -140,7 +140,7 @@ const withHarm = held => (held ? { ...held, checks: [...new Set([...held.checks,
 // Check review coverage with the gate’s loader. The small content tree contains only the candidate pages, their entities,
 // and the inputs that select their text. Read it from HEAD before any holds are written to the worktree.
 function publishedReviews(candidates, fit, previous, outgoing, run) {
-  if (!candidates.length) return { reviews: {}, newlyVisible: [], comparedMain: [], sameMain: [], needsFreshReview: [] }
+  if (!candidates.length) return { reviews: {}, newlyVisible: [], comparedMain: [], sameMain: [], sameRun: [], needsFreshReview: [] }
   const root = mkdtempSync(join(tmpdir(), 'aq-publish-fit-'))
   const engine = fileURLToPath(new URL('../packages/engine/', import.meta.url))
   const paths = candidates.map(c => c.f)
@@ -204,7 +204,7 @@ function changedSourcePages(main) {
 
 // Decide holds on the final swept tree. A regression on live text leaves the batch queued and main's text in place.
 function recoveryHolds(main, run, changed, readAt, unread) {
-  const restored = new Set(), cardCountries = new Set(), guideSources = new Set()
+  const restored = new Set(), entityChanges = new Set()
   const prior = at(main, FIT) ?? {}, fit = at('HEAD', FIT) ?? {}
   const pathsChanged = changedContent(main, 'HEAD')
   for (const f of pathsChanged) {
@@ -213,11 +213,13 @@ function recoveryHolds(main, run, changed, readAt, unread) {
     const entity = at('HEAD', f), before = at(main, f)
     if (!entity) continue
     if (!before) restored.add(dirOf(f))
-    else if (match[1] === 'cards' && entity.event?.country !== before.event?.country) cardCountries.add(dirOf(f))
-    else if (match[1] === 'guides' && entity.source !== before.source) guideSources.add(dirOf(f))
+    // Entity fields on species and plants can change which quick-facts rows the site shows.
+    if (!before || SECTIONED.includes(match[1]) ||
+        (match[1] === 'cards' && entity.event?.country !== before.event?.country) ||
+        (match[1] === 'guides' && entity.source !== before.source)) entityChanges.add(dirOf(f))
   }
   const sourcePages = pathsChanged.includes(SOURCES) ? changedSourcePages(main) : []
-  for (const dir of new Set([...restored, ...cardCountries, ...guideSources, ...sourcePages])) for (const f of files(dir)) changed.add(f)
+  for (const dir of new Set([...entityChanges, ...sourcePages])) for (const f of files(dir)) changed.add(f)
   for (const [key, entry] of Object.entries(fit)) {
     const [lang, kind, id, extra] = key.split('/')
     const f = `content/${kind}/${id}/${lang}.json`
@@ -355,11 +357,11 @@ function main() {
     const savedReview = !ours.held && theirs && !mainText && mainRecord && recordWon
     comparisons.push({ f, key, ours, theirs, mine, mainRead, mainText, runText, opening, release, proof: run && (release || savedReview) })
   }
-  // A merge of raw sections can be identical to main's public text. Compare it before writing an unread hold.
+  // Compare public text before holding a raw merge that preserves main's text or the run's reviewed text.
   const toCompare = comparisons.filter(c => c.proof && typeof fit.head[c.key]?.hash === 'string' ||
     c.mine && both.has(c.f) && !c.mainText && !c.runText && at('HEAD', `${dirOf(c.f)}/entity.json`))
-  const { reviews, sameMain } = publishedReviews(toCompare, fit.head, { rev: main, fit: fit.main })
-  const unchanged = new Set(sameMain)
+  const { reviews, sameMain, sameRun } = publishedReviews(toCompare, fit.head, { rev: main, fit: fit.main }, undefined, run)
+  const unchanged = new Set(sameMain), matchesRun = new Set(sameRun)
   for (const { f, key, ours, theirs, mine, mainRead, mainText: rawMainText, runText, opening, release, proof } of comparisons) {
     const mainText = rawMainText || unchanged.has(key)
     const review = reviews[key]
@@ -382,7 +384,8 @@ function main() {
       // the gate holds a page it couldn't read: the run's hold, or the gate's mark (a reader of #1703). A text that is one
       // side's stays as merged: a hand fix main made alone, the sweep's words (the chief of staff, 20 Nov).
       if (!both.has(f)) continue
-      if (mine && !ours.held && !mainText && !runText)
+      const reviewedRunText = !mine?.held && matchesRun.has(key) && review?.checks.length === 0
+      if (mine && !ours.held && !mainText && !runText && !reviewedRunText)
         written.set(f, ['unread', withHeld(ours, mine.held ?? unread)])
       continue
     }
