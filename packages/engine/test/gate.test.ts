@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { cp, mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
@@ -110,7 +110,7 @@ test.each([false, true])('the gate holds a plant whose entity exposes an unread 
   expect((await readJson(root, `${dir}/vi.json`)).held).toEqual({ checks: [], at: '2026-11-09' })
 })
 
-test.each(['hidden', 'public'] as const)('the gate uses a saved finding in %s text when metadata exposes a plant row', async location => {
+test.each([['hidden', 'source'], ['public', 'source'], ['hidden', 'harm']] as const)('the gate uses a saved finding in %s text when metadata exposes a plant row (%s)', async (location, check) => {
   const root = await repo()
   const dir = 'content/plants/cryptocoryne-wendtii'
   await edit(root, `${dir}/entity.json`, e => {
@@ -129,7 +129,7 @@ test.each(['hidden', 'public'] as const)('the gate uses a saved finding in %s te
   const part = parts.find(x => x.field === field)!
   const quote = location === 'hidden' ? 'Cây hợp góc râm.' : 'Cây chậm lớn.'
   const state: FitState = { [fitKey(page)]: { hash, at: '2026-11-09', model: 'fixture', products: [],
-    findings: [{ check: 'source', by: 'model', part: part.id, quote, why: 'Saved finding.' }] } }
+    findings: [{ check, by: 'model', part: part.id, quote, why: 'Saved finding.' }] } }
   await writeFile(join(root, 'engine-state/_fit.json'), JSON.stringify(state))
   git(root, 'add', dir, 'engine-state/_fit.json')
   git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'seed reviewed quick facts')
@@ -137,6 +137,59 @@ test.each(['hidden', 'public'] as const)('the gate uses a saved finding in %s te
   const { report } = await gate(root, { llm: reader(), now, limit: 0 })
   expect(report.unread).toEqual([])
   expect((await readJson(root, `${dir}/vi.json`)).held?.checks).toEqual(location === 'hidden' ? undefined : ['source'])
+  if (check === 'harm') {
+    git(root, 'add', dir)
+    git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'expose the clean row')
+    await gate(root, { llm: reader(), now, limit: 0 })
+    expect((await readJson(root, `${dir}/vi.json`)).held).toBeUndefined()
+  }
+})
+
+test('the gate reads a section exposed by deleting the one-voice registry', async () => {
+  const root = await repo()
+  const dir = 'content/species/paracheirodon-innesi'
+  await edit(root, `${dir}/entity.json`, e => {
+    e.sections = [
+      { key: 'maintenance', source: 'youtube', sourceUrl: 'https://example.org/1', html: '<p>A densely planted tank is suitable.</p>' },
+      { key: 'aquariumSize', source: 'youtube', sourceUrl: 'https://example.org/2', html: '<p>These fish need a large aquarium with room to swim as a group.</p>' },
+    ]
+  })
+  await edit(root, `${dir}/vi.json`, t => {
+    t.sections = { 'maintenance:youtube': '<p>Bể có nhiều cây thủy sinh.</p>', 'aquariumSize:youtube': '<p>Cá cần bể rộng để bơi thành đàn.</p>' }
+  })
+  await writeFile(join(root, 'content/one-voice.json'), JSON.stringify({ 'paracheirodon-innesi': { aquariumSize: false } }))
+  git(root, 'add', dir, 'content/one-voice.json')
+  git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'hide aquarium size')
+  await rm(join(root, 'content/one-voice.json'))
+  await gate(root, { llm: reader(), now, limit: 0 })
+  expect((await readJson(root, `${dir}/vi.json`)).held?.checks).toEqual([])
+})
+
+test('a concurrent translation cannot inherit a finding from hidden text', async () => {
+  const root = await repo()
+  const dir = 'content/plants/cryptocoryne-wendtii'
+  const hidden = { key: 'maintenance', source: 'aquatome', sourceUrl: 'https://example.org/h', html: '<p>Shade.</p>' }
+  const visible = [
+    { key: 'quickFacts', source: 'youtube', sourceUrl: 'https://example.org/p', html: '<ul><li>Slow growth</li></ul>' },
+  ]
+  const old = { 'quickFacts:youtube': '<ul><li>Cây chậm lớn.</li></ul>', 'maintenance:aquatome': '<p>Bán cây ở Walmart.</p>' }
+  await edit(root, `${dir}/entity.json`, e => { e.sections = [...visible, hidden] })
+  await edit(root, `${dir}/vi.json`, t => { t.sections = old })
+  const prior = (await loadPages(join(root, 'content'), ['vi'])).find(p => p.kind === 'plants' && p.id === 'cryptocoryne-wendtii')!
+  const { hash, parts } = fitText(prior)
+  const part = parts.find(x => x.field === 'sections.maintenance:aquatome')!.id
+  const state: FitState = { [fitKey(prior)]: { hash, at: '2026-11-09', model: 'fixture', products: [],
+    findings: [{ check: 'shop', by: 'model', part, quote: 'Walmart', why: 'Saved hidden finding.' }] } }
+  await writeFile(join(root, 'engine-state/_fit.json'), JSON.stringify(state))
+  git(root, 'add', dir, 'engine-state/_fit.json')
+  git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'seed a finding in a hidden section')
+  await edit(root, `${dir}/entity.json`, e => {
+    e.sections = [...visible, hidden, { ...hidden, source: 'youtube', sourceUrl: 'https://example.org/care' }]
+  })
+  await edit(root, `${dir}/vi.json`, t => { t.sections = { ...old, 'maintenance:youtube': '<p>Mua cây ở Petco.</p>' } })
+  const { report } = await gate(root, { llm: reader(), now })
+  expect(report.revert).toHaveLength(1)
+  expect((await readJson(root, `${dir}/vi.json`)).sections).toEqual(old)
 })
 
 test('the public species fields use the translated labels when folding repeated facts', async () => {
