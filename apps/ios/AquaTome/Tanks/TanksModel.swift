@@ -43,7 +43,8 @@ final class TanksModel {
       try? fm.createDirectory(at: directory.deletingLastPathComponent(), withIntermediateDirectories: true)
       fm.createFile(atPath: directory.path, contents: Data())
     }
-    if args.contains("-seed-tank-reminders"), let tank = tanks.first {
+    if args.contains("-seed-tank-reminders"),
+       let tank = args.contains("-seed-reminder-on-second-tank") ? tanks.dropFirst().first : tanks.first {
       care.seedExamples(for: tank)
     }
     #endif
@@ -139,6 +140,14 @@ final class TanksModel {
 
   /// A sync's result (AccountModel): the account's store with the phone's changes since, saved as an edit is.
   func commitSynced(_ s: TankStore) throws { try commit(s) }
+
+  #if DEBUG
+  func testSyncDeleting(_ id: String) throws {
+    var changed = store
+    try changed.deleteTank(id)
+    try commitSynced(changed)
+  }
+  #endif
 
   // MARK: Plugs on a tank (docs/smart-plugs.md): records only; what a plug reports is never kept
 

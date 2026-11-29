@@ -307,6 +307,96 @@ final class TanksFlowTests: XCTestCase {
     XCTAssertEqual(note.label, "Draft note")
   }
 
+  func testOpenReminderKeepsItsDraftWhenAnotherNotificationArrives() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-seed-tanks", "two", "-seed-tank-reminders", "-fake-tank-reminder-permission",
+                     "-test-gates", gates.path, "-open-tank-reminder-on-gate")
+    app.buttons["tank"].firstMatch.tap()
+    let water = app.buttons.matching(identifier: "tank-reminder")
+      .matching(NSPredicate(format: "label CONTAINS %@", "Thay nước")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: water).isHittable)
+    water.tap()
+    let kind = app.buttons["tank-reminder-kind"]
+    kind.tap()
+    app.buttons["Kiểm tra sưởi"].tap()
+    deliverReminder(gates)
+    XCTAssertTrue((kind.value as? String) == "Kiểm tra sưởi" || kind.label.contains("Kiểm tra sưởi"))
+    app.buttons["tank-reminder-save"].tap()
+    let trimming = NSPredicate { _, _ in kind.exists && ((kind.value as? String) == "Cắt tỉa cây" || kind.label.contains("Cắt tỉa cây")) }
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: trimming, object: nil)], timeout: 10), .completed)
+    app.buttons["Hủy"].tap()
+    let heater = app.buttons.matching(identifier: "tank-reminder")
+      .matching(NSPredicate(format: "label CONTAINS %@", "Kiểm tra sưởi")).firstMatch
+    XCTAssertTrue(heater.waitForExistence(timeout: 5), "the edited reminder was not saved")
+  }
+
+  func testTheOpenTankAnnouncesTheReminderWhenItBecomesOverdue() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-seed-tanks", "two", "-test-gates", gates.path, "-start-overdue-reminder-on-gate")
+    app.buttons["tank"].firstMatch.tap()
+    XCTAssertTrue(app.scrolledDown(to: app.buttons["tank-reminder-add"]).isHittable)
+    deliverReminder(gates)
+    let row = app.buttons["tank-reminder"].firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    XCTAssertFalse(row.label.contains("Quá hạn"), "the test reminder must start in the future")
+    let late = NSPredicate(format: "label CONTAINS %@", "Quá hạn")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: late, object: row)], timeout: 20), .completed)
+  }
+
+  func testADeletedNotificationTargetLeavesTheOpenTankInPlace() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-seed-tanks", "two", "-seed-tank-reminders", "-seed-reminder-on-second-tank",
+                     "-test-gates", gates.path, "-open-tank-reminder-on-gate", "-delete-notified-tank-on-gate")
+    app.buttons["tank"].firstMatch.tap()
+    let detail = app.navigationBars["Bể 60"]
+    XCTAssertTrue(detail.waitForExistence(timeout: 5))
+    app.buttons["edit"].tap()
+    let save = app.buttons["save"]
+    XCTAssertTrue(save.waitForExistence(timeout: 5))
+    deliverReminder(gates)
+    gates.open("tank-reminder-delete-target")
+    waitForReminderReceipt("tank-reminder-target-deleted", gates)
+    XCTAssertTrue(save.isHittable)
+    app.buttons["Hủy"].tap()
+    XCTAssertTrue(save.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(detail.waitForExistence(timeout: 5), "the notification navigated away after its tank was deleted")
+    XCTAssertFalse(app.buttons["tank-reminder-kind"].exists)
+  }
+
+  func testAuthorizedReminderSchedulesTheExpectedRequestAndCancelsItWhenDisabled() {
+    let app = launch("-seed-tanks", "two", "-inspect-tank-notifications")
+    app.buttons["tank"].firstMatch.tap()
+    let add = app.buttons["tank-reminder-add"]
+    XCTAssertTrue(app.scrolledDown(to: add).isHittable)
+    add.tap()
+    let notify = app.switches["tank-reminder-notify"]
+    notify.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+    XCTAssertEqual(notify.value as? String, "1")
+    app.buttons["tank-reminder-save"].tap()
+    let system = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+    if system.waitForExistence(timeout: 5) {
+      let allow = system.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "Cho phép"])).firstMatch
+      XCTAssertTrue(allow.exists, "no Allow action in the notification alert")
+      allow.tap()
+    }
+    let audit = app.staticTexts["tank-reminder-notice-audit"]
+    XCTAssertTrue(app.scrolledDown(to: audit).exists)
+    let scheduled = NSPredicate(format: "label == %@", "scheduled")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: scheduled, object: audit)], timeout: 12), .completed,
+                   "no system request with the expected reminder ID, tank ID and due date")
+    let row = app.buttons["tank-reminder"].firstMatch
+    row.tap()
+    notify.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+    XCTAssertEqual(notify.value as? String, "0")
+    app.buttons["tank-reminder-save"].tap()
+    let cancelled = NSPredicate(format: "label == %@", "none")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: cancelled, object: audit)], timeout: 12), .completed,
+                   "the pending system request was not cancelled")
+  }
+
   func testAReminderNotificationAtLaunchOpensItsTankAndEditor() {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook",
@@ -387,7 +477,11 @@ final class TanksFlowTests: XCTestCase {
 
   private func deliverReminder(_ gates: Gates) {
     gates.open("tank-reminder-arrived")
-    let receipt = URL(fileURLWithPath: gates.path).appending(path: "tank-reminder-received").path
+    waitForReminderReceipt("tank-reminder-received", gates)
+  }
+
+  private func waitForReminderReceipt(_ name: String, _ gates: Gates) {
+    let receipt = URL(fileURLWithPath: gates.path).appending(path: name).path
     let received = NSPredicate { _, _ in FileManager.default.fileExists(atPath: receipt) }
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: received, object: nil)], timeout: 5), .completed)
   }

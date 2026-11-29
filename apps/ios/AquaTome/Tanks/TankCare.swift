@@ -61,10 +61,11 @@ final class TankCare {
   func showTankForm(_ token: UUID) { tankForms.insert(token) }
   func closeTankForm(_ token: UUID) { tankForms.remove(token) }
 
-  func routeNotification() -> String? {
+  func routeNotification(in tanks: [Tank]) -> String? {
     guard let target = notificationToOpen else { return nil }
     queuedNotification = nil
-    guard let current = items.first(where: { $0.id == target.id && $0.tankID == target.tankID }) else { return nil }
+    guard tanks.contains(where: { $0.id == target.tankID }),
+          let current = items.first(where: { $0.id == target.id && $0.tankID == target.tankID }) else { return nil }
     notification = current
     return current.tankID
   }
@@ -99,7 +100,7 @@ final class TankCare {
     items = next
   }
 
-  private static func noticeID(_ item: TankReminder) -> String { noticePrefix + item.id.uuidString }
+  fileprivate static func noticeID(_ item: TankReminder) -> String { noticePrefix + item.id.uuidString }
 
   func refresh(tanks: [Tank]) {
     #if DEBUG
@@ -227,11 +228,7 @@ struct TankCareSection: View {
               if item.finished {
                 Text("Đã làm").font(.subheadline).foregroundStyle(.secondary)
               } else {
-                let date = item.due.formatted(.dateTime.day().month().year().hour().minute().locale(.app))
-                let overdue = item.due < .now
-                Text(verbatim: date)
-                  .font(.subheadline).foregroundStyle(overdue ? Color.warning : .secondary)
-                  .accessibilityLabel(overdue ? Text("Quá hạn") + Text(verbatim: ", " + date) : Text(verbatim: date))
+                TankReminderDueDate(due: item.due)
               }
             }
             Spacer()
@@ -259,6 +256,11 @@ struct TankCareSection: View {
     } footer: {
       VStack(alignment: .leading, spacing: 4) {
         Text("Lời nhắc lưu trên máy này.")
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-inspect-tank-notifications") {
+          TankReminderNoticeAudit(tankID: tank.id)
+        }
+        #endif
         if items.contains(where: { $0.notify && !$0.finished }) {
           if care.notificationsOff {
             Text("AquaTome chưa được phép gửi thông báo.")
@@ -280,18 +282,72 @@ struct TankCareSection: View {
   }
 }
 
+private struct TankReminderDueDate: View {
+  let due: Date
+  @Environment(\.scenePhase) private var phase
+  @State private var reached: Date?
+
+  var body: some View {
+    let date = due.formatted(.dateTime.day().month().year().hour().minute().locale(.app))
+    let overdue = reached == due || due <= .now
+    Text(verbatim: date)
+      .font(.subheadline).foregroundStyle(overdue ? Color.warning : .secondary)
+      .accessibilityLabel(overdue ? Text("Quá hạn") + Text(verbatim: ", " + date) : Text(verbatim: date))
+      .task(id: phase == .active ? due : nil) {
+        reached = nil
+        guard phase == .active else { return }
+        do {
+          try await Task.sleep(for: .seconds(max(0, due.timeIntervalSinceNow)))
+          reached = due
+        } catch { /* The row or its deadline changed. */ }
+      }
+  }
+}
+
+#if DEBUG
+/// Reads the actual pending requests in the simulator, after the system has granted notification permission.
+private struct TankReminderNoticeAudit: View {
+  let tankID: String
+  @Environment(TanksModel.self) private var tanks
+  @State private var status = "checking"
+
+  var body: some View {
+    Text(verbatim: status).accessibilityIdentifier("tank-reminder-notice-audit")
+      .task {
+        let center = UNUserNotificationCenter.current()
+        while !Task.isCancelled {
+          let requests = await center.pendingNotificationRequests()
+          let own = requests.filter { $0.identifier.hasPrefix(TankCare.noticePrefix) }
+          if let item = tanks.care.items.first(where: { $0.tankID == tankID && $0.notify && !$0.finished }),
+             let request = own.first(where: { $0.identifier == TankCare.noticeID(item) }),
+             request.content.userInfo[TankCare.tankKey] as? String == tankID,
+             let trigger = request.trigger as? UNTimeIntervalNotificationTrigger, !trigger.repeats,
+             let date = trigger.nextTriggerDate(), abs(date.timeIntervalSince(item.due)) <= 15 {
+            status = "scheduled"
+          } else {
+            status = own.isEmpty ? "none" : "wrong request"
+          }
+          do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
+        }
+      }
+  }
+}
+#endif
+
 struct TankReminderEditor: View {
   @Environment(TanksModel.self) private var tanks
   @Environment(\.dismiss) private var dismiss
   @Environment(\.dynamicTypeSize) private var textSize
   @State private var item: TankReminder
   let saved: Bool
+  let edited: () -> Void
   private let originalDue: Date
 
-  init(item: TankReminder, saved: Bool) {
+  init(item: TankReminder, saved: Bool, edited: @escaping () -> Void) {
     _item = State(initialValue: item)
     originalDue = item.due
     self.saved = saved
+    self.edited = edited
   }
 
   @State private var failed = false
@@ -354,6 +410,7 @@ struct TankReminderEditor: View {
         #endif
       }
       .modifier(ClearUnderTopBar(shown: true, ground: Color(.systemGroupedBackground)))
+      .onChange(of: item) { edited() }
       .navigationTitle("Lời nhắc")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {

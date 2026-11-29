@@ -307,7 +307,10 @@ private struct TankDetail: View {
         case .plug(.edit(let device)):
           NavigationStack { PlugForm(deviceId: device) { presentedSheet.wrappedValue = nil } }.ownerScreen("sheet plug-form")
         case .reminder(let item):
-          TankReminderEditor(item: item, saved: tanks.care.items.contains { $0.id == item.id }).ownerScreen("sheet tank-reminder")
+          TankReminderEditor(item: item, saved: tanks.care.items.contains { $0.id == item.id }) {
+            tanks.care.showTankForm(formToken)
+          }
+          .ownerScreen("sheet tank-reminder")
         }
       }
     } else {

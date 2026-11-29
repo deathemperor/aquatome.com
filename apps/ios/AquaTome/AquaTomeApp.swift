@@ -1,6 +1,9 @@
 import AccountSync
 import Handbook
 import SwiftUI
+#if DEBUG
+import Tanks
+#endif
 import Telemetry
 import WebKit
 
@@ -210,7 +213,7 @@ struct AquaTomeApp: App {
         await account.push.send()
       }
       .onChange(of: tanks.reminderToOpen, initial: true) {
-        if let tank = tanks.care.routeNotification() { open(.tanks(tank)) }
+        if let tank = tanks.care.routeNotification(in: tanks.tanks) { open(.tanks(tank)) }
       }
       // The owner's notifications turned on here: this launch's token, sent once the owner is known (OwnerPush).
       .task {
@@ -226,18 +229,7 @@ struct AquaTomeApp: App {
         #endif
         await OwnerNotifications.register(account.push)
         #if DEBUG
-        let args = ProcessInfo.processInfo.arguments
-        if args.contains("-open-tank-reminder-on-gate"),
-           let i = args.firstIndex(of: "-test-gates"), args.indices.contains(i + 1) {
-          do {
-            try await TestGate.wait("tank-reminder-arrived", or: .seconds(0))
-            if let reminder = tanks.care.items.first(where: { $0.kind == .trim }) {
-              notifications.openReminder?(reminder.tankID, reminder.id)
-              let receipt = URL(fileURLWithPath: args[i + 1]).appending(path: "tank-reminder-received")
-              try Data().write(to: receipt)
-            }
-          } catch { /* A test ended before sending its notification. */ }
-        }
+        await runReminderTestGate()
         #endif
       }
       // Whatever tab is showing: a light left on a test colour goes back to its schedule (LightsModel.leave).
@@ -307,6 +299,32 @@ struct AquaTomeApp: App {
   }
 
   /// One of the app's own screens: its tab, and the tank the link names if it's one of the reader's.
+  #if DEBUG
+  private func runReminderTestGate() async {
+    let args = ProcessInfo.processInfo.arguments
+    let deadline = args.contains("-start-overdue-reminder-on-gate")
+    guard deadline || args.contains("-open-tank-reminder-on-gate"),
+          let i = args.firstIndex(of: "-test-gates"), args.indices.contains(i + 1) else { return }
+    let directory = URL(fileURLWithPath: args[i + 1])
+    do {
+      try await TestGate.wait("tank-reminder-arrived", or: .seconds(0))
+      if deadline, let tank = tanks.tanks.first {
+        try tanks.care.save(TankReminder(tankID: tank.id, due: .now.addingTimeInterval(12)), tanks: tanks.tanks)
+      } else if let reminder = tanks.care.items.first(where: { $0.kind == .trim }) {
+        notifications.openReminder?(reminder.tankID, reminder.id)
+        if args.contains("-delete-notified-tank-on-gate") {
+          try Data().write(to: directory.appending(path: "tank-reminder-received"))
+          try await TestGate.wait("tank-reminder-delete-target", or: .seconds(0))
+          try tanks.testSyncDeleting(reminder.tankID)
+          try Data().write(to: directory.appending(path: "tank-reminder-target-deleted"))
+          return
+        }
+      } else { return }
+      try Data().write(to: directory.appending(path: "tank-reminder-received"))
+    } catch { /* An interrupted test does not leave its gate running. */ }
+  }
+  #endif
+
   private func open(_ screen: AppScreen) {
     // Any screen but the sheet itself opens under it: the sheet goes first.
     if screen != .account { showingAccount = false }
