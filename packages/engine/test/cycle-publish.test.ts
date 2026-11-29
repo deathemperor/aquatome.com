@@ -12,12 +12,12 @@ const script = (name: string) => readFileSync(join(ROOT, 'scripts', name), 'utf8
 // The sf and pages runs of 2026-11-07: main's new card figures met their summaries at the merge, past the cycle's only sweep.
 test('a cycle sweeps again after each merge with main, before the tests', () => {
   const cycle = script('engine-cycle.sh')
-  expect(cycle).toMatch(/\ncatch_up \|\| \{ keep_lost_push [^\n]*; exit 1; \}\nsweep_merged [^\n]*\nmain_holds "\$ran" \'@\{u\}\' recovery [^\n]*\nif ! verify_cycle/)
+  expect(cycle).toMatch(/\ncatch_up \|\| \{ keep_lost_push [^\n]*; exit 1; \}\nbefore_sweep=\$\(git rev-parse HEAD\) [^\n]*\nsweep_merged [^\n]*\nmain_holds "\$ran" "\$before_sweep" recovery [^\n]*\nif ! verify_cycle/)
   // catch_up's clean pull brings main's holds first (main_holds), as push() does, before that sweep and those checks.
   // A comparison of holds that failed undoes that pull (main_holds), and the run keeps its commit and stops.
   expect(script('cycle-checks.sh')).toMatch(/if net git pull -q --rebase; then main_holds "\$run" \|\| \[ \$\? = 1 \] \|\| return 1; return 0; fi/)
-  expect(cycle).toMatch(/rebase -X theirs; then\n\s*replan_merged "\$clash"\n\s*main_holds "\$run" \|\| \[ \$\? = 1 \] \|\| \{ keep_lost_push "\$PART" [^\n]*; return 1; \}\n\s*sweep_merged [^\n]*\n\s*main_holds "\$run" \'@\{u\}\' recovery [^\n]*\n\s*verify_cycle/)
-  expect(script('video-cycle.sh')).toMatch(/rebase -X theirs; then\n\s*main_holds "\$run" \|\| \[ \$\? = 1 \] \|\| \{ keep_lost_push videos [^\n]*; exit 1; \}\n\s*sweep_merged [^\n]*\n\s*main_holds "\$run" \'@\{u\}\' recovery [^\n]*\n\s*verify_cycle/)
+  expect(cycle).toMatch(/rebase -X theirs; then\n\s*replan_merged "\$clash"\n\s*main_holds "\$run" \|\| \[ \$\? = 1 \] \|\| \{ keep_lost_push "\$PART" [^\n]*; return 1; \}\n\s*before_sweep=\$\(git rev-parse HEAD\) [^\n]*\n\s*sweep_merged [^\n]*\n\s*main_holds "\$run" "\$before_sweep" recovery [^\n]*\n\s*verify_cycle/)
+  expect(script('video-cycle.sh')).toMatch(/rebase -X theirs; then\n\s*main_holds "\$run" \|\| \[ \$\? = 1 \] \|\| \{ keep_lost_push videos [^\n]*; exit 1; \}\n\s*before_sweep=\$\(git rev-parse HEAD\) [^\n]*\n\s*sweep_merged [^\n]*\n\s*main_holds "\$run" "\$before_sweep" recovery [^\n]*\n\s*verify_cycle/)
   expect(script('video-recheck.sh')).toContain('source scripts/video-recheck-publish.sh')
   expect(script('cycle-checks.sh')).toMatch(/reconcile_video_recheck\(\)[\s\S]*install_video_recheck_engine[\s\S]*main_holds "\$batch" "\$upstream"[\s\S]*sweep_merged strict/)
   expect(script('video-recheck-publish.sh')).toMatch(/reconcile_video_recheck fresh "\$batch" "\$refreshed" "\$pulled" "\$calendar" "\$batch_base"[\s\S]*verify_cycle "\$candidate" \|\| verification_failed=\$\?/)

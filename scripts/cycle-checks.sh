@@ -1080,7 +1080,7 @@ install_video_recheck_engine() {
 reconcile_video_recheck() {
   local mode=$1 batch=$2 upstream=$3 pulled=$4 calendar=$5 before=$6
   local checked=${7:-} must_check=${8:-}
-  local snapshot result reconciled migration recheck sweep=''
+  local snapshot result reconciled migration recheck sweep='' hold_base
   snapshot=$(video_recheck_open_worktree reconcile "$pulled") || return 1
   result=$(git -C "$snapshot" rev-parse --absolute-git-dir) || return 1
   result="$result/aquatome-reconcile-result"
@@ -1101,10 +1101,13 @@ reconcile_video_recheck() {
         [ "$(git rev-parse "$video_publish_head^{tree}")" != "$checked" ]; }; }; then
       sweep=1
     fi
+    # Fresh reconciliation already compared the merged inputs. Only reconsider what the sweep changed.
+    hold_base=$video_publish_head
+    if [ "$mode" = recovery ]; then hold_base=$upstream; fi
     if [ -n "$sweep" ] && ! sweep_merged strict; then exit 1; fi
     if [ -n "$calendar" ] && ! curate_merged_calendar strict; then exit 1; fi
     if [ "$mode" = recovery ] || [ -n "$sweep" ]; then
-      main_holds "$batch" "$upstream" recovery || { [ "$?" = 1 ] || exit 1; }
+      main_holds "$batch" "$hold_base" recovery || { [ "$?" = 1 ] || exit 1; }
     fi
     video_recheck_tree >/dev/null || exit 1
     printf '%s %s %s\n' "$video_publish_head" "${MIGRATE_FAILED:-0}" "${must_check:-0}" > "$result"
@@ -1456,7 +1459,7 @@ swept_pull() {
   head=$(git rev-parse HEAD) || return 2
   sweep_merged || return 2
   if [ -n "${2:-}" ]; then
-    main_holds "$2" '@{u}' recovery || status=$?
+    main_holds "$2" "$head" recovery || status=$?
     [ "$status" = 0 ] || return "$status"
   fi
   swept_clean "$head" "$1" "$(git rev-parse '@{u}')"

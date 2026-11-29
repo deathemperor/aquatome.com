@@ -46,7 +46,7 @@ const KINDS = {
 // git read or a file it can't parse would make it; 'locked', and it leaves a lock in the index, so the pull can't be
 // undone. oldCaller: a cycle that started on the older script calls main-holds.mjs as that script did, with two arguments.
 function push(kind: keyof typeof KINDS, sides: { base: Side; main: Side; run: Side }, o: {
-  mainOther?: boolean; mainDidNotMove?: boolean; kept?: boolean; catchUp?: boolean; lostPush?: Side;
+  mainOther?: boolean; mainDidNotMove?: boolean; kept?: boolean; catchUp?: boolean | 'sweep'; lostPush?: Side;
   uncompared?: boolean | 'locked'; oldCaller?: boolean | 'strict'; deleteBeforeComparison?: boolean; video?: 'fresh' | 'kept';
   holdFault?: 'process' | 'unreadable' | 'malformed'; baseWithoutFit?: boolean; baseWithoutEntity?: boolean; sweepBody?: string; sweepFiles?: Record<string, string>;
 } = {}) {
@@ -74,7 +74,9 @@ function push(kind: keyof typeof KINDS, sides: { base: Side; main: Side; run: Si
   const entity = kind === 'cards' ? JSON.parse(eventCard('TH')) : { ...JSON.parse(fixtureJson(`${example[kind]}/entity.json`)), id: pageDir.split('/').at(-1) }
   if (kind === 'species') entity.sections = [{ ...entity.sections[0], source: 'youtube' }]
   const seedEntity = write({ [`${pageDir}/entity.json`]: JSON.stringify(entity) })
-  const pushFn = readFileSync(join(ROOT, 'scripts/engine-cycle.sh'), 'utf8').match(/^push\(\) \{[\s\S]*?^\}$/m)![0]
+  const engine = readFileSync(join(ROOT, 'scripts/engine-cycle.sh'), 'utf8')
+  const pushFn = engine.match(/^push\(\) \{[\s\S]*?^\}$/m)![0]
+  const catchUpAndCheck = engine.match(/^ran=\$\(git rev-parse HEAD\)\n[\s\S]*?(?=^push \|\| exit 1)/m)![0]
   const script = `
     set -e
     export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t GIT_CONFIG_GLOBAL=/dev/null
@@ -159,7 +161,7 @@ GIT
         git update-ref "$VIDEO_RECHECK_PENDING_REF" HEAD '' && push_video_recheck
         ;;
       kept) git branch kept/video-recheck/20261116T000000 && push_kept kept/video-recheck/20261116T000000 ;;
-      *) ${o.kept ? 'git branch kept/photos/20261116T000000 && push_kept kept/photos/20261116T000000' : o.catchUp ? 'catch_up' : 'push'} ;;
+      *) ${o.kept ? 'git branch kept/photos/20261116T000000 && push_kept kept/photos/20261116T000000' : o.catchUp === 'sweep' ? `(${catchUpAndCheck})` : o.catchUp ? 'catch_up' : 'push'} ;;
     esac
     echo "CODE $?"
     echo "WHY $KEPT_WHY"
@@ -1012,6 +1014,31 @@ test.each(['Unknown at present.', 'Planted tank.', 'Care requires a planted tank
   expect(r.out).toContain('CODE 0')
   expect(r.pushed.sections).toEqual(sections)
   expect(r.pushed.held?.checks).toEqual(html.startsWith('Unknown') ? undefined : [])
+})
+
+test('the initial sweep ignores a main edit absent after an aborted catch-up', () => {
+  const conflict = 'content/conflict.json'
+  const base = { ...PUBLIC_SECTION_ENTITY, [conflict]: '{"edit":"base"}' }
+  const r = push('species', {
+    base: { sections: PUBLIC_SECTIONS, files: base },
+    main: { body: '<p>Cá khỏe trong bể có cây.</p>', sections: PUBLIC_SECTIONS, files: { ...base, [conflict]: '{"edit":"main"}' } },
+    run: { sections: PUBLIC_SECTIONS, files: { ...base, [conflict]: '{"edit":"run"}' } },
+  }, { catchUp: 'sweep' })
+  expect(r.out).toContain("push() settles the clash")
+  expect(r.out).toContain('VERIFY clear')
+  expect(r.out).toContain('CODE 0')
+  expect(r.page.held).toBeUndefined()
+})
+
+test('a no-op initial sweep preserves the gate decision on already reviewed text', () => {
+  const body = '<p>Cá lớn ở bể có nhiều cây.</p>'
+  const fit = { ...heldFor('elsewhere'), hash: guideHash(body), part: 'P1', quote: 'bể có nhiều cây' }
+  const base = { body: '<p>Cá khỏe ở bể rộng.</p>' }
+  const r = push('guides', { base, main: base, run: { body, fit } }, { mainDidNotMove: true, catchUp: 'sweep' })
+  expect(r.out).toContain('VERIFY clear')
+  expect(r.out).toContain('CODE 0')
+  expect(r.page.body).toBe(body)
+  expect(r.page.held).toBeUndefined()
 })
 
 test.each(['engine', 'video recheck'] as const)('a fresh %s push checks a row exposed by the merge sweep', kind => {
