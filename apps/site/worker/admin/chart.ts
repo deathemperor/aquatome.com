@@ -109,8 +109,9 @@ export function dayChart(c: DayChart): string {
   const at = (s: Series, i: number) => (known(s.values[i]) ? s.values[i]! : null)
   const laneMax = c.lanes ? series.map(s => Math.max(1, ...s.values.map(v => known(v) ? Math.abs(v) : 0))) : []
   const head = `<h3 id="${c.id}-t">${esc(c.title)}</h3>`
+  const empty = `<p class="empty">${esc(c.empty ?? 'No figures in this period yet.')}</p>`
   const hasFigures = all.some(s => c.days.some((_, i) => c.lanes ? at(s, i) !== null : Boolean(at(s, i))))
-  if (!n || (!hasFigures && (!selectDay || c.bare))) return `<figure class="chart" aria-labelledby="${c.id}-t"><figcaption>${head}</figcaption><p class="empty">${esc(c.empty ?? 'No figures in this period yet.')}</p></figure>`
+  if (!n || (!hasFigures && !selectDay)) return `<figure class="chart" aria-labelledby="${c.id}-t"><figcaption>${head}</figcaption>${empty}</figure>`
 
   // The scale: zero, the round top above the tallest stack (or whole), and as far below as a negative day reaches.
   const sum = (i: number, sign: 1 | -1) => series.reduce((t, s) => t + Math.max(0, sign * (at(s, i) ?? 0)), 0)
@@ -207,9 +208,15 @@ export function dayChart(c: DayChart): string {
   const periodTotal = c.lanes ? `<p class="fig">${esc(format(totals.reduce((sum, value) => sum + value, 0)))} <small>${c.lanes === 'translations' ? 'translations' : 'new items'} in ${periodLabel}</small></p>` : ''
 
   const heights = c.whole ? whole : up
-  const peak = heights.indexOf(Math.max(...heights))
-  const gaps = c.days.filter((_, i) => unrecorded(i)).length
-  const desc = `${n} ${per}${n === 1 ? '' : 's'}, from ${dm(0)} to ${dm(last)}. ${all.map((s, k) => `${s.label}: ${format(totals[k]!)} in all`).join('; ')}. Highest: ${weekly ? `the week of ${dm(peak)}` : dm(peak)}.${gaps ? ` ${fmt(gaps)} ${per}${gaps === 1 ? '' : 's'} not recorded.` : ''} The arrow keys read each ${per}.`
+  const peak = heights.reduce((best, height, i) => {
+    if (toCome(i) || unrecorded(i)) return best
+    return best < 0 || height > heights[best]! ? i : best
+  }, -1)
+  const gaps = c.days.filter((_, i) => !toCome(i) && unrecorded(i)).length
+  const figures = peak < 0
+    ? `No ${per}s recorded.`
+    : `${all.map((s, k) => `${s.label}: ${format(totals[k]!)} in all`).join('; ')}. Highest: ${weekly ? `the week of ${dm(peak)}` : dm(peak)}.${gaps ? ` ${fmt(gaps)} ${per}${gaps === 1 ? '' : 's'} not recorded.` : ''}`
+  const desc = `${periodLabel}, from ${dm(0)} to ${dm(last)}. ${figures} The arrow keys read each ${per}.`
   const plot = c.lanes
     ? `<div class="plot lanes" data-plot role="group" tabindex="0" data-start="${start}" style="--n:${n};--lanes:${series.length}" aria-labelledby="${c.id}-t" aria-describedby="${c.id}-d"><div class="lane-labels" aria-hidden="true">${series.map(s => `<span>${esc(s.label)}</span>`).join('')}</div><div class="area" aria-hidden="true"><ol class="cols">${cols}</ol></div><div class="lane-totals" aria-hidden="true">${totals.map(v => `<b>${esc(format(v))}</b>`).join('')}</div><div class="xax" aria-hidden="true">${xAxis}</div></div>`
     : `<div class="plot${named7 ? ' named' : ''}" data-plot role="group" tabindex="0" data-start="${start}" style="--n:${n};--gut:${gutter}" aria-labelledby="${c.id}-t" aria-describedby="${c.id}-d"><div class="yax" aria-hidden="true">${yAxis}</div><div class="area" aria-hidden="true"><div class="grid">${grid}</div><ol class="cols">${cols}</ol></div><div class="xax" aria-hidden="true">${xAxis}</div></div>`
@@ -218,7 +225,7 @@ export function dayChart(c: DayChart): string {
   const table = `<details><summary>The figures</summary><div class="scroll"><table><thead><tr><th>${weekly ? 'Week' : 'Day'}</th>${listed.map(s => `<th>${esc(s.label)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></details>`
   // Bare: a stack's key under the bars, without totals; one series needs none (the title, or the figure above, names it).
   const legend = selectDay && !c.lanes && all.length > 1 ? `<p class="legend" aria-hidden="true">${all.map((s, k) => `<span>${key(s, k)}${esc(s.label)}</span>`).join('')}</p>` : ''
-  return `<figure class="chart${bare ? ' bare' : ''}${selectDay ? ' day-pick' : ''}" aria-labelledby="${c.id}-t"><figcaption>${head}${periodTotal}${readout}</figcaption>${plot}<p class="vh" id="${c.id}-d">${esc(desc)}</p>${legend}${table}</figure>`
+  return `<figure class="chart${bare ? ' bare' : ''}${selectDay ? ' day-pick' : ''}" aria-labelledby="${c.id}-t"><figcaption>${head}${periodTotal}${!hasFigures && bare ? empty : ''}${readout}</figcaption>${plot}<p class="vh" id="${c.id}-d">${esc(desc)}</p>${legend}${table}</figure>`
 }
 
 export type Readout = { title: string; detail: string }

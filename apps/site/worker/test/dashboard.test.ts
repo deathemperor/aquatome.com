@@ -146,12 +146,25 @@ test('dashboard affiliate section summarises clicks and catalog health', async (
   const { affSummary } = await import('../dashboard')
   const db = testD1()
   await db.prepare("INSERT INTO clicks_daily VALUES ('2026-10-27','shopee','thuc-an','species:x','search',3)").run()
+  for (const status of ['active', 'inactive']) {
+    await db.prepare("INSERT INTO products (id, network, title, url, category, status, created_at) VALUES (?, 'shopee', 'Fish food', 'https://example.org/food', 'thuc-an', ?, '2026-10-27')").bind(status, status).run()
+  }
   const a = await affSummary(db, new Date('2026-10-28T00:00:00Z'))
   expect(a.byNetwork).toEqual([{ network: 'shopee', category: 'thuc-an', n: 3 }])
   const html = affiliatePage({ days: ['2026-10-27', '2026-10-28'], clicks: [3, 0] }, a)
   expect(html).toContain('By shop · 14 days')
   expect(html).toContain('species:x')
   expect(html).toContain('Clicks by day')
+  const rows = parse(html).querySelectorAll('section[aria-labelledby="product-links"] tbody tr')
+  expect(rows.map(row => row.querySelectorAll('th, td').map(cell => cell.textContent))).toEqual([['Working', '1'], ['Gone', '1']])
+})
+
+test('the web chart for video guides starts on the current day', () => {
+  const html = parse(contentPage(CONTENT))
+  const chart = html.querySelector('figure[aria-labelledby="n-videos-t"]')
+  expect(chart?.querySelector('.readout .when')?.textContent).toBe('Today 4 Nov · so far')
+  expect(chart?.querySelector('.readout b')?.textContent).toBe('1')
+  expect(chart?.querySelector('.cols li.today.on')).toBeTruthy()
 })
 
 test('dashboard: hide form and the hidden list with an unhide button per page', () => {

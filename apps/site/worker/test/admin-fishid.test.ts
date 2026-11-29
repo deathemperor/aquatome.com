@@ -58,6 +58,8 @@ test('no rows: every period is zero and the page says nothing was logged yet', (
   expect(s.perDay.usd.every(v => v === 0)).toBe(true)
   const html = fishIdPage({ now: NOW, stats: s, keys: undefined, pages: new Map() })
   expect(html).toContain('No calls in this period yet.')
+  expect(html).toMatch(/data-start="0"[^>]*aria-labelledby="f-calls-t"/)
+  expect(html).toMatch(/class="today on" data-d="Today 2 Nov · so far" data-v="0\|0\|0"><i class="zero-mark"/)
   expect(html).toContain('No requests in this period.')
 })
 
@@ -79,8 +81,8 @@ test('unmatched guesses most first with their mean confidence; the last calls wi
   expect(html).toContain('<th class="l">Mon 2 Nov, 16:58</th>')
   expect(html).toContain('My tanks')
   expect(html).toContain('failed the spam check')
-  // This fixture has no day counts, so the empty chart needs only the page clock.
-  expect(html.match(/<script>/g)).toHaveLength(1)
+  // Only the page clock and chart scripts run, including when all days are zero.
+  expect(html.match(/<script>/g)).toHaveLength(2)
   expect(html).not.toContain('Betta <script>')
   expect(html).not.toContain('<img src=x>')
   expect(html).toContain('Betta &lt;script&gt;')

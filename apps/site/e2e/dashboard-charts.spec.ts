@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { lastDays } from '../worker/admin/chart'
 import { contentPage } from '../worker/admin/content-page'
+import { summariseFishId } from '../worker/admin/fishid'
 import { accountsPage, affiliatePage, fishIdPage, NEED_TITLE_MAX, photosPage, readersPage } from '../worker/admin/pages'
 import { scoreboardPage, summariseScoreboard, weeksTo } from '../worker/admin/scoreboard'
 import { viewerZone } from '../worker/admin/time'
@@ -306,6 +307,26 @@ test.describe('in Vietnam', () => {
     expect(errors).toEqual([])
   })
 
+  test('the video guide chart keeps the day picked by click or tap', async ({ page, isMobile }) => {
+    test.skip(LIVE, 'the live dashboard opens only to the owner')
+    await serve(page, '/_ab/noi-dung/', tz => contentPage({ ...CONTENT, tz }))
+    await page.goto('/_ab/noi-dung/')
+    const chart = page.locator('figure[aria-labelledby="n-videos-t"]')
+    const when = chart.locator('.readout .when')
+    await expect(when).toHaveText('Today 4 Nov · so far')
+    const yesterday = chart.locator('.cols li').nth(28)
+    if (isMobile) await yesterday.tap()
+    else {
+      await yesterday.click()
+      await page.mouse.move(0, 0)
+    }
+    await expect(when).toHaveText('Yesterday 3 Nov')
+    await expect(yesterday).toHaveClass(/\bon\b/)
+    await chart.locator('[data-plot]').focus()
+    await page.keyboard.press('Escape')
+    await expect(when).toHaveText('Today 4 Nov · so far')
+  })
+
   test('a chart previews on hover, keeps the day picked by tap, click or arrow key, and resets on Escape', async ({ page, errors, isMobile }) => {
     test.skip(LIVE, 'the live dashboard opens only to the owner')
     await serve(page, '/_ab/tai-khoan/', tz => accountsPage(ACCOUNTS, NOW, tz))
@@ -368,7 +389,7 @@ test.describe('on a phone set to Berlin', () => {
   })
 })
 
-test('the six dashboard screens supply parity captures from the checked fixture', async ({ page, isMobile }) => {
+test('the dashboard detail screens supply parity captures from the checked fixture', async ({ page, isMobile }) => {
   const directory = process.env.DASHBOARD_SHOTS
   test.skip(LIVE || !directory, 'captures run only when the dashboard changes in CI')
   test.setTimeout(90_000)
@@ -380,6 +401,7 @@ test('the six dashboard screens supply parity captures from the checked fixture'
     ['scoreboard', '/_ab/thanh-cong/', (tz: string) => scoreboardPage(SCOREBOARD, tz)],
     ['content', '/_ab/noi-dung/', (tz: string) => contentPage({ ...CONTENT, tz })],
     ['fish-id', '/_ab/nhan-dien-ca/', (tz: string) => fishIdPage({ ...FISH, tz })],
+    ['fish-id-empty', '/_ab/nhan-dien-ca/empty/', (tz: string) => fishIdPage({ ...FISH, tz, stats: summariseFishId([], [], [], NOW, tz) })],
     ['affiliate', '/_ab/affiliate/', (tz: string) => affiliatePage(CLICKS, AFF, NOW, tz)],
     ['accounts', '/_ab/tai-khoan/', (tz: string) => accountsPage(ACCOUNTS, NOW, tz)],
   ] as const
@@ -393,6 +415,14 @@ test('the six dashboard screens supply parity captures from the checked fixture'
         await expect(page.locator('#w-star-t + .readout b')).toHaveText('12')
         await expect(page.locator('#w-readers-t + .readout b')).toHaveText(['21', '33'])
         await expect(page.locator('figure.day-pick .today.on i.cap').filter({ visible: true })).toHaveCount(2)
+      }
+      if (name === 'fish-id-empty') {
+        const chart = page.locator('figure[aria-labelledby="f-calls-t"]')
+        await expect(chart.locator('.empty')).toHaveText('No calls in this period yet.')
+        await expect(chart.locator('.readout b')).toHaveText(['0', '0', '0'])
+      }
+      if (name === 'affiliate') {
+        await expect(page.locator('section[aria-labelledby="product-links"] tbody td')).toHaveText(['40', '2'])
       }
       await page.screenshot({ path: join(directory!, `${name}-${width}-${look}.png`), fullPage: true, scale: 'css' })
       if (look === 'light' && (name === 'fish-id' || name === 'content')) {

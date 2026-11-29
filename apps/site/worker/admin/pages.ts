@@ -666,8 +666,8 @@ function affiliateParts(clicks: Soft<Clicks>, a: Soft<AffSummary>, now: Date, tz
 function productLinkStatus(a: AffSummary, now: Date, tz: string) {
   const count = (status: string) => a.status.find(row => row.status === status)?.n ?? 0
   const rows: Cell[][] = [
-    [{ text: 'Working' }, { text: fmt(count('ok')) }],
-    [{ text: 'Gone' }, { text: fmt(count('gone')), tone: 'bad' }],
+    [{ text: 'Working' }, { text: fmt(count('active')) }],
+    [{ text: 'Gone' }, { text: fmt(count('inactive')), tone: 'bad' }],
   ]
   const checkedAt = a.lastCheck ? timeTag(a.lastCheck, tz, now) : 'never'
   return `<section aria-labelledby="product-links"><h2 id="product-links">Product links</h2>${tableHtml(table(['Status', 'Links'], rows))}<p class="note">Last checked: ${checkedAt}</p></section>`

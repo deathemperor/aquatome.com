@@ -219,7 +219,7 @@ function engineHtml(now: Date, s: ContentStats, tz: string): string {
   const p = engineParts(now, e, tz)
   if (p.human) out += `<div class="failed" role="status">${p.human}</div>`
   out += `<h3 class="sub-h">Guides from YouTube videos</h3>${tiles(p.videoTiles)}
-<div class="charts">${dayChart(p.chart)}
+<div class="charts">${dayChart({ ...p.chart, selectDay: true })}
 <figure class="chart" aria-labelledby="n-rw"><figcaption><h3 id="n-rw">Rewriting old Vietnamese</h3></figcaption>${tiles(p.rewriteTiles)}</figure></div>`
   out += `<h3 class="sub-h">Page sources</h3><div class="scroll"><table class="wide">${headHtml(ENGINE_HEAD)}<tbody>${p.rows.map(r => rowHtml([`${esc(r.source.text)}${r.source.sub ? ` <span class="chip bad">${esc(r.source.sub)}</span>` : ''}`, ...r.cells])).join('') || '<tr><td colspan="8" class="none">None yet.</td></tr>'}</tbody></table></div>
 <p class="note">${p.note}</p></section>`

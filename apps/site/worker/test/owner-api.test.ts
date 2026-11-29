@@ -427,10 +427,11 @@ for (const [key, variants] of Object.entries(VARIANTS)) {
           // The app's catalog note is a small labeled table on the web.
           const status = dom(html()).querySelector('section[aria-labelledby="product-links"]')
           expect(txt(status?.querySelector('h2')), at).toBe('Product links')
-          for (const [code, label] of [['ok', 'Working'], ['gone', 'Gone']]) {
-            const count = new RegExp(`\\b${code} ([\\d,]+)`).exec(n)?.[1] ?? '0'
+          for (const [code, label] of [['active', 'Working'], ['inactive', 'Gone']]) {
+            const count = new RegExp(`\\b${code} ([\\d,]+)`).exec(n)?.[1]
+            if (name === 'sample') expect(count, at).toBeDefined()
             const row = status?.querySelectorAll('tbody tr').find(r => txt(r.querySelector('th, td')) === label)
-            expect(txt(row?.querySelectorAll('th, td')[1]), at).toBe(count)
+            expect(txt(row?.querySelectorAll('th, td')[1]), at).toBe(count ?? '0')
           }
           const checked = n.match(/last checked:\s*(.+)$/i)?.[1] ?? ''
           expect(txt(status?.querySelector('.note')), at).toBe(`Last checked: ${norm(checked)}`)
@@ -1354,10 +1355,13 @@ type Reply = { name: string; request: { method: string; path: string; headers?: 
 async function replies(): Promise<Reply[]> {
   const tz = { 'Time-Zone': S.TZ }
   const json = (x: unknown) => JSON.parse(JSON.stringify(x)) as unknown
+  // Keep the app simulator's existing mock catalog text. The web parity fixture uses the real D1 statuses.
+  const mockCatalog = { ...S.AFF, status: S.AFF.status.map(s => ({ ...s, status: s.status === 'active' ? 'ok' : 'gone' })) }
+  const sampleSection = (key: string) => key === 'affiliate' ? affiliateSection(S.CLICKS, mockCatalog, S.NOW, S.TZ) : VARIANTS[key]![0]![2]()
   const out: Reply[] = [
     ...([['dashboard', S.TODAY], ['dashboard: nothing needs you', S.CALM], ['dashboard: the readers\' beacon down', { ...S.TODAY, beacon: F }], ['dashboard: the AI spend near its cap', S.SPENDING], ['dashboard: the engine quiet', S.QUIET]] as const).map(([name, t]) => (
       { name, request: { method: 'GET', path: '/api/owner/dashboard', headers: tz }, status: 200, body: json({ tz: S.TZ, ...dashboardJson(t), sections: SECTIONS.map(({ key, name }) => ({ key, name })) }) })),
-    ...KEYS.map(key => ({ name: `section ${key}`, request: { method: 'GET', path: `/api/owner/sections/${key}`, headers: tz }, status: 200, body: json({ tz: S.TZ, ...paged(VARIANTS[key]![0]![2]()) }) })),
+    ...KEYS.map(key => ({ name: `section ${key}`, request: { method: 'GET', path: `/api/owner/sections/${key}`, headers: tz }, status: 200, body: json({ tz: S.TZ, ...paged(sampleSection(key)) }) })),
     // The other two comment lists, from the section's filter: the comments the action replies show and hide are in them.
     ...(['shown', 'hidden'] as const).map(state => ({
       name: `comments: ${state}`, request: { method: 'GET', path: `/api/owner/sections/binh-luan?state=${state}`, headers: tz }, status: 200,
