@@ -199,7 +199,10 @@ function changedSourcePages(main) {
   const entities = git('ls-tree', '-r', '--name-only', 'HEAD', '--', 'content/guides', 'content/species', 'content/plants')
     .split('\n').filter(f => ENTITY.test(f))
   return atAll('HEAD', entities).flatMap((entity, i) =>
-    sources.has(entity.source) || entity.sections?.some(section => sources.has(section.source)) ? [dirOf(entities[i])] : [])
+    sources.has(entity.source) ||
+    entity.sections?.some(section => sources.has(section.source)) ||
+    Object.values(entity.dataCard ?? {}).some(values => values.some(value => sources.has(value.source)))
+      ? [dirOf(entities[i])] : [])
 }
 
 // Decide holds on the final swept tree. A regression on live text leaves the batch queued and main's text in place.
@@ -223,7 +226,7 @@ function recoveryHolds(main, run, changed, readAt, unread) {
   for (const [key, entry] of Object.entries(fit)) {
     const [lang, kind, id, extra] = key.split('/')
     const f = `content/${kind}/${id}/${lang}.json`
-    if (!extra && FILE.test(f) && entry?.findings?.some(x => x.check === 'harm') && !same(entry, prior[key])) changed.add(f)
+    if (!extra && FILE.test(f) && entry?.findings?.length && !same(entry, prior[key])) changed.add(f)
   }
   const manual = manualHolds(main, changed)
   const dirs = [...new Set([...changed].map(dirOf))]

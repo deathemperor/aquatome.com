@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { CardTextSchema, controlOf, dropCardRepeats, dropLowCo2, dropOffItems, LANGS, loadAll, SECTION_ORDER, type Content, type DataCardField, type Lang, type Section, type Translation, type WrittenLang } from '@aq/schema'
+import { parse } from 'node-html-parser'
+import { CardTextSchema, controlOf, dropCardRepeats, dropLowCo2, dropOffItems, foldNearEmpty, LANGS, loadAll, SECTION_ORDER, type Content, type DataCardField, type Lang, type Section, type Translation, type WrittenLang } from '@aq/schema'
 import { LANG } from '@aq/schema/langs'
 
 /** The kinds of page that carry written text (places and taxa pages are lists). */
@@ -95,14 +96,30 @@ const textOf = (t: Extra, sections: Record<string, string> = {}) => ({
   lines: [...(t.summary ?? []).map((s, i) => ({ field: `summary.${i}`, text: s })), ...(t.faq ?? []).flatMap((f, i) => [{ field: `faq.${i}.q`, text: f.q }, { field: `faq.${i}.a`, text: f.a }])],
 })
 /** The rows displayed by the site and app's section-parts.ts, using the same schema filters. */
-const publicFields = (t: Translation, sections: Section[], quickFacts: (section: Section, html: string) => string) =>
+const publicFields = (t: Translation, sections: Section[], quickFacts: (section: Section, html: string) => string, original?: Translation['sections']) =>
   textOf(t, Object.fromEntries(sections.flatMap(section => {
     const key = `${section.key}:${section.source}`
     const text = t.sections[key]
     if (!text) return []
     const html = section.key === 'quickFacts' ? quickFacts(section, text) : text
-    return html ? [[key, html]] : []
+    if (!html) return []
+    if (!original || section.key !== 'quickFacts' || !html.includes('data-aq-fold=')) return [[key, html]]
+    // Attribute a folded item to the original section after the same row filtering that the site applies.
+    const root = parse(html)
+    const moved = root.querySelectorAll('li[data-aq-fold]').flatMap(item => {
+      const from = `${item.getAttribute('data-aq-fold')}:${section.source}`
+      item.remove()
+      return original[from] ? [[from, original[from]]] : []
+    })
+    for (const list of root.querySelectorAll('ul, ol')) if (!list.textContent.trim()) list.remove()
+    return [...(root.textContent.trim() ? [[key, root.toString()]] : []), ...moved]
   }))).fields
+
+function publicSpeciesFields(s: Content['species'][number]) {
+  const folded = foldNearEmpty(s.sections, s.t, label => label, (key, html) => `<li data-aq-fold="${key}">${html}</li>`)
+  return publicFields(folded.t, folded.sections,
+    (section, html) => dropOffItems(s.dataCard, section.source, dropCardRepeats(section.html, html, section.source, s.dataCard)), s.t.sections)
+}
 /** The Latin names among a page's other names: "Corydoras paleatus", a cultivar's "Echinodorus 'Vesuvius'". */
 const latin = (names: string[]) => names.filter(n => /^[A-Z][a-z]+ (?:[a-z]{3,}|['‘’"][A-Z])/.test(n))
 const commonsFile = (sourceUrl = '') => {
@@ -133,8 +150,7 @@ export function pagesOf(lang: Lang, c: Content, publication = false): Page[] {
       captions: captionsOf([...s.photos, ...(c.galleries[s.id] ?? [])]), own: s.photos.map(x => x.url), gallery: (c.galleries[s.id] ?? []).map(x => x.url), sci: s.scientificName, latinNames: latin(s.t.altNames), card: card(s.dataCard),
       family: s.family, ...(s.lNumber ? { lNumber: s.lNumber } : {}),
       en: Object.fromEntries(s.sections.map(x => [`sections.${x.key}:${x.source}`, x.html])),
-      ...(publication ? { publicFields: publicFields(s.t, s.sections,
-        (section, html) => dropOffItems(s.dataCard, section.source, dropCardRepeats(section.html, html, section.source, s.dataCard))) } : {}),
+      ...(publication ? { publicFields: publicSpeciesFields(s) } : {}),
     })),
     ...c.plants.map(p => ({
       ...base('plants', p.id, p.t.slug, p.t.name), ...textOf(p.t, p.t.sections), ...(p.t.nameFixed ? { nameFixed: true } : {}),

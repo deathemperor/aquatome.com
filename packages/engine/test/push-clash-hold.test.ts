@@ -33,7 +33,7 @@ const eventCard = (country: string) => JSON.stringify({
 // The rule: a page's hold follows the record that won, so a release on main during a run stands (Page Recovery's test,
 // widened to a hold on main, a clean pull, a species page and a text that isn't main's).
 type Held = { checks: string[]; at: string }
-type Side = { held?: Held; body?: string; sections?: Record<string, string>; extra?: Record<string, unknown>; fit?: { at: string; hash: string; checks: string[]; quote?: string; part?: string }; th?: Side; /** Other files as written, after the page's. */ files?: Record<string, string> }
+type Side = { held?: Held; body?: string; sections?: Record<string, string>; extra?: Record<string, unknown>; fit?: { at: string; hash: string; checks: string[]; quote?: string; part?: string; pass?: true }; th?: Side; /** Other files as written, after the page's. */ files?: Record<string, string> }
 
 const KINDS = {
   guides: { dir: 'content/guides/youtube-x', key: 'vi/guides/youtube-x' },
@@ -57,7 +57,7 @@ function push(kind: keyof typeof KINDS, sides: { base: Side; main: Side; run: Si
   const page = (s: Side) =>
     `${JSON.stringify({ ...(kind === 'cards' ? { title: 'Hội chợ', eyebrow: 'Sự kiện' } : { slug: 'ho-ca', name: 'Hồ cá', altNames: [], sections: s.sections ?? {}, quality: { score: 0.9, indexable: true } }), body: s.body ?? DEFAULT_BODY, ...s.extra, ...(s.held ? { held: s.held } : {}) }, null, 2)}\n`
   const record = (f: NonNullable<Side['fit']>) =>
-    ({ at: f.at, hash: f.hash, model: 'opus', checklist: 3, findings: f.checks.map(check => ({ check, part: f.part ?? 'P2', quote: f.quote ?? 'Cá con quen người.', why: 'w', by: 'model' })), products: [] })
+    ({ at: f.at, hash: f.hash, pass: f.pass, model: 'opus', checklist: 3, findings: f.checks.map(check => ({ check, part: f.part ?? 'P2', quote: f.quote ?? 'Cá con quen người.', why: 'w', by: 'model' })), products: [] })
   // The page's Thai file and record, where a side has them.
   const thKey = key.replace(/^vi\//, 'th/'), thFile = file.replace(/vi\.json$/, 'th.json')
   const fit = (s: Side) =>
@@ -972,15 +972,16 @@ test.each(['photos', 'video'] as const)('recovery checks a plant fact made visib
   expect(r.pushed.held?.checks).toEqual([])
 })
 
-test('recovery does not carry a finding from a removed quick-facts row into a public edit', () => {
+test.each(['body', 'quick facts'] as const)('recovery does not carry a finding from a removed quick-facts row with its quote also in the %s', duplicate => {
   const path = 'content/plants/cay-x/entity.json'
   const plant = JSON.parse(fixtureJson('plants/cryptocoryne-wendtii/entity.json'))
   const entity = { ...plant, id: 'cay-x', co2: 'none', sections: [
     { ...plant.sections[0], source: 'youtube', html: '<ul><li>CO2 demand: Low</li><li>Slow growth</li></ul>' },
   ] }
   const files = { [path]: JSON.stringify(entity) }
-  const body = '<p>Nhu cầu CO₂ thay đổi theo ánh sáng.</p>'
-  const sections = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li><li>Cây chậm lớn.</li></ul>' }
+  const body = duplicate === 'body' ? '<p>Nhu cầu CO₂ thay đổi theo ánh sáng.</p>' : DEFAULT_BODY
+  const secondRow = duplicate === 'quick facts' ? 'Nhu cầu CO₂ thay đổi theo ánh sáng.' : 'Cây chậm lớn.'
+  const sections = { 'quickFacts:youtube': `<ul><li>Nhu cầu CO₂: Thấp.</li><li>${secondRow}</li></ul>` }
   const proposed = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li><li>Chỗ bán bên kia đường.</li></ul>' }
   const hash = (parts: typeof sections) => fitText({
     lang: 'vi', kind: 'plants', id: 'cay-x', path: '/vi/cay/ho-ca/', title: 'Hồ cá',
@@ -993,6 +994,42 @@ test('recovery does not carry a finding from a removed quick-facts row into a pu
   expect(r.out).toContain('QUEUED kept/photos/')
   expect(r.pushed.sections).toEqual(sections)
   expect(r.pushed.held).toBeUndefined()
+})
+
+test.each(['Unknown at present.', 'Planted tank.', 'Care requires a planted tank with still water.'])('recovery checks if replacing an unknown species section with %s exposes its translation', html => {
+  const path = 'content/species/ca-x/entity.json'
+  const fish = JSON.parse(fixtureJson('species/paracheirodon-innesi/entity.json'))
+  const entity = (text: string) => ({ ...fish, id: 'ca-x', sections: [
+    { ...fish.sections[0], source: 'youtube' },
+    { ...fish.sections[0], key: 'maintenance', source: 'youtube', html: text },
+  ] })
+  const sections = { 'quickFacts:youtube': '<p>Cá cỡ nhỏ.</p>', 'maintenance:youtube': '<p>Nuôi trong bể có cây và nước êm.</p>' }
+  const main = { sections, files: { [path]: JSON.stringify(entity('Unknown.')) } }
+  const run = { sections, files: { [path]: JSON.stringify(entity(html)) } }
+  const r = push('species', { base: main, main, run }, { kept: true, mainDidNotMove: true })
+  expect(r.out).toContain('CODE 0')
+  expect(r.pushed.sections).toEqual(sections)
+  expect(r.pushed.held?.checks).toEqual(html.startsWith('Unknown') ? undefined : [])
+})
+
+test('recovery checks a tank-volume row exposed by a data-card source permission change', () => {
+  const path = 'content/species/ca-x/entity.json'
+  const sourcePath = 'content/sources.json'
+  const sources = JSON.parse(fixtureJson('sources.json'))
+  const fish = JSON.parse(fixtureJson('species/paracheirodon-innesi/entity.json'))
+  const entity = { ...fish, id: 'ca-x', dataCard: { tankCm: [{ source: 'seriouslyfish', value: 60 }] }, sections: [
+    { ...fish.sections[0], source: 'youtube', html: '<ul><li>Minimum tank volume: 8 litres.</li><li>A small fish.</li></ul>' },
+  ] }
+  const sections = { 'quickFacts:youtube': '<ul><li>Dung tích bể tối thiểu: 8 lít.</li><li>Cá cỡ nhỏ.</li></ul>' }
+  const main = { sections, files: {
+    [path]: JSON.stringify(entity),
+    [sourcePath]: JSON.stringify({ ...sources, seriouslyfish: { ...sources.seriouslyfish, publish: true, permission: sources.youtube.permission } }),
+  } }
+  const run = { sections, files: { [sourcePath]: fixtureJson('sources.json') } }
+  const r = push('species', { base: main, main, run }, { kept: true, mainDidNotMove: true })
+  expect(r.out).toContain('CODE 0')
+  expect(r.pushed.sections).toEqual(sections)
+  expect(r.pushed.held?.checks).toEqual([])
 })
 
 test.each(['matching', 'stale'] as const)('a fresh merge keeps the reviewed public edit open through a hidden edit (%s review)', review => {
@@ -1013,6 +1050,40 @@ test.each(['matching', 'stale'] as const)('a fresh merge keeps the reviewed publ
   expect(r.out).toContain('CODE 0')
   expect(r.pushed.sections).toEqual({ 'diet:youtube': hidden, 'maintenance:youtube': visible })
   expect(r.pushed.held?.checks).toEqual(review === 'matching' ? undefined : [])
+})
+
+test.each(['matching', 'stale'] as const)('a fresh merge retains a %s run review when main edits a source-hidden section', review => {
+  const path = 'content/species/ca-x/entity.json'
+  const fish = JSON.parse(fixtureJson('species/paracheirodon-innesi/entity.json'))
+  const entity = { ...fish, id: 'ca-x', sections: [
+    { ...fish.sections[0], key: 'maintenance', source: 'youtube' },
+    { ...fish.sections[0], key: 'diet', source: 'aquatome' },
+  ] }
+  const sections = { 'maintenance:youtube': '<p>Nuôi dễ.</p>', 'diet:aquatome': '<p>Ăn tạp.</p>' }
+  const visible = '<p>Nuôi trong bể có cây.</p>', hidden = '<p>Ăn tạp, nhiều loại.</p>'
+  const proposed = { ...sections, 'maintenance:youtube': visible }
+  const base = { sections, files: { [path]: JSON.stringify(entity) } }
+  const hash = fitText({
+    lang: 'vi', kind: 'species', id: 'ca-x', path: '/vi/ca/ho-ca/', title: 'Hồ cá',
+    fields: [...sectionFields(proposed), { field: 'body', html: DEFAULT_BODY }], lines: [], captions: [], latinNames: [], card: [],
+  }).hash
+  const r = push('species', {
+    base,
+    main: { ...base, sections: { ...sections, 'diet:aquatome': hidden } },
+    run: { ...base, sections: proposed, fit: { ...clean, hash: review === 'matching' ? hash : 'old' } },
+  })
+  expect(r.out).toContain('CODE 0')
+  expect(r.pushed.sections).toEqual({ 'diet:aquatome': hidden, 'maintenance:youtube': visible })
+  expect(r.pushed.held?.checks).toEqual(review === 'matching' ? undefined : [])
+})
+
+test.each([false, true])('recovery respects a matching review-only kit finding (record exempt: %s)', exempt => {
+  const main = { fit: clean }
+  const fit = { ...heldFor('kit'), ...(exempt ? { pass: true as const } : {}) }
+  const r = push('guides', { base: main, main, run: { fit } }, { kept: true, mainDidNotMove: true })
+  expect(r.out).toContain('CODE 0')
+  expect(r.pushed.body).toBe(DEFAULT_BODY)
+  expect(r.pushed.held?.checks).toEqual(exempt ? undefined : ['kit'])
 })
 
 test('a recovered hidden edit keeps main’s concurrent public edit open', () => {

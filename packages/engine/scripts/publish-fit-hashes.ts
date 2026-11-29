@@ -29,20 +29,27 @@ const shownIn = (path: string, page: Page) => page.kind !== 'cards' ||
   cardShownIn(CardSchema.parse(json(join(path, 'cards', page.id, 'entity.json'))), page.lang)
 const publicKey = (page: Page) => JSON.stringify([page.title,
   page.fields.filter(f => !f.field.startsWith('sections.references')), page.lines])
-function publicReview(raw: Page, visible: Page, entry?: FitEntry): FitEntry | undefined {
+function publicReview(raw: Page, visible: Page, entry?: FitEntry, baseline = false): FitEntry | undefined {
   if (!entry || raw === visible) return entry
   const words = (page: Page) => fitText(page).parts.map(part => ({ ...part, text: norm(part.text) }))
   const all = words(raw), shown = words(visible)
   const parts = new Map(all.map(part => [part.id, part]))
+  const count = (items: typeof all, quote: string) =>
+    items.reduce((n, part) => n + part.text.split(quote).length - 1, 0)
   const relevant = (quote: string) => {
     const q = norm(quote)
-    return !q || shown.some(part => part.text.includes(q)) || !all.some(part => part.text.includes(q))
+    if (!q) return !baseline
+    const from = count(all, q), to = count(shown, q)
+    return baseline ? from > 0 && to === from : to > 0 || from === 0
   }
   const shownFinding = (finding: FitEntry['findings'][number]) => {
     const quote = norm(finding.quote)
     const part = parts.get(finding.part)
     if (quote && part?.text.includes(quote)) {
-      return shown.some(visible => visible.field === part.field && visible.text.includes(quote))
+      const from = count([part], quote), to = count(shown.filter(item => item.field === part.field), quote)
+      // A saved part ID identifies the whole list. A duplicate across a removed and a retained row cannot prove that
+      // main already exposed the finding. On outgoing text, keep the finding if its quote still appears in that part.
+      return baseline ? to === from : to > 0
     }
     return relevant(finding.quote)
   }
@@ -52,9 +59,10 @@ function publicReview(raw: Page, visible: Page, entry?: FitEntry): FitEntry | un
 }
 const results = pages.flatMap(page => {
   const key = fitKey(page), hash = fitText(page).hash, recorded = current[key]
-  const entry = recorded?.hash === hash ? recorded : undefined
+  let entry = recorded?.hash === hash ? recorded : undefined
   const old = oldPages.get(key), oldHash = old && fitText(old).hash, saved = before?.fit[key]
   const shown = publicText(page), oldShown = old && publicText(old)
+  let reviewed = publicReview(page, shown, entry)
   if (before && shownIn(root, page)) {
     const now = publicKey(shown)
     const oldVisible = old && shownIn(before.root, old)
@@ -65,20 +73,26 @@ const results = pages.flatMap(page => {
     }
     if (runRoot) {
       const run = runPages.get(key)
-      if (run && shownIn(runRoot, run) && publicKey(publicText(run)) === now) sameRun.push(key)
-      else needsFreshReview.push(key)
+      const runShown = run && publicText(run)
+      if (run && runShown && shownIn(runRoot, run) && publicKey(runShown) === now) {
+        sameRun.push(key)
+        // Hidden merge edits can change the stored hash without changing anything the run showed and reviewed.
+        if (!entry && recorded && recorded.hash === fitText(run).hash) {
+          entry = recorded
+          reviewed = publicReview(run, runShown, recorded)
+        }
+      } else needsFreshReview.push(key)
     }
   }
   if (!before && !entry) return []
   const unkit = (checks: Iterable<FitCheck>) => [...checks].filter(c => c !== 'kit' || !(HAND_READ.has(key) || entry?.pass === true))
-  const reviewed = publicReview(page, shown, entry)
   const checks = unkit(gateChecks(shown, reviewed)).sort()
   // Without a matching read the gate can still decide harm from its rules.
   if (!entry && !checks.includes('harm')) return []
   const liveEdit = before && gateCall(new Set(checks), {
     isNew: !old, wasHeld: false,
     ...(old && oldShown ? { before: new Set(unkit([
-      ...gateChecks(oldShown, publicReview(old, oldShown, saved?.hash === oldHash ? saved : undefined)),
+      ...gateChecks(oldShown, publicReview(old, oldShown, saved?.hash === oldHash ? saved : undefined, true)),
       ...carriedChecks(shown, reviewed, oldShown),
     ])) } : {}),
   })
