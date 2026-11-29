@@ -147,8 +147,9 @@ export function dayChart(c: DayChart): string {
   const shown = (v: number | null) => (v === null ? '—' : format(v))
 
   const words = bare ? barWords(c) : undefined
+  const totalAt = (i: number) => all.reduce((sum, s) => sum + (at(s, i) ?? 0), 0)
   const valuesAt = (i: number) => c.lanes
-    ? [shown(unrecorded(i) ? null : all.reduce((sum, s) => sum + (at(s, i) ?? 0), 0))]
+    ? [shown(unrecorded(i) ? null : totalAt(i))]
     : (selectDay ? listed : all).map(s => shown(at(s, i)))
   const seg = (cls: string[], b: number, h: number) => `<i class="${cls.join(' ')}" style="--b:${f2(b)};--h:${f2(h)}"></i>`
   const cols = c.days.map((_, i) => {
@@ -207,7 +208,7 @@ export function dayChart(c: DayChart): string {
   const readout = `<p class="readout${readSeries.length > 1 && !c.lanes ? ' multi' : ''}${weekly ? ' wk' : ''}" aria-live="polite"><span class="when">${esc(selectDay ? when(start) : periodLabel)}</span>${readValues}<span class="hint" aria-hidden="true"></span></p>`
   const periodTotal = c.lanes ? `<p class="fig">${esc(format(totals.reduce((sum, value) => sum + value, 0)))} <small>${c.lanes === 'translations' ? 'translations' : 'new items'} in ${periodLabel}</small></p>` : ''
 
-  const heights = c.whole ? whole : up
+  const heights = c.lanes ? c.days.map((_, i) => totalAt(i)) : c.whole ? whole : up
   const peak = heights.reduce((best, height, i) => {
     if (toCome(i) || unrecorded(i)) return best
     return best < 0 || height > heights[best]! ? i : best

@@ -362,14 +362,27 @@ test.describe('in Vietnam', () => {
     await expect(when).toHaveText('Mon 2 Nov')
     await page.keyboard.press('Escape')
     await expect(when).toHaveText(today)
-    // Touching to scroll dispatches a cancel without a click and must not pin a different day.
-    await chart.locator('.area').evaluate(a => {
+    const touch = (type: string, index: number) => chart.locator('.area').evaluate((a, { type, index }) => {
       const r = a.getBoundingClientRect()
-      const at = { pointerType: 'touch', clientX: r.left + r.width / 2, clientY: r.top + 10, bubbles: true }
-      a.dispatchEvent(new PointerEvent('pointerdown', at))
-      a.dispatchEvent(new PointerEvent('pointercancel', at))
-    })
+      const n = a.querySelectorAll('.cols li').length
+      a.dispatchEvent(new PointerEvent(type, {
+        pointerType: 'touch', pointerId: 1, clientX: r.left + r.width * (index + 0.5) / n, clientY: r.top + 10, bubbles: true,
+      }))
+    }, { type, index })
+    await touch('pointerdown', 28)
+    await expect(when).toHaveText('Yesterday 3 Nov')
+    await touch('pointermove', 27)
+    await expect(when).toHaveText('Mon 2 Nov')
+    // A drag that turns into a scroll restores the previous selection.
+    await touch('pointercancel', 27)
     await expect(when).toHaveText(today)
+    await touch('pointerdown', 27)
+    await touch('pointermove', 28)
+    await touch('pointerup', 28)
+    await expect(when).toHaveText('Yesterday 3 Nov')
+    await touch('pointerdown', 26)
+    await touch('pointercancel', 26)
+    await expect(when).toHaveText('Yesterday 3 Nov')
     expect(errors).toEqual([])
   })
 })

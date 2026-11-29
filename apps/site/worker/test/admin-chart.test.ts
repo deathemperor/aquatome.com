@@ -42,6 +42,15 @@ test('a selectable weekly chart describes only recorded weeks as having a peak',
   expect(recorded).toContain('1 week not recorded.')
 })
 
+test('the growth peak uses the same signed total as the selected day', () => {
+  const html = dayChart({
+    id: 'g', title: 'Growth', days: days(2), lanes: 'growth',
+    series: [{ label: 'Fish', values: [10, 5] }, { label: 'Plants', values: [-9, 0] }],
+  })
+  expect(cols(html).map(column => column.v)).toEqual([['1'], ['5']])
+  expect(html).toContain('Highest: 2 Nov.')
+})
+
 test('one day: one column centred, its readout and table row; the period total reads first', () => {
   const html = dayChart({ id: 'one', title: 'One day', days: days(1), series: [{ label: 'Calls', values: [7] }] })
   expect(cols(html)).toEqual([{ cls: '', d: 'Mon 2 Nov', v: ['7'] }])

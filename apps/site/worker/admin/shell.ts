@@ -573,8 +573,13 @@ li.classList.add('on');when.textContent=li.dataset.d;const v=li.dataset.v.split(
 if(start>=0)pick(start)
 const at=e=>{const r=area.getBoundingClientRect();return Math.max(0,Math.min(cols.length-1,Math.floor((e.clientX-r.left)/r.width*cols.length)))}
 if(start>=0){
-area.addEventListener('click',e=>{pinned=at(e);pick(pinned);p.focus({preventScroll:true})})
-area.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pick(at(e))})
+let finger=null
+const pin=i=>{pinned=i;pick(i);p.focus({preventScroll:true})}
+area.addEventListener('click',e=>pin(at(e)))
+area.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&finger===null){finger=e.pointerId;pick(at(e))}})
+area.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.pointerId===finger)pick(at(e))})
+area.addEventListener('pointerup',e=>{if(e.pointerId===finger){finger=null;pin(at(e))}})
+area.addEventListener('pointercancel',e=>{if(e.pointerId===finger){finger=null;pick(pinned)}})
 }else{
 area.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const i=at(e);was=on;down=i;pick(i===on?-1:i)})
 area.addEventListener('pointercancel',()=>pick(was))
