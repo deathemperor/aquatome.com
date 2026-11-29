@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// The app's v2 (V2Root) behind the Tài khoản sheet's switch: off by default, v1's three tabs; turned on, v2's tabs, and
@@ -845,27 +846,41 @@ final class V2FlowTests: XCTestCase {
   /// nay's cards run on under the bar, so what's under it and around it moves as the page scrolls, where the fade left
   /// one still ground; and the bar's own tap is still the bar's. Not on iOS 26, where the page fades out above the bar
   /// (Design, 20 Nov): there nothing of it is under the glass.
-  func testThePageShowsUnderTheTabBarForEveryReader() {
+  @MainActor func testThePageShowsUnderTheTabBarForEveryReader() throws {
     // Hôm nay, the app's first screen: its cards are filled with strong colours, photo or none, from the top to under
     // the bar on every phone. Khám phá's rows are white and its cards pale, which change the bar's place little under any
     // glass: the owner's trial check, on them, read 0.14% on iOS 27.2 (#1502, 19 Nov), the owner's iOS, where it couldn't
     // tell glass from none, and on this change 0.0 under the bar with 6.6% above it on main (27.2, 20 Nov).
-    let app = launch("-v2", "YES")
+    let app = launch("-v2", "YES", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL")
     app.launchForFlow()
     let card = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(card.waitForExistence(timeout: 10), "no Hôm nay")
     // The page dragged up, from its top, so its cards pass under the bar: the share of the bar's place, glass and all,
     // that changed. The bar's own words stay where they are; only the page under it moves.
-    let bar = app.tabBars.firstMatch.frame, top = card.frame.minY
+    let tabBar = app.tabBars.firstMatch, appFrame = app.frame
+    let bar = tabBar.exists ? tabBar.frame : .null
+    // The iPad's regular-width navigation can expose no TabBar element at all.
+    let iPadWithoutBottomBar = bar.isEmpty && UIDevice.current.userInterfaceIdiom == .pad
+    let topBar = !bar.isEmpty && bar.midY < appFrame.midY
+    try XCTSkipIf(iPadWithoutBottomBar || topBar, "This check measures the bottom tab bar.")
+    guard !bar.isEmpty else { return XCTFail("no tab bar on Hôm nay") }
+    let top = card.frame.minY
     let before = Pixels(XCUIScreen.main.screenshot())
     let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
     from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -200)), withVelocity: .slow, thenHoldForDuration: 0.5)
     Thread.sleep(forTimeInterval: 0.5)
     XCTAssertLessThan(card.frame.minY, top - 100, "the drag didn't scroll Hôm nay: \(top) then \(card.frame.minY)")
     let shot = XCUIScreen.main.screenshot(), after = Pixels(shot)
-    func moved(_ from: CGFloat, _ to: CGFloat, across xs: (CGFloat, CGFloat) = (0, 0)) -> Double {
-      let right = xs.1 > xs.0 ? xs.1 : app.frame.width
-      let spots = stride(from: xs.0 + 6, to: right - 6, by: 6).flatMap { x in stride(from: from, to: to, by: 4).map { (x, $0) } }
+    let bounds = before.bounds.intersection(after.bounds)
+    func moved(_ from: CGFloat, _ to: CGFloat, across xs: (CGFloat, CGFloat)? = nil) -> Double {
+      let left = max((xs?.0 ?? appFrame.minX) + 6, bounds.minX)
+      let right = min((xs?.1 ?? appFrame.maxX) - 6, bounds.maxX)
+      let top = max(from, bounds.minY), bottom = min(to, bounds.maxY)
+      guard left < right, top < bottom else {
+        XCTFail("no screenshot pixels in the tab bar measurement")
+        return 0
+      }
+      let spots = stride(from: left, to: right, by: 6).flatMap { x in stride(from: top, to: bottom, by: 4).map { (x, $0) } }
       return Double(spots.filter { before.at($0.0, $0.1).distance(to: after.at($0.0, $0.1)) > 30 }.count) / Double(spots.count)
     }
     // The bar's own place, its buttons' frames together: beside and below it the page shows whatever the bar is. And the
@@ -2149,6 +2164,7 @@ private struct Pixels {
 
   private let bitmap: CGContext
   private let scale: CGFloat
+  var bounds: CGRect { CGRect(x: 0, y: 0, width: CGFloat(bitmap.width) / scale, height: CGFloat(bitmap.height) / scale) }
 
   init(_ shot: XCUIScreenshot) {
     let cg = shot.image.cgImage!
