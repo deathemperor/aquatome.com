@@ -195,7 +195,7 @@ final class TanksFlowTests: XCTestCase {
 
   func testLeavesAStoreItCantReadAlone() {
     let app = launch("-seed-tanks", "unreadable")
-    XCTAssertTrue(text(app, "Không đọc được các bể").waitForExistence(timeout: 5))
+    XCTAssertTrue(text(app, "Không mở được danh sách bể").waitForExistence(timeout: 5))
     XCTAssertFalse(app.buttons["add"].isEnabled, "it could be written over")
   }
 
@@ -213,6 +213,8 @@ final class TanksFlowTests: XCTestCase {
   // MARK: Helpers
 
   @MainActor func testKeepsAReminderOnItsTankAndCanMarkItDone() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
     var app = launch("-seed-tanks", "two", "-fake-tank-reminder-permission")
     let tank = app.buttons.matching(identifier: "tank").firstMatch
     XCTAssertTrue(tank.waitForExistence(timeout: 5))
@@ -224,7 +226,8 @@ final class TanksFlowTests: XCTestCase {
     app.buttons["tank-reminder-save"].tap()
 
     app.terminate()
-    app = launch(reset: false, "-fake-tank-reminder-permission")
+    app = launch(reset: false, "-fake-tank-reminder-permission", "-test-gates", gates.path,
+                 "-open-tank-reminder-on-gate")
     let first = app.buttons.matching(identifier: "tank").firstMatch
     XCTAssertTrue(first.waitForExistence(timeout: 5))
     first.tap()
@@ -289,14 +292,19 @@ final class TanksFlowTests: XCTestCase {
     let trimming = NSPredicate { _, _ in kind.exists && ((kind.value as? String) == "Cắt tỉa cây" || kind.label.contains("Cắt tỉa cây")) }
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: trimming, object: nil)], timeout: 10), .completed)
 
-    // The tank edit form also occupies this tank's sheet when the notification arrives.
+    // The next notification waits for the keeper to finish an edit.
     app.buttons["Hủy"].tap()
     app.buttons["edit"].tap()
-    XCTAssertTrue(app.buttons["save"].waitForExistence(timeout: 5))
-    XCTAssertTrue(app.scrolledDown(to: other).isHittable)
-    other.tap()
+    type(app, "notes-field", "Draft note")
+    deliverReminder(gates)
+    XCTAssertTrue(app.buttons["save"].isHittable)
+    XCTAssertFalse(kind.exists, "the notification interrupted the tank form")
+    app.buttons["save"].tap()
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: trimming, object: nil)], timeout: 10), .completed)
-    XCTAssertFalse(app.buttons["save"].exists, "the tank form kept the reminder from opening")
+    app.buttons["Hủy"].tap()
+    let note = app.staticTexts["notes"]
+    XCTAssertTrue(note.waitForExistence(timeout: 5))
+    XCTAssertEqual(note.label, "Draft note")
   }
 
   func testAReminderNotificationAtLaunchOpensItsTankAndEditor() {
@@ -320,10 +328,68 @@ final class TanksFlowTests: XCTestCase {
     app.terminate()
 
     app = launch(reset: false, "-seed-tanks", "unreadable", "-fake-tank-reminder-permission")
-    XCTAssertTrue(text(app, "Không đọc được các bể").waitForExistence(timeout: 5))
+    XCTAssertTrue(text(app, "Không mở được danh sách bể").waitForExistence(timeout: 5))
     let blocked = app.staticTexts["tank-reminder-refreshes"]
     XCTAssertTrue(blocked.exists)
     XCTAssertEqual(blocked.label, "0", "an unreadable store can't tell which reminders to cancel")
+  }
+
+  func testInaccessibleTankDirectoryKeepsRemindersUntilRetryReadsTheTank() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    var app = launch("-seed-tanks", "two", "-seed-tank-reminders")
+    XCTAssertTrue(app.buttons["tank"].firstMatch.waitForExistence(timeout: 5))
+    app.terminate()
+
+    app = launch(reset: false, "-seed-tanks", "inaccessible", "-fake-tank-reminder-permission", "-test-gates", gates.path,
+                 "-open-tank-reminder-at-launch")
+    XCTAssertTrue(text(app, "Không mở được danh sách bể").waitForExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["add-first"].exists)
+    let refreshes = app.staticTexts["tank-reminder-refreshes"]
+    XCTAssertTrue(refreshes.exists)
+    XCTAssertEqual(refreshes.label, "0")
+    gates.open("tank-store-readable")
+    app.buttons["tank-store-retry"].tap()
+    let kind = app.buttons["tank-reminder-kind"]
+    XCTAssertTrue(kind.waitForExistence(timeout: 10))
+    XCTAssertTrue((kind.value as? String) == "Cắt tỉa cây" || kind.label.contains("Cắt tỉa cây"))
+    app.buttons["Hủy"].tap()
+    XCTAssertTrue(app.navigationBars["Bể 60"].waitForExistence(timeout: 5))
+    app.pageBack.tap()
+    XCTAssertGreaterThan(Int(refreshes.label) ?? 0, 0)
+  }
+
+  func testThePlugFormKeepsItsDraftUntilTheReminderCanOpen() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-seed-tanks", "plug", "-seed-tank-reminders", "-fake-tank-reminder-permission",
+                     "-test-gates", gates.path, "-open-tank-reminder-on-gate")
+    app.buttons["tank"].firstMatch.tap()
+    let editPlug = app.buttons["edit-plug"]
+    XCTAssertTrue(app.scrolledDown(to: editPlug).isHittable)
+    editPlug.tap()
+    let label = app.textFields["label-switch_1"]
+    XCTAssertTrue(label.waitForExistence(timeout: 5))
+    label.clearAndType("Pump")
+    deliverReminder(gates)
+    let save = app.buttons["save-plug"]
+    XCTAssertTrue(save.isHittable)
+    XCTAssertFalse(app.buttons["tank-reminder-kind"].exists, "the notification interrupted the plug form")
+    save.tap()
+    let kind = app.buttons["tank-reminder-kind"]
+    XCTAssertTrue(kind.waitForExistence(timeout: 10))
+    XCTAssertTrue((kind.value as? String) == "Cắt tỉa cây" || kind.label.contains("Cắt tỉa cây"))
+    app.buttons["Hủy"].tap()
+    let saved = app.staticTexts["outlet-title-switch_1"]
+    XCTAssertTrue(app.scrolledDown(to: saved).isHittable)
+    XCTAssertEqual(saved.label, "Pump")
+  }
+
+  private func deliverReminder(_ gates: Gates) {
+    gates.open("tank-reminder-arrived")
+    let receipt = URL(fileURLWithPath: gates.path).appending(path: "tank-reminder-received").path
+    let received = NSPredicate { _, _ in FileManager.default.fileExists(atPath: receipt) }
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: received, object: nil)], timeout: 5), .completed)
   }
 
   private func launch(reset: Bool = true, _ args: String...) -> XCUIApplication {

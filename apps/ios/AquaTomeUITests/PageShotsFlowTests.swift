@@ -867,6 +867,15 @@ final class PageShotsFlowTests: XCTestCase {
     snap("\(name)-03")
   }
 
+  func testTheTankStoreCannotBeOpened() {
+    let app = launch(dark: false, ["-seed-tanks", "unreadable"], look: .v2)
+    app.openTab("Bể của tôi")
+    XCTAssertTrue(app.staticTexts["Không mở được danh sách bể"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["tank-store-retry"].isHittable)
+    settle()
+    snap("tank-store-unavailable")
+  }
+
   func testTheTankReminderEditor() { shootReminders("tank-reminders-light") }
   func testTheTankReminderEditorInTheDark() { shootReminders("tank-reminders-dark", dark: true) }
   func testTheTankReminderEditorInTheLargestText() { shootReminders("tank-reminders-largest", size: largest) }
@@ -905,6 +914,7 @@ final class PageShotsFlowTests: XCTestCase {
     let overdue = rows.matching(NSPredicate(format: "label CONTAINS %@", "Thay nước")).firstMatch
     let completed = rows.matching(NSPredicate(format: "label CONTAINS %@", "Đã làm")).firstMatch
     XCTAssertTrue(app.scrolledDown(to: overdue).isHittable)
+    XCTAssertTrue(overdue.label.contains("Quá hạn"), overdue.label)
     snap(name + "-populated")
     XCTAssertTrue(app.scrolledDown(to: completed).isHittable)
     snap(name + "-completed")

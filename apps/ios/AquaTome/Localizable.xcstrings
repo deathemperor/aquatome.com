@@ -9505,6 +9505,28 @@
         }
       }
     },
+    "Không mở được danh sách bể": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat membuka daftar akuarium"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senarai akuarium tidak dapat dibuka"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดรายการตู้ปลาไม่ได้"
+          }
+        }
+      }
+    },
     "Không đọc được ảnh này. Hãy thử một ảnh JPEG hoặc PNG khác.": {
       "localizations": {
         "id": {
@@ -13747,6 +13769,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "สถิติไม่รวมบัญชี ชื่อตู้ คำค้นหา หรือรูปภาพ"
+          }
+        }
+      }
+    },
+    "Quá hạn": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terlambat"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terlajak tempoh"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เลยกำหนด"
           }
         }
       }

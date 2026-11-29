@@ -31,6 +31,12 @@ struct TanksView: View {
   /// The app opens a tank here from a page's link to it.
   @Binding var path: NavigationPath
   @State private var adding = false
+  @State private var addFormToken = UUID()
+
+  private func addTank() {
+    tanks.care.showTankForm(addFormToken)
+    adding = true
+  }
 
   /// Words on the tint: white on its dark green, near-black on the pale green it is in the dark.
   private static let onTint = Color(UIColor { $0.userInterfaceStyle == .dark
@@ -48,7 +54,7 @@ struct TanksView: View {
               Image(systemName: "fish").font(.system(size: 41)).foregroundStyle(.secondary).accessibilityHidden(true)
               Text("Chưa có bể nào").font(.title2.bold()).accessibilityAddTraits(.isHeader).padding(.top, 18)
               Text("Thêm bể đầu tiên để ghi lại kích thước, nền và ghi chú.").foregroundStyle(.secondary).padding(.top, 8)
-              Button { adding = true } label: {
+              Button(action: addTank) {
                 Text("Thêm bể đầu tiên").fontWeight(.semibold).foregroundStyle(Self.onTint).padding(.horizontal, 3)
               }
                 .buttonStyle(.borderedProminent)
@@ -68,14 +74,21 @@ struct TanksView: View {
           .background(Color(.systemGroupedBackground))
         } else {
           List {
-            if let p = tanks.problem { Section { ProblemText(problem: p) } }
+            if let p = tanks.problem {
+              Section {
+                ProblemText(problem: p)
+                if p == .unreadable {
+                  Button("Thử lại") { tanks.retryStore() }.accessibilityIdentifier("tank-store-retry")
+                }
+              }
+            }
             Section {
               ForEach(tanks.tanks) { t in
                 NavigationLink(value: t.id) { TankRow(tank: t, lights: tanks.devices(in: t).filter { $0.kind == "light" && !$0.isLoveEcology }.count) }
                   .accessibilityIdentifier("tank")
               }
               // In the list too, where it's seen: the + in the bar above is easy to miss.
-              Button { adding = true } label: { Label("Thêm bể", systemImage: "plus") }
+              Button(action: addTank) { Label("Thêm bể", systemImage: "plus") }
                 .disabled(!tanks.canAdd)
                 .accessibilityIdentifier("add-row")
             } footer: {
@@ -109,7 +122,7 @@ struct TanksView: View {
       .toolbar {
         // Beside each other, then the account's button (the sheet's spec). A secondary action would stay last, past it.
         ToolbarItemGroup(placement: .topBarTrailing) {
-          Button { adding = true } label: { Label("Thêm bể", systemImage: "plus") }
+          Button(action: addTank) { Label("Thêm bể", systemImage: "plus") }
             .disabled(!tanks.canAdd)
             .accessibilityIdentifier("add")
           if let data = tanks.exportData(), !tanks.tanks.isEmpty {
@@ -124,7 +137,9 @@ struct TanksView: View {
           }
         }
       }
-      .sheet(isPresented: $adding) { TankForm(editing: nil).ownerScreen("sheet tank-form") }
+      .sheet(isPresented: $adding, onDismiss: { tanks.care.closeTankForm(addFormToken) }) {
+        TankForm(editing: nil).ownerScreen("sheet tank-form")
+      }
     }
   }
 }
@@ -164,6 +179,7 @@ private struct TankDetail: View {
   @Environment(\.dismiss) private var dismiss
   @State private var sheet: DetailSheet?
   @State private var dismissingSheet = false
+  @State private var formToken = UUID()
   @State private var confirmDelete = false
   /// The chat's check of this tank, opened from its answer.
   @State private var trial: TankTrial?
@@ -172,12 +188,14 @@ private struct TankDetail: View {
   private enum DetailSheet: Identifiable {
     case editTank
     case life(LifeSheet)
+    case plug(TankPlugSheet)
     case reminder(TankReminder)
 
     var id: String {
       switch self {
       case .editTank: "edit"
       case .life(let life): "life:\(life.id)"
+      case .plug(let plug): "plug:\(plug.id)"
       case .reminder(let reminder): "reminder:\(reminder.id)"
       }
     }
@@ -187,7 +205,15 @@ private struct TankDetail: View {
     Binding {
       if case .life(let life) = sheet { return life }
       return nil
-    } set: { sheet = $0.map(DetailSheet.life) }
+    } set: {
+      if let life = $0 { presentForm(.life(life)) }
+      else { presentedSheet.wrappedValue = nil }
+    }
+  }
+
+  private func presentForm(_ form: DetailSheet) {
+    tanks.care.showTankForm(formToken)
+    sheet = form
   }
 
   private var presentedSheet: Binding<DetailSheet?> {
@@ -202,10 +228,9 @@ private struct TankDetail: View {
     guard let target = care.notification, target.tankID == id, !dismissingSheet else { return }
     if case .reminder(let editing) = sheet, editing.id == target.id {
       _ = care.takeNotification(for: id)
-    } else if sheet != nil {
-      dismissingSheet = true
-      sheet = nil
-    } else if let reminder = care.takeNotification(for: id) {
+    } else if case .reminder(_) = sheet {
+      presentedSheet.wrappedValue = nil
+    } else if sheet == nil, let reminder = care.takeNotification(for: id) {
       sheet = .reminder(reminder)
     }
   }
@@ -247,7 +272,7 @@ private struct TankDetail: View {
         if !lights.isEmpty {
           Section("Đèn") { ForEach(lights) { d in LightButton(device: d, tankLights: lights) } }
         }
-        PlugsSection(tank: t)
+        PlugsSection(tank: t) { presentForm(.plug($0)) }
         Section {
           // On the button: iOS shows the question as a popover from the view it's on.
           Button("Xóa bể", role: .destructive) { confirmDelete = true }.accessibilityIdentifier("delete")
@@ -267,15 +292,20 @@ private struct TankDetail: View {
       .navigationTitle(t.name)
       // Fish and plants are named from the handbook's index, which may not be loaded yet if the Tìm tab wasn't opened.
       .task { if !t.species.isEmpty || !t.plants.isEmpty || !t.unlisted.isEmpty { await handbook.appear() } }
-      .toolbar { Button("Sửa") { sheet = .editTank }.accessibilityIdentifier("edit") }
+      .toolbar { Button("Sửa") { presentForm(.editTank) }.accessibilityIdentifier("edit") }
       .onChange(of: tanks.care.notification, initial: true) { openReminder() }
       .sheet(item: presentedSheet, onDismiss: {
         dismissingSheet = false
+        tanks.care.closeTankForm(formToken)
         openReminder()
       }) { shown in
         switch shown {
         case .editTank: TankForm(editing: t).ownerScreen("sheet tank-form")
         case .life(let life): LifeSheetView(sheet: life, tankId: t.id).ownerScreen("sheet tank-life")
+        case .plug(.add): AddPlug(tankId: t.id).ownerScreen("sheet add-plug")
+        case .plug(.setup): PlugSetup().ownerScreen("sheet plug-setup")
+        case .plug(.edit(let device)):
+          NavigationStack { PlugForm(deviceId: device) { presentedSheet.wrappedValue = nil } }.ownerScreen("sheet plug-form")
         case .reminder(let item):
           TankReminderEditor(item: item, saved: tanks.care.items.contains { $0.id == item.id }).ownerScreen("sheet tank-reminder")
         }
@@ -358,7 +388,7 @@ private struct ProblemText: View {
   var body: some View {
     switch problem {
     case .newerStore: Text("Các bể trên máy này được lưu bằng bản ứng dụng mới hơn. Cập nhật AquaTome để xem và sửa.")
-    case .unreadable: Text("Không đọc được các bể đã lưu trên máy này. Dữ liệu được giữ nguyên.")
+    case .unreadable: Text("Không mở được danh sách bể")
     case .saveFailed: Text("Chưa lưu được thay đổi. Thử lại.")
     }
   }

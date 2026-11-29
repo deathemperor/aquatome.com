@@ -15,6 +15,10 @@ final class TankCare {
   private(set) var authorizationFailed = false
   private(set) var schedulingFailed = false
   private(set) var notification: TankReminder?
+  private var queuedNotification: TankReminder?
+  private var tankForms: Set<UUID> = []
+
+  var notificationToOpen: TankReminder? { tankForms.isEmpty ? queuedNotification : nil }
   @ObservationIgnored private let defaults: UserDefaults
   @ObservationIgnored private var tankNames: [String: String] = [:]
   @ObservationIgnored private var scheduling: Task<Void, Never>?
@@ -35,7 +39,9 @@ final class TankCare {
 
   func save(_ item: TankReminder, tanks: [Tank]) throws {
     guard tanks.contains(where: { $0.id == item.tankID }) else { throw SaveError.missingTank }
-    try replace(items.filter { $0.id != item.id } + [item])
+    var keeping = item
+    keeping.rememberTime(in: .current)
+    try replace(items.filter { $0.id != item.id } + [keeping])
     UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Self.noticeID(item)])
     refresh(tanks: tanks)
     if item.notify && !item.finished {
@@ -47,11 +53,20 @@ final class TankCare {
     }
   }
 
-  @discardableResult
-  func openFromNotification(tankID: String, reminderID: UUID) -> Bool {
-    guard let item = items.first(where: { $0.id == reminderID && $0.tankID == tankID }) else { return false }
-    notification = item
-    return true
+  func openFromNotification(tankID: String, reminderID: UUID) {
+    guard let item = items.first(where: { $0.id == reminderID && $0.tankID == tankID }) else { return }
+    queuedNotification = item
+  }
+
+  func showTankForm(_ token: UUID) { tankForms.insert(token) }
+  func closeTankForm(_ token: UUID) { tankForms.remove(token) }
+
+  func routeNotification() -> String? {
+    guard let target = notificationToOpen else { return nil }
+    queuedNotification = nil
+    guard let current = items.first(where: { $0.id == target.id && $0.tankID == target.tankID }) else { return nil }
+    notification = current
+    return current.tankID
   }
 
   func takeNotification(for tankID: String) -> TankReminder? {
@@ -212,8 +227,11 @@ struct TankCareSection: View {
               if item.finished {
                 Text("Đã làm").font(.subheadline).foregroundStyle(.secondary)
               } else {
-                Text(item.due.formatted(.dateTime.day().month().year().hour().minute().locale(.app)))
-                  .font(.subheadline).foregroundStyle(item.due < .now ? Color.warning : .secondary)
+                let date = item.due.formatted(.dateTime.day().month().year().hour().minute().locale(.app))
+                let overdue = item.due < .now
+                Text(verbatim: date)
+                  .font(.subheadline).foregroundStyle(overdue ? Color.warning : .secondary)
+                  .accessibilityLabel(overdue ? Text("Quá hạn") + Text(verbatim: ", " + date) : Text(verbatim: date))
               }
             }
             Spacer()
@@ -293,13 +311,13 @@ struct TankReminderEditor: View {
               dateControl
               dateControl.dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
-            DatePicker("Giờ", selection: $item.due, displayedComponents: .hourAndMinute)
+            DatePicker("Giờ", selection: dueSelection, displayedComponents: .hourAndMinute)
               .datePickerStyle(.compact).labelsHidden()
               .accessibilityIdentifier("tank-reminder-time")
           }
           .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-          DatePicker("Ngày nhắc", selection: $item.due)
+          DatePicker("Ngày nhắc", selection: dueSelection)
         }
         Picker("Nhắc lại sau khi làm", selection: $item.interval) {
           ForEach(TankReminder.Repeat.allCases, id: \.self) { interval in Text(interval.title.inApp).tag(interval) }
@@ -352,8 +370,12 @@ struct TankReminderEditor: View {
     }
   }
 
+  private var dueSelection: Binding<Date> {
+    Binding { item.due } set: { item.reschedule(to: $0, in: .current) }
+  }
+
   private var dateControl: some View {
-    DatePicker("Ngày nhắc", selection: $item.due, displayedComponents: .date)
+    DatePicker("Ngày nhắc", selection: dueSelection, displayedComponents: .date)
       .datePickerStyle(.compact).labelsHidden()
       .fixedSize(horizontal: true, vertical: false)
       .accessibilityIdentifier("tank-reminder-date")
@@ -371,15 +393,12 @@ struct TankReminderTestTap: View {
   let tankID: String
   var excluding: UUID? = nil
   @Environment(TanksModel.self) private var tanks
-  @Environment(\.openScreen) private var openScreen
 
   var body: some View {
     if tanks.care.testsPermission,
        let target = tanks.care.items.first(where: { $0.tankID == tankID && $0.id != excluding && $0.kind == .trim }) {
       Button {
-        if tanks.care.openFromNotification(tankID: target.tankID, reminderID: target.id) {
-          openScreen(.tanks(target.tankID))
-        }
+        tanks.care.openFromNotification(tankID: target.tankID, reminderID: target.id)
       } label: { Text(verbatim: "Open trimming reminder") }
       .accessibilityIdentifier("tank-reminder-test-notification")
     }

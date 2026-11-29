@@ -55,6 +55,28 @@ struct TankReminderTests {
     #expect(reminder.lastDone == completed)
   }
 
+  @Test func aClockGapShiftsOneOccurrenceAndKeepsTheSelectedTimeAfterRelaunch() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/New_York"))
+    let saturday = try #require(calendar.date(from: DateComponents(year: 2026, month: 3, day: 7, hour: 2, minute: 30)))
+    var reminder = TankReminder(tankID: "one", due: saturday)
+    reminder.interval = .daily
+
+    // A saved reminder from before the selected time was stored has only its due date.
+    let oldData = try JSONEncoder().encode(reminder)
+    reminder = try JSONDecoder().decode(TankReminder.self, from: oldData)
+    reminder.complete(at: saturday, in: calendar)
+    let sunday = calendar.dateComponents([.day, .hour, .minute], from: reminder.due)
+    #expect(sunday.day == 8)
+    #expect(sunday.hour == 3 && sunday.minute == 0)
+
+    reminder = try JSONDecoder().decode(TankReminder.self, from: JSONEncoder().encode(reminder))
+    reminder.complete(at: reminder.due, in: calendar)
+    let monday = calendar.dateComponents([.day, .hour, .minute], from: reminder.due)
+    #expect(monday.day == 9)
+    #expect(monday.hour == 2 && monday.minute == 30)
+  }
+
   private func day(_ year: Int, _ month: Int, _ day: Int, _ hour: Int) throws -> Date {
     try #require(calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour)))
   }

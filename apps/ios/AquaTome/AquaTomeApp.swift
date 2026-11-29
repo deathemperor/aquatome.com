@@ -209,13 +209,14 @@ struct AquaTomeApp: App {
         await account.owner.check()
         await account.push.send()
       }
+      .onChange(of: tanks.reminderToOpen, initial: true) {
+        if let tank = tanks.care.routeNotification() { open(.tanks(tank)) }
+      }
       // The owner's notifications turned on here: this launch's token, sent once the owner is known (OwnerPush).
       .task {
         notifications.received = { token in Task { await account.push.received(token) } }
         notifications.openReminder = { tank, id in
-          if tanks.care.openFromNotification(tankID: tank, reminderID: id) {
-            open(.tanks(tank))
-          }
+          tanks.care.openFromNotification(tankID: tank, reminderID: id)
         }
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-open-tank-reminder-at-launch"),
@@ -224,6 +225,20 @@ struct AquaTomeApp: App {
         }
         #endif
         await OwnerNotifications.register(account.push)
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-open-tank-reminder-on-gate"),
+           let i = args.firstIndex(of: "-test-gates"), args.indices.contains(i + 1) {
+          do {
+            try await TestGate.wait("tank-reminder-arrived", or: .seconds(0))
+            if let reminder = tanks.care.items.first(where: { $0.kind == .trim }) {
+              notifications.openReminder?(reminder.tankID, reminder.id)
+              let receipt = URL(fileURLWithPath: args[i + 1]).appending(path: "tank-reminder-received")
+              try Data().write(to: receipt)
+            }
+          } catch { /* A test ended before sending its notification. */ }
+        }
+        #endif
       }
       // Whatever tab is showing: a light left on a test colour goes back to its schedule (LightsModel.leave).
       .onChange(of: phase) {

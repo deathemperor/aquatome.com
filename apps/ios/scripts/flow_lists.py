@@ -88,7 +88,7 @@ SHOTS = {
     # The chat screen: an answer with its cards, from the stand-in's recordings.
     'chat': ['testTheChat', 'testTheChatInTheDark', 'testTheChatInTheLargestText', 'testTheChatsOpenSectionAndBackFromACardsPage',
              'testTheReport', 'testTheReportInTheDark', 'testTheReportInTheLargestText'],
-    'tank-reminders': ['testTheTankReminderEditor', 'testTheTankReminderEditorInTheDark',
+    'tank-reminders': ['testTheTankStoreCannotBeOpened', 'testTheTankReminderEditor', 'testTheTankReminderEditorInTheDark',
                        'testTheTankReminderEditorInTheLargestText', 'testTheTankReminderEditorInTheDarkAtTheLargestText'],
 }
 
