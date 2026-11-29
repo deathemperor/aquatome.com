@@ -183,12 +183,20 @@ extension XCUIApplication {
   /// Dragged up a little at a time, without a fling, until one of the page's lines of words crosses into the tab bar's
   /// frame (the bar's own names are shorter than a line), then whether it did. Or until a bar of the page's own stands on
   /// ours over its foot, so nothing of the page goes under ours: Đèn's notice (`notice`), which at the largest text on
-  /// 26.5's iPhone 17 covers the page's foot, its words stopping above it (20 Nov). Returns whether the notice is there.
-  func wordsReachTheTabBar(_ screen: String, file: StaticString = #filePath, line: UInt = #line) -> Bool {
-    let bar = tabBars.firstMatch.frame
-    func covered() -> Bool {
+  /// 26.5's iPhone 17 covers the page's foot. Returns the top of the covering notice so the next drag can start above it.
+  func wordsReachTheTabBar(_ screen: String, bar: CGRect, file: StaticString = #filePath, line: UInt = #line) -> CGFloat? {
+    func coveringNoticeTop() -> CGFloat? {
       let n = descendants(matching: .any)["notice"]
-      return n.exists && n.frame.maxY > bar.minY - 40 && n.frame.maxY <= bar.minY + 8
+      guard n.exists else { return nil }
+      func reachesBar(_ foot: CGFloat) -> Bool { foot > bar.minY - 40 && foot <= bar.minY + 8 }
+      let notice = n.frame
+      if reachesBar(notice.maxY) { return notice.minY }
+      // At L the pinned write control can sit between the notice and the tab bar.
+      let write = buttons["write"].firstMatch
+      guard write.exists else { return nil }
+      let writeFrame = write.frame
+      let gap = writeFrame.minY - notice.maxY
+      return gap >= 0 && gap <= 28 && reachesBar(writeFrame.maxY) ? notice.minY : nil
     }
     func there() -> Bool {
       guard let snap = try? snapshot() else { return false }
@@ -201,24 +209,23 @@ extension XCUIApplication {
       return walk(snap)
     }
     let from = coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-    for _ in 0..<10 where !there() && !covered() {
+    for _ in 0..<10 where !there() && coveringNoticeTop() == nil {
       from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -120)), withVelocity: .slow, thenHoldForDuration: 0.4)
     }
-    let coveredByNotice = covered()
-    XCTAssertTrue(there() || coveredByNotice, "\(screen): no words reached the tab bar", file: file, line: line)
-    return coveredByNotice
+    let noticeTop = coveringNoticeTop()
+    XCTAssertTrue(there() || noticeTop != nil, "\(screen): no words reached the tab bar", file: file, line: line)
+    return noticeTop
   }
 
   /// How readable the page's words are under the tab bar, against the same page's just above it. Two shots, the page dragged
-  /// up 40 points between them without a fling: the pixels with a sharp edge (40 or more grey levels to the next one across
+  /// up between them without a fling: the pixels with a sharp edge (40 or more grey levels to the next one across
   /// or down) in one shot where the other is flat there (under 12), under the bar's frame (`under`) and in a band as tall a
   /// little above it, clear of iOS's edge (`above`). A word that reads leaves sharp edges where there were none as it
   /// moves; one blurred by the edge, none. The glass's own names, icons and rim keep theirs in both shots, however its tint
   /// shifts with the page under it: the edges of the shots' difference counted that shift (the glass's lower rim, 1,052 on
   /// a fish's page, 27.2, 20 Nov). `page`: the pixels that changed higher up, so a page that moved under a bar of its own
   /// over its foot (Đèn's notice and write bar) tells apart from one that didn't move. Both shots go with the test's results.
-  func wordsUnderTheTabBar(_ screen: String) -> (under: Int, above: Int, page: Int) {
-    let bar = tabBars.firstMatch.frame
+  func wordsUnderTheTabBar(_ screen: String, bar: CGRect, noticeTop: CGFloat? = nil, drag: CGFloat = 40) -> (under: Int, above: Int, page: Int) {
     let top = max(bar.minY - 48 - bar.height, 0)
     // The shot kept with the results is the one measured.
     func shot(_ name: String) -> (px: [UInt8], w: Int, h: Int)? {
@@ -230,9 +237,13 @@ extension XCUIApplication {
       return grey(in: frame, of: s)
     }
     guard let a = shot("before") else { return (.max, 0, 0) }
-    let from = coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-    from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -40)), withVelocity: .slow, thenHoldForDuration: 0.6)
-    guard let b = shot("40 points on"), b.w == a.w, b.h == a.h else { return (.max, 0, 0) }
+    // A pinned notice can reach the middle of the screen at the largest text size. Start the drag above it.
+    let viewport = frame
+    let y = noticeTop.map { min(0.6, ($0 - viewport.minY - 24) / viewport.height) } ?? 0.6
+    guard y > 0 else { return (.max, 0, 0) }
+    let from = coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y))
+    from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -drag)), withVelocity: .slow, thenHoldForDuration: 0.6)
+    guard let b = shot("after \(Int(drag))-point drag"), b.w == a.w, b.h == a.h else { return (.max, 0, 0) }
     let moved = zip(a.px, b.px).map { abs(Int($0) - Int($1)) }
     let scale = CGFloat(a.w) / frame.width, w = a.w
     func sharp(_ rows: Range<Int>) -> Int {
