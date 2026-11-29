@@ -140,7 +140,7 @@ const withHarm = held => (held ? { ...held, checks: [...new Set([...held.checks,
 // Check review coverage with the gate’s loader. The small content tree contains only the candidate pages, their entities,
 // and the inputs that select their text. Read it from HEAD before any holds are written to the worktree.
 function publishedReviews(candidates, fit, previous, outgoing, run, swept = false) {
-  if (!candidates.length) return { reviews: {}, newlyVisible: [], comparedMain: [], sameMain: [], sameRun: [], needsFreshReview: [], addedMain: [], exposedBySweep: [] }
+  if (!candidates.length) return { reviews: {}, newlyVisible: [], comparedMain: [], sameMain: [], sameRun: [], needsFreshReview: [], addedMain: [], exposedBySweep: [], sameUnderSweep: [] }
   const root = mkdtempSync(join(tmpdir(), 'aq-publish-fit-'))
   const engine = fileURLToPath(new URL('../packages/engine/', import.meta.url))
   const paths = candidates.map(c => c.f)
@@ -236,22 +236,21 @@ function recoveryHolds(main, run, changed, readAt, unread, swept) {
   atAll('HEAD', paths)
   const candidates = paths.map(f => {
     const [, kind, id, lang] = FILE.exec(f)
-    return { f, kind, key: `${lang}/${kind}/${id}`, hand: manual.get(f), ours: at('HEAD', f) }
+    return { f, key: `${lang}/${kind}/${id}`, hand: manual.get(f), ours: at('HEAD', f) }
   })
-  const { reviews, newlyVisible, comparedMain, sameMain, addedMain, exposedBySweep } = publishedReviews(candidates.filter(c =>
+  const { reviews, newlyVisible, comparedMain, sameMain, addedMain, exposedBySweep, sameUnderSweep } = publishedReviews(candidates.filter(c =>
     !c.hand && at('HEAD', `${dirOf(c.f)}/entity.json`)
   ), fit, { rev: main, fit: prior }, undefined, run, swept)
   const opened = new Set(newlyVisible), compared = new Set(comparedMain), unchanged = new Set(sameMain), added = new Set(addedMain)
-  const exposed = new Set(exposedBySweep)
+  const exposed = new Set(exposedBySweep), sameSweptText = new Set(sameUnderSweep)
   const written = new Map(), harmed = new Set()
-  for (const { f, kind, key, hand, ours } of candidates) {
+  for (const { f, key, hand, ours } of candidates) {
     const review = reviews[key]
     const theirs = changed.has(f) ? at(main, f) : undefined
-    // A sweep can remove a public row and update fields the review never reads, such as alternate names.
-    // Decide additions from the old text under the new metadata, just as the gate does before it can restore that text.
-    const sameWrittenText = swept && theirs && same(read(ours, kind), read(theirs, kind))
+    // A sweep can hide a row and also edit text in that now-hidden field.
+    // Keep the page open when its remaining public text is unchanged and every line was already public.
     const mainText = theirs && (compared.has(key)
-      ? unchanged.has(key) || (sameWrittenText && !added.has(key))
+      ? unchanged.has(key) || (sameSweptText.has(key) && !added.has(key))
       : same(readAt('HEAD', f, ours), readAt(main, f, theirs)))
     const opening = !theirs || !!theirs.held || restored.has(dirOf(f)) || opened.has(key) || exposed.has(key)
     const call = !opening && !mainText ? review?.liveEdit : undefined

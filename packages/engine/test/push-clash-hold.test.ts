@@ -1066,35 +1066,41 @@ test.each(['engine', 'video recheck'] as const)('a fresh %s push checks a row ex
   expect(r.pushed.held?.checks).toEqual([])
 })
 
-test.each([['exposes', false], ['hides', false], ['exposes', true], ['hides', true]] as const)(
-  'the initial sweep %s a plant row using the gate decision (alternate names changed: %s)', (change, dedupe) => {
-    const path = 'content/plants/cay-x/entity.json'
-    const plant = JSON.parse(fixtureJson('plants/cryptocoryne-wendtii/entity.json'))
-    const entity = { ...plant, id: 'cay-x', sections: [
-      { ...plant.sections[0], source: 'youtube', html: '<ul><li>CO2 demand: Low</li><li>Slow growth</li></ul>' },
-    ] }
-    const sections = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li><li>Cây chậm lớn.</li></ul>' }
-    const exposing = change === 'exposes'
-    const hash = fitText({
-      lang: 'vi', kind: 'plants', id: 'cay-x', path: '/vi/cay/ho-ca/', title: 'Hồ cá',
-      fields: [...sectionFields(sections), { field: 'body', html: DEFAULT_BODY }], lines: [], captions: [], latinNames: [], card: [],
-    }).hash
-    const base = { sections, extra: { altNames: ['Ráy nhỏ', 'Ráy nhỏ'] },
-      files: { [path]: JSON.stringify({ ...entity, co2: exposing ? 'none' : 'optional' }) } }
-    const run = { ...base, fit: exposing ? { ...heldFor('source'), hash, part: 'P1', quote: 'Cây chậm lớn.' } : undefined,
-      files: { ...base.files, 'engine-state/run.json': '{"fixture":true}' } }
-    const r = push('plants', { base, main: base, run }, { mainDidNotMove: true, catchUp: 'sweep',
-      sweepFiles: {
-        [path]: JSON.stringify({ ...entity, co2: exposing ? 'optional' : 'none' }),
-        ...(dedupe ? { 'content/plants/cay-x/vi.json': JSON.stringify({
-          slug: 'ho-ca', name: 'Hồ cá', altNames: ['Ráy nhỏ'], sections, quality: { score: 0.9, indexable: true }, body: DEFAULT_BODY,
-        }) } : {}),
-      } })
-    expect(r.out).toContain('CODE 0')
-    expect(r.out).toContain(exposing ? 'VERIFY source' : 'VERIFY clear')
-    expect(r.page.held?.checks).toEqual(exposing ? ['source'] : undefined)
-    expect(r.page.altNames).toEqual(dedupe ? ['Ráy nhỏ'] : base.extra.altNames)
-  })
+test.each([
+  ['exposes', 'none'], ['hides', 'none'], ['exposes', 'alternate names'], ['hides', 'alternate names'],
+  ['hides', 'hidden row'], ['hides', 'visible row'],
+] as const)('the initial sweep %s a plant row using the gate decision (translation change: %s)', (change, edit) => {
+  const path = 'content/plants/cay-x/entity.json'
+  const plant = JSON.parse(fixtureJson('plants/cryptocoryne-wendtii/entity.json'))
+  const entity = { ...plant, id: 'cay-x', sections: [
+    { ...plant.sections[0], source: 'youtube', html: '<ul><li>CO2 demand: Low</li><li>Slow growth</li></ul>' },
+  ] }
+  const sections = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li><li>Cây chậm lớn.</li></ul>' }
+  const exposing = change === 'exposes'
+  const after = { ...sections }
+  if (edit === 'hidden row') after['quickFacts:youtube'] = after['quickFacts:youtube'].replace('Nhu cầu CO₂: Thấp.', 'Cây cần ít CO₂.')
+  if (edit === 'visible row') after['quickFacts:youtube'] = after['quickFacts:youtube'].replace('Cây chậm lớn.', 'Cây mọc vừa.')
+  const hash = fitText({
+    lang: 'vi', kind: 'plants', id: 'cay-x', path: '/vi/cay/ho-ca/', title: 'Hồ cá',
+    fields: [...sectionFields(sections), { field: 'body', html: DEFAULT_BODY }], lines: [], captions: [], latinNames: [], card: [],
+  }).hash
+  const base = { sections, extra: { altNames: ['Ráy nhỏ', 'Ráy nhỏ'] },
+    files: { [path]: JSON.stringify({ ...entity, co2: exposing ? 'none' : 'optional' }) } }
+  const run = { ...base, fit: exposing ? { ...heldFor('source'), hash, part: 'P1', quote: 'Cây chậm lớn.' } : undefined,
+    files: { ...base.files, 'engine-state/run.json': '{"fixture":true}' } }
+  const r = push('plants', { base, main: base, run }, { mainDidNotMove: true, catchUp: 'sweep',
+    sweepFiles: {
+      [path]: JSON.stringify({ ...entity, co2: exposing ? 'optional' : 'none' }),
+      ...(edit !== 'none' ? { 'content/plants/cay-x/vi.json': JSON.stringify({
+        slug: 'ho-ca', name: 'Hồ cá', altNames: edit === 'alternate names' ? ['Ráy nhỏ'] : base.extra.altNames, sections: after, quality: { score: 0.9, indexable: true }, body: DEFAULT_BODY,
+      }) } : {}),
+    } })
+  expect(r.out).toContain('CODE 0')
+  expect(r.out).toContain(exposing ? 'VERIFY source' : edit === 'visible row' ? 'VERIFY \n' : 'VERIFY clear')
+  expect(r.page.held?.checks).toEqual(exposing ? ['source'] : edit === 'visible row' ? [] : undefined)
+  expect(r.page.altNames).toEqual(edit === 'alternate names' ? ['Ráy nhỏ'] : base.extra.altNames)
+  expect(r.page.sections).toEqual(after)
+})
 
 test('recovery checks a tank-volume row exposed by a data-card source permission change', () => {
   const path = 'content/species/ca-x/entity.json'

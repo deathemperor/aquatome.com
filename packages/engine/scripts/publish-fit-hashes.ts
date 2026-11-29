@@ -17,7 +17,7 @@ const pages = before || Object.keys(current).length ? await load(root) : []
 const oldPages = new Map(before && pages.length ? (await load(before.root)).map(p => [fitKey(p), p]) : [])
 const runPages = new Map(runRoot && pages.length ? (await load(runRoot)).map(p => [fitKey(p), p]) : [])
 const sweepPages = new Map(sweepRoot && pages.length ? (await load(sweepRoot)).map(p => [fitKey(p), p]) : [])
-const exposedBySweep: string[] = []
+const exposedBySweep: string[] = [], sameUnderSweep: string[] = []
 const newlyVisible: string[] = [], comparedMain: string[] = [], sameMain: string[] = [], sameRun: string[] = [], needsFreshReview: string[] = [], addedMain: string[] = []
 const publicKey = (page: Page) => JSON.stringify([page.title,
   page.fields.filter(f => !f.field.startsWith('sections.references')), page.lines])
@@ -41,8 +41,10 @@ const results = pages.flatMap(page => {
         const adds = !same && publicationLines(page).some(line => !priorLines.has(line))
         if (adds) addedMain.push(key)
         const priorWithSweep = sweepPages.get(key)
-        if (adds && priorWithSweep && priorWithSweep.published !== false &&
-          publicationLines(priorWithSweep).some(line => !priorLines.has(line))) exposedBySweep.push(key)
+        if (priorWithSweep && priorWithSweep.published !== false) {
+          if (publicKey(publicationPage(priorWithSweep)) === now) sameUnderSweep.push(key)
+          if (adds && publicationLines(priorWithSweep).some(line => !priorLines.has(line))) exposedBySweep.push(key)
+        }
       }
     }
     if (runRoot) {
@@ -72,4 +74,4 @@ const results = pages.flatMap(page => {
   })
   return [[key, { checks, always: checks.filter(c => HOLD_ALWAYS.includes(c)), liveEdit }] as const]
 })
-process.stdout.write(JSON.stringify({ reviews: Object.fromEntries(results), newlyVisible, comparedMain, sameMain, sameRun, needsFreshReview, addedMain, exposedBySweep }))
+process.stdout.write(JSON.stringify({ reviews: Object.fromEntries(results), newlyVisible, comparedMain, sameMain, sameRun, needsFreshReview, addedMain, exposedBySweep, sameUnderSweep }))
