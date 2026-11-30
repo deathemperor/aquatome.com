@@ -719,19 +719,29 @@ final class PageShotsFlowTests: XCTestCase {
     capture(app, name, dark: dark, large: false, screens: 8)
   }
 
+  private func tapChatFromPage(_ app: XCUIApplication) -> Bool {
+    let entry = app.descendants(matching: .any)["chat-entry"].firstMatch
+    // At the largest text size, XCUITest can call the tall button hittable while the tab bar covers its midpoint.
+    let bar = app.tabBars.firstMatch
+    func clear() -> Bool {
+      entry.exists && entry.isHittable &&
+        entry.frame.midY < (bar.exists ? bar.frame.minY : app.windows.firstMatch.frame.maxY) - 8
+    }
+    repeatUntil(clear(), times: 12) { app.swipeUp() }
+    guard clear() else {
+      XCTFail("chat entry did not scroll clear of the tab bar")
+      return false
+    }
+    entry.tap()
+    return true
+  }
+
   /// The neon's chat: empty with its starters, the wait with its steps, then a whole answer with one of each kind of block,
   /// from its top.
   private func shootChat(_ name: String, dark: Bool = false, size: String? = nil) {
     let app = launch(dark: dark, size: size, ["-fake-accounts", "on", "-reset-fake-server", "-chat-slow", "-chat-blocks"])
     open(app, "ca neon", "Cá neon")
-    let entry = app.descendants(matching: .any)["chat-entry"].firstMatch
-    // Up until its middle, where the tap lands, is clear of the tab bar: XCUITest calls it hittable once its middle is in
-    // the window, and at the largest text the button is tall. On the split's run (17 Nov) it stopped with its top at
-    // 786 pt, the tab bar from 791: the tap landed on the tab bar and opened nothing, on both tries.
-    let bar = app.tabBars.firstMatch
-    repeatUntil(entry.exists && entry.isHittable && entry.frame.midY < (bar.exists ? bar.frame.minY : app.windows.firstMatch.frame.maxY) - 8,
-                times: 12) { app.swipeUp() }
-    entry.tap()
+    guard tapChatFromPage(app) else { return }
     let sign = app.descendants(matching: .any)["apple-sign-in"].firstMatch
     XCTAssertTrue(sign.waitForExistence(timeout: 5), "no sign-in")
     sign.tap()
@@ -753,9 +763,7 @@ final class PageShotsFlowTests: XCTestCase {
     // `-chat-report-slow`: the fake server holds a report 6 s, so "Đang gửi…" can be shot.
     let app = launch(dark: dark, size: size, ["-fake-accounts", "on", "-reset-fake-server", "-chat-blocks", "-chat-report-slow"])
     open(app, "ca neon", "Cá neon")
-    let entry = app.descendants(matching: .any)["chat-entry"].firstMatch
-    repeatUntil(entry.exists && entry.isHittable, times: 12) { app.swipeUp() }
-    entry.tap()
+    guard tapChatFromPage(app) else { return }
     let sign = app.descendants(matching: .any)["apple-sign-in"].firstMatch
     XCTAssertTrue(sign.waitForExistence(timeout: 5), "no sign-in")
     sign.tap()
