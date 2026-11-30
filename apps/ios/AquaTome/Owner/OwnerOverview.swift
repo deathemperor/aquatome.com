@@ -444,7 +444,7 @@ struct OwnerOverview: View {
 }
 
 /// Every thing that needs the owner, on a page of its own (from the Needs card): its icon by kind, level with its title
-/// on one line (up to three at the largest text), the line under it (the pages, or the source) and the readers' photos
+/// (which wraps in full at accessibility sizes), the line under it (the pages, or the source) and the readers' photos
 /// waiting as thumbnails, as the site draws them (the Design Lead, 9 Nov), each opening where it's dealt with.
 /// Nothing: one line that says so, and the owner's last action under it, opening the section it was in.
 struct OwnerNeeds: View {
@@ -480,9 +480,12 @@ struct OwnerNeeds: View {
           if i > 0 { Divider().padding(.leading, 16) }
           draw.go(n.to, AnyView(HStack(spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-              Image(systemName: Self.icon(n.kind)).font(.title3).foregroundStyle(tone.color).frame(width: 28).accessibilityHidden(true)
+              Image(systemName: Self.icon(n.kind)).font(.title3).foregroundStyle(tone.color)
+                .dynamicTypeSize(...DynamicTypeSize.large)
+                .frame(width: 28).accessibilityHidden(true)
               VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: n.text).lineLimit(size.isAccessibilitySize ? 3 : 1)
+                Text(verbatim: n.text).lineLimit(size.isAccessibilitySize ? nil : 1)
+                  .fixedSize(horizontal: false, vertical: true)
                 if let sub = n.sub { Text(verbatim: sub).font(.subheadline).foregroundStyle(.secondary) }
                 if !size.isAccessibilitySize, !n.photos.isEmpty {
                   HStack(spacing: 4) { ForEach(n.photos.prefix(2).indices, id: \.self) { OwnerImage(src: n.photos[$0]).frame(width: 36, height: 36) } }

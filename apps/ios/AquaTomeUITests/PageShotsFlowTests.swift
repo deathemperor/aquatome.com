@@ -76,7 +76,7 @@ final class PageShotsFlowTests: XCTestCase {
   func testTheOwnersDashboardInTheLargestText() { shootOwner("owner-largest", section: nil, size: largest) }
   func testTheOwnersDashboardInTheDarkInTheLargestText() { shootOwner("owner-dark-largest", section: nil, dark: true, size: largest) }
   /// The needs rows at the largest text, from the Needs you tile, which scrolls to them.
-  func testTheOwnersNeedsInTheLargestText() { shootOwner("owner-needs-largest", section: nil, size: largest, needs: true, screens: 3) }
+  func testTheOwnersNeedsInTheLargestText() { shootOwner("owner-needs-largest", section: nil, size: largest, needs: true, screens: 5) }
   func testTheOwnersDashboardWithNothingToDo() { shootOwner("owner-all-clear", section: nil, more: ["-owner-overview", "dashboard: nothing needs you"]) }
   func testTheOwnersDashboardWithNothingToDoInTheDark() {
     shootOwner("owner-all-clear-dark", section: nil, dark: true, more: ["-owner-overview", "dashboard: nothing needs you"])
@@ -728,6 +728,7 @@ final class PageShotsFlowTests: XCTestCase {
     if needs {
       app.buttons["owner-card-needs"].tap()
       XCTAssertTrue(app.buttons["owner-need"].firstMatch.waitForExistence(timeout: 10), "the Needs card's page didn't open")
+      if size == largest { checkNeedsTitlesAtTheLargestText(app) }
     }
     if bell {
       app.buttons["owner-bell"].tap()
@@ -751,6 +752,32 @@ final class PageShotsFlowTests: XCTestCase {
     if isOverview {
       let last = app.buttons.matching(identifier: "owner-page").allElementsBoundByIndex.last
       XCTAssertEqual(last?.isHittable, true, "\(name) didn't reach the last page row")
+    }
+  }
+
+  private func checkNeedsTitlesAtTheLargestText(_ app: XCUIApplication) {
+    let traits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+    let body = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits)
+    let subheadline = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits)
+    let footnote = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits)
+    let chevronFont = UIFont.systemFont(ofSize: footnote.pointSize, weight: .semibold)
+    let chevron = UIImage(systemName: "chevron.right", withConfiguration: UIImage.SymbolConfiguration(font: chevronFont))
+    for (title, subtitle) in [
+      ("2Hr Aquarist needs a browser check", "2Hr Aquarist since Wed 4 Nov, 5:00"),
+      ("5 comments held for review", "Cá neon vua · Cá betta (cá xiêm)"),
+    ] {
+      let row = app.buttons.matching(identifier: "owner-need")
+        .matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+      XCTAssertTrue(row.exists, "no Needs you row titled \(title)")
+      // The text column excludes both insets, the leading icon, both gaps and the trailing chevron.
+      let width = row.frame.width - 84 - (chevron?.size.width ?? 0)
+      let bounds = CGSize(width: width, height: .greatestFiniteMagnitude)
+      let titleHeight = (title as NSString).boundingRect(with: bounds, options: [.usesLineFragmentOrigin],
+                                                         attributes: [.font: body], context: nil).height
+      let subtitleHeight = (subtitle as NSString).boundingRect(with: bounds, options: [.usesLineFragmentOrigin],
+                                                               attributes: [.font: subheadline], context: nil).height
+      // The row has 11 points above and below the text. Allow for line-height rounding across UIKit and SwiftUI.
+      XCTAssertGreaterThanOrEqual(row.frame.height + 6, titleHeight + subtitleHeight + 22, "the row clips \(title)")
     }
   }
 
