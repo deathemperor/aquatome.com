@@ -109,7 +109,7 @@ struct AquaTomeApp: App {
 
   var body: some Scene {
     WindowGroup {
-      Group {
+      let tabs = Group {
         // v2, unless the reader went back to the old look (V2Switch): the same models and links (V2Root). iOS 17 has
         // the old look alone.
         if v2, #available(iOS 18, *) {
@@ -167,6 +167,8 @@ struct AquaTomeApp: App {
       .environment(\.openScreen) { open($0) }
       // A link for the browser (About, Privacy, "Mở trong trình duyệt"…): our copies' to the site go marked (OwnCopy).
       .environment(\.openURL, OpenURLAction { .systemAction(OwnCopy.marked($0, site: handbook.site)) })
+
+      let tabsWithAccountEvents = tabs
       // A link from a web page (the site's "Mở trong ứng dụng"): the site's page it names, as a link in a page opens.
       // Opening the app, before the index is read, it waits for it.
       .onOpenURL { url in
@@ -212,6 +214,8 @@ struct AquaTomeApp: App {
         await account.owner.check()
         await account.push.send()
       }
+
+      tabsWithAccountEvents
       .onChange(of: tanks.reminderToOpen, initial: true) {
         openPendingTankReminder()
       }
@@ -236,11 +240,11 @@ struct AquaTomeApp: App {
       .onChange(of: phase) {
         if phase == .background { lights.leave(); telemetry.leave(); master.wentAway() } else if phase == .active { lights.returned(); master.cameBack() }
         // At launch the window may come after the first apply below.
-        if phase == .active { Appearance.apply(Self.testScheme ?? appearance.scheme) }
+        if phase == .active { applyAppearance() }
       }
       // "Giao diện", app-wide at once; the page shots' dark run (PageShotsFlowTests) over it: the runner's own appearance
       // setting doesn't reach the app.
-      .onChange(of: appearance, initial: true) { Appearance.apply(Self.testScheme ?? appearance.scheme) }
+      .onChange(of: appearance, initial: true) { applyAppearance() }
       // The old look and back: v2 opens on Hôm nay (or the tab the old look had in front, V2Root.follow), as it always has.
       .onChange(of: v2) { _, on in if !on { v2Tab = .today } }
       .appIconsForTests()
@@ -260,6 +264,10 @@ struct AquaTomeApp: App {
       }
       #endif
     }
+  }
+
+  private func applyAppearance() {
+    Appearance.apply(Self.testScheme ?? appearance.scheme)
   }
 
   /// UI tests: `-dark`, the app dark whatever the phone is set to.
