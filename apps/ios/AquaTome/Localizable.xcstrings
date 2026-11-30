@@ -3279,6 +3279,50 @@
         }
       }
     },
+    "Chưa ghi số lượng": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jumlah belum dicatat"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilangan belum dicatat"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ได้ระบุจำนวน"
+          }
+        }
+      }
+    },
+    "Chưa ghi số lượng cá": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jumlah ikan belum dicatat"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilangan ikan belum dicatat"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ได้ระบุจำนวนปลา"
+          }
+        }
+      }
+    },
     "Chưa có kích thước.": {
       "localizations": {
         "id": {
@@ -23449,6 +23493,138 @@
           "stringUnit": {
             "state": "translated",
             "value": "ปลั๊กไฟนี้ไม่อยู่ในตู้ใดแล้ว"
+          }
+        }
+      }
+    },
+    "%lld loại cây": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld jenis tanaman"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld jenis tumbuhan"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ชนิดพืช"
+          }
+        }
+      }
+    },
+    "%lld thiết bị": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld perangkat"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld peranti"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld อุปกรณ์"
+          }
+        }
+      }
+    },
+    "Ít nhất %lld con · chưa ghi đủ số lượng": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setidaknya %lld ekor · jumlah belum dicatat sepenuhnya"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekurang-kurangnya %lld ekor · bilangan belum dicatat sepenuhnya"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อย่างน้อย %lld ตัว · ยังบันทึกจำนวนไม่ครบ"
+          }
+        }
+      }
+    },
+    "Ít nhất %lld con · còn cá chưa ghi số lượng": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setidaknya %lld ekor · jumlah sebagian ikan belum dicatat"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekurang-kurangnya %lld ekor · bilangan sebahagian ikan belum dicatat"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อย่างน้อย %lld ตัว · ยังไม่ได้ระบุจำนวนปลาบางชนิด"
+          }
+        }
+      }
+    },
+    "Không nên nuôi chung": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sebaiknya tidak dipelihara bersama"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak sesuai dipelihara bersama"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ควรเลี้ยงรวมกัน"
+          }
+        }
+      }
+    },
+    "quá tải %@": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kelebihan muatan %@"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "terlebih muatan %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หนาแน่นเกินไป %@"
           }
         }
       }

@@ -29,6 +29,28 @@ test('a chart with no days, only zeros or only missing days says so, with no plo
   }
 })
 
+test('a selectable weekly chart describes only recorded weeks as having a peak', () => {
+  const weeks = ['2026-10-26', '2026-11-02']
+  const chart = (values: (number | null)[]) => dayChart({
+    id: 'w', title: 'Readers', days: weeks, period: 'week', selectDay: true, series: [{ label: 'Readers', values }],
+  })
+  const missing = chart([null, null])
+  expect(missing).toContain('No weeks recorded.')
+  expect(missing).not.toContain('Highest:')
+  const recorded = chart([null, 0])
+  expect(recorded).toContain('Highest: the week of 2 Nov.')
+  expect(recorded).toContain('1 week not recorded.')
+})
+
+test('the growth peak uses the same signed total as the selected day', () => {
+  const html = dayChart({
+    id: 'g', title: 'Growth', days: days(2), lanes: 'growth',
+    series: [{ label: 'Fish', values: [10, 5] }, { label: 'Plants', values: [-9, 0] }],
+  })
+  expect(cols(html).map(column => column.v)).toEqual([['1'], ['5']])
+  expect(html).toContain('Highest: 2 Nov.')
+})
+
 test('one day: one column centred, its readout and table row; the period total reads first', () => {
   const html = dayChart({ id: 'one', title: 'One day', days: days(1), series: [{ label: 'Calls', values: [7] }] })
   expect(cols(html)).toEqual([{ cls: '', d: 'Mon 2 Nov', v: ['7'] }])
