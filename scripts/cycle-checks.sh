@@ -338,7 +338,7 @@ archive_mac_batch() (
     git -C "$stage/repo" bundle create "$stage/batch.bundle" "${revisions[@]}" &&
     git bundle verify "$stage/batch.bundle" >/dev/null &&
     mv -f -- "$stage/batch.bundle" "$bundle" || return 1
-  log "archived $1 at $saved in $bundle"
+  log "archived $1 at $saved in $bundle" >&2
 )
 
 record_mac_batch() {
