@@ -156,15 +156,15 @@ final class TankCare {
       let obsolete = pending.map(\.identifier).filter { $0.hasPrefix(Self.noticePrefix) && !ids.contains($0) }
       center.removePendingNotificationRequests(withIdentifiers: obsolete)
       center.removeDeliveredNotifications(withIdentifiers: detached)
-      for item in future {
+      for reminder in future {
         // Add by stable id. Submitting on the main actor keeps a later refresh or cancel ordered after this one.
         let content = UNMutableNotificationContent()
-        content.title = String(localized: item.kind.title.inApp)
-        content.body = names[item.tankID] ?? ""
-        content.userInfo = [Self.tankKey: item.tankID]
+        content.title = String(localized: reminder.kind.title.inApp)
+        content.body = names[reminder.tankID] ?? ""
+        content.userInfo = [Self.tankKey: reminder.tankID]
         content.sound = .default
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, item.due.timeIntervalSince(now)), repeats: false)
-        center.add(UNNotificationRequest(identifier: Self.noticeID(item), content: content, trigger: trigger)) { error in
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, reminder.due.timeIntervalSince(now)), repeats: false)
+        center.add(UNNotificationRequest(identifier: Self.noticeID(reminder), content: content, trigger: trigger)) { error in
           guard error != nil else { return }
           Task { @MainActor [weak self] in
             if self?.refreshID == current { self?.schedulingFailed = true }
@@ -220,15 +220,15 @@ struct TankCareSection: View {
     let items = care.items.filter { $0.tankID == tank.id }
       .sorted { ($0.finished ? 1 : 0, $0.due, $0.id.uuidString) < ($1.finished ? 1 : 0, $1.due, $1.id.uuidString) }
     Section {
-      ForEach(items) { item in
-        Button { edit(item) } label: {
+      ForEach(items) { reminder in
+        Button { edit(reminder) } label: {
           HStack {
             VStack(alignment: .leading, spacing: 2) {
-              Text(item.kind.title.inApp).foregroundStyle(.primary)
-              if item.finished {
+              Text(reminder.kind.title.inApp).foregroundStyle(.primary)
+              if reminder.finished {
                 Text("Đã làm").font(.subheadline).foregroundStyle(.secondary)
               } else {
-                TankReminderDueDate(due: item.due)
+                TankReminderDueDate(due: reminder.due)
               }
             }
             Spacer()
