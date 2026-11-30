@@ -468,6 +468,11 @@ test('an inner table row does not inherit an outer row’s copper product', () =
   expect(found('harm', html)).toEqual(['CuSO4 1,5 ppm'])
 })
 
+test('the harm check reads a caption in a nested table', () => {
+  const html = '<table><tr><td>Thuốc</td><td><table><caption>Dùng CuSO4 1,5 ppm.</caption><tr><td>Liều lượng</td></tr></table></td></tr></table>'
+  expect(found('harm', html)).toEqual(['CuSO4 1,5 ppm'])
+})
+
 test('a loose inline run keeps the visible number and changes the fit hash', () => {
   const separate = fitText(page('<p>Bể 1</p><p>20 lít</p>'))
   const inline = fitText(page('Bể 1<strong>20 lít</strong>'))

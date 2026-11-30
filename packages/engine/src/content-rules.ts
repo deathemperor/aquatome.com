@@ -85,8 +85,8 @@ export function blocks(html: string, { includeLooseText = false, tableRows = fal
         if (marked.has(node)) {
           flush()
           addElement(node)
-          // An inner table's rows are separate clauses even when the outer row also has text.
-          if (node.rawTagName === 'tr') node.querySelectorAll('tr').forEach(addElement)
+          // The outer row excludes nested tables. Check their captions and rows separately.
+          if (node.rawTagName === 'tr') node.querySelectorAll('caption, tr').forEach(addElement)
           return
         }
         // Inline markup does not divide words or numbers. Block boundaries still separate their text.
