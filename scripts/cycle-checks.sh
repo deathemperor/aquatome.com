@@ -308,12 +308,56 @@ archive_video_recheck_ref() {
     printf '%s\n' "$archive" > "$temp" && mv -f -- "$temp" "$link" || return 1
   fi
 }
-# HEAD, or commit $2, on branch $1, and in the cloud on GitHub's branch of that name.
+# Mac batches may contain text that did not pass its checks. Keep the archive off the public remote and outside the
+# engine checkout. A temporary repository borrows the objects, so bundling does not need to write a ref in the clone.
+archive_mac_batch() (
+  engine_clone || return 0
+  case "$1" in held/*|kept/*) ;; *) return 0 ;; esac
+  local ref="refs/heads/$1" saved objects format directory bundle stage base checkout
+  local -a revisions
+  git check-ref-format "$ref" && saved=$(git rev-parse --verify "$2^{commit}") &&
+    objects=$(git rev-parse --path-format=absolute --git-path objects) &&
+    format=$(git rev-parse --show-object-format) && checkout=$(pwd -P) || return 1
+  directory="$HOME/.cache/aquatome/engine-batch-bundles/$1"
+  umask 077
+  mkdir -p -- "$directory" && directory=$(cd "$directory" && pwd -P) || return 1
+  case "$directory/" in "$checkout/"*) return 1 ;; esac
+  bundle="$directory/$saved.bundle"
+  if [ -s "$bundle" ] && [ "$(git bundle list-heads "$bundle" "$ref")" = "$saved $ref" ]; then return 0; fi
+
+  revisions=("$ref")
+  if base=$(git rev-parse --verify 'origin/main^{commit}' 2>/dev/null); then
+    if git merge-base --is-ancestor "$saved" "$base"; then base=$(git rev-parse --verify "$saved^" 2>/dev/null) || base=; fi
+    [ -z "$base" ] || revisions+=("^$base")
+  fi
+  stage=$(mktemp -d "$directory/.bundle.XXXXXXXX") || return 1
+  trap 'rm -r -- "$stage"' EXIT
+  git init -q --bare --object-format="$format" "$stage/repo" || return 1
+  printf '%s\n' "$objects" > "$stage/repo/objects/info/alternates" || return 1
+  git -C "$stage/repo" update-ref "$ref" "$saved" &&
+    git -C "$stage/repo" bundle create "$stage/batch.bundle" "${revisions[@]}" &&
+    git bundle verify "$stage/batch.bundle" >/dev/null &&
+    mv -f -- "$stage/batch.bundle" "$bundle" || return 1
+  log "archived $1 at $saved in $bundle"
+)
+
+record_mac_batch() {
+  archive_mac_batch "$1" "$2" || { log "could not archive $1 at $2"; return 1; }
+}
+
+# HEAD or commit $2 goes on branch $1, with a verified bundle on the Mac or a pushed ref in the cloud.
 keep_branch() {
+  local saved
+  saved=$(git rev-parse --verify "${2:-HEAD}^{commit}") || return 1
+  if ! record_mac_batch "$1" "$saved"; then
+    # A storage error leaves a named emergency ref even if the next run resets main. It is outside the publish queues.
+    git update-ref "refs/aquatome/unarchived/$1/$saved" "$saved" && log "kept $saved locally for manual recovery after the archive failure"
+    return 1
+  fi
   if [ "${3:-}" = new ]; then
-    git branch -q "$1" "${2:-HEAD}"
+    git branch -q "$1" "$saved"
   else
-    git branch -q -f "$1" "${2:-HEAD}"
+    git branch -q -f "$1" "$saved"
   fi || return 1
   engine_cloud || return 0
   net git push -q origin "refs/heads/$1:refs/heads/$1" || { log "$1 couldn't be pushed to GitHub: this run's work is lost with the runner"; return 1; }
@@ -343,6 +387,7 @@ move_branch() {
         saved=$(video_recheck_recovery_commit "$original") || return 1
       ;;
   esac
+  record_mac_batch "$2" "$saved" || return 1
   if engine_cloud; then net git push -q --atomic --force-with-lease="refs/heads/$2:" origin "$saved:refs/heads/$2" ":refs/heads/$1" || return 1; fi
   git branch -q "$2" "$saved" || return 1
   git branch -q -D "$1" || { git branch -q -D "$2"; return 1; }
@@ -350,12 +395,14 @@ move_branch() {
 # `rename_branch <from> <to>`: the same work under another name (its count, count_outs), and in the cloud GitHub's in one
 # push, both or neither; never over a branch that exists.
 rename_branch() {
+  record_mac_batch "$2" "refs/heads/$1" || return 1
   if engine_cloud; then net git push -q --atomic --force-with-lease="refs/heads/$2:" origin "refs/heads/$1:refs/heads/$2" ":refs/heads/$1" || return 1; fi
   git branch -q -m "$1" "$2"
 }
 # `copy_branch <from> <to>`: <from>'s work under a second name as well, and in the cloud on GitHub too; never over a branch
 # that exists.
 copy_branch() {
+  record_mac_batch "$2" "refs/heads/$1" || return 1
   if engine_cloud; then net git push -q --force-with-lease="refs/heads/$2:" origin "refs/heads/$1:refs/heads/$2" || return 1; fi
   git branch -q "$2" "$1"
 }
