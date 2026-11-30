@@ -133,7 +133,7 @@ struct AquaTomeApp: App {
       .id(language.code)
       // The account and the app's settings: a sheet from the profile button on every tab (ProfileButton), as the App
       // Store's is, not a tab of its own.
-      .sheet(isPresented: $showingAccount) { AccountView() }
+      .sheet(isPresented: $showingAccount, onDismiss: openPendingTankReminder) { AccountView() }
       // The tab bar stays whole and where it is on every screen, as the App Store's does, with iOS's own glass and the soft
       // fade of what scrolls under it (the owner, 7 Nov).
       .tabBarNeverMinimizes()
@@ -213,7 +213,7 @@ struct AquaTomeApp: App {
         await account.push.send()
       }
       .onChange(of: tanks.reminderToOpen, initial: true) {
-        if let tank = tanks.care.routeNotification(in: tanks.tanks) { open(.tanks(tank)) }
+        openPendingTankReminder()
       }
       // The owner's notifications turned on here: this launch's token, sent once the owner is known (OwnerPush).
       .task {
@@ -324,6 +324,18 @@ struct AquaTomeApp: App {
     } catch { /* An interrupted test does not leave its gate running. */ }
   }
   #endif
+
+  private func openPendingTankReminder() {
+    guard let target = tanks.reminderToOpen else { return }
+    if showingAccount {
+      guard tanks.tanks.contains(where: { $0.id == target.tankID }),
+            tanks.care.items.contains(where: { $0.id == target.id && $0.tankID == target.tankID }) else { return }
+      // Leave the reminder pending until Tài khoản has finished dismissing.
+      showingAccount = false
+    } else if let tank = tanks.care.routeNotification(in: tanks.tanks) {
+      open(.tanks(tank))
+    }
+  }
 
   private func open(_ screen: AppScreen) {
     // Any screen but the sheet itself opens under it: the sheet goes first.

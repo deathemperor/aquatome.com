@@ -7,7 +7,9 @@ import WebKit
 /// when it signs in with this address.
 struct EmailSignIn: View {
   @Environment(AccountModel.self) private var account
+  @Environment(TanksModel.self) private var tanks
   @Environment(\.dismiss) private var dismiss
+  @State private var formToken = UUID()
   @State private var address = ""
   @State private var code = ""
   /// The check's token: one per code asked for.
@@ -71,8 +73,14 @@ struct EmailSignIn: View {
         ToolbarItem(placement: .cancellationAction) { Button("Hủy") { dismiss() } }
       }
     }
-    .onAppear { account.emailOpened() }
-    .onDisappear { account.emailClosed() }
+    .onAppear {
+      tanks.care.showTankForm(formToken)
+      account.emailOpened()
+    }
+    .onDisappear {
+      account.emailClosed()
+      tanks.care.closeTankForm(formToken)
+    }
   }
 
   private func send() {

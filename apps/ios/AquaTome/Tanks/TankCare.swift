@@ -342,10 +342,12 @@ struct TankReminderEditor: View {
   let saved: Bool
   let edited: () -> Void
   private let originalDue: Date
+  private let originalNotify: Bool
 
   init(item: TankReminder, saved: Bool, edited: @escaping () -> Void) {
     _item = State(initialValue: item)
     originalDue = item.due
+    originalNotify = item.notify
     self.saved = saved
     self.edited = edited
   }
@@ -384,7 +386,7 @@ struct TankReminderEditor: View {
           ForEach(TankReminder.Repeat.allCases, id: \.self) { interval in Text(interval.title.inApp).tag(interval) }
         }
         .accessibilityIdentifier("tank-reminder-repeat")
-        Toggle("Nhắc qua thông báo", isOn: $item.notify)
+        Toggle("Nhắc qua thông báo", isOn: notificationSelection)
           .accessibilityIdentifier("tank-reminder-notify")
         if let last = item.lastDone {
           LabeledContent("Lần làm gần nhất", value: last.formatted(.dateTime.day().month().year().hour().minute().locale(.app)))
@@ -437,6 +439,17 @@ struct TankReminderEditor: View {
     }
   }
 
+  private var notificationSelection: Binding<Bool> {
+    Binding { item.notify } set: { notify in
+      let now = Date.now
+      if notify && reminderForSave(at: now).due <= now {
+        dateExpired = true
+        return
+      }
+      item.notify = notify
+    }
+  }
+
   private var dateControl: some View {
     DatePicker("Ngày nhắc", selection: dueSelection, displayedComponents: .date)
       .datePickerStyle(.compact).labelsHidden()
@@ -451,16 +464,24 @@ struct TankReminderEditor: View {
 
   private func save() {
     let now = Date.now
-    guard item.due > now || (saved && item.due == originalDue) else {
+    let reminder = reminderForSave(at: now)
+    let enablingNotifications = reminder.notify && !originalNotify
+    let keepingDue = saved && reminder.due == originalDue
+    guard reminder.due > now || (keepingDue && !enablingNotifications) else {
       dateExpired = true
+      if enablingNotifications { item.notify = false }
       return
     }
-    var edited = item
-    if edited.finished {
-      if edited.due != originalDue { edited.reopen() }
-      else { edited.resumeRecurrence(at: now, in: .current) }
+    finish { try tanks.care.save(reminder, tanks: tanks.tanks) }
+  }
+
+  private func reminderForSave(at now: Date) -> TankReminder {
+    var reminder = item
+    if reminder.finished {
+      if reminder.due != originalDue { reminder.reopen() }
+      else { reminder.resumeRecurrence(at: now, in: .current) }
     }
-    finish { try tanks.care.save(edited, tanks: tanks.tanks) }
+    return reminder
   }
 
   #if DEBUG

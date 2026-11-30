@@ -429,6 +429,7 @@ final class TanksFlowTests: XCTestCase {
     let error = app.staticTexts["tank-reminder-future-required"]
     XCTAssertTrue(error.waitForExistence(timeout: 5), "an expired reminder was accepted")
     XCTAssertEqual(error.label, "Chọn thời gian nhắc trong tương lai.")
+    XCTAssertEqual(notify.value as? String, "0", "the expired reminder must leave notifications off")
     let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
     shot.name = "tank-reminder-expired"
     shot.lifetime = .keepAlways
@@ -436,6 +437,80 @@ final class TanksFlowTests: XCTestCase {
     app.buttons["Hủy"].tap()
     XCTAssertTrue(add.waitForExistence(timeout: 5))
     XCTAssertFalse(app.buttons["tank-reminder"].exists)
+  }
+
+  func testEnablingNotificationsOnAnOverdueReminderKeepsTheSwitchOff() {
+    let app = launch("-seed-tanks", "two", "-seed-tank-reminders", "-tank-reminder-notifications-off")
+    app.buttons["tank"].firstMatch.tap()
+    let row = app.buttons.matching(identifier: "tank-reminder")
+      .matching(NSPredicate(format: "label CONTAINS %@", "Quá hạn")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: row).isHittable)
+    row.tap()
+    let notify = app.switches["tank-reminder-notify"]
+    let save = app.buttons["tank-reminder-save"]
+    XCTAssertTrue(notify.waitForExistence(timeout: 5))
+    XCTAssertEqual(notify.value as? String, "1")
+    let control = notify.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5))
+    control.tap()
+    XCTAssertEqual(notify.value as? String, "0")
+    save.tap()
+    XCTAssertTrue(save.waitForNonExistence(timeout: 5))
+
+    XCTAssertTrue(app.scrolledDown(to: row).isHittable)
+    row.tap()
+    XCTAssertTrue(notify.waitForExistence(timeout: 5))
+    XCTAssertEqual(notify.value as? String, "0")
+    control.tap()
+    let error = app.staticTexts["tank-reminder-future-required"]
+    XCTAssertTrue(error.waitForExistence(timeout: 5))
+    XCTAssertEqual(error.label, "Chọn thời gian nhắc trong tương lai.")
+    XCTAssertEqual(notify.value as? String, "0")
+    XCTAssertTrue(save.exists)
+
+    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    shot.name = "overdue-reminder-notice-stays-off"
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
+  func testTankReminderWaitsUntilEmailVerificationFinishes() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch(openTanks: false, "-fake-accounts", "on", "-reset-fake-server", "-seed-tanks", "two",
+                     "-seed-tank-reminders", "-test-gates", gates.path, "-open-tank-reminder-on-gate")
+    app.openAccount()
+    app.scrollToAndTap("email-sign-in")
+    let address = "reader@example.com"
+    type(app, "email-address", address)
+    let send = app.buttons["send-code"]
+    let enabled = NSPredicate(format: "isEnabled == true")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: enabled, object: send)], timeout: 5), .completed)
+    send.tap()
+    let code = app.textFields["email-code"]
+    XCTAssertTrue(code.waitForExistence(timeout: 5))
+    code.typeText("123")
+    deliverReminder(gates)
+    let reminder = app.buttons["tank-reminder-kind"]
+    XCTAssertFalse(reminder.exists, "the reminder dismissed email verification")
+    XCTAssertEqual(code.value as? String, "123")
+    let recipient = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", address)).firstMatch
+    XCTAssertTrue(recipient.exists)
+    XCTAssertTrue(app.keyboards.firstMatch.exists)
+
+    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    shot.name = "email-verification-with-queued-reminder"
+    shot.lifetime = .keepAlways
+    add(shot)
+
+    code.typeText("456")
+    app.buttons["verify-code"].tap()
+    XCTAssertTrue(reminder.waitForExistence(timeout: 10))
+    XCTAssertTrue((reminder.value as? String) == "Cắt tỉa cây" || reminder.label.contains("Cắt tỉa cây"))
+    app.buttons["Hủy"].tap()
+    XCTAssertTrue(app.navigationBars["Bể 60"].waitForExistence(timeout: 5))
+    app.pageBack.tap()
+    app.openAccount()
+    XCTAssertTrue(app.staticTexts["account-status"].waitForExistence(timeout: 5), "the email sign-in did not finish")
   }
 
   func testADeletedNotificationTargetLeavesTheOpenTankInPlace() {
@@ -579,11 +654,11 @@ final class TanksFlowTests: XCTestCase {
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: received, object: nil)], timeout: timeout), .completed)
   }
 
-  private func launch(reset: Bool = true, _ args: String...) -> XCUIApplication {
+  private func launch(reset: Bool = true, openTanks: Bool = true, _ args: String...) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook"] + (reset ? ["-reset-defaults"] : []) + args
     app.launchForFlow()
-    app.openTab("Bể của tôi")
+    if openTanks { app.openTab("Bể của tôi") }
     return app
   }
 
