@@ -29,7 +29,7 @@ if [ "$PART" = sf ] && [ -n "${ENGINE_ARGS:-}" ]; then log "targeted run: the pa
 deploy() { gh workflow run deploy.yml -R "${GITHUB_REPOSITORY:-deathemperor/aquatome.com}" --ref main; }
 # Push this part's commit on top of whatever landed during the run (code, the other parts' content).
 push() {
-  local main run moved
+  local main run moved before_sweep
   for _ in 1 2 3; do
     # main: the commit this work sits on, not the last main fetched, which a fetch before this pull (catch_up's, stopped
     # after its fetch) may have moved: swept_pull then sees main's commits come in (a reader's catch, 16 Nov).
@@ -42,15 +42,18 @@ push() {
       # follows the record that won (main_holds); then checked again (verify_cycle: the tests).
       if net git pull -q --rebase -X theirs; then
         replan_merged "$clash"
-        main_holds "$run" || true
-        sweep_merged
+        main_holds "$run" || [ $? = 1 ] || { keep_lost_push "$PART" "main's holds couldn't be compared" "$run"; return 1; }
+        before_sweep=$(git rev-parse HEAD) || return 1
+        sweep_merged || { keep_lost_push "$PART" "the merge sweep failed" "$run"; return 1; }
+        main_holds "$run" "$before_sweep" sweep || [ $? = 1 ] || { keep_lost_push "$PART" "the swept holds couldn't be compared" "$run"; return 1; }
         verify_cycle || { keep_unpublished "$PART"; log "build/tests failed after that merge, not publishing"; return 1; }
       else
         git rebase --abort 2>/dev/null || true
       fi
     else
-      main_holds "$run" || moved=1
-      if ! swept_pull "$main" || [ -n "$moved" ]; then
+      main_holds "$run" || case $? in 1) moved=1 ;; *) keep_lost_push "$PART" "main's holds couldn't be compared" "$run"; return 1 ;; esac
+      swept_pull "$main" "$run" || case $? in 1) moved=1 ;; *) keep_lost_push "$PART" "the merge sweep or its hold comparison failed" "$run"; return 1 ;; esac
+      if [ -n "$moved" ]; then
         verify_cycle || { keep_unpublished "$PART"; log "build/tests failed after the sweep on main's changes, not publishing"; return 1; }
       fi
     fi
@@ -504,8 +507,11 @@ git commit -q -m "content: engine $PART $(date -u +%F)"
 # Checked on top of main as it is now (catch_up), not as it was when the cycle started hours ago: the suite must pass
 # (verify_cycle; deploy.yml builds the real site before it goes live). A commit that fails twice is held, unpublished,
 # unless its tests only ran out of time: then it's kept, and the next cycle publishes it first (keep_unpublished).
-catch_up
-sweep_merged
+ran=$(git rev-parse HEAD)
+catch_up || { keep_lost_push "$PART" "main's holds couldn't be compared" "$ran"; exit 1; }
+before_sweep=$(git rev-parse HEAD) || exit 1
+sweep_merged || { keep_lost_push "$PART" "the merge sweep failed" "$ran"; exit 1; }
+main_holds "$ran" "$before_sweep" sweep || [ $? = 1 ] || { keep_lost_push "$PART" "the swept holds couldn't be compared" "$ran"; exit 1; }
 if ! verify_cycle; then
   keep_unpublished "$PART"
   log "build/tests failed, not publishing (see $TEST_LOG)"; exit 1
