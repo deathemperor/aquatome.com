@@ -740,7 +740,7 @@ final class PageShotsFlowTests: XCTestCase {
         || app.buttons.matching(identifier: "owner-page").firstMatch.exists
     } : needs ? { app.buttons["owner-need"].firstMatch.exists } : nil
     capture(app, name, dark: dark, large: size != nil || bell, screens: screens ?? (bell ? 1 : size != nil ? 30 : 16),
-            x: 0.025, staysOn: onScreen, swipe: isOverview) {
+            x: 0.025, staysOn: onScreen, swipe: isOverview || needs) {
       if isOverview && size == nil && fitCards {
         let cost = app.buttons["owner-card-cost"]
         let window = app.windows.firstMatch.frame

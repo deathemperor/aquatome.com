@@ -9,6 +9,48 @@ import XCTest
 final class OwnerFlowTests: XCTestCase {
   override func setUp() { continueAfterFailure = false }
 
+  func testNeedsYouOpensLoadedRowsOfflineAndOnlyShowsAnErrorAfterRefresh() throws {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch(overview: nil, "-test-gates", gates.path)
+    signIn(app)
+    open(app, "owner-dashboard")
+    let needs = card(app, "needs")
+    gates.open("owner-dashboard-offline")
+    needs.tap()
+    let rows = app.buttons.matching(identifier: "owner-need")
+    XCTAssertTrue(app.navigationBars["Needs you"].waitForExistence(timeout: 10))
+    XCTAssertEqual(rows.count, 5)
+    let problem = app.staticTexts["owner-message"]
+    let retry = app.buttons["owner-again"]
+    XCTAssertFalse(problem.waitForExistence(timeout: 3), "opening the loaded rows triggered a network error")
+    XCTAssertFalse(retry.exists)
+
+    let loaded = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    loaded.name = "needs-you-loaded-offline"
+    loaded.lifetime = .keepAlways
+    add(loaded)
+
+    let scroll = app.scrollViews["owner-section-scroll"]
+    let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.28))
+    let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.78))
+    start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+    XCTAssertTrue(problem.waitForExistence(timeout: 5))
+    XCTAssertEqual(problem.label, "Couldn’t refresh")
+    XCTAssertEqual(retry.label, "Retry")
+    XCTAssertEqual(rows.count, 5)
+
+    let refresh = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    refresh.name = "needs-you-refresh-failed"
+    refresh.lifetime = .keepAlways
+    add(refresh)
+
+    try FileManager.default.removeItem(at: URL(fileURLWithPath: gates.path).appending(path: "owner-dashboard-offline"))
+    retry.tap()
+    XCTAssertTrue(problem.waitForNonExistence(timeout: 5))
+    XCTAssertEqual(rows.count, 5)
+  }
+
   /// The first screen as Design's board has it (14-15 Nov): five cards, each one tap into its page, then every page.
   func testTheOverviewShowsItsCardsAndEachOpensItsPage() {
     let app = launch()

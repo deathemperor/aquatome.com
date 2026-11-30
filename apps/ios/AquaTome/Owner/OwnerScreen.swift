@@ -39,7 +39,10 @@ struct OwnerScreen: View {
         VStack(alignment: .leading, spacing: 10) {
           if let problem {
             Text(verbatim: problem).foregroundStyle(.red).accessibilityIdentifier("owner-message")
-            if let again { Button { Task { await again() } } label: { Text(verbatim: "Try again") }.buttonStyle(.bordered).accessibilityIdentifier("owner-again") }
+            if let again {
+              Button { Task { await again() } } label: { Text(verbatim: needs ? "Retry" : "Try again") }
+                .buttonStyle(.bordered).accessibilityIdentifier("owner-again")
+            }
           }
           if shown, key.isEmpty, let d = owner.dashboard {
             if needs { OwnerNeeds(dashboard: d, draw: draw) } else { OwnerOverview(dashboard: d, draw: draw) }
@@ -53,6 +56,8 @@ struct OwnerScreen: View {
         .padding(.bottom)
       }
       .accessibilityIdentifier(overview ? "owner-overview-scroll" : "owner-section-scroll")
+      .scrollBounceBehavior(needs ? .always : .automatic, axes: .vertical)
+      .refreshable { await load() }
       .clearOfOwnerReport(overview ? [] : .bottom)
       .background(Color(uiColor: .systemGroupedBackground))
       // Read the first time: at the heading the link named.
@@ -91,8 +96,9 @@ struct OwnerScreen: View {
     }
     // Two switches: a sheet of their height, the whole screen only at the largest text.
     .sheet(isPresented: $bell) { OwnerDelivery().presentationDetents(size.isAccessibilitySize ? [.large] : [.medium]).ownerScreen("sheet report-delivery") }
-    .refreshable { await load() }
-    .task(id: "\(at ?? "")|\(period ?? "")|\(owner.era)|\(shown)") { await load() }
+    .task(id: "\(at ?? "")|\(period ?? "")|\(owner.era)|\(shown)") {
+      if !hasLoadedNeeds { await load() }
+    }
     // Another account, a sign-out, the session over: what this screen read goes with it.
     .onChange(of: owner.era) { section = nil }
     .confirmationDialog(Text(verbatim: "This can't be undone."), isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
@@ -104,6 +110,7 @@ struct OwnerScreen: View {
 
   /// The Needs card's page: the overview's needs, read with it.
   private var needs: Bool { key.isEmpty && anchor == OwnerNeeds.anchor }
+  private var hasLoadedNeeds: Bool { needs && account.owner.dashboard != nil }
 
   private func load() async {
     reading?.cancel()
@@ -156,7 +163,8 @@ struct OwnerScreen: View {
     case .signedOut?, .notFound?: section = nil
     default: break
     }
-    problem = said
-    again = (e as? OwnerError)?.passes == true ? retry : nil
+    let canRetry = (e as? OwnerError)?.passes == true
+    problem = hasLoadedNeeds && canRetry ? "Couldn’t refresh" : said
+    again = canRetry ? retry : nil
   }
 }
