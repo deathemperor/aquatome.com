@@ -9,27 +9,31 @@ import SwiftUI
 struct OwnerOverview: View {
   let dashboard: Owner.Dashboard
   let draw: OwnerDraw
+  let compact: Bool
   @Environment(\.dynamicTypeSize) private var size
 
   /// The rows of what needs the owner the card shows; the rest are on its page.
   static let needsShown = 3
+  private var cardPadding: CGFloat { compact ? 8 : 12 }
 
   var body: some View {
     let d = dashboard
     VStack(alignment: .leading, spacing: 10) {
-      if let at = d.asOf {
-        Text(verbatim: Self.read(at, tz: d.tz)).font(.subheadline).foregroundStyle(.secondary)
-          .padding(.horizontal, 4).padding(.top, size.isAccessibilitySize ? 0 : -10)
+      VStack(alignment: .leading, spacing: compact ? 6 : 10) {
+        if let at = d.asOf {
+          Text(verbatim: Self.read(at, tz: d.tz)).font(.subheadline).foregroundStyle(.secondary)
+            .padding(.horizontal, 4).padding(.top, compact || size.isAccessibilitySize ? 0 : -10)
+        }
+        needsCard(d)
+        if let p = d.publishing { pagesCard(p, d) }
+        if size.isAccessibilitySize {
+          readersCard(d)
+          shippedCard(d)
+        } else {
+          Grid(horizontalSpacing: 10) { GridRow { readersCard(d); shippedCard(d) } }
+        }
+        costCard(d)
       }
-      needsCard(d)
-      if let p = d.publishing { pagesCard(p, d) }
-      if size.isAccessibilitySize {
-        readersCard(d)
-        shippedCard(d)
-      } else {
-        Grid(horizontalSpacing: 10) { GridRow { readersCard(d); shippedCard(d) } }
-      }
-      costCard(d)
       if !d.pages.isEmpty {
         Text(verbatim: "Everything else".uppercased()).font(.footnote).foregroundStyle(.secondary)
           .padding(.horizontal, 16).padding(.top, 8)
@@ -78,7 +82,7 @@ struct OwnerOverview: View {
       content()
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .ownerCard()
+    .ownerCard(verticalPadding: cardPadding, minHeight: compact ? 44 : nil)
     .contentShape(.rect)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(verbatim: said))
@@ -362,7 +366,7 @@ struct OwnerOverview: View {
     else { to = section("nhan-dien-ca", d) }
     guard let tile else { return AnyView(EmptyView()) }
     let said = OwnerDraw.said(tile.label, tile.value, tile.sub)
-    let row = HStack(alignment: .firstTextBaseline, spacing: 10) {
+    let row = HStack(alignment: .firstTextBaseline, spacing: compact ? 4 : 10) {
       Text(verbatim: tile.label).font(.subheadline.weight(.semibold))
       Text(verbatim: tile.value).font(.subheadline.weight(.semibold)).monospacedDigit()
       if let s = tile.sub { Text(verbatim: s).font(.footnote).foregroundStyle(.secondary) }
@@ -381,7 +385,7 @@ struct OwnerOverview: View {
         if to != nil { OwnerRow.chevron }
       }
     }
-    .ownerCard()
+    .ownerCard(verticalPadding: cardPadding, minHeight: compact ? 44 : nil)
     .contentShape(.rect)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(verbatim: said))

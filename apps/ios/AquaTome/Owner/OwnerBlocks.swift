@@ -189,11 +189,10 @@ struct OwnerFigures: View {
 }
 
 extension View {
-  /// On a card of the grouped background, as an inset list's rows are: 12 pt in at the top and bottom, 14 at the sides
-  /// (Design, 15 Nov: so the first screen's five cards end above the home indicator at size L; every card takes it).
-  func ownerCard(padded: Bool = true) -> some View {
-    padding(.vertical, padded ? 12 : 0).padding(.horizontal, padded ? 14 : 0)
-      .frame(maxWidth: .infinity, alignment: .leading)
+  /// A card on the grouped background, with 14 pt at the sides and 12 pt vertically by default.
+  func ownerCard(padded: Bool = true, verticalPadding: CGFloat = 12, minHeight: CGFloat? = nil) -> some View {
+    padding(.vertical, padded ? verticalPadding : 0).padding(.horizontal, padded ? 14 : 0)
+      .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
       .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
   }
 }

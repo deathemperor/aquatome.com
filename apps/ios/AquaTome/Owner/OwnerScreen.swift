@@ -1,6 +1,7 @@
 import AccountSync
 import Handbook
 import SwiftUI
+import UIKit
 
 /// The overview ("") or a section. The overview is drawn as its cards (OwnerOverview.swift), with a bell in the bar for
 /// the daily report's delivery, and its Needs card's page from the same reply (anchor "needs"); a section block by block
@@ -25,12 +26,14 @@ struct OwnerScreen: View {
   @State private var asking: Owner.Action?
   @State private var bell = false
   @Environment(\.dynamicTypeSize) private var size
+  @State private var shortViewport = false
   /// The read in flight: a newer one cancels it, so an older answer never lands last.
   @State private var reading: Task<Void, Never>?
 
   var body: some View {
     let owner = account.owner
     let overview = key.isEmpty && !needs
+    let compactOverview = overview && shortViewport && !size.isAccessibilitySize
     let shown = owner.isOwner == true && account.user != nil
     let draw = OwnerDraw(key: key, period: section?.period, working: working, run: run, send: send, open: { at = $0 },
                          item: { handbook.item(at: $0) ?? handbook.item(at: "/vi" + $0) }, site: owner.page)
@@ -45,7 +48,8 @@ struct OwnerScreen: View {
             }
           }
           if shown, key.isEmpty, let d = owner.dashboard {
-            if needs { OwnerNeeds(dashboard: d, draw: draw) } else { OwnerOverview(dashboard: d, draw: draw) }
+            if needs { OwnerNeeds(dashboard: d, draw: draw) }
+            else { OwnerOverview(dashboard: d, draw: draw, compact: compactOverview) }
           } else if shown, !key.isEmpty, let s = section {
             ForEach(s.blocks.indices, id: \.self) { draw.block(s.blocks[$0]) }
           } else if shown && problem == nil {
@@ -63,10 +67,13 @@ struct OwnerScreen: View {
       // Read the first time: at the heading the link named.
       .onChange(of: section == nil) { if let anchor { proxy.scrollTo(anchor, anchor: .top) } }
     }
-    .modifier(ClearUnderLargeTitle(ground: Color(.systemGroupedBackground)))
+    .background {
+      if overview { DashboardViewport { shortViewport = $0 } }
+    }
+    .modifier(ClearUnderLargeTitle(ground: Color(.systemGroupedBackground), startsInline: compactOverview))
     .navigationTitle(Text(verbatim: needs ? owner.dashboard?.tiles.first { $0.key == "needs" }?.label ?? "Needs you"
                           : key.isEmpty ? "Dashboard" : section?.title ?? owner.dashboard?.name(of: key) ?? ""))
-    .navigationBarTitleDisplayMode(.large)
+    .navigationBarTitleDisplayMode(compactOverview ? .inline : .large)
     .toolbar {
       if overview && shown {
         ToolbarItemGroup(placement: .topBarTrailing) {
@@ -166,5 +173,45 @@ struct OwnerScreen: View {
     let canRetry = (e as? OwnerError)?.passes == true
     problem = hasLoadedNeeds && canRetry ? "Couldn’t refresh" : said
     again = canRetry ? retry : nil
+  }
+}
+
+/// Reads the dashboard's own window so expanding or collapsing the navigation title cannot move the breakpoint.
+private struct DashboardViewport: UIViewRepresentable {
+  let onChange: (Bool) -> Void
+
+  func makeUIView(context: Context) -> WindowProbe {
+    let view = WindowProbe()
+    view.isUserInteractionEnabled = false
+    view.onChange = onChange
+    return view
+  }
+
+  func updateUIView(_ view: WindowProbe, context: Context) {
+    view.onChange = onChange
+  }
+
+  final class WindowProbe: UIView {
+    var onChange: ((Bool) -> Void)?
+    private var short: Bool?
+
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      reportHeight()
+    }
+
+    override func layoutSubviews() {
+      super.layoutSubviews()
+      reportHeight()
+    }
+
+    private func reportHeight() {
+      guard let height = window?.bounds.height, height > 0 else { return }
+      // The 874 pt window needs the inline title and tighter bands. The 926 pt window fits the roomy layout.
+      let isShort = height < 900
+      guard short != isShort else { return }
+      short = isShort
+      DispatchQueue.main.async { [weak self] in self?.onChange?(isShort) }
+    }
   }
 }
