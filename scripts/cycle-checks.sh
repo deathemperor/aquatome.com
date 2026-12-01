@@ -258,8 +258,6 @@ keep_unpublished() {
     lane=kept suffix=-out1
   elif [ -n "${MIGRATE_FAILED:-}" ]; then
     lane=kept
-    # The line the run's failure is reported with (engine-cycle.sh finish), as its callers then stop the run.
-    FAILED="photo records not migrated: this run's work is kept on kept/$1/$when for the next run"
   fi
   branch="$lane/$1/$when$suffix"
   if [ -n "${2:-}" ]; then
@@ -308,12 +306,62 @@ archive_video_recheck_ref() {
     printf '%s\n' "$archive" > "$temp" && mv -f -- "$temp" "$link" || return 1
   fi
 }
-# HEAD, or commit $2, on branch $1, and in the cloud on GitHub's branch of that name.
+# Mac batches may contain text that did not pass its checks. Keep the archive off the public remote and outside the
+# engine checkout. A temporary repository borrows the objects, so bundling does not need to write a ref in the clone.
+archive_mac_batch() (
+  engine_clone || return 0
+  case "$1" in held/*|kept/*) ;; *) return 0 ;; esac
+  local ref="refs/heads/$1" saved objects format directory bundle stage base checkout
+  local -a revisions
+  git check-ref-format "$ref" && saved=$(git rev-parse --verify "$2^{commit}") &&
+    objects=$(git rev-parse --path-format=absolute --git-path objects) &&
+    format=$(git rev-parse --show-object-format) && checkout=$(pwd -P) || return 1
+  directory="$HOME/.cache/aquatome/engine-batch-bundles/$1"
+  umask 077
+  mkdir -p -- "$directory" && directory=$(cd "$directory" && pwd -P) || return 1
+  case "$directory/" in "$checkout/"*) return 1 ;; esac
+  bundle="$directory/$saved.bundle"
+
+  # A matching header can survive a damaged pack. Regenerate into staging before replacing the last saved copy.
+  revisions=("$ref")
+  if base=$(git rev-parse --verify 'origin/main^{commit}' 2>/dev/null); then
+    if git merge-base --is-ancestor "$saved" "$base"; then base=$(git rev-parse --verify "$saved^" 2>/dev/null) || base=; fi
+    [ -z "$base" ] || revisions+=("^$base")
+  fi
+  stage=$(mktemp -d "$directory/.bundle.XXXXXXXX") || return 1
+  trap 'rm -r -- "$stage"' EXIT
+  git init -q --bare --object-format="$format" "$stage/repo" || return 1
+  printf '%s\n' "$objects" > "$stage/repo/objects/info/alternates" || return 1
+  git -C "$stage/repo" update-ref "$ref" "$saved" &&
+    git -C "$stage/repo" bundle create "$stage/batch.bundle" "${revisions[@]}" &&
+    git bundle verify "$stage/batch.bundle" >/dev/null &&
+    mv -f -- "$stage/batch.bundle" "$bundle" || return 1
+  log "archived $1 at $saved in $bundle" >&2
+)
+
+record_mac_batch() {
+  archive_mac_batch "$1" "$2" || { log "could not archive $1 at $2"; return 1; }
+}
+
+# HEAD or commit $2 goes on branch $1, with a verified bundle on the Mac or a pushed ref in the cloud.
 keep_branch() {
+  local saved emergency
+  saved=$(git rev-parse --verify "${2:-HEAD}^{commit}") || return 1
+  if ! record_mac_batch "$1" "$saved"; then
+    # A storage error leaves a named emergency ref even if the next run resets main. It is outside the publish queues.
+    emergency="refs/aquatome/unarchived/$1/$saved"
+    if git update-ref "$emergency" "$saved"; then
+      FAILED="could not archive $1: recover this run's work manually from $emergency before disposing of the checkout"
+    else
+      FAILED="could not archive $1 or save an emergency ref: this run's commit $saved needs manual recovery"
+    fi
+    log "$FAILED"
+    return 1
+  fi
   if [ "${3:-}" = new ]; then
-    git branch -q "$1" "${2:-HEAD}"
+    git branch -q "$1" "$saved"
   else
-    git branch -q -f "$1" "${2:-HEAD}"
+    git branch -q -f "$1" "$saved"
   fi || return 1
   engine_cloud || return 0
   net git push -q origin "refs/heads/$1:refs/heads/$1" || { log "$1 couldn't be pushed to GitHub: this run's work is lost with the runner"; return 1; }
@@ -332,32 +380,65 @@ drop_branch() {
 # main it failed on, so its one more try waits for a main newer than that (retry_held). On the Mac too since 14 Nov: a
 # rename there kept the work's first main, so a branch just held was tried again in the same run. In the cloud, GitHub's
 # <to> made and <from> deleted in one push, both or neither, so no branch is ever in two places. Neither a move nor a
-# rename goes over a branch that exists (the chief of staff, 14 Nov): a forced one could overwrite another batch's work,
-# and on GitHub a plain push moves a branch on when it's behind. A <to> already there fails it, here and on GitHub
-# (the lease that it isn't there); a delete here that fails takes back the branch just made.
+# rename goes over a branch that exists (the chief of staff, 14 Nov). Both sides also require the exact source commit
+# seen before archiving, so a changed source stays in the queue.
+batch_branch_available() {
+  local ref=$1 worktree common dir state name updates
+  worktree=$(git for-each-ref --format='%(worktreepath)' -- "$ref") &&
+    common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
+  [ -z "$worktree" ] || return 1
+  # A rebase or bisect can still be using a branch after detaching its worktree's HEAD.
+  for dir in "$common" "$common"/worktrees/*; do
+    for state in rebase-merge/head-name rebase-apply/head-name BISECT_START; do
+      [ -f "$dir/$state" ] || continue
+      name=$(cat "$dir/$state") || return 1
+      if [ "$name" = "$ref" ] || [ "$name" = "${ref#refs/heads/}" ]; then return 1; fi
+    done
+    if [ -f "$dir/rebase-merge/update-refs" ]; then
+      updates=$(cat "$dir/rebase-merge/update-refs") || return 1
+      if grep -Fqx -- "$ref" <<<"$updates"; then return 1; fi
+    fi
+  done
+  return 0
+}
+
+replace_batch_branch() {
+  local from="refs/heads/$1" to="refs/heads/$2" previous=$3 saved=$4
+  git check-ref-format "$to" && record_mac_batch "$2" "$saved" && batch_branch_available "$from" || return 1
+  if git symbolic-ref -q "$from" >/dev/null 2>&1 || git symbolic-ref -q "$to" >/dev/null 2>&1; then return 1; fi
+  if engine_cloud; then
+    net git push -q --atomic --force-with-lease="$from:$previous" --force-with-lease="$to:" origin "$saved:$to" ":refs/heads/$1" || return 1
+  fi
+  printf 'option no-deref\ncreate %s %s\noption no-deref\ndelete %s %s\n' "$to" "$saved" "$from" "$previous" | git update-ref --stdin
+}
+
 move_branch() {
-  local saved=HEAD original
+  local previous saved original
+  previous=$(git rev-parse --verify "refs/heads/$1^{commit}") || return 1
   case "$1" in
     kept/video-recheck/*|held/video-recheck/*)
-      original=$(video_recheck_recovery_parent "$1" 1) &&
+      original=$(video_recheck_recovery_parent "$previous" 1) &&
         saved=$(video_recheck_recovery_commit "$original") || return 1
       ;;
+    *) saved=$(git rev-parse --verify 'HEAD^{commit}') || return 1 ;;
   esac
-  if engine_cloud; then net git push -q --atomic --force-with-lease="refs/heads/$2:" origin "$saved:refs/heads/$2" ":refs/heads/$1" || return 1; fi
-  git branch -q "$2" "$saved" || return 1
-  git branch -q -D "$1" || { git branch -q -D "$2"; return 1; }
+  replace_batch_branch "$1" "$2" "$previous" "$saved"
 }
 # `rename_branch <from> <to>`: the same work under another name (its count, count_outs), and in the cloud GitHub's in one
 # push, both or neither; never over a branch that exists.
 rename_branch() {
-  if engine_cloud; then net git push -q --atomic --force-with-lease="refs/heads/$2:" origin "refs/heads/$1:refs/heads/$2" ":refs/heads/$1" || return 1; fi
-  git branch -q -m "$1" "$2"
+  local saved
+  saved=$(git rev-parse --verify "refs/heads/$1^{commit}") || return 1
+  replace_batch_branch "$1" "$2" "$saved" "$saved"
 }
 # `copy_branch <from> <to>`: <from>'s work under a second name as well, and in the cloud on GitHub too; never over a branch
 # that exists.
 copy_branch() {
-  if engine_cloud; then net git push -q --force-with-lease="refs/heads/$2:" origin "refs/heads/$1:refs/heads/$2" || return 1; fi
-  git branch -q "$2" "$1"
+  local saved
+  saved=$(git rev-parse --verify "refs/heads/$1^{commit}") || return 1
+  record_mac_batch "$2" "$saved" || return 1
+  if engine_cloud; then net git push -q --force-with-lease="refs/heads/$2:" origin "$saved:refs/heads/$2" || return 1; fi
+  git branch -q "$2" "$saved"
 }
 # The same work out of time OUT_CYCLES cycles in a row is no longer put down to a busy Mac (the chief of staff, 14 Nov): it
 # fails as work whose tests failed does, its output kept and the run failed with a notice. A branch's count is in its name,
