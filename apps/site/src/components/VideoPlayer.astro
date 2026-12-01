@@ -1,20 +1,25 @@
 ---
-import type { GuideEntity } from '@aq/schema'
+import type { GuideEntity, Photo } from '@aq/schema'
 import { clock, guideChapters, videoPhoto } from '../lib/video'
 import { i18n } from '../lib/i18n'
+import { widthSrcset } from '../lib/img'
 /** The video, played here, its chapters a closed list under it. Its title and channel are in the guide's source list. */
-interface Props { video: NonNullable<GuideEntity['video']>; chapters?: string[]; cover?: string }
-const { video: v, chapters = [], cover } = Astro.props
+interface Props { video: NonNullable<GuideEntity['video']>; chapters?: string[]; cover?: string; poster?: Photo }
+const { video: v, chapters = [], cover, poster } = Astro.props
 const { t } = i18n(Astro.url)
-const thumb = videoPhoto(v)
+const thumb = poster ?? videoPhoto(v)
+const srcset = widthSrcset(thumb)
 // Vietnamese chapter titles when the writer gave one per chapter, else the creator's own.
 const marks = guideChapters(v, chapters)
 ---
 <figure class="vp" data-vp={v.youtubeId}>
   <div class="frame">
     <button type="button" class="facade" data-t="0" aria-label={v.transcribed ? t('Phát video “{title}”', { title: v.title }) : t('Phát video “{title}”, phụ đề tiếng Việt', { title: v.title })}>
-      {/* Phones get the 640 px thumbnail (a third of the 1280 px one's bytes); every video with a 1280 px one has it. */}
-      <picture>{thumb.width >= 1280 && <source media="(max-width: 480px)" srcset={`https://i.ytimg.com/vi/${v.youtubeId}/sddefault.jpg`} />}<img src={thumb.url} width={thumb.width} height={thumb.height} alt="" fetchpriority="high" /></picture>
+      <picture>
+        {/* A guide without a cover keeps the player's lighter YouTube fallback on phones. */}
+        {!poster && thumb.width >= 1280 && <source media="(max-width: 480px)" srcset={`https://i.ytimg.com/vi/${v.youtubeId}/sddefault.jpg`} />}
+        <img src={thumb.url} srcset={srcset} sizes={srcset ? 'min(calc(100vw - 3rem), 640px)' : undefined} width={thumb.width} height={thumb.height} alt="" fetchpriority="high" />
+      </picture>
       <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
       {cover && <span class="cover" aria-hidden="true">{cover}</span>}
       {!v.transcribed && <span class="cc" aria-hidden="true">{t('Phụ đề tiếng Việt')}</span>}

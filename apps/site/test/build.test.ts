@@ -574,10 +574,13 @@ describe('video guide', () => {
     expect(dom.querySelector('.ahead')?.text).not.toContain('MJ Aquascaping')
     expect(dom.querySelector('.art .prose')?.text).not.toContain('MJ Aquascaping')
   })
-  test('the thumbnail is fast to show: phones get the 640 px one, and the connection opens from the head', () => {
-    expect(dom.querySelector('.facade picture source[media="(max-width: 480px)"]')?.getAttribute('srcset')).toBe('https://i.ytimg.com/vi/vl1Lx9iWDYU/sddefault.jpg')
-    expect(dom.querySelector('.facade picture img')?.getAttribute('src')).toBe('https://i.ytimg.com/vi/vl1Lx9iWDYU/maxresdefault.jpg')
-    expect(dom.querySelector('head link[rel="preconnect"][href="https://i.ytimg.com"]')).not.toBeNull()
+  test("the player opens on the guide cover with a smaller copy and no connection to YouTube's thumbnails", () => {
+    const poster = dom.querySelector('.facade picture img')!
+    expect(poster.getAttribute('src')).toBe('https://media.aquatome.com/video/vl1Lx9iWDYU/at95-hd.webp')
+    expect(poster.getAttribute('srcset')).toBe('https://media.aquatome.com/video/vl1Lx9iWDYU/at95-hd-480.webp 480w, https://media.aquatome.com/video/vl1Lx9iWDYU/at95-hd.webp 1200w')
+    expect(poster.getAttribute('fetchpriority')).toBe('high')
+    expect(dom.querySelector('.facade picture source')).toBeNull()
+    expect(dom.querySelector('head link[rel="preconnect"][href="https://i.ytimg.com"]')).toBeNull()
   })
   test('chapters in Vietnamese seek the video, in a closed list; summary and FAQ shown', () => {
     expect(dom.querySelector('details.chapters')?.hasAttribute('open')).toBe(false)
@@ -596,6 +599,7 @@ describe('video guide', () => {
     expect(m?.getAttribute('data-t')).toBe('95')
     expect(m?.getAttribute('data-vp-for')).toBe('vl1Lx9iWDYU')
     expect(m?.querySelector('.mc')?.text).toBe('Bể mới set với <đá> và cây.')
+    expect(m?.querySelector('img')).toBeNull() // this still is already the poster
     // Named by what it shows (voice control: "click 1:35"), with a spoken-only prefix; ▶ is decoration.
     expect(m?.hasAttribute('aria-label')).toBe(false)
     expect(m?.querySelector('.visually-hidden')?.text).toBe('Xem video từ')
