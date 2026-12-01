@@ -16,6 +16,9 @@ struct FishBackContrast: UIViewControllerRepresentable {
     private static let slots: [Slot] = [\.standardAppearance, \.scrollEdgeAppearance, \.compactAppearance, \.compactScrollEdgeAppearance]
     private weak var item: UINavigationItem?
     private var originals: [(slot: Slot, appearance: UINavigationBarAppearance?)] = []
+    private weak var statusNavigation: UINavigationController?
+    private var originalBarStyle: UIBarStyle?
+    private var visible = false
 
     override func viewWillAppear(_ animated: Bool) {
       super.viewWillAppear(animated)
@@ -24,7 +27,14 @@ struct FishBackContrast: UIViewControllerRepresentable {
 
     override func viewDidAppear(_ animated: Bool) {
       super.viewDidAppear(animated)
+      visible = true
       apply()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+      super.viewWillDisappear(animated)
+      visible = false
+      restoreStatusBar()
     }
 
     func apply() {
@@ -49,9 +59,17 @@ struct FishBackContrast: UIViewControllerRepresentable {
         backed.setBackIndicatorImage(indicator, transitionMaskImage: indicator)
         destination[keyPath: slot] = backed
       }
+      // A transparent scroll edge can leave the system clock dark on iOS 26 even when the toolbar scheme is dark.
+      if visible, nav.topViewController === screen, originalBarStyle == nil {
+        statusNavigation = nav
+        originalBarStyle = nav.navigationBar.barStyle
+        nav.navigationBar.barStyle = .black
+        nav.setNeedsStatusBarAppearanceUpdate()
+      }
     }
 
     func restore() {
+      restoreStatusBar()
       if let item, let indicator = Self.indicator {
         for (slot, appearance) in originals where item[keyPath: slot]?.backIndicatorImage === indicator {
           item[keyPath: slot] = appearance
@@ -61,8 +79,17 @@ struct FishBackContrast: UIViewControllerRepresentable {
       item = nil
     }
 
+    private func restoreStatusBar() {
+      if let nav = statusNavigation, let originalBarStyle {
+        if nav.navigationBar.barStyle == .black { nav.navigationBar.barStyle = originalBarStyle }
+        nav.setNeedsStatusBarAppearanceUpdate()
+      }
+      originalBarStyle = nil
+      statusNavigation = nil
+    }
+
     private static let indicator: UIImage? = {
-      let configuration = UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
+      let configuration = UIImage.SymbolConfiguration(pointSize: 22, weight: .semibold)
       guard let symbol = UIImage(systemName: "chevron.backward", withConfiguration: configuration)?
         .withTintColor(.white, renderingMode: .alwaysOriginal) else { return nil }
       let size = CGSize(width: 44, height: 44)
