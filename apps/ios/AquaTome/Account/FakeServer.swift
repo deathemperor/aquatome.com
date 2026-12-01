@@ -27,6 +27,7 @@ final class FakeServer {
   private let slowPost: Bool
   private let slowSession: Bool
   private let sessionFails: Bool
+  private let hasGates: Bool
   private let file = FileManager.default.temporaryDirectory.appendingPathComponent("fake-accounts.json")
   private let slowFishId: Bool
   private let fishIdRefusesSession: Bool
@@ -38,6 +39,7 @@ final class FakeServer {
     slowPost = args.contains("-slow-post")
     slowSession = args.contains("-slow-session")
     sessionFails = args.contains("-session-fails")
+    hasGates = args.contains("-test-gates")
     fake.accountsOn = args.firstIndex(of: "-fake-accounts").map { $0 + 1 < args.count && args[$0 + 1] == "on" } ?? false
     if args.contains("-seed-passkey") { fake.addPasskey(FakePasskeySignIn.credentialId, to: "ui-apple") }
     if let i = args.firstIndex(of: "-fake-owner"), i + 1 < args.count {
@@ -54,7 +56,11 @@ final class FakeServer {
       }
       fake.owner?.sessionEndsAtNextSection = args.contains("-owner-session-ends")
       fake.owner?.storageDownAtNextSection = args.contains("-owner-storage-down")
-      if let j = args.firstIndex(of: "-owner-overview"), j + 1 < args.count { fake.owner?.overview = args[j + 1] }
+      if let name = ProcessInfo.processInfo.environment["AQ_OWNER_OVERVIEW"] {
+        fake.owner?.overview = name
+      } else if let j = args.firstIndex(of: "-owner-overview"), j + 1 < args.count {
+        fake.owner?.overview = args[j + 1]
+      }
     }
     if let i = args.firstIndex(of: "-fish-id-used"), i + 1 < args.count, let n = Int(args[i + 1]) { fake.fishIdUsedBefore = n }
     if args.contains("-fish-id-busy") { fake.fishIdSiteLeft = 0 }
@@ -81,6 +87,9 @@ final class FakeServer {
   func send(_ r: URLRequest) async throws -> (Data, HTTPURLResponse) {
     // As URLSession: a request from a cancelled task fails.
     if Task.isCancelled { throw URLError(.cancelled) }
+    if hasGates, r.url?.path == "/api/owner/dashboard", TestGate.isOpen("owner-dashboard-offline") {
+      throw URLError(.notConnectedToInternet)
+    }
     if r.httpMethod == "POST", r.url?.path == "/api/fish-id" {
       if slowFishId {
         try await TestGate.wait("fish-id-answer", or: .seconds(40))
