@@ -183,7 +183,7 @@ struct SpeciesPage: View {
           .accessibilityIdentifier("save-for-later")
           ShareLink(item: handbook.url(item)) { Label("Chia sẻ", systemImage: "square.and.arrow.up") }
         } label: {
-          round("ellipsis")
+          round("ellipsis", backed: needsHeaderContrast)
             // Where the bar's middle is, and where its buttons on the right begin, for the name in it.
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midY } action: { barMid = $0 }
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { trailStart = $0 }
@@ -192,7 +192,7 @@ struct SpeciesPage: View {
           .accessibilityLabel(Text("Thêm"))
           .accessibilityIdentifier("page-more")
       }
-      .v2Glass(true)
+      .v2Glass(!needsHeaderContrast)
     }
     // The bookmark isn't in the bar to fill: a save from the ⋯ is felt.
     .sensoryFeedback(.success, trigger: savedFromMore)
@@ -251,6 +251,11 @@ struct SpeciesPage: View {
         if !leaving { if front { standOnColour() } } else if footGround?.wrappedValue?.page == me { footGround?.wrappedValue = nil }
       }
       .frame(width: 0, height: 0)
+    }
+    .background {
+      if #available(iOS 26, *), needsHeaderContrast {
+        FishBackContrast().frame(width: 0, height: 0)
+      }
     }
     // The band in the page's colour while that's under it, so white doesn't cut the colour; then the screen's.
     // Over a whole head, as soon as the page moves: the photo goes up under it. Not before, when its fade would lie on the
@@ -497,11 +502,18 @@ struct SpeciesPage: View {
 
   /// Whether the bar stands over the photo, at rest on a page with a banner: the navigator's title takes a dark capsule there.
   private var overPhoto: Bool { hero != nil && !scrolled && wholeHead == nil }
+
+  private var needsHeaderContrast: Bool {
+    if #available(iOS 27, *) { return false }
+    if #available(iOS 26, *) { return item.kind == .fish && !isPost && scheme == .light && colourAt.top }
+    return false
+  }
+
   /// The bar's own buttons, in iOS's glass at rest too, over the photo and on the colour, as iOS's back button is beside
   /// them (Design's parity of 14 Nov: the ⋯ was a dark circle of ours, or bare on a whole head's colour, beside the back's
-  /// glass). Before iOS 26, which has no glass, the dark circle of ours stays over the photo: white on a white photo
-  /// reads 8.6:1 on it, 3.5:1 on the shade alone. In a 44-point tap area.
-  private func round(_ symbol: String) -> some View {
+  /// glass). The iOS 26 light header uses the same opaque ground as Back. Before iOS 26, the dark circle stays over
+  /// the photo: white on a white photo reads 8.6:1 on it, 3.5:1 on the shade alone. In a 44-point tap area.
+  private func round(_ symbol: String, backed: Bool = false) -> some View {
     Image(systemName: symbol)
       .font(.body.weight(.semibold))
       // It stays inside its circle at the largest text.
@@ -509,7 +521,9 @@ struct SpeciesPage: View {
       .foregroundStyle(colourAt.top ? Color.white : Color.primary)
       .frame(width: 44, height: 44)
       .background {
-        if #unavailable(iOS 26) {
+        if #available(iOS 26, *) {
+          if backed { Circle().fill(Color(uiColor: FishBackContrast.ground)) }
+        } else {
           Circle().fill(.black.opacity(overPhoto ? PageTop.ground(reduceTransparency: opaque) : 0))
             .frame(width: PageTop.disc, height: PageTop.disc)
         }
