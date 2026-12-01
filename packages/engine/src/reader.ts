@@ -63,7 +63,7 @@ const SOURCE_CHARS = 12_000
 
 export const pageKey = (p: Page) => `${p.lang}/${p.kind}/${p.id}`
 const range = (v: number | { min: number; max: number }) => (typeof v === 'number' ? `${v}` : `${v.min}–${v.max}`)
-export const render = (html: string) => blocks(html).map(b => (b.tag === 'h3' ? `## ${b.text}` : b.tag === 'li' ? `- ${b.text}` : b.tag === 'td' || b.tag === 'th' ? `| ${b.text}` : b.text)).join('\n')
+export const render = (html: string, includeLooseText = false) => blocks(html, { includeLooseText }).map(b => (b.tag === 'h3' ? `## ${b.text}` : b.tag === 'li' ? `- ${b.text}` : b.tag === 'td' || b.tag === 'th' ? `| ${b.text}` : b.text)).join('\n')
 /** "sections.diet:seriouslyfish" → "diet, from seriouslyfish". */
 export const label = (field: string) => field.replace(/^sections\.([^:]+):(.+)$/, '$1, from $2')
 export const norm = (s: string) => s.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase()

@@ -1,7 +1,7 @@
 import { parse } from 'node-html-parser'
 import { expect, test } from 'vitest'
 import { safeEqual } from '../dashboard'
-import { affiliatePage, areas, hiddenPage, log, todos, type Overview } from '../admin/pages'
+import { accountsPage, affiliatePage, areas, hiddenPage, log, todos, type Overview } from '../admin/pages'
 import { chipHtml, chipOf, lastDays } from '../admin/chart'
 import type { ContentStats, Snapshot, Totals } from '../admin/content'
 import { contentPage, contentSection, openDay, perDay, SAVED } from '../admin/content-page'
@@ -146,12 +146,98 @@ test('dashboard affiliate section summarises clicks and catalog health', async (
   const { affSummary } = await import('../dashboard')
   const db = testD1()
   await db.prepare("INSERT INTO clicks_daily VALUES ('2026-10-27','shopee','thuc-an','species:x','search',3)").run()
+  for (const status of ['active', 'inactive']) {
+    await db.prepare("INSERT INTO products (id, network, title, url, category, status, created_at) VALUES (?, 'shopee', 'Fish food', 'https://example.org/food', 'thuc-an', ?, '2026-10-27')").bind(status, status).run()
+  }
   const a = await affSummary(db, new Date('2026-10-28T00:00:00Z'))
   expect(a.byNetwork).toEqual([{ network: 'shopee', category: 'thuc-an', n: 3 }])
   const html = affiliatePage({ days: ['2026-10-27', '2026-10-28'], clicks: [3, 0] }, a)
   expect(html).toContain('By shop · 14 days')
   expect(html).toContain('species:x')
   expect(html).toContain('Clicks by day')
+  const rows = parse(html).querySelectorAll('section[aria-labelledby="product-links"] tbody tr')
+  expect(rows.map(row => row.querySelectorAll('th, td').map(cell => cell.textContent))).toEqual([['Working', '1'], ['Gone', '1']])
+})
+
+test('the web chart for video guides starts on the current day', () => {
+  const html = parse(contentPage(CONTENT))
+  const chart = html.querySelector('figure[aria-labelledby="n-videos-t"]')
+  expect(chart?.querySelector('.readout .when')?.textContent).toBe('Today 4 Nov · so far')
+  expect(chart?.querySelector('.readout b')?.textContent).toBe('1')
+  expect(chart?.querySelector('.cols li.today.on')).toBeTruthy()
+})
+
+test('growth counts breeds in the period, day and peak', () => {
+  const withBreeds = (vi: number): Totals => ({
+    ...STATS.totals,
+    kinds: { ...STATS.totals.kinds, breed: { vi, id: 0, th: 0, ms: 0 } },
+  })
+  const snapshot = (day: string, count: number): Snapshot => ({ day, totals: withBreeds(count) })
+  const input = {
+    ...CONTENT,
+    stats: { ...STATS, totals: withBreeds(4) },
+    snapshots: [snapshot('2026-11-02', 0), snapshot('2026-11-03', 1)],
+  }
+  const html = parse(contentPage(input))
+  const chart = html.querySelector('figure[aria-labelledby="n-added-t"]')
+  expect(chart?.querySelector('figcaption .fig')?.textContent).toBe('4 new items in 2 days')
+  expect(chart?.querySelector('.readout b')?.textContent).toBe('3')
+  expect(chart?.querySelector('#n-added-d')?.textContent).toContain('Highest: 4 Nov.')
+  const block = contentSection(input).blocks.find(b => b.kind === 'chart' && b.id === 'n-added')
+  expect(block).toMatchObject({ series: [{ label: 'Fish', values: [1, 3] }, { values: [0, 0] }, { values: [0, 0] }] })
+})
+
+test('affiliate shop shares include groups outside the top thirty', async () => {
+  const { testD1 } = await import('./d1')
+  const { affSummary } = await import('../dashboard')
+  const db = testD1()
+  for (let i = 0; i < 40; i++) {
+    await db.prepare("INSERT INTO clicks_daily VALUES ('2026-10-27','shopee',?,'species:x','search',1)").bind(`group-${i}`).run()
+  }
+  await db.prepare("INSERT INTO clicks_daily VALUES ('2026-10-01','shopee','old','species:x','search',100)").run()
+  const now = new Date('2026-10-28T00:00:00Z')
+  const summary = await affSummary(db, now)
+  const html = parse(affiliatePage({ days: [], clicks: [] }, summary, now))
+  const rows = html.querySelectorAll('tr.share')
+  expect(rows).toHaveLength(30)
+  expect(new Set(rows.map(row => row.getAttribute('style')))).toEqual(new Set(['--share:2.5%']))
+})
+
+test.each([
+  ['2026-10-28T16:59:59Z', 8, ['species:inside', 'species:leaving']],
+  ['2026-10-28T17:00:00Z', 12, ['species:today', 'species:inside']],
+] as const)('affiliate rankings use 14 Vietnam dates at %s', async (at, total, refs) => {
+  const { testD1 } = await import('./d1')
+  const { affSummary } = await import('../dashboard')
+  const db = testD1()
+  for (const [date, ref, clicks] of [
+    ['2026-10-14', 'species:expired', 100],
+    ['2026-10-15', 'species:leaving', 3],
+    ['2026-10-16', 'species:inside', 5],
+    ['2026-10-29', 'species:today', 7],
+  ] as const) {
+    await db.prepare("INSERT INTO clicks_daily VALUES (?,'shopee','filters',?,'search',?)").bind(date, ref, clicks).run()
+  }
+  const summary = await affSummary(db, new Date(at))
+  expect(summary.byNetwork).toEqual([{ network: 'shopee', category: 'filters', n: total }])
+  expect(summary.totalClicks).toBe(total)
+  expect(summary.top.map(row => row.entity_ref)).toEqual(refs)
+})
+
+test('each sign-in method counts distinct accounts against all accounts', async () => {
+  const { testD1 } = await import('./d1')
+  const { accountStats } = await import('../admin/data')
+  const db = testD1()
+  await db.prepare("INSERT INTO users (id, created_at) VALUES ('u1', '2026-11-01')").run()
+  await db.prepare("INSERT INTO credentials (id, user_id, kind, subject, created_at) VALUES ('c1', 'u1', 'passkey', 's1', '2026-11-01'), ('c2', 'u1', 'passkey', 's2', '2026-11-01'), ('c3', 'u1', 'google', 's3', '2026-11-01')").run()
+  const stats = await accountStats(db, NOW)
+  expect(stats.credentials).toEqual(expect.arrayContaining([{ kind: 'passkey', n: 1 }, { kind: 'google', n: 1 }]))
+  const rows = parse(accountsPage(stats, NOW)).querySelectorAll('tr.share')
+  expect(rows).toHaveLength(2)
+  for (const row of rows) {
+    expect(row.getAttribute('style')).toBe('--share:100%')
+    expect(row.querySelector('td')?.textContent).toBe('1')
+  }
 })
 
 test('dashboard: hide form and the hidden list with an unhide button per page', () => {

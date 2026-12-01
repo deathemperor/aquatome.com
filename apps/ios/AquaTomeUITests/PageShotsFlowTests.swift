@@ -212,7 +212,7 @@ final class PageShotsFlowTests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-fake-accounts", "on",
                            "-reset-fake-server"]
-    app.launchForFlow(.old)
+    app.launchForFlow(.v2)
     app.openTab("Bể của tôi")
     let first = app.buttons["add-first"]
     XCTAssertTrue(first.waitForExistence(timeout: 5), "no tanks tab")
@@ -236,6 +236,135 @@ final class PageShotsFlowTests: XCTestCase {
     a.name = "shot-tanks-light-01"
     a.lifetime = .keepAlways
     add(a)
+  }
+
+  @MainActor func testTheTankRows() { shootTankRows("tanks-rows-light") }
+  @MainActor func testTheTankRowsInTheDark() { shootTankRows("tanks-rows-dark", dark: true) }
+  @MainActor func testTheTankRowsInTheLargestText() { shootTankRows("tanks-rows-largest", size: largest) }
+  @MainActor func testTheTankRowsInTheDarkAtTheLargestText() { shootTankRows("tanks-rows-dark-largest", dark: true, size: largest) }
+  @MainActor func testTheTankRowsSignedOut() { shootTankRows("tanks-rows-signed-out", signedOut: true) }
+
+  @MainActor func testTheTankRowsWithUnknownFishQuantities() { shootQuantities("tank-fish-quantities", fish: true) }
+  @MainActor func testTheTankRowsWithUnknownFishQuantitiesAtAX5() { shootQuantities("tank-fish-quantities-ax5", fish: true, size: largest) }
+  @MainActor func testTheTankRowsWithUnknownShrimpAndSnailQuantities() { shootQuantities("tank-other-quantities", fish: false) }
+  @MainActor func testTheTankRowsWithUnknownShrimpAndSnailQuantitiesAtAX5() { shootQuantities("tank-other-quantities-ax5", fish: false, size: largest) }
+
+  @MainActor func testTheTankRowWithRepeatedPlantNames() {
+    let app = launch(dark: false, ["-seed-tanks", "plant-match"], look: .v2)
+    app.openTab("Bể của tôi")
+    let row = app.buttons.matching(identifier: "tank").firstMatch
+    let count = NSPredicate(format: "label CONTAINS %@", "3 loại cây")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: count, object: row)], timeout: 8), .completed, row.label)
+    settle()
+    snap("tank-repeated-plant-names")
+  }
+
+  @MainActor func testTheTankRowWithAnUncountedSeaSlug() {
+    let app = launch(dark: false, ["-seed-tanks", "substrate-without-size", "-tank-sea-slug"], look: .v2)
+    app.openTab("Bể của tôi")
+    let row = app.buttons.matching(identifier: "tank").firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    row.tap()
+    let slug = app.buttons.matching(identifier: "life")
+      .matching(NSPredicate(format: "label CONTAINS %@", "Sên biển cừu lá")).firstMatch
+    XCTAssertTrue(slug.waitForExistence(timeout: 5), "the handbook entry with a blank order must be loaded")
+    app.navigationBars.buttons.firstMatch.tap()
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    XCTAssertTrue(row.label.hasSuffix("Chưa ghi số lượng"), row.label)
+  }
+
+  @MainActor func testTheTankRowWithSandAndNoDimensions() {
+    let app = launch(dark: false, ["-seed-tanks", "substrate-without-size", "-tank-sea-slug"], look: .v2)
+    app.openTab("Bể của tôi")
+    let rows = app.buttons.matching(identifier: "tank")
+    let sand = rows.matching(NSPredicate(format: "label BEGINSWITH %@", "Bể sên")).firstMatch
+    let empty = rows.matching(NSPredicate(format: "label BEGINSWITH %@", "Bể trống")).firstMatch
+    XCTAssertTrue(sand.waitForExistence(timeout: 5))
+    XCTAssertTrue(empty.waitForExistence(timeout: 5))
+    XCTAssertEqual(sand.value as? String, "Cát")
+    settle()
+    snap("tank-sand-without-dimensions")
+    XCTAssertTrue(hasSandBand(sand.screenshot().image), "sand must show in the fallback tank drawing")
+    XCTAssertFalse(hasSandBand(empty.screenshot().image), "the tank with no substrate has no band")
+  }
+
+  private func hasSandBand(_ image: UIImage) -> Bool {
+    let width = 128, height = 32
+    var pixels = [UInt8](repeating: 0, count: width * height * 4)
+    guard let cg = image.cgImage, let srgb = CGColorSpace(name: CGColorSpace.sRGB),
+          let ctx = CGContext(data: &pixels, width: width, height: height, bitsPerComponent: 8,
+                              bytesPerRow: width * 4, space: srgb,
+                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+    ctx.draw(cg, in: CGRect(x: 0, y: 0, width: width, height: height))
+    var sandPixels = 0
+    for i in stride(from: 0, to: pixels.count, by: 4) {
+      if (190...216).contains(pixels[i]), (168...194).contains(pixels[i + 1]), (115...145).contains(pixels[i + 2]) {
+        sandPixels += 1
+      }
+    }
+    return sandPixels >= 12
+  }
+
+  @MainActor private func shootQuantities(_ name: String, fish: Bool, size: String? = nil) {
+    let app = launch(dark: false, size: size, ["-seed-tanks", fish ? "fish-quantities" : "other-quantities"], look: .v2)
+    app.openTab("Bể của tôi")
+    let rows = app.buttons.matching(identifier: "tank")
+    let expected = fish ? [
+      ("Bể cá neon", "Ít nhất 2 con · còn cá chưa ghi số lượng", "mixed"),
+      ("Bể cá đĩa", "Chưa ghi số lượng cá", "unknown")
+    ] : [
+      ("Bể tép", "Ít nhất 2 con · chưa ghi đủ số lượng", "mixed"),
+      ("Bể ốc", "Chưa ghi số lượng", "unknown")
+    ]
+    for (tank, message, state) in expected {
+      let row = rows.matching(NSPredicate(format: "label CONTAINS %@", tank)).firstMatch
+      let bar = app.tabBars.firstMatch
+      let bottom = bar.frame.minY - 24
+      let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+      repeatUntil(row.exists && row.frame.maxY <= bottom, times: 8) {
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -110)), withVelocity: .slow,
+                    thenHoldForDuration: 0.2)
+      }
+      XCTAssertTrue(row.isHittable)
+      let wording = NSPredicate(format: "label ENDSWITH %@", message)
+      XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: wording, object: row)], timeout: 8), .completed, row.label)
+      XCTAssertLessThanOrEqual(row.frame.maxY, bottom, "the fish quantity is under the tab bar")
+      let titleBar = app.navigationBars.firstMatch
+      if titleBar.exists {
+        XCTAssertGreaterThanOrEqual(row.frame.minY, titleBar.frame.maxY, "the fish quantity is under the title bar")
+      }
+      settle()
+      snap("\(name)-\(state)")
+    }
+  }
+
+  @MainActor private func shootTankRows(_ name: String, dark: Bool = false, size: String? = nil, signedOut: Bool = false) {
+    let seed = signedOut ? "rows-signed-out" : "rows"
+    let app = launch(dark: dark, size: size, ["-seed-tanks", seed, "-fake-accounts", "on", "-reset-fake-server"], look: .v2)
+    if !signedOut {
+      app.openAccount()
+      app.signInWithStandInApple()
+    }
+    app.openTab("Bể của tôi")
+    let clash = app.buttons.matching(identifier: "tank")
+      .matching(NSPredicate(format: "label CONTAINS %@", "Không nên nuôi chung · quá tải 188%")).firstMatch
+    XCTAssertTrue(clash.waitForExistence(timeout: 10), "the tank's warning is missing")
+    if signedOut { XCTAssertTrue(app.buttons["keep-online-hint"].waitForExistence(timeout: 10)) }
+    else if size == nil { XCTAssertFalse(app.buttons["keep-online-hint"].exists) }
+    if size != nil {
+      capture(app, name, dark: dark, large: true, screens: 1)
+      // Place the warning between the bars, away from the fades at their edges.
+      let bottom = app.tabBars.firstMatch.frame.minY - 24
+      let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+      repeatUntil(clash.exists && clash.frame.maxY <= bottom, times: 8) {
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -110)), withVelocity: .slow,
+                    thenHoldForDuration: 0.2)
+      }
+      XCTAssertLessThanOrEqual(clash.frame.maxY, bottom, "the warning is still under the tab bar")
+      capture(app, name + "-warning", dark: dark, large: true, screens: 1)
+    } else {
+      capture(app, name, dark: dark, screens: 5)
+    }
   }
 
   /// The Tài khoản sheet on a new phone, signed out, with each way to sign in the stand-in server offers, screen by
@@ -587,19 +716,29 @@ final class PageShotsFlowTests: XCTestCase {
     capture(app, name, dark: dark, large: false, screens: 8)
   }
 
+  private func tapChatFromPage(_ app: XCUIApplication) -> Bool {
+    let entry = app.descendants(matching: .any)["chat-entry"].firstMatch
+    // At the largest text size, XCUITest can call the tall button hittable while the tab bar covers its midpoint.
+    let bar = app.tabBars.firstMatch
+    func clear() -> Bool {
+      entry.exists && entry.isHittable &&
+        entry.frame.midY < (bar.exists ? bar.frame.minY : app.windows.firstMatch.frame.maxY) - 8
+    }
+    repeatUntil(clear(), times: 12) { app.swipeUp() }
+    guard clear() else {
+      XCTFail("chat entry did not scroll clear of the tab bar")
+      return false
+    }
+    entry.tap()
+    return true
+  }
+
   /// The neon's chat: empty with its starters, the wait with its steps, then a whole answer with one of each kind of block,
   /// from its top.
   private func shootChat(_ name: String, dark: Bool = false, size: String? = nil) {
     let app = launch(dark: dark, size: size, ["-fake-accounts", "on", "-reset-fake-server", "-chat-slow", "-chat-blocks"])
     open(app, "ca neon", "Cá neon")
-    let entry = app.descendants(matching: .any)["chat-entry"].firstMatch
-    // Up until its middle, where the tap lands, is clear of the tab bar: XCUITest calls it hittable once its middle is in
-    // the window, and at the largest text the button is tall. On the split's run (17 Nov) it stopped with its top at
-    // 786 pt, the tab bar from 791: the tap landed on the tab bar and opened nothing, on both tries.
-    let bar = app.tabBars.firstMatch
-    repeatUntil(entry.exists && entry.isHittable && entry.frame.midY < (bar.exists ? bar.frame.minY : app.windows.firstMatch.frame.maxY) - 8,
-                times: 12) { app.swipeUp() }
-    entry.tap()
+    guard tapChatFromPage(app) else { return }
     let sign = app.descendants(matching: .any)["apple-sign-in"].firstMatch
     XCTAssertTrue(sign.waitForExistence(timeout: 5), "no sign-in")
     sign.tap()
@@ -621,9 +760,7 @@ final class PageShotsFlowTests: XCTestCase {
     // `-chat-report-slow`: the fake server holds a report 6 s, so "Đang gửi…" can be shot.
     let app = launch(dark: dark, size: size, ["-fake-accounts", "on", "-reset-fake-server", "-chat-blocks", "-chat-report-slow"])
     open(app, "ca neon", "Cá neon")
-    let entry = app.descendants(matching: .any)["chat-entry"].firstMatch
-    repeatUntil(entry.exists && entry.isHittable, times: 12) { app.swipeUp() }
-    entry.tap()
+    guard tapChatFromPage(app) else { return }
     let sign = app.descendants(matching: .any)["apple-sign-in"].firstMatch
     XCTAssertTrue(sign.waitForExistence(timeout: 5), "no sign-in")
     sign.tap()
