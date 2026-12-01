@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -91,6 +91,111 @@ test('moving a saved batch to held archives the tested commit and queue name', (
     f.inRepo('fetch', '-q', bundle, `refs/heads/${held}`)
     expect(f.inRepo('rev-parse', 'FETCH_HEAD')).toBe(tested)
     expect(f.inRepo('show', 'FETCH_HEAD:page.json')).toBe('{"tested":true}')
+  } finally {
+    f.remove()
+  }
+}, slow(30_000))
+
+test('saving a batch again replaces a truncated bundle even when its header is intact', () => {
+  const f = fixture()
+  try {
+    const branch = 'kept/pages/20261130T000000'
+    const ref = `refs/heads/${branch}`
+    const bundle = join(f.archive, branch, `${f.work}.bundle`)
+    f.cycle(`keep_branch ${branch}`)
+    const bytes = readFileSync(bundle)
+    const pack = bytes.indexOf('\n\n') + 2
+    expect(bytes.subarray(pack, pack + 4).toString()).toBe('PACK')
+    writeFileSync(bundle, bytes.subarray(0, pack + 4))
+    expect(f.inRepo('bundle', 'list-heads', bundle, ref)).toBe(`${f.work} ${ref}`)
+
+    f.cycle(`keep_branch ${branch}`)
+    renameSync(f.repo, join(f.home, 'displaced-engine'))
+    f.git('clone', '-q', '--no-local', f.origin, f.repo)
+    f.inRepo('fetch', '-q', bundle, ref)
+    expect(f.inRepo('rev-parse', 'FETCH_HEAD')).toBe(f.work)
+    expect(f.inRepo('show', 'FETCH_HEAD:page.json')).toBe('{"draft":true}')
+  } finally {
+    f.remove()
+  }
+}, slow(30_000))
+
+function whileBundling(change: string) {
+  return `git() {
+    command git "$@" || return
+    if [ "$#" -ge 4 ] && [ "$1" = -C ] && [ "$3" = bundle ] && [ "$4" = create ]; then ${change}; fi
+  }`
+}
+
+test('a move queues the tested commit even when HEAD advances while archiving it', () => {
+  const f = fixture()
+  try {
+    const kept = 'kept/pages/20261130T000000-out1'
+    const held = 'held/pages/20261130T000000'
+    f.cycle(`keep_branch ${kept}`)
+    f.inRepo('commit', '-qm', 'concurrent work', '--allow-empty')
+    const concurrent = f.inRepo('rev-parse', 'HEAD')
+    f.inRepo('reset', '-q', '--hard', f.work)
+    const race = whileBundling(`command git reset -q --hard ${concurrent}`)
+    f.cycle(`${race}; move_branch ${kept} ${held}`)
+    expect(f.inRepo('rev-parse', 'HEAD')).toBe(concurrent)
+    expect(f.inRepo('rev-parse', held)).toBe(f.work)
+    expect(f.inRepo('bundle', 'list-heads', join(f.archive, held, `${f.work}.bundle`)))
+      .toBe(`${f.work} refs/heads/${held}`)
+  } finally {
+    f.remove()
+  }
+}, slow(30_000))
+
+test.each(['move_branch', 'rename_branch'])('%s leaves a concurrently replaced source branch alone', action => {
+  const f = fixture()
+  try {
+    const source = 'kept/pages/20261130T000000-out1'
+    const target = 'kept/pages/20261130T000000-out2'
+    f.cycle(`keep_branch ${source}`)
+    f.inRepo('commit', '-qm', 'concurrent work', '--allow-empty')
+    const concurrent = f.inRepo('rev-parse', 'HEAD')
+    f.inRepo('reset', '-q', '--hard', f.work)
+    const race = whileBundling(`command git update-ref refs/heads/${source} ${concurrent}`)
+    expect(f.cycle(`${race}; ${action} ${source} ${target} 2>/dev/null || echo refused`)).toBe('refused')
+    expect(f.inRepo('rev-parse', source)).toBe(concurrent)
+    expect(f.inRepo('for-each-ref', '--format=%(refname)', `refs/heads/${target}`)).toBe('')
+  } finally {
+    f.remove()
+  }
+}, slow(30_000))
+
+test('a copy uses the same source commit for the bundle and destination', () => {
+  const f = fixture()
+  try {
+    const source = 'kept/pages/20261130T000000-out1'
+    const target = 'kept/pages/20261130T000000'
+    f.cycle(`keep_branch ${source}`)
+    f.inRepo('commit', '-qm', 'concurrent work', '--allow-empty')
+    const concurrent = f.inRepo('rev-parse', 'HEAD')
+    const race = whileBundling(`command git update-ref refs/heads/${source} ${concurrent}`)
+    f.cycle(`${race}; copy_branch ${source} ${target}`)
+    expect(f.inRepo('rev-parse', source)).toBe(concurrent)
+    expect(f.inRepo('rev-parse', target)).toBe(f.work)
+    expect(f.inRepo('bundle', 'list-heads', join(f.archive, target, `${f.work}.bundle`)))
+      .toBe(`${f.work} refs/heads/${target}`)
+  } finally {
+    f.remove()
+  }
+}, slow(30_000))
+
+test('a migration archive failure reports the emergency ref instead of promising a retry', () => {
+  const f = fixture()
+  try {
+    mkdirSync(join(f.archive, '..'), { recursive: true })
+    writeFileSync(f.archive, 'blocks the bundle directory')
+    const report = f.cycle('FAILED=; MIGRATE_FAILED=1; keep_unpublished pages; echo "FAILED=$FAILED"')
+      .split('\n').find(line => line.startsWith('FAILED='))
+    const ref = f.inRepo('for-each-ref', '--format=%(refname)', 'refs/aquatome/unarchived/kept/pages/')
+    expect(ref).toMatch(/^refs\/aquatome\/unarchived\/kept\/pages\//)
+    expect(f.inRepo('rev-parse', ref)).toBe(f.work)
+    expect(report).toContain(ref)
+    expect(report).not.toContain('for the next run')
   } finally {
     f.remove()
   }
