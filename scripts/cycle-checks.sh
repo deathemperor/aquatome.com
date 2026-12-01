@@ -382,15 +382,34 @@ drop_branch() {
 # <to> made and <from> deleted in one push, both or neither, so no branch is ever in two places. Neither a move nor a
 # rename goes over a branch that exists (the chief of staff, 14 Nov). Both sides also require the exact source commit
 # seen before archiving, so a changed source stays in the queue.
+batch_branch_available() {
+  local ref=$1 worktree common dir state name updates
+  worktree=$(git for-each-ref --format='%(worktreepath)' -- "$ref") &&
+    common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
+  [ -z "$worktree" ] || return 1
+  # A rebase or bisect can still be using a branch after detaching its worktree's HEAD.
+  for dir in "$common" "$common"/worktrees/*; do
+    for state in rebase-merge/head-name rebase-apply/head-name BISECT_START; do
+      [ -f "$dir/$state" ] || continue
+      name=$(cat "$dir/$state") || return 1
+      if [ "$name" = "$ref" ] || [ "$name" = "${ref#refs/heads/}" ]; then return 1; fi
+    done
+    if [ -f "$dir/rebase-merge/update-refs" ]; then
+      updates=$(cat "$dir/rebase-merge/update-refs") || return 1
+      if grep -Fqx -- "$ref" <<<"$updates"; then return 1; fi
+    fi
+  done
+  return 0
+}
+
 replace_batch_branch() {
-  local from="refs/heads/$1" to="refs/heads/$2" previous=$3 saved=$4 worktrees
-  git check-ref-format "$to" && record_mac_batch "$2" "$saved" &&
-    worktrees=$(git worktree list --porcelain) || return 1
-  if grep -Fqx -- "branch $from" <<<"$worktrees"; then return 1; fi
+  local from="refs/heads/$1" to="refs/heads/$2" previous=$3 saved=$4
+  git check-ref-format "$to" && record_mac_batch "$2" "$saved" && batch_branch_available "$from" || return 1
+  if git symbolic-ref -q "$from" >/dev/null 2>&1 || git symbolic-ref -q "$to" >/dev/null 2>&1; then return 1; fi
   if engine_cloud; then
     net git push -q --atomic --force-with-lease="$from:$previous" --force-with-lease="$to:" origin "$saved:$to" ":refs/heads/$1" || return 1
   fi
-  printf 'create %s %s\ndelete %s %s\n' "$to" "$saved" "$from" "$previous" | git update-ref --stdin
+  printf 'option no-deref\ncreate %s %s\noption no-deref\ndelete %s %s\n' "$to" "$saved" "$from" "$previous" | git update-ref --stdin
 }
 
 move_branch() {

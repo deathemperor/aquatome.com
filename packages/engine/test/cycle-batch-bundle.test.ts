@@ -200,3 +200,45 @@ test('a migration archive failure reports the emergency ref instead of promising
     f.remove()
   }
 }, slow(30_000))
+
+test('a symbolic queue ref cannot move or delete the branch it names', () => {
+  const f = fixture()
+  try {
+    const source = 'kept/pages/20261130T000000-out1'
+    const target = 'held/pages/20261130T000000'
+    const from = `refs/heads/${source}`
+    f.inRepo('symbolic-ref', from, 'refs/heads/main')
+    expect(f.cycle(`move_branch ${source} ${target} 2>/dev/null || echo refused`)).toBe('refused')
+    expect(f.inRepo('rev-parse', 'refs/heads/main')).toBe(f.work)
+    expect(f.inRepo('symbolic-ref', from)).toBe('refs/heads/main')
+    expect(f.inRepo('for-each-ref', '--format=%(refname)', `refs/heads/${target}`)).toBe('')
+  } finally {
+    f.remove()
+  }
+}, slow(30_000))
+
+test.each(['rebase', 'bisect'])('a move leaves a branch in use by a paused %s alone', operation => {
+  const f = fixture()
+  try {
+    const source = 'kept/pages/20261130T000000-out1'
+    const target = 'held/pages/20261130T000000'
+    const reading = join(f.home, 'reading')
+    f.inRepo('commit', '-qm', 'later work', '--allow-empty')
+    const saved = f.inRepo('rev-parse', 'HEAD')
+    f.cycle(`keep_branch ${source}`)
+    f.inRepo('worktree', 'add', '-q', reading, source)
+    if (operation === 'rebase') {
+      const editor = join(f.home, 'pause-rebase')
+      writeFileSync(editor, '#!/bin/sh\nprintf "\\nbreak\\n" >> "$1"\n', { mode: 0o700 })
+      f.git('-C', reading, '-c', `sequence.editor=${editor}`, 'rebase', '-i', 'origin/main')
+    } else {
+      f.git('-C', reading, 'bisect', 'start', 'HEAD', 'origin/main')
+    }
+    expect(f.inRepo('worktree', 'list', '--porcelain')).toContain('\ndetached')
+    expect(f.cycle(`move_branch ${source} ${target} 2>/dev/null || echo refused`)).toBe('refused')
+    expect(f.inRepo('rev-parse', source)).toBe(saved)
+    expect(f.inRepo('for-each-ref', '--format=%(refname)', `refs/heads/${target}`)).toBe('')
+  } finally {
+    f.remove()
+  }
+}, slow(30_000))
