@@ -406,6 +406,7 @@ struct PostBack: UIViewControllerRepresentable {
     private static let slots: [AppearanceSlot] = [\.standardAppearance, \.scrollEdgeAppearance, \.compactAppearance, \.compactScrollEdgeAppearance]
     private weak var observedItem: UINavigationItem?
     private var observations: [NSKeyValueObservation] = []
+    private var colourSchemeObservation: (any UITraitChangeRegistration)?
     private typealias BarAppearanceSlot = ReferenceWritableKeyPath<UINavigationBar, UINavigationBarAppearance?>
     private static let barSlots: [BarAppearanceSlot] = [\.scrollEdgeAppearance, \.compactAppearance, \.compactScrollEdgeAppearance]
     private var originalBarAppearance: UINavigationBarAppearance?
@@ -462,6 +463,7 @@ struct PostBack: UIViewControllerRepresentable {
       observedItem = nil
       // Release the bar defaults before another destination appears. SwiftUI may have already replaced some slots.
       if let bar = nav?.navigationBar {
+        if let colourSchemeObservation { bar.unregisterForTraitChanges(colourSchemeObservation) }
         if let originalBarAppearance, Self.isCloseMark(bar.standardAppearance.backIndicatorImage) {
           bar.standardAppearance = originalBarAppearance
         }
@@ -471,6 +473,7 @@ struct PostBack: UIViewControllerRepresentable {
           }
         }
       }
+      colourSchemeObservation = nil
       originalBarAppearance = nil
       originalBarSlots.removeAll()
     }
@@ -505,6 +508,27 @@ struct PostBack: UIViewControllerRepresentable {
       observations = Self.slots.map { slot in item.observe(slot) { _, _ in changed() } }
       observations += Self.barSlots.map { slot in bar.observe(slot) { _, _ in changed() } }
       observations.append(bar.observe(\.standardAppearance) { _, _ in changed() })
+      if #available(iOS 27, *) {
+        colourSchemeObservation = bar.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UINavigationBar, _: UITraitCollection) in
+          DispatchQueue.main.async { [weak self] in self?.refreshBackButtonAfterSchemeChange() }
+        }
+      }
+    }
+
+    /// iOS 27 can redraw the default chevron when the toolbar changes between the photo's dark scheme and the page's
+    /// light scheme, even while its appearance still carries the ✕. Give the native button a new item in the new scheme.
+    private func refreshBackButtonAfterSchemeChange() {
+      guard !leaving, let nav, let post, nav.topViewController === post, let below else { return }
+      apply()
+      setBackItem(on: below)
+      nav.navigationBar.setNeedsLayout()
+    }
+
+    private func setBackItem(on below: UINavigationItem) {
+      // An empty title keeps the symbol alone even when SwiftUI restores the Back display mode during a push.
+      let item = UIBarButtonItem(title: "", style: .plain, target: nil, action: nil)
+      item.accessibilityLabel = String(localized: "Đóng", bundle: .app)
+      below.backBarButtonItem = item
     }
 
     private static func isCloseMark(_ mark: UIImage) -> Bool {
@@ -521,12 +545,7 @@ struct PostBack: UIViewControllerRepresentable {
         self.post = post
       }
       let close = String(localized: "Đóng", bundle: .app)
-      if below.backBarButtonItem?.accessibilityLabel != close {
-        // SwiftUI can restore the Back display mode during a push. An empty title keeps the symbol alone in either mode.
-        let item = UIBarButtonItem(title: "", style: .plain, target: nil, action: nil)
-        item.accessibilityLabel = close
-        below.backBarButtonItem = item
-      }
+      if below.backBarButtonItem?.accessibilityLabel != close { setBackItem(on: below) }
       if below.backButtonDisplayMode != .minimal { below.backButtonDisplayMode = .minimal }
       guard let mark = appearance.backed ? Self.backedCloseMark ?? Self.closeMark : Self.closeMark else { return }
       let item = post.navigationItem
