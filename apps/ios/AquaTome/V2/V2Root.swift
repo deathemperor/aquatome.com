@@ -401,12 +401,15 @@ struct PostBack: UIViewControllerRepresentable {
   final class Holder: UIViewController {
     private var appearance = Appearance()
     private var refreshPending = false
-    private var visible = false
+    private var leaving = false
     private typealias AppearanceSlot = ReferenceWritableKeyPath<UINavigationItem, UINavigationBarAppearance?>
     private static let slots: [AppearanceSlot] = [\.standardAppearance, \.scrollEdgeAppearance, \.compactAppearance, \.compactScrollEdgeAppearance]
     private weak var observedItem: UINavigationItem?
     private var observations: [NSKeyValueObservation] = []
+    private typealias BarAppearanceSlot = ReferenceWritableKeyPath<UINavigationBar, UINavigationBarAppearance?>
+    private static let barSlots: [BarAppearanceSlot] = [\.scrollEdgeAppearance, \.compactAppearance, \.compactScrollEdgeAppearance]
     private var originalBarAppearance: UINavigationBarAppearance?
+    private var originalBarSlots: [(slot: BarAppearanceSlot, appearance: UINavigationBarAppearance?)] = []
 
     private static let closeMark = UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(weight: .semibold))
     private static let backedCloseMark: UIImage? = {
@@ -425,6 +428,7 @@ struct PostBack: UIViewControllerRepresentable {
 
     override func viewWillAppear(_ animated: Bool) {
       super.viewWillAppear(animated)
+      leaving = false
       apply()
     }
 
@@ -446,22 +450,29 @@ struct PostBack: UIViewControllerRepresentable {
 
     override func viewDidAppear(_ animated: Bool) {
       super.viewDidAppear(animated)
-      visible = true
+      leaving = false
       apply()
       refreshAfterToolbarUpdate()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
       super.viewWillDisappear(animated)
-      visible = false
+      leaving = true
       observations.removeAll()
       observedItem = nil
-      // While the post is in front the scroll bar can use the navigation bar's defaults. Release our mark before
-      // another destination or tab is shown. SwiftUI may already have put a different appearance there.
-      if let bar = nav?.navigationBar, let originalBarAppearance, Self.isCloseMark(bar.standardAppearance.backIndicatorImage) {
-        bar.standardAppearance = originalBarAppearance
+      // Release the bar defaults before another destination appears. SwiftUI may have already replaced some slots.
+      if let bar = nav?.navigationBar {
+        if let originalBarAppearance, Self.isCloseMark(bar.standardAppearance.backIndicatorImage) {
+          bar.standardAppearance = originalBarAppearance
+        }
+        for (slot, original) in originalBarSlots {
+          if let current = bar[keyPath: slot], Self.isCloseMark(current.backIndicatorImage) {
+            bar[keyPath: slot] = original
+          }
+        }
       }
       originalBarAppearance = nil
+      originalBarSlots.removeAll()
     }
 
     func update(_ appearance: Appearance) {
@@ -485,20 +496,15 @@ struct PostBack: UIViewControllerRepresentable {
     private func observe(_ item: UINavigationItem, bar: UINavigationBar) {
       guard observedItem !== item else { return }
       observedItem = item
-      observations = Self.slots.map { slot in
-        item.observe(slot) { [weak self] _, _ in
-          DispatchQueue.main.async { [weak self] in
-            guard self?.visible == true else { return }
-            self?.refreshAfterToolbarUpdate()
-          }
+      let changed: @Sendable () -> Void = { [weak self] in
+        DispatchQueue.main.async { [weak self] in
+          guard let self, !leaving else { return }
+          refreshAfterToolbarUpdate()
         }
       }
-      observations.append(bar.observe(\.standardAppearance) { [weak self] _, _ in
-        DispatchQueue.main.async { [weak self] in
-          guard self?.visible == true else { return }
-          self?.refreshAfterToolbarUpdate()
-        }
-      })
+      observations = Self.slots.map { slot in item.observe(slot) { _, _ in changed() } }
+      observations += Self.barSlots.map { slot in bar.observe(slot) { _, _ in changed() } }
+      observations.append(bar.observe(\.standardAppearance) { _, _ in changed() })
     }
 
     private static func isCloseMark(_ mark: UIImage) -> Bool {
@@ -537,15 +543,27 @@ struct PostBack: UIViewControllerRepresentable {
       setIndicator(\.compactAppearance, fallback: item.standardAppearance)
       setIndicator(\.compactScrollEdgeAppearance, fallback: item.scrollEdgeAppearance)
 
-      guard visible, nav.topViewController === post else { return }
+      guard !leaving, nav.topViewController === post else { return }
       let bar = nav.navigationBar
       observe(item, bar: bar)
       let current = bar.standardAppearance
+      func marked(_ appearance: UINavigationBarAppearance) -> UINavigationBarAppearance {
+        let copy = appearance.copy()
+        copy.setBackIndicatorImage(mark, transitionMaskImage: mark)
+        return copy
+      }
       if !current.backIndicatorImage.isEqual(mark) {
         if !Self.isCloseMark(current.backIndicatorImage) { originalBarAppearance = current }
-        let backed = current.copy()
-        backed.setBackIndicatorImage(mark, transitionMaskImage: mark)
-        bar.standardAppearance = backed
+        bar.standardAppearance = marked(current)
+      }
+      for slot in Self.barSlots {
+        let appearance = bar[keyPath: slot]
+        if appearance?.backIndicatorImage.isEqual(mark) == true { continue }
+        if appearance.map({ !Self.isCloseMark($0.backIndicatorImage) }) ?? true {
+          originalBarSlots.removeAll { $0.slot == slot }
+          originalBarSlots.append((slot, appearance))
+        }
+        bar[keyPath: slot] = marked(appearance ?? current)
       }
     }
   }
