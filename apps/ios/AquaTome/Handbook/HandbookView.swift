@@ -16,13 +16,13 @@ struct HandbookView: View {
 
   var body: some View {
     @Bindable var handbook = handbook
+    let sections = handbook.sections
     NavigationStack(path: $path) {
       ScrollViewReader { proxy in
         List {
           if handbook.query.isEmpty {
             HomeList()
           } else {
-            let sections = handbook.sections
             Section {
               if sections.isEmpty {
                 ForEach(handbook.results) { item in Row(item: item) }
@@ -31,7 +31,7 @@ struct HandbookView: View {
                 }
               }
             } header: {
-              KindChips().padding(.bottom, 4).listRowInsets(EdgeInsets()).textCase(nil)
+              KindChips().padding(.bottom, sections.isEmpty ? 4 : 0).listRowInsets(EdgeInsets()).textCase(nil)
             } footer: {
               if sections.isEmpty, handbook.left > 0 { MoreResults() }
             }
@@ -49,6 +49,7 @@ struct HandbookView: View {
                 }
               } header: {
                 Text(section.kind.title).font(.headline).foregroundStyle(Color.primary).textCase(nil)
+                  .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 10, trailing: 0))
                   .accessibilityAddTraits(.isHeader)
                   .accessibilityIdentifier("results-\(section.kind.rawValue)")
               }
@@ -57,6 +58,7 @@ struct HandbookView: View {
         }
       }
       .listStyle(.insetGrouped)
+      .listSectionSpacing(sections.isEmpty ? .default : .custom(20))
       // The chips right under the search field, not a section's space below it; the home keeps its own.
       .contentMargins(.top, handbook.query.isEmpty ? nil : 4, for: .scrollContent)
       // Placed, not left to iOS: iOS 27 keeps a search tab's field out of sight until the page is pulled down.
