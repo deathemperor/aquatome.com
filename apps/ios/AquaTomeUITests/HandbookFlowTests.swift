@@ -291,6 +291,33 @@ final class HandbookFlowTests: XCTestCase {
     XCTAssertTrue(first.waitForExistence(timeout: 5) && first.isHittable, "the best fish is back in view")
   }
 
+  func testSeeAllReturnsToTheTopOfALongVideoListAtTheLargestText() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook",
+                           "-filter-videos", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+    app.launchForFlow()
+    app.openTab("Tìm kiếm")
+    search(app, "loc\n")
+    let equipment = app.descendants(matching: .any)["results-equipment"].firstMatch
+    XCTAssertTrue(equipment.waitForExistence(timeout: 5) && equipment.isHittable, "Thiết bị starts at the top")
+    let more = app.buttons["see-all-video"]
+    let list = app.collectionViews.firstMatch
+    repeatUntil(more.exists && more.isHittable && !(equipment.exists && equipment.isHittable), times: 10) {
+      drag(list, from: 0.65, to: 0.28)
+    }
+    XCTAssertTrue(more.exists && more.isHittable)
+    XCTAssertEqual(more.label, "Xem tất cả 132")
+    XCTAssertFalse(equipment.exists && equipment.isHittable, "the first section scrolled offscreen")
+    more.tap()
+
+    let video = chip(app, "video")
+    XCTAssertTrue(video.waitForExistence(timeout: 5))
+    XCTAssertTrue(video.isHittable && video.isSelected, "the selected chip returned to the top")
+    XCTAssertEqual(video.value as? String, "132")
+    let first = item(app, "Lọc nước từ A đến Z")
+    XCTAssertTrue(first.waitForExistence(timeout: 5) && first.isHittable, "the best video is in view")
+  }
+
   // A kind picked keeps its chip when the next letters find none of it: the way back to the others.
   func testAKindPickedStaysWhenTheSearchFindsNoneOfIt() {
     let app = launch()

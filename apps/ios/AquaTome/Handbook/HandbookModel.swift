@@ -544,6 +544,17 @@ final class HandbookModel {
           .init(kind: .video, name: "Bộ video \($0 + 1)", sub: "Kênh \($0 + 1)", path: "/vi/video/bo-video-\($0 + 1)/", parts: $0 + 2)
         }
       }
+      // The full Video list stays long enough to retain the grouped list's scroll offset unless the view resets it.
+      if args.contains("-filter-videos") {
+        items += [
+          .init(kind: .equipment, name: "Lọc", path: "/vi/thiet-bi/loc/"),
+          .init(kind: .video, name: "Lọc nước từ A đến Z", path: "/vi/video/loc-nuoc/", parts: 131),
+          .init(kind: .guide, name: "Lọc hồ cá với bộ lọc ngoài", path: "/vi/huong-dan/loc-ho-ca/"),
+        ] + (1...131).map { n in
+          .init(kind: .guide, name: "Lọc nước hồ cá bằng vật liệu lọc sinh học loại \(n)",
+                path: "/vi/huong-dan/loc-nuoc-\(n)/", video: 238)
+        }
+      }
       // `-plan`: the editors have planned Hôm nay's days (`fixtureDays`).
       var home = f.home
       // `-no-chips`: an index from before the site's chips, as a phone's kept one can be (Khám phá with no row).
