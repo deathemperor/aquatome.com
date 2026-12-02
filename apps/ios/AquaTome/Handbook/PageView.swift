@@ -52,6 +52,17 @@ struct PageView: View {
     return false
   }()
 
+  private var postDiagnosticScheme: ColorScheme? {
+    #if DEBUG
+    if #available(iOS 27, *), isPost {
+      let args = ProcessInfo.processInfo.arguments
+      if args.contains("-post-navigation-stable-scheme") { return scheme }
+      if args.contains("-post-navigation-automatic-scheme") { return lighter && !scrolled ? .dark : nil }
+    }
+    #endif
+    return lighter ? (scrolled ? scheme : .dark) : nil
+  }
+
   var body: some View {
     // A taxon or origin page: the app's shelf of the fish it lists (HandbookShelves.page(at:)); the web page if the
     // index no longer has it.
@@ -116,7 +127,7 @@ struct PageView: View {
       // The lighter top: no band until the words under the photo reach the bar, over the photo the bar's words white.
       .modifier(ClearUnderTopBar(shown: !lighter || scrolled))
       .toolbarBackground(lighter ? .hidden : .automatic, for: .navigationBar)
-      .toolbarColorScheme(lighter ? (scrolled ? scheme : .dark) : nil, for: .navigationBar)
+      .toolbarColorScheme(postDiagnosticScheme, for: .navigationBar)
       .overlay(alignment: .top) { if lighter { shade } }
       // The bar's middle is the page's own item (the name once scrolled, or none), so iOS's title never shows; it names the
       // page in the back button's list.

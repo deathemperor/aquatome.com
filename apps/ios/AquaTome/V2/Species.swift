@@ -139,11 +139,22 @@ struct SpeciesPage: View {
   /// Its figures from the index; a breed's from its own card, as v1's page has them.
   private var facts: HandbookIndex.Facts { item.facts.any ? item.facts : item.card ?? item.facts }
 
+  private var postDiagnosticScheme: ColorScheme? {
+    #if DEBUG
+    if #available(iOS 27, *), isPost {
+      let args = ProcessInfo.processInfo.arguments
+      if args.contains("-post-navigation-stable-scheme") { return scheme }
+      if args.contains("-post-navigation-automatic-scheme") { return colourAt.top ? .dark : nil }
+    }
+    #endif
+    return colourAt.top ? .dark : scheme
+  }
+
   var body: some View {
     framed
     // Over the photo and its colour, the bar and status bar in white. The page's own after them, never nil: iOS can keep the
     // dark one after nil, white words on the white band.
-    .toolbarColorScheme(colourAt.top ? .dark : scheme, for: .navigationBar)
+    .toolbarColorScheme(postDiagnosticScheme, for: .navigationBar)
     .toolbar {
       if keepsNativePostBar {
         // Supply the native toolbar with a principal item. The species title is drawn in the page’s own band.

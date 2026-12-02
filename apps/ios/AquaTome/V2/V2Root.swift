@@ -412,7 +412,19 @@ struct PostBack: UIViewControllerRepresentable {
     private var originalBarAppearance: UINavigationBarAppearance?
     private var originalBarSlots: [(slot: BarAppearanceSlot, appearance: UINavigationBarAppearance?)] = []
 
-    private static let closeMark = UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(weight: .semibold))
+    private static let closeMark: UIImage? = {
+      let config = UIImage.SymbolConfiguration(pointSize: 22, weight: .semibold)
+      guard let original = UIImage(systemName: "xmark", withConfiguration: config) else { return nil }
+      #if DEBUG
+      if ProcessInfo.processInfo.arguments.contains("-post-navigation-bitmap") {
+        let size = CGSize(width: 23, height: 23)
+        return UIGraphicsImageRenderer(size: size).image { _ in
+          original.draw(at: CGPoint(x: (size.width - original.size.width) / 2, y: (size.height - original.size.height) / 2))
+        }.withRenderingMode(.alwaysTemplate)
+      }
+      #endif
+      return UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(weight: .semibold))
+    }()
     private static let backedCloseMark: UIImage? = {
       if #available(iOS 26, *) { return FishBackContrast.backedIndicator("xmark") }
       return nil
