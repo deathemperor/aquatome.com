@@ -71,10 +71,12 @@ struct TanksView: View {
             if let p = tanks.problem { Section { ProblemText(problem: p) } }
             Section {
               ForEach(tanks.tanks) { t in
-                let devices = tanks.devices(in: t).filter { $0.kind == "light" || $0.kind == "plug" }.count
-                NavigationLink(value: t.id) { TankRow(tank: t, devices: devices) }
+                let showsSubstrate = t.substrate.map { !Known.substrate.contains($0) } ?? false
+                NavigationLink(value: t.id) {
+                  TankRow(tank: t, devices: tanks.devices(in: t).count, showsSubstrate: showsSubstrate)
+                }
                   .accessibilityIdentifier("tank")
-                  .accessibilityValue(Text(verbatim: t.substrate.map(Substrate.label) ?? ""))
+                  .accessibilityValue(Text(verbatim: showsSubstrate ? "" : (t.substrate.map(Substrate.label) ?? "")))
                   .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
               }
               // In the list too, where it's seen: the + in the bar above is easy to miss.
@@ -132,6 +134,7 @@ struct TanksView: View {
 private struct TankRow: View {
   let tank: Tank
   let devices: Int
+  let showsSubstrate: Bool
   @Environment(HandbookModel.self) private var handbook
   @Environment(\.dynamicTypeSize) private var textSize
   @State private var savedCheck = SavedTankCheck()
@@ -146,7 +149,7 @@ private struct TankRow: View {
       if !textSize.isAccessibilitySize { TankRowDrawing(tank: tank, plants: plants) }
       VStack(alignment: .leading, spacing: 2) {
         Text(tank.name).font(.headline)
-        let f = facts(tank, includeSubstrate: false)
+        let f = facts(tank, includeSubstrate: showsSubstrate)
         if !f.isEmpty {
           Text(f.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
         }
