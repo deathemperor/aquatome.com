@@ -1273,9 +1273,8 @@ final class V2FlowTests: XCTestCase {
     XCTAssertNotEqual(app.pageBack.label, "Đóng", "the post's ✕ on a page inside it")
     XCTAssertFalse(tab.isHittable, "the tab bar on a page inside the post")
     app.pageBack.tap()
-    XCTAssertTrue(app.pageBack.waitForExistence(timeout: 5), "back from the fish isn't the post")
-    XCTAssertTrue(post.exists, "back from the fish isn't the story")
-    XCTAssertFalse(tab.isHittable, "the tab bar on the post")
+    XCTAssertTrue(post.waitForExistence(timeout: 5), "back from the fish isn't the story")
+    assertPostClose(app, "the story, back from its linked fish")
     app.pageBack.tap()
     XCTAssertTrue(post.waitForNonExistence(timeout: 5), "back from the post isn't Hôm nay")
     let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: tab)
@@ -1304,12 +1303,11 @@ final class V2FlowTests: XCTestCase {
     postShot("post-nested-photo-grid")
     app.navigationBars.buttons.element(boundBy: 0).tap()
     XCTAssertTrue(banner.waitForExistence(timeout: 5), "not back on the post")
-    XCTAssertFalse(tab.isHittable, "the tab bar on the post, back from its grid")
+    assertPostClose(app, "the fish, back from its photo grid")
     app.toTanksFromAPost()
     app.openTab("Hôm nay")
     XCTAssertTrue(banner.waitForExistence(timeout: 5), "back on Hôm nay, the post isn't open")
-    XCTAssertTrue(app.navigationBars.buttons["BackButton"].exists, "back on Hôm nay, the post has no ✕")
-    XCTAssertFalse(tab.isHittable, "back on Hôm nay, the post shows the tab bar")
+    assertPostClose(app, "the open fish post after returning to Hôm nay")
   }
 
   /// Every card the spec lists opens as a post (spec-post-push.md, its checks): the fish of the day, the guide, the video
