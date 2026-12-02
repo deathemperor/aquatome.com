@@ -12,13 +12,13 @@ struct HandbookView: View {
   /// On v2's search tab: a fish's or plant's page as v2 draws it (SpeciesPage), with v1's for a part it can't (FullPage).
   @Environment(\.v2Pages) private var v2Pages
 
-  private static let top = "results-top"
+  @State private var resultListID = 0
 
   var body: some View {
     @Bindable var handbook = handbook
     let sections = handbook.sections
     NavigationStack(path: $path) {
-      ScrollViewReader { proxy in
+      ZStack {
         List {
           if handbook.query.isEmpty {
             HomeList()
@@ -35,7 +35,6 @@ struct HandbookView: View {
             } footer: {
               if sections.isEmpty, handbook.left > 0 { MoreResults() }
             }
-            .id(Self.top)
 
             ForEach(sections, id: \.kind) { section in
               Section {
@@ -43,7 +42,8 @@ struct HandbookView: View {
                 if section.count > section.items.count {
                   SeeAll(count: section.count) {
                     handbook.kind = section.kind
-                    proxy.scrollTo(Self.top, anchor: .top)
+                    // A long filtered list can retain the grouped list's offset. Give it a fresh list at the top.
+                    resultListID += 1
                   }
                   .accessibilityIdentifier("see-all-\(section.kind.rawValue)")
                 }
@@ -56,6 +56,7 @@ struct HandbookView: View {
             }
           }
         }
+        .id(resultListID)
       }
       .listStyle(.insetGrouped)
       .listSectionSpacing(sections.isEmpty ? .default : .custom(20))
