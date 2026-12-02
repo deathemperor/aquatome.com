@@ -453,7 +453,12 @@ struct PostBack: UIViewControllerRepresentable {
       super.viewDidAppear(animated)
       leaving = false
       apply()
-      refreshAfterToolbarUpdate()
+      if #available(iOS 27, *) {
+        // The bar can reuse its default chevron when a pop is cancelled or a nested page comes back.
+        DispatchQueue.main.async { [weak self] in self?.refreshNativeBackButton() }
+      } else {
+        refreshAfterToolbarUpdate()
+      }
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -510,14 +515,14 @@ struct PostBack: UIViewControllerRepresentable {
       observations.append(bar.observe(\.standardAppearance) { _, _ in changed() })
       if #available(iOS 27, *) {
         colourSchemeObservation = bar.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UINavigationBar, _: UITraitCollection) in
-          DispatchQueue.main.async { [weak self] in self?.refreshBackButtonAfterSchemeChange() }
+          DispatchQueue.main.async { [weak self] in self?.refreshNativeBackButton() }
         }
       }
     }
 
     /// iOS 27 can redraw the default chevron when the toolbar changes between the photo's dark scheme and the page's
     /// light scheme, even while its appearance still carries the ✕. Give the native button a new item in the new scheme.
-    private func refreshBackButtonAfterSchemeChange() {
+    private func refreshNativeBackButton() {
       guard !leaving, let nav, let post, nav.topViewController === post, let below else { return }
       apply()
       setBackItem(on: below)
