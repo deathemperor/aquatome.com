@@ -395,7 +395,7 @@ private struct PostBack: UIViewControllerRepresentable {
     /// Hôm nay's back item as it was before the post set its own: put back once the post has gone, so a page pushed on
     /// Hôm nay that isn't a post never reads "Đóng" (Design, 17 Nov).
     private weak var below: UINavigationItem?
-    private var was: (item: UIBarButtonItem?, title: String?, mode: UINavigationItem.BackButtonDisplayMode)?
+    private var was: (item: UIBarButtonItem?, mode: UINavigationItem.BackButtonDisplayMode)?
     /// The stack and the post's screen as they were when the ✕ was set: by `viewDidDisappear` iOS may have taken the post
     /// out of its stack, and it would no longer find either.
     private weak var nav: UINavigationController?
@@ -411,7 +411,6 @@ private struct PostBack: UIViewControllerRepresentable {
       // Gone, not covered by a page inside it: no longer on its stack.
       guard let nav, let post, !nav.viewControllers.contains(post), let below, let was else { return }
       below.backBarButtonItem = was.item
-      below.backButtonTitle = was.title
       below.backButtonDisplayMode = was.mode
       self.was = nil
     }
@@ -432,30 +431,16 @@ private struct PostBack: UIViewControllerRepresentable {
       guard let post = screen(), let nav = post.navigationController, let at = nav.viewControllers.firstIndex(of: post), at > 0 else { return }
       let below = nav.viewControllers[at - 1].navigationItem
       if was == nil {
-        was = (below.backBarButtonItem, below.backButtonTitle, below.backButtonDisplayMode)
+        was = (below.backBarButtonItem, below.backButtonDisplayMode)
         self.below = below
         self.nav = nav
         self.post = post
       }
-      let close = String(localized: "Đóng")
-      #if DEBUG
-      // PROBE, not for merge (15 Nov): iOS's minimal back reads "Quay lại", not the title. `-post-back item|view`.
-      let way = UserDefaults.standard.string(forKey: "post-back") ?? "item"
-      #else
-      let way = "item"
-      #endif
-      if way == "item" {
-        // The back's own item, so VoiceOver reads it as the ✕ it's drawn as; the title isn't shown (minimal).
-        if below.backBarButtonItem?.accessibilityLabel != close {
-          let item = UIBarButtonItem(title: close, style: .plain, target: nil, action: nil)
-          item.accessibilityLabel = close
-          below.backBarButtonItem = item
-        }
-      } else {
-        below.backButtonTitle = close
-        DispatchQueue.main.async {
-          Self.views(in: nav.navigationBar).first { $0.accessibilityIdentifier == "BackButton" }?.accessibilityLabel = close
-        }
+      let close = String(localized: "Đóng", bundle: .app)
+      if below.backBarButtonItem?.accessibilityLabel != close {
+        let item = UIBarButtonItem(title: close, style: .plain, target: nil, action: nil)
+        item.accessibilityLabel = close
+        below.backBarButtonItem = item
       }
       below.backButtonDisplayMode = .minimal
       let x = UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(weight: .semibold))
@@ -468,9 +453,8 @@ private struct PostBack: UIViewControllerRepresentable {
       item.standardAppearance = closing(item.standardAppearance)
       item.scrollEdgeAppearance = closing(item.scrollEdgeAppearance ?? item.standardAppearance)
       item.compactAppearance = closing(item.compactAppearance ?? item.standardAppearance)
+      item.compactScrollEdgeAppearance = closing(item.compactScrollEdgeAppearance ?? item.scrollEdgeAppearance)
     }
-
-    private static func views(in v: UIView) -> [UIView] { [v] + v.subviews.flatMap { views(in: $0) } }
   }
 }
 

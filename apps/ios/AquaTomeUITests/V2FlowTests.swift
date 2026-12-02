@@ -258,42 +258,45 @@ final class V2FlowTests: XCTestCase {
   func testAHomNayPostIsPushedFullScreenWithIOSsBackAsItsClose() {
     let app = launch("-v2", "YES", "-plan", "-today", "2026-11-13", "-long-part")
     app.launch()
-    func shot(_ name: String) {
-      let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-      a.name = name
-      a.lifetime = .keepAlways
-      add(a)
-    }
     func closes(_ post: String) {
-      // iOS's back, found by its own identifier: what it reads is checked apart (15 Nov: "Quay lại", not "Đóng").
+      // The native back button exposes the close action through its own identifier.
       let back = app.navigationBars.buttons["BackButton"]
       XCTAssertTrue(back.waitForExistence(timeout: 5), "\(post): no ✕ (iOS's back)")
       XCTAssertEqual(back.label, "Đóng", "\(post): the ✕ doesn't read \"Đóng\"")
       XCTAssertLessThan(back.frame.midX, app.frame.width / 2, "\(post): the ✕ isn't at the left")
+      XCTAssertFalse(app.navigationBars.buttons["v2-close-post"].exists, "\(post): a second ✕ at the right")
       XCTAssertFalse(app.tabBars.buttons["Hôm nay"].isHittable, "\(post): the tab bar shows on the post")
     }
     let story = openForSwipe(.homNayPost, app)
     closes("the story")
-    shot("post-story-top")
+    postShot("post-story-top")
     app.swipeUp()
     app.swipeUp()
     closes("the story, scrolled")
-    shot("post-story-scrolled")
+    postShot("post-story-scrolled")
     app.navigationBars.buttons["BackButton"].tap()
     XCTAssertTrue(story.waitForNonExistence(timeout: 5), "the ✕ didn't close the story")
     let tab = app.tabBars.buttons["Hôm nay"]
     let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: tab)
     XCTAssertEqual(XCTWaiter.wait(for: [shown], timeout: 5), .completed, "no tab bar back on Hôm nay")
+    postShot("post-return-to-today")
     let fish = app.buttons["v2-fish-of-the-day"]
     repeatUntil(fish.isHittable, times: 6) { app.swipeDown() }
     fish.tap()
     XCTAssertTrue(app.descendants(matching: .any)["v2-species"].waitForExistence(timeout: 8), "the fish of the day didn't open")
     closes("the fish of the day")
-    shot("post-fish-top")
+    postShot("post-fish-top")
     app.swipeUp()
     app.swipeUp()
     closes("the fish of the day, scrolled")
-    shot("post-fish-scrolled")
+    postShot("post-fish-scrolled")
+  }
+
+  private func postShot(_ name: String) {
+    let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    attachment.name = name
+    attachment.lifetime = .keepAlways
+    add(attachment)
   }
 
   /// The editors' day (`-plan`): their fish, their guide and their story in their words, not Hôm nay's own picks (Cá neon,
@@ -1277,6 +1280,7 @@ final class V2FlowTests: XCTestCase {
     banner.tap()
     XCTAssertTrue(app.buttons["grid-photo-1"].waitForExistence(timeout: 5), "the grid didn't open")
     XCTAssertFalse(tab.isHittable, "the tab bar came back on the grid inside a post")
+    postShot("post-nested-photo-grid")
     app.navigationBars.buttons.element(boundBy: 0).tap()
     XCTAssertTrue(banner.waitForExistence(timeout: 5), "not back on the post")
     XCTAssertFalse(tab.isHittable, "the tab bar on the post, back from its grid")
@@ -1333,6 +1337,7 @@ final class V2FlowTests: XCTestCase {
     let last = app.descendants(matching: .any)["v2-mates-credits"].firstMatch
     guard app.flungToTheEnd("Hôm nay post") != nil else { return }
     XCTAssertTrue(last.exists && app.frame.contains(last.frame), "the last row is outside the screen")
+    postShot("post-fish-foot")
     let gap = app.frame.maxY - last.frame.maxY
     XCTContext.runActivity(named: "POST FOOT: the last row ends \(gap) pt above the screen's foot") { _ in }
     XCTAssertLessThanOrEqual(gap, 34 + 40 + 8, "the post's last row ends \(gap) pt above the screen's foot: above a fade that isn't there")
@@ -1353,25 +1358,6 @@ final class V2FlowTests: XCTestCase {
     edgeSwipe(app, fast: true, at: row.frame.midY / app.frame.height)
     XCTAssertTrue(post.waitForNonExistence(timeout: 5), "the photo row took the post's fast edge swipe")
     XCTAssertTrue(app.tabBars.buttons["Hôm nay"].isHittable, "the tab bar did not return")
-  }
-
-  /// PROBE, not for merge: which of the two ways iOS's back reads "Đóng" (15 Nov: the item's way read "Quay lại"). Each
-  /// way its own check, so one night's run gives both readings; the label is in the result's activities either way.
-  func testProbeThePostsBackReadByItsItem() { probePostBack("item") }
-  func testProbeThePostsBackReadByItsView() { probePostBack("view") }
-  private func probePostBack(_ way: String) {
-    let app = launch("-v2", "YES", "-post-back", way)
-    app.launchForFlow()
-    let fish = app.buttons["v2-fish-of-the-day"]
-    XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
-    fish.tap()
-    let back = app.navigationBars.buttons["BackButton"]
-    XCTAssertTrue(back.waitForExistence(timeout: 5), "no ✕ (iOS's back) by its \(way): its identifier gone?")
-    // The view's way sets the label a turn of the main queue later: waited for, not read once.
-    let reads = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Đóng"), object: back)
-    _ = XCTWaiter.wait(for: [reads], timeout: 3)
-    XCTContext.runActivity(named: "POST BACK \(way): \"\(back.label)\"") { _ in }
-    XCTAssertEqual(back.label, "Đóng", "by its \(way), the ✕ reads \"\(back.label)\"")
   }
 
   /// "Mới cập nhật"'s list is a post (spec-post-push.md): full screen, iOS's back as its ✕, read "Đóng". A page from it,

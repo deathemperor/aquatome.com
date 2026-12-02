@@ -651,13 +651,11 @@ struct SpeciesPage: View {
           .containerRelativeFrame(.horizontal) { w, _ in shelfCard(w, across: 1, spacing: 10) }
         }
       }
-      .v2YieldsToEdgeSwipe()
       .scrollTargetLayout()
     }
     .accessibilityIdentifier("v2-photos-row")
-    .contentMargins(.horizontal, 20, for: .scrollContent)
     .scrollTargetBehavior(.viewAligned)
-    .v2ShelfEdge()
+    .modifier(SpeciesShelfEdge(inPost: inPost))
   }
 
   private var hasMates: Bool {
@@ -1024,10 +1022,8 @@ struct SpeciesPage: View {
           .buttonStyle(.plain)
         }
       }
-      .v2YieldsToEdgeSwipe()
     }
-    .contentMargins(.horizontal, 20, for: .scrollContent)
-    .v2ShelfEdge()
+    .modifier(SpeciesShelfEdge(inPost: inPost))
     .accessibilityIdentifier("v2-jumps")
   }
 
@@ -1085,12 +1081,10 @@ struct SpeciesPage: View {
             }
           }
         }
-        .v2YieldsToEdgeSwipe()
         .scrollTargetLayout()
       }
-      .contentMargins(.horizontal, 20, for: .scrollContent)
       .scrollTargetBehavior(.viewAligned)
-      .v2ShelfEdge()
+      .modifier(SpeciesShelfEdge(inPost: inPost))
     }
   }
 
@@ -1101,6 +1095,21 @@ struct SpeciesPage: View {
                   heading: .title2.bold(), space: (.bottom, 28))
         .padding(.horizontal, 20)
     }
+  }
+}
+
+/// In a full-screen post, keep the leading gutter outside the horizontal scroll view so the system Back swipe starts
+/// in the page. The first card and the available shelf width stay in the same place.
+@available(iOS 18, *)
+private struct SpeciesShelfEdge: ViewModifier {
+  let inPost: Bool
+
+  func body(content: Content) -> some View {
+    content
+      .contentMargins(.leading, inPost ? 0 : 20, for: .scrollContent)
+      .contentMargins(.trailing, 20, for: .scrollContent)
+      .v2ShelfEdge()
+      .padding(.leading, inPost ? 20 : 0)
   }
 }
 
