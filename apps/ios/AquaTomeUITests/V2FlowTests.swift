@@ -256,7 +256,7 @@ final class V2FlowTests: XCTestCase {
   /// "Đóng", the only way out, with no ✕ at the right and no tab bar; still so once scrolled; and back on Hôm nay, the tab
   /// bar again. The guide's story and the fish of the day, with animations on, as a reader has them.
   func testAHomNayPostIsPushedFullScreenWithIOSsBackAsItsClose() {
-    let app = launch("-v2", "YES", "-plan", "-today", "2026-11-13", "-long-part")
+    var app = launch("-v2", "YES", "-plan", "-today", "2026-11-13", "-long-part", "-fixed-pictures")
     app.launch()
     func closes(_ post: String) {
       // The native back button exposes the close action through its own identifier.
@@ -264,6 +264,7 @@ final class V2FlowTests: XCTestCase {
       XCTAssertTrue(back.waitForExistence(timeout: 5), "\(post): no ✕ (iOS's back)")
       XCTAssertEqual(back.label, "Đóng", "\(post): the ✕ doesn't read \"Đóng\"")
       XCTAssertLessThan(back.frame.midX, app.frame.width / 2, "\(post): the ✕ isn't at the left")
+      XCTAssertLessThanOrEqual(back.frame.width, back.frame.height + 12, "\(post): close should show its symbol alone, \(back.frame)")
       XCTAssertFalse(app.navigationBars.buttons["v2-close-post"].exists, "\(post): a second ✕ at the right")
       XCTAssertFalse(app.tabBars.buttons["Hôm nay"].isHittable, "\(post): the tab bar shows on the post")
     }
@@ -280,10 +281,14 @@ final class V2FlowTests: XCTestCase {
     let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: tab)
     XCTAssertEqual(XCTWaiter.wait(for: [shown], timeout: 5), .completed, "no tab bar back on Hôm nay")
     postShot("post-return-to-today")
+    // Use the default fish, whose whole article is available in the fixed handbook.
+    app = launch("-v2", "YES", "-fixed-pictures")
+    app.launch()
     let fish = app.buttons["v2-fish-of-the-day"]
-    repeatUntil(fish.isHittable, times: 6) { app.swipeDown() }
+    XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     fish.tap()
     XCTAssertTrue(app.descendants(matching: .any)["v2-species"].waitForExistence(timeout: 8), "the fish of the day didn't open")
+    XCTAssertTrue(app.staticTexts["Tóm tắt nhanh"].waitForExistence(timeout: 5), "the fish's article didn't load")
     closes("the fish of the day")
     postShot("post-fish-top")
     app.swipeUp()

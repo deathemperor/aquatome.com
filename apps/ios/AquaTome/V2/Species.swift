@@ -240,7 +240,9 @@ struct SpeciesPage: View {
       .frame(width: 0, height: 0)
     }
     .background {
-      if #available(iOS 26, *), needsHeaderContrast {
+      if isPost {
+        PostBack(backed: needsHeaderContrast).frame(width: 0, height: 0)
+      } else if #available(iOS 26, *), needsHeaderContrast {
         FishBackContrast().frame(width: 0, height: 0)
       }
     }
@@ -492,7 +494,7 @@ struct SpeciesPage: View {
 
   private var needsHeaderContrast: Bool {
     if #available(iOS 27, *) { return false }
-    if #available(iOS 26, *) { return item.kind == .fish && !isPost && scheme == .light && colourAt.top }
+    if #available(iOS 26, *) { return (item.kind == .fish || isPost) && scheme == .light && colourAt.top }
     return false
   }
 

@@ -328,8 +328,7 @@ private struct Destinations: ViewModifier {
         if posts == nil {
           page(post.item)
         } else {
-          page(post.item)
-            .background(PostBack())
+          page(post.item, closesPost: true)
             .modifier(ClosesPost(posts: posts, always: true))
             .onAppear { posts?.open.wrappedValue = true }
         }
@@ -359,11 +358,12 @@ private struct Destinations: ViewModifier {
   }
 
   /// A fish's or a plant's page is v2's own, the whole page; the others v1's.
-  @ViewBuilder private func page(_ item: HandbookIndex.Item) -> some View {
+  @ViewBuilder private func page(_ item: HandbookIndex.Item, closesPost: Bool = false) -> some View {
     if item.kind == .fish || item.kind == .plant {
       SpeciesPage(item: item)
     } else {
       PageView(item: item, url: handbook.url(item)).v2ClearOfTheFade()
+        .background { if closesPost { PostBack().frame(width: 0, height: 0) } }
     }
   }
 }
@@ -387,11 +387,24 @@ private struct ClosesPost: ViewModifier {
 /// A post's way out (spec-post-push.md, 13 Nov): iOS's own back button, its glass circle, its place and its swipe, with ✕
 /// for its symbol and read "Đóng". Set on the post's own item, so a page pushed inside the post keeps iOS's chevron; the
 /// title the back reads is Hôm nay's, so Hôm nay's back title is "Đóng", shown as the symbol alone.
-private struct PostBack: UIViewControllerRepresentable {
+struct PostBack: UIViewControllerRepresentable {
+  var backed = false
+
   func makeUIViewController(context: Context) -> Holder { Holder() }
-  func updateUIViewController(_ holder: Holder, context: Context) { holder.apply() }
+  func updateUIViewController(_ holder: Holder, context: Context) {
+    holder.backed = backed
+    holder.apply()
+  }
 
   final class Holder: UIViewController {
+    var backed = false
+
+    private static let closeMark = UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(weight: .semibold))
+    private static let backedCloseMark: UIImage? = {
+      if #available(iOS 26, *) { return FishBackContrast.backedIndicator("xmark") }
+      return nil
+    }()
+
     /// Hôm nay's back item as it was before the post set its own: put back once the post has gone, so a page pushed on
     /// Hôm nay that isn't a post never reads "Đóng" (Design, 17 Nov).
     private weak var below: UINavigationItem?
@@ -438,13 +451,15 @@ private struct PostBack: UIViewControllerRepresentable {
       }
       let close = String(localized: "Đóng", bundle: .app)
       if below.backBarButtonItem?.accessibilityLabel != close {
-        let item = UIBarButtonItem(title: close, style: .plain, target: nil, action: nil)
+        // SwiftUI can restore the Back display mode during a push. An empty title keeps the symbol alone in either mode.
+        let item = UIBarButtonItem(title: "", style: .plain, target: nil, action: nil)
         item.accessibilityLabel = close
         below.backBarButtonItem = item
       }
       below.backButtonDisplayMode = .minimal
-      let x = UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(weight: .semibold))
+      let x = backed ? Self.backedCloseMark ?? Self.closeMark : Self.closeMark
       func closing(_ a: UINavigationBarAppearance?) -> UINavigationBarAppearance {
+        if let a, a.backIndicatorImage === x { return a }
         let b = (a ?? nav.navigationBar.standardAppearance).copy()
         b.setBackIndicatorImage(x, transitionMaskImage: x)
         return b
