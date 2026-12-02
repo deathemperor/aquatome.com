@@ -241,7 +241,7 @@ struct SpeciesPage: View {
     }
     .background {
       if isPost {
-        PostBack(appearance: .init(backed: needsHeaderContrast, scrolled: scrolled, titleVisible: nameGone))
+        PostBack(backed: needsHeaderContrast)
           .frame(width: 0, height: 0)
       } else if #available(iOS 26, *), needsHeaderContrast {
         FishBackContrast().frame(width: 0, height: 0)

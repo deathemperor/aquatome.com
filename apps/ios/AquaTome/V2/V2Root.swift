@@ -384,23 +384,16 @@ private struct ClosesPost: ViewModifier {
 }
 
 /// A post's way out (spec-post-push.md, 13 Nov): iOS's own back button, its glass circle, its place and its swipe, with ✕
-/// for its symbol and read "Đóng". Set on the post's own item, so a page pushed inside the post keeps iOS's chevron; the
-/// visible mark and accessibility name are set separately, so iOS can show the symbol alone.
+/// for its symbol and read "Đóng". Customize the native back item on the preceding screen. The post's own item is left
+/// free to supply iOS's usual chevron when the reader opens another page.
 struct PostBack: UIViewControllerRepresentable {
-  struct Appearance: Equatable {
-    var backed = false
-    var scrolled = false
-    var titleVisible = false
-  }
-
-  var appearance = Appearance()
+  var backed = false
 
   func makeUIViewController(context: Context) -> Holder { Holder() }
-  func updateUIViewController(_ holder: Holder, context: Context) { holder.update(appearance) }
+  func updateUIViewController(_ holder: Holder, context: Context) { holder.update(backed: backed) }
 
   final class Holder: UIViewController {
-    private var appearance = Appearance()
-    private var refreshPending = false
+    private var backed = false
 
     private static let closeMark = UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(weight: .semibold))
     private static let backedCloseMark: UIImage? = {
@@ -441,25 +434,11 @@ struct PostBack: UIViewControllerRepresentable {
     override func viewDidAppear(_ animated: Bool) {
       super.viewDidAppear(animated)
       apply()
-      refreshAfterToolbarUpdate()
     }
 
-    func update(_ appearance: Appearance) {
-      let changed = self.appearance != appearance
-      self.appearance = appearance
+    func update(backed: Bool) {
+      self.backed = backed
       apply()
-      // SwiftUI replaces navigation appearances when the photo leaves or the inline title arrives.
-      if changed { refreshAfterToolbarUpdate() }
-    }
-
-    private func refreshAfterToolbarUpdate() {
-      guard !refreshPending else { return }
-      refreshPending = true
-      DispatchQueue.main.async { [weak self] in
-        guard let self else { return }
-        refreshPending = false
-        apply()
-      }
     }
 
     private func apply() {
@@ -472,27 +451,13 @@ struct PostBack: UIViewControllerRepresentable {
         self.post = post
       }
       let close = String(localized: "Đóng", bundle: .app)
-      if below.backBarButtonItem?.accessibilityLabel != close {
-        // SwiftUI can restore the Back display mode during a push. An empty title keeps the symbol alone in either mode.
-        let item = UIBarButtonItem(title: "", style: .plain, target: nil, action: nil)
+      guard let mark = backed ? Self.backedCloseMark ?? Self.closeMark : Self.closeMark else { return }
+      if below.backBarButtonItem?.accessibilityLabel != close || below.backBarButtonItem?.image?.isEqual(mark) != true {
+        let item = UIBarButtonItem(image: mark, style: .plain, target: nil, action: nil)
         item.accessibilityLabel = close
         below.backBarButtonItem = item
       }
       if below.backButtonDisplayMode != .minimal { below.backButtonDisplayMode = .minimal }
-      let mark = appearance.backed ? Self.backedCloseMark ?? Self.closeMark : Self.closeMark
-      let item = post.navigationItem
-      func setIndicator(_ slot: ReferenceWritableKeyPath<UINavigationItem, UINavigationBarAppearance?>,
-                        fallback: UINavigationBarAppearance?) {
-        let current = item[keyPath: slot]
-        if let mark, current?.backIndicatorImage.isEqual(mark) == true { return }
-        let appearance = (current ?? fallback ?? nav.navigationBar.standardAppearance).copy()
-        appearance.setBackIndicatorImage(mark, transitionMaskImage: mark)
-        item[keyPath: slot] = appearance
-      }
-      setIndicator(\.standardAppearance, fallback: nil)
-      setIndicator(\.scrollEdgeAppearance, fallback: item.standardAppearance)
-      setIndicator(\.compactAppearance, fallback: item.standardAppearance)
-      setIndicator(\.compactScrollEdgeAppearance, fallback: item.scrollEdgeAppearance)
     }
   }
 }
