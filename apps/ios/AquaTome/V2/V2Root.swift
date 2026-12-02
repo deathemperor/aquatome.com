@@ -384,16 +384,29 @@ private struct ClosesPost: ViewModifier {
 }
 
 /// A post's way out (spec-post-push.md, 13 Nov): iOS's own back button, its glass circle, its place and its swipe, with ✕
-/// for its symbol and read "Đóng". Customize the native back item on the preceding screen. The post's own item is left
-/// free to supply iOS's usual chevron when the reader opens another page.
+/// for its symbol and read "Đóng". Set on the post's own item, so a page pushed inside the post keeps iOS's chevron; the
+/// visible mark and accessibility name are set separately, so iOS can show the symbol alone.
 struct PostBack: UIViewControllerRepresentable {
-  var backed = false
+  struct Appearance: Equatable {
+    var backed = false
+    var scrolled = false
+    var titleVisible = false
+  }
+
+  var appearance = Appearance()
 
   func makeUIViewController(context: Context) -> Holder { Holder() }
-  func updateUIViewController(_ holder: Holder, context: Context) { holder.update(backed: backed) }
+  func updateUIViewController(_ holder: Holder, context: Context) { holder.update(appearance) }
 
   final class Holder: UIViewController {
-    private var backed = false
+    private var appearance = Appearance()
+    private var refreshPending = false
+    private var visible = false
+    private typealias AppearanceSlot = ReferenceWritableKeyPath<UINavigationItem, UINavigationBarAppearance?>
+    private static let slots: [AppearanceSlot] = [\.standardAppearance, \.scrollEdgeAppearance, \.compactAppearance, \.compactScrollEdgeAppearance]
+    private weak var observedItem: UINavigationItem?
+    private var observations: [NSKeyValueObservation] = []
+    private var originalBarAppearance: UINavigationBarAppearance?
 
     private static let closeMark = UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(weight: .semibold))
     private static let backedCloseMark: UIImage? = {
@@ -433,12 +446,63 @@ struct PostBack: UIViewControllerRepresentable {
 
     override func viewDidAppear(_ animated: Bool) {
       super.viewDidAppear(animated)
+      visible = true
       apply()
+      refreshAfterToolbarUpdate()
     }
 
-    func update(backed: Bool) {
-      self.backed = backed
+    override func viewWillDisappear(_ animated: Bool) {
+      super.viewWillDisappear(animated)
+      visible = false
+      observations.removeAll()
+      observedItem = nil
+      // While the post is in front the scroll bar can use the navigation bar's defaults. Release our mark before
+      // another destination or tab is shown. SwiftUI may already have put a different appearance there.
+      if let bar = nav?.navigationBar, let originalBarAppearance, Self.isCloseMark(bar.standardAppearance.backIndicatorImage) {
+        bar.standardAppearance = originalBarAppearance
+      }
+      originalBarAppearance = nil
+    }
+
+    func update(_ appearance: Appearance) {
+      let changed = self.appearance != appearance
+      self.appearance = appearance
       apply()
+      // SwiftUI replaces navigation appearances when the photo leaves or the inline title arrives.
+      if changed { refreshAfterToolbarUpdate() }
+    }
+
+    private func refreshAfterToolbarUpdate() {
+      guard !refreshPending else { return }
+      refreshPending = true
+      DispatchQueue.main.async { [weak self] in
+        guard let self else { return }
+        refreshPending = false
+        apply()
+      }
+    }
+
+    private func observe(_ item: UINavigationItem, bar: UINavigationBar) {
+      guard observedItem !== item else { return }
+      observedItem = item
+      observations = Self.slots.map { slot in
+        item.observe(slot) { [weak self] _, _ in
+          DispatchQueue.main.async { [weak self] in
+            guard self?.visible == true else { return }
+            self?.refreshAfterToolbarUpdate()
+          }
+        }
+      }
+      observations.append(bar.observe(\.standardAppearance) { [weak self] _, _ in
+        DispatchQueue.main.async { [weak self] in
+          guard self?.visible == true else { return }
+          self?.refreshAfterToolbarUpdate()
+        }
+      })
+    }
+
+    private static func isCloseMark(_ mark: UIImage) -> Bool {
+      mark.isEqual(closeMark) || mark.isEqual(backedCloseMark)
     }
 
     private func apply() {
@@ -451,13 +515,38 @@ struct PostBack: UIViewControllerRepresentable {
         self.post = post
       }
       let close = String(localized: "Đóng", bundle: .app)
-      guard let mark = backed ? Self.backedCloseMark ?? Self.closeMark : Self.closeMark else { return }
-      if below.backBarButtonItem?.accessibilityLabel != close || below.backBarButtonItem?.image?.isEqual(mark) != true {
-        let item = UIBarButtonItem(image: mark, style: .plain, target: nil, action: nil)
+      if below.backBarButtonItem?.accessibilityLabel != close {
+        // SwiftUI can restore the Back display mode during a push. An empty title keeps the symbol alone in either mode.
+        let item = UIBarButtonItem(title: "", style: .plain, target: nil, action: nil)
         item.accessibilityLabel = close
         below.backBarButtonItem = item
       }
       if below.backButtonDisplayMode != .minimal { below.backButtonDisplayMode = .minimal }
+      guard let mark = appearance.backed ? Self.backedCloseMark ?? Self.closeMark : Self.closeMark else { return }
+      let item = post.navigationItem
+      func setIndicator(_ slot: AppearanceSlot,
+                        fallback: UINavigationBarAppearance?) {
+        let current = item[keyPath: slot]
+        if current?.backIndicatorImage.isEqual(mark) == true { return }
+        let appearance = (current ?? fallback ?? nav.navigationBar.standardAppearance).copy()
+        appearance.setBackIndicatorImage(mark, transitionMaskImage: mark)
+        item[keyPath: slot] = appearance
+      }
+      setIndicator(\.standardAppearance, fallback: nil)
+      setIndicator(\.scrollEdgeAppearance, fallback: item.standardAppearance)
+      setIndicator(\.compactAppearance, fallback: item.standardAppearance)
+      setIndicator(\.compactScrollEdgeAppearance, fallback: item.scrollEdgeAppearance)
+
+      guard visible, nav.topViewController === post else { return }
+      let bar = nav.navigationBar
+      observe(item, bar: bar)
+      let current = bar.standardAppearance
+      if !current.backIndicatorImage.isEqual(mark) {
+        if !Self.isCloseMark(current.backIndicatorImage) { originalBarAppearance = current }
+        let backed = current.copy()
+        backed.setBackIndicatorImage(mark, transitionMaskImage: mark)
+        bar.standardAppearance = backed
+      }
     }
   }
 }

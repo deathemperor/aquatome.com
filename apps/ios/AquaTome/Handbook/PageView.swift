@@ -64,7 +64,7 @@ struct PageView: View {
     }
     .background {
       if isPost {
-        PostBack(backed: postNeedsHeaderContrast)
+        PostBack(appearance: .init(backed: postNeedsHeaderContrast, scrolled: scrolled, titleVisible: !nameInView))
           .frame(width: 0, height: 0)
       }
     }
