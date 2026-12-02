@@ -567,6 +567,11 @@ struct PostBack: UIViewControllerRepresentable {
       }
 
       #if DEBUG
+      if ProcessInfo.processInfo.arguments.contains("-post-navigation-legacy"),
+         bar.backIndicatorImage?.isEqual(mark) != true {
+        bar.backIndicatorTransitionMaskImage = mark
+        bar.backIndicatorImage = mark
+      }
       if ProcessInfo.processInfo.arguments.contains("-post-navigation-trace") {
         let stage = appearance
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(550)) { [weak self] in
