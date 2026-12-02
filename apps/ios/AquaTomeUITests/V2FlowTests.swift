@@ -1325,20 +1325,19 @@ final class V2FlowTests: XCTestCase {
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no Hôm nay")
     func titled(_ words: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch }
     // Top to bottom, as Hôm nay lists them: each found by scrolling on down.
-    let cards: [(String, XCUIElement)] = [
-      ("the fish of the day", app.buttons["v2-fish-of-the-day"]),
-      ("the guide", titled("Cách hạn chế rêu hại")),
-      ("the video series", titled("Video hướng dẫn")),
-      ("a Mới cập nhật page", app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Rotala đỏ")).firstMatch),
-      ("the Mới cập nhật list", app.buttons["Xem tất cả"].firstMatch),
+    let cards: [(post: String, card: XCUIElement, screenshot: String)] = [
+      ("the fish of the day", app.buttons["v2-fish-of-the-day"], "post-card-fish"),
+      ("the guide", titled("Cách hạn chế rêu hại"), "post-card-guide"),
+      ("the video series", titled("Video hướng dẫn"), "post-card-video"),
+      ("a Mới cập nhật page", app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Rotala đỏ")).firstMatch, "post-card-latest-page"),
+      ("the Mới cập nhật list", app.buttons["Xem tất cả"].firstMatch, "post-card-latest-list"),
     ]
-    for (post, card) in cards {
+    for (post, card, screenshot) in cards {
       repeatUntil(card.exists && card.isHittable, times: 12) { app.swipeUp() }
       XCTAssertTrue(card.isHittable, "no card for \(post) on Hôm nay")
       card.tap()
-      XCTAssertTrue(back.waitForExistence(timeout: 5), "\(post) didn't open with iOS's back")
-      XCTAssertEqual(back.label, "Đóng", "\(post): its ✕ doesn't read \"Đóng\"")
-      XCTAssertFalse(tab.isHittable, "\(post): the tab bar shows")
+      assertPostClose(app, post)
+      postShot(screenshot)
       back.tap()
       let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: tab)
       XCTAssertEqual(XCTWaiter.wait(for: [shown], timeout: 5), .completed, "\(post): no tab bar back on Hôm nay")
