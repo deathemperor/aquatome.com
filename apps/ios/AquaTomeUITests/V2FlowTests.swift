@@ -258,26 +258,12 @@ final class V2FlowTests: XCTestCase {
   func testAHomNayPostIsPushedFullScreenWithIOSsBackAsItsClose() {
     var app = launch("-v2", "YES", "-plan", "-today", "2026-11-13", "-long-part", "-fixed-pictures", "-white-pictures", "-appearance", "light")
     app.launch()
-    func closes(_ post: String, overHeader: Bool = false) {
-      // The native back button exposes the close action through its own identifier.
-      let back = app.navigationBars.buttons["BackButton"]
-      XCTAssertTrue(back.waitForExistence(timeout: 5), "\(post): no ✕ (iOS's back)")
-      XCTAssertEqual(back.label, "Đóng", "\(post): the ✕ doesn't read \"Đóng\"")
-      XCTAssertLessThan(back.frame.midX, app.frame.width / 2, "\(post): the ✕ isn't at the left")
-      XCTAssertLessThanOrEqual(back.frame.width, back.frame.height + 12, "\(post): close should show its symbol alone, \(back.frame)")
-      XCTAssertFalse(app.navigationBars.buttons["v2-close-post"].exists, "\(post): a second ✕ at the right")
-      XCTAssertFalse(app.tabBars.buttons["Hôm nay"].isHittable, "\(post): the tab bar shows on the post")
-      if overHeader, ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26 {
-        let ground = Pixels(XCUIScreen.main.screenshot()).at(back.frame.midX, back.frame.midY + 15)
-        XCTAssertLessThan(max(ground.r, ground.g, ground.b), 70, "\(post): the close mark has no dark backing over the photo")
-      }
-    }
     let story = openForSwipe(.homNayPost, app)
-    closes("the story", overHeader: true)
+    assertPostClose(app, "the story", overHeader: true)
     postShot("post-story-top")
     app.swipeUp()
     app.swipeUp()
-    closes("the story, scrolled")
+    assertPostClose(app, "the story, scrolled")
     postShot("post-story-scrolled")
     app.navigationBars.buttons["BackButton"].tap()
     XCTAssertTrue(story.waitForNonExistence(timeout: 5), "the ✕ didn't close the story")
@@ -293,12 +279,38 @@ final class V2FlowTests: XCTestCase {
     fish.tap()
     XCTAssertTrue(app.descendants(matching: .any)["v2-species"].waitForExistence(timeout: 8), "the fish of the day didn't open")
     XCTAssertTrue(app.staticTexts["Tóm tắt nhanh"].waitForExistence(timeout: 5), "the fish's article didn't load")
-    closes("the fish of the day", overHeader: true)
+    assertPostClose(app, "the fish of the day", overHeader: true)
     postShot("post-fish-top")
     app.swipeUp()
     app.swipeUp()
-    closes("the fish of the day, scrolled")
+    assertPostClose(app, "the fish of the day, scrolled")
     postShot("post-fish-scrolled")
+  }
+
+  private func assertPostClose(_ app: XCUIApplication, _ post: String, overHeader: Bool = false) {
+    let bar = app.navigationBars
+    let back = bar.buttons["BackButton"]
+    guard back.waitForExistence(timeout: 5) else { return XCTFail("\(post): no native Close button") }
+    XCTAssertEqual(back.label, "Đóng", "\(post): the ✕ doesn't read \"Đóng\"")
+    let frame = back.frame
+    XCTAssertLessThan(frame.midX, app.frame.midX, "\(post): the ✕ isn't at the left")
+    XCTAssertLessThanOrEqual(frame.width, frame.height + 12, "\(post): close should show its symbol alone, \(frame)")
+    XCTAssertFalse(bar.buttons["v2-close-post"].exists, "\(post): a second ✕ at the right")
+    XCTAssertFalse(app.tabBars.buttons["Hôm nay"].isHittable, "\(post): the tab bar shows on the post")
+
+    let pixels = Pixels(XCUIScreen.main.screenshot())
+    let ground = pixels.at(frame.midX, frame.midY + 15)
+    if overHeader, ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26 {
+      XCTAssertLessThan(max(ground.r, ground.g, ground.b), 70, "\(post): the close mark has no dark backing over the photo")
+    }
+    // An ✕ crosses its centre. A chevron leaves that centre mostly clear even when it still reads “Đóng”.
+    let ink = (-3...3).reduce(0) { count, x in
+      count + (-3...3).filter { y in
+        let p = pixels.at(frame.midX + CGFloat(x), frame.midY + CGFloat(y))
+        return abs(p.r - ground.r) + abs(p.g - ground.g) + abs(p.b - ground.b) >= 105
+      }.count
+    }
+    XCTAssertGreaterThanOrEqual(ink, 20, "\(post): the native button no longer draws the ✕")
   }
 
   private func postShot(_ name: String) {
@@ -1347,6 +1359,7 @@ final class V2FlowTests: XCTestCase {
     guard app.flungToTheEnd("Hôm nay post") != nil else { return }
     XCTAssertTrue(last.exists && app.frame.contains(last.frame), "the last row is outside the screen")
     postShot("post-fish-foot")
+    assertPostClose(app, "the fish post's foot")
     let gap = app.frame.maxY - last.frame.maxY
     XCTContext.runActivity(named: "POST FOOT: the last row ends \(gap) pt above the screen's foot") { _ in }
     XCTAssertLessThanOrEqual(gap, 34 + 40 + 8, "the post's last row ends \(gap) pt above the screen's foot: above a fade that isn't there")
