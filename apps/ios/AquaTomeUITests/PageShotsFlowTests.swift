@@ -314,9 +314,9 @@ final class PageShotsFlowTests: XCTestCase {
     app.openTab("Bể của tôi")
     let row = app.buttons["tank"].firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 5))
+    snap("tank-unknown-substrate")
     XCTAssertTrue(row.label.contains("64,8 lít · akadama"), row.label)
     XCTAssertNotEqual(row.value as? String, "akadama", "the visible fact already reads the substrate")
-    snap("tank-unknown-substrate")
   }
 
   private func hasSandBand(_ image: UIImage) -> Bool {
