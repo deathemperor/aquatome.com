@@ -256,9 +256,9 @@ final class V2FlowTests: XCTestCase {
   /// "Đóng", the only way out, with no ✕ at the right and no tab bar; still so once scrolled; and back on Hôm nay, the tab
   /// bar again. The guide's story and the fish of the day, with animations on, as a reader has them.
   func testAHomNayPostIsPushedFullScreenWithIOSsBackAsItsClose() {
-    var app = launch("-v2", "YES", "-plan", "-today", "2026-11-13", "-long-part", "-fixed-pictures")
+    var app = launch("-v2", "YES", "-plan", "-today", "2026-11-13", "-long-part", "-fixed-pictures", "-white-pictures", "-appearance", "light")
     app.launch()
-    func closes(_ post: String) {
+    func closes(_ post: String, overHeader: Bool = false) {
       // The native back button exposes the close action through its own identifier.
       let back = app.navigationBars.buttons["BackButton"]
       XCTAssertTrue(back.waitForExistence(timeout: 5), "\(post): no ✕ (iOS's back)")
@@ -267,9 +267,13 @@ final class V2FlowTests: XCTestCase {
       XCTAssertLessThanOrEqual(back.frame.width, back.frame.height + 12, "\(post): close should show its symbol alone, \(back.frame)")
       XCTAssertFalse(app.navigationBars.buttons["v2-close-post"].exists, "\(post): a second ✕ at the right")
       XCTAssertFalse(app.tabBars.buttons["Hôm nay"].isHittable, "\(post): the tab bar shows on the post")
+      if overHeader, ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26 {
+        let ground = Pixels(XCUIScreen.main.screenshot()).at(back.frame.midX, back.frame.midY + 15)
+        XCTAssertLessThan(max(ground.r, ground.g, ground.b), 70, "\(post): the close mark has no dark backing over the photo")
+      }
     }
     let story = openForSwipe(.homNayPost, app)
-    closes("the story")
+    closes("the story", overHeader: true)
     postShot("post-story-top")
     app.swipeUp()
     app.swipeUp()
@@ -282,14 +286,14 @@ final class V2FlowTests: XCTestCase {
     XCTAssertEqual(XCTWaiter.wait(for: [shown], timeout: 5), .completed, "no tab bar back on Hôm nay")
     postShot("post-return-to-today")
     // Use the default fish, whose whole article is available in the fixed handbook.
-    app = launch("-v2", "YES", "-fixed-pictures")
+    app = launch("-v2", "YES", "-fixed-pictures", "-appearance", "light")
     app.launch()
     let fish = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     fish.tap()
     XCTAssertTrue(app.descendants(matching: .any)["v2-species"].waitForExistence(timeout: 8), "the fish of the day didn't open")
     XCTAssertTrue(app.staticTexts["Tóm tắt nhanh"].waitForExistence(timeout: 5), "the fish's article didn't load")
-    closes("the fish of the day")
+    closes("the fish of the day", overHeader: true)
     postShot("post-fish-top")
     app.swipeUp()
     app.swipeUp()

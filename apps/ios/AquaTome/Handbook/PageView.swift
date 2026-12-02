@@ -19,6 +19,7 @@ struct PageView: View {
   @Environment(ChatStore.self) private var chat
   @Environment(AccountModel.self) private var account
   @Environment(\.colorScheme) private var scheme
+  @Environment(\.v2IsPost) private var isPost
   @Environment(\.dynamicTypeSize) private var size
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.accessibilityReduceTransparency) private var opaque
@@ -54,10 +55,15 @@ struct PageView: View {
   var body: some View {
     // A taxon or origin page: the app's shelf of the fish it lists (HandbookShelves.page(at:)); the web page if the
     // index no longer has it.
-    if item.kind == .taxon || item.kind == .origin, let shelf = handbook.shelves.page(at: item.path) {
-      TaxaShelf(page: shelf)
-    } else {
-      page
+    Group {
+      if item.kind == .taxon || item.kind == .origin, let shelf = handbook.shelves.page(at: item.path) {
+        TaxaShelf(page: shelf)
+      } else {
+        page
+      }
+    }
+    .background {
+      if isPost { PostBack(backed: postNeedsHeaderContrast).frame(width: 0, height: 0) }
     }
   }
 
@@ -183,6 +189,14 @@ struct PageView: View {
     return false
   }
 
+  /// On iOS 26 light the native glass can be pale enough to hide the close mark over the guide's photo.
+  private var postNeedsHeaderContrast: Bool {
+    guard isPost, lighter, !scrolled, scheme == .light else { return false }
+    if #available(iOS 27, *) { return false }
+    if #available(iOS 26, *) { return true }
+    return false
+  }
+
   /// The navigator, the owner's alone for now, once the page has come.
   private var trying: PageNavigator? { account.owner.isOwner == true && lighter && pieces != nil ? navigator : nil }
 
@@ -240,8 +254,12 @@ struct PageView: View {
       .foregroundStyle(scrolled ? Color.primary : Color.white)
       .frame(width: 44, height: 44)
       .background {
-        Circle().fill(.black.opacity(scrolled ? 0 : PageTop.ground(reduceTransparency: opaque)))
-          .frame(width: PageTop.disc, height: PageTop.disc)
+        if #available(iOS 26, *), postNeedsHeaderContrast {
+          Circle().fill(Color(uiColor: FishBackContrast.ground))
+        } else {
+          Circle().fill(.black.opacity(scrolled ? 0 : PageTop.ground(reduceTransparency: opaque)))
+            .frame(width: PageTop.disc, height: PageTop.disc)
+        }
       }
       .contentShape(Circle())
   }

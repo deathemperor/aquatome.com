@@ -328,7 +328,7 @@ private struct Destinations: ViewModifier {
         if posts == nil {
           page(post.item)
         } else {
-          page(post.item, closesPost: true)
+          page(post.item)
             .modifier(ClosesPost(posts: posts, always: true))
             .onAppear { posts?.open.wrappedValue = true }
         }
@@ -358,12 +358,11 @@ private struct Destinations: ViewModifier {
   }
 
   /// A fish's or a plant's page is v2's own, the whole page; the others v1's.
-  @ViewBuilder private func page(_ item: HandbookIndex.Item, closesPost: Bool = false) -> some View {
+  @ViewBuilder private func page(_ item: HandbookIndex.Item) -> some View {
     if item.kind == .fish || item.kind == .plant {
       SpeciesPage(item: item)
     } else {
       PageView(item: item, url: handbook.url(item)).v2ClearOfTheFade()
-        .background { if closesPost { PostBack().frame(width: 0, height: 0) } }
     }
   }
 }
