@@ -256,7 +256,7 @@ final class V2FlowTests: XCTestCase {
   /// "Đóng", the only way out, with no ✕ at the right and no tab bar; still so once scrolled; and back on Hôm nay, the tab
   /// bar again. The guide's story and the fish of the day, with animations on, as a reader has them.
   func testAHomNayPostIsPushedFullScreenWithIOSsBackAsItsClose() {
-    var app = launch("-v2", "YES", "-plan", "-today", "2026-11-13", "-long-part", "-fixed-pictures", "-white-pictures", "-appearance", "light")
+    var app = launch("-v2", "YES", "-plan", "-today", "2026-11-13", "-long-part", "-fixed-pictures", "-white-pictures", "-appearance", "light", "-post-navigation-trace")
     app.launch()
     let story = openForSwipe(.homNayPost, app)
     assertPostClose(app, "the story", overHeader: true)
@@ -272,7 +272,7 @@ final class V2FlowTests: XCTestCase {
     XCTAssertEqual(XCTWaiter.wait(for: [shown], timeout: 5), .completed, "no tab bar back on Hôm nay")
     postShot("post-return-to-today")
     // Use the default fish, whose whole article is available in the fixed handbook.
-    app = launch("-v2", "YES", "-fixed-pictures", "-appearance", "light")
+    app = launch("-v2", "YES", "-fixed-pictures", "-appearance", "light", "-post-navigation-trace")
     app.launch()
     let fish = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")

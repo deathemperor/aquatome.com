@@ -565,7 +565,54 @@ struct PostBack: UIViewControllerRepresentable {
         }
         bar[keyPath: slot] = marked(appearance ?? current)
       }
+
+      #if DEBUG
+      if ProcessInfo.processInfo.arguments.contains("-post-navigation-trace") {
+        let stage = appearance
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(550)) { [weak self] in
+          guard let self, self.appearance == stage, let screen = self.screen(),
+                let nav = screen.navigationController, nav.topViewController === screen else { return }
+          self.trace(screen, on: nav, mark: mark, stage: stage)
+        }
+      }
+      #endif
     }
+
+    #if DEBUG
+    private func trace(_ screen: UIViewController, on nav: UINavigationController, mark: UIImage, stage: Appearance) {
+      let bar = nav.navigationBar
+      let item = screen.navigationItem
+      let actual = bar.topItem
+      func described(_ image: UIImage?) -> String {
+        guard let image else { return "-" }
+        if image.isEqual(mark) { return "close" }
+        return "\(Int(image.size.width))x\(Int(image.size.height))"
+      }
+      let itemMarks = Self.slots.map { described(item[keyPath: $0]?.backIndicatorImage) }.joined(separator: ",")
+      let topMarks = actual.map { top in Self.slots.map { described(top[keyPath: $0]?.backIndicatorImage) }.joined(separator: ",") } ?? "-"
+      let barMarks = Self.barSlots.map { described(bar[keyPath: $0]?.backIndicatorImage) }.joined(separator: ",")
+      func visibleImages(in view: UIView) -> [String] {
+        guard view.alpha > 0.1, !view.isHidden else { return [] }
+        if let v = view as? UIImageView, v.convert(v.bounds, to: bar).intersects(
+          CGRect(x: 8, y: 0, width: 50, height: bar.bounds.height)
+        ) { return [described(v.image)] }
+        return view.subviews.flatMap(visibleImages)
+      }
+      let text = "scroll=\(stage.scrolled) title=\(stage.titleVisible) backing=\(stage.backed) sameItem=\(item === actual) " +
+                 "type=\(type(of: screen)) item=\(itemMarks) top=\(topMarks) standard=\(described(bar.standardAppearance.backIndicatorImage)) " +
+                 "bar=\(barMarks) legacy=\(described(bar.backIndicatorImage)) imgs=\(visibleImages(in: bar)) " +
+                 "left=\(item.leftBarButtonItems?.count ?? 0) groups=\(item.leadingItemGroups.count) customBackAction=\(item.backAction != nil)"
+      let file = URL.cachesDirectory.appendingPathComponent("post-navigation-trace.txt")
+      let line = Data((text + "\n").utf8)
+      if let writer = try? FileHandle(forWritingTo: file) {
+        _ = try? writer.seekToEnd()
+        try? writer.write(contentsOf: line)
+        try? writer.close()
+      } else {
+        try? line.write(to: file)
+      }
+    }
+    #endif
   }
 }
 
