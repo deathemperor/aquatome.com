@@ -402,6 +402,7 @@ struct PostBack: UIViewControllerRepresentable {
     private var appearance = Appearance()
     private var refreshPending = false
     private var leaving = false
+    private var triedRefresh = Set<String>()
     private typealias AppearanceSlot = ReferenceWritableKeyPath<UINavigationItem, UINavigationBarAppearance?>
     private static let slots: [AppearanceSlot] = [\.standardAppearance, \.scrollEdgeAppearance, \.compactAppearance, \.compactScrollEdgeAppearance]
     private weak var observedItem: UINavigationItem?
@@ -603,7 +604,19 @@ struct PostBack: UIViewControllerRepresentable {
         ) { return [described(v.image)] }
         return view.subviews.flatMap(visibleImages)
       }
-      let text = "scroll=\(stage.scrolled) title=\(stage.titleVisible) backing=\(stage.backed) sameItem=\(item === actual) " +
+      let styles = "\(bar.traitCollection.userInterfaceStyle.rawValue),\(screen.traitCollection.userInterfaceStyle.rawValue)"
+      if ProcessInfo.processInfo.arguments.contains("-post-navigation-rebuild"),
+         visibleImages(in: bar).contains("12x17"), !triedRefresh.contains(styles) {
+        triedRefresh.insert(styles)
+        if let below, let label = below.backBarButtonItem?.accessibilityLabel {
+          let button = UIBarButtonItem(title: "", style: .plain, target: nil, action: nil)
+          button.accessibilityLabel = label
+          below.backBarButtonItem = button
+        }
+        bar.setNeedsLayout()
+        bar.layoutIfNeeded()
+      }
+      let text = "styles=\(styles) scroll=\(stage.scrolled) title=\(stage.titleVisible) backing=\(stage.backed) sameItem=\(item === actual) " +
                  "type=\(type(of: screen)) item=\(itemMarks) top=\(topMarks) standard=\(described(bar.standardAppearance.backIndicatorImage)) " +
                  "bar=\(barMarks) legacy=\(described(bar.backIndicatorImage)) imgs=\(visibleImages(in: bar)) " +
                  "left=\(item.leftBarButtonItems?.count ?? 0) groups=\(item.leadingItemGroups.count) customBackAction=\(item.backAction != nil)"
