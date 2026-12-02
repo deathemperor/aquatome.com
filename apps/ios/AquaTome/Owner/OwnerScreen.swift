@@ -51,7 +51,11 @@ struct OwnerScreen: View {
             if needs { OwnerNeeds(dashboard: d, draw: draw) }
             else { OwnerOverview(dashboard: d, draw: draw, compact: compactOverview) }
           } else if shown, !key.isEmpty, let s = section {
-            ForEach(s.blocks.indices, id: \.self) { draw.block(s.blocks[$0]) }
+            if key == "doc-gia", let readers = OwnerReaders(section: s, draw: draw) {
+              readers
+            } else {
+              ForEach(s.blocks.indices, id: \.self) { draw.block(s.blocks[$0]) }
+            }
           } else if shown && problem == nil {
             ProgressView().frame(maxWidth: .infinity)
           }

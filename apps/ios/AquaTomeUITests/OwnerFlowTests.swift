@@ -88,6 +88,7 @@ final class OwnerFlowTests: XCTestCase {
       repeatUntil(c.isHittable, times: 4) { app.swipeUp() }
       c.tap()
       XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 10), "the \(name) card didn't open \(title)")
+      if name == "readers" { checkReadersChart(app) }
       back(app)
       XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 10), "not back on the dashboard")
     }
@@ -273,6 +274,26 @@ final class OwnerFlowTests: XCTestCase {
     // A finger pressed there and dragged to the second: the column under it.
     at(0).press(forDuration: 0.1, thenDragTo: at(1))
     XCTAssertTrue(reads(day, "16 named", "Tue 3 Nov"), day.label)
+  }
+
+  private func checkReadersChart(_ app: XCUIApplication) {
+    XCTAssertTrue(app.staticTexts["The last 14 days · Wed 4 Nov so far"].waitForExistence(timeout: 10))
+    let total = app.descendants(matching: .any)["owner-figure"].firstMatch
+    XCTAssertTrue(total.label.contains("610 of 1,240 tabs"), total.label)
+
+    let columns = app.descendants(matching: .any)["owner-chart-columns"].firstMatch
+    XCTAssertTrue(columns.isHittable)
+    XCTAssertTrue((columns.value as? String ?? "").contains("56 readers, Wed 4 Nov, so far · 109 tabs"))
+    columns.coordinate(withNormalizedOffset: CGVector(dx: 7.5 / 14, dy: 0.5)).tap()
+    let picked = NSPredicate(format: "value CONTAINS %@", "44 readers, Thu 29 Oct · 91 tabs")
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: picked, object: columns)], timeout: 5),
+      .completed
+    )
+    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    shot.name = "readers-picked-day"
+    shot.lifetime = .keepAlways
+    add(shot)
   }
 
   /// A review's notes (some 4 KB on the site, a note a line) show two lines until tapped, and the review's line always.

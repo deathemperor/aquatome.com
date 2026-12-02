@@ -102,6 +102,7 @@ final class PageShotsFlowTests: XCTestCase {
   func testAnOwnersSection() { shootOwner("owner-section-light", section: "Calls and keys") }
   func testAnOwnersSectionInTheDark() { shootOwner("owner-section-dark", section: "Calls and keys", dark: true) }
   func testAnOwnersSectionInTheLargestText() { shootOwner("owner-section-largest", section: "Calls and keys", size: largest) }
+  func testTheOwnersReaders() { shootOwner("owner-readers-light", section: "Readers") }
   func testTheOwnersComments() { shootOwner("owner-comments-light", section: "Comments", shows: "owner-comment-filter") }
   func testTheOwnersCommentsInTheDark() { shootOwner("owner-comments-dark", section: "Comments", shows: "owner-comment-filter", dark: true) }
   func testTheOwnersCommentsInTheLargestText() { shootOwner("owner-comments-largest", section: "Comments", shows: "owner-comment-filter", size: largest) }
@@ -872,13 +873,16 @@ final class PageShotsFlowTests: XCTestCase {
       XCTAssertTrue(app.switches["owner-email"].waitForExistence(timeout: 10), "the bell's sheet didn't open")
     }
     let isOverview = section == nil && !bell && !needs
+    let isReaders = section == "Readers"
     let overviewScroll = app.scrollViews["owner-overview-scroll"].firstMatch
     let onScreen: (() -> Bool)? = isOverview ? {
       overviewScroll.waitForExistence(timeout: 3) || app.buttons["owner-card-cost"].exists
         || app.buttons.matching(identifier: "owner-page").firstMatch.exists
-    } : needs ? { app.buttons["owner-need"].firstMatch.exists } : nil
+    } : needs ? { app.buttons["owner-need"].firstMatch.exists } : isReaders ? {
+      app.state == .runningForeground && app.navigationBars["Readers"].exists
+    } : nil
     capture(app, name, dark: dark, large: size != nil || bell, screens: screens ?? (bell ? 1 : size != nil ? 30 : 16),
-            x: 0.025, staysOn: onScreen, swipe: isOverview || needs) {
+            x: 0.025, staysOn: onScreen, swipe: isOverview || needs || isReaders) {
       if isOverview && size == nil && fitCards {
         let cost = app.buttons["owner-card-cost"]
         let window = app.windows.firstMatch.frame
