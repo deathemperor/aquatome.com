@@ -1,6 +1,6 @@
 import { denied } from './piece-admission'
 import { expectControlledRejections } from './photo-privacy-assertions'
-import { mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, open, readFile, writeFile, type FileHandle } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
@@ -155,8 +155,11 @@ test('the kind record names only a photo this run put on the list, keeps what it
   const answers = { 'a-1': { typical: true }, raced: { ok: 'other' as const, note: 'Bbb fish' }, named: { ok: 'other' as const, note: 'Bbb fish' }, late: { ok: 'other' as const, note: 'Bbb fish' } }
   const r = await root(pages)
   const kindsFile = join(r, 'engine-state/_photo-other-kinds.json'), listFile = join(r, 'engine-state/_photo-rejected.json')
-  await writeFile(kindsFile, JSON.stringify({ [url('earlier')]: 'species/ccc-fish' }))
-  const before = (await stat(kindsFile)).ino
+  const previousKinds = { [url('earlier')]: 'species/ccc-fish' }
+  const finalKinds = { ...previousKinds, [url('named')]: 'species/bbb-fish' }
+  await writeFile(kindsFile, JSON.stringify(previousKinds))
+  const original = await open(kindsFile, 'r')
+  let beforeVerdicts: FileHandle | undefined
   const d = model(answers)
   const look = d.look
   // Another step lists one for a person while the sheet is out, and, while the verdicts are written, another for a
@@ -165,14 +168,23 @@ test('the kind record names only a photo this run put on the list, keeps what it
     await writeFile(listFile, JSON.stringify({ [url('raced')]: 'people: a person in it' }))
     return look(...a)
   }
-  atVerdicts.hook = async () => writeFile(listFile, JSON.stringify({ ...(await json(r, 'engine-state/_photo-rejected.json')), [url('late')]: 'people: a person in it', [url('elsewhere')]: 'watermark: a logo' }))
-  try { await checkPagePhotos(r, d, { limit: 10, today: '2026-11-20' }) } finally { atVerdicts.hook = undefined }
+  atVerdicts.hook = async () => {
+    beforeVerdicts = await open(kindsFile, 'r')
+    await writeFile(listFile, JSON.stringify({ ...(await json(r, 'engine-state/_photo-rejected.json')), [url('late')]: 'people: a person in it', [url('elsewhere')]: 'watermark: a logo' }))
+  }
+  try {
+    await checkPagePhotos(r, d, { limit: 10, today: '2026-11-20' })
+    // Each replacement leaves a reader that already opened the file on its complete version.
+    expect(JSON.parse(await original.readFile('utf8'))).toEqual(previousKinds)
+    expect(JSON.parse((await beforeVerdicts?.readFile('utf8')) ?? 'null')).toEqual({ ...finalKinds, [url('late')]: 'species/bbb-fish' })
+  } finally {
+    atVerdicts.hook = undefined
+    await Promise.all([original.close(), beforeVerdicts?.close()])
+  }
   const listed = await json(r, 'engine-state/_photo-rejected.json')
   for (const n of ['raced', 'late']) expect(listed[url(n)]).toMatch(/^people:/)
   expect(listed[url('elsewhere')]).toMatch(/^watermark:/)
-  expect(await json(r, 'engine-state/_photo-other-kinds.json')).toEqual({ [url('earlier')]: 'species/ccc-fish', [url('named')]: 'species/bbb-fish' })
-  // Written whole into place, never over the file it replaces.
-  expect((await stat(kindsFile)).ino).not.toBe(before)
+  expect(await json(r, 'engine-state/_photo-other-kinds.json')).toEqual(finalKinds)
 
   // The verdicts can't be written: the ids are kept all the same, but none for the photo another step listed.
   const r2 = await root(pages)
