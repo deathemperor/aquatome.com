@@ -1,5 +1,20 @@
 import XCTest
 
+/// Pixels cropped from a screenshot. The crop is in screen pixels, while callers position their bands in screen points.
+private struct GreySample {
+  let px: [UInt8]
+  let crop: CGRect
+  let scale: CGFloat
+
+  var w: Int { Int(crop.width) }
+  var h: Int { Int(crop.height) }
+
+  func row(at screenY: CGFloat) -> Int {
+    let y = (screenY * scale - crop.minY).rounded()
+    return Int(min(max(y, 0), CGFloat(h)))
+  }
+}
+
 /// iOS 27's soft edge blurs the strip below the floating bar; on 26 the app fades the page out above the bar at every size
 /// instead (Design, 20 Nov), as on 27 from AX3.
 let softEdgeHolds: Bool = { if #available(iOS 27, *) { true } else { false } }()
@@ -115,17 +130,19 @@ extension XCUIApplication {
   }
 
   /// The screen's grey levels in `rect` (in points), row by row: of `screenshot` if given, else of a new one.
-  private func grey(in rect: CGRect, of screenshot: XCUIScreenshot? = nil) -> (px: [UInt8], w: Int, h: Int)? {
-    guard let shot = (screenshot ?? XCUIScreen.main.screenshot()).image.cgImage else { return nil }
-    let scale = CGFloat(shot.width) / frame.width
-    let band = CGRect(x: rect.minX * scale, y: rect.minY * scale, width: rect.width * scale, height: rect.height * scale).integral
-    guard let box = shot.cropping(to: band) else { return nil }
+  private func grey(in rect: CGRect, of screenshot: XCUIScreenshot? = nil) -> GreySample? {
+    let image = (screenshot ?? XCUIScreen.main.screenshot()).image
+    guard let shot = image.cgImage else { return nil }
+    let scale = image.scale
+    let bounds = CGRect(x: 0, y: 0, width: shot.width, height: shot.height)
+    let crop = rect.applying(CGAffineTransform(scaleX: scale, y: scale)).integral.intersection(bounds)
+    guard !crop.isEmpty, let box = shot.cropping(to: crop) else { return nil }
     let w = box.width, h = box.height
     var px = [UInt8](repeating: 0, count: w * h)
     guard let ctx = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w,
                               space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return nil }
     ctx.draw(box, in: CGRect(x: 0, y: 0, width: w, height: h))
-    return (px, w, h)
+    return GreySample(px: px, crop: crop, scale: scale)
   }
 
   /// How much of `e` is drawn: its frame's pixel pairs `apart` or more grey levels apart (a title's letters), 0 where
@@ -144,13 +161,13 @@ extension XCUIApplication {
 
   /// The darkest to the lightest grey in `rect` (points): a photo's spread, where a flat fill has a few levels.
   func spread(in rect: CGRect) -> Int {
-    guard let (px, _, _) = grey(in: rect), let lo = px.min(), let hi = px.max() else { return 0 }
+    guard let px = grey(in: rect)?.px, let lo = px.min(), let hi = px.max() else { return 0 }
     return Int(hi) - Int(lo)
   }
 
   /// The grey at `p` (points), from 0 to 255.
   func greyAt(_ p: CGPoint) -> Int {
-    guard let (px, _, _) = grey(in: CGRect(x: p.x - 1, y: p.y - 1, width: 2, height: 2)), !px.isEmpty else { return -1 }
+    guard let px = grey(in: CGRect(x: p.x - 1, y: p.y - 1, width: 2, height: 2))?.px, !px.isEmpty else { return -1 }
     return px.reduce(0) { $0 + Int($1) } / px.count
   }
 
@@ -176,7 +193,8 @@ extension XCUIApplication {
 
   /// How many side-by-side or stacked pixel pairs in `rect` (in points) are `apart` or more grey levels apart.
   private func edges(in rect: CGRect, apart: Int) -> Int? {
-    guard let (px, w, h) = grey(in: rect) else { return nil }
+    guard let sample = grey(in: rect) else { return nil }
+    let (px, w, h) = (sample.px, sample.w, sample.h)
     var sharp = 0
     for y in 0..<h {
       for x in 0..<w {
@@ -208,12 +226,20 @@ extension XCUIApplication {
   /// Dragged up a little at a time, without a fling, until one of the page's lines of words crosses into the tab bar's
   /// frame (the bar's own names are shorter than a line), then whether it did. Or until a bar of the page's own stands on
   /// ours over its foot, so nothing of the page goes under ours: Đèn's notice (`notice`), which at the largest text on
-  /// 26.5's iPhone 17 covers the page's foot, its words stopping above it (20 Nov). Returns whether the notice is there.
-  func wordsReachTheTabBar(_ screen: String, file: StaticString = #filePath, line: UInt = #line) -> Bool {
-    let bar = tabBars.firstMatch.frame
-    func covered() -> Bool {
+  /// 26.5's iPhone 17 covers the page's foot. Returns the top of the covering notice so the next drag can start above it.
+  func wordsReachTheTabBar(_ screen: String, bar: CGRect, file: StaticString = #filePath, line: UInt = #line) -> CGFloat? {
+    func coveringNoticeTop() -> CGFloat? {
       let n = descendants(matching: .any)["notice"]
-      return n.exists && n.frame.maxY > bar.minY - 40 && n.frame.maxY <= bar.minY + 8
+      guard n.exists else { return nil }
+      func reachesBar(_ foot: CGFloat) -> Bool { foot > bar.minY - 40 && foot <= bar.minY + 8 }
+      let notice = n.frame
+      if reachesBar(notice.maxY) { return notice.minY }
+      // At L the pinned write control can sit between the notice and the tab bar.
+      let write = buttons["write"].firstMatch
+      guard write.exists else { return nil }
+      let writeFrame = write.frame
+      let gap = writeFrame.minY - notice.maxY
+      return gap >= 0 && gap <= 28 && reachesBar(writeFrame.maxY) ? notice.minY : nil
     }
     func there() -> Bool {
       guard let snap = try? snapshot() else { return false }
@@ -226,27 +252,25 @@ extension XCUIApplication {
       return walk(snap)
     }
     let from = coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-    for _ in 0..<10 where !there() && !covered() {
+    for _ in 0..<10 where !there() && coveringNoticeTop() == nil {
       from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -120)), withVelocity: .slow, thenHoldForDuration: 0.4)
     }
-    let coveredByNotice = covered()
-    XCTAssertTrue(there() || coveredByNotice, "\(screen): no words reached the tab bar", file: file, line: line)
-    return coveredByNotice
+    let noticeTop = coveringNoticeTop()
+    XCTAssertTrue(there() || noticeTop != nil, "\(screen): no words reached the tab bar", file: file, line: line)
+    return noticeTop
   }
 
   /// How readable the page's words are under the tab bar, against the same page's just above it. Two shots, the page dragged
-  /// up 40 points between them without a fling: the pixels with a sharp edge (40 or more grey levels to the next one across
+  /// up between them without a fling: the pixels with a sharp edge (40 or more grey levels to the next one across
   /// or down) in one shot where the other is flat there (under 12), under the bar's frame (`under`) and in a band as tall a
   /// little above it, clear of iOS's edge (`above`). A word that reads leaves sharp edges where there were none as it
   /// moves; one blurred by the edge, none. The glass's own names, icons and rim keep theirs in both shots, however its tint
   /// shifts with the page under it: the edges of the shots' difference counted that shift (the glass's lower rim, 1,052 on
   /// a fish's page, 27.2, 20 Nov). `page`: the pixels that changed higher up, so a page that moved under a bar of its own
   /// over its foot (Đèn's notice and write bar) tells apart from one that didn't move. Both shots go with the test's results.
-  func wordsUnderTheTabBar(_ screen: String) -> (under: Int, above: Int, page: Int) {
-    let bar = tabBars.firstMatch.frame
-    let top = max(bar.minY - 48 - bar.height, 0)
+  func wordsUnderTheTabBar(_ screen: String, bar: CGRect, noticeTop: CGFloat? = nil, drag: CGFloat = 40) -> (under: Int, above: Int, page: Int) {
     // The shot kept with the results is the one measured.
-    func shot(_ name: String) -> (px: [UInt8], w: Int, h: Int)? {
+    func shot(_ name: String) -> GreySample? {
       let s = XCUIScreen.main.screenshot()
       let a = XCTAttachment(screenshot: s)
       a.name = "\(screen), \(name)"
@@ -255,11 +279,18 @@ extension XCUIApplication {
       return grey(in: frame, of: s)
     }
     guard let a = shot("before") else { return (.max, 0, 0) }
-    let from = coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-    from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -40)), withVelocity: .slow, thenHoldForDuration: 0.6)
-    guard let b = shot("40 points on"), b.w == a.w, b.h == a.h else { return (.max, 0, 0) }
+    // A pinned notice can reach the middle of the screen at the largest text size. Start the drag above it.
+    let viewport = frame
+    let y = noticeTop.map { min(0.45, ($0 - viewport.minY - 32) / viewport.height) } ?? 0.6
+    guard y > 0 else { return (.max, 0, 0) }
+    let from = coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y))
+    from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -drag)), withVelocity: .slow, thenHoldForDuration: 0.6)
+    guard let b = shot("after \(Int(drag))-point drag"), b.crop == a.crop, b.scale == a.scale else { return (.max, 0, 0) }
+    let first = a.row(at: bar.minY - 48 - bar.height), barRow = a.row(at: bar.minY)
+    let aboveEnd = min(a.row(at: bar.minY - 48), barRow)
+    guard first < aboveEnd, barRow < a.h else { return (.max, 0, 0) }
     let moved = zip(a.px, b.px).map { abs(Int($0) - Int($1)) }
-    let scale = CGFloat(a.w) / frame.width, w = a.w
+    let w = a.w
     func sharp(_ rows: Range<Int>) -> Int {
       func edge(_ px: [UInt8], _ i: Int, _ x: Int, _ y: Int) -> Int {
         max(x + 1 < w ? abs(Int(px[i]) - Int(px[i + 1])) : 0, y + 1 < rows.upperBound ? abs(Int(px[i]) - Int(px[i + w])) : 0)
@@ -273,9 +304,8 @@ extension XCUIApplication {
       }
       return n
     }
-    let first = min(Int((top * scale).rounded()), a.h), barRow = min(Int((bar.minY * scale).rounded()), a.h)
     let page = moved[0..<(first * w)].filter { $0 > 30 }.count
-    return (sharp(barRow..<a.h), sharp(first..<min(first + Int((bar.height * scale).rounded()), barRow)), page)
+    return (sharp(barRow..<a.h), sharp(first..<aboveEnd), page)
   }
 
   /// The bottom of the lowest words on screen, but the tab bar's own: read from one snapshot of the app, not a query a

@@ -11,7 +11,7 @@ import XCTest
 /// icon picker; the lights tab's card for the fake light, its clock lost, warning of its outlet's timer on the stand-in
 /// Tuya cloud; Tìm's tools, light, dark and at the largest text; what's new, its row on the home then its list, and kit's
 /// section on the home then a long list's whole list, light and dark; a gallery's photo grid, light, dark and at the largest text; Bể của tôi, empty and with a tank; and the owner's dashboard on the stand-in server, its
-/// overview (light, dark, at the largest text, and with nothing to do), its bell's sheet, a section with charts and tables
+/// overview (light and dark, at the default and the largest text, and with nothing to do), its Needs card's page, its bell's sheet, a section with charts and tables
 /// and Comments (each light, dark and at the largest text), and the daily report's settings; the tab bar over what scrolls
 /// under it, a fish's long text and Tìm's photos, light and dark, on the site's own pages; and v2's Hôm nay, its fish of the
 /// day's page and Khám phá, light, dark and at the largest text, and in Malay. The lights tab top to
@@ -74,9 +74,30 @@ final class PageShotsFlowTests: XCTestCase {
   func testTheOwnersDashboard() { shootOwner("owner-light", section: nil) }
   func testTheOwnersDashboardInTheDark() { shootOwner("owner-dark", section: nil, dark: true) }
   func testTheOwnersDashboardInTheLargestText() { shootOwner("owner-largest", section: nil, size: largest) }
+  func testTheOwnersDashboardInTheDarkInTheLargestText() { shootOwner("owner-dark-largest", section: nil, dark: true, size: largest) }
   /// The needs rows at the largest text, from the Needs you tile, which scrolls to them.
-  func testTheOwnersNeedsInTheLargestText() { shootOwner("owner-needs-largest", section: nil, size: largest, tile: "needs", screens: 3) }
+  func testTheOwnersNeedsInTheLargestText() { shootOwner("owner-needs-largest", section: nil, size: largest, needs: true, screens: 5) }
   func testTheOwnersDashboardWithNothingToDo() { shootOwner("owner-all-clear", section: nil, more: ["-owner-overview", "dashboard: nothing needs you"]) }
+  func testTheOwnersDashboardWithNothingToDoInTheDark() {
+    shootOwner("owner-all-clear-dark", section: nil, dark: true, more: ["-owner-overview", "dashboard: nothing needs you"])
+  }
+  func testTheOwnersDashboardWithTheBeaconDown() {
+    shootOwner("owner-beacon-down", section: nil, fitCards: false,
+               overview: "dashboard: the readers' beacon down", readersMessage: "Couldn’t load the readers’ beacon")
+  }
+  func testTheOwnersDashboardWithMissingFiguresAndLinks() {
+    shootOwner("owner-missing-figures", section: nil, more: ["-owner-overview", "dashboard: missing figures and links"], fitCards: false)
+  }
+  func testTheOwnersDashboardWithAMissingPublishingTotal() {
+    shootOwner("owner-missing-total", section: nil, fitCards: false, overview: "dashboard: missing publishing total")
+  }
+  func testTheOwnersDashboardBeforeTheNightlyPublishingSave() {
+    shootOwner("owner-before-nightly-save", section: nil, fitCards: false, overview: "dashboard: before the nightly publishing save")
+  }
+  func testTheOwnersDashboardWithAPublishingLoss() {
+    shootOwner("owner-publishing-loss", section: nil, fitCards: false, overview: "dashboard: publishing loss",
+               readersMessage: "App and web")
+  }
   func testTheDailyReportsDelivery() { shootOwner("owner-bell-light", section: nil, bell: true) }
   func testAnOwnersSection() { shootOwner("owner-section-light", section: "Calls and keys") }
   func testAnOwnersSectionInTheDark() { shootOwner("owner-section-dark", section: "Calls and keys", dark: true) }
@@ -823,34 +844,98 @@ final class PageShotsFlowTests: XCTestCase {
   /// The owner's dashboard, signed in as its owner on the stand-in server: the overview, or one of its sections.
   /// `shows`: what the section has once it's loaded.
   private func shootOwner(_ name: String, section: String?, shows: String = "owner-chart", dark: Bool = false, size: String? = nil,
-                          more: [String] = [], bell: Bool = false, tile: String? = nil, screens: Int? = nil) {
-    let app = launch(dark: dark, size: size, XCUIApplication.standInOwner + more)
+                          more: [String] = [], bell: Bool = false, needs: Bool = false, screens: Int? = nil,
+                          fitCards: Bool = true, overview: String? = nil, readersMessage: String? = nil) {
+    let environment = overview.map { ["AQ_OWNER_OVERVIEW": $0] } ?? [:]
+    let app = launch(dark: dark, size: size, XCUIApplication.standInOwner + more, look: .v2, environment: environment)
     app.openAccount()
     app.signInWithStandInApple()
     app.scrollToAndTap("owner-dashboard")
-    XCTAssertTrue(app.buttons["owner-tile-needs"].firstMatch.waitForExistence(timeout: 10), "the overview didn't load")
+    XCTAssertTrue(app.buttons["owner-card-needs"].firstMatch.waitForExistence(timeout: 10), "the overview didn't load")
+    if let readersMessage {
+      XCTAssertTrue(app.buttons["owner-card-readers"].label.contains(readersMessage), "the readers fixture did not load")
+    }
     if let section {
       app.openOwnersSection(section)
       XCTAssertTrue(app.descendants(matching: .any)[shows].firstMatch.waitForExistence(timeout: 10), "\(section) didn't load")
     }
-    if let tile { app.buttons["owner-tile-" + tile].tap() }
+    if needs {
+      app.buttons["owner-card-needs"].tap()
+      XCTAssertTrue(app.buttons["owner-need"].firstMatch.waitForExistence(timeout: 10), "the Needs card's page didn't open")
+      if size == largest { checkNeedsTitlesAtTheLargestText(app) }
+    }
     if bell {
       app.buttons["owner-bell"].tap()
       XCTAssertTrue(app.switches["owner-email"].waitForExistence(timeout: 10), "the bell's sheet didn't open")
     }
-    // The sheet: its one screen, no end to find.
-    capture(app, name, dark: dark, large: size != nil || bell, screens: screens ?? (bell ? 1 : size != nil ? 30 : 16))
+    let isOverview = section == nil && !bell && !needs
+    let overviewScroll = app.scrollViews["owner-overview-scroll"].firstMatch
+    let onScreen: (() -> Bool)? = isOverview ? {
+      overviewScroll.waitForExistence(timeout: 3) || app.buttons["owner-card-cost"].exists
+        || app.buttons.matching(identifier: "owner-page").firstMatch.exists
+    } : needs ? { app.buttons["owner-need"].firstMatch.exists } : nil
+    capture(app, name, dark: dark, large: size != nil || bell, screens: screens ?? (bell ? 1 : size != nil ? 30 : 16),
+            x: 0.025, staysOn: onScreen, swipe: isOverview || needs) {
+      if isOverview && size == nil && fitCards {
+        let cost = app.buttons["owner-card-cost"]
+        let window = app.windows.firstMatch.frame
+        XCTAssertTrue(cost.isHittable && cost.frame.maxY <= window.maxY - 34,
+                      "the five cards don't fit above the home indicator: cost \(cost.frame), window \(window)")
+      }
+    }
+    if isOverview {
+      let last = app.buttons.matching(identifier: "owner-page").allElementsBoundByIndex.last
+      XCTAssertEqual(last?.isHittable, true, "\(name) didn't reach the last page row")
+    }
+  }
+
+  private func checkNeedsTitlesAtTheLargestText(_ app: XCUIApplication) {
+    let traits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+    let body = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits)
+    let subheadline = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits)
+    let footnote = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits)
+    let chevronFont = UIFont.systemFont(ofSize: footnote.pointSize, weight: .semibold)
+    let chevron = UIImage(systemName: "chevron.right", withConfiguration: UIImage.SymbolConfiguration(font: chevronFont))
+    for (title, subtitle) in [
+      ("2Hr Aquarist needs a browser check", "2Hr Aquarist since Wed 4 Nov, 5:00"),
+      ("5 comments held for review", "Cá neon vua · Cá betta (cá xiêm)"),
+    ] {
+      let row = app.buttons.matching(identifier: "owner-need")
+        .matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+      XCTAssertTrue(row.exists, "no Needs you row titled \(title)")
+      // The text column excludes both insets, the leading icon, both gaps and the trailing chevron.
+      let width = row.frame.width - 84 - (chevron?.size.width ?? 0)
+      let bounds = CGSize(width: width, height: .greatestFiniteMagnitude)
+      let titleHeight = (title as NSString).boundingRect(with: bounds, options: [.usesLineFragmentOrigin],
+                                                         attributes: [.font: body], context: nil).height
+      let subtitleHeight = (subtitle as NSString).boundingRect(with: bounds, options: [.usesLineFragmentOrigin],
+                                                               attributes: [.font: subheadline], context: nil).height
+      // The row has 11 points above and below the text. Allow for line-height rounding across UIKit and SwiftUI.
+      XCTAssertGreaterThanOrEqual(row.frame.height + 6, titleHeight + subtitleHeight + 22, "the row clips \(title)")
+    }
   }
 
   /// Each screen from where it is, scrolled most of a screen at a time without a fling (from `from` of the height, above a
   /// bar pinned to the bottom; at `x` of the width, the right edge to stay clear of sliders), to its end.
   private func capture(_ app: XCUIApplication, _ name: String, dark: Bool, large: Bool = false, screens: Int = 12,
-                       from: CGFloat = 0.8, x: CGFloat = 0.5) {
+                       from: CGFloat = 0.8, x: CGFloat = 0.5, staysOn: (() -> Bool)? = nil, swipe: Bool = false,
+                       verifyFirst: (() -> Void)? = nil) {
     var seen: [[UInt8]] = []
     var ended = false
     for n in 1...screens {
       settle()
       let shot = XCUIScreen.main.screenshot()
+      if let staysOn, !staysOn() {
+        let failure = XCTAttachment(screenshot: shot)
+        failure.name = "Screen after scrolling \(name)"
+        failure.lifetime = .keepAlways
+        add(failure)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "Accessibility after scrolling \(name)"
+        tree.lifetime = .keepAlways
+        add(tree)
+        return XCTFail("\(name) left its screen while scrolling")
+      }
       // The end of the page: a screen already kept (scrolling there moves nothing, or bounces between two). Told by how
       // the page looks below the bars (the status bar's clock moves on, the glass bar's tint shifts): not by its bytes.
       let look = look(shot.image)
@@ -862,9 +947,14 @@ final class PageShotsFlowTests: XCTestCase {
       a.name = String(format: "shot-%@-%02d", name, n)
       a.lifetime = .keepAlways
       add(a)
-      let start = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: from))
-      start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: from - 0.55)), withVelocity: .slow,
-                  thenHoldForDuration: 0.2)
+      if n == 1 { verifyFirst?() }
+      if swipe {
+        app.swipeUp(velocity: .slow)
+      } else {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: from))
+        start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: from - 0.55)), withVelocity: .slow,
+                    thenHoldForDuration: 0.2)
+      }
     }
     // A whole screen (not the large text's top screens) ends before the shots run out: else its end wasn't seen, and the
     // shots repeat it to the last.
@@ -914,12 +1004,14 @@ final class PageShotsFlowTests: XCTestCase {
     add(a)
   }
 
-  private func launch(dark: Bool, size: String? = nil, _ more: [String] = [], look: Look = .old) -> XCUIApplication {
+  private func launch(dark: Bool, size: String? = nil, _ more: [String] = [], look: Look = .old,
+                      environment: [String: String] = [:]) -> XCUIApplication {
     let app = XCUIApplication()
     // Dark by the app's own switch: the runner's appearance setting (XCUIDevice) left the shots light.
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-fixed-pictures"]
       + (dark ? ["-dark"] : [])
       + (size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? []) + more
+    app.launchEnvironment.merge(environment) { _, override in override }
     app.launchForFlow(look)
     return app
   }

@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// The app's v2 (V2Root) behind the Tài khoản sheet's switch: off by default, v1's three tabs; turned on, v2's tabs, and
@@ -857,25 +858,34 @@ final class V2FlowTests: XCTestCase {
   /// The owner's report of 15 Nov (build 379, iOS 27.2): on a fish page opened from Tìm, the summary ran under the glass tab
   /// bar and read through it. Drag each tab until its words reach the bar and check that the words under it do not read.
   /// Hôm nay is tested in the feed because its posts have no tab bar.
-  func testNoPagesWordsReadUnderTheTabBarFromAnyTab() { noPagesWordsReadUnderTheTabBar() }
+  @MainActor func testNoPagesWordsReadUnderTheTabBarFromAnyTab() throws { try noPagesWordsReadUnderTheTabBar() }
 
   /// The same at the largest text, where letters outlast iOS's hard edge (Design, 15 Nov): there the fade.
-  func testNoPagesWordsReadUnderTheTabBarAtTheLargestText() {
-    noPagesWordsReadUnderTheTabBar("-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
+  @MainActor func testNoPagesWordsReadUnderTheTabBarAtTheLargestText() throws {
+    try noPagesWordsReadUnderTheTabBar("-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
   }
 
-  private func noPagesWordsReadUnderTheTabBar(_ more: String...) {
+  @MainActor private func noPagesWordsReadUnderTheTabBar(_ more: String...) throws {
     // The editors' day with its story (`-plan`, `-today`) for the post; the neon's long part, words enough to reach the bar.
     let app = launch("-v2", "YES", "-plan", "-today", "2026-11-13", "-long-part", "-seed-tanks", "many")
     app.launchArguments += more
     app.launchForFlow()
+    XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
+    _ = try bottomTabBar(in: app)
     XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "no Hôm nay")
     // Every page measured before any fails, so one run says them all.
     var read: [String] = [], none: [String] = []
     for (screen, open) in pagesFromEachTab(app) {
       open()
-      let coveredByNotice = app.wordsReachTheTabBar(screen)
-      let (under, above, page) = app.wordsUnderTheTabBar(screen)
+      let bar = try bottomTabBar(in: app)
+      let noticeTop = app.wordsReachTheTabBar(screen, bar: bar)
+      let coveredByNotice = noticeTop != nil
+      var sample = app.wordsUnderTheTabBar(screen, bar: bar, noticeTop: noticeTop)
+      // A short drag can move only the scroll indicator. Require motion in the next sample as well.
+      if sample.above < 400, sample.under == 0, !coveredByNotice || sample.page < 2000 {
+        sample = app.wordsUnderTheTabBar(screen, bar: bar, noticeTop: noticeTop, drag: 120)
+      }
+      let (under, above, page) = sample
       print("words under the tab bar, \(screen): \(under) sharp under the bar, \(above) above it, \(page) higher up")
       // A fixed light notice can cover the foot. Require motion elsewhere on the screen when it does.
       if above < 400, !coveredByNotice || page < 2000 { none.append(screen) } else if under * 5 > max(above, 400) {
@@ -886,31 +896,49 @@ final class V2FlowTests: XCTestCase {
     XCTAssertTrue(read.isEmpty, "words read under the tab bar: " + read.joined(separator: "; "))
   }
 
+  /// The measurements under the tab bar only describe layouts that place it at the foot of the screen.
+  @MainActor private func bottomTabBar(in app: XCUIApplication) throws -> CGRect {
+    let tabBar = app.tabBars.firstMatch, appFrame = app.frame
+    let bar = tabBar.exists ? tabBar.frame : .null
+    // The iPad's regular-width navigation can expose no TabBar element at all.
+    let iPadWithoutBottomBar = bar.isEmpty && UIDevice.current.userInterfaceIdiom == .pad
+    let topBar = !bar.isEmpty && bar.midY < appFrame.midY
+    try XCTSkipIf(iPadWithoutBottomBar || topBar, "This check measures the bottom tab bar.")
+    return try XCTUnwrap(bar.isEmpty ? nil : bar, "no bottom tab bar")
+  }
+
   /// The tab bar as the App Store's for every reader, not the owner alone (the owner, 14 Nov: "make it default"): Hôm
   /// nay's cards run on under the bar, so what's under it and around it moves as the page scrolls, where the fade left
   /// one still ground; and the bar's own tap is still the bar's. Not on iOS 26, where the page fades out above the bar
   /// (Design, 20 Nov): there nothing of it is under the glass.
-  func testThePageShowsUnderTheTabBarForEveryReader() {
+  @MainActor func testThePageShowsUnderTheTabBarForEveryReader() throws {
     // Hôm nay, the app's first screen: its cards are filled with strong colours, photo or none, from the top to under
     // the bar on every phone. Khám phá's rows are white and its cards pale, which change the bar's place little under any
     // glass: the owner's trial check, on them, read 0.14% on iOS 27.2 (#1502, 19 Nov), the owner's iOS, where it couldn't
     // tell glass from none, and on this change 0.0 under the bar with 6.6% above it on main (27.2, 20 Nov).
-    let app = launch("-v2", "YES")
+    let app = launch("-v2", "YES", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL")
     app.launchForFlow()
     let card = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(card.waitForExistence(timeout: 10), "no Hôm nay")
     // The page dragged up, from its top, so its cards pass under the bar: the share of the bar's place, glass and all,
     // that changed. The bar's own words stay where they are; only the page under it moves.
-    let bar = app.tabBars.firstMatch.frame, top = card.frame.minY
+    let bar = try bottomTabBar(in: app), appFrame = app.frame, top = card.frame.minY
     let before = Pixels(XCUIScreen.main.screenshot())
     let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
     from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -200)), withVelocity: .slow, thenHoldForDuration: 0.5)
     Thread.sleep(forTimeInterval: 0.5)
     XCTAssertLessThan(card.frame.minY, top - 100, "the drag didn't scroll Hôm nay: \(top) then \(card.frame.minY)")
     let shot = XCUIScreen.main.screenshot(), after = Pixels(shot)
-    func moved(_ from: CGFloat, _ to: CGFloat, across xs: (CGFloat, CGFloat) = (0, 0)) -> Double {
-      let right = xs.1 > xs.0 ? xs.1 : app.frame.width
-      let spots = stride(from: xs.0 + 6, to: right - 6, by: 6).flatMap { x in stride(from: from, to: to, by: 4).map { (x, $0) } }
+    let bounds = before.bounds.intersection(after.bounds)
+    func moved(_ from: CGFloat, _ to: CGFloat, across xs: (CGFloat, CGFloat)? = nil) -> Double {
+      let left = max((xs?.0 ?? appFrame.minX) + 6, bounds.minX)
+      let right = min((xs?.1 ?? appFrame.maxX) - 6, bounds.maxX)
+      let top = max(from, bounds.minY), bottom = min(to, bounds.maxY)
+      guard left < right, top < bottom else {
+        XCTFail("no screenshot pixels in the tab bar measurement")
+        return 0
+      }
+      let spots = stride(from: left, to: right, by: 6).flatMap { x in stride(from: top, to: bottom, by: 4).map { (x, $0) } }
       return Double(spots.filter { before.at($0.0, $0.1).distance(to: after.at($0.0, $0.1)) > 30 }.count) / Double(spots.count)
     }
     // The bar's own place, its buttons' frames together: beside and below it the page shows whatever the bar is. And the
@@ -1649,18 +1677,9 @@ final class V2FlowTests: XCTestCase {
     let name = app.scrollViews.staticTexts["Cá neon"].firstMatch
     repeatUntil(name.frame.maxY < back.frame.maxY, times: 6) { up() }
     XCTAssertLessThan(name.frame.maxY, back.frame.maxY, "the name didn't go under the bar")
-    // Beside its chevron, on the colour: no circle there (the owner, 11 Nov: "2B").
+    // Sample the backing beside the white chevron while the bar is still over the header.
     let circle = Pixels(XCUIScreen.main.screenshot()).at(back.frame.minX + 7, back.frame.midY)
-    func chevronReads() { XCTAssertGreaterThan(circle.contrastWithWhite, 3, "the back button's chevron doesn't read: \(circle)") }
-    // The one exception, named and dated: an expected failure, so the test complains the day the arrow reads. On iOS 26 in
-    // the light look iOS draws its own back arrow pale on a pale circle, and nothing the app may set changes it (Design
-    // tried three cures). On iOS 27 and in the dark look the check holds; after 30 Nov 2026 it holds everywhere again.
-    if ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26, XCUIDevice.shared.appearance != .dark,
-       Date() < ISO8601DateFormatter().date(from: "2026-12-01T00:00:00+07:00")! {
-      XCTExpectFailure("iOS 26 light: iOS's own back arrow reads 1.4:1 and can't be restyled; approved by the chief of staff, 13 Nov 2026; ends 30 Nov 2026.") { chevronReads() }
-    } else {
-      chevronReads()
-    }
+    XCTAssertGreaterThan(circle.contrastWithWhite, 3, "the back button's chevron doesn't read: \(circle)")
     inGlass("once the name has gone under the bar")
     // The name in the bar from then on, the colour still under it, in the bar's middle.
     XCTAssertTrue(title.waitForExistence(timeout: 2), "no name in the bar once it has left the page")
@@ -1864,25 +1883,31 @@ final class V2FlowTests: XCTestCase {
   /// What's faded out under the bar can't be tapped: at the sizes that take the fade (AX3 and up, Design's ladder, 15 Nov;
   /// every size on iOS 26, 20 Nov), a tap under it, with a card behind, opens nothing. At the other sizes the page under
   /// the glass is seen, and live. On 26 at L, where the tap opened the card behind until the fade.
-  func testATapUnderTheTabBarOpensNothing() {
+  @MainActor func testATapUnderTheTabBarOpensNothing() throws {
     let app = launch("-v2", "YES", "-UIPreferredContentSizeCategoryName", softEdgeHolds ? "UICTContentSizeCategoryAccessibilityXL" : "UICTContentSizeCategoryL")
     app.launchForFlow()
-    let tab = app.tabBars.buttons["Hôm nay"]
-    XCTAssertTrue(tab.waitForExistence(timeout: 10), "no Hôm nay")
     // Hôm nay's cards drawn before one is sought behind the tap point.
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
-    let at = CGPoint(x: 100, y: tab.frame.maxY + 10)
+    _ = try bottomTabBar(in: app)
+    let tab = app.tabBars.buttons["Hôm nay"], appFrame = app.frame
+    guard tab.waitForExistence(timeout: 10) else { return XCTFail("no Hôm nay") }
+    let at = CGPoint(x: appFrame.minX + 100, y: tab.frame.maxY + 10)
+    guard appFrame.contains(at) else { return XCTFail("no room to tap under the tab bar") }
     // A card of the page's behind that point: hidden by the fade, still in the accessibility tree.
     let card = app.cardAt(at)
     XCTAssertTrue(card, "no card behind the bar to tap")
     let calm = Pixels(XCUIScreen.main.screenshot())
-    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: at.x, dy: at.y)).tap()
+    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: at.x - appFrame.minX, dy: at.y - appFrame.minY)).tap()
     // A post's, a guide's and a fish's page each have a ⋯; Hôm nay has none.
     XCTAssertFalse(app.descendants(matching: .any)["page-more"].waitForExistence(timeout: 2), "a tap under the bar opened what's behind it")
     // Any page pushed over Hôm nay, "Xem tất cả"'s list too (no ⋯, and v2's pages no iOS back button), changes the screen
     // above the bar; a tap that opened nothing leaves it as it was.
     let now = Pixels(XCUIScreen.main.screenshot()), foot = tab.frame.minY - 40
-    let spots = stride(from: 20.0, to: app.frame.width - 20, by: 12).flatMap { x in stride(from: 120.0, to: foot, by: 12).map { (x, $0) } }
+    let bounds = calm.bounds.intersection(now.bounds)
+    let left = max(appFrame.minX + 20, bounds.minX), right = min(appFrame.maxX - 20, bounds.maxX)
+    let top = max(appFrame.minY + 120, bounds.minY), bottom = min(foot, bounds.maxY)
+    let spots = stride(from: left, to: right, by: 12).flatMap { x in stride(from: top, to: bottom, by: 12).map { (x, $0) } }
+    guard !spots.isEmpty else { return XCTFail("no screenshot pixels above the tab bar to compare") }
     let changed = Double(spots.filter { calm.at($0.0, $0.1).distance(to: now.at($0.0, $0.1)) > 30 }.count) / Double(spots.count)
     XCTAssertLessThan(changed, 0.05, "a tap under the bar opened a page over Hôm nay: \(changed) of the screen changed")
     XCTAssertTrue(tab.isSelected, "a tap under the bar left Hôm nay")
@@ -2320,6 +2345,7 @@ private struct Pixels {
 
   private let bitmap: CGContext
   private let scale: CGFloat
+  var bounds: CGRect { CGRect(x: 0, y: 0, width: CGFloat(bitmap.width) / scale, height: CGFloat(bitmap.height) / scale) }
 
   init(_ shot: XCUIScreenshot) {
     let cg = shot.image.cgImage!

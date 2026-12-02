@@ -280,6 +280,8 @@ extension EnvironmentValues {
   @Entry var v2Posts: Posts?
   /// A page inside a Hôm nay post, the post's own first page too (`v2InPost(_:)`).
   @Entry var v2InPost = false
+  /// The first page of a Hôm nay post, which has a close symbol on the native Back control.
+  @Entry var v2IsPost = false
   /// How many times the screen has been asked again ("Thử lại", a pull to refresh): a photo that didn't come tries again.
   @Entry var v2PhotoTries = 0
 }
@@ -370,12 +372,16 @@ private struct ClosesPost: ViewModifier {
   /// Full screen: no tab bar on a post, nor on a page pushed inside it (spec-post-push.md). Fixed when the page is made, so
   /// a page inside a post isn't made again as the post closes under it (back's long press, to Hôm nay).
   @State private var inPost: Bool
+  let isPostRoot: Bool
 
   init(posts: Posts?, always: Bool) {
     _inPost = State(initialValue: posts.map { always || $0.open.wrappedValue } ?? false)
+    isPostRoot = always
   }
 
-  func body(content: Content) -> some View { content.v2InPost(inPost) }
+  func body(content: Content) -> some View {
+    content.v2InPost(inPost).environment(\.v2IsPost, isPostRoot)
+  }
 }
 
 /// A post's way out (spec-post-push.md, 13 Nov): iOS's own back button, its glass circle, its place and its swipe, with ✕
