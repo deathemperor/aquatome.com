@@ -385,7 +385,7 @@ private struct ClosesPost: ViewModifier {
 
 /// A post's way out (spec-post-push.md, 13 Nov): iOS's own back button, its glass circle, its place and its swipe, with ✕
 /// for its symbol and read "Đóng". Set on the post's own item, so a page pushed inside the post keeps iOS's chevron; the
-/// title the back reads is Hôm nay's, so Hôm nay's back title is "Đóng", shown as the symbol alone.
+/// visible mark and accessibility name are set separately, so iOS can show the symbol alone.
 struct PostBack: UIViewControllerRepresentable {
   struct Appearance: Equatable {
     var backed = false
@@ -484,7 +484,7 @@ struct PostBack: UIViewControllerRepresentable {
       func setIndicator(_ slot: ReferenceWritableKeyPath<UINavigationItem, UINavigationBarAppearance?>,
                         fallback: UINavigationBarAppearance?) {
         let current = item[keyPath: slot]
-        if let mark, current?.backIndicatorImage?.isEqual(mark) == true { return }
+        if let mark, current?.backIndicatorImage.isEqual(mark) == true { return }
         let appearance = (current ?? fallback ?? nav.navigationBar.standardAppearance).copy()
         appearance.setBackIndicatorImage(mark, transitionMaskImage: mark)
         item[keyPath: slot] = appearance
