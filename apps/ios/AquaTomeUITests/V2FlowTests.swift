@@ -1348,7 +1348,7 @@ final class V2FlowTests: XCTestCase {
   /// end, the fish of the day's last row ("Ảnh và giấy phép", 44 tall) ends the page's own 40 points and the home
   /// indicator's 34 above the foot (74), not 24 more for a fade that isn't there (98).
   func testAPostRunsToTheScreensFoot() {
-    let app = launch("-v2", "YES")
+    let app = launch("-v2", "YES", "-appearance", "light")
     app.launchForFlow()
     let fish = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
@@ -1362,6 +1362,14 @@ final class V2FlowTests: XCTestCase {
     let gap = app.frame.maxY - last.frame.maxY
     XCTContext.runActivity(named: "POST FOOT: the last row ends \(gap) pt above the screen's foot") { _ in }
     XCTAssertLessThanOrEqual(gap, 34 + 40 + 8, "the post's last row ends \(gap) pt above the screen's foot: above a fade that isn't there")
+
+    // Release an interactive edge swipe before it goes back. The visible ✕ must survive the cancelled transition.
+    let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.46)).withOffset(CGVector(dx: 1, dy: 0))
+    edge.press(forDuration: 0, thenDragTo: edge.withOffset(CGVector(dx: 43, dy: 0)),
+               withVelocity: XCUIGestureVelocity(66), thenHoldForDuration: 0)
+    XCTAssertTrue(last.exists && app.frame.contains(last.frame), "the short swipe left the fish post’s foot")
+    assertPostClose(app, "the fish post after a cancelled edge swipe")
+    postShot("post-fish-after-short-swipe")
   }
 
   func testAFastEdgeSwipeAcrossAPostsPhotoRowClosesThePost() {
