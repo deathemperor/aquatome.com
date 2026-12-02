@@ -145,6 +145,10 @@ struct SpeciesPage: View {
     // dark one after nil, white words on the white band.
     .toolbarColorScheme(colourAt.top ? .dark : scheme, for: .navigationBar)
     .toolbar {
+      if keepsNativePostBar {
+        // Supply the native toolbar with a principal item. The species title is drawn in the page’s own band.
+        ToolbarItem(placement: .principal) { Color.clear.frame(width: 0, height: 0).accessibilityHidden(true) }
+      }
       // The owner's navigator on a long page: its title beside the back button, plain, in the bar so it takes a tap.
       if trying?.long == true, let trying {
         ToolbarItem(placement: .topBarLeading) {
@@ -209,13 +213,25 @@ struct SpeciesPage: View {
     if doc != nil { handbook.read(item) }
   }
 
+  private var keepsNativePostBar: Bool {
+    if #available(iOS 27, *) { return isPost }
+    return false
+  }
+
+  @ViewBuilder private var navigationPage: some View {
+    if keepsNativePostBar {
+      // Keep the UIKit toolbar's appearance available after the header scrolls away. The page draws the band beneath it.
+      page.toolbarBackground(Color.clear, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar)
+    } else {
+      page.toolbarBackground(.hidden, for: .navigationBar)
+    }
+  }
+
   /// The page under its bar: the shade behind the status bar, the edge swipe back, the band, the bar's title and the
   /// navigator's list.
   private var framed: some View {
-    page
+    navigationPage
     .navigationBarTitleDisplayMode(.inline)
-    // The band behind the bar is the page's own (`ClearUnderTopBar`), on iOS 18 too.
-    .toolbarBackground(.hidden, for: .navigationBar)
     // The page's own buttons, in the same places all the way down, in iOS's glass as its back button is (`round`).
     // A shade behind the status bar and the bar until the band comes: iOS's back button and the owner's Mục lục stand on the
     // photo with no circle of ours, so it holds through the bar for them (Design, 12 Nov: iOS's back on a white photo from
