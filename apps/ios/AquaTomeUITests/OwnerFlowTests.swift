@@ -337,6 +337,9 @@ final class OwnerFlowTests: XCTestCase {
     let google = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Google, 30")).firstMatch
     XCTAssertTrue(google.waitForExistence(timeout: 5))
     XCTAssertEqual(google.value as? String, "75%")
+    chart.coordinate(withNormalizedOffset: CGVector(dx: 28.5 / 30, dy: 0.5)).tap()
+    let picked = NSPredicate(format: "value == %@", "3 new accounts, 0 the day before, Tue 3 Nov")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: picked, object: chart)], timeout: 5), .completed)
   }
 
   func testAffiliateTotalsThirtyDaysAndKeepsTheProductCheck() {
@@ -350,6 +353,9 @@ final class OwnerFlowTests: XCTestCase {
     XCTAssertTrue(total.waitForExistence(timeout: 8))
     let chart = app.descendants(matching: .any)["owner-chart-columns"].firstMatch
     XCTAssertTrue((chart.value as? String ?? "").contains("3 clicks, Wed 4 Nov, so far"))
+    chart.coordinate(withNormalizedOffset: CGVector(dx: 28.5 / 30, dy: 0.5)).tap()
+    let picked = NSPredicate(format: "value == %@", "1 click, Tue 3 Nov")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: picked, object: chart)], timeout: 5), .completed)
     let shop = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "shopee · thuc-an, 30 clicks")).firstMatch
     XCTAssertTrue(shop.waitForExistence(timeout: 5))
     XCTAssertEqual(shop.value as? String, "88%")

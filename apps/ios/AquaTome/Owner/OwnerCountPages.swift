@@ -120,9 +120,10 @@ struct OwnerCountPages: View {
       Text(verbatim: value).font(.title.bold()).monospacedDigit()
         + Text(verbatim: unit.map { " " + $0 } ?? "").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
       if let detail {
-        Text(verbatim: detail).font(.footnote).foregroundStyle(tone == .plain ? Color.secondary : tone.color)
+        let trend = Text(verbatim: detail).foregroundStyle(tone == .plain ? Color.secondary : tone.color)
+        let qualification = Text(verbatim: comparison.map { " " + $0 } ?? "").foregroundStyle(.secondary)
+        (trend + qualification).font(.footnote)
       }
-      if let comparison { Text(verbatim: comparison).font(.footnote).foregroundStyle(.secondary) }
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(verbatim: OwnerDraw.said(title, value, unit, detail, comparison, tone.said)))
