@@ -575,7 +575,7 @@ extension ToolbarContent {
 /// How wide a card is on a shelf of `across` whole cards, then a sliver of the next. `w` is the shelf's width less
 /// its 20-point margins.
 func shelfCard(_ w: CGFloat, across: CGFloat, spacing: CGFloat) -> CGFloat {
-  (w + 20 - 36 - across * spacing) / across
+  max(0, (w + 20 - 36 - across * spacing) / across)
 }
 
 /// A card pressed: it gives a little under the finger, as the App Store's do; with Reduce Motion it dims a little instead
