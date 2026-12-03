@@ -301,7 +301,6 @@ struct Lockup: View {
       : AnyLayout(HStackLayout(spacing: Self.thumbnailGap))
     let tall = shelfRow && !size.isAccessibilitySize ? Self.shelfThumbnailHeight : min(thumb, 88)
     let wide = tall * 1.5
-    let subtitle = onDark ? Color.white.opacity(0.75) : (shelfRow ? .secondary : .v2Faint)
     layout {
       link {
         layout {
@@ -335,7 +334,7 @@ struct Lockup: View {
                 }
               }
               .font(.subheadline).italic(scientific && line == item.sub)
-              .foregroundStyle(subtitle)
+              .foregroundStyle(onDark ? Color.white.opacity(0.75) : .v2Faint)
             }
           }
           .fixedSize(horizontal: false, vertical: shelfRow)
