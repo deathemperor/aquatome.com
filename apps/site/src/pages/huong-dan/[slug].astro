@@ -65,8 +65,6 @@ if (g.t.faq?.length) jsonld.push({ '@context': 'https://schema.org', '@type': 'F
 const alternates = await alternatesOf('guides', g.id)
 ---
 <Base title={`${g.t.name} — AquaTome`} description={fullDescription} image={ph?.url} jsonld={jsonld} noindex={!g.t.quality.indexable} alternates={alternates} credits={creditsFor(credited)}>
-  {/* When the player needs the fallback thumbnail, open its connection while the page is still arriving. */}
-  {v && !poster && <link slot="head" rel="preconnect" href="https://i.ytimg.com" />}
   <Nav slot="header" current={v ? '/vi/video/' : undefined} />
   <article class="wrap art">
     <header class="ahead">

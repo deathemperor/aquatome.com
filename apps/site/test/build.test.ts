@@ -557,6 +557,18 @@ test('species pages carry a hidden reader-photo section (gallery + upload form) 
   expect(s.querySelector('input[name="consent"][required]')).toBeTruthy()
 })
 
+test('a video guide without an approved cover keeps a playable frame without a thumbnail', () => {
+  const { html, dom } = page('/huong-dan/bon-phan-cho-cay-thuy-sinh/')
+  const facade = dom.querySelector('figure[data-vp="r53ZQW0m8VM"] button.facade')
+  expect(facade?.getAttribute('aria-label')).toBe('Phát video “How To Supercharge Your Aquarium Plants With Fertilizers”')
+  expect(facade?.getAttribute('data-t')).toBe('0')
+  expect(facade?.querySelector('.play')).not.toBeNull()
+  expect(facade?.querySelectorAll('picture, img').length).toBe(0)
+  expect(dom.querySelector('head link[rel="preconnect"][href="https://i.ytimg.com"]')).toBeNull()
+  expect(dom.querySelector('#nguon li.video a[href="https://www.youtube.com/watch?v=r53ZQW0m8VM"]')).not.toBeNull()
+  expect(html).not.toContain('<iframe')
+})
+
 describe('video guide', () => {
   const { html, dom } = page('/huong-dan/cach-han-che-reu-hai-trong-be-thuy-sinh/')
   // No channel or video named in the reader's way (PRODUCT.md, the owner, 2026-11-06): the line under the title says it is
