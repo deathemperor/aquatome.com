@@ -290,7 +290,7 @@ struct SpeciesPage: View {
       ScrollView {
         // One stack, the page's content: a part's place in it (PageNavigator.space) doesn't change as the page scrolls.
         VStack {
-          top(proxy)
+          top
           rest(proxy)
         }
         .coordinateSpace(.named(PageNavigator.space))
@@ -399,16 +399,13 @@ struct SpeciesPage: View {
     .accessibilityIdentifier("chat-entry")
   }
 
-  /// The text credit under the figures. A credit with no links of its own opens the sources when the page has them.
-  private func pageCredit(_ credit: [PageDoc.Run], _ proxy: ScrollViewProxy) -> some View {
+  /// The reader-text credit after the album. A plain credit opens the sources when the page has them.
+  private func pageCredit(_ whole: WholeParts, _ proxy: ScrollViewProxy) -> some View {
+    let credit = whole.credit
     let text = Text(styled(credit, font: .footnote))
-    let sources = whole?.parts.firstIndex {
-      if case .refs = $0 { return true }
-      return false
-    }
     return Group {
-      if credit.allSatisfy({ $0.href == nil && $0.tip == nil }), let whole, let sources {
-        Button { jump(to: whole.ids[sources], proxy) } label: {
+      if credit.allSatisfy({ $0.href == nil && $0.tip == nil }), let sources = whole.creditSources {
+        Button { jump(to: sources, proxy) } label: {
           text.underline()
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(.rect)
@@ -418,15 +415,15 @@ struct SpeciesPage: View {
         text.frame(maxWidth: .infinity, alignment: .leading)
       }
     }
-    .foregroundStyle(.white.opacity(0.75))
-    .tint(.white)
+    .font(.footnote)
+    .foregroundStyle(.v2Faint)
+    .fixedSize(horizontal: false, vertical: true)
     .padding(.horizontal, 20)
-    .padding(.bottom, 14)
     .accessibilityIdentifier("v2-page-credit")
   }
 
   /// The photo, the name, "Thêm vào bể", the figures and the rest of its photos, on the photo's colour.
-  private func top(_ proxy: ScrollViewProxy) -> some View {
+  private var top: some View {
     VStack(spacing: 0) {
       if let hero {
         let whole = wholeHead
@@ -464,7 +461,6 @@ struct SpeciesPage: View {
         .environment(\.colorScheme, .dark)
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
-      if let credit = doc?.credit, !credit.isEmpty { pageCredit(credit, proxy) }
       if !photos.isEmpty { gallery.padding(.bottom, 24) }
       // Until it's asked for, the colour runs on past the screen's foot, the spinner on it: no white strip, no tab bar
       // changing, when the page comes. Not a fish with no photo: it'll have no gallery to fill the place.
@@ -901,6 +897,7 @@ struct SpeciesPage: View {
     // and a chip's jump landed past its part. What a part folds away isn't drawn (V2Section).
     VStack(alignment: .leading, spacing: 28) {
       if let doc, let whole {
+        if !whole.credit.isEmpty { pageCredit(whole, proxy) }
         // For whoever hasn't the navigator: it does their job.
         if !whole.jumps.isEmpty, trying == nil { jumps(whole, proxy) }
         ForEach(shown(whole, doc), id: \.self) { i in
@@ -915,6 +912,12 @@ struct SpeciesPage: View {
           }
         }
         if whole.readersAt == whole.parts.count { placed(readers(doc), Self.readersID) }
+        if let update = whole.standaloneUpdate, let sources = whole.creditSources {
+          placed(VStack(alignment: .leading, spacing: 10) {
+            Text("Nguồn").font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+            Text(verbatim: update).font(.footnote).foregroundStyle(.v2Faint)
+          }.padding(.horizontal, 20), sources)
+        }
       }
       credits
     }

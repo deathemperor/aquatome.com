@@ -402,6 +402,11 @@ private struct WebPage: UIViewRepresentable {
         web.loadHTMLString(Self.standIn(url), baseURL: url)
         return
       }
+      // For checking a kept copy of a real page without disconnecting the Mac or another simulator.
+      if ProcessInfo.processInfo.arguments.contains("-offline-web-page") {
+        context.coordinator.restore(web, address: url, base: url)
+        return
+      }
       #endif
       context.coordinator.load(web, url: url)
     }
@@ -532,10 +537,14 @@ private struct WebPage: UIViewRepresentable {
       } else {
         address = u
       }
+      restore(web, address: address, base: u)
+    }
+
+    func restore(_ web: WKWebView, address: URL, base: URL) {
       if let data = PageStore.archive(for: address, site: page.url) {
         page.offline = true
         archivedURL = address
-        archive = web.load(data, mimeType: "application/x-webarchive", characterEncodingName: "utf-8", baseURL: u)
+        archive = web.load(data, mimeType: "application/x-webarchive", characterEncodingName: "utf-8", baseURL: base)
       } else {
         page.failed = true
       }
