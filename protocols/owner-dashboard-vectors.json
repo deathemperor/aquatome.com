@@ -10120,8 +10120,40 @@
             "empty": "None yet."
           },
           {
+            "kind": "heading",
+            "text": "Product links",
+            "level": 2,
+            "anchor": "product-links"
+          },
+          {
+            "kind": "table",
+            "columns": [
+              "Status",
+              "Links"
+            ],
+            "rows": [
+              [
+                {
+                  "text": "Working"
+                },
+                {
+                  "text": "40"
+                }
+              ],
+              [
+                {
+                  "text": "Gone"
+                },
+                {
+                  "text": "2",
+                  "tone": "bad"
+                }
+              ]
+            ]
+          },
+          {
             "kind": "note",
-            "text": "Products: ok 40 · gone 2 · last checked: Wed 4 Nov, 8:00",
+            "text": "Last checked: Wed 4 Nov, 8:00",
             "tone": "plain"
           }
         ]

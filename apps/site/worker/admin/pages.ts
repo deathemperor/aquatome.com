@@ -659,18 +659,21 @@ function affiliateParts(clicks: Soft<Clicks>, a: Soft<AffSummary>, now: Date, tz
       networks: a.byNetwork.map(r => ({ label: `${esc(r.network)} <span class="muted">· ${esc(r.category)}</span>`, value: r.n })) as Ranked[],
       totalClicks: a.totalClicks,
       top: a.top.map(r => ({ label: esc(r.entity_ref), value: r.n })) as Ranked[],
-      products: `Products: ${a.status.map(s => `${esc(s.status)} ${fmt(s.n)}`).join(' · ') || 'none yet (search links for now)'} · last checked: ${a.lastCheck ? timeTag(a.lastCheck, tz, now) : 'never'}`,
     },
   }
 }
 
-function productLinkStatus(a: AffSummary, now: Date, tz: string) {
+function productLinks(a: AffSummary, now: Date, tz: string) {
   const count = (status: string) => a.status.find(row => row.status === status)?.n ?? 0
   const rows: Cell[][] = [
     [{ text: 'Working' }, { text: fmt(count('active')) }],
     [{ text: 'Gone' }, { text: fmt(count('inactive')), tone: 'bad' }],
   ]
-  const checkedAt = a.lastCheck ? timeTag(a.lastCheck, tz, now) : 'never'
+  return { rows, checkedAt: a.lastCheck ? timeTag(a.lastCheck, tz, now) : 'never' }
+}
+
+function productLinkStatus(a: AffSummary, now: Date, tz: string) {
+  const { rows, checkedAt } = productLinks(a, now, tz)
   return `<section aria-labelledby="product-links"><h2 id="product-links">Product links</h2>${tableHtml(table(['Status', 'Links'], rows))}<p class="note">Last checked: ${checkedAt}</p></section>`
 }
 
@@ -690,7 +693,11 @@ export function affiliateSection(clicks: Soft<Clicks>, a: Soft<AffSummary>, now 
   const p = affiliateParts(clicks, a, now, tz)
   const blocks: Block[] = [note(textOf(p.lede)), heading('By day'), isFailed(p.chart) ? failedNote('clicks by day', p.chart) : chart(p.chart)]
   if (isFailed(p.tables)) blocks.push(failedNote('the affiliate tables', p.tables))
-  else blocks.push(heading('By shop · 14 days'), rankBlock(p.tables.networks, NETWORK_HEAD), heading('Pages that send the most · 14 days'), rankBlock(p.tables.top, TOP_HEAD), note(textOf(p.tables.products)))
+  else blocks.push(heading('By shop · 14 days'), rankBlock(p.tables.networks, NETWORK_HEAD), heading('Pages that send the most · 14 days'), rankBlock(p.tables.top, TOP_HEAD))
+  if (!isFailed(a)) {
+    const { rows, checkedAt } = productLinks(a, now, tz)
+    blocks.push(heading('Product links', 2, 'product-links'), table(['Status', 'Links'], rows), note(textOf(`Last checked: ${checkedAt}`)))
+  }
   return { title: 'Affiliate', blocks }
 }
 

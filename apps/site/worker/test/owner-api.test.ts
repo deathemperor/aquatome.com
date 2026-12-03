@@ -267,7 +267,7 @@ function fromHtml(html: string) {
       if (n.nodeType !== 1) continue
       const tag = n.tagName
       // Explanatory text is still checked below. The web groups it under its own closing heading.
-      if (tag === 'SECTION' && (n.classList.contains('counting-notes') || n.getAttribute('aria-labelledby') === 'product-links')) continue
+      if (tag === 'SECTION' && n.classList.contains('counting-notes')) continue
       if (tag === 'DIV' && n.classList.contains('quality-lead')) {
         const window = txt(n.querySelector('.search-window'))
         out.figures.push({ label: 'Pages with data', value: txt(n.querySelector('.scored')) },
@@ -422,21 +422,7 @@ for (const [key, variants] of Object.entries(VARIANTS)) {
       expect((s.periods ?? []).map(p => ({ ...p, on: p.key === s.period })), at).toEqual(h.periods)
       if (s.periods) expect(h.periodMenu, at).toEqual({ shown: s.periods.find(p => p.key === s.period)!.label, links: h.periodLinks })
       // Every note is on the page, word for word.
-      for (const n of j.notes) {
-        if (key === 'affiliate' && n.startsWith('Products:')) {
-          // The app's catalog note is a small labeled table on the web.
-          const status = dom(html()).querySelector('section[aria-labelledby="product-links"]')
-          expect(txt(status?.querySelector('h2')), at).toBe('Product links')
-          for (const [code, label] of [['active', 'Working'], ['inactive', 'Gone']]) {
-            const count = new RegExp(`\\b${code} ([\\d,]+)`).exec(n)?.[1]
-            if (name === 'sample') expect(count, at).toBeDefined()
-            const row = status?.querySelectorAll('tbody tr').find(r => txt(r.querySelector('th, td')) === label)
-            expect(txt(row?.querySelectorAll('th, td')[1]), at).toBe(count ?? '0')
-          }
-          const checked = n.match(/last checked:\s*(.+)$/i)?.[1] ?? ''
-          expect(txt(status?.querySelector('.note')), at).toBe(`Last checked: ${norm(checked)}`)
-        } else expect(h.text.replace(/\s/g, ''), `${at}: ${n}`).toContain(norm(n).replace(/\s/g, '').replace(/·/g, ''))
-      }
+      for (const n of j.notes) expect(h.text.replace(/\s/g, ''), `${at}: ${n}`).toContain(norm(n).replace(/\s/g, '').replace(/·/g, ''))
     }
   })
 }
@@ -1348,6 +1334,25 @@ test('a phone registers for the report\'s notification: kept once with its envir
   expect([get.status, get.headers.get('allow'), await errorOf(get)]).toEqual([405, 'POST, DELETE', { error: 'method' }])
 })
 
+test('Affiliate sends the product-link counts and the last check as separate blocks', () => {
+  const summary = S.AFF
+  const blocks = affiliateSection(S.CLICKS, summary, S.NOW, S.TZ).blocks
+  expect(blocks.slice(-3)).toMatchObject([
+    { kind: 'heading', text: 'Product links', anchor: 'product-links' },
+    { kind: 'table', columns: ['Status', 'Links'], rows: [
+      [{ text: 'Working' }, { text: '40' }],
+      [{ text: 'Gone' }, { text: '2', tone: 'bad' }],
+    ] },
+    { kind: 'note', text: 'Last checked: Wed 4 Nov, 8:00' },
+  ])
+
+  const empty = affiliateSection(S.CLICKS, { ...summary, status: [], lastCheck: null }, S.NOW, S.TZ).blocks
+  expect(empty.slice(-2)).toMatchObject([
+    { kind: 'table', rows: [[{ text: 'Working' }, { text: '0' }], [{ text: 'Gone' }, { text: '0' }]] },
+    { kind: 'note', text: 'Last checked: never' },
+  ])
+})
+
 // ——— The app's samples: protocols/owner-dashboard-vectors.json ———
 
 type Reply = { name: string; request: { method: string; path: string; headers?: Record<string, string>; body?: unknown }; status: number; body: unknown }
@@ -1355,9 +1360,7 @@ type Reply = { name: string; request: { method: string; path: string; headers?: 
 async function replies(): Promise<Reply[]> {
   const tz = { 'Time-Zone': S.TZ }
   const json = (x: unknown) => JSON.parse(JSON.stringify(x)) as unknown
-  // Keep the app simulator's existing mock catalog text. The web parity fixture uses the real D1 statuses.
-  const mockCatalog = { ...S.AFF, status: S.AFF.status.map(s => ({ ...s, status: s.status === 'active' ? 'ok' : 'gone' })) }
-  const sampleSection = (key: string) => key === 'affiliate' ? affiliateSection(S.CLICKS, mockCatalog, S.NOW, S.TZ) : VARIANTS[key]![0]![2]()
+  const sampleSection = (key: string) => VARIANTS[key]![0]![2]()
   const out: Reply[] = [
     ...([['dashboard', S.TODAY], ['dashboard: nothing needs you', S.CALM], ['dashboard: the readers\' beacon down', { ...S.TODAY, beacon: F }], ['dashboard: the AI spend near its cap', S.SPENDING], ['dashboard: the engine quiet', S.QUIET]] as const).map(([name, t]) => (
       { name, request: { method: 'GET', path: '/api/owner/dashboard', headers: tz }, status: 200, body: json({ tz: S.TZ, ...dashboardJson(t), sections: SECTIONS.map(({ key, name }) => ({ key, name })) }) })),
