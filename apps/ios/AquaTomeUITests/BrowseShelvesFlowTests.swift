@@ -10,7 +10,8 @@ final class BrowseShelvesFlowTests: XCTestCase {
   /// "Cá quen 19".
   func testTheFamiliarFishShelfRunsToIts21stFish() {
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults", "-familiar", "30"]
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults", "-familiar", "30",
+                           "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL"]
     app.launchForFlow()
     app.openTab("Khám phá")
     let heading = app.staticTexts["Loài quen thuộc"].firstMatch
@@ -27,6 +28,11 @@ final class BrowseShelvesFlowTests: XCTestCase {
     }
     let first = fish("Cá neon")
     XCTAssertTrue(first.waitForExistence(timeout: 5) && first.isHittable, "the shelf doesn't start with the site's first fish")
+    let third = fish("Cá quen 1")
+    XCTAssertTrue(third.exists, "the first column has fewer than three fish")
+    XCTAssertEqual(first.frame.minX, third.frame.minX, accuracy: 1, "the third fish is in another column")
+    XCTAssertEqual(first.frame.height, 72, accuracy: 1, "the standard row's target is taller or shorter than its design")
+    XCTAssertEqual(third.frame.maxY - first.frame.minY, 216, accuracy: 1, "the dividers take up extra room or the rows overlap")
     // Its first row, swiped from right to left a column at a time.
     let row = first.frame.midY
     // On screen by its frame: one in the next column, past the edge, exists but has no point to tap.
