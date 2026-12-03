@@ -272,6 +272,9 @@ extension View {
 }
 
 struct Lockup: View {
+  static let shelfThumbnailHeight: CGFloat = 56
+  static var shelfThumbnailWidth: CGFloat { shelfThumbnailHeight * 1.5 }
+  static let thumbnailGap: CGFloat = 12
   let item: HandbookIndex.Item
   /// Its first line, the page's name unless the card already says it; that card is the stop VoiceOver reads and opens,
   /// so the row is hidden from it (its "Thêm" isn't).
@@ -282,6 +285,7 @@ struct Lockup: View {
   var icon = true
   /// On a Hôm nay card: its page opens as a post (`Post`).
   var post = false
+  var shelfRow = false
   /// The photo's height: 3:2, 84 × 56 at size L (a square cut 81% of fish centred, 3:2 27%: the Design Lead's frames,
   /// 13 Nov), up to 132 × 88 over the words at the accessibility sizes.
   @ScaledMetric(relativeTo: .body) var thumb: CGFloat = 56
@@ -292,8 +296,12 @@ struct Lockup: View {
   var body: some View {
     // At the accessibility sizes the button goes under the words, and the photo over them: the words get the row's whole
     // width, where beside the photo a long name ran a word to a line.
-    let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
-    let tall = min(thumb, 88), wide = tall * 1.5
+    let layout = size.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+      : AnyLayout(HStackLayout(spacing: Self.thumbnailGap))
+    let tall = shelfRow && !size.isAccessibilitySize ? Self.shelfThumbnailHeight : min(thumb, 88)
+    let wide = tall * 1.5
+    let subtitle = onDark ? Color.white.opacity(0.75) : (shelfRow ? .secondary : .v2Faint)
     layout {
       link {
         layout {
@@ -309,7 +317,7 @@ struct Lockup: View {
             Group {
               if scientific, let title, title == item.sub { LatinName(text: title) } else { Text(verbatim: title ?? item.name) }
             }
-            .font(.body.weight(.semibold)).italic(scientific && title != nil && title == item.sub)
+            .font(.body.weight(shelfRow ? .regular : .semibold)).italic(scientific && title != nil && title == item.sub)
             .lineLimit(size.isAccessibilitySize ? nil : 2)
             .foregroundStyle(onDark ? .white : .primary)
             if let line = line ?? Lockup.line(item), line != title {
@@ -327,12 +335,14 @@ struct Lockup: View {
                 }
               }
               .font(.subheadline).italic(scientific && line == item.sub)
-              .foregroundStyle(onDark ? Color.white.opacity(0.75) : .v2Faint)
+              .foregroundStyle(subtitle)
             }
           }
+          .fixedSize(horizontal: false, vertical: shelfRow)
           if !size.isAccessibilitySize { Spacer(minLength: 0) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, shelfRow && !size.isAccessibilitySize ? 8 : 0)
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
@@ -562,8 +572,8 @@ extension ToolbarContent {
   }
 }
 
-/// How wide a card is on a shelf of `across` whole cards, then a sliver of the next, fading out (`v2ShelfEdge`). `w` is the
-/// shelf's width less its 20-point margins.
+/// How wide a card is on a shelf of `across` whole cards, then a sliver of the next. `w` is the shelf's width less
+/// its 20-point margins.
 func shelfCard(_ w: CGFloat, across: CGFloat, spacing: CGFloat) -> CGFloat {
   (w + 20 - 36 - across * spacing) / across
 }
