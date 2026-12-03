@@ -30,9 +30,7 @@ struct SpeciesPage: View {
   @Environment(\.openScreen) private var openScreen
   @Environment(\.openURL) private var openURL
   @Environment(\.v2OpenFull) private var openFull
-  /// A Hôm nay post's ✕ (`Post`), on the post and on a page opened inside it.
-  @Environment(\.v2PostClose) private var closePost
-  /// A post itself has no back button: the bar's room starts at the screen's edge.
+  @Environment(\.v2InPost) private var inPost
   @Environment(\.v2IsPost) private var isPost
   @Environment(TelemetryModel.self) private var telemetry
   @Environment(\.scenePhase) private var phase
@@ -143,17 +141,6 @@ struct SpeciesPage: View {
 
   var body: some View {
     framed
-    // A Hôm nay post's ✕, at the bar's end after the bookmark and share: a toolbar of its own, inside theirs. iOS put the
-    // items of a toolbar applied after theirs first, and one among them first too (27.2, 12 Nov).
-    .toolbar(when: closePost != nil) {
-      ToolbarItem(placement: .topBarTrailing) {
-        Button { closePost?() } label: { round("xmark") }
-          .buttonStyle(.plain)
-          .accessibilityLabel(Text("Đóng"))
-          .accessibilityIdentifier("v2-close-post")
-      }
-      .v2Glass(true)
-    }
     // Over the photo and its colour, the bar and status bar in white. The page's own after them, never nil: iOS can keep the
     // dark one after nil, white words on the white band.
     .toolbarColorScheme(colourAt.top ? .dark : scheme, for: .navigationBar)
@@ -253,7 +240,10 @@ struct SpeciesPage: View {
       .frame(width: 0, height: 0)
     }
     .background {
-      if #available(iOS 26, *), needsHeaderContrast {
+      if isPost {
+        PostBack(appearance: .init(backed: needsHeaderContrast, scrolled: scrolled, titleVisible: nameGone))
+          .frame(width: 0, height: 0)
+      } else if #available(iOS 26, *), needsHeaderContrast {
         FishBackContrast().frame(width: 0, height: 0)
       }
     }
@@ -304,9 +294,9 @@ struct SpeciesPage: View {
       .onChange(of: navigator.asked) { _, asked in go(to: asked, proxy) }
     }
     .environment(player)
-    .navigationDestination(item: $onSite) { WebScreen(url: $0).v2ClearOfTheFade() }
+    .navigationDestination(item: $onSite) { WebScreen(url: $0).v2ClearOfTheFade().v2InPost(inPost) }
     .navigationDestination(item: $gridAt) { place in
-      if let grid { PhotoGrid(gallery: grid, talk: doc?.talk, at: place, readerPhotos: $readerPhotos).ownerScreen("photos").v2ClearOfTheFade() }
+      if let grid { PhotoGrid(gallery: grid, talk: doc?.talk, at: place, readerPhotos: $readerPhotos).ownerScreen("photos").v2ClearOfTheFade().v2InPost(inPost) }
     }
     .v2ClearOfTheFade()
     .ignoresSafeArea(edges: .top)
@@ -481,7 +471,7 @@ struct SpeciesPage: View {
   /// The room between the bar's buttons, 16 points clear of them, their glass too: its edges, and how wide a name centred
   /// on the screen may be in it.
   private var barRoom: (lead: CGFloat, trail: CGFloat, even: CGFloat)? {
-    let lead = isPost ? 16 : Self.backEnd, trail = trailStart - origin.x
+    let lead = Self.backEnd, trail = trailStart - origin.x
     guard trailStart > 0, trail - lead > 92 else { return nil }
     return (lead, trail, 2 * (min(width / 2 - lead, trail - width / 2) - 16))
   }
@@ -505,7 +495,7 @@ struct SpeciesPage: View {
 
   private var needsHeaderContrast: Bool {
     if #available(iOS 27, *) { return false }
-    if #available(iOS 26, *) { return item.kind == .fish && !isPost && scheme == .light && colourAt.top }
+    if #available(iOS 26, *) { return (item.kind == .fish || isPost) && scheme == .light && colourAt.top }
     return false
   }
 
@@ -664,13 +654,11 @@ struct SpeciesPage: View {
           .containerRelativeFrame(.horizontal) { w, _ in shelfCard(w, across: 1, spacing: 10) }
         }
       }
-      .v2YieldsToEdgeSwipe()
       .scrollTargetLayout()
     }
     .accessibilityIdentifier("v2-photos-row")
-    .contentMargins(.horizontal, 20, for: .scrollContent)
     .scrollTargetBehavior(.viewAligned)
-    .v2ShelfEdge()
+    .modifier(SpeciesShelfEdge(inPost: inPost))
   }
 
   private var hasMates: Bool {
@@ -1037,10 +1025,8 @@ struct SpeciesPage: View {
           .buttonStyle(.plain)
         }
       }
-      .v2YieldsToEdgeSwipe()
     }
-    .contentMargins(.horizontal, 20, for: .scrollContent)
-    .v2ShelfEdge()
+    .modifier(SpeciesShelfEdge(inPost: inPost))
     .accessibilityIdentifier("v2-jumps")
   }
 
@@ -1098,12 +1084,10 @@ struct SpeciesPage: View {
             }
           }
         }
-        .v2YieldsToEdgeSwipe()
         .scrollTargetLayout()
       }
-      .contentMargins(.horizontal, 20, for: .scrollContent)
       .scrollTargetBehavior(.viewAligned)
-      .v2ShelfEdge()
+      .modifier(SpeciesShelfEdge(inPost: inPost))
     }
   }
 
@@ -1114,6 +1098,21 @@ struct SpeciesPage: View {
                   heading: .title2.bold(), space: (.bottom, 28))
         .padding(.horizontal, 20)
     }
+  }
+}
+
+/// In a full-screen post, keep the leading gutter outside the horizontal scroll view so the system Back swipe starts
+/// in the page. The first card and the available shelf width stay in the same place.
+@available(iOS 18, *)
+private struct SpeciesShelfEdge: ViewModifier {
+  let inPost: Bool
+
+  func body(content: Content) -> some View {
+    content
+      .contentMargins(.leading, inPost ? 0 : 20, for: .scrollContent)
+      .contentMargins(.trailing, 20, for: .scrollContent)
+      .v2ShelfEdge()
+      .padding(.leading, inPost ? 20 : 0)
   }
 }
 
@@ -1196,21 +1195,6 @@ private struct MatesCredits: View {
         }
       }
       .foregroundStyle(.v2Faint).tint(Color.v2Faint)
-    }
-  }
-}
-
-private extension View {
-  /// A toolbar's items only when `on`: after the view's other toolbars' items. On iOS 26, a fixed space first, so once the
-  /// bar turns to glass iOS doesn't draw them in one capsule with the others (Design's parity, 13 Nov: the post's ✕ joined
-  /// the bookmark and share past the colour; the guide post's stands apart).
-  @ViewBuilder func toolbar<C: ToolbarContent>(when on: Bool, @ToolbarContentBuilder _ content: () -> C) -> some View {
-    if !on {
-      self
-    } else if #available(iOS 26, *) {
-      toolbar { ToolbarSpacer(.fixed, placement: .topBarTrailing); content() }
-    } else {
-      toolbar(content: content)
     }
   }
 }

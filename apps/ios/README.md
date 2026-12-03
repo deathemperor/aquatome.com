@@ -319,7 +319,7 @@ The handbook flows check mixed searches in Tìm. Each kind shows up to three mat
   every flow its change could reach, one to two and a half hours of GitHub's Macs: the owner chose this instead.
 - **Every flow** runs on main after merges, every night at 02:30 Vietnam time on main (without `perf`: each change was
   measured by its pull request's run), by hand (Actions → "iOS app: build and tests" → Run workflow), and on a pull
-  request labelled `ios-full`: in nine jobs, packed by their time, and `flows-to-run.py --test` fails when one would hold
+  request labelled `ios-full`: in ten jobs, packed by their time, and `flows-to-run.py --test` fails when one would hold
   more than 75 minutes of flows (about 85 with its build; GitHub stops a job at 120). Job `app (2)` runs every flow the
   others don't name, so a test or a class the script's reading of the files misses still runs. Adding a label runs the pull request again, in place of its run in progress: `ios-full`
   with every flow, any other label as a push would. A main run that started is never cancelled; of those waiting for

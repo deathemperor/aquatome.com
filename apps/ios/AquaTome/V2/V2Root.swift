@@ -1,5 +1,6 @@
 import Handbook
 import SwiftUI
+import UIKit
 
 /// The app's v2 (the App Store's approach: editorial cards that open into their pages, artwork-led shelves, colour drawn
 /// from the photos): the app's look, unless the reader turns the old one on in the Tài khoản sheet (V2Switch).
@@ -142,9 +143,8 @@ enum V2Switch {
 
 @available(iOS 18, *)
 extension View {
-  /// The pages, shelves and tools a v2 stack opens; a page from a card or shelf zooms out of it (`zoom`, the card's
-  /// `matchedTransitionSource`). A fish opens v2's page, the others v1's.
-  func v2Destinations(zoom: Namespace.ID) -> some View { modifier(Destinations(zoom: zoom)) }
+  /// The pages, shelves and tools a v2 stack opens. A fish opens v2's page, the others v1's.
+  func v2Destinations() -> some View { modifier(Destinations()) }
 
   /// Links in the pages of a v2 stack (a page's link to another, a group, a tool) push on that stack, not on Khám phá's;
   /// the app's own tabs (tanks, lights, the account) open as everywhere.
@@ -174,6 +174,12 @@ extension View {
 
   /// A scroll view of v2's own: its end stops above the fade over the tab bar, not in it.
   func v2ClearOfTheFade() -> some View { modifier(ClearOfTheFade()) }
+
+  /// Inside a Hôm nay post (spec-post-push.md): no tab bar, and said so (`v2InPost`). The tab bar is the page in front's
+  /// to hide, so a page that pushes another by itself, not through its stack's destinations, passes this on.
+  @ViewBuilder func v2InPost(_ on: Bool) -> some View {
+    if on { toolbar(.hidden, for: .tabBar).environment(\.v2InPost, true) } else { self }
+  }
 }
 
 private struct ClearsFootGoingBack: ViewModifier {
@@ -187,7 +193,9 @@ private struct ClearsFootGoingBack: ViewModifier {
 
 private struct ClearOfTheFade: ViewModifier {
   @ScaledMetric(relativeTo: .body) private var fade = V2Fade.height
-  func body(content: Content) -> some View { content.safeAreaPadding(.bottom, fade) }
+  /// A post has no tab bar, so no fade: its page runs to the screen's foot (today-story.md, "The foot").
+  @Environment(\.v2InPost) private var inPost
+  func body(content: Content) -> some View { content.safeAreaPadding(.bottom, inPost ? 0 : fade) }
 }
 
 /// The tab bar as the App Store's (the owner, 14 Nov, of their trial since 11 Nov: "It works. Remove the option to enable
@@ -270,9 +278,9 @@ extension EnvironmentValues {
   @Entry var v2FootGround: Binding<FootGround?>?
   /// Hôm nay's posts (`Post`), on Hôm nay's stack; nil on the others.
   @Entry var v2Posts: Posts?
-  /// A post's ✕, for a page that puts it at its bar's end itself (a fish's, a guide's).
-  @Entry var v2PostClose: (() -> Void)?
-  /// The page is a post itself, with no back button.
+  /// A page inside a Hôm nay post, the post's own first page too (`v2InPost(_:)`).
+  @Entry var v2InPost = false
+  /// The first page of a Hôm nay post, which has a close symbol on the native Back control.
   @Entry var v2IsPost = false
   /// How many times the screen has been asked again ("Thử lại", a pull to refresh): a photo that didn't come tries again.
   @Entry var v2PhotoTries = 0
@@ -286,23 +294,26 @@ struct FootGround: Equatable {
 }
 
 /// A page a Hôm nay card opens: a post, as the App Store's Today stories (the owner, 12 Nov: "for today posts they only
-/// support left edge swipe and close button"). It zooms out of its card, with no back button and a ✕ that closes it, and
-/// iOS's swipe from the left edge takes it back. A page opened from inside it pushes with iOS's own back button, and has
-/// the ✕ too, which closes the whole post. One on another stack (handed to the old look's Tìm by its switch, then back to
-/// Khám phá, which shares Tìm's) is a page as any other, with iOS's back button: no ✕ closes it there.
+/// support left edge swipe and close button"). It's pushed full screen, with iOS's back drawn as ✕ (`PostBack`), so iOS's
+/// swipe from the left edge takes it back at any speed. A page opened from inside it has iOS's own back button, and no
+/// tab bar either (spec-post-push.md, 13 Nov).
+/// On another tab after switching looks, the same route opens as a regular page.
 struct Post: Hashable {
   let item: HandbookIndex.Item
 }
 
-/// Hôm nay's posts: whether one is open, and closing it (back to Hôm nay's top).
+/// A list a Hôm nay card opens ("Mới cập nhật"'s "Xem tất cả"), a post as its pages are (spec-post-push.md).
+struct PostList: Hashable {
+  let browse: Browse
+}
+
+/// Hôm nay's posts: whether one is open.
 struct Posts {
   var open: Binding<Bool>
-  var close: () -> Void
 }
 
 @available(iOS 18, *)
 private struct Destinations: ViewModifier {
-  let zoom: Namespace.ID
   @Environment(HandbookModel.self) private var handbook
   /// Hôm nay's stack only.
   @Environment(\.v2Posts) private var posts
@@ -310,21 +321,31 @@ private struct Destinations: ViewModifier {
   func body(content: Content) -> some View {
     content
       // Pushed with iOS's own push and back button: its swipe from the left edge follows the finger, as in Settings.
-      .navigationDestination(for: HandbookIndex.Item.self) { page($0).modifier(ClosesPost(posts: posts, always: false, own: true)) }
+      .navigationDestination(for: HandbookIndex.Item.self) { page($0).modifier(ClosesPost(posts: posts, always: false)) }
+      // A post is pushed as any page (spec-post-push.md, 13 Nov): iOS's push and pop, which go back at any speed, where the
+      // zoom's swipe ignored a quick one. Its way out is iOS's own back button, drawn as ✕ (`PostBack`).
       .navigationDestination(for: Post.self) { post in
         if posts == nil {
           page(post.item)
         } else {
           page(post.item)
-            .navigationBarBackButtonHidden(true)
-            .environment(\.v2IsPost, true)
-            .modifier(ClosesPost(posts: posts, always: true, own: true))
+            .modifier(ClosesPost(posts: posts, always: true))
             .onAppear { posts?.open.wrappedValue = true }
-            .navigationTransition(.zoom(sourceID: post.item.path, in: zoom))
+        }
+      }
+      .navigationDestination(for: PostList.self) { post in
+        let list = BrowseView(browse: post.browse).v2ClearOfTheFade()
+        if posts == nil {
+          list
+        } else {
+          list
+            .background(PostBack())
+            .modifier(ClosesPost(posts: posts, always: true))
+            .onAppear { posts?.open.wrappedValue = true }
         }
       }
       .navigationDestination(for: FullPage.self) {
-        PageView(item: $0.item, url: handbook.url($0.item), at: $0.at).v2ClearOfTheFade().modifier(ClosesPost(posts: posts, always: false, own: true))
+        PageView(item: $0.item, url: handbook.url($0.item), at: $0.at).v2ClearOfTheFade().modifier(ClosesPost(posts: posts, always: false))
       }
       .navigationDestination(for: Browse.self) { BrowseView(browse: $0).v2ClearOfTheFade().modifier(ClosesPost(posts: posts, always: false)) }
       .navigationDestination(for: ChipRoute.self) { ChipPage(shelf: $0.shelf).v2ClearOfTheFade().modifier(ClosesPost(posts: posts, always: false)) }
@@ -346,40 +367,228 @@ private struct Destinations: ViewModifier {
   }
 }
 
-/// A post's ✕, at the bar's end: on the post itself, and on each screen opened inside it while it's open. A fish's or a
-/// guide's page puts it after its own buttons (`own`); on another screen it's the bar's.
-extension View {
-  /// A Hôm nay post's ✕, its own glass circle at the bar's right end, after the page's buttons (Design's parity, 12 Nov: it
-  /// sat first in their capsule). As the profile button: the space is what parts them.
-  @ViewBuilder func v2PostCloseButton(_ close: (() -> Void)?) -> some View {
-    if let close {
-      let button = Button(action: close) { Label("Đóng", systemImage: "xmark") }.accessibilityIdentifier("v2-close-post")
-      if #available(iOS 26, *) {
-        toolbar {
-          ToolbarSpacer(.fixed, placement: .primaryAction)
-          ToolbarItem(placement: .primaryAction) { button }
-        }
-      } else {
-        toolbar { ToolbarItem(placement: .primaryAction) { button } }
-      }
-    } else {
-      self
-    }
+private struct ClosesPost: ViewModifier {
+  /// Full screen: no tab bar on a post, nor on a page pushed inside it (spec-post-push.md). Fixed when the page is made, so
+  /// a page inside a post isn't made again as the post closes under it (back's long press, to Hôm nay).
+  @State private var inPost: Bool
+  let isPostRoot: Bool
+
+  init(posts: Posts?, always: Bool) {
+    _inPost = State(initialValue: posts.map { always || $0.open.wrappedValue } ?? false)
+    isPostRoot = always
+  }
+
+  func body(content: Content) -> some View {
+    content.v2InPost(inPost).environment(\.v2IsPost, isPostRoot)
   }
 }
 
-private struct ClosesPost: ViewModifier {
-  let posts: Posts?
-  let always: Bool
-  var own = false
+/// A post's way out (spec-post-push.md, 13 Nov): iOS's own back button, its glass circle, its place and its swipe, with ✕
+/// for its symbol and read "Đóng". Set on the post's own item, so a page pushed inside the post keeps iOS's chevron; the
+/// visible mark and accessibility name are set separately, so iOS can show the symbol alone.
+struct PostBack: UIViewControllerRepresentable {
+  struct Appearance: Equatable {
+    var backed = false
+    var scrolled = false
+    var titleVisible = false
+  }
 
-  func body(content: Content) -> some View {
-    if let posts, always || posts.open.wrappedValue, own {
-      content.environment(\.v2PostClose, posts.close)
-    } else if let posts, always || posts.open.wrappedValue {
-      content.v2PostCloseButton(posts.close)
-    } else {
-      content
+  var appearance = Appearance()
+
+  func makeUIViewController(context: Context) -> Holder { Holder() }
+  func updateUIViewController(_ holder: Holder, context: Context) { holder.update(appearance) }
+
+  final class Holder: UIViewController {
+    private var appearance = Appearance()
+    private var refreshPending = false
+    private var leaving = false
+    private typealias AppearanceSlot = ReferenceWritableKeyPath<UINavigationItem, UINavigationBarAppearance?>
+    private static let slots: [AppearanceSlot] = [\.standardAppearance, \.scrollEdgeAppearance, \.compactAppearance, \.compactScrollEdgeAppearance]
+    private weak var observedItem: UINavigationItem?
+    private var observations: [NSKeyValueObservation] = []
+    private var colourSchemeObservation: (any UITraitChangeRegistration)?
+    private typealias BarAppearanceSlot = ReferenceWritableKeyPath<UINavigationBar, UINavigationBarAppearance?>
+    private static let barSlots: [BarAppearanceSlot] = [\.scrollEdgeAppearance, \.compactAppearance, \.compactScrollEdgeAppearance]
+    private var originalBarAppearance: UINavigationBarAppearance?
+    private var originalBarSlots: [(slot: BarAppearanceSlot, appearance: UINavigationBarAppearance?)] = []
+
+    private static let closeMark = UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(weight: .semibold))
+    private static let backedCloseMark: UIImage? = {
+      if #available(iOS 26, *) { return FishBackContrast.backedIndicator("xmark") }
+      return nil
+    }()
+
+    /// Hôm nay's back item as it was before the post set its own: put back once the post has gone, so a page pushed on
+    /// Hôm nay that isn't a post never reads "Đóng" (Design, 17 Nov).
+    private weak var below: UINavigationItem?
+    private var was: (item: UIBarButtonItem?, mode: UINavigationItem.BackButtonDisplayMode)?
+    /// The stack and the post's screen as they were when the ✕ was set: by `viewDidDisappear` iOS may have taken the post
+    /// out of its stack, and it would no longer find either.
+    private weak var nav: UINavigationController?
+    private weak var post: UIViewController?
+
+    override func viewWillAppear(_ animated: Bool) {
+      super.viewWillAppear(animated)
+      leaving = false
+      apply()
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+      super.viewDidDisappear(animated)
+      // Gone, not covered by a page inside it: no longer on its stack.
+      guard let nav, let post, !nav.viewControllers.contains(post), let below, let was else { return }
+      below.backBarButtonItem = was.item
+      below.backButtonDisplayMode = was.mode
+      self.was = nil
+    }
+
+    /// The screen the post is on: the controller this sits in that the navigation stack holds.
+    private func screen() -> UIViewController? {
+      var screen: UIViewController? = self
+      while let s = screen, !(s.parent is UINavigationController) { screen = s.parent }
+      return screen
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+      super.viewDidAppear(animated)
+      leaving = false
+      apply()
+      if #available(iOS 27, *) {
+        // The bar can reuse its default chevron when a pop is cancelled or a nested page comes back.
+        DispatchQueue.main.async { [weak self] in self?.refreshNativeBackButton() }
+      } else {
+        refreshAfterToolbarUpdate()
+      }
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+      super.viewWillDisappear(animated)
+      leaving = true
+      observations.removeAll()
+      observedItem = nil
+      // Release the bar defaults before another destination appears. SwiftUI may have already replaced some slots.
+      if let bar = nav?.navigationBar {
+        if let colourSchemeObservation { bar.unregisterForTraitChanges(colourSchemeObservation) }
+        if let originalBarAppearance, Self.isCloseMark(bar.standardAppearance.backIndicatorImage) {
+          bar.standardAppearance = originalBarAppearance
+        }
+        for (slot, original) in originalBarSlots {
+          if let current = bar[keyPath: slot], Self.isCloseMark(current.backIndicatorImage) {
+            bar[keyPath: slot] = original
+          }
+        }
+      }
+      colourSchemeObservation = nil
+      originalBarAppearance = nil
+      originalBarSlots.removeAll()
+    }
+
+    func update(_ appearance: Appearance) {
+      let changed = self.appearance != appearance
+      self.appearance = appearance
+      apply()
+      // SwiftUI replaces navigation appearances when the photo leaves or the inline title arrives.
+      if changed { refreshAfterToolbarUpdate() }
+    }
+
+    private func refreshAfterToolbarUpdate() {
+      guard !refreshPending else { return }
+      refreshPending = true
+      DispatchQueue.main.async { [weak self] in
+        guard let self else { return }
+        refreshPending = false
+        apply()
+      }
+    }
+
+    private func observe(_ item: UINavigationItem, bar: UINavigationBar) {
+      guard observedItem !== item else { return }
+      observedItem = item
+      let changed: @Sendable () -> Void = { [weak self] in
+        DispatchQueue.main.async { [weak self] in
+          guard let self, !leaving else { return }
+          refreshAfterToolbarUpdate()
+        }
+      }
+      observations = Self.slots.map { slot in item.observe(slot) { _, _ in changed() } }
+      observations += Self.barSlots.map { slot in bar.observe(slot) { _, _ in changed() } }
+      observations.append(bar.observe(\.standardAppearance) { _, _ in changed() })
+      if #available(iOS 27, *) {
+        colourSchemeObservation = bar.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UINavigationBar, _: UITraitCollection) in
+          DispatchQueue.main.async { [weak self] in self?.refreshNativeBackButton() }
+        }
+      }
+    }
+
+    /// iOS 27 can redraw the default chevron when the toolbar changes between the photo's dark scheme and the page's
+    /// light scheme, even while its appearance still carries the ✕. Give the native button a new item in the new scheme.
+    private func refreshNativeBackButton() {
+      guard !leaving, let nav, let post, nav.topViewController === post, let below else { return }
+      apply()
+      setBackItem(on: below)
+      nav.navigationBar.setNeedsLayout()
+    }
+
+    private func setBackItem(on below: UINavigationItem) {
+      // An empty title keeps the symbol alone even when SwiftUI restores the Back display mode during a push.
+      let item = UIBarButtonItem(title: "", style: .plain, target: nil, action: nil)
+      item.accessibilityLabel = String(localized: "Đóng", bundle: .app)
+      below.backBarButtonItem = item
+    }
+
+    private static func isCloseMark(_ mark: UIImage) -> Bool {
+      mark.isEqual(closeMark) || mark.isEqual(backedCloseMark)
+    }
+
+    private func apply() {
+      guard let post = screen(), let nav = post.navigationController, let at = nav.viewControllers.firstIndex(of: post), at > 0 else { return }
+      let below = nav.viewControllers[at - 1].navigationItem
+      if was == nil {
+        was = (below.backBarButtonItem, below.backButtonDisplayMode)
+        self.below = below
+        self.nav = nav
+        self.post = post
+      }
+      let close = String(localized: "Đóng", bundle: .app)
+      if below.backBarButtonItem?.accessibilityLabel != close { setBackItem(on: below) }
+      if below.backButtonDisplayMode != .minimal { below.backButtonDisplayMode = .minimal }
+      guard let mark = appearance.backed ? Self.backedCloseMark ?? Self.closeMark : Self.closeMark else { return }
+      let item = post.navigationItem
+      func setIndicator(_ slot: AppearanceSlot,
+                        fallback: UINavigationBarAppearance?) {
+        let current = item[keyPath: slot]
+        if current?.backIndicatorImage.isEqual(mark) == true { return }
+        let appearance = (current ?? fallback ?? nav.navigationBar.standardAppearance).copy()
+        appearance.setBackIndicatorImage(mark, transitionMaskImage: mark)
+        item[keyPath: slot] = appearance
+      }
+      setIndicator(\.standardAppearance, fallback: nil)
+      setIndicator(\.scrollEdgeAppearance, fallback: item.standardAppearance)
+      setIndicator(\.compactAppearance, fallback: item.standardAppearance)
+      setIndicator(\.compactScrollEdgeAppearance, fallback: item.scrollEdgeAppearance)
+
+      guard !leaving, nav.topViewController === post else { return }
+      let bar = nav.navigationBar
+      observe(item, bar: bar)
+      let current = bar.standardAppearance
+      func marked(_ appearance: UINavigationBarAppearance) -> UINavigationBarAppearance {
+        let copy = appearance.copy()
+        copy.setBackIndicatorImage(mark, transitionMaskImage: mark)
+        return copy
+      }
+      if !current.backIndicatorImage.isEqual(mark) {
+        if !Self.isCloseMark(current.backIndicatorImage) { originalBarAppearance = current }
+        bar.standardAppearance = marked(current)
+      }
+      for slot in Self.barSlots {
+        let appearance = bar[keyPath: slot]
+        if appearance?.backIndicatorImage.isEqual(mark) == true { continue }
+        if appearance.map({ !Self.isCloseMark($0.backIndicatorImage) }) ?? true {
+          originalBarSlots.removeAll { $0.slot == slot }
+          originalBarSlots.append((slot, appearance))
+        }
+        bar[keyPath: slot] = marked(appearance ?? current)
+      }
     }
   }
 }

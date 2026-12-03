@@ -11,6 +11,19 @@ struct FishBackContrast: UIViewControllerRepresentable {
   func updateUIViewController(_ holder: Holder, context: Context) { holder.apply() }
   static func dismantleUIViewController(_ holder: Holder, coordinator: ()) { holder.restore() }
 
+  static func backedIndicator(_ symbolName: String, flipsForRightToLeft: Bool = false) -> UIImage? {
+    let configuration = UIImage.SymbolConfiguration(pointSize: 22, weight: .semibold)
+    guard let symbol = UIImage(systemName: symbolName, withConfiguration: configuration)?
+      .withTintColor(.white, renderingMode: .alwaysOriginal) else { return nil }
+    let size = CGSize(width: 44, height: 44)
+    let image = UIGraphicsImageRenderer(size: size).image { context in
+      context.cgContext.setFillColor(ground.cgColor)
+      context.cgContext.fillEllipse(in: CGRect(origin: .zero, size: size))
+      symbol.draw(at: CGPoint(x: (size.width - symbol.size.width) / 2, y: (size.height - symbol.size.height) / 2))
+    }
+    return (flipsForRightToLeft ? image.imageFlippedForRightToLeftLayoutDirection() : image).withRenderingMode(.alwaysOriginal)
+  }
+
   final class Holder: UIViewController {
     private typealias Slot = ReferenceWritableKeyPath<UINavigationItem, UINavigationBarAppearance?>
     private static let slots: [Slot] = [\.standardAppearance, \.scrollEdgeAppearance, \.compactAppearance, \.compactScrollEdgeAppearance]
@@ -88,18 +101,6 @@ struct FishBackContrast: UIViewControllerRepresentable {
       statusNavigation = nil
     }
 
-    private static let indicator: UIImage? = {
-      let configuration = UIImage.SymbolConfiguration(pointSize: 22, weight: .semibold)
-      guard let symbol = UIImage(systemName: "chevron.backward", withConfiguration: configuration)?
-        .withTintColor(.white, renderingMode: .alwaysOriginal) else { return nil }
-      let size = CGSize(width: 44, height: 44)
-      return UIGraphicsImageRenderer(size: size).image { context in
-        context.cgContext.setFillColor(FishBackContrast.ground.cgColor)
-        context.cgContext.fillEllipse(in: CGRect(origin: .zero, size: size))
-        symbol.draw(at: CGPoint(x: (size.width - symbol.size.width) / 2, y: (size.height - symbol.size.height) / 2))
-      }
-      .imageFlippedForRightToLeftLayoutDirection()
-      .withRenderingMode(.alwaysOriginal)
-    }()
+    private static let indicator = FishBackContrast.backedIndicator("chevron.backward", flipsForRightToLeft: true)
   }
 }
