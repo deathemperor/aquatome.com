@@ -5,7 +5,7 @@ import SwiftUI
 struct OwnerCountPages: View {
   private enum Figures {
     case accounts(Owner.Figure, recent: Owner.Figure, synced: Owner.Figure, signedIn: Owner.Figure, methods: Owner.Table)
-    case affiliate(Int, shops: Owner.Table, shopTotal: Double?, pages: Owner.Table, products: String)
+    case affiliate(Int, shops: Owner.Table, shopTotal: Double?, pages: Owner.Table, products: AffiliateProducts.Snapshot)
   }
 
   private let figures: Figures
@@ -38,7 +38,7 @@ struct OwnerCountPages: View {
       figures = .accounts(accounts, recent: recent, synced: synced, signedIn: signedIn, methods: methods)
       explanation = note
     case "affiliate":
-      guard blocks.count == 8,
+      guard blocks.count >= 8,
             case .note(let note, .plain) = blocks[0],
             case .heading("By day", _, nil) = blocks[1],
             case .chart(let daily) = blocks[2], let last = daily.today,
@@ -50,7 +50,7 @@ struct OwnerCountPages: View {
             case .table(let shops) = blocks[4], CountRows.accepts(shops, columns: ["Shop · group", "Clicks"]),
             case .heading("Pages that send the most · 14 days", _, nil) = blocks[5],
             case .table(let pages) = blocks[6], CountRows.accepts(pages, columns: ["Page", "Clicks"]),
-            case .note(let products, .plain) = blocks[7], products.hasPrefix("Products:") else { return nil }
+            let products = AffiliateProducts.Snapshot(blocks.dropFirst(7)) else { return nil }
       let listed = shops.rows.compactMap { CountRows.count($0[1].title) }.reduce(0, +)
       // The shop query caps the result at 30 groups. At the cap, use the uncapped daily counts for the same 14 days.
       let recent = values.suffix(14).compactMap { $0 }.reduce(0, +)
@@ -100,12 +100,7 @@ struct OwnerCountPages: View {
       .ownerCard()
       CountRows(title: "By shop · 14 days", table: shops, total: shopTotal, suffix: " clicks", draw: draw)
       CountRows(title: "Pages that send the most · 14 days", table: pages, total: nil, suffix: " clicks", draw: draw)
-      // The current reply carries the product counts and date together in one note.
-      VStack(alignment: .leading, spacing: 6) {
-        Text(verbatim: "Product links").font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
-        Text(verbatim: products).font(.footnote).foregroundStyle(.secondary)
-      }
-      .ownerCard()
+      AffiliateProducts(snapshot: products)
     }
     VStack(alignment: .leading, spacing: 6) {
       Text(verbatim: "How it's counted").font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
@@ -181,5 +176,69 @@ private struct CountRows: View {
       }
       .accessibilityValue(Text(verbatim: share.map { "\(Int(($0 * 100).rounded()))%" } ?? ""))
     return draw.go(first.to, AnyView(row), "")
+  }
+}
+
+private struct AffiliateProducts: View {
+  enum Snapshot {
+    case legacy(String)
+    case checked(working: String, gone: String, when: String)
+
+    init?(_ blocks: ArraySlice<Owner.Block>) {
+      let parts = Array(blocks)
+      if parts.count == 1, case .note(let note, .plain) = parts[0], note.hasPrefix("Products:") {
+        self = .legacy(note)
+        return
+      }
+      let prefix = "Last checked: "
+      guard parts.count == 3, case .heading("Product links", _, "product-links") = parts[0],
+            case .table(let table) = parts[1], table.columns == ["Status", "Links"],
+            table.id == nil, table.next == nil, table.folded == nil, table.count == nil,
+            table.rows.count == 2, table.rows.allSatisfy({ cells in
+              cells.count == 2 && cells.allSatisfy { $0.to == nil && $0.text == nil }
+                && cells[0].tone == .plain && CountRows.count(cells[1].title) != nil
+            }),
+            table.rows[0][0].title == "Working", table.rows[0][1].tone == .plain,
+            table.rows[1][0].title == "Gone", table.rows[1][1].tone == .bad,
+            case .note(let checked, .plain) = parts[2], checked.hasPrefix(prefix) else { return nil }
+      self = .checked(working: table.rows[0][1].title, gone: table.rows[1][1].title,
+                      when: String(checked.dropFirst(prefix.count)))
+    }
+  }
+
+  let snapshot: Snapshot
+  @Environment(\.dynamicTypeSize) private var size
+
+  var body: some View {
+    Text(verbatim: "PRODUCT LINKS").font(.footnote).foregroundStyle(.secondary)
+      .accessibilityAddTraits(.isHeader).padding(.horizontal, 16).padding(.top, 8).id("product-links")
+    switch snapshot {
+    case .legacy(let note):
+      Text(verbatim: note).font(.footnote).foregroundStyle(.secondary).ownerCard()
+    case .checked(let working, let gone, let when):
+      VStack(spacing: 0) {
+        row("Working", count: working)
+        Divider().padding(.leading, 16)
+        row("Gone", detail: when == "never" ? "Never checked" : "checked " + when, count: gone, colour: .orange)
+      }
+      .ownerCard(padded: false)
+    }
+  }
+
+  private func row(_ title: String, detail: String? = nil, count: String, colour: Color = .primary) -> some View {
+    let words = VStack(alignment: .leading, spacing: 2) {
+      Text(verbatim: title)
+      if let detail { Text(verbatim: detail).font(.subheadline).foregroundStyle(.secondary) }
+    }
+    let number = Text(verbatim: count).monospacedDigit().foregroundStyle(colour)
+    let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+      : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+    return layout {
+      words.frame(maxWidth: .infinity, alignment: .leading)
+      number
+    }
+    .padding(.horizontal, 16).padding(.vertical, 11)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(verbatim: OwnerDraw.said(title, detail, count)))
   }
 }

@@ -353,10 +353,12 @@ final class OwnerFlowTests: XCTestCase {
     let shop = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "shopee · thuc-an, 30 clicks")).firstMatch
     XCTAssertTrue(shop.waitForExistence(timeout: 5))
     XCTAssertEqual(shop.value as? String, "88%")
-    let products = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Products: ok 40 · gone 2")).firstMatch
-    repeatUntil(products.isHittable, times: 6) { app.swipeUp(velocity: .slow) }
-    XCTAssertTrue(products.isHittable)
-    XCTAssertTrue(products.label.contains("Wed 4 Nov, 8:00"))
+    let gone = app.descendants(matching: .any).matching(
+      NSPredicate(format: "label == %@", "Gone, checked Wed 4 Nov, 8:00, 2")
+    ).firstMatch
+    repeatUntil(gone.isHittable, times: 6) { app.swipeUp(velocity: .slow) }
+    XCTAssertTrue(gone.isHittable)
+    XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Working, 40")).firstMatch.exists)
   }
 
   /// A review's notes (some 4 KB on the site, a note a line) show two lines until tapped, and the review's line always.
