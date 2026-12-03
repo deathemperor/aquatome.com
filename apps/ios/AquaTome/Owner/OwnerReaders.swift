@@ -225,12 +225,12 @@ private struct OwnerReadersRows: View {
       if textSize.isAccessibilitySize {
         stacked
       } else {
-        ViewThatFits(in: .horizontal) {
-          HStack(alignment: .firstTextBaseline, spacing: 10) {
-            line.fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
-            number.fixedSize()
-          }
-          stacked
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+          line.fixedSize(horizontal: false, vertical: true)
+            .frame(minWidth: 88, maxWidth: .infinity, alignment: .leading)
+          number.fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.trailing)
+            .layoutPriority(1)
         }
       }
     }
