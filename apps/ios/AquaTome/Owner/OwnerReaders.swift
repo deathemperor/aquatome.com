@@ -8,10 +8,11 @@ struct OwnerReaders: View {
   let readers: Owner.Figure
   let explanations: [String]
   let anchor: String?
+  let chartRead: UUID
   private let remaining: [Part]
   let draw: OwnerDraw
 
-  init?(section: Owner.Section, draw: OwnerDraw) {
+  init?(section: Owner.Section, chartRead: UUID, draw: OwnerDraw) {
     let blocks = section.blocks
     guard blocks.count >= 4,
           case .note(let explanation, .plain) = blocks[0],
@@ -19,6 +20,7 @@ struct OwnerReaders: View {
           figures.count == 2,
           let tabs = figures.first(where: { $0.label == "Tabs" }),
           let readers = figures.first(where: { $0.label == "Readers" }),
+          tabs.sub == nil, tabs.meter == nil, tabs.delta == nil, readers.delta == nil,
           case .heading(_, _, let anchor) = blocks[2],
           case .chart(let chart) = blocks[3],
           chart.whole?.label == "Tabs",
@@ -27,6 +29,7 @@ struct OwnerReaders: View {
     self.readers = readers
     self.chart = chart
     self.anchor = anchor
+    self.chartRead = chartRead
     let (remaining, notes) = Self.details(afterSummary: blocks.dropFirst(4))
     self.remaining = remaining
     self.explanations = [explanation] + notes
@@ -36,20 +39,22 @@ struct OwnerReaders: View {
   var body: some View {
     Text(verbatim: window).font(.subheadline).foregroundStyle(.secondary)
     total
-    OwnerChart(chart: chart, sectionTitle: "By day").ownerCard()
+    OwnerChart(chart: chart, sectionTitle: "By day", usesReadersBacking: true).ownerCard()
+      .id(chartRead)
       .id(anchor)
     ForEach(remaining.indices, id: \.self) { i in
       switch remaining[i] {
       case .block(let block):
         draw.block(block)
       case .table(let group, let table, let anchor):
-        OwnerReadersRows(group: group, table: table, tabs: tabs.value, readers: readers.value, draw: draw)
+        OwnerReadersRows(group: group, table: table, readers: readers.value, draw: draw)
           .id(anchor)
       }
     }
     VStack(alignment: .leading, spacing: 6) {
       Text(verbatim: "How it's counted").font(.subheadline.weight(.semibold))
         .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("owner-readers-counting")
       ForEach(explanations.indices, id: \.self) { i in
         Text(verbatim: explanations[i]).font(.footnote).foregroundStyle(.secondary)
       }
@@ -80,12 +85,28 @@ struct OwnerReaders: View {
         explanation = text
         next += 1
       }
+      let figures: [Owner.Figure]?
+      if group == .returnVisits {
+        guard next < blocks.endIndex, case .figures(let items) = blocks[next] else {
+          parts.append(.block(blocks[i]))
+          i += 1
+          continue
+        }
+        figures = items
+        next += 1
+      } else {
+        figures = nil
+      }
       guard next < blocks.endIndex, case .table(let table) = blocks[next], group.canDraw(table) else {
         parts.append(.block(blocks[i]))
         i += 1
         continue
       }
-      parts.append(.table(group, table, anchor))
+      if let figures {
+        parts.append(.block(blocks[i]))
+        parts.append(.block(.figures(figures)))
+      }
+      parts.append(.table(group, table, figures == nil ? anchor : nil))
       if let explanation { notes.append(explanation) }
       i = next + 1
     }
@@ -131,6 +152,7 @@ private struct OwnerReadersRows: View {
     case source = "Sources"
     case page = "Most read pages"
     case country = "Readers’ countries"
+    case returnVisits = "Return visits"
     case platform = "Web and app"
     case excluded = "Left out of the count"
 
@@ -138,6 +160,7 @@ private struct OwnerReadersRows: View {
       switch self {
       case .source: "Where they came from"
       case .country: "Countries"
+      case .returnVisits: "Pages they first landed on"
       default: rawValue
       }
     }
@@ -147,6 +170,7 @@ private struct OwnerReadersRows: View {
       case .source: ["Source", "Tabs", "Readers"]
       case .page: ["Page", "Views"]
       case .country: ["Country", "Readers"]
+      case .returnVisits: ["Page they first landed on", "Visitors who came back"]
       case .platform: ["Where", "Tabs", "Readers"]
       case .excluded: ["Left out", "Tabs", "Would-be readers"]
       }
@@ -155,14 +179,14 @@ private struct OwnerReadersRows: View {
     func canDraw(_ table: Owner.Table) -> Bool {
       table.id == nil && table.next == nil && table.folded == nil && table.columns == columns
         && table.rows.allSatisfy { row in
-          row.count == columns.count && row.dropFirst().allSatisfy { $0.to == nil && $0.text == nil && $0.tone == .plain }
+          row.count == columns.count && row.allSatisfy { $0.tone == .plain && $0.figure == nil }
+            && row.dropFirst().allSatisfy { $0.to == nil && $0.text == nil }
         }
     }
   }
 
   let group: Group
   let table: Owner.Table
-  let tabs: String
   let readers: String
   let draw: OwnerDraw
   @Environment(\.dynamicTypeSize) private var textSize
@@ -221,6 +245,7 @@ private struct OwnerReadersRows: View {
     .contentShape(.rect)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(verbatim: OwnerDraw.said(labels.title, labels.subtitle, value + suffix)))
+    .accessibilityValue(Text(verbatim: share.map { "\(Int(($0 * 100).rounded()))% of readers" } ?? ""))
     return draw.go(first.to, AnyView(view), "")
   }
 
@@ -241,9 +266,10 @@ private struct OwnerReadersRows: View {
   private func figures(_ cells: [Owner.Link]) -> (value: String, suffix: String, share: Double?) {
     let first = cells[1].title
     switch group {
-    case .source: return (cells[2].title, " · \(first) tabs", fraction(first, of: tabs))
+    case .source: return (cells[2].title, " · \(first) tabs", fraction(cells[2].title, of: readers))
     case .page: return (first, first == "1" ? " view" : " views", nil)
     case .country: return (first, "", fraction(first, of: readers))
+    case .returnVisits: return (first, first == "1" ? " returning visitor" : " returning visitors", nil)
     case .platform: return (cells[2].title, " · \(first) tabs", nil)
     case .excluded: return (first, " tabs · \(cells[2].title) would-be", nil)
     }

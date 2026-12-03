@@ -11,6 +11,8 @@ struct OwnerChart: View {
   var titled = true
   /// A detail page can put the selected day's figures above the plot and label the card itself.
   var sectionTitle: String?
+  var usesReadersBacking = false
+  @Environment(\.colorScheme) private var colorScheme
   @Environment(\.dynamicTypeSize) private var textSize
   /// The day picked: nil, today (or the last day).
   @State private var picked: Int?
@@ -21,6 +23,7 @@ struct OwnerChart: View {
   private static let columns: CGFloat = 130, room: CGFloat = 50
 
   private var onDetailPage: Bool { sectionTitle != nil }
+  private var darkReadersBacking: Bool { usesReadersBacking && colorScheme == .dark }
   private var plotHeight: CGFloat { onDetailPage ? (textSize.isAccessibilitySize ? 80 : 64) : Self.columns }
   private var roomAbovePlot: CGFloat { onDetailPage ? 0 : Self.room }
 
@@ -185,7 +188,11 @@ struct OwnerChart: View {
       let whole = chart.whole?.values[safe: i] ?? nil
       if let whole, !onDetailPage || whole != 0 {
         let r = rect(i, 0, whole)
-        let backing = onDetailPage ? Self.whole.opacity(i == shown ? 1 : 0.55) : Self.whole
+        let backing = if darkReadersBacking {
+          i == shown ? Self.darkPickedTabs : Self.darkTabs
+        } else {
+          onDetailPage ? Self.whole.opacity(i == shown ? 1 : 0.55) : Self.whole
+        }
         ctx.fill(Path(roundedRect: r, cornerRadius: onDetailPage ? 2 : 0), with: .color(backing))
       }
       if onDetailPage, whole == nil || whole == 0 {
@@ -226,7 +233,7 @@ struct OwnerChart: View {
     var t = Text(verbatim: "")
     for s in chart.series.indices { t = t + Text(verbatim: "● ").foregroundStyle(color(s)) + Text(verbatim: chart.series[s].label + "   ") }
     if let w = chart.whole {
-      t = t + Text(verbatim: "● ").foregroundStyle(Self.whole) + Text(verbatim: w.label)
+      t = t + Text(verbatim: "● ").foregroundStyle(darkReadersBacking ? Self.darkTabs : Self.whole) + Text(verbatim: w.label)
     }
     return t.foregroundStyle(.secondary)
   }
@@ -246,6 +253,8 @@ struct OwnerChart: View {
   static let green = Color(light: 0x2e6b4f, dark: 0x4fae84)
   static let mute = Color(light: 0xc7c7cc, dark: 0x48484a)
   static let whole = Color(light: 0xdde8e1, dark: 0x22382e)
+  private static let darkTabs = Color(red: 96 / 255, green: 96 / 255, blue: 101 / 255)
+  private static let darkPickedTabs = Color(red: 64 / 255, green: 95 / 255, blue: 89 / 255)
 }
 
 /// The first screen's small bars (Design, 15 Nov), a day each: 26 pt high and 3 pt apart, the latest day in the chart's

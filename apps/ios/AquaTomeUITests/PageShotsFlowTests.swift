@@ -874,12 +874,15 @@ final class PageShotsFlowTests: XCTestCase {
     }
     let isOverview = section == nil && !bell && !needs
     let isReaders = section == "Readers"
+    var reachedReadersCounting = false
     let overviewScroll = app.scrollViews["owner-overview-scroll"].firstMatch
     let onScreen: (() -> Bool)? = isOverview ? {
       overviewScroll.waitForExistence(timeout: 3) || app.buttons["owner-card-cost"].exists
         || app.buttons.matching(identifier: "owner-page").firstMatch.exists
     } : needs ? { app.buttons["owner-need"].firstMatch.exists } : isReaders ? {
-      app.state == .runningForeground && app.navigationBars["Readers"].exists
+      guard app.state == .runningForeground, app.navigationBars["Readers"].exists else { return false }
+      reachedReadersCounting = reachedReadersCounting || app.staticTexts["owner-readers-counting"].isHittable
+      return true
     } : nil
     capture(app, name, dark: dark, large: size != nil || bell, screens: screens ?? (bell ? 1 : size != nil ? 30 : 16),
             x: 0.025, staysOn: onScreen, swipe: isOverview || needs || isReaders) {
@@ -894,6 +897,7 @@ final class PageShotsFlowTests: XCTestCase {
       let last = app.buttons.matching(identifier: "owner-page").allElementsBoundByIndex.last
       XCTAssertEqual(last?.isHittable, true, "\(name) didn't reach the last page row")
     }
+    if isReaders { XCTAssertTrue(reachedReadersCounting, "\(name) didn't reach How it's counted") }
   }
 
   private func checkNeedsTitlesAtTheLargestText(_ app: XCUIApplication) {
