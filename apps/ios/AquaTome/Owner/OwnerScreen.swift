@@ -15,7 +15,7 @@ struct OwnerScreen: View {
   @Environment(AccountModel.self) private var account
   @Environment(HandbookModel.self) private var handbook
   @State private var section: Owner.Section?
-  @State private var readersChartRead = UUID()
+  @State private var chartRead = UUID()
   /// The section's address as a switch or a filter last gave it (nil: its own).
   @State private var at: String?
   /// The period chosen in the bar's menu (nil: the section's own first).
@@ -34,7 +34,7 @@ struct OwnerScreen: View {
   var body: some View {
     let owner = account.owner
     let overview = key.isEmpty && !needs
-    let readersPage = key == "doc-gia"
+    let hasChartToolbar = Self.chartPages.contains(key)
     let compactOverview = overview && shortViewport && !size.isAccessibilitySize
     let shown = owner.isOwner == true && account.user != nil
     let draw = OwnerDraw(key: key, period: section?.period, working: working, run: run, send: send, open: { at = $0 },
@@ -53,8 +53,10 @@ struct OwnerScreen: View {
             if needs { OwnerNeeds(dashboard: d, draw: draw) }
             else { OwnerOverview(dashboard: d, draw: draw, compact: compactOverview) }
           } else if shown, !key.isEmpty, let s = section {
-            if readersPage, let readers = OwnerReaders(section: s, chartRead: readersChartRead, draw: draw) {
+            if key == "doc-gia", let readers = OwnerReaders(section: s, chartRead: chartRead, draw: draw) {
               readers
+            } else if let counts = OwnerCountPages(key: key, section: s, chartRead: chartRead, draw: draw) {
+              counts
             } else {
               ForEach(s.blocks.indices, id: \.self) { draw.block(s.blocks[$0]) }
             }
@@ -68,7 +70,7 @@ struct OwnerScreen: View {
       .accessibilityIdentifier(overview ? "owner-overview-scroll" : "owner-section-scroll")
       .scrollBounceBehavior(needs ? .always : .automatic, axes: .vertical)
       .refreshable { await load() }
-      .clearOfOwnerReport(overview || readersPage ? [] : .bottom)
+      .clearOfOwnerReport(overview || hasChartToolbar ? [] : .bottom)
       .background(Color(uiColor: .systemGroupedBackground))
       // Read the first time: at the heading the link named.
       .onChange(of: section == nil) { if let anchor { proxy.scrollTo(anchor, anchor: .top) } }
@@ -88,7 +90,7 @@ struct OwnerScreen: View {
             .accessibilityLabel(Text(verbatim: "Daily report"))
             .accessibilityIdentifier("owner-bell")
         }
-      } else if readersPage && shown {
+      } else if hasChartToolbar && shown {
         ToolbarItem(placement: .topBarTrailing) { OwnerReportToolbarButton(covered: false) }
       }
       if let s = section, !s.periods.isEmpty {
@@ -126,6 +128,7 @@ struct OwnerScreen: View {
 
   /// The Needs card's page: the overview's needs, read with it.
   private var needs: Bool { key.isEmpty && anchor == OwnerNeeds.anchor }
+  private static let chartPages = ["doc-gia", "tai-khoan", "affiliate"]
   private var hasLoadedNeeds: Bool { needs && account.owner.dashboard != nil }
 
   private func load() async {
@@ -146,7 +149,7 @@ struct OwnerScreen: View {
         }
         try Task.checkCancellation()
         section = s
-        if key == "doc-gia" { readersChartRead = UUID() }
+        if Self.chartPages.contains(key) { chartRead = UUID() }
       }
       problem = nil
       again = nil

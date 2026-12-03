@@ -323,6 +323,42 @@ final class OwnerFlowTests: XCTestCase {
     XCTAssertTrue(app.navigationBars["Readers"].waitForExistence(timeout: 10))
   }
 
+  func testAccountsShowsItsTotalAndYesterdayAlongsideToday() {
+    let app = launch()
+    signIn(app)
+    open(app, "owner-dashboard")
+    section(app, "Accounts")
+
+    let total = app.descendants(matching: .any).matching(identifier: "owner-figure")
+      .matching(NSPredicate(format: "label BEGINSWITH %@", "Accounts, 40, 4 new in 7 days, +100%")).firstMatch
+    XCTAssertTrue(total.waitForExistence(timeout: 8))
+    let chart = app.descendants(matching: .any)["owner-chart-columns"].firstMatch
+    XCTAssertTrue((chart.value as? String ?? "").contains("0 new accounts, 3 yesterday"))
+    let google = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Google, 30")).firstMatch
+    XCTAssertTrue(google.waitForExistence(timeout: 5))
+    XCTAssertEqual(google.value as? String, "75%")
+  }
+
+  func testAffiliateTotalsThirtyDaysAndKeepsTheProductCheck() {
+    let app = launch()
+    signIn(app)
+    open(app, "owner-dashboard")
+    section(app, "Affiliate")
+
+    let total = app.descendants(matching: .any).matching(identifier: "owner-figure")
+      .matching(NSPredicate(format: "label == %@", "Clicks to the shops, 60, in 30 days")).firstMatch
+    XCTAssertTrue(total.waitForExistence(timeout: 8))
+    let chart = app.descendants(matching: .any)["owner-chart-columns"].firstMatch
+    XCTAssertTrue((chart.value as? String ?? "").contains("3 clicks, Wed 4 Nov, so far"))
+    let shop = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "shopee · thuc-an, 30 clicks")).firstMatch
+    XCTAssertTrue(shop.waitForExistence(timeout: 5))
+    XCTAssertEqual(shop.value as? String, "88%")
+    let products = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Products: ok 40 · gone 2")).firstMatch
+    repeatUntil(products.isHittable, times: 6) { app.swipeUp(velocity: .slow) }
+    XCTAssertTrue(products.isHittable)
+    XCTAssertTrue(products.label.contains("Wed 4 Nov, 8:00"))
+  }
+
   /// A review's notes (some 4 KB on the site, a note a line) show two lines until tapped, and the review's line always.
   func testALongCellShowsTwoLinesUntilTapped() {
     let app = launch()

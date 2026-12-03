@@ -87,7 +87,7 @@ SHOTS = {
               'testTheOwnersNeedsInTheLargestText',
               'testTheOwnersDashboardWithNothingToDo', 'testTheOwnersDashboardWithNothingToDoInTheDark', 'testTheDailyReportsDelivery', 'testAnOwnersSection',
               'testAnOwnersSectionInTheDark', 'testAnOwnersSectionInTheLargestText', 'testTheOwnersComments',
-              'testTheOwnersReaders',
+              'testTheOwnersAccounts', 'testTheOwnersAffiliate', 'testTheOwnersReaders',
               'testTheOwnersCommentsInTheDark', 'testTheOwnersCommentsInTheLargestText', 'testTheDailyReportsSettings'],
     # v2's Hôm nay, its fish of the day's page and Khám phá; its glass bar over a page's text, a page from each tab; and
     # its big titles, headers and chips, each tab at rest and scrolled with two groups' pages.

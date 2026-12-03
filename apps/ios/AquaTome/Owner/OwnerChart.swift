@@ -12,6 +12,7 @@ struct OwnerChart: View {
   /// A detail page can put the selected day's figures above the plot and label the card itself.
   var sectionTitle: String?
   var usesReadersBacking = false
+  var includesPreviousDay = false
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.dynamicTypeSize) private var textSize
   /// The day picked: nil, today (or the last day).
@@ -78,7 +79,15 @@ struct OwnerChart: View {
   private var shown: Int { min(picked ?? chart.today ?? chart.count - 1, max(chart.count - 1, 0)) }
 
   private func said(_ i: Int) -> String {
-    chart.readouts[safe: i].map { [$0.title, $0.detail].filter { !$0.isEmpty }.joined(separator: ", ") } ?? ""
+    guard let readout = chart.readouts[safe: i] else { return "" }
+    return [readout.title, previousDay(at: i), readout.detail].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
+  }
+
+  private func previousDay(at index: Int) -> String? {
+    guard includesPreviousDay, index > 0, let values = chart.series.first?.values,
+          let value = values[safe: index - 1] ?? nil, let count = Int(exactly: value) else { return nil }
+    let label = chart.today == index ? "yesterday" : "the day before"
+    return count.formatted(.number.locale(Locale(identifier: "en_US"))) + " " + label
   }
 
   /// The label over the day picked: what it counts, then its day and the other figures, kept inside the chart.
@@ -114,7 +123,8 @@ struct OwnerChart: View {
     let startsWithFigure = words.first?.first?.isNumber == true
     let figure = startsWithFigure ? String(words[0]) : value.title
     let unit = startsWithFigure && words.count == 2 ? String(words[1]) : ""
-    let summary = [unit + (perDay ? " today so far" : ""), details.dropFirst().joined(separator: " · ")]
+    let whenWords = perDay && includesPreviousDay ? "today so far" : unit + (perDay ? " today so far" : "")
+    let summary = [whenWords, details.dropFirst().joined(separator: " · "), previousDay(at: shown) ?? ""]
       .filter { !$0.isEmpty }.joined(separator: " · ")
     let readout = Text(verbatim: figure).font(.subheadline.weight(.semibold)).monospacedDigit()
       + Text(verbatim: summary.isEmpty ? "" : " " + summary).font(.footnote).foregroundStyle(.secondary)
