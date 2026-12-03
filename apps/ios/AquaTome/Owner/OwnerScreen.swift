@@ -39,7 +39,7 @@ struct OwnerScreen: View {
     let shown = owner.isOwner == true && account.user != nil
     let draw = OwnerDraw(key: key, period: section?.period, working: working, run: run, send: send, open: { at = $0 },
                          item: { handbook.item(at: $0) ?? handbook.item(at: "/vi" + $0) }, site: owner.page)
-    ScrollViewReader { proxy in
+    let screen = ScrollViewReader { proxy in
       ScrollView {
         VStack(alignment: .leading, spacing: 10) {
           if let problem {
@@ -124,11 +124,25 @@ struct OwnerScreen: View {
       Button(role: .destructive) { Task { _ = await send(a) } } label: { Text(verbatim: a.label) }
     }
     .ownerScreen("dashboard \(needs ? "needs" : key.isEmpty ? "home" : key)")
+    if keepsSolidChartBar {
+      screen
+        .toolbarBackground(Color(.systemGroupedBackground), for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+    } else {
+      screen
+    }
   }
 
   /// The Needs card's page: the overview's needs, read with it.
   private var needs: Bool { key.isEmpty && anchor == OwnerNeeds.anchor }
   private static let chartPages = ["doc-gia", "tai-khoan", "affiliate"]
+
+  /// On iOS 26 the window line can stop behind the inline title on the shorter chart pages.
+  private var keepsSolidChartBar: Bool {
+    if #available(iOS 27, *) { return false }
+    return key == "tai-khoan" || key == "affiliate"
+  }
+
   private var hasLoadedNeeds: Bool { needs && account.owner.dashboard != nil }
 
   private func load() async {
