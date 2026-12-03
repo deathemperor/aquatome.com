@@ -22,7 +22,6 @@ struct BrowseHome: View {
   @Environment(\.colorScheme) private var scheme
   // Sizes growing with the text, so a tile's words stay whole at the larger sizes.
   @ScaledMetric(relativeTo: .title3) private var featuredHeight: CGFloat = 250
-  @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 76
   @ScaledMetric(relativeTo: .headline) private var videoHeight: CGFloat = 190
   @ScaledMetric(relativeTo: .title3) private var toolSymbolHeight: CGFloat = 28
 
@@ -150,7 +149,6 @@ struct BrowseHome: View {
     }
     .contentMargins(.horizontal, 20, for: .scrollContent)
     .scrollTargetBehavior(.viewAligned)
-    .v2ShelfEdge()
   }
 
   /// A list's end at the accessibility sizes, where its header has no room for it.
@@ -164,23 +162,16 @@ struct BrowseHome: View {
     VStack(alignment: .leading, spacing: 12) {
       ShelfHeader(title: title, more: size.isAccessibilitySize ? nil : more)
       if size.isAccessibilitySize {
-        // A line between rows, as Hôm nay's lists: with each row's photo above its words, one ran into the next.
-        let shown = Array(items.prefix(more == nil ? items.count : 5))
         VStack(alignment: .leading, spacing: 0) {
-          ForEach(shown) { item in
-            Lockup(item: item, line: factsLine(item, handbook.lang))
-              .padding(.vertical, 12)
-            if item.path != shown.last?.path { Divider() }
-          }
+          shelfRows(items.prefix(more == nil ? items.count : 5))
           if let more { moreLink(more).padding(.top, 4) }
         }
         .padding(.horizontal, 20)
       } else {
         ScrollView(.horizontal, showsIndicators: false) {
-          LazyHGrid(rows: Array(repeating: GridItem(.fixed(rowHeight), spacing: 12), count: min(3, items.count)), spacing: 16) {
-            ForEach(items) { item in
-              Lockup(item: item, line: factsLine(item, handbook.lang))
-                // One column's worth: the whole width for the words, no next column to peek (`w` is less the margins).
+          LazyHStack(alignment: .top, spacing: 16) {
+            ForEach(Array(stride(from: 0, to: items.count, by: 3)), id: \.self) { start in
+              shelfRows(items[start..<min(start + 3, items.count)])
                 .containerRelativeFrame(.horizontal) { w, _ in items.count <= 3 ? w : shelfCard(w, across: 1, spacing: 16) }
             }
           }
@@ -188,7 +179,24 @@ struct BrowseHome: View {
         }
         .contentMargins(.horizontal, 20, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned)
-        .v2ShelfEdge()
+      }
+    }
+  }
+
+  /// The divider sits at the row's edge, so three standard rows of 72 points stay 216 points tall.
+  private func shelfRows(_ items: ArraySlice<HandbookIndex.Item>) -> some View {
+    VStack(alignment: .leading, spacing: 0) {
+      ForEach(items) { item in
+        Lockup(item: item, line: factsLine(item, handbook.lang), shelfRow: true)
+          .padding(.vertical, size.isAccessibilitySize ? 12 : 0)
+          .overlay(alignment: .bottomLeading) {
+            if item.id != items.last?.id {
+              Divider()
+                .padding(.leading, size.isAccessibilitySize ? 0 : Lockup.shelfThumbnailWidth + Lockup.thumbnailGap)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+          }
       }
     }
   }
@@ -241,7 +249,6 @@ struct BrowseHome: View {
       }
       .contentMargins(.horizontal, 20, for: .scrollContent)
       .scrollTargetBehavior(.viewAligned)
-      .v2ShelfEdge()
     }
   }
 
@@ -274,7 +281,6 @@ struct BrowseHome: View {
       }
       .contentMargins(.horizontal, 20, for: .scrollContent)
       .scrollTargetBehavior(.viewAligned)
-      .v2ShelfEdge()
     }
   }
 
