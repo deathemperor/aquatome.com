@@ -80,8 +80,11 @@ struct OwnerCountPages: View {
     case let .accounts(accounts, recent, synced, signedIn, methods):
       let change = recent.value + " new in 7 days"
       let delta = recent.delta
-      summaryText("Accounts", value: accounts.value, unit: nil, detail: delta.map { change + ", " + $0.text } ?? change,
-                  tone: delta?.tone ?? .plain)
+      let comparisonSuffix = " vs the 7 days before"
+      let comparesWeeks = delta?.text.hasSuffix(comparisonSuffix) == true
+      let trend = delta.map { comparesWeeks ? String($0.text.dropLast(comparisonSuffix.count)) : $0.text }
+      summaryText("Accounts", value: accounts.value, unit: nil, detail: trend.map { change + ", " + $0 } ?? change,
+                  tone: delta?.tone ?? .plain, comparison: comparesWeeks ? "on the 7 days before" : nil)
         .ownerCard()
       let small = [synced, signedIn]
       let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
@@ -110,7 +113,8 @@ struct OwnerCountPages: View {
     .ownerCard()
   }
 
-  private func summaryText(_ title: String, value: String, unit: String?, detail: String?, tone: Owner.Tone) -> some View {
+  private func summaryText(_ title: String, value: String, unit: String?, detail: String?, tone: Owner.Tone,
+                           comparison: String? = nil) -> some View {
     VStack(alignment: .leading, spacing: 6) {
       Text(verbatim: title).font(.subheadline.weight(.semibold))
       Text(verbatim: value).font(.title.bold()).monospacedDigit()
@@ -118,9 +122,10 @@ struct OwnerCountPages: View {
       if let detail {
         Text(verbatim: detail).font(.footnote).foregroundStyle(tone == .plain ? Color.secondary : tone.color)
       }
+      if let comparison { Text(verbatim: comparison).font(.footnote).foregroundStyle(.secondary) }
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(verbatim: OwnerDraw.said(title, value, unit, detail, tone.said)))
+    .accessibilityLabel(Text(verbatim: OwnerDraw.said(title, value, unit, detail, comparison, tone.said)))
     .accessibilityIdentifier("owner-figure")
   }
 }
