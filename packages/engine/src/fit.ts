@@ -6,8 +6,9 @@ import { join } from 'node:path'
 import { LANGS, retiredTo, type Lang } from '@aq/schema'
 import { parse } from 'node-html-parser'
 import { LlmError, type Llm } from './claude'
+import { blocks } from './content-rules'
 import { mentions, PRODUCTS } from './market'
-import { LANG_NAME, type Page, type PageKind } from './pages'
+import { LANG_NAME, publicationPage, type Page, type PageKind } from './pages'
 import { PHRASES, phraseQuotes } from './phrases'
 import { piece } from './pieces'
 import { label, norm, readable, render, RETRACTED } from './reader'
@@ -143,11 +144,45 @@ export function checklistLines(checks: readonly FitCheck[], lang: Lang, kind?: P
 export function fitText(p: Page): { parts: { id: string; field: string; text: string }[]; text: string; hash: string } {
   const parts = [
     { id: 'T', field: 'title', text: p.title },
-    ...readable(p).map((f, i) => ({ id: `P${i + 1}`, field: f.field, text: render(f.html) })),
+    ...readable(p).map((f, i) => ({ id: `P${i + 1}`, field: f.field, text: render(f.html, true) })),
     ...p.lines.map((l, i) => ({ id: `L${i + 1}`, field: l.field, text: l.text })),
   ]
   const text = parts.map(x => (x.id === 'T' ? `TITLE: ${x.text}` : `[${x.id} ${label(x.field)}]\n${x.text}`)).join('\n\n')
   return { parts, text, hash: createHash('sha1').update(text).digest('hex').slice(0, 16) }
+}
+
+/** Compare each public line in its original field. Removing a row leaves the remaining lines already public. */
+export const publicationLines = (page: Page) => fitText(publicationPage(page)).parts.flatMap(({ field, text }) =>
+  text.split('\n').map(norm).filter(Boolean).map(line => `${field}\0${line}`))
+
+/** A matching saved read limited to the text the site shows, retaining its original part IDs for the comparison. */
+export function publicationReview(raw: Page, visible: Page, entry?: FitEntry, baseline = false): FitEntry | undefined {
+  if (!entry || raw === visible) return entry
+  const words = (page: Page) => fitText(page).parts.map(part => ({ ...part, text: norm(part.text) }))
+  const all = words(raw), shown = words(visible)
+  const parts = new Map(all.map(part => [part.id, part]))
+  const count = (items: typeof all, quote: string) =>
+    items.reduce((n, part) => n + part.text.split(quote).length - 1, 0)
+  const relevant = (quote: string) => {
+    const q = norm(quote)
+    if (!q) return !baseline
+    const from = count(all, q), to = count(shown, q)
+    return baseline ? from > 0 && to === from : to > 0 || from === 0
+  }
+  const shownFinding = (finding: FitEntry['findings'][number]) => {
+    const quote = norm(finding.quote)
+    const part = parts.get(finding.part)
+    if (quote && part?.text.includes(quote)) {
+      const from = count([part], quote), to = count(shown.filter(item => item.field === part.field), quote)
+      // A saved part ID identifies the whole list. A duplicate across a removed and a retained row cannot prove that
+      // main already exposed the finding. On outgoing text, keep the finding if its quote still appears in that part.
+      return baseline ? to === from : to > 0
+    }
+    return relevant(finding.quote)
+  }
+  // A recorded finding or dose can be attached to a quote the public page never showed.
+  return { ...entry, findings: (entry.findings ?? []).filter(shownFinding), products: (entry.products ?? []).filter(relevant),
+    ...(entry.doses ? { doses: entry.doses.filter(d => relevant(d.quote)) } : {}) }
 }
 
 const WORD = (s: string) => `(?<![\\p{L}\\p{N}])(?:${s})(?![\\p{L}\\p{N}])`
@@ -443,10 +478,9 @@ const CLAUSE_END = /[.!?](?=\s|$)|[;\n]/g
  * A part's text for the harm rules: a block a line, as the reader reads it, but a table row on one line with its cells
  * joined, so that a row is one clause and the next row another.
  */
-export const rowsOf = (html: string) => parse(html).querySelectorAll('h3, p, li, tr')
-  .filter(el => el.rawTagName === 'tr' || (!el.closest('tr') && !el.querySelector('h3, p, li, td, th, ul, ol')))
-  .map(el => (el.rawTagName === 'tr' ? `| ${el.querySelectorAll('td, th').map(c => c.text.replace(/\s+/g, ' ').trim()).join(' | ')}` : `${el.rawTagName === 'li' ? '- ' : ''}${el.text.replace(/\s+/g, ' ').trim()}`))
-  .filter(t => t.replace(/^[-|]\s*/, ''))
+export const rowsOf = (html: string) => blocks(html, { includeLooseText: true, tableRows: true })
+  .map(({ tag, text }) => `${tag === 'tr' ? '| ' : tag === 'li' ? '- ' : ''}${text}`)
+  .filter(text => text.replace(/^[-|]\s*/, ''))
   .join('\n')
 
 /** Whether a fish is in the bath: a bath word not a plant's, stones' or a bag's, or a fish moved in before the strength. */
@@ -783,7 +817,7 @@ function givenBySource(p: Page, f: FitFinding, parts: { field: string; text: str
   if (f.check !== 'units' || !p.en) return false
   const q = norm(f.quote), at = parts.filter(x => norm(x.text).includes(q))
   const all = Object.entries(p.en).filter(([k]) => !k.endsWith(':aquatome')).map(([, v]) => v).join('\n')
-  return at.length > 0 && at.every(x => !x.field.endsWith(':aquatome') && sourceGives(f.quote, render(p.en![x.field] ?? (x.field.startsWith('sections.') ? '' : all)), p.lang))
+  return at.length > 0 && at.every(x => !x.field.endsWith(':aquatome') && sourceGives(f.quote, render(p.en![x.field] ?? (x.field.startsWith('sections.') ? '' : all), true), p.lang))
 }
 
 /** Product names the table has no row for: what to look up next, with how many pages name each. */

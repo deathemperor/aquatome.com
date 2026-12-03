@@ -72,12 +72,20 @@ SHOTS = {
     # The light's card warning of its outlet's timer; the tab top to bottom and the Week Aqua screen, in v2, light and dark.
     'light': ['testALightsCardWarningOfItsOutletsTimer', 'testTheLightsTab', 'testTheLightsTabInTheDark',
               'testTheWeekAquaScreen', 'testTheWeekAquaScreenInTheDark'],
-    'tanks': ['testTheTanksList'],
+    'tanks': ['testTheTanksList', 'testTheTankRows', 'testTheTankRowsInTheDark', 'testTheTankRowsInTheLargestText',
+              'testTheTankRowsInTheDarkAtTheLargestText', 'testTheTankRowsSignedOut',
+              'testTheTankRowsWithUnknownFishQuantities', 'testTheTankRowsWithUnknownFishQuantitiesAtAX5',
+              'testTheTankRowsWithUnknownShrimpAndSnailQuantities', 'testTheTankRowsWithUnknownShrimpAndSnailQuantitiesAtAX5',
+              'testTheTankRowWithRepeatedPlantNames', 'testTheTankRowWithAnUncountedSeaSlug', 'testTheTankRowWithSandAndNoDimensions'],
     # The Tài khoản sheet signed out and signed in as the owner (whose row is on it).
     'account': ['testSigningIn', 'testSigningInInTheDark', 'testSigningInInTheLargestText', 'testTheAccountSignedIn',
                 'testTheAccountSignedInInTheDark', 'testTheAccountSignedInInTheLargestText'],
     'owner': ['testTheOwnersDashboard', 'testTheOwnersDashboardInTheDark', 'testTheOwnersDashboardInTheLargestText',
-              'testTheOwnersNeedsInTheLargestText', 'testTheOwnersDashboardWithNothingToDo', 'testTheDailyReportsDelivery', 'testAnOwnersSection',
+              'testTheOwnersDashboardInTheDarkInTheLargestText', 'testTheOwnersDashboardWithTheBeaconDown',
+              'testTheOwnersDashboardWithMissingFiguresAndLinks', 'testTheOwnersDashboardWithAMissingPublishingTotal',
+              'testTheOwnersDashboardBeforeTheNightlyPublishingSave', 'testTheOwnersDashboardWithAPublishingLoss',
+              'testTheOwnersNeedsInTheLargestText',
+              'testTheOwnersDashboardWithNothingToDo', 'testTheOwnersDashboardWithNothingToDoInTheDark', 'testTheDailyReportsDelivery', 'testAnOwnersSection',
               'testAnOwnersSectionInTheDark', 'testAnOwnersSectionInTheLargestText', 'testTheOwnersComments',
               'testTheOwnersCommentsInTheDark', 'testTheOwnersCommentsInTheLargestText', 'testTheDailyReportsSettings'],
     # v2's Hôm nay, its fish of the day's page and Khám phá; its glass bar over a page's text, a page from each tab; and

@@ -11,6 +11,7 @@ log() { echo "$(date -u +%FT%TZ) $*"; }
 # the Mac's load to fall, and run once more when tests ran out of time. Without the wait, the tests at a load of 667 on
 # 16 cores (2026-11-07) ran out of their 30 s twice in a row and held back the videos.
 TEST_LOG=/tmp/aquatome-videos-test.log
+[ -n "${GITHUB_ACTIONS:-}" ] || TEST_FAILURES_DIR="$HOME/.cache/aquatome/engine-check-failures"
 # shellcheck disable=SC1091
 source scripts/cycle-checks.sh
 # The GitHub engine's clock (it also runs hourly on its own, when installed): a cycle when none started for 2 h 50 min.
@@ -115,15 +116,18 @@ for _ in 1 2 3; do
     log "the GitHub engine changed the same files: $(git diff --name-only --diff-filter=U | tr '\n' ' ')"
     git rebase --abort 2>/dev/null || true
     if git pull -q --rebase -X theirs; then
-      main_holds "$run" || true
-      sweep_merged
+      main_holds "$run" || [ $? = 1 ] || { keep_lost_push videos "main's holds couldn't be compared" "$run"; exit 1; }
+      before_sweep=$(git rev-parse HEAD) || exit 1
+      sweep_merged || { keep_lost_push videos "the merge sweep failed" "$run"; exit 1; }
+      main_holds "$run" "$before_sweep" sweep || [ $? = 1 ] || { keep_lost_push videos "the swept holds couldn't be compared" "$run"; exit 1; }
       verify_cycle || { keep_unpublished videos; log "tests failed after that merge, not publishing"; exit 1; }
     else
       git rebase --abort 2>/dev/null || true
     fi
   else
-    main_holds "$run" || moved=1
-    if ! swept_pull "$main" || [ -n "$moved" ]; then
+    main_holds "$run" || case $? in 1) moved=1 ;; *) keep_lost_push videos "main's holds couldn't be compared" "$run"; exit 1 ;; esac
+    swept_pull "$main" "$run" || case $? in 1) moved=1 ;; *) keep_lost_push videos "the merge sweep or its hold comparison failed" "$run"; exit 1 ;; esac
+    if [ -n "$moved" ]; then
       verify_cycle || { keep_unpublished videos; log "tests failed after the sweep on main's changes, not publishing"; exit 1; }
     fi
   fi
