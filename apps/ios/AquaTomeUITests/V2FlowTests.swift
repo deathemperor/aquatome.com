@@ -144,10 +144,10 @@ final class V2FlowTests: XCTestCase {
     XCTAssertTrue(fish.label.contains("Cá neon"), fish.label)
     fish.tap()
     XCTAssertTrue(app.descendants(matching: .any)["v2-species"].waitForExistence(timeout: 5), "the fish's page didn't open")
-    // A post has no tab bar: to another tab by its own link, the post left open behind it (spec-post-push.md). The
-    // sheet's button is on a tab's first screen, not on a page: Bể của tôi's, back from the tank. The old look then
-    // opens on that tab, and Tìm holds what Hôm nay had open.
+    // The post hides the tab bar. Its link to the tank brings the tabs back and leaves the post open. Switch looks
+    // from Khám phá, which shares its tab with Tìm. The open post should become Tìm's native page.
     app.toTanksFromAPost()
+    app.openTab("Khám phá")
     flip(app)
     XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 5), "the old look didn't open")
     // v1's page, the app's own (Cá neon's, in the fixture), drawn: not its head while it's read.
