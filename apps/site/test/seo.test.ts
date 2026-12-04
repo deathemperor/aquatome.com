@@ -13,6 +13,7 @@ import { getContent } from '../src/lib/content'
 import { OFF_LIST_GROUPS } from '../src/lib/format'
 import { localizePath } from '../src/lib/i18n'
 import { sitemapEntries } from '../src/lib/sitemap'
+import { CATALOGUE_PATH } from '../src/lib/catalogue'
 
 const htmlFiles = (dir: string): string[] =>
   readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? htmlFiles(p) : p.endsWith('.html') ? [p] : [] })
@@ -93,6 +94,14 @@ test('every page a sitemap lists, and every redirect target, is a page the build
 
 test('every sitemap address has an ordinary link from the HTML catalogue', () => {
   expect(unlinkedSitemapPages(DIST)).toEqual([])
+})
+
+test('the fish list links to the HTML catalogue in its page content in every language', () => {
+  for (const lang of LANGS) {
+    const path = localizePath(lang, '/vi/ca/')
+    const link = page(path).dom.querySelector(`main a[href="${CATALOGUE_PATH}"]`)
+    expect(link?.text.trim(), path).toBeTruthy()
+  }
 })
 
 // The dates are the fixture's page-dates.json, all in the past: a page's own files, the latest of them.
