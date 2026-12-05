@@ -40,6 +40,8 @@ final class HandbookModel {
   var counts: [HandbookIndex.Kind?: Int] { searching.counts }
   /// How many the kind picked finds past the rows listed: a page more of them for "Xem thêm kết quả".
   var left: Int { searching.left }
+  /// "Tất cả" picked and two kinds or more found: each kind's best three, the kinds in the order of their best.
+  var sections: [SearchState.Section] { searching.sections }
   func showMore() { searching.showMore() }
 
   /// The index searched, for the tanks tab's guides and fish picker: a copy of the one in `searching`, set with it, so
@@ -310,7 +312,7 @@ final class HandbookModel {
   /// Guides that name these fish and plants (a tank's), the most of them first, then in name order: the written ones,
   /// and the ones made from videos apart, as a species page on the site lists them.
   func guides(about ids: [String]) -> (written: [HandbookIndex.Item], videos: [HandbookIndex.Item]) {
-    let all = search.find("", kind: .guide)
+    let all = search.find("").filter { $0.kind == .guide }
     return (HandbookIndex.guides(about: ids, in: all.filter { $0.video == nil }), HandbookIndex.guides(about: ids, in: all.filter { $0.video != nil }))
   }
 
@@ -540,6 +542,17 @@ final class HandbookModel {
         items.removeAll { $0.kind == .video }
         items += Array(own.prefix(n)) + (own.count..<max(n, own.count)).map {
           .init(kind: .video, name: "Bộ video \($0 + 1)", sub: "Kênh \($0 + 1)", path: "/vi/video/bo-video-\($0 + 1)/", parts: $0 + 2)
+        }
+      }
+      // The full Video list stays long enough to retain the grouped list's scroll offset unless the view resets it.
+      if args.contains("-filter-videos") {
+        items += [
+          .init(kind: .equipment, name: "Lọc", path: "/vi/thiet-bi/loc/"),
+          .init(kind: .video, name: "Lọc nước từ A đến Z", path: "/vi/video/loc-nuoc/", parts: 131),
+          .init(kind: .guide, name: "Lọc hồ cá với bộ lọc ngoài", path: "/vi/huong-dan/loc-ho-ca/"),
+        ] + (1...131).map { n in
+          .init(kind: .guide, name: "Lọc nước hồ cá bằng vật liệu lọc sinh học loại \(n)",
+                path: "/vi/huong-dan/loc-nuoc-\(n)/", video: 238)
         }
       }
       // `-plan`: the editors have planned Hôm nay's days (`fixtureDays`).
