@@ -1,6 +1,9 @@
 import AccountSync
 import Handbook
 import SwiftUI
+#if DEBUG
+import Tanks
+#endif
 import Telemetry
 import WebKit
 
@@ -106,7 +109,7 @@ struct AquaTomeApp: App {
 
   var body: some Scene {
     WindowGroup {
-      Group {
+      let tabs = Group {
         // v2, unless the reader went back to the old look (V2Switch): the same models and links (V2Root). iOS 17 has
         // the old look alone.
         if v2, #available(iOS 18, *) {
@@ -130,7 +133,7 @@ struct AquaTomeApp: App {
       .id(language.code)
       // The account and the app's settings: a sheet from the profile button on every tab (ProfileButton), as the App
       // Store's is, not a tab of its own.
-      .sheet(isPresented: $showingAccount) { AccountView() }
+      .sheet(isPresented: $showingAccount, onDismiss: openPendingTankReminder) { AccountView() }
       // The tab bar stays whole and where it is on every screen, as the App Store's does, with iOS's own glass and the soft
       // fade of what scrolls under it (the owner, 7 Nov).
       .tabBarNeverMinimizes()
@@ -164,6 +167,8 @@ struct AquaTomeApp: App {
       .environment(\.openScreen) { open($0) }
       // A link for the browser (About, Privacy, "Mở trong trình duyệt"…): our copies' to the site go marked (OwnCopy).
       .environment(\.openURL, OpenURLAction { .systemAction(OwnCopy.marked($0, site: handbook.site)) })
+
+      let tabsWithAccountEvents = tabs
       // A link from a web page (the site's "Mở trong ứng dụng"): the site's page it names, as a link in a page opens.
       // Opening the app, before the index is read, it waits for it.
       .onOpenURL { url in
@@ -174,7 +179,10 @@ struct AquaTomeApp: App {
       }
       .onChange(of: handbook.status) { if handbook.status != .loading { openLink() } }
       // Signed in: a change to the tanks goes to the account a moment later; coming to the front, the account's come back.
-      .onChange(of: tanks.store) { account.changed() }
+      .onChange(of: tanks.store) {
+        account.changed()
+        tanks.refreshReminders()
+      }
       // Signed out or in: what the master button was still to send doesn't go (MasterModel.accountChanged).
       .onChange(of: account.user?.id) { master.accountChanged() }
       // The owner known (at each launch, once the account answers): an end due goes then.
@@ -184,6 +192,7 @@ struct AquaTomeApp: App {
         if phase == .background { chat.inFront(false) }
         guard phase == .active else { return }
         chat.inFront(true)
+        tanks.refreshReminders()
         Task { await account.refresh() }
         // The index again if this run's is old (HandbookModel.staleAfter): what's new and the day's card come with it.
         Task { await handbook.cameToFront() }
@@ -205,20 +214,37 @@ struct AquaTomeApp: App {
         await account.owner.check()
         await account.push.send()
       }
+
+      tabsWithAccountEvents
+      .onChange(of: tanks.reminderToOpen, initial: true) {
+        openPendingTankReminder()
+      }
       // The owner's notifications turned on here: this launch's token, sent once the owner is known (OwnerPush).
       .task {
         notifications.received = { token in Task { await account.push.received(token) } }
+        notifications.openReminder = { tank, id in
+          tanks.care.openFromNotification(tankID: tank, reminderID: id)
+        }
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-open-tank-reminder-at-launch"),
+           let reminder = tanks.care.items.first(where: { $0.kind == .trim }) {
+          notifications.openReminder?(reminder.tankID, reminder.id)
+        }
+        #endif
         await OwnerNotifications.register(account.push)
+        #if DEBUG
+        await runReminderTestGate()
+        #endif
       }
       // Whatever tab is showing: a light left on a test colour goes back to its schedule (LightsModel.leave).
       .onChange(of: phase) {
         if phase == .background { lights.leave(); telemetry.leave(); master.wentAway() } else if phase == .active { lights.returned(); master.cameBack() }
         // At launch the window may come after the first apply below.
-        if phase == .active { Appearance.apply(Self.testScheme ?? appearance.scheme) }
+        if phase == .active { applyAppearance() }
       }
       // "Giao diện", app-wide at once; the page shots' dark run (PageShotsFlowTests) over it: the runner's own appearance
       // setting doesn't reach the app.
-      .onChange(of: appearance, initial: true) { Appearance.apply(Self.testScheme ?? appearance.scheme) }
+      .onChange(of: appearance, initial: true) { applyAppearance() }
       // The old look and back: v2 opens on Hôm nay (or the tab the old look had in front, V2Root.follow), as it always has.
       .onChange(of: v2) { _, on in if !on { v2Tab = .today } }
       .appIconsForTests()
@@ -229,12 +255,19 @@ struct AquaTomeApp: App {
         VStack {
           Text(verbatim: telemetry.received.isEmpty ? "none" : telemetry.received.joined(separator: " | ")).accessibilityIdentifier("telemetry-received")
           Text(verbatim: telemetry.queueKept ? "kept" : "none").accessibilityIdentifier("telemetry-queue")
+          if tanks.care.testsPermission {
+            Text(verbatim: String(tanks.care.permissionRequests)).accessibilityIdentifier("tank-reminder-permission")
+          }
           AppearanceProbe(id: "appearance-app")
         }
         .font(.system(size: 1)).opacity(0.01)
       }
       #endif
     }
+  }
+
+  private func applyAppearance() {
+    Appearance.apply(Self.testScheme ?? appearance.scheme)
   }
 
   /// UI tests: `-dark`, the app dark whatever the phone is set to.
@@ -268,11 +301,50 @@ struct AquaTomeApp: App {
     telemetry.speaks(to.code)
     handbook.speak(to.code)
     language.use(to)
+    tanks.refreshReminders()
     // After the words: the press's end notification, waiting, in them.
     Task { await master.speaks() }
   }
 
   /// One of the app's own screens: its tab, and the tank the link names if it's one of the reader's.
+  #if DEBUG
+  private func runReminderTestGate() async {
+    let args = ProcessInfo.processInfo.arguments
+    let deadline = args.contains("-start-overdue-reminder-on-gate")
+    guard deadline || args.contains("-open-tank-reminder-on-gate"),
+          let i = args.firstIndex(of: "-test-gates"), args.indices.contains(i + 1) else { return }
+    let directory = URL(fileURLWithPath: args[i + 1])
+    do {
+      try await TestGate.wait("tank-reminder-arrived", or: .seconds(0))
+      if deadline, let tank = tanks.tanks.first {
+        try tanks.care.save(TankReminder(tankID: tank.id, due: .now.addingTimeInterval(12)), tanks: tanks.tanks)
+      } else if let reminder = tanks.care.items.first(where: { $0.kind == .trim }) {
+        notifications.openReminder?(reminder.tankID, reminder.id)
+        if args.contains("-delete-notified-tank-on-gate") {
+          try Data().write(to: directory.appending(path: "tank-reminder-received"))
+          try await TestGate.wait("tank-reminder-delete-target", or: .seconds(0))
+          try tanks.testSyncDeleting(reminder.tankID)
+          try Data().write(to: directory.appending(path: "tank-reminder-target-deleted"))
+          return
+        }
+      } else { return }
+      try Data().write(to: directory.appending(path: "tank-reminder-received"))
+    } catch { /* An interrupted test does not leave its gate running. */ }
+  }
+  #endif
+
+  private func openPendingTankReminder() {
+    guard let target = tanks.reminderToOpen else { return }
+    if showingAccount {
+      guard tanks.tanks.contains(where: { $0.id == target.tankID }),
+            tanks.care.items.contains(where: { $0.id == target.id && $0.tankID == target.tankID }) else { return }
+      // Leave the reminder pending until Tài khoản has finished dismissing.
+      showingAccount = false
+    } else if let tank = tanks.care.routeNotification(in: tanks.tanks) {
+      open(.tanks(tank))
+    }
+  }
+
   private func open(_ screen: AppScreen) {
     // Any screen but the sheet itself opens under it: the sheet goes first.
     if screen != .account { showingAccount = false }

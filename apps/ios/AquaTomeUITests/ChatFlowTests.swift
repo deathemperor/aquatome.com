@@ -721,7 +721,10 @@ final class ChatFlowTests: XCTestCase {
   /// another has its whole photo.
   func testASpeciesCardOpensItsPageAndPutsItOnATank() {
     // With the cards' photos: a photo filling its band overflowed it, unseen, and took the tap off the card above's foot.
-    let app = launch("-chat-blocks", "-seed-tanks", "litres", "-fixed-pictures")
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-chat-blocks", "-seed-tanks", "litres", "-fixed-pictures", "-seed-tank-reminders",
+                     "-test-gates", gates.path, "-open-tank-reminder-on-gate")
     answerWithEveryBlock(app)
     let cards = app.descendants(matching: .any).matching(identifier: "chat-card")
     XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 5), "no card")
@@ -738,7 +741,23 @@ final class ChatFlowTests: XCTestCase {
     XCTAssertGreaterThan(cards.element(boundBy: 1).frame.height - cards.element(boundBy: 0).frame.height, 100, "the page's own fish has its whole photo again")
     put.tap()
     XCTAssertTrue(app.navigationBars["Cá đĩa"].waitForExistence(timeout: 5), "not putting the card's fish")
-    XCTAssertTrue(app.buttons["put-save"].exists, "can't save")
+    let count = app.textFields["put-count"]
+    XCTAssertTrue(count.waitForExistence(timeout: 5))
+    let initialCount = count.value as? String ?? ""
+    count.tap()
+    count.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: initialCount.count) + "19")
+    gates.open("tank-reminder-arrived")
+    let receipt = URL(fileURLWithPath: gates.path).appending(path: "tank-reminder-received").path
+    let received = NSPredicate { _, _ in FileManager.default.fileExists(atPath: receipt) }
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: received, object: nil)], timeout: 5), .completed)
+    XCTAssertEqual(count.value as? String, "19")
+    let reminder = app.buttons["tank-reminder-kind"]
+    XCTAssertFalse(reminder.exists, "the notification interrupted the fish form")
+    app.buttons["put-save"].tap()
+    XCTAssertTrue(app.staticTexts["put-saved"].waitForExistence(timeout: 5))
+    app.buttons["Xong"].tap()
+    XCTAssertTrue(reminder.waitForExistence(timeout: 10))
+    XCTAssertTrue((reminder.value as? String) == "Cắt tỉa cây" || reminder.label.contains("Cắt tỉa cây"))
   }
 
   /// A card long-pressed: "Mở" opens its page, "Chia sẻ" shares it; a section's too.

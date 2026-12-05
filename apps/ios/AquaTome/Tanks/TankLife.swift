@@ -305,6 +305,45 @@ struct PutOnTank: View {
   }
 }
 
+/// Queue reminder navigation until the fish or plant form has finished dismissing.
+private struct PutOnTankSheet: ViewModifier {
+  let item: HandbookIndex.Item?
+  let opensTank: Bool
+  @Binding var putting: Bool
+  @Environment(TanksModel.self) private var tanks
+  @Environment(\.openScreen) private var openScreen
+  @State private var openAfter: String?
+  @State private var formToken = UUID()
+
+  func body(content: Content) -> some View {
+    content.sheet(isPresented: $putting, onDismiss: {
+      defer { tanks.care.closeTankForm(formToken) }
+      if let id = openAfter { openAfter = nil; openScreen(.tanks(id)) }
+    }) {
+      if let item, let life = Life(item) {
+        NavigationStack {
+          PutOnTank(life: life, open: openSavedTank)
+        }
+        .onAppear { tanks.care.showTankForm(formToken) }
+      }
+    }
+  }
+
+  private var openSavedTank: ((String) -> Void)? {
+    guard opensTank else { return nil }
+    return { id in
+      openAfter = id
+      putting = false
+    }
+  }
+}
+
+extension View {
+  func putOnTankSheet(_ item: HandbookIndex.Item?, isPresented: Binding<Bool>, opensTank: Bool = true) -> some View {
+    modifier(PutOnTankSheet(item: item, opensTank: opensTank, putting: isPresented))
+  }
+}
+
 /// The handbook's fish and plants, searched as the Tìm tab searches, to put one on a tank. The last row adds what was
 /// typed without a page, as the site's search ends (offline too: the handbook isn't needed for that).
 struct LifePicker: View {

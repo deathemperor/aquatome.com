@@ -2,30 +2,42 @@ import Plugs
 import SwiftUI
 import Tanks
 
+enum TankPlugSheet: Identifiable {
+  case add
+  case setup
+  case edit(String)
+
+  var id: String {
+    switch self {
+    case .add: "add"
+    case .setup: "setup"
+    case .edit(let device): "edit:\(device)"
+    }
+  }
+}
+
 /// "Ổ cắm" on a tank (docs/smart-plugs.md): the reader's Smart Life strips put on it, each outlet named for what it
 /// powers, with its switch. What a switch shows is what the plug last reported (`PlugBoard`), never what was asked; the
 /// records on the tank hold no state. The plugs are reached with the reader's own Tuya project keys, set up once for
 /// every tank (`PlugKeysSection`): a tank shows its plugs only once there are keys, or plugs put on it before.
 struct PlugsSection: View {
   let tank: Tank
+  let present: (TankPlugSheet) -> Void
   @Environment(PlugsModel.self) private var plugs
   @Environment(TanksModel.self) private var tanks
-  @State private var adding = false
-  @State private var settingUp = false
 
   var body: some View {
     let on = tanks.plugs(in: tank)
     if plugs.dataCenter != nil || !on.isEmpty {
       Section {
-        ForEach(on) { d in PlugRows(device: d) }
+        ForEach(on) { d in PlugRows(device: d) { present(.edit(d.id)) } }
         if plugs.dataCenter == nil {
           Text("Chưa có khóa Tuya: thiết lập ở mục “Ổ cắm thông minh” trong Bể của tôi.").foregroundStyle(.secondary).accessibilityIdentifier("plugs-no-keys")
         } else {
           status
           if let l = plugs.board.list, !l.plugs.isEmpty {
-            Button("Thêm ổ cắm") { adding = true }
+            Button("Thêm ổ cắm") { present(.add) }
               .accessibilityIdentifier("add-plug")
-              .sheet(isPresented: $adding) { AddPlug(tankId: tank.id).ownerScreen("sheet add-plug") }
           }
         }
       } header: {
@@ -51,20 +63,27 @@ struct PlugsSection: View {
   }
 
   private var keys: some View {
-    Button("Khóa Tuya") { settingUp = true }.accessibilityIdentifier("plug-setup").sheet(isPresented: $settingUp) { PlugSetup().ownerScreen("sheet plug-setup") }
+    Button("Khóa Tuya") { present(.setup) }.accessibilityIdentifier("plug-setup")
   }
 }
 
 /// The Tuya keys, once for every tank: in Bể của tôi's list, with the account.
 struct PlugKeysSection: View {
   @Environment(PlugsModel.self) private var plugs
+  @Environment(TanksModel.self) private var tanks
   @State private var settingUp = false
+  @State private var formToken = UUID()
 
   var body: some View {
     Section {
-      Button(plugs.dataCenter == nil ? String(localized: "Thiết lập ổ cắm", bundle: .app) : String(localized: "Khóa Tuya", bundle: .app)) { settingUp = true }
-        .accessibilityIdentifier("plug-setup")
-        .sheet(isPresented: $settingUp) { PlugSetup().ownerScreen("sheet plug-setup") }
+      Button(plugs.dataCenter == nil ? String(localized: "Thiết lập ổ cắm", bundle: .app) : String(localized: "Khóa Tuya", bundle: .app)) {
+        tanks.care.showTankForm(formToken)
+        settingUp = true
+      }
+      .accessibilityIdentifier("plug-setup")
+      .sheet(isPresented: $settingUp, onDismiss: { tanks.care.closeTankForm(formToken) }) {
+        PlugSetup().ownerScreen("sheet plug-setup")
+      }
     } header: {
       Text("Ổ cắm thông minh")
     } footer: {
@@ -121,8 +140,8 @@ private struct ReadsPlugs: ViewModifier {
 /// A plug on the tank: its name and whether it's online, then its outlets.
 private struct PlugRows: View {
   let device: Device
+  let edit: () -> Void
   @Environment(PlugsModel.self) private var plugs
-  @State private var editing = false
 
   var body: some View {
     let provider = device.brand ?? "", remoteId = device.remoteId ?? ""
@@ -134,11 +153,10 @@ private struct PlugRows: View {
         }
       }
       Spacer()
-      Button("Sửa") { editing = true }
+      Button("Sửa", action: edit)
         .buttonStyle(.borderless)
         .accessibilityIdentifier("edit-plug")
     }
-    .sheet(isPresented: $editing) { NavigationStack { PlugForm(deviceId: device.id) { editing = false } }.ownerScreen("sheet plug-form") }
     ForEach(Array(device.outlets.enumerated()), id: \.element.code) { i, o in
       OutletRow(outlet: o, number: i + 1, key: PlugBoard.Outlet(provider: provider, device: remoteId, code: o.code))
     }
