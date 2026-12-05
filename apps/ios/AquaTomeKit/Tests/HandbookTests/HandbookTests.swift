@@ -26,6 +26,21 @@ func names(_ items: [HandbookIndex.Item]) -> [String] { items.map(\.name) }
   #expect(ix.items[5].contentId == nil)
 }
 
+@Test func aGlossaryDefinitionSurvivesTheIndexCache() throws {
+  let data = Data(#"""
+  {"version":1,"lang":"vi","items":[
+    {"kind":"glossary","name":"Độ kiềm","path":"/vi/thuat-ngu/do-kiem/","def":"Khả năng trung hòa axit của nước."},
+    {"kind":"glossary","name":"Đệm pH","path":"/vi/thuat-ngu/dem-ph/","def":42},
+    {"kind":"glossary","name":"pH","path":"/vi/thuat-ngu/ph/"}
+  ]}
+  """#.utf8)
+  let decoder = JSONDecoder()
+  let index = try decoder.decode(HandbookIndex.self, from: data)
+  #expect(index.items.map(\.definition) == ["Khả năng trung hòa axit của nước.", nil, nil])
+  let cached = try decoder.decode(HandbookIndex.self, from: JSONEncoder().encode(index))
+  #expect(cached.items == index.items)
+}
+
 // The site's material pages (#1240: driftwood, rocks, /vi/vat-lieu/): read, found by search, and opened on the web, since
 // the site sends them no shards of pages; before, the decoder left each one out.
 @Test func aMaterialIsReadFoundAndOpenedOnTheWeb() throws {

@@ -295,10 +295,11 @@ Debug builds, so they don't see it.
 
 ## The flows on CI
 
-`ios.yml` runs the UI flows in two tiers:
-
 The facts-card flows include the native non-fish size line, using the site's wording and number.
 The guide-top flows cover a guide's category cover on Khám phá and its title and page menu when it has no lead photo.
+The glossary flow shows the published meaning below a related term and opens its native page.
+
+`ios.yml` runs the UI flows in two tiers:
 
 - **A pull request** runs the smoke set, ten flows across the app's main journeys (the app starts and its tabs open, a
   search opens a page the app draws, a fish's facts, a tank made and a fish put on it, the tank-mates check, the fake
