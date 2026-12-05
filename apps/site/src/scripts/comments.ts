@@ -1,6 +1,7 @@
 import { ct } from './ct'
 import type { T } from '../lib/i18n'
 import type { Viewer } from './photo-viewer'
+import { hasReaderViewer, revealReaderSection } from './reader-interaction'
 
 /** `photo`: its photo, once moderation has shown it (worker/comments/photo.ts). */
 export type ShownComment = { id: string; name: string; body: string; helpful: boolean; createdAt: string; photo?: { id: string; url: string; thumb: string; width: number; height: number } }
@@ -39,7 +40,7 @@ function viewCommentPhotos(list: HTMLElement, comments: ShownComment[]) {
     const i = shown.findIndex(c => c.photo!.id === b?.dataset.photo)
     if (b && i >= 0) view().then(v => v.open(i, { from: b }), () => location.assign(shown[i]!.photo!.url))
   })
-  if ((history.state as { viewer?: unknown } | null)?.viewer === 'comments') view().then(v => v.restore(), () => {})
+  if (hasReaderViewer('comments')) view().then(v => v.restore(), () => {})
 }
 
 export type Turnstile = { render: (el: HTMLElement, o: { sitekey: string; callback: (t: string) => void; 'expired-callback': () => void; language: string }) => string; reset: (id: string) => void }
@@ -73,7 +74,7 @@ export async function mountComments(section: HTMLElement) {
   }
   show(data.comments)
   viewCommentPhotos(list, data.comments)
-  section.hidden = false
+  revealReaderSection(section)
   if (data.verification === 'phone') {
     section.querySelector<HTMLElement>('[data-verify]')!.hidden = false
     return

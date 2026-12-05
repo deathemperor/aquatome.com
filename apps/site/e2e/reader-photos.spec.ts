@@ -17,6 +17,7 @@ test('a reader photo opens in the viewer on the page, not in a new tab; Back clo
   await page.route(url => url.pathname === '/_p' && url.searchParams.has('e'), route => route.fulfill({ json: { photos: PHOTOS, sitekey: 'x', verification: 'phone' } }))
   await page.route(url => url.pathname.startsWith('/_e2e/'), route => route.fulfill({ contentType: 'image/svg+xml', body: svg(Number(/(\d+)\.svg$/.exec(route.request().url())![1])) }))
   await page.goto(fish)
+  await page.keyboard.press('Tab')
   const tiles = page.locator('[data-reader-photos] [data-list] button')
   await expect(tiles).toHaveCount(3)
   await expect(page.locator('[data-reader-photos] [data-list] a')).toHaveCount(0)
@@ -40,6 +41,9 @@ test('a reader photo opens in the viewer on the page, not in a new tab; Back clo
 
   await viewer.getByRole('button', { name: 'Ảnh sau' }).click()
   await expect(by).toContainText('3/3')
+  await page.reload()
+  await expect(viewer).toBeVisible()
+  await expect(by).toContainText('3/3')
   await page.goBack()
   await expect(viewer).toBeHidden()
   await expect(page).toHaveURL(new RegExp(`${fish}$`))
@@ -59,6 +63,7 @@ test('a photo just sent stays in view; its take-back link is text to keep with a
   await page.route(/challenges\.cloudflare\.com\/turnstile/, route => route.fulfill({ contentType: 'text/javascript', body: 'window.turnstile = { render(el, o) { setTimeout(() => o.callback("tok"), 10); return "w" }, reset() {} }' }))
   if (info.project.name !== 'phone') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto(fish)
+  await page.keyboard.press('Tab')
   const section = page.locator('[data-reader-photos]')
   await section.locator('summary').click()
   // A small PNG the browser drew itself: something it decodes and shrinks.
@@ -106,6 +111,7 @@ test('two photos sent: only the latest one\'s take-back shows', async ({ page, e
   // aquatome.com the page's comments render a widget of their own, so the last one rendered is often not this form's.
   await page.route(/challenges\.cloudflare\.com\/turnstile/, route => route.fulfill({ contentType: 'text/javascript', body: 'const cbs = {}; let n = 0; window.turnstile = { render(el, o) { const id = "w" + ++n; cbs[id] = o.callback; setTimeout(() => o.callback("tok"), 10); return id }, reset(id) { setTimeout(() => cbs[id]("tok"), 10) } }' }))
   await page.goto(fish)
+  await page.keyboard.press('Tab')
   const section = page.locator('[data-reader-photos]')
   await section.locator('summary').click()
   const png = Buffer.from(await page.evaluate(() => new Promise<number[]>(done => {
@@ -161,6 +167,7 @@ test('a fish page shows its readers\' photos after its album, in their own viewe
     if (await section.count() && await page.locator('[data-album]').count()) { gallery = g; break }
   }
   test.skip(!gallery, 'no fish page with an album in this build')
+  await page.keyboard.press('Tab')
   const tiles = section.locator('[data-list] button')
   await expect(tiles).toHaveCount(60)
   expect(asked[0]!.get('e')).toMatch(/^species:[a-z0-9-]+$/)
@@ -213,6 +220,7 @@ test('readers\' photos: closed on a photo whose tile is off the screen, its tile
   await page.route(url => url.pathname.startsWith('/_e2e/'), route => route.fulfill({ contentType: 'image/svg+xml', body: svg(Number(/(\d+)\.svg$/.exec(route.request().url())![1])) }))
   const fish = sourcePages().find(p => /^\/ca\/[^/]+\/$/.test(p))!
   await page.goto(fish)
+  await page.keyboard.press('Tab')
   const tiles = page.locator('[data-reader-photos] [data-list] button')
   await expect(tiles).toHaveCount(40)
   await tiles.last().click()
