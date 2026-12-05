@@ -1,7 +1,7 @@
 import { date, escapeHtml, loadTurnstile } from './comments'
 import { ct } from './ct'
 import type { Viewer, ViewerPhoto } from './photo-viewer'
-import { revealReaderSection } from './reader-interaction'
+import { hasReaderViewer, revealReaderSection } from './reader-interaction'
 
 export type ShownPhoto = { id: string; name: string; url: string; thumb: string; width: number; height: number; createdAt: string }
 const MAX_BYTES = 8 * 1024 * 1024
@@ -42,7 +42,7 @@ function viewReaderPhotos(list: HTMLElement, first: ShownPhoto[]): (more: ShownP
     if (b) view().then(v => v.open(i, { from: b }), () => location.assign(photos[i]!.url))
   })
   // Reloaded with a photo open: open it again (its history entry is the viewer's, photo-view.ts viewerHistory).
-  if ((history.state as { viewer?: unknown } | null)?.viewer === 'reader') view().then(v => v.restore(), () => {})
+  if (hasReaderViewer('reader')) view().then(v => v.restore(), () => {})
   return add
 }
 

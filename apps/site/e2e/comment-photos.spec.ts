@@ -35,7 +35,11 @@ test('a comment with a photo: a published one opens in the viewer; one just sent
   await thumbs.click()
   const viewer = page.locator('dialog.pv')
   await expect(viewer).toBeVisible()
-  await expect(viewer.locator('.by')).toHaveText(/^Ảnh của Minh · \d{1,2}\/\d{1,2}\/2026 · 1\/1$/)
+  const credit = /^Ảnh của Minh · \d{1,2}\/\d{1,2}\/2026 · 1\/1$/
+  await expect(viewer.locator('.by')).toHaveText(credit)
+  await page.reload()
+  await expect(viewer.locator('.by')).toHaveText(credit)
+  await expect(viewer).toBeVisible()
   await page.goBack()
   await expect(viewer).toBeHidden()
   await expect(page).toHaveURL(new RegExp(`${fish}$`))

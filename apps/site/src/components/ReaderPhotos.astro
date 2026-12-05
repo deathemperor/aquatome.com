@@ -30,7 +30,7 @@ const { t } = i18n(Astro.url)
 <script>
   import { onReaderInteraction } from '../scripts/reader-interaction'
   document.querySelectorAll<HTMLElement>('[data-reader-photos]').forEach(section => {
-    onReaderInteraction(section, async () => (await import('../scripts/reader-photos')).mountReaderPhotos(section))
+    onReaderInteraction(section, 'reader', async () => (await import('../scripts/reader-photos')).mountReaderPhotos(section))
   })
 </script>
 <style>

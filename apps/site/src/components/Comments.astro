@@ -31,7 +31,7 @@ const { lang, t } = i18n(Astro.url)
 <script>
   import { onReaderInteraction } from '../scripts/reader-interaction'
   document.querySelectorAll<HTMLElement>('[data-comments]').forEach(section => {
-    onReaderInteraction(section, async () => (await import('../scripts/comments')).mountComments(section))
+    onReaderInteraction(section, 'comments', async () => (await import('../scripts/comments')).mountComments(section))
   })
 </script>
 <style>

@@ -41,6 +41,9 @@ test('a reader photo opens in the viewer on the page, not in a new tab; Back clo
 
   await viewer.getByRole('button', { name: 'Ảnh sau' }).click()
   await expect(by).toContainText('3/3')
+  await page.reload()
+  await expect(viewer).toBeVisible()
+  await expect(by).toContainText('3/3')
   await page.goBack()
   await expect(viewer).toBeHidden()
   await expect(page).toHaveURL(new RegExp(`${fish}$`))

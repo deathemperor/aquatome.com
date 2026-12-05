@@ -1,27 +1,31 @@
-const interactionEvents = ['pointerdown', 'keydown', 'wheel'] as const
+const interactionEvents = ['pointerdown', 'keydown', 'wheel', 'click'] as const
 
 function linkedTarget(section: HTMLElement) {
   const target = document.getElementById(location.hash.slice(1))
   return target && section.contains(target) ? target : null
 }
 
-/** A reader's first interaction starts each widget once. A direct link can open it immediately. */
-export function onReaderInteraction(section: HTMLElement, mount: () => Promise<void>) {
+export function hasReaderViewer(viewer: 'comments' | 'reader') {
+  return (history.state as { viewer?: unknown } | null)?.viewer === viewer
+}
+
+/** Load once on input, a direct section link, or restoration of this widget's photo viewer. */
+export function onReaderInteraction(section: HTMLElement, viewer: 'comments' | 'reader', mount: () => Promise<void>) {
   const listeners = new AbortController()
   const start = () => {
     listeners.abort()
     void mount().catch(() => {})
   }
-  if (linkedTarget(section)) {
+  const restoring = () => linkedTarget(section) || hasReaderViewer(viewer)
+  if (restoring()) {
     start()
     return
   }
   const options = { passive: true, capture: true, signal: listeners.signal }
   for (const event of interactionEvents) window.addEventListener(event, start, options)
-  window.addEventListener('scroll', start, { passive: true, signal: listeners.signal })
-  window.addEventListener('hashchange', () => {
-    if (linkedTarget(section)) start()
-  }, options)
+  const restore = () => { if (restoring()) start() }
+  window.addEventListener('hashchange', restore, options)
+  window.addEventListener('popstate', restore, options)
 }
 
 export function revealReaderSection(section: HTMLElement) {
