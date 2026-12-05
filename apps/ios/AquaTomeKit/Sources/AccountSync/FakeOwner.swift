@@ -69,6 +69,24 @@ public final class FakeOwner {
     }
   }
 
+  /// The optional sequence the Worker sends after Countries, with a landing page in the fixed app index.
+  public func includeReadersReturnVisits() {
+    guard var section = sections["doc-gia"]?.object, var blocks = section["blocks"]?.array,
+          let index = blocks.firstIndex(where: { $0.object?["text"]?.string == "Web and app" }) else { return }
+    let visits = try! JSON.parse(Data(#"""
+      [{"kind":"heading","text":"Return visits","level":2},
+       {"kind":"note","text":"The returning visitor kept their browser code."},
+       {"kind":"figures","items":[{"label":"Visitors","value":"30"},
+         {"label":"Came back another day","value":"6","sub":"20% of visitors","meter":0.2},
+         {"label":"Days to the next visit","value":"2","sub":"the middle returning visitor"}]},
+       {"kind":"table","columns":["Page they first landed on","Visitors who came back"],
+         "rows":[[{"text":"/ca/ca-neon/","href":"/ca/ca-neon/"},{"text":"3"}]]}]
+      """#.utf8))
+    blocks.insert(contentsOf: visits.array ?? [], at: index)
+    section["blocks"] = .array(blocks)
+    sections["doc-gia"] = .object(section)
+  }
+
   /// The reply to a request on the owner's paths (and to any photo off the site), or nil for another path. `account`:
   /// the bearer's account, nil without a session the server takes.
   func answer(_ r: URLRequest, account: String?, endSessions: (String) -> Void) throws -> (Int, Data, String)? {
