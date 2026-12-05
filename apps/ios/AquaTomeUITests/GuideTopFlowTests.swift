@@ -160,12 +160,42 @@ final class GuideTopFlowTests: XCTestCase {
     XCTAssertTrue(app.navigationBars.staticTexts["Nuôi cá neon trong bể nhỏ"].exists, "no name in the bar once scrolled")
   }
 
+  /// A guide with no head photo (86 of 1,157 on 14 Nov), the owner on a long one: the same bar under iOS's own, back, Mục
+  /// lục beside it, one ⋯ holding save, share and the browser, and no bookmark; the page starts at its title under the bar.
+  /// Before: the old bar, the bookmark beside a ⋯ "Khác", and no Mục lục.
+  func testAGuideWithNoHeadPhotoHasTheSameBar() {
+    let app = owner("-long-guide", "-no-lead")
+    openGuide(app, checkCover: true)
+    let bar = app.navigationBars.firstMatch
+    XCTAssertFalse(bar.buttons["save-for-later"].exists, "a bookmark in the bar")
+    XCTAssertFalse(bar.buttons["Khác"].exists, "the old ⋯ in the bar")
+    let title = app.descendants(matching: .any)["page-navigator-title"].firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 5), "no Mục lục on a long guide with no head photo")
+    XCTAssertLessThan(title.frame.minX - bar.buttons.element(boundBy: 0).frame.maxX, 24, "Mục lục isn't beside the back button")
+    let page = app.descendants(matching: .any)["native-page"].firstMatch
+    XCTAssertGreaterThanOrEqual(page.frame.minY, bar.frame.maxY - 1, "a page with no head photo under the bar")
+    let screenshot = XCTAttachment(screenshot: app.screenshot())
+    screenshot.name = "guide-without-lead"
+    screenshot.lifetime = .keepAlways
+    add(screenshot)
+    let more = bar.buttons["page-more"]
+    XCTAssertEqual(more.label, "Thêm")
+    more.tap()
+    let save = app.buttons["Lưu để đọc sau"], share = app.buttons["Chia sẻ"], web = app.buttons["Mở trong trình duyệt"]
+    XCTAssertTrue(save.waitForExistence(timeout: 3), "no save in the ⋯")
+    XCTAssertTrue(share.exists && web.exists, "not share and the browser in the ⋯")
+  }
+
   /// From Hôm nay, the owner: the guide's card opens the same top, the post's ✕ (iOS's back) with Mục lục beside it, and
   /// the ⋯.
   func testFromHomNayTheOwnersGuideHasBackAndMucLuc() {
     let app = owner("-long-guide", "-plan", "-today", "2026-11-14")
     let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
     repeatUntil(card.exists && card.isHittable, times: 6) { app.swipeUp() }
+    let attachment = XCTAttachment(screenshot: card.screenshot())
+    attachment.name = "guide-cover-on-hom-nay"
+    attachment.lifetime = .keepAlways
+    add(attachment)
     card.tap()
     XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 8), "the guide didn't open")
     let bar = app.navigationBars.firstMatch
@@ -248,13 +278,43 @@ final class GuideTopFlowTests: XCTestCase {
   }
 
   /// The neon guide from Khám phá's "Bắt đầu từ đây".
-  private func openGuide(_ app: XCUIApplication) {
+  private func openGuide(_ app: XCUIApplication, checkCover: Bool = false) {
     app.openTab("Khám phá")
     let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
     XCTAssertTrue(card.waitForExistence(timeout: 10) || app.scrolledDown(to: card).exists, "no guide on Khám phá")
     if !card.isHittable { _ = app.scrolledDown(to: card) }
-    card.tap()
+    if checkCover {
+      let image = card.screenshot()
+      // The care palette's tone for nuoi-ca-neon. The neutral placeholder cannot occupy the card in either colour scheme.
+      XCTAssertGreaterThan(coverFill(image.image), 0.4, "the guide's cloth didn't fill the card")
+      let attachment = XCTAttachment(screenshot: image)
+      attachment.name = "guide-cover-on-the-shelf"
+      attachment.lifetime = .keepAlways
+      add(attachment)
+      card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.33)).tap()
+    } else {
+      card.tap()
+    }
     XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 8), "the guide didn't open")
     XCTAssertTrue(app.navigationBars.buttons["page-more"].waitForExistence(timeout: 5), "not the guide's top")
+  }
+
+  private func coverFill(_ image: UIImage) -> Double {
+    guard let cg = image.cgImage, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return 0 }
+    let width = cg.width, height = cg.height
+    var bytes = [UInt8](repeating: 0, count: width * height * 4)
+    return bytes.withUnsafeMutableBytes { pixels in
+      guard let context = CGContext(data: pixels.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                    bytesPerRow: width * 4, space: space,
+                                    bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return 0 }
+      context.draw(cg, in: CGRect(x: 0, y: 0, width: width, height: height))
+      let tones = [(19, 80, 91), (15, 56, 68)]
+      let count = stride(from: 0, to: pixels.count, by: 16).count { index in
+        tones.contains { red, green, blue in
+          abs(Int(pixels[index]) - red) < 6 && abs(Int(pixels[index + 1]) - green) < 6 && abs(Int(pixels[index + 2]) - blue) < 6
+        }
+      }
+      return Double(count) / Double(pixels.count / 16)
+    }
   }
 }

@@ -297,6 +297,8 @@ Debug builds, so they don't see it.
 
 `ios.yml` runs the UI flows in two tiers:
 
+The guide-top flows cover a guide's category cover on Khám phá and its title and page menu when it has no lead photo.
+
 - **A pull request** runs the smoke set, ten flows across the app's main journeys (the app starts and its tabs open, a
   search opens a page the app draws, a fish's facts, a tank made and a fish put on it, the tank-mates check, the fake
   light connected and a preset written, a sign-in on the stand-in server, a shelf kept for offline: about 6 minutes

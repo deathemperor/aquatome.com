@@ -224,15 +224,24 @@ struct BrowseHome: View {
           ForEach(items) { item in
             NavigationLink(value: item) {
               VStack(alignment: .leading, spacing: 8) {
-                // A card: the fish clear of its edges where the picture has a fish's box; none (a tank, kit), centred.
-                V2Photo(src: item.img, box: item.imgBox, clear: true)
-                  .aspectRatio(1.8, contentMode: .fit)
-                  .overlay { if item.img == nil { Image(systemName: item.kind.symbol).font(.title2).foregroundStyle(.secondary).accessibilityHidden(true) } }
-                  .clipShape(.rect(cornerRadius: 16, style: .continuous))
+                Group {
+                  if item.img == nil, let cloth = GuideCover.Cloth(item) {
+                    GuideCover(cloth: cloth)
+                  } else {
+                    V2Photo(src: item.img, box: item.imgBox, clear: true)
+                      .overlay {
+                        if item.img == nil { Image(systemName: item.kind.symbol).font(.title2).foregroundStyle(.secondary).accessibilityHidden(true) }
+                      }
+                  }
+                }
+                .aspectRatio(1.8, contentMode: .fit)
+                .clipShape(.rect(cornerRadius: 16, style: .continuous))
                 Text(verbatim: item.name).font(.subheadline.weight(.semibold)).lineLimit(3)
                   .multilineTextAlignment(.leading)
               }
               .containerRelativeFrame(.horizontal, alignment: .leading) { w, _ in shelfCard(w, across: 1, spacing: 12) }
+              // The cover and the words are one link.
+              .contentShape(.rect)
             }
             .buttonStyle(CardPress())
           }
