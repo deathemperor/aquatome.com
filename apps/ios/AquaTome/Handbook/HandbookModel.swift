@@ -607,7 +607,7 @@ final class HandbookModel {
         : launch.contains("-newer-part") ? HandbookIndex.fixturePagesWithANewerPart
         : launch.contains("-long-page") ? HandbookIndex.fixturePagesLong
         : launch.contains("-long-part") ? HandbookIndex.fixturePagesWithLongParts
-        : launch.contains("-long-guide") ? HandbookIndex.fixturePagesWithALongGuide
+        : launch.contains("-long-guide") ? HandbookIndex.fixturePagesWithALongGuide(lead: !launch.contains("-no-lead"))
         : launch.contains("-lead-in-gallery") ? HandbookIndex.fixturePagesLeadInGallery
         : launch.contains("-crab") ? HandbookIndex.fixturePagesWithACrab : HandbookIndex.fixturePages
       // `-slow-pages`: a page that takes its time to be read.
@@ -862,10 +862,11 @@ extension HandbookIndex {
                           with: #"{"t":"p","c":["Muốn cho đẻ, nuôi riêng một cặp như ",{"text":"cá ngựa vằn","href":"/vi/ca/ca-ngua-van/"}," vẫn làm: bể đẻ nhỏ, nước rất mềm và hơi chua, ánh sáng yếu, đáy có lưới hoặc rêu để trứng rơi xuống mà cá bố mẹ không ăn được; sau khi đẻ thì vớt cá bố mẹ ra ngay, che tối bể vì trứng sợ sáng, giữ nhiệt độ ổn định, đến khi cá bột bơi được thì cho ăn infusoria rồi chuyển dần sang artemia mới nở, thay một ít nước mỗi ngày bằng nước cùng nhiệt độ và độ cứng, và kiên nhẫn vì tỉ lệ sống của cá bột neon trong bể nuôi ở nhà thường thấp. Cá bột rất nhỏ, nên vài ngày đầu chỉ để lọc bông thật nhẹ hoặc tắt lọc, kẻo cá bị hút vào; đợi cá lớn bằng hạt cát rồi mới chuyển sang bể to hơn, và đừng thả chung với cá trưởng thành cho tới khi cá đủ lớn để không bị ăn."]}"#).utf8)
   /// UI tests (`-long-guide`): the fixture's pages, the neon guide's parts each eight paragraphs long, past three screens,
   /// and its readers' comments: a guide long enough for the owner's navigator.
-  static let fixturePagesWithALongGuide: Data = {
+  static func fixturePagesWithALongGuide(lead: Bool) -> Data {
     var all = try! JSONSerialization.jsonObject(with: fixturePages) as! [String: Any]
     var pages = all["pages"] as! [String: Any]
     var guide = pages["/vi/huong-dan/nuoi-ca-neon/"] as! [String: Any]
+    if !lead { guide["lead"] = nil }
     let more: [String: Any] = ["t": "p", "c": ["Một đoạn dài cho phần này: cá neon nhỏ và nhạy, nên mọi thay đổi trong bể cần làm từ từ, "
       + "theo dõi cá vài ngày rồi mới làm bước tiếp theo, và ghi lại những gì đã làm để biết điều gì giúp cá khỏe hơn."]]
     var blocks: [Any] = []
@@ -878,7 +879,7 @@ extension HandbookIndex {
     pages["/vi/huong-dan/nuoi-ca-neon/"] = guide
     all["pages"] = pages
     return try! JSONSerialization.data(withJSONObject: all)
-  }()
+  }
   /// Performance tests (`-long-page`): the fixture's pages, the neon's with its text twelve times over, a long page.
   static let fixturePagesLong: Data = {
     var all = try! JSONSerialization.jsonObject(with: fixturePages) as! [String: Any]
