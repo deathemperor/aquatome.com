@@ -757,7 +757,7 @@ extension HandbookIndex {
   /// UI tests' crab among the fish pages (`-crab`; the owner's report of 15 Nov, the fiddler crab's page): its order a
   /// crab's, and the neon's page under its address and name (`fixturePagesWithACrab`).
   static let fixtureCrab = Item(kind: .fish, contentId: "austruca-annulipes", name: "Cua đồng hồ", sub: "Austruca annulipes",
-                                path: "/vi/ca/cua-dong-ho/", group: "other", tax: ["Decapoda", "Ocypodidae", "Austruca"])
+                                path: "/vi/ca/cua-dong-ho/", facts: .init(sizeCm: 3), group: "other", tax: ["Decapoda", "Ocypodidae", "Austruca"])
   static let fixturePagesWithACrab: Data = {
     guard var o = try? JSONSerialization.jsonObject(with: fixturePages) as? [String: Any], var pages = o["pages"] as? [String: Any],
           var page = pages["/vi/ca/ca-neon/"] as? [String: Any] else { return fixturePages }

@@ -10,6 +10,7 @@ import SwiftUI
 struct FactsCard: View {
   let facts: HandbookIndex.Facts
   var plant: HandbookIndex.Plant?
+  var nonFishSpecies = false
   var inPage = false
   var onCard = false
   /// v2's card (docs/design/v2-fish-page.md): six figures, not its lifespan; in rows of three from the left, one missing
@@ -89,7 +90,11 @@ struct FactsCard: View {
     if let r = facts.tempC { out.append(Item(label: "Nhiệt độ", value: "\(HandbookIndex.Facts.range(r, locale))°C")) }
     if let r = facts.ph { out.append(Item(label: "pH", value: HandbookIndex.Facts.range(r, locale))) }
     if let r = facts.gh { out.append(Item(label: "Độ cứng (dGH)", value: HandbookIndex.Facts.range(r, locale))) }
-    if let v = facts.sizeCm { out.append(Item(label: "Kích thước", value: "\(HandbookIndex.Facts.number(v, locale)) cm")) }
+    if let v = facts.sizeCm {
+      let length = "\(HandbookIndex.Facts.number(v, locale)) cm"
+      let value = nonFishSpecies ? String(localized: "con dài \(length)", bundle: .app) : length
+      out.append(Item(label: "Kích thước", value: value))
+    }
     if !v2, let r = facts.lifeYears { out.append(Item(label: "Tuổi thọ", value: "\(HandbookIndex.Facts.range(r, locale)) \(String(localized: "năm", bundle: .app))")) }
     if let v = facts.tankCm { out.append(Item(label: "Bể tối thiểu", value: "\(HandbookIndex.Facts.number(v, locale)) cm")) }
     if let d = facts.difficulty {
