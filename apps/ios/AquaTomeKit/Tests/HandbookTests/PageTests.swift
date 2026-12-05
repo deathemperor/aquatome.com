@@ -528,3 +528,28 @@ private func pieces(_ c: PageDoc.Image.Credit, photo: Bool = true) -> [String] {
                              .section(heading: 5, blocks: [6, 7]), .section(heading: 8, blocks: [10, 9]),
                              .cards(12), .pages(13), .videos(14), .section(heading: 15, blocks: [16]), .trust(0), .refs(11)])
 }
+
+@Test(arguments: [
+  "Cập nhật 2026-10-28.", "Diperbarui 2026-10-28.",
+  "อัปเดต 2026-10-28", "อัปเดตเมื่อ 28/10/2026", "Dikemas kini 28/10/2026.",
+])
+func aSpeciesCreditKeepsItsUpdateSentenceInSources(_ update: String) throws {
+  var fields = page([])
+  fields["kind"] = "fish"
+  let attribution = "Seriously Fish."
+  fields["credit"] = ["\(attribution) \(update)"]
+  let result = try doc(fields).speciesAttribution
+  #expect(result.credit.map(\.text) == [attribution])
+  #expect(result.update == update)
+}
+
+@Test func aLinkedSpeciesCreditKeepsItsLinkAndWording() throws {
+  var fields = page([])
+  fields["kind"] = "fish"
+  let text = "Seriously Fish. Cập nhật 2026-10-28."
+  fields["credit"] = [["text": text, "href": "#nguon"]]
+  let result = try doc(fields).speciesAttribution
+  #expect(result.credit.first?.href == "#nguon")
+  #expect(result.credit.map(\.text) == [text])
+  #expect(result.update == nil)
+}
