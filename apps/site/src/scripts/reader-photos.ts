@@ -1,6 +1,7 @@
 import { date, escapeHtml, loadTurnstile } from './comments'
 import { ct } from './ct'
 import type { Viewer, ViewerPhoto } from './photo-viewer'
+import { revealReaderSection } from './reader-interaction'
 
 export type ShownPhoto = { id: string; name: string; url: string; thumb: string; width: number; height: number; createdAt: string }
 const MAX_BYTES = 8 * 1024 * 1024
@@ -131,7 +132,7 @@ export async function mountReaderPhotos(section: HTMLElement) {
     more.hidden = !next
     list.querySelectorAll<HTMLElement>('button[data-i]')[from]?.focus()
   })
-  section.hidden = false
+  revealReaderSection(section)
   if (data.verification === 'phone') return
   const ts = await loadTurnstile().catch(() => null)
   if (!ts) return

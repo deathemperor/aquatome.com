@@ -29,8 +29,10 @@ const { lang, t } = i18n(Astro.url)
   </form>
 </section>
 <script>
-  import { mountComments } from '../scripts/comments'
-  document.querySelectorAll<HTMLElement>('[data-comments]').forEach(s => void mountComments(s))
+  import { onReaderInteraction } from '../scripts/reader-interaction'
+  document.querySelectorAll<HTMLElement>('[data-comments]').forEach(section => {
+    onReaderInteraction(section, async () => (await import('../scripts/comments')).mountComments(section))
+  })
 </script>
 <style>
   h2 { font-size: var(--step-2); padding-bottom: var(--space-2); border-bottom: 2px solid var(--c-ink); margin-bottom: var(--space-3); }

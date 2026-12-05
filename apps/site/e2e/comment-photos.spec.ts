@@ -24,6 +24,7 @@ test('a comment with a photo: a published one opens in the viewer; one just sent
   await page.route(url => url.pathname.startsWith('/_e2e/'), route => route.fulfill({ contentType: 'image/svg+xml', body: svg }))
   await page.route(/challenges\.cloudflare\.com\/turnstile/, route => route.fulfill({ contentType: 'text/javascript', body: 'window.turnstile = { render(el, o) { setTimeout(() => o.callback("tok"), 10); return "w" }, reset() {} }' }))
   await page.goto(fish)
+  await page.keyboard.press('Tab')
   const section = page.locator('[data-comments]')
 
   // The published photo, under its comment's text, opens in the viewer on the page, credited to the comment's name.

@@ -1,6 +1,7 @@
 import { ct } from './ct'
 import type { T } from '../lib/i18n'
 import type { Viewer } from './photo-viewer'
+import { revealReaderSection } from './reader-interaction'
 
 /** `photo`: its photo, once moderation has shown it (worker/comments/photo.ts). */
 export type ShownComment = { id: string; name: string; body: string; helpful: boolean; createdAt: string; photo?: { id: string; url: string; thumb: string; width: number; height: number } }
@@ -73,7 +74,7 @@ export async function mountComments(section: HTMLElement) {
   }
   show(data.comments)
   viewCommentPhotos(list, data.comments)
-  section.hidden = false
+  revealReaderSection(section)
   if (data.verification === 'phone') {
     section.querySelector<HTMLElement>('[data-verify]')!.hidden = false
     return
