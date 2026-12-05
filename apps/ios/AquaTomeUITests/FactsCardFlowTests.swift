@@ -23,6 +23,18 @@ final class FactsCardFlowTests: XCTestCase {
     XCTAssertEqual(rows[6], rows[5], accuracy: 1, "the difficulty alone on its row")
   }
 
+  func testACrabsNativeSizeUsesTheSpeciesWording() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-crab"]
+    app.launchForFlow(.v2)
+    app.openTab("Tìm kiếm")
+    open(app, "Cua dong ho")
+    let card = app.descendants(matching: .any)["facts-card"].firstMatch
+    XCTAssertTrue(card.waitForExistence(timeout: 5), "no facts card")
+    let facts = card.descendants(matching: .any).matching(identifier: "fact").allElementsBoundByIndex.map { $0.label }
+    XCTAssertEqual(facts, ["Kích thước, con dài 3 cm"])
+  }
+
   /// No lifespan (none of its sources states one) and no hardness: no row for either, and nothing in their place.
   func testAFishMissingAFigureShowsWhatItHas() {
     let app = launch()
