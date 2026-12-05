@@ -183,14 +183,18 @@ struct TodayView: View {
 /// symbol is a share of the circle, so it sits inside at any size.
 private struct CardMark: View {
   let symbol: String
+  var cloth: GuideCover.Cloth?
   @ScaledMetric(relativeTo: .title3) private var scaled: CGFloat = 48
 
   var body: some View {
     let d = min(scaled, 64)
-    Image(systemName: symbol).font(.system(size: d * 0.42, weight: .semibold))
-      .frame(width: d, height: d)
-      .background(Circle().fill(.white.opacity(0.18)))
-      .accessibilityHidden(true)
+    Group {
+      if let cloth { cloth.mark.frame(width: 26, height: 26) }
+      else { Image(systemName: symbol).font(.system(size: d * 0.42, weight: .semibold)) }
+    }
+    .frame(width: d, height: d)
+    .background(Circle().fill(.white.opacity(0.18)))
+    .accessibilityHidden(true)
   }
 }
 
@@ -312,6 +316,7 @@ private struct GuideCard: View {
 
   @Environment(HandbookModel.self) private var handbook
   @Environment(\.dynamicTypeSize) private var size
+  @Environment(\.colorScheme) private var scheme
   @State private var colour: Color
 
   var body: some View {
@@ -325,22 +330,27 @@ private struct GuideCard: View {
                 LinearGradient(colors: [colour.opacity(0), colour], startPoint: .top, endPoint: .bottom).frame(height: 40)
               }
             // Its words their whole height, at any size: shared with the photo, they lost lines over an empty band.
-            cover.fixedSize(horizontal: false, vertical: true)
+            cover().fixedSize(horizontal: false, vertical: true)
               .padding(20).frame(maxWidth: .infinity, alignment: .leading).background(colour)
           }
         } else {
-          // No photo: its words on a ground of its own, not the tank card's green, under a mark of what it is, as the video
-          // card's play button: a card to open, not a heading over the next. A story's ground is its own too, so a guide and
-          // a story both without one aren't one card twice.
+          let cloth = words == nil ? GuideCover.Cloth(item) : nil
           VStack(alignment: .leading, spacing: 14) {
-            // A story, the editors' words: a quote's mark, not a guide's book.
-            CardMark(symbol: words != nil ? "quote.opening" : item.kind == .plant ? "leaf.fill" : item.kind == .guide ? "book.pages.fill" : "fish.fill")
-            cover
+            CardMark(symbol: words != nil ? "quote.opening" : item.kind == .plant ? "leaf.fill" : item.kind == .guide ? "book.pages.fill" : "fish.fill",
+                     cloth: cloth)
+            cover(onCloth: cloth != nil)
           }
           .foregroundStyle(.white)
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(20)
-          .background(LinearGradient(colors: words == nil ? Self.rust : Self.plum, startPoint: .topLeading, endPoint: .bottomTrailing))
+          .background {
+            if let cloth {
+              // Keep the white words readable where the light palette's two rings cross.
+              GuideCover(cloth: cloth, showsMark: false).overlay(scheme == .light ? Color.black.opacity(0.18) : .clear)
+            } else {
+              LinearGradient(colors: words == nil ? Self.rust : Self.plum, startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+          }
         }
       }
       .animation(.easeInOut(duration: 0.4), value: colour)
@@ -350,10 +360,10 @@ private struct GuideCard: View {
     .padding(.horizontal, 20)
   }
 
-  private var cover: some View {
+  private func cover(onCloth: Bool = false) -> some View {
     VStack(alignment: .leading, spacing: 6) {
       if let eyebrow = words?.eyebrow ?? handbook.shelves.sections.first(where: { $0.key == item.section })?.label {
-        Text(verbatim: eyebrow).font(.footnote.weight(.bold)).textCase(.uppercase).opacity(0.8)
+        Text(verbatim: eyebrow).font(.footnote.weight(.bold)).textCase(.uppercase).opacity(onCloth && scheme == .light ? 1 : 0.8)
       } else if item.kind == .guide {
         Eyebrow(text: "Hướng dẫn")
       } else {

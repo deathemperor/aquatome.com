@@ -123,8 +123,8 @@ struct PageView: View {
       .navigationTitle(item.name)
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
-        if lighter {
-          lighterBar
+        if guideBar {
+          guideToolbar
         } else {
           // The page the app draws shows its name under its photo: the bar's, once that has scrolled away.
           if native && pieces != nil {
@@ -181,12 +181,17 @@ struct PageView: View {
       }
   }
 
-  /// A guide's or a kind of kit's page the app draws in v2, with a photo at its head: a fish page's lighter top (the photo
-  /// under the bar and the status bar, iOS's back, one ⋯), and the owner's navigator on a long one. Every other page, and
-  /// the old look, keeps its top.
-  private var lighter: Bool {
+  /// Native guides, and equipment pages with their photo at the top, use one menu and the owner's navigator.
+  private var guideBar: Bool {
     guard #available(iOS 18, *), v2 else { return false }
-    guard item.kind == .guide || item.kind == .equipment, handbook.drawsItself(item), !onWeb else { return false }
+    return (item.kind == .guide || item.kind == .equipment && hasLeadPhoto)
+      && handbook.drawsItself(item) && !onWeb && !(tried && pieces == nil)
+  }
+
+  /// The lead photo, when there is one, extends under the navigation and status bars.
+  private var lighter: Bool { guideBar && hasLeadPhoto }
+
+  private var hasLeadPhoto: Bool {
     guard let first = pieces?.first else { return !tried && item.img != nil }
     if case .photo(_, _, _, _, _, _, _, true) = first { return true }
     return false
@@ -201,13 +206,14 @@ struct PageView: View {
   }
 
   /// The navigator, the owner's alone for now, once the page has come.
-  private var trying: PageNavigator? { account.owner.isOwner == true && lighter && pieces != nil ? navigator : nil }
+  private var trying: PageNavigator? { account.owner.isOwner == true && guideBar && pieces != nil ? navigator : nil }
+  private var onPhoto: Bool { lighter && !scrolled }
 
-  /// The lighter top's bar: iOS's back, then for the owner Mục lục; at the right one ⋯ holding save, share and the browser.
-  @ToolbarContentBuilder private var lighterBar: some ToolbarContent {
+  /// iOS's back, then for the owner Mục lục. The menu holds save, share and the browser.
+  @ToolbarContentBuilder private var guideToolbar: some ToolbarContent {
     if let trying, trying.long {
       ToolbarItem(placement: .topBarLeading) {
-        PageNavigatorTitle(nameInView: nameInView, onColour: !scrolled, onPhoto: !scrolled, navigator: trying, name: item.name)
+        PageNavigatorTitle(nameInView: nameInView, onColour: onPhoto, onPhoto: onPhoto, navigator: trying, name: item.name)
           // A width of its own, as a fish page's (`titleWidth` there): offered "up to", the bar gave it next to none.
           .frame(width: titleWidth + 20, alignment: .leading)
           .frame(width: titleWidth, alignment: .leading)
@@ -245,7 +251,7 @@ struct PageView: View {
       .accessibilityLabel(Text("Thêm"))
       .accessibilityIdentifier("page-more")
     }
-    .v2Glass(scrolled)
+    .v2Glass(!onPhoto)
   }
 
   /// White on a dark circle over the photo, in a 44-point tap area; past it, iOS's glass around it (`v2Glass`). A fish
@@ -254,13 +260,13 @@ struct PageView: View {
     Image(systemName: symbol)
       .font(.body.weight(.semibold))
       .dynamicTypeSize(...DynamicTypeSize.xLarge)
-      .foregroundStyle(scrolled ? Color.primary : Color.white)
+      .foregroundStyle(onPhoto ? Color.white : Color.primary)
       .frame(width: 44, height: 44)
       .background {
         if #available(iOS 26, *), postNeedsHeaderContrast {
           Circle().fill(Color(uiColor: FishBackContrast.ground))
         } else {
-          Circle().fill(.black.opacity(scrolled ? 0 : PageTop.ground(reduceTransparency: opaque)))
+          Circle().fill(.black.opacity(onPhoto ? PageTop.ground(reduceTransparency: opaque) : 0))
             .frame(width: PageTop.disc, height: PageTop.disc)
         }
       }
