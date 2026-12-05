@@ -98,7 +98,9 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
     /// A tool's short name, as its card on the site's tools page has it: what Tìm's tool tiles say. None from a site older
     /// than that, nor for the tools page itself.
     public var short: String? { rare?.short }
-    /// `of`, `card` and `short`, behind one reference: only breeds and tools have them, and every item is copied as a list
+    /// A glossary term's plain definition, as the site's related-term rows give it.
+    public var definition: String? { rare?.definition }
+    /// Infrequent fields behind one reference: every item is copied as a list
     /// scrolls, so held in each item they cost a fling through the fish about 2 MB (perf-budgets.json).
     private let rare: Rare?
     public var id: String { path }
@@ -106,16 +108,19 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
     /// Of `kind`, as a search narrowed to it or a list of it takes it: a video guide is a guide, and a video too.
     public func `is`(_ kind: Kind) -> Bool { self.kind == kind || (kind == .video && video != nil) }
 
-    enum CodingKeys: String, CodingKey { case kind, contentId = "id", name, sub, aka, path, img, imgBox, section, about, group, plant, video, parts, words, tax, from, of, card, short }
+    enum CodingKeys: String, CodingKey {
+      case kind, contentId = "id", name, sub, aka, path, img, imgBox, section, about, group, plant, video, parts, words, tax, from, of, card, short
+      case definition = "def"
+    }
 
     public init(kind: Kind, contentId: String? = nil, name: String, sub: String? = nil, aka: [String]? = nil, path: String, img: String? = nil,
                 imgBox: PhotoBox? = nil, facts: Facts = Facts(), section: String? = nil, about: [String] = [], group: String? = nil, plant: Plant? = nil,
                 video: Int? = nil, parts: Int? = nil, words: [String] = [], tax: [String]? = nil, from: [String] = [],
-                of: String? = nil, card: Facts? = nil, short: String? = nil) {
+                of: String? = nil, card: Facts? = nil, short: String? = nil, definition: String? = nil) {
       self.kind = kind; self.contentId = contentId; self.name = name; self.sub = sub; self.aka = aka; self.path = path; self.img = img
       box = PhotoBox.pack(imgBox); self.facts = facts; self.section = section; self.about = about; self.group = group; self.plant = plant
       self.video = video; self.parts = parts; self.words = words; self.tax = tax; self.from = from
-      self.rare = Rare(of: of, card: card, short: short)
+      self.rare = Rare(of: of, card: card, short: short, definition: definition)
     }
 
     public init(from decoder: any Decoder) throws {
@@ -142,7 +147,8 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
       from = ((try? c.decodeIfPresent([String].self, forKey: .from)) ?? nil) ?? []
       rare = Rare(of: (try? c.decodeIfPresent(String.self, forKey: .of)) ?? nil,
                   card: (try? c.decodeIfPresent(Facts.self, forKey: .card)) ?? nil,
-                  short: (try? c.decodeIfPresent(String.self, forKey: .short)) ?? nil)
+                  short: (try? c.decodeIfPresent(String.self, forKey: .short)) ?? nil,
+                  definition: (try? c.decodeIfPresent(String.self, forKey: .definition)) ?? nil)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -167,22 +173,24 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
       try c.encodeIfPresent(of, forKey: .of)
       try c.encodeIfPresent(card, forKey: .card)
       try c.encodeIfPresent(short, forKey: .short)
+      try c.encodeIfPresent(definition, forKey: .definition)
       try facts.encode(to: encoder)
     }
 
-    /// What a breed's or a tool's item has that others don't: none for an item with none of it.
+    /// Data present on breeds, tools and glossary terms.
     final class Rare: Sendable, Hashable {
       let of: String?
       let card: Facts?
       let short: String?
+      let definition: String?
 
-      init?(of: String?, card: Facts?, short: String?) {
-        guard of != nil || card != nil || short != nil else { return nil }
-        self.of = of; self.card = card; self.short = short
+      init?(of: String?, card: Facts?, short: String?, definition: String?) {
+        guard of != nil || card != nil || short != nil || definition != nil else { return nil }
+        self.of = of; self.card = card; self.short = short; self.definition = definition
       }
 
-      static func == (a: Rare, b: Rare) -> Bool { a.of == b.of && a.card == b.card && a.short == b.short }
-      func hash(into h: inout Hasher) { h.combine(of); h.combine(card); h.combine(short) }
+      static func == (a: Rare, b: Rare) -> Bool { a.of == b.of && a.card == b.card && a.short == b.short && a.definition == b.definition }
+      func hash(into h: inout Hasher) { h.combine(of); h.combine(card); h.combine(short); h.combine(definition) }
     }
   }
 

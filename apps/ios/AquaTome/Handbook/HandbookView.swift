@@ -274,7 +274,7 @@ struct Row: View {
 
   private var label: some View {
     HStack {
-      ItemRow(item: item)
+      ItemRow(item: item, showTermDefinition: inPanel)
       if chevron {
         Spacer()
         Image(systemName: "chevron.right").foregroundStyle(.tertiary)
@@ -301,11 +301,13 @@ struct StatusText: View {
 
 struct ItemRow: View {
   let item: HandbookIndex.Item
+  var showTermDefinition = false
   @Environment(\.dynamicTypeSize) private var size
 
   var body: some View {
     // At the accessibility text sizes, no picture: beside one, the name and the scientific name broke mid-word.
-    let pictured = !size.isAccessibilitySize
+    let relatedTerm = showTermDefinition && item.kind == .glossary
+    let pictured = !size.isAccessibilitySize && !relatedTerm
     let lengthInLine = !pictured && item.sub == nil && item.video != nil
     HStack(spacing: 12) {
       if pictured { picture }
@@ -313,7 +315,9 @@ struct ItemRow: View {
         Text(item.name).foregroundStyle(.primary)
         // A scientific name in italics; a video series' channel; else what it is (a video guide: a video, and its length
         // when there's no picture to show it on).
-        if let sub = item.subUnderName { Text(sub).font(.caption).italic(item.kind != .video).foregroundStyle(.secondary) }
+        if relatedTerm, let definition = item.definition {
+          Text(verbatim: definition).font(.caption).foregroundStyle(.secondary).lineLimit(size.isAccessibilitySize ? nil : 1)
+        } else if let sub = item.subUnderName { Text(sub).font(.caption).italic(item.kind != .video).foregroundStyle(.secondary) }
         else if lengthInLine, let s = item.video { Text(verbatim: "\(HandbookIndex.Kind.video.title) · \(clock(s))").font(.caption).foregroundStyle(.secondary) }
         else { Text(item.video != nil ? HandbookIndex.Kind.video.title : item.kindTitle).font(.caption).foregroundStyle(.secondary) }
       }

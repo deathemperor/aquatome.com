@@ -530,6 +530,7 @@ final class HandbookModel {
       if args.contains("-kit") { items += HandbookIndex.fixtureKits }
       // `-crab`: a crab among the fish pages, as the site lists about 90 that aren't fish (`fixtureCrab`).
       if args.contains("-crab") { items.append(HandbookIndex.fixtureCrab) }
+      if args.contains("-glossary-related") { items.append(HandbookIndex.fixtureRelatedTerm) }
       if args.contains("-tank-sea-slug") {
         items.append(.init(kind: .fish, contentId: "costasiella-kuroshimae", name: "Sên biển cừu lá",
                            path: "/vi/ca/sen-bien-cuu-la/", group: "other", tax: ["", "Costasiellidae", "Costasiella"]))
@@ -609,6 +610,7 @@ final class HandbookModel {
         : launch.contains("-long-part") ? HandbookIndex.fixturePagesWithLongParts
         : launch.contains("-long-guide") ? HandbookIndex.fixturePagesWithALongGuide
         : launch.contains("-lead-in-gallery") ? HandbookIndex.fixturePagesLeadInGallery
+        : launch.contains("-glossary-related") ? HandbookIndex.fixturePagesWithRelatedTerm
         : launch.contains("-crab") ? HandbookIndex.fixturePagesWithACrab : HandbookIndex.fixturePages
       // `-slow-pages`: a page that takes its time to be read.
       let slow = launch.contains("-slow-pages")
@@ -756,6 +758,23 @@ extension HandbookIndex {
 
   /// UI tests' crab among the fish pages (`-crab`; the owner's report of 15 Nov, the fiddler crab's page): its order a
   /// crab's, and the neon's page under its address and name (`fixturePagesWithACrab`).
+  static let fixtureRelatedTerm = Item(kind: .glossary, name: "Độ kiềm", path: "/vi/thuat-ngu/do-kiem/",
+                                       definition: "Khả năng trung hòa axit của nước.")
+  static let fixturePagesWithRelatedTerm: Data = {
+    var all = try! JSONSerialization.jsonObject(with: fixturePages) as! [String: Any]
+    var pages = all["pages"] as! [String: [String: Any]]
+    let path = "/vi/thuat-ngu/dem-ph/"
+    var blocks = pages[path]!["blocks"] as! [[String: Any]]
+    blocks.append(["t": "pages", "title": "Xem thêm", "paths": [fixtureRelatedTerm.path]])
+    pages[path]!["blocks"] = blocks
+    pages[fixtureRelatedTerm.path] = [
+      "v": 1, "kind": "glossary", "path": fixtureRelatedTerm.path, "title": fixtureRelatedTerm.name,
+      "blocks": [["t": "p", "c": ["Tiếng Anh: Alkalinity"]], ["t": "p", "c": [fixtureRelatedTerm.definition!]]],
+    ]
+    all["pages"] = pages
+    return try! JSONSerialization.data(withJSONObject: all)
+  }()
+
   static let fixtureCrab = Item(kind: .fish, contentId: "austruca-annulipes", name: "Cua đồng hồ", sub: "Austruca annulipes",
                                 path: "/vi/ca/cua-dong-ho/", group: "other", tax: ["Decapoda", "Ocypodidae", "Austruca"])
   static let fixturePagesWithACrab: Data = {
