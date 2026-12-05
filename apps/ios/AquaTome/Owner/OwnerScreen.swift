@@ -39,7 +39,7 @@ struct OwnerScreen: View {
     let shown = owner.isOwner == true && account.user != nil
     let draw = OwnerDraw(key: key, period: section?.period, working: working, run: run, send: send, open: { at = $0 },
                          item: { handbook.item(at: $0) ?? handbook.item(at: "/vi" + $0) }, site: owner.page)
-    let screen = ScrollViewReader { proxy in
+    let scroll = ScrollViewReader { proxy in
       ScrollView {
         VStack(alignment: .leading, spacing: 10) {
           if let problem {
@@ -78,7 +78,7 @@ struct OwnerScreen: View {
     .background {
       if overview { DashboardViewport { shortViewport = $0 } }
     }
-    .modifier(ClearUnderLargeTitle(ground: Color(.systemGroupedBackground), startsInline: compactOverview))
+    pageBar(scroll, startsInline: compactOverview)
     .navigationTitle(Text(verbatim: needs ? owner.dashboard?.tiles.first { $0.key == "needs" }?.label ?? "Needs you"
                           : key.isEmpty ? "Dashboard" : section?.title ?? owner.dashboard?.name(of: key) ?? ""))
     .navigationBarTitleDisplayMode(compactOverview ? .inline : .large)
@@ -124,13 +124,6 @@ struct OwnerScreen: View {
       Button(role: .destructive) { Task { _ = await send(a) } } label: { Text(verbatim: a.label) }
     }
     .ownerScreen("dashboard \(needs ? "needs" : key.isEmpty ? "home" : key)")
-    if keepsSolidChartBar {
-      screen
-        .toolbarBackground(Color(.systemGroupedBackground), for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-    } else {
-      screen
-    }
   }
 
   /// The Needs card's page: the overview's needs, read with it.
@@ -141,6 +134,21 @@ struct OwnerScreen: View {
   private var keepsSolidChartBar: Bool {
     if #available(iOS 27, *) { return false }
     return key == "tai-khoan" || key == "affiliate"
+  }
+
+  @ViewBuilder private func pageBar(_ content: some View, startsInline: Bool) -> some View {
+    let ground = Color(.systemGroupedBackground)
+    if #available(iOS 26, *), keepsSolidChartBar {
+      // Let iOS hold the fully expanded title at the scroll edge and fill the folded bar as the page scrolls under it.
+      content.toolbarBackground(ground, for: .navigationBar)
+    } else {
+      let faded = content.modifier(ClearUnderLargeTitle(ground: ground, startsInline: startsInline))
+      if keepsSolidChartBar {
+        faded.toolbarBackground(ground, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar)
+      } else {
+        faded
+      }
+    }
   }
 
   private var hasLoadedNeeds: Bool { needs && account.owner.dashboard != nil }
