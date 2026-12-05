@@ -17,9 +17,9 @@ struct PageView: View {
   @Environment(HandbookModel.self) private var handbook
   @Environment(\.openScreen) private var openScreen
   @Environment(ChatStore.self) private var chat
-  @Environment(\.v2PostClose) private var closePost
   @Environment(AccountModel.self) private var account
   @Environment(\.colorScheme) private var scheme
+  @Environment(\.v2IsPost) private var isPost
   @Environment(\.dynamicTypeSize) private var size
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.accessibilityReduceTransparency) private var opaque
@@ -55,10 +55,18 @@ struct PageView: View {
   var body: some View {
     // A taxon or origin page: the app's shelf of the fish it lists (HandbookShelves.page(at:)); the web page if the
     // index no longer has it.
-    if item.kind == .taxon || item.kind == .origin, let shelf = handbook.shelves.page(at: item.path) {
-      TaxaShelf(page: shelf)
-    } else {
-      page
+    Group {
+      if item.kind == .taxon || item.kind == .origin, let shelf = handbook.shelves.page(at: item.path) {
+        TaxaShelf(page: shelf)
+      } else {
+        page
+      }
+    }
+    .background {
+      if isPost {
+        PostBack(appearance: .init(backed: postNeedsHeaderContrast, scrolled: scrolled, titleVisible: !nameInView))
+          .frame(width: 0, height: 0)
+      }
     }
   }
 
@@ -114,18 +122,6 @@ struct PageView: View {
       // page in the back button's list.
       .navigationTitle(item.name)
       .navigationBarTitleDisplayMode(.inline)
-      // A Hôm nay post's ✕ (v2), after the page's buttons: a toolbar applied inside theirs comes after them. On the lighter
-      // top, on its dark disc over the photo (a fish post's is in iOS's glass at rest from iOS 26).
-      .v2PostCloseButton(lighter ? nil : closePost)
-      .toolbar(when: lighter && closePost != nil) {
-        ToolbarItem(placement: .topBarTrailing) {
-          Button { closePost?() } label: { round("xmark") }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Đóng"))
-            .accessibilityIdentifier("v2-close-post")
-        }
-        .v2Glass(scrolled)
-      }
       .toolbar {
         if lighter {
           lighterBar
@@ -196,6 +192,14 @@ struct PageView: View {
     return false
   }
 
+  /// On iOS 26 light the native glass can be pale enough to hide the close mark over the guide's photo.
+  private var postNeedsHeaderContrast: Bool {
+    guard isPost, lighter, !scrolled, scheme == .light else { return false }
+    if #available(iOS 27, *) { return false }
+    if #available(iOS 26, *) { return true }
+    return false
+  }
+
   /// The navigator, the owner's alone for now, once the page has come.
   private var trying: PageNavigator? { account.owner.isOwner == true && lighter && pieces != nil ? navigator : nil }
 
@@ -253,8 +257,12 @@ struct PageView: View {
       .foregroundStyle(scrolled ? Color.primary : Color.white)
       .frame(width: 44, height: 44)
       .background {
-        Circle().fill(.black.opacity(scrolled ? 0 : PageTop.ground(reduceTransparency: opaque)))
-          .frame(width: PageTop.disc, height: PageTop.disc)
+        if #available(iOS 26, *), postNeedsHeaderContrast {
+          Circle().fill(Color(uiColor: FishBackContrast.ground))
+        } else {
+          Circle().fill(.black.opacity(scrolled ? 0 : PageTop.ground(reduceTransparency: opaque)))
+            .frame(width: PageTop.disc, height: PageTop.disc)
+        }
       }
       .contentShape(Circle())
   }
@@ -295,20 +303,6 @@ struct PageView: View {
     if item.kind == .fish, let card = item.card, card.any { return FactsCard(facts: card, inPage: inPage) }
     if item.kind == .plant, let plant = item.plant, plant.any { return FactsCard(facts: .init(), plant: plant, inPage: inPage) }
     return nil
-  }
-}
-
-private extension View {
-  /// A toolbar's items only when `on`, after the view's other toolbars' items; on iOS 26 a fixed space first, so the bar's
-  /// glass doesn't draw them in one capsule with the others (as a fish post's ✕, `Species.swift`).
-  @ViewBuilder func toolbar<C: ToolbarContent>(when on: Bool, @ToolbarContentBuilder _ content: () -> C) -> some View {
-    if !on {
-      self
-    } else if #available(iOS 26, *) {
-      toolbar { ToolbarSpacer(.fixed, placement: .topBarTrailing); content() }
-    } else {
-      toolbar(content: content)
-    }
   }
 }
 

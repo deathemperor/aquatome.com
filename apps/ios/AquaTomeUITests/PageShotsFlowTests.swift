@@ -28,10 +28,10 @@ final class PageShotsFlowTests: XCTestCase {
   func testAPlant() { shoot("plant-light", "rotala", "Rotala đỏ") }
   func testAGuide() { shoot("guide-light", "nuoi ca neon", "Nuôi cá neon trong bể nhỏ") }
   func testAVideoSeries() { shoot("series-light", "reu hai tu a", "Rêu hại từ A đến Z") }
-  func testASearch() { shootSearch("search-light") }
-  func testASearchInTheDark() { shootSearch("search-dark", dark: true) }
-  func testASearchInTheLargestText() { shootSearch("search-largest-light", size: largest) }
-  func testASearchInTheLargestTextInTheDark() { shootSearch("search-largest-dark", dark: true, size: largest) }
+  func testASearch() { shootSearch("search-light", more: ["-familiar", "5"]) }
+  func testASearchInTheDark() { shootSearch("search-dark", dark: true, more: ["-familiar", "5"]) }
+  func testASearchInTheLargestText() { shootSearch("search-largest-light", size: largest, more: ["-familiar", "5"]) }
+  func testASearchInTheLargestTextInTheDark() { shootSearch("search-largest-dark", dark: true, size: largest, more: ["-familiar", "5"]) }
   // The lights in v2, the look the owner's app opens in.
   func testTheLightsTab() { shootLights("lights-light") }
   func testTheLightsTabInTheDark() { shootLights("lights-dark", dark: true) }
@@ -213,7 +213,12 @@ final class PageShotsFlowTests: XCTestCase {
   func testTheTitlesInTheLargestTextInTheDark() { shootTitles("titles-largest-dark", dark: true, size: largest) }
 
   // Three to a page (`-search-page`), so "Xem thêm kết quả" shows on the first screen, as it does under 200 rows.
-  func testASearchFindingMoreThanItLists() { shootSearch("search-more-light", more: ["-search-page", "3"]) }
+  func testASearchFindingMoreThanItLists() {
+    shootSearch("search-more-light", more: ["-search-page", "3", "-familiar", "6"]) { app in
+      app.buttons["kind-fish"].tap()
+      return app.staticTexts["more-note"]
+    }
+  }
   func testAKindASearchFindsNoneOf() { shootSearch("search-none-of-kind-light", typing: "do", then: noneOfPlants) }
   func testAKindASearchFindsNoneOfInTheLargestText() {
     shootSearch("search-none-of-kind-largest-light", size: largest, typing: "do", then: noneOfPlants)
@@ -307,6 +312,16 @@ final class PageShotsFlowTests: XCTestCase {
     snap("tank-sand-without-dimensions")
     XCTAssertTrue(hasSandBand(sand.screenshot().image), "sand must show in the fallback tank drawing")
     XCTAssertFalse(hasSandBand(empty.screenshot().image), "the tank with no substrate has no band")
+  }
+
+  @MainActor func testTheTankRowShowsAnUnknownSubstrateInItsFacts() {
+    let app = launch(dark: false, ["-seed-tanks", "row-compatibility"], look: .v2)
+    app.openTab("Bể của tôi")
+    let row = app.buttons["tank"].firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    snap("tank-unknown-substrate")
+    XCTAssertTrue(row.label.contains("64,8 lít · akadama"), row.label)
+    XCTAssertNotEqual(row.value as? String, "akadama", "the visible fact already reads the substrate")
   }
 
   private func hasSandBand(_ image: UIImage) -> Bool {
@@ -447,7 +462,7 @@ final class PageShotsFlowTests: XCTestCase {
 
   /// v2's glass tab bar over a page's text (the owner's report of 15 Nov: the fiddler crab's page, opened from Tìm, had its
   /// summary under the bar, bent by the glass): a page opened from each of the five tabs, each scrolled until its text
-  /// reaches the bar. Hôm nay's fish of the day, Khám phá's first guide, Bể của tôi's tank, the Đèn tab itself, and the
+  /// reaches the bar. Hôm nay's own feed (a post has no tab bar), Khám phá's first guide, Bể của tôi's tank, the Đèn tab itself, and the
   /// neon's page from a search. A shot where a page didn't open shows where it stopped, for the shots to say so.
   private func shootBarOverText(_ name: String, dark: Bool = false) {
     let app = launch(dark: dark, size: nil, ["-seed-tanks", "life"], look: .v2)
@@ -467,11 +482,8 @@ final class PageShotsFlowTests: XCTestCase {
       add(a)
     }
     let page = app.descendants(matching: .any)["v2-species"]
-    let fish = app.buttons["v2-fish-of-the-day"]
-    if fish.waitForExistence(timeout: 10) {
-      fish.tap()
-      _ = page.waitForExistence(timeout: 5)
-    }
+    // Hôm nay's own feed: a post has no tab bar (spec-post-push.md).
+    _ = app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10)
     shot("hom-nay")
     app.openTab("Khám phá")
     let guide = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
@@ -968,7 +980,8 @@ final class PageShotsFlowTests: XCTestCase {
   /// `then`, after typing, gives what shows once the screen is there: a result row unless it says otherwise.
   private func shootSearch(_ name: String, dark: Bool = false, size: String? = nil, more: [String] = [], typing query: String = "ca\n",
                            then: ((XCUIApplication) -> XCUIElement)? = nil) {
-    let app = launch(dark: dark, size: size, more)
+    let app = launch(dark: dark, size: size, more, look: .v2)
+    app.openTab("Tìm kiếm")
     let field = app.searchFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 5), "no search field")
     field.tap()
