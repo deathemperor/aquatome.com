@@ -173,7 +173,9 @@ final class GuideTopFlowTests: XCTestCase {
     XCTAssertTrue(title.waitForExistence(timeout: 5), "no Mục lục on a long guide with no head photo")
     XCTAssertLessThan(title.frame.minX - bar.buttons.element(boundBy: 0).frame.maxX, 24, "Mục lục isn't beside the back button")
     let page = app.descendants(matching: .any)["native-page"].firstMatch
-    XCTAssertGreaterThanOrEqual(page.frame.minY, bar.frame.maxY - 1, "a page with no head photo under the bar")
+    let heading = page.staticTexts["Nuôi cá neon trong bể nhỏ"].firstMatch
+    XCTAssertTrue(heading.isHittable, "the guide's heading is out of view")
+    XCTAssertGreaterThanOrEqual(heading.frame.minY, bar.frame.maxY - 1, "the guide's heading starts under the bar")
     let screenshot = XCTAttachment(screenshot: app.screenshot())
     screenshot.name = "guide-without-lead"
     screenshot.lifetime = .keepAlways
@@ -184,6 +186,14 @@ final class GuideTopFlowTests: XCTestCase {
     let save = app.buttons["Lưu để đọc sau"], share = app.buttons["Chia sẻ"], web = app.buttons["Mở trong trình duyệt"]
     XCTAssertTrue(save.waitForExistence(timeout: 3), "no save in the ⋯")
     XCTAssertTrue(share.exists && web.exists, "not share and the browser in the ⋯")
+    let menu = XCTAttachment(screenshot: app.screenshot())
+    menu.name = "guide-without-lead-menu"
+    menu.lifetime = .keepAlways
+    add(menu)
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.58)).tap()
+    app.pageBack.tap()
+    XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch.isHittable,
+                  "Back didn't return to the guide shelf")
   }
 
   /// From Hôm nay, the owner: the guide's card opens the same top, the post's ✕ (iOS's back) with Mục lục beside it, and
