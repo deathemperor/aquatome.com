@@ -608,6 +608,7 @@ final class HandbookModel {
         : launch.contains("-long-page") ? HandbookIndex.fixturePagesLong
         : launch.contains("-long-part") ? HandbookIndex.fixturePagesWithLongParts
         : launch.contains("-long-guide") ? HandbookIndex.fixturePagesWithALongGuide(lead: !launch.contains("-no-lead"))
+        : launch.contains("-guide-cover-next") ? HandbookIndex.fixturePagesWithNextGuide
         : launch.contains("-lead-in-gallery") ? HandbookIndex.fixturePagesLeadInGallery
         : launch.contains("-crab") ? HandbookIndex.fixturePagesWithACrab : HandbookIndex.fixturePages
       // `-slow-pages`: a page that takes its time to be read.
@@ -880,6 +881,20 @@ extension HandbookIndex {
     all["pages"] = pages
     return try! JSONSerialization.data(withJSONObject: all)
   }
+
+  static let fixturePagesWithNextGuide: Data = {
+    var all = try! JSONSerialization.jsonObject(with: fixturePages) as! [String: Any]
+    var pages = all["pages"] as! [String: Any]
+    let path = "/vi/huong-dan/cach-han-che-reu-hai/"
+    var guide = pages[path] as! [String: Any]
+    var blocks = guide["blocks"] as! [[String: Any]]
+    blocks.append(["t": "pages", "title": "Bài tiếp theo", "paths": ["/vi/huong-dan/nuoi-ca-neon/"]])
+    guide["blocks"] = blocks
+    pages[path] = guide
+    all["pages"] = pages
+    return try! JSONSerialization.data(withJSONObject: all)
+  }()
+
   /// Performance tests (`-long-page`): the fixture's pages, the neon's with its text twelve times over, a long page.
   static let fixturePagesLong: Data = {
     var all = try! JSONSerialization.jsonObject(with: fixturePages) as! [String: Any]

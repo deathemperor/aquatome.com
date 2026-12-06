@@ -231,6 +231,14 @@ final class GuideTopFlowTests: XCTestCase {
   }
 
   func testASetupGuideShowsItsCoverOnItsList() throws {
+    try captureSetupGuideCover("light")
+  }
+
+  func testASetupGuideShowsItsCoverOnItsListInDark() throws {
+    try captureSetupGuideCover("dark", "-dark")
+  }
+
+  private func captureSetupGuideCover(_ variant: String, _ args: String...) throws {
     let index = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json")
     try Data(#"""
       {"version":1,"lang":"vi","items":[
@@ -241,6 +249,7 @@ final class GuideTopFlowTests: XCTestCase {
     defer { try? FileManager.default.removeItem(at: index) }
 
     let app = launch("-index-file", index.path)
+    app.launchArguments += args
     app.launchForFlow()
     app.openTab("Khám phá")
     let setup = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Set bể")).firstMatch
@@ -249,25 +258,26 @@ final class GuideTopFlowTests: XCTestCase {
     XCTAssertTrue(app.navigationBars["Set bể"].waitForExistence(timeout: 5), "not the Set bể list")
     let guide = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Set bể thủy sinh đầu tiên")).firstMatch
     XCTAssertTrue(guide.isHittable, "no photo-less guide in the list")
-    capture(app, "guide-cover-setup-list")
+    capture(app, "guide-cover-setup-list-\(variant)")
   }
 
-  func testARelatedGuideShowsItsCoverInTheArticle() {
-    let app = launch("-equipment")
+  func testAReadNextGuideShowsItsCoverAtTheFootOfAGuide() {
+    let app = launch("-guide-cover-next")
     app.launchForFlow()
     app.openTab("Tìm kiếm")
     let search = app.searchFields.firstMatch
     XCTAssertTrue(search.waitForExistence(timeout: 5), "no search field")
     search.tap()
-    search.typeText("loc")
+    search.typeText("reu hai")
     let result = app.descendants(matching: .any).matching(identifier: "item")
-      .matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Lọc", "Lọc,")).firstMatch
-    XCTAssertTrue(result.waitForExistence(timeout: 5), "no Lọc article")
+      .matching(NSPredicate(format: "label BEGINSWITH %@", "Cách hạn chế rêu hại")).firstMatch
+    XCTAssertTrue(result.waitForExistence(timeout: 5), "no algae guide")
     result.tap()
     let page = app.descendants(matching: .any)["native-page"].firstMatch
-    XCTAssertTrue(page.waitForExistence(timeout: 8), "the Lọc article didn't open")
+    XCTAssertTrue(page.waitForExistence(timeout: 8), "the algae guide didn't open")
     let next = page.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
-    XCTAssertTrue(app.scrolledDown(to: next).isHittable, "no related guide at the foot of the article")
+    revealCover(next, in: app)
+    XCTAssertTrue(page.staticTexts["Bài tiếp theo"].isHittable, "the read-next heading isn't visible")
     capture(app, "guide-cover-read-next")
   }
 
@@ -334,8 +344,19 @@ final class GuideTopFlowTests: XCTestCase {
     XCTAssertTrue(app.scrolledDown(to: guide).isHittable, "no photo-less Hôm nay guide")
     capture(app, "guide-cover-hom-nay-\(variant)")
     app.openTab("Khám phá")
-    XCTAssertTrue(app.scrolledDown(to: guide).isHittable, "no photo-less Khám phá guide")
+    revealCover(guide, in: app)
     capture(app, "guide-cover-kham-pha-\(variant)")
+  }
+
+  private func revealCover(_ guide: XCUIElement, in app: XCUIApplication) {
+    XCTAssertTrue(app.scrolledDown(to: guide).isHittable, "no guide cover")
+    let clearOfTabBar = app.frame.maxY - 112
+    let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.53, dy: 0.74))
+    let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.53, dy: 0.58))
+    repeatUntil(guide.frame.maxY <= clearOfTabBar, times: 5) {
+      start.press(forDuration: 0.05, thenDragTo: end)
+    }
+    XCTAssertLessThanOrEqual(guide.frame.maxY, clearOfTabBar, "the guide cover is under the tab bar")
   }
 
   private func capture(_ app: XCUIApplication, _ name: String) {
