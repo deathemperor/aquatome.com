@@ -37,7 +37,7 @@ final class FishIdFlowTests: XCTestCase {
   func testThePrivacyPolicyOpensInTheBrowserAndTheScreenStays() {
     let app = launch()
     openTool(app)
-    let policy = app.buttons["Chính sách bảo mật"]
+    let policy = element(app, "Chính sách bảo mật")
     repeatUntil(policy.exists && policy.isHittable, times: 6) { app.swipeUp() }
     policy.tap()
     let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
