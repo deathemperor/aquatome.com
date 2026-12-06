@@ -218,6 +218,59 @@ final class GuideTopFlowTests: XCTestCase {
     XCTAssertEqual(bar.buttons.element(boundBy: 0).identifier, "BackButton", "the bar's first button isn't iOS's back")
   }
 
+  func testTheGuideCoverInContextInLight() {
+    captureGuideCovers("light")
+  }
+
+  func testTheGuideCoverInContextInDark() {
+    captureGuideCovers("dark", "-dark")
+  }
+
+  func testTheGuideCoverInContextAtTheLargestText() {
+    captureGuideCovers("ax5", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
+  }
+
+  func testASetupGuideShowsItsCoverOnItsList() throws {
+    let index = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json")
+    try Data(#"""
+      {"version":1,"lang":"vi","items":[
+        {"kind":"guide","name":"Set bể thủy sinh đầu tiên","path":"/vi/huong-dan/set-be-thuy-sinh-dau-tien/","section":"setup"},
+        {"kind":"guide","name":"Chọn nền cho bể trồng cây","path":"/vi/huong-dan/chon-nen-cho-be-trong-cay/","section":"setup"}
+      ],"labels":{"section":{"setup":"Set bể"}}}
+      """#.utf8).write(to: index)
+    defer { try? FileManager.default.removeItem(at: index) }
+
+    let app = launch("-index-file", index.path)
+    app.launchForFlow()
+    app.openTab("Khám phá")
+    let setup = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Set bể")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: setup).isHittable, "no Set bể guide shelf")
+    setup.tap()
+    XCTAssertTrue(app.navigationBars["Set bể"].waitForExistence(timeout: 5), "not the Set bể list")
+    let guide = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Set bể thủy sinh đầu tiên")).firstMatch
+    XCTAssertTrue(guide.isHittable, "no photo-less guide in the list")
+    capture(app, "guide-cover-setup-list")
+  }
+
+  func testARelatedGuideShowsItsCoverInTheArticle() {
+    let app = launch("-equipment")
+    app.launchForFlow()
+    app.openTab("Tìm kiếm")
+    let search = app.searchFields.firstMatch
+    XCTAssertTrue(search.waitForExistence(timeout: 5), "no search field")
+    search.tap()
+    search.typeText("loc")
+    let result = app.descendants(matching: .any).matching(identifier: "item")
+      .matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Lọc", "Lọc,")).firstMatch
+    XCTAssertTrue(result.waitForExistence(timeout: 5), "no Lọc article")
+    result.tap()
+    let page = app.descendants(matching: .any)["native-page"].firstMatch
+    XCTAssertTrue(page.waitForExistence(timeout: 8), "the Lọc article didn't open")
+    let next = page.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: next).isHittable, "no related guide at the foot of the article")
+    capture(app, "guide-cover-read-next")
+  }
+
   /// iOS's edge swipe goes back from a guide at rest, over its photo, and scrolled; slow and quick.
   func testAnEdgeSwipeGoesBackFromAGuideAtRestAndScrolled() {
     // With animations on: iOS's swipe doesn't go back without them.
@@ -271,6 +324,25 @@ final class GuideTopFlowTests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults", "-v2", "YES"] + more
     return app
+  }
+
+  private func captureGuideCovers(_ variant: String, _ args: String...) {
+    let app = launch("-plan", "-today", "2026-11-14")
+    app.launchArguments += args
+    app.launchForFlow()
+    let guide = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: guide).isHittable, "no photo-less Hôm nay guide")
+    capture(app, "guide-cover-hom-nay-\(variant)")
+    app.openTab("Khám phá")
+    XCTAssertTrue(app.scrolledDown(to: guide).isHittable, "no photo-less Khám phá guide")
+    capture(app, "guide-cover-kham-pha-\(variant)")
+  }
+
+  private func capture(_ app: XCUIApplication, _ name: String) {
+    let screenshot = XCTAttachment(screenshot: app.screenshot())
+    screenshot.name = name
+    screenshot.lifetime = .keepAlways
+    add(screenshot)
   }
 
   /// Signed in as the owner (the stand-in Apple's, `-fake-owner`), on Hôm nay.
