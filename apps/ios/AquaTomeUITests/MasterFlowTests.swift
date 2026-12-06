@@ -343,20 +343,21 @@ final class MasterFlowTests: XCTestCase {
 
   // MARK: Codex's second read (17 Nov): each fails without its fix
 
-  func testSigningOutBetweenTheLampsOnAndItsColourSendsNoColour() {
-    // The lamp's colour waits 30 s after its "on" (a debug launch argument): the owner signs out once "on" has gone. It
-    // used to be checked once, before the lamp's first recording.
-    let app = launch(["-lamp-colour-wait", "30"])
+  @MainActor func testSigningOutBetweenTheLampsOnAndItsColourSendsNoColour() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch(["-lamp-colour-gated", "-test-gates", gates.path])
     make(app, end: "60")
     tap(app, "master-start")
     expect(app, "master-lamp-sent", contains: "on", timeout: 20)
     // The plugs' steps (CO2, then the fan) gone too, so the sign-out stops only the colour (Codex, 17 Nov: a fan step
     // not sent yet said "Chưa gửi" rightly).
     expect(app, "master-log", contains: "switch_3 off", timeout: 20)
+    expect(app, "master-lamp-asked", lacks: "white")
     app.openAccount()
     app.scrollToAndTap("sign-out")
     XCTAssertTrue(app.signedOut(), "still signed in")
-    RunLoop.current.run(until: Date().addingTimeInterval(35))
+    gates.open("lamp-colour")
     app.signInWithStandInApple()
     app.openTab("Đèn")
     // Its "on" went, so the card says the lamp is on and its colour didn't follow, never that nothing was sent (the
