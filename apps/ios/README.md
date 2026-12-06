@@ -317,6 +317,8 @@ The handbook flows check mixed searches in Tìm. Each kind shows up to three mat
   and waits for one of GitHub's five Macs; the run's notice "Flows by job" names what each ran. Job `perf` (with the kit's tests and the translations) runs on every ready
   pull request; job `kit` runs the kit's tests nightly, when `perf` doesn't. Until 2026-11-05 a pull request also ran
   every flow its change could reach, one to two and a half hours of GitHub's Macs: the owner chose this instead.
+  The species-page flows cover credit placement and its jump to Sources, missing fish and plant documents, the browser
+  menu, and a chat link that keeps its heading in the web fallback.
 - **Every flow** runs on main after merges, every night at 02:30 Vietnam time on main (without `perf`: each change was
   measured by its pull request's run), by hand (Actions → "iOS app: build and tests" → Run workflow), and on a pull
   request labelled `ios-full`: in ten jobs, packed by their time, and `flows-to-run.py --test` fails when one would hold
