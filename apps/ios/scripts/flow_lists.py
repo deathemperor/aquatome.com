@@ -21,11 +21,11 @@ HANDBOOK = ['HandbookFlowTests', 'FactsCardFlowTests', 'ReadingFlowTests', 'Nati
 # classes that run never reached before GitHub's 120 minutes stopped two of its jobs (OwnerFlowTests, PhotoGridFlowTests,
 # PhotoViewerFlowTests, WholePhotoFlowTests, ViAtRootFlowTests), the nightly run on fec4f1526 of 2026-11-16
 # (43775012611). A class counts this for each test its file declares, so it grows as tests are added; a class not named
-# here counts FLOW_SECONDS a test.
+# here counts FLOW_SECONDS a test. NativePageFlowTests: 29 flows averaged 30.41 s on GitHub on 29 Nov (46310754190).
 TEST_SECONDS = {'AccountFlowTests': 63, 'AppIconFlowTests': 30, 'AppLinkFlowTests': 42, 'BrowseShelvesFlowTests': 40,
                 'ChatFlowTests': 63, 'FactsCardFlowTests': 23, 'FishIdFlowTests': 46,
                 'FishPageEdgeSwipeFlowTests': 238, 'GuideEdgeSwipeFlowTests': 217, 'GuideTopFlowTests': 48,
-                'HandbookFlowTests': 26, 'LightFlowTests': 88, 'MasterFlowTests': 246, 'NativePageFlowTests': 39,
+                'HandbookFlowTests': 26, 'LightFlowTests': 88, 'MasterFlowTests': 246, 'NativePageFlowTests': 31,
                 'OfflineFlowTests': 50, 'OnePageFlowTests': 138, 'OwnerFlowTests': 57, 'PageShotsFlowTests': 56,
                 'PhotoGridFlowTests': 39, 'PhotoViewerFlowTests': 59, 'PlugFlowTests': 73,
                 'PostEdgeSwipeFlowTests': 208, 'ProfilePictureFlowTests': 49, 'ReaderPostFlowTests': 68,
@@ -87,6 +87,7 @@ SHOTS = {
               'testTheOwnersNeedsInTheLargestText',
               'testTheOwnersDashboardWithNothingToDo', 'testTheOwnersDashboardWithNothingToDoInTheDark', 'testTheDailyReportsDelivery', 'testAnOwnersSection',
               'testAnOwnersSectionInTheDark', 'testAnOwnersSectionInTheLargestText', 'testTheOwnersComments',
+              'testTheOwnersReaders',
               'testTheOwnersCommentsInTheDark', 'testTheOwnersCommentsInTheLargestText', 'testTheDailyReportsSettings'],
     # v2's Hôm nay, its fish of the day's page and Khám phá; its glass bar over a page's text, a page from each tab; and
     # its big titles, headers and chips, each tab at rest and scrolled with two groups' pages.

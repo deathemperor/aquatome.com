@@ -1140,14 +1140,14 @@ final class V2FlowTests: XCTestCase {
     XCTAssertEqual(XCTWaiter.wait(for: [sent], timeout: 10), .completed, "not sent: \(received.label)")
   }
 
-  /// With only its photo and name there (its text hasn't come), a page fits the screen: that isn't read to the end.
+  /// A fish's page whose text hasn't come (the site's page in its place) and is left unread isn't read to the end.
   func testAFishsPageOpenedAndLeftUnreadReportsNoDepthPastTheScreen() {
     let app = launch("-site-telemetry", "-pages-later", "-v2", "YES")
     app.launchForFlow()
     let card = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(card.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     card.tap()
-    XCTAssertTrue(app.buttons["v2-retry"].waitForExistence(timeout: 5), "its text came")
+    XCTAssertTrue(app.descendants(matching: .any)["page"].waitForExistence(timeout: 8), "its text came")
     XCUIDevice.shared.press(.home)
     let states = [XCUIApplication.State.runningBackground, .runningBackgroundSuspended].map { NSNumber(value: $0.rawValue) }
     let gone = expectation(for: NSPredicate(format: "state IN %@", states), evaluatedWith: app)
@@ -1160,22 +1160,105 @@ final class V2FlowTests: XCTestCase {
     }
   }
 
-  /// A fish's page that didn't come says so, with the handbook online too, and "Thử lại" reads it. Opened from Hôm nay: a
-  /// link brings Khám phá in front, which reads the whole index first, so its page would come.
-  func testAFishsPageThatDidntComeSaysSoAndTriesAgain() {
-    let app = launch("-pages-later", "-v2", "YES")
+  /// A fish's page the app can't draw (the index doesn't say it draws fish): the site's page, as v1 showed it, under v1's
+  /// bar, not a line saying it didn't come (the v2 Lab, 15 Nov: the old look's switch goes on Thu 19, and this was only
+  /// v1's). Before: "Không tải được trang. Kiểm tra kết nối mạng." and "Thử lại". Opened from Hôm nay: a link brings Khám
+  /// phá in front, which reads the whole index first.
+  func testAFishsPageTheAppCantDrawShowsTheSitesPage() {
+    let app = launch("-pages-count", "1", "-v2", "YES")
     app.launchForFlow()
     let card = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(card.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     card.tap()
-    let again = app.buttons["v2-retry"]
-    XCTAssertTrue(again.waitForExistence(timeout: 5), "nothing says the page didn't come")
-    // Trying again reads the index, which says the pages (`-pages-later`).
-    again.tap()
-    XCTAssertTrue(again.waitForNonExistence(timeout: 5), "trying again didn't read it")
-    // Not only the spinner in its place.
-    Thread.sleep(forTimeInterval: 1)
-    XCTAssertFalse(again.exists, "trying again didn't read it")
+    XCTAssertTrue(app.descendants(matching: .any)["page"].waitForExistence(timeout: 8), "not the site's page")
+    // A web view's first start can take a while on a slow runner.
+    let standIn = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "/vi/ca/")).firstMatch
+    XCTAssertTrue(standIn.waitForExistence(timeout: 15), "not the stand-in page")
+    XCTAssertFalse(app.buttons["Thử lại"].exists, "“Thử lại” over the site's page")
+    XCTAssertFalse(app.descendants(matching: .any)["v2-species"].exists, "v2's fish page behind it")
+
+    app.leavePage()
+    app.openTab("Tìm kiếm")
+    let field = app.searchFields.firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 5), "no search field")
+    field.tap()
+    field.typeText("Rotala")
+    let plant = app.descendants(matching: .any).matching(identifier: "item")
+      .matching(NSPredicate(format: "label CONTAINS[c] %@", "Rotala")).firstMatch
+    XCTAssertTrue(plant.waitForExistence(timeout: 8), "the plant is missing from Tìm")
+    plant.tap()
+    let plantWebPage = app.webViews.staticTexts["/vi/cay/rotala-do/"].firstMatch
+    XCTAssertTrue(plantWebPage.waitForExistence(timeout: 15), "the plant didn't open the website")
+    app.leavePage()
+    XCTAssertTrue(plant.waitForExistence(timeout: 5), "Back didn't restore the search result")
+  }
+
+  func testAFishWhoseWebFallbackFailsIsNotInRecentReads() {
+    let app = launch("-pages-count", "1", "-unavailable-web-page", "-v2", "YES")
+    app.launchForFlow()
+    let card = app.buttons["v2-fish-of-the-day"]
+    XCTAssertTrue(card.waitForExistence(timeout: 10))
+    card.tap()
+    XCTAssertTrue(app.staticTexts["page-status"].waitForExistence(timeout: 10), "no failed web page")
+    app.leavePage()
+    app.openTab("Tìm kiếm")
+    XCTAssertTrue(app.buttons["tool-fish-id"].waitForExistence(timeout: 8), "not on Tìm")
+    XCTAssertFalse(app.descendants(matching: .any)["recent"].exists, "the failed page was counted as read")
+  }
+
+  /// What only v1's fish page had, on v2's (the v2 Lab, 15 Nov, before the old look's switch goes): whose text the page
+  /// is above the care text, its update date in sources, and "Mở trong trình duyệt" in the ⋯ after "Chia sẻ".
+  func testAFishsPageHasWhatOnlyV1sHad() {
+    let app = openNeon()
+    let card = app.descendants(matching: .any)["facts-card"].firstMatch
+    XCTAssertTrue(card.waitForExistence(timeout: 5), "no figures")
+    let credit = app.descendants(matching: .any)["v2-page-credit"].firstMatch
+    reveal(app, credit)
+    XCTAssertTrue(credit.label.hasPrefix("Dịch và tổng hợp từ Seriously Fish"), "not the page's credit: \(credit.label)")
+    XCTAssertGreaterThan(credit.frame.minY, card.frame.maxY, "the credit isn't under the figures")
+    let photos = app.descendants(matching: .any)["v2-photos-row"].firstMatch
+    XCTAssertTrue(photos.exists, "no photo strip")
+    XCTAssertGreaterThanOrEqual(credit.frame.minY, photos.frame.maxY, "the credit is in the photo area")
+    let care = app.staticTexts["Tóm tắt nhanh"].firstMatch
+    XCTAssertTrue(care.exists, "no care text")
+    XCTAssertLessThanOrEqual(credit.frame.maxY, care.frame.minY, "the credit is after the care text")
+    XCTAssertFalse(credit.label.contains("Cập nhật"), "the credit still includes the update date")
+    // The trust card exposes one accessibility label for the figures’ sources. The lifespan belongs there.
+    let trust = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
+                                                     "Các nguồn ghi khác nhau", "Tuổi thọ")).firstMatch
+    XCTAssertTrue(trust.waitForExistence(timeout: 5), "the lifespan is missing from the sources")
+    let onCard = card.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Tuổi thọ")).firstMatch
+    XCTAssertFalse(onCard.exists, "the lifespan is on the figures card")
+    let screenshot = XCUIScreen.main.screenshot()
+    let pixels = Pixels(screenshot)
+    let frame = credit.frame
+    let surface = pixels.at(frame.minX - 6, frame.midY)
+    XCTAssertGreaterThanOrEqual(pixels.contrast(in: frame, against: surface), 4.5, "the text credit needs 4.5:1 contrast")
+    let creditShot = XCTAttachment(screenshot: screenshot)
+    creditShot.name = "shot-v2-fish-credit"
+    creditShot.lifetime = .keepAlways
+    add(creditShot)
+    credit.tap()
+    let sources = app.staticTexts["Nguồn"].firstMatch
+    let visible = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: sources)
+    XCTAssertEqual(XCTWaiter().wait(for: [visible], timeout: 5), .completed, "the credit jumps to the sources")
+    let update = app.staticTexts["Cập nhật 2026-10-28."].firstMatch
+    XCTAssertTrue(update.exists, "the update date is missing from the sources")
+    XCTAssertGreaterThan(update.frame.minY, sources.frame.maxY, "the update date is above the sources")
+
+    let more = app.navigationBars.buttons["page-more"]
+    XCTAssertTrue(more.waitForExistence(timeout: 5), "no ⋯")
+    more.tap()
+    let share = app.buttons["Chia sẻ"], web = app.buttons["Mở trong trình duyệt"]
+    XCTAssertTrue(web.waitForExistence(timeout: 3), "no “Mở trong trình duyệt” in the ⋯")
+    XCTAssertTrue(share.exists, "no “Chia sẻ” in the ⋯")
+    XCTAssertLessThan(share.frame.minY, web.frame.minY, "the browser before share")
+    let menuShot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    menuShot.name = "shot-v2-fish-browser-menu"
+    menuShot.lifetime = .keepAlways
+    add(menuShot)
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+    XCTAssertTrue(web.waitForNonExistence(timeout: 3), "the ⋯ didn't close")
   }
 
   /// The search tab shows its screen, not the tab that was in front.
@@ -2349,9 +2432,14 @@ private struct Pixels {
   struct RGB: CustomStringConvertible {
     let r, g, b: Double
     func distance(to o: RGB) -> Double { max(abs(r - o.r), abs(g - o.g), abs(b - o.b)) }
-    var contrastWithWhite: Double {
+    private var luminance: Double {
       func lin(_ c: Double) -> Double { let x = c / 255; return x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4) }
-      return 1.05 / (0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) + 0.05)
+      return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+    }
+    var contrastWithWhite: Double { 1.05 / (luminance + 0.05) }
+    func contrast(against background: RGB) -> Double {
+      let a = luminance, b = background.luminance
+      return (max(a, b) + 0.05) / (min(a, b) + 0.05)
     }
     var description: String { "(\(Int(r)), \(Int(g)), \(Int(b)))" }
   }
@@ -2369,6 +2457,19 @@ private struct Pixels {
   }
 
   func at(_ x: CGFloat, _ y: CGFloat) -> RGB { pixel(Int(x * scale), Int(y * scale)) }
+
+  func contrast(in area: CGRect, against background: RGB) -> Double {
+    let frame = area.intersection(bounds)
+    guard !frame.isEmpty else { return 1 }
+    let x = Int(frame.minX * scale)..<Int(frame.maxX * scale)
+    let y = Int(frame.minY * scale)..<Int(frame.maxY * scale)
+    var strongest = 1.0
+    for row in y {
+      for col in x { strongest = max(strongest, pixel(col, row).contrast(against: background)) }
+    }
+    return strongest
+  }
+
 
   private func pixel(_ x: Int, _ y: Int) -> RGB {
     let bytes = bitmap.data!.assumingMemoryBound(to: UInt8.self), o = y * bitmap.bytesPerRow + x * 4
