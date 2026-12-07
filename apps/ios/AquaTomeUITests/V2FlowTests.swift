@@ -557,15 +557,74 @@ final class V2FlowTests: XCTestCase {
   /// sections, its breeds, the guides that mention it, its videos, its readers' comments and its sources.
   func testAFishsPageCarriesTheWholePage() {
     let app = openNeon()
+    var capturedMiss = false
+    var lastReached: (name: String, frame: CGRect)?
+    func checkHeading(_ name: String) {
+      let heading = app.staticTexts[name]
+      reveal(app, heading, onMiss: {
+        guard !capturedMiss else { return }
+        capturedMiss = true
+        self.captureFishScrollMiss(app, name: name, heading: heading, lastReached: lastReached)
+      })
+      if !capturedMiss { lastReached = (name, heading.frame) }
+    }
     for part in ["Tóm tắt nhanh", "Nuôi ở Việt Nam", "Nuôi chung", "Thông tin nhanh", "Nước cần thế nào?", "Cho ăn gì?", "Sinh sản ra sao?",
                  "Các dòng và cá lai từ Cá neon", "Bài viết nhắc đến loài này", "Video"] {
-      reveal(app, app.staticTexts[part])
+      checkHeading(part)
     }
     reveal(app, app.descendants(matching: .any).matching(identifier: "comment").firstMatch)
-    reveal(app, app.staticTexts["Nguồn và độ tin cậy"])
-    reveal(app, app.staticTexts["Nguồn"])
+    checkHeading("Nguồn và độ tin cậy")
+    checkHeading("Nguồn")
     XCTAssertFalse(app.buttons["v2-full-page"].exists, "a row to the whole page")
     XCTAssertFalse(app.buttons["v2-part-elsewhere"].exists, "a part left to v1's page")
+  }
+
+  private func captureFishScrollMiss(_ app: XCUIApplication, name: String, heading: XCUIElement,
+                                     lastReached: (name: String, frame: CGRect)?) {
+    let screen = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    screen.name = "fish-scroll-first-miss-screen"
+    screen.lifetime = .keepAlways
+    add(screen)
+
+    let pageScroll = app.scrollViews["v2-species"].firstMatch
+    let scroll = pageScroll.exists ? pageScroll : app.scrollViews.firstMatch
+    let scrollExists = scroll.exists
+    let scrollFrame: CGRect? = scrollExists ? scroll.frame : nil
+    let scrollValue = scrollExists ? scroll.value : nil
+    let headingFrame: CGRect? = heading.exists ? heading.frame : nil
+    let navigationBar = app.navigationBars.firstMatch
+    let tabBar = app.tabBars.firstMatch
+    var geometry = """
+      Heading: \(name)
+      Heading frame: \(headingFrame.map { String(describing: $0) } ?? "unavailable")
+      App frame: \(app.frame)
+      Scroll view frame: \(scrollFrame.map { String(describing: $0) } ?? "unavailable")
+      Scroll accessibility value: \(scrollValue.map { String(describing: $0) } ?? "unavailable")
+      Navigation bar frame: \(navigationBar.exists ? String(describing: navigationBar.frame) : "unavailable")
+      Tab bar frame: \(tabBar.exists ? String(describing: tabBar.frame) : "unavailable")
+      """
+    if let headingFrame, let scrollFrame, !headingFrame.isEmpty, !scrollFrame.isEmpty {
+      geometry += "\nHeading Y relative to scroll view: \(headingFrame.minY - scrollFrame.minY) pt"
+    }
+    // XCTest exposes screen frames, so measure vertical movement using the previous content heading as an anchor.
+    if let lastReached {
+      let anchor = app.staticTexts[lastReached.name]
+      let frame: CGRect? = anchor.exists ? anchor.frame : nil
+      geometry += "\nPrevious heading: \(lastReached.name), reached at \(lastReached.frame)"
+      geometry += "\nPrevious heading at miss: \(frame.map { String(describing: $0) } ?? "unavailable")"
+      if let frame, !frame.isEmpty, !lastReached.frame.isEmpty {
+        geometry += "\nPrevious heading Y change: \(frame.minY - lastReached.frame.minY) pt"
+      }
+    }
+    let positions = XCTAttachment(string: geometry)
+    positions.name = "fish-scroll-first-miss-geometry"
+    positions.lifetime = .keepAlways
+    add(positions)
+
+    let tree = XCTAttachment(string: app.debugDescription)
+    tree.name = "fish-scroll-first-miss-accessibility"
+    tree.lifetime = .keepAlways
+    add(tree)
   }
 
   /// A long part folds between its pieces: its first paragraphs whole, then the next one's first lines with "thêm" at the
@@ -2288,13 +2347,15 @@ final class V2FlowTests: XCTestCase {
 
   /// Scrolled into view half a screen at a time, without a fling, so no part is scrolled past; only down, so parts found
   /// one after another are in that order on the page.
-  private func reveal(_ app: XCUIApplication, _ e: XCUIElement) {
+  private func reveal(_ app: XCUIApplication, _ e: XCUIElement, onMiss: (() -> Void)? = nil) {
     repeatUntil(e.exists && e.isHittable, times: 30) {
       app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
         .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)), withVelocity: .fast,
                thenHoldForDuration: 0.1)
     }
-    XCTAssertTrue(e.exists && e.isHittable, "\(e) not found")
+    let reached = e.exists && e.isHittable
+    if !reached { onMiss?() }
+    XCTAssertTrue(reached, "\(e) not found")
   }
 
   /// The neon's page, signed in as the owner (the stand-in Apple's, `-fake-owner`); `animated`, as a reader sees it.
