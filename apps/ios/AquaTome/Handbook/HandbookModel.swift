@@ -603,6 +603,7 @@ final class HandbookModel {
       let dir = FileManager.default.temporaryDirectory.appending(path: launch.contains("-keep-pages") ? "pages-kept" : "pages-\(UUID().uuidString)")
       // `-newer-part`: the neon's page holds a part from a newer site, which this build can't draw.
       let pages = launch.contains("-vi-at-root") ? HandbookIndex.fixturePagesAtRoot
+        : launch.contains("-discus-without-page") ? HandbookIndex.fixturePagesWithoutDiscus
         : launch.contains("-newer-part") ? HandbookIndex.fixturePagesWithANewerPart
         : launch.contains("-long-page") ? HandbookIndex.fixturePagesLong
         : launch.contains("-long-part") ? HandbookIndex.fixturePagesWithLongParts
@@ -847,6 +848,16 @@ extension HandbookIndex {
   }()
   static let fixturePagesAtRoot = Data(String(decoding: atRoot(fixturePages), as: UTF8.self)
     .replacingOccurrences(of: #"{"path":"/huong-dan/cach-han-che-reu-hai/""#, with: #"{"path":"/vi/huong-dan/cach-han-che-reu-hai/""#).utf8)
+
+  /// Old-look web fallback: Cá đĩa stays in the index and its native document is absent.
+  static let fixturePagesWithoutDiscus: Data = {
+    var shard = try! JSONSerialization.jsonObject(with: fixturePages) as! [String: Any]
+    var pages = shard["pages"] as! [String: Any]
+    pages.removeValue(forKey: "/vi/ca/ca-dia/")
+    shard["pages"] = pages
+    return try! JSONSerialization.data(withJSONObject: shard)
+  }()
+
   /// UI tests (`-newer-part`): the fixture's pages, the neon's with a part from a newer site after its feeding.
   static let fixturePagesWithANewerPart = Data(String(decoding: fixturePages, as: UTF8.self)
     .replacingOccurrences(of: #"{"t":"p","c":["Thức ăn viên nhỏ, thêm trùn chỉ vài lần một tuần."]}"#,
