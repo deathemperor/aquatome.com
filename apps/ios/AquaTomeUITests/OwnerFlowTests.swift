@@ -349,6 +349,15 @@ final class OwnerFlowTests: XCTestCase {
     defer { try? FileManager.default.removeItem(atPath: gates.path) }
     let app = launch("-owner-readers-ranked-neon", "-test-gates", gates.path)
     openReaders(app)
+    let chart = app.descendants(matching: .any)["owner-chart-columns"].firstMatch
+    XCTAssertTrue(chart.waitForExistence(timeout: 10))
+    let initialY = chart.frame.minY
+    let scroll = app.scrollViews["owner-section-scroll"]
+    let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.78))
+    let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.60))
+    start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+    XCTAssertTrue(chart.exists)
+    XCTAssertLessThan(chart.frame.minY, initialY - 40, "the test must leave the top before opening the ranked row")
     let row = rankedNeon(app)
     let position = row.frame.midY
     row.tap()
