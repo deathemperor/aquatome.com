@@ -215,7 +215,7 @@ private struct OwnerReadersRows: View {
     let (value, suffix, share) = figures(cells)
     let line = Text(verbatim: labels.title)
       .foregroundStyle(first.to == nil ? Color.primary : Color.accentColor)
-      + (labels.subtitle.map { Text(verbatim: "\n" + $0).font(.subheadline).foregroundStyle(.secondary) } ?? Text(""))
+      + (labels.subtitle.map { Text(verbatim: "\n" + $0).font(.subheadline).foregroundStyle(.secondary) } ?? Text(verbatim: ""))
     let number = Text(verbatim: value).fontWeight(.semibold).monospacedDigit()
       + Text(verbatim: suffix).font(.subheadline).foregroundStyle(.secondary)
     let stacked = VStack(alignment: .leading, spacing: 4) { line; number }
