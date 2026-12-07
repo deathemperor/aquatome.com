@@ -57,10 +57,8 @@ struct SpeciesPage: View {
   @State private var opened: Set<Int> = []
   /// The part it was opened at (a chat section's "Đọc tiếp"), until it's there.
   @State private var openAt: String?
-  /// The page has been asked for: nil after this, it didn't come (offline, and not kept).
+  /// The page has been asked for. A missing document opens the web page.
   @State private var asked = false
-  /// "Thử lại" pressed, so many times.
-  @State private var retries = 0
   @Environment(\.dynamicTypeSize) private var size
   @State private var colour: Color
   @State private var putting = false
@@ -140,6 +138,16 @@ struct SpeciesPage: View {
   private var facts: HandbookIndex.Facts { item.facts.any ? item.facts : item.card ?? item.facts }
 
   var body: some View {
+    // A page the app can't draw (its kind not drawn here, or it didn't come): the site's page, or its kept copy offline, as
+    // v1 showed it, under v1's bar (the v2 Lab, 15 Nov: the old look's switch goes on Thu 19, and this was only v1's).
+    if asked && doc == nil {
+      PageView(item: item, url: handbook.url(item), at: openAt, webOnly: true).v2ClearOfTheFade()
+    } else {
+      drawn
+    }
+  }
+
+  private var drawn: some View {
     framed
     // Over the photo and its colour, the bar and status bar in white. The page's own after them, never nil: iOS can keep the
     // dark one after nil, white words on the white band.
@@ -158,7 +166,7 @@ struct SpeciesPage: View {
         }
         .v2Glass(false)
       }
-      // Save and share in one ⋯, from the first screen, so the bar's items never change as the page scrolls (the owner,
+      // Save, share and browser in one ⋯, from the first screen, so the bar's items never change as the page scrolls (the owner,
       // 11 Nov: "2B", and "Save and share: go with your recommendation").
       ToolbarItem(placement: .topBarTrailing) {
         let saved = handbook.isSaved(item)
@@ -169,6 +177,7 @@ struct SpeciesPage: View {
           }
           .accessibilityIdentifier("save-for-later")
           ShareLink(item: handbook.url(item)) { Label("Chia sẻ", systemImage: "square.and.arrow.up") }
+          Link(destination: handbook.url(item)) { Label("Mở trong trình duyệt", systemImage: "safari") }
         } label: {
           round("ellipsis", backed: needsHeaderContrast)
             // Where the bar's middle is, and where its buttons on the right begin, for the name in it.
@@ -188,25 +197,23 @@ struct SpeciesPage: View {
       GalleryViewer(note: galleryNote, photos: viewerPhotos, readers: nil, index: viewing ?? 0)
     }
     // Runs on each appearing too: nothing to do with the page here. A page that didn't come isn't one read.
-    // "Thử lại" asks its photos again too.
-    .environment(\.v2PhotoTries, retries)
-    .task(id: "\(item.path) \(retries)") { await come() }
-    .task(id: item.path) {
-      guard let at = handbook.openingAt, handbook.item(at: at.path)?.path == item.path else { return }
-      handbook.openingAt = nil
-      openAt = at.heading
-    }
+    .task(id: item.path) { await come() }
   }
 
   /// The page asked for, and worked out into its parts once.
   private func come() async {
     guard doc == nil else { return }
-    // The whole index first only when it hasn't said this page's kind is drawn here: on a weak signal it holds up the page.
-    if retries > 0, !handbook.drawsItself(item) { await handbook.load() }
-    doc = await handbook.doc(item)
-    whole = doc.map(WholeParts.init)
+    // This visit owns the heading even if its load is interrupted.
+    if let at = handbook.openingAt, handbook.item(at: at.path)?.path == item.path {
+      openAt = at.heading
+      handbook.openingAt = nil
+    }
+    let loaded = await handbook.doc(item)
+    guard !Task.isCancelled else { return }
+    doc = loaded
+    whole = loaded.map(WholeParts.init)
     asked = true
-    if doc != nil { handbook.read(item) }
+    if loaded != nil { handbook.read(item) }
   }
 
   /// The page under its bar: the shade behind the status bar, the edge swipe back, the band, the bar's title and the
@@ -380,6 +387,29 @@ struct SpeciesPage: View {
     .buttonStyle(.plain)
     .accessibilityLabel(Text("Hỏi về \(ChatNames.inSentence(route.subject.name))"))
     .accessibilityIdentifier("chat-entry")
+  }
+
+  /// The reader-text credit after the album. A plain credit opens the sources when the page has them.
+  private func pageCredit(_ whole: WholeParts, _ proxy: ScrollViewProxy) -> some View {
+    let credit = whole.credit
+    let text = Text(styled(credit, font: .footnote))
+    return Group {
+      if credit.allSatisfy({ $0.href == nil && $0.tip == nil }), let sources = whole.creditSources {
+        Button { jump(to: sources, proxy) } label: {
+          text.underline()
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+      } else {
+        text.frame(maxWidth: .infinity, alignment: .leading)
+      }
+    }
+    .font(.footnote)
+    .foregroundStyle(.v2Faint)
+    .fixedSize(horizontal: false, vertical: true)
+    .padding(.horizontal, 20)
+    .accessibilityIdentifier("v2-page-credit")
   }
 
   /// The photo, the name, "Thêm vào bể", the figures and the rest of its photos, on the photo's colour.
@@ -854,20 +884,8 @@ struct SpeciesPage: View {
     // All at once, as v1's page: in a lazy stack the page's layout could spin for seconds on end as parts came and went,
     // and a chip's jump landed past its part. What a part folds away isn't drawn (V2Section).
     VStack(alignment: .leading, spacing: 28) {
-      if asked && doc == nil {
-        VStack(alignment: .leading, spacing: 4) {
-          // The handbook's status says nothing here: it stays online from launch, whatever the signal is now.
-          Text("Không tải được trang. Kiểm tra kết nối mạng.").font(.footnote).foregroundStyle(.v2Faint)
-          Button("Thử lại") {
-            asked = false
-            retries += 1
-          }
-          .frame(minHeight: 44)
-          .accessibilityIdentifier("v2-retry")
-        }
-        .padding(.horizontal, 20)
-      }
       if let doc, let whole {
+        if !whole.credit.isEmpty { pageCredit(whole, proxy) }
         // For whoever hasn't the navigator: it does their job.
         if !whole.jumps.isEmpty, trying == nil { jumps(whole, proxy) }
         ForEach(shown(whole, doc), id: \.self) { i in
@@ -882,6 +900,12 @@ struct SpeciesPage: View {
           }
         }
         if whole.readersAt == whole.parts.count { placed(readers(doc), Self.readersID) }
+        if let update = whole.standaloneUpdate, let sources = whole.creditSources {
+          placed(VStack(alignment: .leading, spacing: 10) {
+            Text("Nguồn").font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+            Text(verbatim: update).font(.footnote).foregroundStyle(.v2Faint)
+          }.padding(.horizontal, 20), sources)
+        }
       }
       credits
     }

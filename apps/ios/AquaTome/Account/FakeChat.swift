@@ -108,7 +108,12 @@ final class FakeChat {
       : args.contains("-chat-uncovered") ? "chat-stream-uncovered.sse" : "chat-stream-species.sse"
     let whole = try String(contentsOf: protocols.appending(path: name), encoding: .utf8)
     var events = whole.components(separatedBy: "\n\n").filter { !$0.isEmpty }
-    let every = args.contains("-chat-blocks") ? try JSONSerialization.jsonObject(with: Data(Self.everyBlock.utf8)) as? [[String: Any]] : nil
+    // The production neon has a newer slug than the fixed handbook. The parity capture uses the production index.
+    let blocks = args.contains("-chat-live-neon") ? Self.everyBlock.replacingOccurrences(
+      of: #""kind":"fish","title":"Cá neon","url":"/vi/ca/ca-neon/""#,
+      with: #""kind":"fish","title":"Cá neon xanh","url":"/vi/ca/ca-neon-xanh/""#
+    ) : Self.everyBlock
+    let every = args.contains("-chat-blocks") ? try JSONSerialization.jsonObject(with: Data(blocks.utf8)) as? [[String: Any]] : nil
     if let every, let done = events.firstIndex(where: { $0.hasPrefix("event: done") }) {
       let streamed = try every.map { "event: block\ndata: " + String(decoding: try JSONSerialization.data(withJSONObject: $0), as: UTF8.self) }
       events = events[..<done].filter { !$0.hasPrefix("event: block") } + streamed + events[done...]
