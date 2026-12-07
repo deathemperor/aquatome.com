@@ -39,7 +39,7 @@ final class TankVolumeFlowTests: XCTestCase {
     let heater = app.links["Cần sưởi bao nhiêu W cho bể này →"]
     show(app, heater)
     heater.tap()
-    XCTAssertTrue(app.webViews.staticTexts["/vi/cong-cu/?l=60&w=30&h=36"].waitForExistence(timeout: 15), "not the heater calculator for this box")
+    XCTAssertTrue(app.webViews.staticTexts["/vi/cong-cu/?l=60&w=30&h=36#suoi"].waitForExistence(timeout: 15), "not the heater calculator for this box")
   }
 
   func testAShapesLitresAreTheSites() {
