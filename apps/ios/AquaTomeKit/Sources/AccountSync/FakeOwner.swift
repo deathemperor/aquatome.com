@@ -87,6 +87,20 @@ public final class FakeOwner {
     sections["doc-gia"] = .object(section)
   }
 
+  /// A ranked page from the app's fixed index, to exercise the in-app link from Most read pages.
+  public func includeReadersRankedNeon() {
+    guard var section = sections["doc-gia"]?.object, var blocks = section["blocks"]?.array,
+          let heading = blocks.firstIndex(where: { $0.object?["text"]?.string == "Most read pages" }),
+          blocks.indices.contains(heading + 1), var table = blocks[heading + 1].object,
+          var rows = table["rows"]?.array else { return }
+    rows.insert(.array([.object(["text": .string("/ca/ca-neon/"), "href": .string("/ca/ca-neon/")]),
+                        .object(["text": .string("421")])]), at: 0)
+    table["rows"] = .array(rows)
+    blocks[heading + 1] = .object(table)
+    section["blocks"] = .array(blocks)
+    sections["doc-gia"] = .object(section)
+  }
+
   /// The reply to a request on the owner's paths (and to any photo off the site), or nil for another path. `account`:
   /// the bearer's account, nil without a session the server takes.
   func answer(_ r: URLRequest, account: String?, endSessions: (String) -> Void) throws -> (Int, Data, String)? {

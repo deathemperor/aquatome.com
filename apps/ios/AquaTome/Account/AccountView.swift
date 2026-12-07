@@ -41,6 +41,7 @@ struct AccountView: View {
       .navigationDestination(for: HandbookIndex.Item.self) { item in
         PageView(item: item, url: handbook.url(item))
       }
+      .navigationDestination(for: ChatRoute.self) { ChatView(route: $0) }
       // Not reached at launch (no network then): asked again each time the sheet opens.
       .task { if account.state == .unknown { await account.refresh() } }
       .onAppear { account.sheetOpened() }

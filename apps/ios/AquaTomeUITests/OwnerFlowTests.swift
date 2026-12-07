@@ -323,6 +323,81 @@ final class OwnerFlowTests: XCTestCase {
     XCTAssertTrue(app.navigationBars["Readers"].waitForExistence(timeout: 10))
   }
 
+  func testReadersBackKeepsThePickedDay() {
+    let app = launch("-owner-readers-ranked-neon")
+    openReaders(app)
+    let columns = app.descendants(matching: .any)["owner-chart-columns"].firstMatch
+    XCTAssertTrue(columns.waitForExistence(timeout: 10))
+    XCTAssertTrue(columns.isHittable)
+    columns.coordinate(withNormalizedOffset: CGVector(dx: 7.5 / 14, dy: 0.5)).tap()
+    let picked = NSPredicate(format: "value CONTAINS %@", "44 readers, Thu 29 Oct · 91 tabs")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: picked, object: columns)], timeout: 5), .completed)
+
+    rankedNeon(app).tap()
+    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 10))
+    back(app)
+    XCTAssertTrue(app.navigationBars["Readers"].waitForExistence(timeout: 10))
+    let scroll = app.scrollViews["owner-section-scroll"]
+    repeatUntil(columns.exists && columns.isHittable, times: 8) { scroll.swipeDown(velocity: .slow) }
+    XCTAssertTrue(columns.isHittable, "the chart didn't return")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: picked, object: columns)], timeout: 5), .completed,
+                   "Back reset the chosen day")
+  }
+
+  func testReadersBackRestoresTheRankedRowInPlace() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-owner-readers-ranked-neon", "-test-gates", gates.path)
+    openReaders(app)
+    let row = rankedNeon(app)
+    let position = row.frame.midY
+    row.tap()
+    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 10))
+    // The loaded reply still owns the scroll view. A new read would get a 404 and remove its rows.
+    gates.open("owner-readers-not-found")
+    back(app)
+    XCTAssertTrue(app.navigationBars["Readers"].waitForExistence(timeout: 10))
+    XCTAssertFalse(app.staticTexts["owner-message"].waitForExistence(timeout: 5), "Back tried to read Readers again")
+    XCTAssertTrue(row.isHittable, "Back didn't restore the ranked row")
+    XCTAssertEqual(row.frame.midY, position, accuracy: 8, "the ranked row moved after Back")
+  }
+
+  func testTheFishFromReadersOpensItsChat() {
+    let app = launch("-owner-readers-ranked-neon")
+    openReaders(app)
+    rankedNeon(app).tap()
+    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 10))
+    let entry = app.descendants(matching: .any)["chat-entry"].firstMatch
+    XCTAssertTrue(entry.waitForExistence(timeout: 10))
+    repeatUntil(entry.isHittable, times: 8) { app.swipeUp(velocity: .slow) }
+    XCTAssertTrue(entry.isHittable)
+    entry.tap()
+    let about = app.descendants(matching: .any)["chat-about"].firstMatch
+    XCTAssertTrue(about.waitForExistence(timeout: 10), "the fish's chat didn't open from the account sheet")
+    XCTAssertTrue(about.label.contains("Về: Cá neon"), about.label)
+    back(app)
+    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 10))
+  }
+
+  private func openReaders(_ app: XCUIApplication) {
+    signIn(app)
+    open(app, "owner-dashboard")
+    let readers = card(app, "readers")
+    repeatUntil(readers.isHittable, times: 4) { app.swipeUp(velocity: .slow) }
+    XCTAssertTrue(readers.isHittable)
+    readers.tap()
+    XCTAssertTrue(app.navigationBars["Readers"].waitForExistence(timeout: 10))
+  }
+
+  private func rankedNeon(_ app: XCUIApplication) -> XCUIElement {
+    let row = app.buttons.matching(NSPredicate(format: "label == %@", "/ca/ca-neon/, 421 views")).firstMatch
+    let scroll = app.scrollViews["owner-section-scroll"]
+    XCTAssertTrue(scroll.waitForExistence(timeout: 10))
+    repeatUntil(row.exists && row.isHittable, times: 12) { scroll.swipeUp(velocity: .slow) }
+    XCTAssertTrue(row.isHittable, "the ranked fish page didn't reach the screen")
+    return row
+  }
+
   /// A review's notes (some 4 KB on the site, a note a line) show two lines until tapped, and the review's line always.
   func testALongCellShowsTwoLinesUntilTapped() {
     let app = launch()

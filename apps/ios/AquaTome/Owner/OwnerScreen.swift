@@ -16,6 +16,8 @@ struct OwnerScreen: View {
   @Environment(HandbookModel.self) private var handbook
   @State private var section: Owner.Section?
   @State private var readersChartRead = UUID()
+  /// A Readers reply belongs to this visit and query. Returning from a ranked page keeps its chart and scroll view.
+  @State private var readersRead: ReadRequest?
   /// The section's address as a switch or a filter last gave it (nil: its own).
   @State private var at: String?
   /// The period chosen in the bar's menu (nil: the section's own first).
@@ -31,12 +33,25 @@ struct OwnerScreen: View {
   /// The read in flight: a newer one cancels it, so an older answer never lands last.
   @State private var reading: Task<Void, Never>?
 
+  private struct ReadRequest: Equatable {
+    let address: String?
+    let period: String?
+    let era: Int
+    let shown: Bool
+  }
+
+  private var readRequest: ReadRequest {
+    ReadRequest(address: at, period: period, era: account.owner.era,
+                shown: account.owner.isOwner == true && account.user != nil)
+  }
+
   var body: some View {
     let owner = account.owner
+    let request = readRequest
     let overview = key.isEmpty && !needs
     let readersPage = key == "doc-gia"
     let compactOverview = overview && shortViewport && !size.isAccessibilitySize
-    let shown = owner.isOwner == true && account.user != nil
+    let shown = request.shown
     let draw = OwnerDraw(key: key, period: section?.period, working: working, run: run, send: send, open: { at = $0 },
                          item: { handbook.item(at: $0) ?? handbook.item(at: "/vi" + $0) }, site: owner.page)
     ScrollViewReader { proxy in
@@ -112,8 +127,10 @@ struct OwnerScreen: View {
     }
     // Two switches: a sheet of their height, the whole screen only at the largest text.
     .sheet(isPresented: $bell) { OwnerDelivery().presentationDetents(size.isAccessibilitySize ? [.large] : [.medium]).ownerScreen("sheet report-delivery") }
-    .task(id: "\(at ?? "")|\(period ?? "")|\(owner.era)|\(shown)") {
-      if !hasLoadedNeeds { await load() }
+    .task(id: request) {
+      if !hasLoadedNeeds && !(readersPage && section != nil && readersRead == request) {
+        await load()
+      }
     }
     // Another account, a sign-out, the session over: what this screen read goes with it.
     .onChange(of: owner.era) { section = nil }
@@ -136,17 +153,21 @@ struct OwnerScreen: View {
   }
 
   private func read() async {
-    guard account.owner.isOwner == true, account.user != nil else { return }
+    let request = readRequest
+    guard request.shown else { return }
     do {
       if key.isEmpty {
         try await account.owner.overview()
       } else {
-        let s = try await account.owner.ask { [at, key, period] c in
-          if let at { try await c.section(at: at) } else { try await c.section(key, period: period) }
+        let s = try await account.owner.ask { [key] c in
+          if let at = request.address { try await c.section(at: at) } else { try await c.section(key, period: request.period) }
         }
         try Task.checkCancellation()
         section = s
-        if key == "doc-gia" { readersChartRead = UUID() }
+        if key == "doc-gia" {
+          readersRead = request
+          readersChartRead = UUID()
+        }
       }
       problem = nil
       again = nil
