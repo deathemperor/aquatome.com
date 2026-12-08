@@ -615,8 +615,8 @@ final class HandbookModel {
       // `-keep-pages`: the same folder from one launch to the next, so a page's kept copy can differ from the site's.
       let dir = FileManager.default.temporaryDirectory.appending(path: launch.contains("-keep-pages") ? "pages-kept" : "pages-\(UUID().uuidString)")
       // `-newer-part`: the neon's page holds a part from a newer site, which this build can't draw.
-      let pages = launch.contains("-equipment") ? HandbookIndex.fixtureKitPages
-        : launch.contains("-vi-at-root") ? HandbookIndex.fixturePagesAtRoot
+      let pages = launch.contains("-vi-at-root") ? HandbookIndex.fixturePagesAtRoot
+        : launch.contains("-discus-without-page") ? HandbookIndex.fixturePagesWithoutDiscus
         : launch.contains("-newer-part") ? HandbookIndex.fixturePagesWithANewerPart
         : launch.contains("-long-page") ? HandbookIndex.fixturePagesLong
         : launch.contains("-long-part") ? HandbookIndex.fixturePagesWithLongParts
@@ -625,8 +625,11 @@ final class HandbookModel {
         : launch.contains("-crab") ? HandbookIndex.fixturePagesWithACrab : HandbookIndex.fixturePages
       // `-slow-pages`: a page that takes its time to be read.
       let slow = launch.contains("-slow-pages")
-      return PageCache(dir: dir, site: site, fetch: { _ in
+      // `-equipment` adds an equipment shard alongside the usual pages.
+      let includeEquipment = launch.contains("-equipment")
+      return PageCache(dir: dir, site: site, fetch: { url in
         if slow { try? await Task.sleep(for: .seconds(4)) }
+        if includeEquipment && url.lastPathComponent.hasPrefix("equipment-") { return HandbookIndex.fixtureKitPages }
         return pages
       })
     }
@@ -793,6 +796,9 @@ extension HandbookIndex {
   static let fixturePages = Data(#"""
   {"v":1,"pages":{"/vi/huong-dan/cach-han-che-reu-hai/":{"v":1,"kind":"guide","path":"/vi/huong-dan/cach-han-che-reu-hai/","title":"Cách hạn chế rêu hại","credit":["AquaTome tổng hợp từ ",{"text":"1 nguồn","href":"#nguon"}," rồi tự viết"],"video":{"youtubeId":"abc123XYZ_-","title":"Hạn chế rêu hại","channel":"MJ Aquascaping","durationSec":1755,"poster":{"src":"https://media.aquatome.com/a/reu-hai-480.webp","w":1200,"h":800,"alt":"Rêu hại trên lá cây"},"chapters":[{"at":0,"title":"Vì sao rêu mọc"},{"at":95,"title":"Ánh sáng và CO₂"}]},"blocks":[{"t":"p","c":["Ánh sáng vừa đủ, CO₂ đều, thay nước đúng lịch."]},{"t":"refs","title":"Nguồn tham khảo","id":"nguon","items":[{"title":"Video gốc: Hạn chế rêu hại, kênh MJ Aquascaping · 29:15","url":"https://www.youtube.com/watch?v=abc123XYZ_-"}]}]},
   "/vi/video/reu-hai-tu-a-den-z/":{"v":1,"kind":"video","path":"/vi/video/reu-hai-tu-a-den-z/","title":"Rêu hại từ A đến Z","credit":["1 bài · 29 phút video · theo playlist “",{"text":"ALGAE! Everything you need to know!","href":"https://www.youtube.com/playlist?list=PLtest"},"” của kênh ",{"text":"MJ Aquascaping","href":"https://www.youtube.com/@MJAquascaping"}],"blocks":[{"t":"p","c":["Từng loại rêu hại: vì sao mọc và cách hạn chế."]},{"t":"cards","title":"Video","items":[{"path":"/vi/huong-dan/reu-toc/","name":"Rêu tóc","sub":"Chăm cây · 12:40","img":{"src":"https://i.ytimg.com/vi/fixtureV001/hqdefault.jpg","w":1280,"h":720,"credit":{"text":"Ảnh: Tác giả 8","licence":"YouTube","url":"https://www.youtube.com/watch?v=fixtureV001"}}},{"path":"/vi/huong-dan/cach-han-che-reu-hai/","name":"Cách hạn chế rêu hại","sub":"Chăm cây · 29:15","img":{"src":"https://i.ytimg.com/vi/abc123XYZ_-/hqdefault.jpg","w":1280,"h":720,"credit":{"text":"Ảnh: MJ Aquascaping","licence":"YouTube","url":"https://www.youtube.com/watch?v=abc123XYZ_-"}}},{"path":"/vi/huong-dan/reu-nau/","name":"Rêu nâu","sub":"Chăm cây · 9:05","img":{"src":"https://i.ytimg.com/vi/fixtureV002/hqdefault.jpg","w":1280,"h":720,"credit":{"text":"Ảnh: Tác giả 8","licence":"YouTube","url":"https://www.youtube.com/watch?v=fixtureV002"}}},{"path":"/vi/huong-dan/reu-xanh-lam/","name":"Rêu xanh lam","sub":"Chăm cây · 15:20","img":{"src":"https://i.ytimg.com/vi/fixtureV003/hqdefault.jpg","w":1280,"h":720,"credit":{"text":"Ảnh: Tác giả 8","licence":"YouTube","url":"https://www.youtube.com/watch?v=fixtureV003"}}}]}]},
+  "/vi/ca/ca-dia/":{"v":1,"kind":"fish","path":"/vi/ca/ca-dia/","title":"Cá đĩa","sub":"Symphysodon aequifasciatus","blocks":[]},
+  "/vi/ca/ca-dia-pigeon-blood/":{"v":1,"kind":"fish","path":"/vi/ca/ca-dia-pigeon-blood/","title":"Cá đĩa Pigeon Blood","blocks":[]},
+  "/vi/ca/ca-ngua-van/":{"v":1,"kind":"fish","path":"/vi/ca/ca-ngua-van/","title":"Cá ngựa vằn","sub":"Danio rerio","blocks":[]},
   "/vi/huong-dan/nuoi-ca-neon/":{"v":1,"kind":"guide","path":"/vi/huong-dan/nuoi-ca-neon/","title":"Nuôi cá neon trong bể nhỏ",
    "meta":"Chăm sóc · đọc khoảng 4 phút","credit":["AquaTome tổng hợp từ ",{"text":"2 nguồn","href":"#nguon"}," rồi tự viết"],
    "lead":{"src":"https://media.aquatome.com/a/neon-lead.webp","w":1200,"h":800,"credit":{"text":"Ảnh: Aquarium Co-op","licence":"CC BY 4.0"}},
@@ -855,6 +861,16 @@ extension HandbookIndex {
   }()
   static let fixturePagesAtRoot = Data(String(decoding: atRoot(fixturePages), as: UTF8.self)
     .replacingOccurrences(of: #"{"path":"/huong-dan/cach-han-che-reu-hai/""#, with: #"{"path":"/vi/huong-dan/cach-han-che-reu-hai/""#).utf8)
+
+  /// Old-look web fallback: Cá đĩa stays in the index and its native document is absent.
+  static let fixturePagesWithoutDiscus: Data = {
+    var shard = try! JSONSerialization.jsonObject(with: fixturePages) as! [String: Any]
+    var pages = shard["pages"] as! [String: Any]
+    pages.removeValue(forKey: "/vi/ca/ca-dia/")
+    shard["pages"] = pages
+    return try! JSONSerialization.data(withJSONObject: shard)
+  }()
+
   /// UI tests (`-newer-part`): the fixture's pages, the neon's with a part from a newer site after its feeding.
   static let fixturePagesWithANewerPart = Data(String(decoding: fixturePages, as: UTF8.self)
     .replacingOccurrences(of: #"{"t":"p","c":["Thức ăn viên nhỏ, thêm trùn chỉ vài lần một tuần."]}"#,
