@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { parse } from 'node-html-parser'
-import { APP_SQL, automated, BURST, queryReaders, sourceOf, summariseAppReads, summariseReaders, type Session } from '../readers'
+import { APP_SQL, automated, BURST, isSearch, queryReaders, sourceOf, summariseAppReads, summariseReaders, type Session } from '../readers'
 import { areas, readersPage, readersSection } from '../admin/pages'
 import type { ChartBlock } from '../admin/blocks'
 import { unset } from '../admin/shell'
@@ -45,6 +45,30 @@ test('readers: sessions that scrolled half a page or stayed 30 s; sources, top p
   // Not configured, or Analytics Engine failing: said in its place.
   expect(readersPage(now, undefined)).toContain('Not set up: AE_API_TOKEN')
   expect(readersPage(now, { failed: 'analytics engine sql 422: bad' })).toContain('analytics engine sql 422: bad')
+})
+
+test('Readers groups attributable AI chat visits on the web and in the app', () => {
+  const chats = ['chatgpt.com', 'chat.openai.com', 'www.perplexity.ai', 'claude.ai', 'copilot.microsoft.com', 'gemini.google.com.']
+  const other = ['www.google.com.vn', 'www.bing.com', '', '=', 'chatgpt.com.example.org', 'notclaude.ai']
+  const sessions = [...chats, ...other].map((ref, i) => ({
+    ref, sid: String(i), first: '2026-12-09 01:00:00', pages: 1, t: i === 0 ? 0 : 30, scroll: 0,
+  }))
+  const r = summariseReaders(sessions, [], 7)
+  expect(r.sources).toEqual([
+    { source: 'AI chats', sessions: 6, readers: 5 },
+    { source: '(direct)', sessions: 2, readers: 2 },
+    { source: 'bing', sessions: 1, readers: 1 },
+    { source: 'chatgpt.com.example.org', sessions: 1, readers: 1 },
+    { source: 'google', sessions: 1, readers: 1 },
+    { source: 'notclaude.ai', sessions: 1, readers: 1 },
+  ])
+  expect(chats.map(isSearch)).toEqual(chats.map(() => false))
+  expect(other.slice(0, 2).map(isSearch)).toEqual([true, true])
+  const now = new Date('2026-12-09T12:00:00Z')
+  expect(readersPage(now, r)).toContain('<span class="lb">AI chats</span></th><td>6</td><td>5</td>')
+  const app = readersSection(now, r)
+  const appSources = app.blocks.find(b => b.kind === 'table' && b.columns[0] === 'Source')
+  expect(appSources?.kind === 'table' && appSources.rows[0]).toEqual([{ text: 'AI chats' }, { text: '6' }, { text: '5' }])
 })
 
 afterEach(() => vi.restoreAllMocks())
