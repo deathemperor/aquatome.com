@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { AwsClient } from 'aws4fetch'
 
 const SITE = 'https://aquatome.com'
 const ENDPOINT = 'https://api.indexnow.org/indexnow'
@@ -141,25 +142,32 @@ export async function notifyIndexNow({ release, key, state, fetcher = fetch }) {
   return { baseline: false, submitted }
 }
 
-export function r2IndexNowState(account, bucket, token, fetcher = fetch) {
-  if (!/^[0-9a-f]{32}$/i.test(account ?? '') || !/^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/.test(bucket ?? '') || !token) {
-    throw new Error('IndexNow needs the Cloudflare account, private R2 bucket and R2 token')
+export function r2IndexNowState(account, bucket, { accessKeyId, secretAccessKey }, fetcher = fetch) {
+  if (!/^[0-9a-f]{32}$/i.test(account ?? '') || !/^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/.test(bucket ?? '') || !accessKeyId || !secretAccessKey) {
+    throw new Error('IndexNow needs the Cloudflare account, private R2 bucket and S3 credentials')
   }
-  const url = `https://api.cloudflare.com/client/v4/accounts/${account}/r2/buckets/${bucket}/objects/${STATE_OBJECT}`
-  const request = (method, body) => fetcher(url, {
-    method, body, redirect: 'error', signal: AbortSignal.timeout(15_000),
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/octet-stream' },
-  })
+  const client = new AwsClient({ accessKeyId, secretAccessKey, service: 's3', region: 'auto' })
+  const url = `https://${account}.r2.cloudflarestorage.com/${bucket}/${STATE_OBJECT}`
+  const request = async (method, body) => {
+    const signed = await client.sign(url, {
+      method, body, redirect: 'error', signal: AbortSignal.timeout(15_000),
+      headers: {
+        'content-type': 'application/json',
+        'x-amz-content-sha256': createHash('sha256').update(body ?? '').digest('hex'),
+      },
+    })
+    return fetcher(signed)
+  }
   return {
     async read() {
       const response = await request('GET')
-      if (response.status === 404) return undefined
+      if (response.status === 404 && /<Code>NoSuchKey<\/Code>/.test(await response.text())) return undefined
       if (!response.ok) throw new Error(`Cannot read the IndexNow outbox (HTTP ${response.status})`)
       return response.json()
     },
     async write(value) {
       const response = await request('PUT', JSON.stringify(value))
-      if (!response.ok || !(await response.json()).success) throw new Error(`Cannot save the IndexNow outbox (HTTP ${response.status})`)
+      if (!response.ok) throw new Error(`Cannot save the IndexNow outbox (HTTP ${response.status})`)
     },
   }
 }
@@ -167,12 +175,13 @@ export function r2IndexNowState(account, bucket, token, fetcher = fetch) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [, , command, dist] = process.argv
   const {
-    INDEXNOW_KEY: key, INDEXNOW_STATE_BUCKET: bucket, INDEXNOW_STATE_TOKEN: token,
+    INDEXNOW_KEY: key, INDEXNOW_STATE_BUCKET: bucket,
+    INDEXNOW_STATE_ACCESS_KEY_ID: accessKeyId, INDEXNOW_STATE_SECRET_ACCESS_KEY: secretAccessKey,
     CF_ACCOUNT_ID: account, GITHUB_SHA: commit, GITHUB_RUN_ID: run, GITHUB_RUN_ATTEMPT: attempt,
   } = process.env
   const release = run + '-' + attempt
   try {
-    const state = r2IndexNowState(account, bucket, token)
+    const state = r2IndexNowState(account, bucket, { accessKeyId, secretAccessKey })
     if (command === 'stage') {
       prepareIndexNowKey(dist, key)
       await stageIndexNow({ release, commit, pages: readIndexNowManifest(dist), state })

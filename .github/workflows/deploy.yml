@@ -47,7 +47,8 @@ jobs:
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
           INDEXNOW_STATE_BUCKET: ${{ vars.INDEXNOW_STATE_BUCKET }}
-          INDEXNOW_STATE_TOKEN: ${{ secrets.INDEXNOW_STATE_TOKEN }}
+          INDEXNOW_STATE_ACCESS_KEY_ID: ${{ secrets.INDEXNOW_STATE_ACCESS_KEY_ID }}
+          INDEXNOW_STATE_SECRET_ACCESS_KEY: ${{ secrets.INDEXNOW_STATE_SECRET_ACCESS_KEY }}
           CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
         run: node apps/site/scripts/indexnow.mjs stage apps/site/dist
       # A step of its own, with a limit of its own: a long build can't use up the upload's time, as it did on 10 Nov.
@@ -63,7 +64,8 @@ jobs:
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
           INDEXNOW_STATE_BUCKET: ${{ vars.INDEXNOW_STATE_BUCKET }}
-          INDEXNOW_STATE_TOKEN: ${{ secrets.INDEXNOW_STATE_TOKEN }}
+          INDEXNOW_STATE_ACCESS_KEY_ID: ${{ secrets.INDEXNOW_STATE_ACCESS_KEY_ID }}
+          INDEXNOW_STATE_SECRET_ACCESS_KEY: ${{ secrets.INDEXNOW_STATE_SECRET_ACCESS_KEY }}
           CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
         run: node apps/site/scripts/indexnow.mjs notify
       - name: Keep the browser checks' report
