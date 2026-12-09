@@ -1,5 +1,5 @@
 import type { ChangelogEntry } from '@aq/schema'
-import { localizePath, served, type Lang } from './i18n'
+import { LANG, localizePath, served, type Lang } from './i18n'
 
 const CONTEXT = 'https://schema.org'
 const publisher = (site: URL) => ({
@@ -40,6 +40,10 @@ export const taxonLd = (scientificName: string, commonName: string, alt: string[
 
 export function websiteLd(site: URL, lang: Lang, path: string) {
   return { '@context': CONTEXT, '@type': 'WebSite', name: 'AquaTome', url: pageUrl(site, lang, path), inLanguage: lang, publisher: publisher(site) }
+}
+
+export function webApplicationLd(url: URL, lang: Lang, name: string, description: string) {
+  return { '@context': CONTEXT, '@type': 'WebApplication', name, description, url: url.href, inLanguage: LANG[lang].html }
 }
 
 export function breadcrumbLd(site: URL, lang: Lang, trail: readonly (readonly [path: string, name: string])[]) {
