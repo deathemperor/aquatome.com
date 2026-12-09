@@ -14,8 +14,8 @@ jobs:
     name: Test, build, check in a browser, upload
     runs-on: ubuntu-latest
     # The job's limit is only a backstop: over it, GitHub calls the run cancelled and nothing reports it. The step's own limit
-    # below fails the run, and a failed run is reported. 80 leaves the build 60, the upload 10, and 10 for the tests and setup.
-    timeout-minutes: 80
+    # below fails the run, and a failed run is reported. Keep room for tests and setup and the optional post-upload notifier.
+    timeout-minutes: 86
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Node, pnpm and the dependencies
@@ -41,12 +41,31 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           # deploy.sh checks a fixed sample of the real pages in a browser before uploading them.
           E2E_GATE: '1'
+      - name: Save the IndexNow release manifest before production upload
+        if: github.ref == 'refs/heads/main' && vars.INDEXNOW_ENABLED == 'on'
+        timeout-minutes: 2
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          INDEXNOW_STATE_BUCKET: ${{ vars.INDEXNOW_STATE_BUCKET }}
+          INDEXNOW_STATE_TOKEN: ${{ secrets.INDEXNOW_STATE_TOKEN }}
+          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+        run: node apps/site/scripts/indexnow.mjs stage apps/site/dist
       # A step of its own, with a limit of its own: a long build can't use up the upload's time, as it did on 10 Nov.
       - name: Upload it to Cloudflare
         timeout-minutes: 10
         run: scripts/deploy.sh upload
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Notify IndexNow about the URLs changed by this deploy
+        if: success() && github.ref == 'refs/heads/main' && vars.INDEXNOW_ENABLED == 'on'
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          INDEXNOW_STATE_BUCKET: ${{ vars.INDEXNOW_STATE_BUCKET }}
+          INDEXNOW_STATE_TOKEN: ${{ secrets.INDEXNOW_STATE_TOKEN }}
+          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+        run: node apps/site/scripts/indexnow.mjs notify
       - name: Keep the browser checks' report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
