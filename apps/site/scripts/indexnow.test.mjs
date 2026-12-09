@@ -22,10 +22,8 @@ test('the automatic deploy runs IndexNow only after the successful production up
   const notifyStep = workflow.slice(workflow.lastIndexOf('      - name:', notify), notify)
   assert.match(notifyStep, /success\(\) && github\.ref == 'refs\/heads\/main' && vars\.INDEXNOW_ENABLED == 'on'/)
   assert.match(notifyStep, /continue-on-error: true/)
-  for (const step of [stageStep, notifyStep]) {
-    assert.match(step, /INDEXNOW_STATE_ACCESS_KEY_ID: \$\{\{ secrets\.INDEXNOW_STATE_ACCESS_KEY_ID \}\}/)
-    assert.match(step, /INDEXNOW_STATE_SECRET_ACCESS_KEY: \$\{\{ secrets\.INDEXNOW_STATE_SECRET_ACCESS_KEY \}\}/)
-  }
+  assert.match(workflow, /permissions:\n\s+contents: read\n\s+id-token: write/)
+  for (const step of [stageStep, notifyStep]) assert.doesNotMatch(step, /INDEXNOW_STATE_|CLOUDFLARE_API_TOKEN|AB_DASH_TOKEN/)
 })
 
 test('the build fingerprints only canonical sitemap pages and includes structured data', async t => {
@@ -165,23 +163,36 @@ test('no notification is sent without the exact live build and its key', async (
   assert.equal(writes, 1, 'save the pending diff before checking the key')
 })
 
-test('the private R2 journal distinguishes absence from a failed read or rejected write', async () => {
-  const { r2IndexNowState } = await import('./indexnow.mjs')
-  const account = 'a'.repeat(32)
-  const credentials = { accessKeyId: 'fixture-access-key', secretAccessKey: 'fixture-secret-key' }
+test('IndexNow asks GitHub for a deploy identity scoped to the journal route', async () => {
+  const { githubDeployToken } = await import('./indexnow.mjs')
+  const request = 'https://pipelines.actions.githubusercontent.com/idtoken?api-version=2.0'
+  const issue = async (url, options) => {
+    assert.equal(url.origin, new URL(request).origin)
+    assert.equal(url.searchParams.get('api-version'), '2.0')
+    assert.equal(url.searchParams.get('audience'), site + '/api/internal/indexnow-state')
+    assert.equal(options.headers.authorization, 'Bearer runner-credential')
+    assert.equal(options.redirect, 'error')
+    return Response.json({ value: 'fixture-identity' })
+  }
+  assert.equal(await githubDeployToken(request, 'runner-credential', issue), 'fixture-identity')
+  await assert.rejects(githubDeployToken('https://example.test/token', 'runner-credential', issue), /Unexpected GitHub Actions OIDC host/)
+})
+
+test('the private journal distinguishes absence from a failed read or rejected write', async () => {
+  const { workerIndexNowState } = await import('./indexnow.mjs')
   let reply
   const fixture = { version: 1, staged: { release: '1-1', commit: firstSha, pages: { [site + '/']: hash('a') } }, pending: [] }
-  const state = r2IndexNowState(account, 'fixture-state', credentials, async (input, options) => {
+  const state = workerIndexNowState('fixture-identity', async (input, options) => {
     const request = new Request(input, options)
-    assert.equal(request.url, `https://${account}.r2.cloudflarestorage.com/fixture-state/search/indexnow-v1.json`)
-    assert.match(request.headers.get('authorization'), /^AWS4-HMAC-SHA256 Credential=fixture-access-key\/\d{8}\/auto\/s3\/aws4_request, SignedHeaders=.+, Signature=[a-f0-9]{64}$/)
+    assert.equal(request.url, `${site}/api/internal/indexnow-state`)
+    assert.equal(request.headers.get('authorization'), 'Bearer fixture-identity')
     assert.equal(request.redirect, 'error')
     if (request.method === 'PUT') assert.deepEqual(await request.json(), fixture)
     return reply
   })
-  reply = new Response('<Error><Code>NoSuchKey</Code></Error>', { status: 404 })
+  reply = new Response(null, { status: 204 })
   assert.equal(await state.read(), undefined)
-  reply = new Response('<Error><Code>NoSuchBucket</Code></Error>', { status: 404 })
+  reply = new Response(null, { status: 404 })
   await assert.rejects(state.read(), /Cannot read.*HTTP 404/)
   reply = new Response(null, { status: 403 })
   await assert.rejects(state.read(), /Cannot read.*HTTP 403/)
@@ -191,6 +202,6 @@ test('the private R2 journal distinguishes absence from a failed read or rejecte
   assert.deepEqual(await state.read(), fixture)
   reply = new Response(null, { status: 403 })
   await assert.rejects(state.write(fixture), /Cannot save.*HTTP 403/)
-  reply = new Response(null, { status: 200 })
+  reply = new Response(null, { status: 204 })
   await state.write(fixture)
 })

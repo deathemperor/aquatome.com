@@ -3,12 +3,11 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { AwsClient } from 'aws4fetch'
 
 const SITE = 'https://aquatome.com'
 const ENDPOINT = 'https://api.indexnow.org/indexnow'
 const BATCH_SIZE = 10_000
-const STATE_OBJECT = 'search/indexnow-v1.json'
+const STATE_URL = SITE + '/api/internal/indexnow-state'
 const MARKER = '/_indexnow-release.txt'
 
 function checkedKey(key) {
@@ -142,26 +141,31 @@ export async function notifyIndexNow({ release, key, state, fetcher = fetch }) {
   return { baseline: false, submitted }
 }
 
-export function r2IndexNowState(account, bucket, { accessKeyId, secretAccessKey }, fetcher = fetch) {
-  if (!/^[0-9a-f]{32}$/i.test(account ?? '') || !/^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/.test(bucket ?? '') || !accessKeyId || !secretAccessKey) {
-    throw new Error('IndexNow needs the Cloudflare account, private R2 bucket and S3 credentials')
+export async function githubDeployToken(requestUrl, credential, fetcher = fetch) {
+  if (!requestUrl || !credential) throw new Error('IndexNow needs the GitHub deploy job identity')
+  const url = new URL(requestUrl)
+  if (url.protocol !== 'https:' || !url.hostname.endsWith('.actions.githubusercontent.com') || url.port || url.username || url.password) {
+    throw new Error('Unexpected GitHub Actions OIDC host')
   }
-  const client = new AwsClient({ accessKeyId, secretAccessKey, service: 's3', region: 'auto' })
-  const url = `https://${account}.r2.cloudflarestorage.com/${bucket}/${STATE_OBJECT}`
-  const request = async (method, body) => {
-    const signed = await client.sign(url, {
-      method, body, redirect: 'error', signal: AbortSignal.timeout(15_000),
-      headers: {
-        'content-type': 'application/json',
-        'x-amz-content-sha256': createHash('sha256').update(body ?? '').digest('hex'),
-      },
-    })
-    return fetcher(signed)
-  }
+  url.searchParams.set('audience', STATE_URL)
+  const response = await fetcher(url, {
+    headers: { authorization: `Bearer ${credential}` }, redirect: 'error', signal: AbortSignal.timeout(15_000),
+  })
+  if (!response.ok) throw new Error(`Cannot get the IndexNow deploy identity (HTTP ${response.status})`)
+  const { value } = await response.json()
+  if (typeof value !== 'string' || !value) throw new Error('Missing IndexNow deploy identity')
+  return value
+}
+
+export function workerIndexNowState(token, fetcher = fetch) {
+  const request = (method, body) => fetcher(STATE_URL, {
+    method, body, redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15_000),
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+  })
   return {
     async read() {
       const response = await request('GET')
-      if (response.status === 404 && /<Code>NoSuchKey<\/Code>/.test(await response.text())) return undefined
+      if (response.status === 204) return undefined
       if (!response.ok) throw new Error(`Cannot read the IndexNow outbox (HTTP ${response.status})`)
       return response.json()
     },
@@ -175,22 +179,20 @@ export function r2IndexNowState(account, bucket, { accessKeyId, secretAccessKey 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [, , command, dist] = process.argv
   const {
-    INDEXNOW_KEY: key, INDEXNOW_STATE_BUCKET: bucket,
-    INDEXNOW_STATE_ACCESS_KEY_ID: accessKeyId, INDEXNOW_STATE_SECRET_ACCESS_KEY: secretAccessKey,
-    CF_ACCOUNT_ID: account, GITHUB_SHA: commit, GITHUB_RUN_ID: run, GITHUB_RUN_ATTEMPT: attempt,
+    INDEXNOW_KEY: key, ACTIONS_ID_TOKEN_REQUEST_URL: tokenUrl, ACTIONS_ID_TOKEN_REQUEST_TOKEN: credential,
+    GITHUB_SHA: commit, GITHUB_RUN_ID: run, GITHUB_RUN_ATTEMPT: attempt,
   } = process.env
   const release = run + '-' + attempt
   try {
-    const state = r2IndexNowState(account, bucket, { accessKeyId, secretAccessKey })
+    if (command !== 'stage' && command !== 'notify') throw new Error('Usage: indexnow.mjs stage DIST | notify')
+    const state = workerIndexNowState(await githubDeployToken(tokenUrl, credential))
     if (command === 'stage') {
       prepareIndexNowKey(dist, key)
       await stageIndexNow({ release, commit, pages: readIndexNowManifest(dist), state })
       writeFileSync(join(dist, MARKER), release + '\n')
-    } else if (command === 'notify') {
+    } else {
       const result = await notifyIndexNow({ release, key, state })
       console.log(result.baseline ? 'IndexNow baseline saved' : `IndexNow accepted ${result.submitted} changed URLs`)
-    } else {
-      throw new Error('Usage: indexnow.mjs stage DIST | notify')
     }
   } catch (error) {
     console.error(`::warning::${error.message}`)
