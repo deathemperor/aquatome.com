@@ -324,6 +324,19 @@ that would have caught it).
 - It runs the checks of the version that is live (the deploy's commit, else the last deploy that succeeded), not main's
   newest: a check merged before its fix is deployed would otherwise fail on the old site (it happened once, #183).
 
+#### IndexNow notifications
+
+The automatic production deploy can notify participating search engines after Cloudflare publishes the release.
+The first enabled deploy records a baseline. Later deploys compare the sitemap URLs and their Markdown and structured
+data. Changed, added and removed URLs go into a private R2 outbox before submission. A refused batch stays there for
+the next deploy. A notification warning leaves the website deploy successful.
+
+Enable only after the owner approves submissions. Configure `INDEXNOW_STATE_BUCKET` for a private bucket dedicated to
+the outbox and `INDEXNOW_STATE_TOKEN` for a token with object read and write on that bucket. Set `INDEXNOW_KEY` to a
+valid verification key, then set the repository variable `INDEXNOW_ENABLED` to `on`. Verify the root key file and an
+accepted batch on the next content-changing deploy. Acceptance acknowledges the URL list. Search engines decide
+when to crawl and index it. [IndexNow protocol](https://www.indexnow.org/documentation)
+
 ### 3. AI page review (live)
 
 - `apps/site/e2e/review.spec.ts`, only with `E2E_REVIEW=1`, does what a careful reader does:
