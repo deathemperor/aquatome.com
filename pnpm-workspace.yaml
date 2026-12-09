@@ -10,3 +10,5 @@ allowBuilds:
 overrides:
   glob@>=9 <14.0.2: ^14.0.2
   minimatch@<11.0.1: ^11.0.3
+  # Miniflare and Puppeteer pin affected ws 8 versions (GHSA-37g9-w4hg-h9qr).
+  ws@>=8 <8.23.0: 8.23.1
