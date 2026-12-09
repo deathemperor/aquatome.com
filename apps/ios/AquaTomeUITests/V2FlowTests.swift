@@ -1267,9 +1267,15 @@ final class V2FlowTests: XCTestCase {
     app.launchForFlow()
     app.openTab("Đèn")
     XCTAssertTrue(app.navigationBars["Đèn"].waitForExistence(timeout: 5), "no Đèn")
-    app.tabBars.buttons.element(boundBy: app.tabBars.buttons.count - 1).tap()
-    XCTAssertTrue(app.descendants(matching: .any)["all-fish"].waitForExistence(timeout: 5), "the search tab didn't show its screen")
+    app.openTab("Tìm kiếm")
+    let search = app.searchFields.firstMatch
+    XCTAssertTrue(search.waitForExistence(timeout: 5), "no search field at rest")
+    XCTAssertTrue(search.isHittable, "the search field can't be tapped")
     XCTAssertFalse(app.navigationBars["Đèn"].exists, "Đèn stayed in front")
+    let all = app.homeRow("all-fish")
+    XCTAssertTrue(all.isHittable, "no Tất cả loài row after scrolling")
+    all.tap()
+    XCTAssertTrue(app.navigationBars["Tất cả loài"].waitForExistence(timeout: 5), "the fish list didn't open")
   }
 
   /// The owner's report (10 Nov, iOS 27.2, dark): "Search page but search is hidden". The field waited behind a pull, and a grey
