@@ -116,8 +116,14 @@ test('a page\'s last-changed date is the latest of its own files, never the buil
   expect([...dates].sort()).toEqual(['2026-10-31', '2026-11-04'])
 })
 
-test('robots: production points to the sitemap, staging blocks everything', () => {
-  expect(robotsTxt(false, 'https://example.com')).toBe('User-agent: *\nContent-Signal: ai-train=no, search=yes, ai-input=yes\nAllow: /\nDisallow: /go/\n\nSitemap: https://example.com/sitemap.xml\n')
+test('robots: named search crawlers share the public rules, staging blocks everything', () => {
+  const publicRules = ['Content-Signal: ai-train=no, search=yes, ai-input=yes', 'Allow: /', 'Disallow: /go/']
+  expect(robotsTxt(false, 'https://example.com')).toBe([
+    'User-agent: *', ...publicRules, '',
+    'User-agent: Claude-SearchBot', 'User-agent: DuckAssistBot',
+    'User-agent: OAI-SearchBot', 'User-agent: PerplexityBot', ...publicRules, '',
+    'Sitemap: https://example.com/sitemap.xml', '',
+  ].join('\n'))
   expect(robotsTxt(true, 'https://x.huuloc.com')).toBe('User-agent: *\nDisallow: /\n')
   expect(readFileSync(join(DIST, 'robots.txt'), 'utf8')).toContain('Sitemap:')
 })
