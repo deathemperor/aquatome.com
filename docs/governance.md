@@ -333,11 +333,17 @@ unique live marker. A later deploy can recover a published manifest if the earli
 The required manifest save happens before upload. After upload, a submission failure leaves the batch in the outbox
 for the next deploy and the site remains live.
 
-Enable only after the owner approves submissions. Configure `INDEXNOW_STATE_BUCKET` for a private bucket dedicated to
-the outbox and `INDEXNOW_STATE_TOKEN` for a token with object read and write on that bucket. Set `INDEXNOW_KEY` to a
-valid verification key, then set the repository variable `INDEXNOW_ENABLED` to `on`. Verify the root key file and an
-accepted batch on the next content-changing deploy. Acceptance acknowledges the URL list. Search engines decide
-when to crawl and index it. [IndexNow protocol](https://www.indexnow.org/documentation)
+Enable only after the owner approves submissions. Configure `INDEXNOW_STATE_BUCKET` for a dedicated private R2 bucket
+with standard jurisdiction. Create an R2 account API token with Object Read & Write for that bucket. Save its S3 access
+key ID and secret access key in GitHub Actions secrets `INDEXNOW_STATE_ACCESS_KEY_ID` and
+`INDEXNOW_STATE_SECRET_ACCESS_KEY`. The S3 endpoint uses the existing `CF_ACCOUNT_ID` variable.
+[Cloudflare R2 authentication](https://developers.cloudflare.com/r2/api/tokens/)
+
+Set Actions secret `INDEXNOW_KEY` to a random 32-character hexadecimal key, then set the repository variable
+`INDEXNOW_ENABLED` to `on`. The next automatic deploy serves the root key file and records the baseline without a
+submission. Verify the key and the baseline, then look for an accepted batch on the next content-changing deploy.
+Acceptance acknowledges the URL list. Search engines decide when to crawl and index it.
+[IndexNow protocol](https://www.indexnow.org/documentation)
 
 ### 3. AI page review (live)
 

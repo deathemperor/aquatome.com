@@ -17,10 +17,15 @@ test('the automatic deploy runs IndexNow only after the successful production up
   const notify = workflow.indexOf('node apps/site/scripts/indexnow.mjs notify')
   assert.ok(prepare >= 0 && prepare < upload && upload < notify)
   const stageStep = workflow.slice(workflow.lastIndexOf('      - name:', prepare), prepare)
+  assert.match(stageStep, /github\.ref == 'refs\/heads\/main' && vars\.INDEXNOW_ENABLED == 'on'/)
   assert.doesNotMatch(stageStep, /continue-on-error: true/)
   const notifyStep = workflow.slice(workflow.lastIndexOf('      - name:', notify), notify)
   assert.match(notifyStep, /success\(\) && github\.ref == 'refs\/heads\/main' && vars\.INDEXNOW_ENABLED == 'on'/)
   assert.match(notifyStep, /continue-on-error: true/)
+  for (const step of [stageStep, notifyStep]) {
+    assert.match(step, /INDEXNOW_STATE_ACCESS_KEY_ID: \$\{\{ secrets\.INDEXNOW_STATE_ACCESS_KEY_ID \}\}/)
+    assert.match(step, /INDEXNOW_STATE_SECRET_ACCESS_KEY: \$\{\{ secrets\.INDEXNOW_STATE_SECRET_ACCESS_KEY \}\}/)
+  }
 })
 
 test('the build fingerprints only canonical sitemap pages and includes structured data', async t => {
@@ -163,22 +168,29 @@ test('no notification is sent without the exact live build and its key', async (
 test('the private R2 journal distinguishes absence from a failed read or rejected write', async () => {
   const { r2IndexNowState } = await import('./indexnow.mjs')
   const account = 'a'.repeat(32)
+  const credentials = { accessKeyId: 'fixture-access-key', secretAccessKey: 'fixture-secret-key' }
   let reply
   const fixture = { version: 1, staged: { release: '1-1', commit: firstSha, pages: { [site + '/']: hash('a') } }, pending: [] }
-  const state = r2IndexNowState(account, 'fixture-state', 'fixture-token', async (url, options) => {
-    assert.equal(url, 'https://api.cloudflare.com/client/v4/accounts/' + account + '/r2/buckets/fixture-state/objects/search/indexnow-v1.json')
-    assert.equal(options.headers.authorization, 'Bearer fixture-token')
-    if (options.method === 'PUT') assert.deepEqual(JSON.parse(options.body), fixture)
+  const state = r2IndexNowState(account, 'fixture-state', credentials, async (input, options) => {
+    const request = new Request(input, options)
+    assert.equal(request.url, `https://${account}.r2.cloudflarestorage.com/fixture-state/search/indexnow-v1.json`)
+    assert.match(request.headers.get('authorization'), /^AWS4-HMAC-SHA256 Credential=fixture-access-key\/\d{8}\/auto\/s3\/aws4_request, SignedHeaders=.+, Signature=[a-f0-9]{64}$/)
+    assert.equal(request.redirect, 'error')
+    if (request.method === 'PUT') assert.deepEqual(await request.json(), fixture)
     return reply
   })
-  reply = new Response(null, { status: 404 })
+  reply = new Response('<Error><Code>NoSuchKey</Code></Error>', { status: 404 })
   assert.equal(await state.read(), undefined)
+  reply = new Response('<Error><Code>NoSuchBucket</Code></Error>', { status: 404 })
+  await assert.rejects(state.read(), /Cannot read.*HTTP 404/)
+  reply = new Response(null, { status: 403 })
+  await assert.rejects(state.read(), /Cannot read.*HTTP 403/)
   reply = new Response(null, { status: 503 })
   await assert.rejects(state.read(), /Cannot read.*HTTP 503/)
   reply = Response.json(fixture)
   assert.deepEqual(await state.read(), fixture)
-  reply = Response.json({ success: false })
-  await assert.rejects(state.write(fixture), /Cannot save/)
-  reply = Response.json({ success: true })
+  reply = new Response(null, { status: 403 })
+  await assert.rejects(state.write(fixture), /Cannot save.*HTTP 403/)
+  reply = new Response(null, { status: 200 })
   await state.write(fixture)
 })
