@@ -40,16 +40,20 @@ const num = (x: number | string) => Number(x) || 0
 export const isReader = (s: Pick<Session, 't' | 'scroll'>) => num(s.scroll) >= 50 || num(s.t) >= 30
 const top = <T>(m: Map<string, T>, by: (x: T) => number, n: number) => [...m].sort((a, b) => by(b[1]) - by(a[1]) || a[0].localeCompare(b[0])).slice(0, n)
 
+const AI_CHAT_HOSTS = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'claude.ai', 'copilot.microsoft.com', 'gemini.google.com']
+const isAiChat = (host: string) => AI_CHAT_HOSTS.some(domain => host === domain || host.endsWith(`.${domain}`))
+
 /** Where a visit came from: a search engine or site by name, "(direct)" without a referrer or from one of our pages ('='). */
 export function sourceOf(host: string): string {
   const h = host.replace(/^www\./, '')
   if (!h || h === '=') return '(direct)'
-  const m = h.match(/(?:^|\.)(google|bing|duckduckgo|yahoo|coccoc|facebook|zalo|youtube|tiktok|reddit|chatgpt|perplexity)\.[a-z.]+$/)
+  if (isAiChat(h)) return 'AI chats'
+  const m = h.match(/(?:^|\.)(google|bing|duckduckgo|yahoo|coccoc|facebook|zalo|youtube|tiktok|reddit)\.[a-z.]+$/)
   return m ? m[1]! : h
 }
 
 /** A search engine's address (www.google.com.vn, the Google app's com.google.android.googlequicksearchbox). Chat assistants are not search. */
-export const isSearch = (host: string) => /(?:^|\.)(?:google|bing|duckduckgo|yahoo|coccoc|yandex|baidu|ecosia|brave|naver)\.[a-z.]+$/.test(host)
+export const isSearch = (host: string) => !isAiChat(host) && /(?:^|\.)(?:google|bing|duckduckgo|yahoo|coccoc|yandex|baidu|ecosia|brave|naver)\.[a-z.]+$/.test(host)
 
 const at = (first: string) => Date.parse(`${first.replace(' ', 'T')}Z`)
 /**
