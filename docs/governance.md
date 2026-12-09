@@ -336,8 +336,9 @@ for the next deploy and the site remains live.
 The deployed Site Worker holds the encrypted journal in its existing private `UPLOADS` binding at
 `site-deploy/indexnow-v1.json`. The journal route only accepts a short-lived GitHub identity for this repository's
 production deploy workflow on main. It reads or replaces one object. Deploy the route with notifications disabled
-before enabling the deploy steps. Ensure bucket lifecycle rules preserve that key. Rotate the existing account key
-only after arranging to preserve and reseal this journal. [GitHub OIDC](https://docs.github.com/en/actions/reference/security/oidc)
+before enabling the deploy steps. Ensure bucket lifecycle rules preserve that key. Keep the existing
+`ACCOUNT_HMAC_KEY` stable. Email account lookup, chat deletion and journal decryption depend on it.
+[GitHub OIDC](https://docs.github.com/en/actions/reference/security/oidc)
 
 Enable only after the owner approves submissions. Set Actions secret `INDEXNOW_KEY` to a random 32-character hexadecimal key,
 then set the repository variable
