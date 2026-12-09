@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto'
+import { LANG, LANGS, homeOf } from '@aq/schema/langs'
 import { APP_STATE } from './app'
+import { localizePath, served, translator } from './i18n'
 
 // Agent discovery: /llms.txt, /openapi.json and an agent skill (served with its index under /.well-known/agent-skills/).
 // /.well-known/api-catalog and the homepage Link header live in the Worker (they need a content type / header).
@@ -18,16 +20,33 @@ const SECTIONS = [
   ...(APP_STATE === 'on' ? [['/ung-dung/', 'Ứng dụng AquaTome', 'the free iPhone and iPad app (iOS 17+): the handbook readable offline, saved tanks, Chihiros lights over Bluetooth, Smart Life (Tuya) power strips with the reader\'s own Tuya keys']] as const : []),
 ] as const
 
+const LANGUAGE_SECTIONS = [
+  ['/vi/ca/', 'Loài cá'],
+  ['/vi/cay/', 'Cây'],
+  ['/vi/huong-dan/', 'Hướng dẫn'],
+  ['/vi/cong-cu/', 'Công cụ'],
+] as const
+
 export function llmsTxt(site: string): string {
   const u = (p: string) => new URL(p, site).href
+  const languages = LANGS.map(lang => {
+    const t = translator(lang)
+    const links = LANGUAGE_SECTIONS.filter(([path]) => served(lang, path))
+      .map(([path, title]) => `[${t(title)}](${u(localizePath(lang, path))})`)
+    return `- [${LANG[lang].name}](${u(homeOf(lang))}): ${links.join(', ')}`
+  })
   return `# AquaTome
 
-> Cẩm nang cá cảnh & thủy sinh — a Vietnamese-language aquarium handbook: species care profiles translated and
-> summarised from specialist sources (each page credits its source), with notes for keeping fish in Vietnam's climate.
+> Cẩm nang cá cảnh & thủy sinh — an aquarium handbook in Vietnamese, Indonesian, Thai and Malay. Each profile
+> credits the specialist sources it draws on. Care notes include local climate guidance where available.
 
 Every page is also available as Markdown: send \`Accept: text/markdown\` to the page URL. All page URLs are in the sitemaps listed at ${u('/sitemap.xml')}.
 
-## Sections
+## Languages
+
+${languages.join('\n')}
+
+## Vietnamese sections and tools
 
 ${SECTIONS.map(([p, name, what]) => `- [${name}](${u(p)}): ${what}`).join('\n')}
 

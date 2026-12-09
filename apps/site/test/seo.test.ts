@@ -202,7 +202,18 @@ test('markdown for agents: every page has index.md — front matter, headings, f
   expect(langFiles('vi').filter(f => !owners.includes(f)).every(f => existsSync(f.replace(/\.html$/, '.md')))).toBe(true)
 })
 test('agent discovery files: llms.txt, OpenAPI, skills index whose digest matches the SKILL.md bytes', () => {
-  expect(readFileSync(join(DIST, 'llms.txt'), 'utf8')).toMatch(/^# AquaTome\n\n> /)
+  const llms = readFileSync(join(DIST, 'llms.txt'), 'utf8')
+  expect(llms).toMatch(/^# AquaTome\n\n> /)
+  const languages = llms.split('\n## Languages\n')[1]?.split('\n## ')[0] ?? ''
+  const links = [...languages.matchAll(/\]\(([^)]+)\)/g)].map(m => m[1]!)
+  expect(links).toHaveLength(5 * LANGS.length)
+  for (const href of links) {
+    const path = new URL(href).pathname
+    const { dom } = page(path)
+    expect(dom.querySelector('link[rel="canonical"]')?.getAttribute('href'), path).toBe(href)
+    const md = readFileSync(join(DIST, path, 'index.md'), 'utf8')
+    expect(md, path).toContain(`url: ${JSON.stringify(href)}\nlang: ${JSON.stringify(dom.querySelector('html')?.getAttribute('lang'))}\n`)
+  }
   expect(JSON.parse(readFileSync(join(DIST, 'openapi.json'), 'utf8')).openapi).toBe('3.1.0')
   const index = JSON.parse(readFileSync(join(DIST, '.well-known', 'agent-skills', 'index.json'), 'utf8'))
   expect(index.$schema).toBe('https://schemas.agentskills.io/discovery/0.2.0/schema.json')

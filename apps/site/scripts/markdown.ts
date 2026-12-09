@@ -1,5 +1,5 @@
 // Post-build: write index.md beside every page's index.html so the Worker can answer `Accept: text/markdown`.
-// Front matter mirrors Cloudflare's Markdown for Agents (title, description, image); the body is <main> minus chrome.
+// Front matter describes the source page; the body is <main> minus chrome.
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -31,10 +31,10 @@ export function toMarkdown(html: string): string | null {
   const meta = (sel: string) => doc.querySelector(sel)?.getAttribute('content')?.trim()
   const base = doc.querySelector('link[rel="canonical"]')?.getAttribute('href')
   for (const el of main.querySelectorAll(DROP)) el.remove()
-  // Absolute links and images: agents read the markdown away from the page.
+  // Absolute links and images: agents read the markdown away from the page, and HTML fragment IDs stay on the source page.
   if (base) for (const el of main.querySelectorAll('[href], [src]')) for (const a of ['href', 'src']) {
     const v = el.getAttribute(a)
-    if (v && !/^(#|mailto:|data:)/.test(v)) el.setAttribute(a, new URL(v, base).href)
+    if (v && !/^(mailto:|data:)/.test(v)) el.setAttribute(a, new URL(v, base).href)
   }
   // Fact cards (dl > div > dt + dd) read as "label: value" lines, not run-together text.
   for (const dl of main.querySelectorAll('dl')) {
@@ -45,6 +45,8 @@ export function toMarkdown(html: string): string | null {
     title: meta('meta[name="title"]') ?? meta('meta[property="og:title"]') ?? doc.querySelector('title')?.text.trim(),
     description: meta('meta[name="description"]') ?? meta('meta[property="og:description"]'),
     image: meta('meta[property="og:image"]'),
+    url: base,
+    lang: doc.querySelector('html')?.getAttribute('lang'),
   }).filter(([, v]) => v).map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
   const body = td.turndown(main.innerHTML).replace(/\n{3,}/g, '\n\n').trim()
   return `${front.length ? `---\n${front.join('\n')}\n---\n\n` : ''}${body}\n`
