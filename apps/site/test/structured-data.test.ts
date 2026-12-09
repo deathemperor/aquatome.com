@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import type { ChangelogEntry } from '@aq/schema'
 import { expect, test } from 'vitest'
 import { getContent } from '../src/lib/content'
-import { langOf, localizePath } from '../src/lib/i18n'
+import { LANG, LANGS, langOf, localizePath } from '../src/lib/i18n'
 import { OFF_LIST_GROUPS } from '../src/lib/format'
 import { lastChanged, pageDateFiles } from '../src/lib/page-dates'
 import { articleLd, breadcrumbLd, firstPublished } from '../src/lib/structured-data'
@@ -52,6 +52,40 @@ test('breadcrumbs keep their order, use local addresses and fall back to an exis
 })
 
 const ld = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(m => JSON.parse(m[1]!))
+
+const tankTools = ['/vi/cong-cu/the-tich-be/', '/vi/cong-cu/nuoi-chung/'] as const
+const localizedTankTools = LANGS.flatMap(lang => tankTools.map(tool => [lang, tool] as const))
+
+test.each(localizedTankTools)('%s tank tool %s has localized WebApplication data', (lang, tool) => {
+  const path = localizePath(lang, tool)
+  const { html, dom } = page(path)
+  const canonical = dom.querySelector('link[rel="canonical"]')?.getAttribute('href')
+  const description = dom.querySelector('meta[name="description"]')
+  const apps = ld(html).filter(node => node['@type'] === 'WebApplication')
+  expect(new URL(canonical!).pathname).toBe(path)
+  expect(dom.querySelector('html')?.getAttribute('lang')).toBe(LANG[lang].html)
+  expect(apps, path).toEqual([{
+    '@context': 'https://schema.org', '@type': 'WebApplication',
+    name: dom.querySelector('main h1')!.text.trim(),
+    description: description?.getAttribute('data-full-description') ?? description!.getAttribute('content'),
+    url: canonical, inLanguage: LANG[lang].html,
+  }])
+})
+
+test.each(LANGS)('tank volume FAQ markup matches the four rendered answers in %s', lang => {
+  const { html, dom } = page(localizePath(lang, tankTools[0]))
+  const questions = dom.querySelectorAll('section[aria-labelledby="faq-h"] details').map(item => ({
+    '@type': 'Question', name: item.querySelector('summary')!.text.trim(),
+    acceptedAnswer: { '@type': 'Answer', text: item.querySelector('p')!.text.trim() },
+  }))
+  const faqs = ld(html).filter(node => node['@type'] === 'FAQPage')
+  expect(questions).toHaveLength(4)
+  expect(faqs).toEqual([{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: questions }])
+})
+
+test('an unrelated tool page has no new tank tool markup', () => {
+  expect(ld(page('/cong-cu/du-toan-be/').html).some(node => node['@type'] === 'WebApplication')).toBe(false)
+})
 
 test('every supported built page has the expected structured data in its own language', async () => {
   const covered = new Set<string>()
