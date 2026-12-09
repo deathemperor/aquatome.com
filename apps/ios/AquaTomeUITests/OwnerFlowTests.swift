@@ -404,16 +404,23 @@ final class OwnerFlowTests: XCTestCase {
     XCTAssertFalse(comment(app, "banhmi_fish").exists)
   }
 
-  func testRemovingAReadersPhotoAsksFirst() {
+  func testRemovingAReadersPhotoAsksFirst() throws {
     let app = launch()
     signIn(app)
     open(app, "owner-dashboard")
     section(app, "Reader photos")
-    // Lan's photo: its Approve goes with it.
+    // The waiting photo has Approve. The other card's Remove can come first in accessibility order.
     let approve = app.buttons.matching(NSPredicate(format: "identifier == 'owner-action' AND label == 'Approve'")).firstMatch
-    let remove = app.buttons.matching(NSPredicate(format: "identifier == 'owner-action' AND label == 'Remove'")).firstMatch
-    XCTAssertTrue(remove.waitForExistence(timeout: 10), "no photo to remove")
-    XCTAssertTrue(approve.exists)
+    XCTAssertTrue(approve.waitForExistence(timeout: 10), "no photo waiting")
+    let midpoint = app.frame.midX
+    let approvalFrame = approve.frame
+    let removes = app.buttons.matching(NSPredicate(format: "identifier == 'owner-action' AND label == 'Remove'"))
+    let remove = try XCTUnwrap(removes.allElementsBoundByIndex
+      .filter { ($0.frame.midX < midpoint) == (approvalFrame.midX < midpoint) }
+      .min { abs($0.frame.midY - approvalFrame.midY) < abs($1.frame.midY - approvalFrame.midY) },
+      "no Remove on the waiting photo's card")
+    let otherPhoto = text(app, "label CONTAINS 'breed:betta-halfmoon' AND label CONTAINS 'Approved · goes up at the next pass'")
+    XCTAssertTrue(otherPhoto.exists, "the other waiting card wasn't there")
     remove.tap()
     // Asked first, and nothing gone before the answer.
     XCTAssertTrue(app.staticTexts["This can't be undone."].waitForExistence(timeout: 5), "removed without asking")
@@ -421,6 +428,7 @@ final class OwnerFlowTests: XCTestCase {
     app.buttons.matching(NSPredicate(format: "label == 'Remove' AND identifier != 'owner-action'")).firstMatch.tap()
     let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: approve)
     wait(for: [gone], timeout: 10)
+    XCTAssertTrue(otherPhoto.exists, "removed the other photo")
   }
 
   func testTheOwnerApprovesAReadersPhoto() {
