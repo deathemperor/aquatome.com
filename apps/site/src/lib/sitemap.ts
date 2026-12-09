@@ -81,7 +81,7 @@ export async function sitemapEntries(): Promise<SitemapEntry[]> {
       for (const p of c.products) if (p.t.quality.indexable) add('products', `/vi/san-pham/${p.t.slug}/`, pageDateFiles('products', p.id, lang), p.t.name)
       for (const p of [
         '/vi/', '/vi/ca/', '/vi/cay/', '/vi/huong-dan/', ...(c.series.length ? ['/vi/video/'] : []), '/vi/thuat-ngu/', '/vi/thiet-bi/', '/vi/kham-pha/', '/vi/moi-cap-nhat/', '/vi/phan-loai/', '/vi/nguon-goc/',
-        '/vi/cong-cu/', '/vi/cong-cu/nuoi-chung/', '/vi/cong-cu/the-tich-be/', '/vi/cong-cu/du-toan-be/', '/vi/cong-cu/den-chihiros/', '/vi/cong-cu/be-cua-toi/', '/vi/gioi-thieu/', '/vi/gioi-thieu/bang-du-lieu/', '/vi/lien-he/', '/vi/chinh-sach-bao-mat/',
+        '/vi/cong-cu/', '/vi/cong-cu/nuoi-chung/', '/vi/cong-cu/the-tich-be/', '/vi/cong-cu/du-toan-be/', '/vi/cong-cu/den-chihiros/', '/vi/cong-cu/be-cua-toi/', '/vi/cong-cu/nhan-dien-ca/', '/vi/gioi-thieu/', '/vi/gioi-thieu/bang-du-lieu/', '/vi/lien-he/', '/vi/chinh-sach-bao-mat/',
       ]) add('other', p)
     } else {
       for (const f of PAGES[lang]) if (!f.includes('[') && f !== 'tim-kiem/index.astro') {

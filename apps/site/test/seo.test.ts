@@ -52,6 +52,16 @@ test('sitemap lists indexable pages and omits noindex ones', () => {
   expect(xml).not.toContain('/ca/ca-boraras-do/')
 })
 
+test('the Vietnamese Fish ID tool is in the canonical manifest used by IndexNow', async () => {
+  const { readIndexNowManifest } = await import('../scripts/indexnow.mjs')
+  const path = '/cong-cu/nhan-dien-ca/'
+  const canonical = page(path).dom.querySelector('link[rel="canonical"]')?.getAttribute('href')
+  expect(canonical).toBeDefined()
+  const url = new URL(canonical!)
+  expect(url.pathname).toBe(path)
+  expect(readIndexNowManifest(DIST, url.origin)[url.href]).toMatch(/^[a-f0-9]{64}$/)
+})
+
 test('the sitemap lists the fish groups offered to search in each language', async () => {
   const entries = await sitemapEntries()
   const paths = new Set(entries.filter(e => e.kind === 'other').map(e => e.path))

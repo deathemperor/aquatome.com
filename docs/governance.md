@@ -327,9 +327,11 @@ that would have caught it).
 #### IndexNow notifications
 
 The automatic production deploy can notify participating search engines after Cloudflare publishes the release.
-The first enabled deploy records a baseline. Later deploys compare the sitemap URLs and their Markdown and structured
-data. Changed, added and removed URLs go into a private R2 outbox before submission. A refused batch stays there for
-the next deploy. A notification warning leaves the website deploy successful.
+The first enabled deploy records a baseline. Later deploys compare the sitemap URLs, their Markdown, structured data
+and language alternates. The enabled workflow saves each release’s manifest in private R2 before publishing its
+unique live marker. A later deploy can recover a published manifest if the earlier runner stopped after upload.
+The required manifest save happens before upload. After upload, a submission failure leaves the batch in the outbox
+for the next deploy and the site remains live.
 
 Enable only after the owner approves submissions. Configure `INDEXNOW_STATE_BUCKET` for a private bucket dedicated to
 the outbox and `INDEXNOW_STATE_TOKEN` for a token with object read and write on that bucket. Set `INDEXNOW_KEY` to a

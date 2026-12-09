@@ -12,10 +12,12 @@ const hash = char => char.repeat(64)
 
 test('the automatic deploy runs IndexNow only after the successful production upload', () => {
   const workflow = readFileSync(new URL('../../../.github/workflows/deploy.yml', import.meta.url), 'utf8')
-  const prepare = workflow.indexOf('node apps/site/scripts/indexnow.mjs key')
+  const prepare = workflow.indexOf('node apps/site/scripts/indexnow.mjs stage')
   const upload = workflow.indexOf('scripts/deploy.sh upload')
   const notify = workflow.indexOf('node apps/site/scripts/indexnow.mjs notify')
   assert.ok(prepare >= 0 && prepare < upload && upload < notify)
+  const stageStep = workflow.slice(workflow.lastIndexOf('      - name:', prepare), prepare)
+  assert.doesNotMatch(stageStep, /continue-on-error: true/)
   const notifyStep = workflow.slice(workflow.lastIndexOf('      - name:', notify), notify)
   assert.match(notifyStep, /success\(\) && github\.ref == 'refs\/heads\/main' && vars\.INDEXNOW_ENABLED == 'on'/)
   assert.match(notifyStep, /continue-on-error: true/)
@@ -38,6 +40,9 @@ test('the build fingerprints only canonical sitemap pages and includes structure
   assert.deepEqual(Object.keys(before).sort(), listed.map(p => `${site}/${p}/`))
   writeFileSync(join(dir, 'ca/a/index.html'), '<main class="new">Published page</main>')
   assert.deepEqual(readIndexNowManifest(dir), before)
+  const alternate = '<link rel="alternate" hreflang="id" href="https://aquatome.com/id/ikan/a/">'
+  writeFileSync(join(dir, 'ca/a/index.html'), alternate + '<main>Published page</main>')
+  assert.notEqual(readIndexNowManifest(dir)[`${site}/ca/a/`], before[`${site}/ca/a/`])
   writeFileSync(join(dir, 'ca/a/index.html'), '<script type="application/ld+json">{"@type":"Article"}</script>')
   assert.notEqual(readIndexNowManifest(dir)[`${site}/ca/a/`], before[`${site}/ca/a/`])
   writeFileSync(sheet, '<urlset><url><loc>https://example.org/</loc></url></urlset>')
@@ -47,13 +52,52 @@ test('the build fingerprints only canonical sitemap pages and includes structure
   assert.equal(readFileSync(join(dir, key + '.txt'), 'utf8'), key + '\n')
 })
 
+test('the next deploy recovers an interrupted upload that was live before it removes the page', async () => {
+  const { stageIndexNow, notifyIndexNow } = await import('./indexnow.mjs')
+  const same = site + '/ca/same/'
+  const temporary = site + '/ca/temporary/'
+  const failed = site + '/ca/never-published/'
+  let saved
+  let live
+  const posts = []
+  const state = {
+    read: async () => saved,
+    write: async value => { saved = structuredClone(value) },
+  }
+  const fetcher = async (url, options) => {
+    if (new URL(url).pathname === '/_indexnow-release.txt') return new Response(live, { status: live ? 200 : 404 })
+    if (String(url) === site + '/' + key + '.txt') return new Response(key)
+    assert.equal(String(url), 'https://api.indexnow.org/indexnow')
+    posts.push(JSON.parse(options.body).urlList)
+    return new Response('', { status: 200 })
+  }
+  const stage = (release, commit, pages) => stageIndexNow({ release, commit, pages, state, fetcher })
+  const send = release => notifyIndexNow({ release, key, state, fetcher })
+
+  await stage('100-1', firstSha, { [same]: hash('a') })
+  live = '100-1'
+  await send(live)
+  await stage('101-1', nextSha, { [same]: hash('a'), [temporary]: hash('b') })
+  live = '101-1'
+  // The upload reached production. The runner stopped before running the notification step.
+  await stage('102-1', nextSha, { [same]: hash('a'), [failed]: hash('c') })
+  assert.deepEqual(saved.pending, [temporary])
+  // This upload did not publish. Its staged URL must never reach the search engine.
+  await stage('102-2', nextSha, { [same]: hash('a') })
+  live = '102-2'
+  await send(live)
+  assert.deepEqual(posts, [[temporary]])
+  assert.deepEqual(saved.pending, [])
+})
+
 test('a refused notification leaves the deploy diff queued across later successful deploys', async () => {
-  const { notifyIndexNow } = await import('./indexnow.mjs')
+  const { stageIndexNow, notifyIndexNow } = await import('./indexnow.mjs')
   const same = site + '/ca/same/'
   const edited = site + '/ca/edited/'
   const removed = site + '/ca/removed/'
   const added = site + '/id/ikan/added/'
   let saved
+  let live
   let status = 429
   const posts = []
   const state = {
@@ -61,7 +105,7 @@ test('a refused notification leaves the deploy diff queued across later successf
     write: async value => { saved = structuredClone(value) },
   }
   const fetcher = async (url, options) => {
-    if (String(url).includes('/_owner/bar.js')) return new Response(JSON.stringify(new URL(url).searchParams.get('indexnow').slice(0, 9)))
+    if (new URL(url).pathname === '/_indexnow-release.txt') return new Response(live, { status: live ? 200 : 404 })
     if (String(url) === site + '/' + key + '.txt') return new Response(key + '\n')
     assert.equal(String(url), 'https://api.indexnow.org/indexnow')
     assert.equal(options.method, 'POST')
@@ -70,14 +114,20 @@ test('a refused notification leaves the deploy diff queued across later successf
     posts.push(payload)
     return new Response('', { status })
   }
-  const deploy = (commit, pages) => notifyIndexNow({ commit, pages, key, state, fetcher })
+  let run = 0
+  const deploy = async (commit, pages) => {
+    const release = ++run + '-1'
+    await stageIndexNow({ release, commit, pages, state, fetcher })
+    live = release
+    return notifyIndexNow({ release, key, state, fetcher })
+  }
   await deploy(firstSha, { [same]: hash('a'), [edited]: hash('a'), [removed]: hash('a') })
   assert.equal(posts.length, 0, 'the first production deploy establishes the baseline')
   const next = { [same]: hash('a'), [edited]: hash('b'), [added]: hash('c') }
   await assert.rejects(deploy(nextSha, next), /IndexNow returned HTTP 429/)
   const pending = [edited, removed, added]
   assert.deepEqual(saved.pending, pending)
-  assert.deepEqual(saved.pages, next)
+  assert.deepEqual(saved.published.pages, next)
   status = 202
   await deploy('3'.repeat(40), { [same]: hash('a'), [edited]: hash('b') })
   assert.deepEqual(posts, Array.from({ length: 2 }, () => ({
@@ -91,14 +141,18 @@ test('a refused notification leaves the deploy diff queued across later successf
 test('no notification is sent without the exact live build and its key', async () => {
   const { notifyIndexNow } = await import('./indexnow.mjs')
   const page = site + '/ca/one/'
-  const saved = { version: 1, commit: firstSha, pages: { [page]: hash('a') }, pending: [] }
+  const saved = {
+    version: 1, pending: [],
+    published: { release: '1-1', commit: firstSha, pages: { [page]: hash('a') } },
+    staged: { release: '2-1', commit: nextSha, pages: { [page]: hash('b') } },
+  }
   let writes = 0
   const state = { read: async () => saved, write: async () => { writes++ } }
-  const options = { commit: nextSha, pages: { [page]: hash('b') }, key, state }
-  await assert.rejects(notifyIndexNow({ ...options, fetcher: async () => new Response('"111111111"') }), /Live build marker/)
+  const options = { release: '2-1', key, state }
+  await assert.rejects(notifyIndexNow({ ...options, fetcher: async () => new Response('1-1') }), /Live IndexNow release marker/)
   assert.equal(writes, 0)
   const fetcher = async url => {
-    if (String(url).includes('/_owner/bar.js')) return new Response('"222222222"')
+    if (new URL(url).pathname === '/_indexnow-release.txt') return new Response('2-1')
     assert.equal(String(url), site + '/' + key + '.txt')
     return new Response('wrong key')
   }
@@ -110,7 +164,7 @@ test('the private R2 journal distinguishes absence from a failed read or rejecte
   const { r2IndexNowState } = await import('./indexnow.mjs')
   const account = 'a'.repeat(32)
   let reply
-  const fixture = { version: 1, commit: firstSha, pages: { [site + '/']: hash('a') }, pending: [] }
+  const fixture = { version: 1, staged: { release: '1-1', commit: firstSha, pages: { [site + '/']: hash('a') } }, pending: [] }
   const state = r2IndexNowState(account, 'fixture-state', 'fixture-token', async (url, options) => {
     assert.equal(url, 'https://api.cloudflare.com/client/v4/accounts/' + account + '/r2/buckets/fixture-state/objects/search/indexnow-v1.json')
     assert.equal(options.headers.authorization, 'Bearer fixture-token')
