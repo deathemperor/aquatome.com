@@ -41,7 +41,10 @@ export const isReader = (s: Pick<Session, 't' | 'scroll'>) => num(s.scroll) >= 5
 const top = <T>(m: Map<string, T>, by: (x: T) => number, n: number) => [...m].sort((a, b) => by(b[1]) - by(a[1]) || a[0].localeCompare(b[0])).slice(0, n)
 
 const AI_CHAT_HOSTS = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'claude.ai', 'copilot.microsoft.com', 'gemini.google.com']
-const isAiChat = (host: string) => AI_CHAT_HOSTS.some(domain => host === domain || host.endsWith(`.${domain}`))
+const isAiChat = (host: string) => {
+  const h = host.replace(/\.$/, '')
+  return AI_CHAT_HOSTS.some(domain => h === domain || h.endsWith(`.${domain}`))
+}
 
 /** Where a visit came from: a search engine or site by name, "(direct)" without a referrer or from one of our pages ('='). */
 export function sourceOf(host: string): string {

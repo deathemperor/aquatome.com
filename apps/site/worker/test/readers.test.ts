@@ -48,7 +48,7 @@ test('readers: sessions that scrolled half a page or stayed 30 s; sources, top p
 })
 
 test('Readers groups attributable AI chat visits on the web and in the app', () => {
-  const chats = ['chatgpt.com', 'chat.openai.com', 'www.perplexity.ai', 'claude.ai', 'copilot.microsoft.com', 'gemini.google.com']
+  const chats = ['chatgpt.com', 'chat.openai.com', 'www.perplexity.ai', 'claude.ai', 'copilot.microsoft.com', 'gemini.google.com.']
   const other = ['www.google.com.vn', 'www.bing.com', '', '=', 'chatgpt.com.example.org', 'notclaude.ai']
   const sessions = [...chats, ...other].map((ref, i) => ({
     ref, sid: String(i), first: '2026-12-09 01:00:00', pages: 1, t: i === 0 ? 0 : 30, scroll: 0,
