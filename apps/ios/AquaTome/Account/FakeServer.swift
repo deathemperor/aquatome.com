@@ -48,6 +48,8 @@ final class FakeServer {
       let vectors = repo.appending(path: "protocols/owner-dashboard-vectors.json")
       guard let v = try? JSON.parse(Data(contentsOf: vectors)) else { fatalError("-fake-owner: can't read \(vectors.path)") }
       fake.owner = FakeOwner(vectors: v, owners: [args[i + 1]])
+      if args.contains("-owner-readers-return-visits") { fake.owner?.includeReadersReturnVisits() }
+      if args.contains("-owner-readers-ranked-neon") { fake.owner?.includeReadersRankedNeon() }
       // The sample's two waiting photos, as the site's checks serve them (apps/site/e2e/dashboard-charts.spec.ts).
       for (id, file) in [("a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d", "koi"), ("b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "halfmoon")] {
         let photo = repo.appending(path: "apps/site/e2e/photos/reader-photo-\(file).webp")
@@ -89,6 +91,10 @@ final class FakeServer {
     if Task.isCancelled { throw URLError(.cancelled) }
     if hasGates, r.url?.path == "/api/owner/dashboard", TestGate.isOpen("owner-dashboard-offline") {
       throw URLError(.notConnectedToInternet)
+    }
+    if hasGates, let url = r.url, url.path == "/api/owner/sections/doc-gia",
+       TestGate.isOpen("owner-readers-not-found") {
+      return (Data(#"{"error":"not_found"}"#.utf8), HTTPURLResponse(url: url, statusCode: 404, httpVersion: nil, headerFields: nil)!)
     }
     if r.httpMethod == "POST", r.url?.path == "/api/fish-id" {
       if slowFishId {
