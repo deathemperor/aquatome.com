@@ -10,6 +10,7 @@ import { adminRoute, bearerOk as dashBearer } from './dashboard'
 import { dashboardHostRoute } from './dashboard-host'
 import { changesRoute, dailyReportRoute } from './daily/api'
 import { feedbackQueue, sendFeedback } from './feedback'
+import { INDEXNOW_STATE_PATH, indexNowState } from './indexnow-state'
 import { ownerApi } from './owner-api'
 import { ourNetworkRoute, usLinkRoute, whoIs, type Who } from './us'
 import { APP_STORE_FROM } from './readers'
@@ -271,6 +272,7 @@ export async function handle(req: Request, env: FullEnv, wait: (p: Promise<unkno
   if (url.pathname === '/api/owner' || url.pathname.startsWith('/api/owner/')) return finish(await ownerApi(req, url, env), env)
   // What the owner sends from a page or an app screen (worker/feedback.ts): the owner's signed-in account only.
   if (url.pathname === '/api/feedback' || url.pathname.startsWith('/api/feedback/')) return finish(await sendFeedback(req, url, env, new Date()), env)
+  if (url.pathname === INDEXNOW_STATE_PATH) return finish(await indexNowState(req, url, env), env)
   if (url.pathname.startsWith('/api/')) return finish(await accounts(req, url, env, new Date(), accountDeps ?? depsFor(env)), env)
   if (url.pathname.startsWith('/go/')) return goRoute(req, url, env, wait)
   if (url.pathname === '/_aff/products') return affAdmin(req, env)
