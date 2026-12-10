@@ -53,7 +53,7 @@ final class OwnerFlowTests: XCTestCase {
 
   /// The first screen as Design's board has it (14-15 Nov): five cards, each one tap into its page, then every page.
   func testTheOverviewShowsItsCardsAndEachOpensItsPage() {
-    let app = launch()
+    let app = launch("-owner-readers-return-visits")
     signIn(app)
     open(app, "owner-dashboard")
     XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 10), "not the dashboard")
@@ -88,6 +88,7 @@ final class OwnerFlowTests: XCTestCase {
       repeatUntil(c.isHittable, times: 4) { app.swipeUp() }
       c.tap()
       XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 10), "the \(name) card didn't open \(title)")
+      if name == "readers" { checkReadersChart(app) }
       back(app)
       XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 10), "not back on the dashboard")
     }
@@ -131,6 +132,10 @@ final class OwnerFlowTests: XCTestCase {
       repeatUntil(destination.isHittable, times: 4) { app.swipeUp() }
       destination.tap()
       XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 10), "the \(name) card didn't open \(title)")
+      if name == "readers" {
+        XCTAssertTrue(app.descendants(matching: .any)["owner-chart-columns"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["Return visits"].exists)
+      }
       back(app)
     }
   }
@@ -273,6 +278,133 @@ final class OwnerFlowTests: XCTestCase {
     // A finger pressed there and dragged to the second: the column under it.
     at(0).press(forDuration: 0.1, thenDragTo: at(1))
     XCTAssertTrue(reads(day, "16 named", "Tue 3 Nov"), day.label)
+  }
+
+  private func checkReadersChart(_ app: XCUIApplication) {
+    XCTAssertTrue(app.staticTexts["The last 14 days · Wed 4 Nov so far"].waitForExistence(timeout: 10))
+    let total = app.descendants(matching: .any)["owner-figure"].firstMatch
+    XCTAssertTrue(total.label.contains("610 of 1,240 tabs"), total.label)
+
+    let columns = app.descendants(matching: .any)["owner-chart-columns"].firstMatch
+    XCTAssertTrue(columns.isHittable)
+    XCTAssertTrue(app.navigationBars["Readers"].buttons["owner-report"].isHittable)
+    XCTAssertTrue((columns.value as? String ?? "").contains("56 readers, Wed 4 Nov, so far · 109 tabs"))
+    columns.coordinate(withNormalizedOffset: CGVector(dx: 7.5 / 14, dy: 0.5)).tap()
+    let picked = NSPredicate(format: "value CONTAINS %@", "44 readers, Thu 29 Oct · 91 tabs")
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: picked, object: columns)], timeout: 5),
+      .completed
+    )
+    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    shot.name = "readers-picked-day"
+    shot.lifetime = .keepAlways
+    add(shot)
+
+    let scroll = app.scrollViews["owner-section-scroll"]
+    let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.28))
+    let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.78))
+    start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+    let today = NSPredicate(format: "value CONTAINS %@", "56 readers, Wed 4 Nov, so far · 109 tabs")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: today, object: columns)], timeout: 10), .completed)
+
+    let google = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Google, 420 · 800 tabs")).firstMatch
+    XCTAssertTrue(google.waitForExistence(timeout: 5))
+    XCTAssertEqual(google.value as? String, "69% of readers")
+
+    let returnVisits = app.staticTexts["Return visits"]
+    repeatUntil(returnVisits.isHittable, times: 6) { app.swipeUp(velocity: .slow) }
+    XCTAssertTrue(returnVisits.isHittable)
+    let landingPage = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "/ca/ca-neon/, 3 returning visitors")).firstMatch
+    repeatUntil(landingPage.isHittable, times: 6) { app.swipeUp(velocity: .slow) }
+    XCTAssertTrue(landingPage.isHittable)
+    landingPage.tap()
+    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 10))
+    back(app)
+    XCTAssertTrue(app.navigationBars["Readers"].waitForExistence(timeout: 10))
+  }
+
+  func testReadersBackKeepsThePickedDay() {
+    let app = launch("-owner-readers-ranked-neon")
+    openReaders(app)
+    let columns = app.descendants(matching: .any)["owner-chart-columns"].firstMatch
+    XCTAssertTrue(columns.waitForExistence(timeout: 10))
+    XCTAssertTrue(columns.isHittable)
+    columns.coordinate(withNormalizedOffset: CGVector(dx: 7.5 / 14, dy: 0.5)).tap()
+    let picked = NSPredicate(format: "value CONTAINS %@", "44 readers, Thu 29 Oct · 91 tabs")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: picked, object: columns)], timeout: 5), .completed)
+
+    rankedNeon(app).tap()
+    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 10))
+    back(app)
+    XCTAssertTrue(app.navigationBars["Readers"].waitForExistence(timeout: 10))
+    let scroll = app.scrollViews["owner-section-scroll"]
+    repeatUntil(columns.exists && columns.isHittable, times: 8) { scroll.swipeDown(velocity: .slow) }
+    XCTAssertTrue(columns.isHittable, "the chart didn't return")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: picked, object: columns)], timeout: 5), .completed,
+                   "Back reset the chosen day")
+  }
+
+  func testReadersBackRestoresTheRankedRowInPlace() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-owner-readers-ranked-neon", "-test-gates", gates.path)
+    openReaders(app)
+    let chart = app.descendants(matching: .any)["owner-chart-columns"].firstMatch
+    XCTAssertTrue(chart.waitForExistence(timeout: 10))
+    let initialY = chart.frame.minY
+    let scroll = app.scrollViews["owner-section-scroll"]
+    let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.78))
+    let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.60))
+    start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+    XCTAssertTrue(chart.exists)
+    XCTAssertLessThan(chart.frame.minY, initialY - 40, "the test must leave the top before opening the ranked row")
+    let row = rankedNeon(app)
+    let position = row.frame.midY
+    row.tap()
+    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 10))
+    // The loaded reply still owns the scroll view. A new read would get a 404 and remove its rows.
+    gates.open("owner-readers-not-found")
+    back(app)
+    XCTAssertTrue(app.navigationBars["Readers"].waitForExistence(timeout: 10))
+    XCTAssertFalse(app.staticTexts["owner-message"].waitForExistence(timeout: 5), "Back tried to read Readers again")
+    XCTAssertTrue(row.isHittable, "Back didn't restore the ranked row")
+    XCTAssertEqual(row.frame.midY, position, accuracy: 8, "the ranked row moved after Back")
+  }
+
+  func testTheFishFromReadersOpensItsChat() {
+    let app = launch("-owner-readers-ranked-neon")
+    openReaders(app)
+    rankedNeon(app).tap()
+    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 10))
+    let entry = app.descendants(matching: .any)["chat-entry"].firstMatch
+    XCTAssertTrue(entry.waitForExistence(timeout: 10))
+    repeatUntil(entry.isHittable, times: 8) { app.swipeUp(velocity: .slow) }
+    XCTAssertTrue(entry.isHittable)
+    entry.tap()
+    let about = app.descendants(matching: .any)["chat-about"].firstMatch
+    XCTAssertTrue(about.waitForExistence(timeout: 10), "the fish's chat didn't open from the account sheet")
+    XCTAssertTrue(about.label.contains("Về: Cá neon"), about.label)
+    back(app)
+    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 10))
+  }
+
+  private func openReaders(_ app: XCUIApplication) {
+    signIn(app)
+    open(app, "owner-dashboard")
+    let readers = card(app, "readers")
+    repeatUntil(readers.isHittable, times: 4) { app.swipeUp(velocity: .slow) }
+    XCTAssertTrue(readers.isHittable)
+    readers.tap()
+    XCTAssertTrue(app.navigationBars["Readers"].waitForExistence(timeout: 10))
+  }
+
+  private func rankedNeon(_ app: XCUIApplication) -> XCUIElement {
+    let row = app.buttons.matching(NSPredicate(format: "label == %@", "/ca/ca-neon/, 421 views")).firstMatch
+    let scroll = app.scrollViews["owner-section-scroll"]
+    XCTAssertTrue(scroll.waitForExistence(timeout: 10))
+    repeatUntil(row.exists && row.isHittable, times: 12) { scroll.swipeUp(velocity: .slow) }
+    XCTAssertTrue(row.isHittable, "the ranked fish page didn't reach the screen")
+    return row
   }
 
   /// A review's notes (some 4 KB on the site, a note a line) show two lines until tapped, and the review's line always.

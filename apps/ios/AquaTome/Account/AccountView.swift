@@ -9,6 +9,7 @@ import UIKit
 struct AccountView: View {
   @Environment(AccountModel.self) private var account
   @Environment(AppLanguageNow.self) private var language
+  @Environment(HandbookModel.self) private var handbook
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
@@ -37,6 +38,10 @@ struct AccountView: View {
         ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() }.accessibilityIdentifier("account-done") }
       }
       .ownerDashboard()
+      .navigationDestination(for: HandbookIndex.Item.self) { item in
+        PageView(item: item, url: handbook.url(item))
+      }
+      .navigationDestination(for: ChatRoute.self) { ChatView(route: $0) }
       // Not reached at launch (no network then): asked again each time the sheet opens.
       .task { if account.state == .unknown { await account.refresh() } }
       .onAppear { account.sheetOpened() }
