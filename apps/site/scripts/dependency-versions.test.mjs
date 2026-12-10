@@ -9,3 +9,13 @@ test('the workspace lockfile has no unpatched ws 8 version', () => {
   // GHSA-37g9-w4hg-h9qr is fixed in ws 8.23.0 and later in the 8.x line.
   assert.deepEqual([...affected], [])
 })
+
+test('the workspace lockfile has no affected css-what versions', () => {
+  const lock = readFileSync(new URL('../../../pnpm-lock.yaml', import.meta.url), 'utf8')
+  const versions = [...lock.matchAll(/^ {2}css-what@((\d+)\.(\d+)\.\d+(?:-[^ :(]+)?)(?=[:(])/gm)]
+  // Dependabot alerts 28–30 are fixed in css-what 8.1.0.
+  const affected = new Set(versions
+    .filter(([, , major, minor]) => Number(major) < 8 || (Number(major) === 8 && Number(minor) < 1))
+    .map(([, version]) => version))
+  assert.deepEqual([...affected], [])
+})
