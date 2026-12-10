@@ -40,8 +40,6 @@ struct PageView: View {
   @State private var failed = false
   @State private var readFallback = false
   @State private var putting = false
-  /// The tank to open once the put sheet has closed.
-  @State private var openAfter: String?
   /// The page as the app draws it, once looked for (`tried`); the web page when there's none or the reader asks for it.
   @State private var pieces: [NativePage.Piece]?
   @State private var tried = false
@@ -178,11 +176,7 @@ struct PageView: View {
       }
       .onAppear { if !webOnly { handbook.read(item) } }
       .ownerShows(item.path, as: "\(item.kind.rawValue) page")
-      .sheet(isPresented: $putting, onDismiss: {
-        if let id = openAfter { openAfter = nil; openScreen(.tanks(id)) }
-      }) {
-        if let life = Life(item) { NavigationStack { PutOnTank(life: life, open: { openAfter = $0; putting = false }) } }
-      }
+      .putOnTankSheet(item, isPresented: $putting)
   }
 
   private var website: some View {
