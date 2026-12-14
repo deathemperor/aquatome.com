@@ -2,8 +2,12 @@
 import { TOOL_DESCRIPTIONS } from '../../lib/tools'
 import Browse from '../../layouts/Browse.astro'
 import { i18n } from '../../lib/i18n'
+import { webApplicationLd } from '../../lib/structured-data'
 
-const { t } = i18n(Astro.url)
+const { lang, t } = i18n(Astro.url)
+const heading = t('Đây là cá gì?')
+const description = t(TOOL_DESCRIPTIONS['/vi/cong-cu/nhan-dien-ca/'])
+const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, heading, description)]
 // What makes a photo easy to name: the fish's shape, fins and markings, sharp and large in the frame.
 const tips = [
   t('Chụp ngang thân, thấy rõ vây và đuôi.'),
@@ -13,7 +17,7 @@ const tips = [
   t('Mỗi ảnh một con là dễ nhận nhất.'),
 ]
 ---
-<Browse title={t('Nhận diện cá qua ảnh')} heading={t('Đây là cá gì?')} intro={t('Chụp hoặc chọn ảnh một con cá, tép, ốc hay cây thủy sinh. Công cụ đoán tên loài và mở hồ sơ của nó trong cẩm nang.')} crumbs={[['/vi/cong-cu/', t('Công cụ')]]} description={t(TOOL_DESCRIPTIONS['/vi/cong-cu/nhan-dien-ca/'])}>
+<Browse title={t('Nhận diện cá qua ảnh')} heading={heading} intro={t('Chụp hoặc chọn ảnh một con cá, tép, ốc hay cây thủy sinh. Công cụ đoán tên loài và mở hồ sơ của nó trong cẩm nang.')} crumbs={[['/vi/cong-cu/', t('Công cụ')]]} description={description} jsonld={jsonld}>
   <section class="fid" data-fish-id aria-label={t('Nhận diện qua ảnh')}>
     <form data-form>
       <div class="pick">
