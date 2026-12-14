@@ -264,6 +264,7 @@ test('agent discovery files: llms.txt, OpenAPI, skills index whose digest matche
   const sections = llms.split('\n## Vietnamese sections and tools\n')[1]?.split('\n## ')[0] ?? ''
   const sectionLinks = [...sections.matchAll(/\]\(([^)]+)\)/g)].map(m => m[1]!)
   expect(sectionLinks.map(href => new URL(href).pathname)).toEqual(expect.arrayContaining([
+    '/video/',
     '/cong-cu/nhan-dien-ca/',
     '/cong-cu/be-cua-toi/',
   ]))
@@ -274,14 +275,28 @@ test('agent discovery files: llms.txt, OpenAPI, skills index whose digest matche
     const md = readFileSync(join(DIST, path, 'index.md'), 'utf8')
     expect(md, path).toContain(`url: ${JSON.stringify(href)}\nlang: ${JSON.stringify(dom.querySelector('html')?.getAttribute('lang'))}\n`)
   }
-  expect(JSON.parse(readFileSync(join(DIST, 'openapi.json'), 'utf8')).openapi).toBe('3.1.0')
+  const api = JSON.parse(readFileSync(join(DIST, 'openapi.json'), 'utf8'))
+  expect(api.openapi).toBe('3.1.0')
+  expect(api.info.description).toContain('Vietnamese, Indonesian, Thai and Malay')
+  expect(api.paths['/.well-known/agent-skills/index.json']).toBeDefined()
   const index = JSON.parse(readFileSync(join(DIST, '.well-known', 'agent-skills', 'index.json'), 'utf8'))
   expect(index.$schema).toBe('https://schemas.agentskills.io/discovery/0.2.0/schema.json')
   const [skill] = index.skills
   expect(skill).toMatchObject({ name: 'aquatome-species', type: 'skill-md' })
+  expect(skill.description).toContain('Vietnamese, Indonesian, Thai and Malay')
   const md = readFileSync(join(DIST, '.well-known', 'agent-skills', 'aquatome-species', 'SKILL.md'))
   expect(skill.digest).toBe(`sha256:${createHash('sha256').update(md).digest('hex')}`)
   expect(skill.url).toMatch(/\/\.well-known\/agent-skills\/aquatome-species\/SKILL\.md$/)
+  const skillText = md.toString('utf8')
+  const origin = new URL(skill.url).origin
+  for (const lang of LANGS) {
+    for (const raw of ['/vi/', '/vi/ca/', '/vi/cay/', '/vi/cong-cu/nuoi-chung/']) {
+      const path = localizePath(lang, raw)
+      const href = new URL(path, origin).href
+      expect(skillText, path).toContain(href)
+      expect(page(path).dom.querySelector('link[rel="canonical"]')?.getAttribute('href'), path).toBe(href)
+    }
+  }
 })
 test('about, privacy and contact pages exist, are linked from the footer and listed in the sitemap', () => {
   const xml = sitemapText()

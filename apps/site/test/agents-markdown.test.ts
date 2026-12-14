@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { LANG, OTHER_LANGS } from '@aq/schema/langs'
 import { expect, test } from 'vitest'
 import { toMarkdown } from '../scripts/markdown'
-import { llmsTxt, skillMd } from '../src/lib/agents'
+import { llmsTxt, openApi, sha256, skillMd, skillsIndex } from '../src/lib/agents'
 
 test('every translated page reaches the Worker for Markdown negotiation', () => {
   const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, ''))
@@ -81,13 +81,41 @@ test('llms.txt lists the four served languages, their localized entry points and
   )
   expected.forEach(([name], i) => expect(lines[i]).toContain(`[${name}](`))
   const sections = out.split('\n## Vietnamese sections and tools\n')[1]?.split('\n## ')[0] ?? ''
-  for (const tool of ['/cong-cu/nhan-dien-ca/', '/cong-cu/nuoi-chung/', '/cong-cu/the-tich-be/', '/cong-cu/du-toan-be/', '/cong-cu/den-chihiros/', '/cong-cu/be-cua-toi/']) {
-    expect(sections, tool).toContain(`(${site}${tool})`)
+  for (const path of ['/video/', '/cong-cu/nhan-dien-ca/', '/cong-cu/nuoi-chung/', '/cong-cu/the-tich-be/', '/cong-cu/du-toan-be/', '/cong-cu/den-chihiros/', '/cong-cu/be-cua-toi/']) {
+    expect(sections, path).toContain(`(${site}${path})`)
   }
 })
 
-test('the agent skill identifies the neon tetra at its existing address', () => {
-  expect(skillMd('https://aquatome.com/')).toContain('`ca-neon-xanh` for cá neon xanh, the neon tetra Paracheirodon innesi')
+test('the agent skill, skills index and OpenAPI cover all four served languages and Markdown front matter', () => {
+  const site = 'https://aquatome.com/'
+  const md = skillMd(site)
+  expect(md).toContain('`ca-neon-xanh` for cá neon xanh, the neon tetra Paracheirodon innesi')
+  for (const needle of [
+    'Vietnamese, Indonesian, Thai and Malay',
+    'https://aquatome.com/ca/',
+    'https://aquatome.com/cay/',
+    'https://aquatome.com/cong-cu/nuoi-chung/',
+    'https://aquatome.com/id/ikan/',
+    'https://aquatome.com/id/tanaman/',
+    'https://aquatome.com/id/alat/kecocokan-ikan/',
+    'https://aquatome.com/th/fish/',
+    'https://aquatome.com/th/plants/',
+    'https://aquatome.com/th/tools/tank-mates/',
+    'https://aquatome.com/ms/ikan/',
+    'https://aquatome.com/ms/tumbuhan/',
+    'https://aquatome.com/ms/alat/rakan-setangki/',
+    '`url`',
+    '`lang`',
+  ]) {
+    expect(md, needle).toContain(needle)
+  }
+  const index = skillsIndex(site)
+  expect(index.skills[0]!.description).toContain('Vietnamese, Indonesian, Thai and Malay')
+  expect(index.skills[0]!.digest).toBe(sha256(md))
+  const api = openApi(site)
+  expect(api.info.description).toContain('Vietnamese, Indonesian, Thai and Malay')
+  expect(api.paths['/{path}/'].get.summary).toContain('Vietnamese, Indonesian, Thai or Malay')
+  expect(api.paths['/.well-known/agent-skills/index.json']).toBeDefined()
 })
 
 test('a Markdown copy separates fact-card conflict notes, care-needs rows and trust legends', () => {
