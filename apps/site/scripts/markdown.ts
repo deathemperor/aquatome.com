@@ -7,8 +7,8 @@ import { parse } from 'node-html-parser'
 import TurndownService from 'turndown'
 import { APP_PAGES, appState } from '../worker/app-switch.ts'
 
-// Readers' photos load live, so a copy would have only the section's heading and its "none yet" line.
-const DROP = 'script, style, noscript, template, svg, form, button, nav, .comments, .kit, [data-shop-pick], .app-invite, [data-reader-photos], .redirected[hidden]'
+// Readers' photos load live, and [hidden] elements hold inactive client states (errors, loading, optional rows, account panel).
+const DROP = 'script, style, noscript, template, svg, form, button, nav, .comments, .kit, [data-shop-pick], .app-invite, [data-reader-photos], [hidden]'
 const td = new TurndownService({ headingStyle: 'atx', bulletListMarker: '-', codeBlockStyle: 'fenced' })
 // Card links (an <a> wrapping a heading and labels) become one list line: "- [heading](href) · label · label".
 td.addRule('card', {
@@ -41,9 +41,11 @@ export function toMarkdown(html: string): string | null {
     const items = dl.querySelectorAll('dt').map(dt => `<li><strong>${dt.innerHTML}:</strong> ${dt.nextElementSibling?.innerHTML ?? ''}</li>`)
     dl.replaceWith(`<ul>${items.join('')}</ul>`)
   }
+  const descriptionEl = doc.querySelector('meta[name="description"]')
+  const description = descriptionEl?.getAttribute('data-full-description')?.trim() || descriptionEl?.getAttribute('content')?.trim() || meta('meta[property="og:description"]')
   const front = Object.entries({
     title: meta('meta[name="title"]') ?? meta('meta[property="og:title"]') ?? doc.querySelector('title')?.text.trim(),
-    description: meta('meta[name="description"]') ?? meta('meta[property="og:description"]'),
+    description,
     image: meta('meta[property="og:image"]'),
     url: base,
     lang: doc.querySelector('html')?.getAttribute('lang'),

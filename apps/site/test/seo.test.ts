@@ -216,14 +216,33 @@ test('markdown for agents: every page has index.md — front matter, headings, f
   // The app page has none while it's the owner's (worker/app-switch.ts).
   const owners = APP_STATE === 'owner' ? APP_PAGES.map(p => join(DIST, p, 'index.html')) : []
   expect(langFiles('vi').filter(f => !owners.includes(f)).every(f => existsSync(f.replace(/\.html$/, '.md')))).toBe(true)
+  // Tool pages' Markdown copies keep their full localized description and drop hidden client states.
+  const chihirosMd = readFileSync(join(DIST, 'cong-cu', 'den-chihiros', 'index.md'), 'utf8')
+  const chihirosFull = page('/cong-cu/den-chihiros/').dom.querySelector('meta[name="description"]')?.getAttribute('data-full-description')
+  expect(chihirosFull).toBeTruthy()
+  expect(chihirosMd).toContain(`description: ${JSON.stringify(chihirosFull)}\n`)
+  expect(chihirosMd).not.toContain('Trình duyệt này chưa kết nối được đèn')
+  expect(chihirosMd).not.toContain('Đang kết nối…')
+  const myTanksMd = readFileSync(join(DIST, 'cong-cu', 'be-cua-toi', 'index.md'), 'utf8')
+  expect(myTanksMd).not.toContain('Bể này vừa bị xóa ở một thẻ khác')
+  expect(myTanksMd).not.toContain('Đang mở các bể đã lưu…')
+  expect(myTanksMd).not.toContain('Xóa tài khoản')
+  const glossaryMd = readFileSync(join(DIST, 'thuat-ngu', 'index.md'), 'utf8')
+  expect(glossaryMd).not.toContain('Không thấy thuật ngữ nào.')
 })
 test('agent discovery files: llms.txt, OpenAPI, skills index whose digest matches the SKILL.md bytes', () => {
   const llms = readFileSync(join(DIST, 'llms.txt'), 'utf8')
   expect(llms).toMatch(/^# AquaTome\n\n> /)
   const languages = llms.split('\n## Languages\n')[1]?.split('\n## ')[0] ?? ''
   const links = [...languages.matchAll(/\]\(([^)]+)\)/g)].map(m => m[1]!)
-  expect(links).toHaveLength(5 * LANGS.length)
-  for (const href of links) {
+  expect(links).toHaveLength(7 * LANGS.length)
+  const sections = llms.split('\n## Vietnamese sections and tools\n')[1]?.split('\n## ')[0] ?? ''
+  const sectionLinks = [...sections.matchAll(/\]\(([^)]+)\)/g)].map(m => m[1]!)
+  expect(sectionLinks.map(href => new URL(href).pathname)).toEqual(expect.arrayContaining([
+    '/cong-cu/nhan-dien-ca/',
+    '/cong-cu/be-cua-toi/',
+  ]))
+  for (const href of [...links, ...sectionLinks]) {
     const path = new URL(href).pathname
     const { dom } = page(path)
     expect(dom.querySelector('link[rel="canonical"]')?.getAttribute('href'), path).toBe(href)

@@ -12,10 +12,12 @@ const SECTIONS = [
   ['/huong-dan/', 'Hướng dẫn', 'guides: tank setup, care, breeding, planting'],
   ['/thiet-bi/', 'Thiết bị', 'equipment: tanks, filters, heaters, lights, food'],
   ['/cong-cu/', 'Công cụ', 'tools: an index of every tool, and the substrate, heater wattage and fertiliser dose calculators'],
+  ['/cong-cu/nhan-dien-ca/', 'Đây là cá gì?', 'identify aquarium fish, shrimp, snails and aquatic plants from a photo: species name, variety and care profile in AquaTome'],
   ['/cong-cu/nuoi-chung/', 'Nuôi chung được không? Thả bao nhiêu con?', 'tank-mates and stocking checker: up to 6 species, whether they can share a tank, and how full the tank would be; ?ca=<slug>:<count>,…&l=&w=&h= in cm'],
   ['/cong-cu/the-tich-be/', 'Bể bao nhiêu lít?', 'tank volume for 12 tank shapes (litres, US gallons), real water volume, weight and front glass thickness; ?hinh=<shape>&l=&w=&h= in cm'],
   ['/cong-cu/du-toan-be/', 'Set một bể hết bao nhiêu tiền?', 'whole-setup budget: each part (tank, stand, filter, heater or fan, light, substrate, CO2, test kits, smart plugs) as a VND price range from Vietnamese shops\' list prices, by tank size and tier, and a month\'s electricity (Vietnam, Indonesia, Thailand tariffs), CO2, fertiliser and food; ?co=<l>x<w>x<h>&muc=tiet-kiem|tam-trung|cao-cap&co2=1&tm=1&nuoc=vn|id|th'],
   ['/cong-cu/den-chihiros/', 'Đèn Chihiros', 'control a Chihiros LED light from the browser over Web Bluetooth (Chrome or Edge on Android and computers): daily on/off schedule with sunrise and sunset ramp, brightness per colour channel, clock sync; planted-tank presets'],
+  ['/cong-cu/be-cua-toi/', 'Bể của tôi', 'free browser tank journal: save tank dimensions, substrate, fish, plants, notes and Chihiros light schedules locally without an account'],
   ['/thuat-ngu/', 'Thuật ngữ', 'glossary of aquarium terms'],
   ...(APP_STATE === 'on' ? [['/ung-dung/', 'Ứng dụng AquaTome', 'the free iPhone and iPad app (iOS 17+): the handbook readable offline, saved tanks, Chihiros lights over Bluetooth, Smart Life (Tuya) power strips with the reader\'s own Tuya keys']] as const : []),
 ] as const
@@ -24,7 +26,9 @@ const LANGUAGE_SECTIONS = [
   ['/vi/ca/', 'Loài cá'],
   ['/vi/cay/', 'Cây'],
   ['/vi/huong-dan/', 'Hướng dẫn'],
+  ['/vi/thiet-bi/', 'Thiết bị'],
   ['/vi/cong-cu/', 'Công cụ'],
+  ['/vi/thuat-ngu/', 'Thuật ngữ'],
 ] as const
 
 export function llmsTxt(site: string): string {
