@@ -17,6 +17,8 @@ The owner decided:
 
 The mockups' figures are samples that add up to each other; the build shows real ones.
 
+For the updated detail-page specifications and above-plot chart standard for **Scoreboard**, **Fish ID**, and **Content and engine** (building on the 15 Nov revamp and PR `#1900`'s Readers detail pattern), see [dashboard-details.md](dashboard-details.md).
+
 ![The app: the first screen, Needs you and the chart, Shipped and Costs, every page](img/dash-phone.png)
 
 ## Pages, grouped

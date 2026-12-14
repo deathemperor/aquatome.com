@@ -6,6 +6,8 @@ not in more rounds (below). The iOS content lead builds the app's screen, the AI
 words in Indonesian, Thai and Malay. The design lead reviews each PR's screenshots and records the build before the owner
 gets it. The owner gets it first, alone: chat is on for the owner's account only until they say otherwise.
 
+For the inline equipment confirmation card proposed under a completed answer, see [chat-equipment-confirm.md](chat-equipment-confirm.md).
+
 ## Who builds what
 
 | What | Who | PR |
