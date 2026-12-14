@@ -15,9 +15,9 @@ struct OwnerScreen: View {
   @Environment(AccountModel.self) private var account
   @Environment(HandbookModel.self) private var handbook
   @State private var section: Owner.Section?
-  @State private var readersChartRead = UUID()
-  /// A Readers reply belongs to this visit and query. Returning from a ranked page keeps its chart and scroll view.
-  @State private var readersRead: ReadRequest?
+  @State private var detailChartRead = UUID()
+  /// A detail-page reply belongs to this visit and query. Returning from a linked page keeps its chart and scroll view.
+  @State private var detailRead: ReadRequest?
   /// The section's address as a switch or a filter last gave it (nil: its own).
   @State private var at: String?
   /// The period chosen in the bar's menu (nil: the section's own first).
@@ -49,7 +49,7 @@ struct OwnerScreen: View {
     let owner = account.owner
     let request = readRequest
     let overview = key.isEmpty && !needs
-    let readersPage = key == "doc-gia"
+    let customDetailPage = Self.detailKeys.contains(key)
     let compactOverview = overview && shortViewport && !size.isAccessibilitySize
     let shown = request.shown
     let draw = OwnerDraw(key: key, period: section?.period, working: working, run: run, send: send, open: { at = $0 },
@@ -58,21 +58,22 @@ struct OwnerScreen: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 10) {
           if let problem {
-            Text(verbatim: problem).foregroundStyle(.red).accessibilityIdentifier("owner-message")
-            if let again {
-              Button { Task { await again() } } label: { Text(verbatim: needs ? "Retry" : "Try again") }
-                .buttonStyle(.bordered).accessibilityIdentifier("owner-again")
+            if customDetailPage, let s = section {
+              let title = s.title.isEmpty ? (owner.dashboard?.name(of: key) ?? "section") : s.title
+              OwnerDetailAlertCard(tone: .bad, title: "Couldn't update \(title).", message: problem, messageIdentifier: "owner-message", retry: again)
+            } else {
+              Text(verbatim: problem).foregroundStyle(.red).accessibilityIdentifier("owner-message")
+              if let again {
+                Button { Task { await again() } } label: { Text(verbatim: needs ? "Retry" : "Try again") }
+                  .buttonStyle(.bordered).accessibilityIdentifier("owner-again")
+              }
             }
           }
           if shown, key.isEmpty, let d = owner.dashboard {
             if needs { OwnerNeeds(dashboard: d, draw: draw) }
             else { OwnerOverview(dashboard: d, draw: draw, compact: compactOverview) }
           } else if shown, !key.isEmpty, let s = section {
-            if readersPage, let readers = OwnerReaders(section: s, chartRead: readersChartRead, draw: draw) {
-              readers
-            } else {
-              ForEach(s.blocks.indices, id: \.self) { draw.block(s.blocks[$0]) }
-            }
+            detailBody(section: s, draw: draw)
           } else if shown && problem == nil {
             ProgressView().frame(maxWidth: .infinity)
           }
@@ -83,7 +84,7 @@ struct OwnerScreen: View {
       .accessibilityIdentifier(overview ? "owner-overview-scroll" : "owner-section-scroll")
       .scrollBounceBehavior(needs ? .always : .automatic, axes: .vertical)
       .refreshable { await load() }
-      .clearOfOwnerReport(overview || readersPage ? [] : .bottom)
+      .clearOfOwnerReport(overview || customDetailPage ? [] : .bottom)
       .background(Color(uiColor: .systemGroupedBackground))
       // Read the first time: at the heading the link named.
       .onChange(of: section == nil) { if let anchor { proxy.scrollTo(anchor, anchor: .top) } }
@@ -103,42 +104,69 @@ struct OwnerScreen: View {
             .accessibilityLabel(Text(verbatim: "Daily report"))
             .accessibilityIdentifier("owner-bell")
         }
-      } else if readersPage && shown {
-        ToolbarItem(placement: .topBarTrailing) { OwnerReportToolbarButton(covered: false) }
-      }
-      if let s = section, !s.periods.isEmpty {
-        ToolbarItem(placement: .topBarTrailing) {
-          Menu {
-            Picker(selection: Binding(get: { s.period ?? s.periods[0].key }, set: { period = $0 })) {
-              ForEach(s.periods.indices, id: \.self) { Text(verbatim: s.periods[$0].label).tag(s.periods[$0].key) }
-            } label: { Text(verbatim: "Period") }
-          } label: {
-            HStack(spacing: 4) {
-              Text(verbatim: s.periods.first { $0.key == s.period }?.label ?? s.periods[0].label)
-              Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
-            }
+      } else if customDetailPage && shown {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+          if let s = section, !s.periods.isEmpty {
+            periodMenu(for: s)
           }
-          .disabled(working)
-          .accessibilityLabel(Text(verbatim: "Period"))
-          .accessibilityValue(Text(verbatim: s.periods.first { $0.key == s.period }?.label ?? ""))
-          .accessibilityIdentifier("owner-period")
+          OwnerReportToolbarButton(covered: false)
+        }
+      } else if let s = section, !s.periods.isEmpty {
+        ToolbarItem(placement: .topBarTrailing) {
+          periodMenu(for: s)
         }
       }
     }
     // Two switches: a sheet of their height, the whole screen only at the largest text.
     .sheet(isPresented: $bell) { OwnerDelivery().presentationDetents(size.isAccessibilitySize ? [.large] : [.medium]).ownerScreen("sheet report-delivery") }
     .task(id: request) {
-      if !hasLoadedNeeds && !(readersPage && section != nil && readersRead == request) {
+      if !hasLoadedNeeds && !(customDetailPage && section != nil && detailRead == request) {
         await load()
       }
     }
     // Another account, a sign-out, the session over: what this screen read goes with it.
-    .onChange(of: owner.era) { section = nil }
+    .onChange(of: owner.era) {
+      section = nil
+      detailRead = nil
+    }
     .confirmationDialog(Text(verbatim: "This can't be undone."), isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
                         titleVisibility: .visible, presenting: asking) { a in
       Button(role: .destructive) { Task { _ = await send(a) } } label: { Text(verbatim: a.label) }
     }
     .ownerScreen("dashboard \(needs ? "needs" : key.isEmpty ? "home" : key)")
+  }
+
+  private static let detailKeys: Set<String> = ["doc-gia", "thanh-cong", "nhan-dien-ca", "noi-dung"]
+
+  @ViewBuilder private func detailBody(section s: Owner.Section, draw: OwnerDraw) -> some View {
+    if key == "doc-gia", let readers = OwnerReaders(section: s, chartRead: detailChartRead, draw: draw) {
+      readers
+    } else if key == "thanh-cong", let scoreboard = OwnerScoreboard(section: s, chartRead: detailChartRead, draw: draw) {
+      scoreboard
+    } else if key == "nhan-dien-ca", let fishId = OwnerFishId(section: s, chartRead: detailChartRead, draw: draw) {
+      fishId
+    } else if key == "noi-dung", let content = OwnerContent(section: s, chartRead: detailChartRead, draw: draw) {
+      content
+    } else {
+      ForEach(s.blocks.indices, id: \.self) { draw.block(s.blocks[$0]) }
+    }
+  }
+
+  private func periodMenu(for s: Owner.Section) -> some View {
+    Menu {
+      Picker(selection: Binding(get: { s.period ?? s.periods[0].key }, set: { period = $0 })) {
+        ForEach(s.periods.indices, id: \.self) { Text(verbatim: s.periods[$0].label).tag(s.periods[$0].key) }
+      } label: { Text(verbatim: "Period") }
+    } label: {
+      HStack(spacing: 4) {
+        Text(verbatim: s.periods.first { $0.key == s.period }?.label ?? s.periods[0].label)
+        Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
+      }
+    }
+    .disabled(working)
+    .accessibilityLabel(Text(verbatim: "Period"))
+    .accessibilityValue(Text(verbatim: s.periods.first { $0.key == s.period }?.label ?? ""))
+    .accessibilityIdentifier("owner-period")
   }
 
   /// The Needs card's page: the overview's needs, read with it.
@@ -164,9 +192,9 @@ struct OwnerScreen: View {
         }
         try Task.checkCancellation()
         section = s
-        if key == "doc-gia" {
-          readersRead = request
-          readersChartRead = UUID()
+        if Self.detailKeys.contains(key) {
+          detailRead = request
+          detailChartRead = UUID()
         }
       }
       problem = nil

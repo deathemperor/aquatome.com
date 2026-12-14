@@ -262,7 +262,8 @@ final class OwnerFlowTests: XCTestCase {
     XCTAssertTrue(shown(), "the chart isn't on screen")
     // A finger that starts on the chart and goes up scrolls the page, as anywhere else.
     let top = columns.frame.minY
-    columns.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 0.05, thenDragTo: columns.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -1.2)))
+    let chartStart = columns.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+    chartStart.press(forDuration: 0.05, thenDragTo: chartStart.withOffset(CGVector(dx: 0, dy: -220)))
     XCTAssertLessThan(columns.frame.minY, top - 100, "the page didn't scroll from the chart")
     // Back where it was, by as much as it went, with a finger below the chart held at the end so the page doesn't coast:
     // a chart scrolled up but still "on screen" can have its columns under the navigation bar, where a tap misses them.
