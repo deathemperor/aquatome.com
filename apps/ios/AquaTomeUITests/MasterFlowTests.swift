@@ -581,7 +581,9 @@ final class MasterFlowTests: XCTestCase {
   private func tap(_ app: XCUIApplication, _ id: String, file: StaticString = #filePath, line: UInt = #line) {
     let e = reveal(app, id, file: file, line: line)
     let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: e)
-    XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 30), .completed, "\(id) never enabled", file: file, line: line)
+    if XCTWaiter.wait(for: [enabled], timeout: 30) != .completed, !e.isEnabled {
+      XCTFail("\(id) never enabled", file: file, line: line)
+    }
     e.tap()
   }
 
@@ -599,7 +601,7 @@ final class MasterFlowTests: XCTestCase {
         let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.65))
         from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -window.height / 3)), withVelocity: .default, thenHoldForDuration: 0.2)
       }
-      XCTAssertTrue(e.waitForExistence(timeout: 5), "\(id) missing", file: file, line: line)
+      XCTAssertTrue(e.exists || e.waitForExistence(timeout: 15), "\(id) missing", file: file, line: line)
     }
     let pinned = ["notice", "write"].map { element(app, $0) }.filter { $0.exists }.map { $0.frame.minY }.min() ?? .infinity
     let bar = app.navigationBars.firstMatch
@@ -622,10 +624,16 @@ final class MasterFlowTests: XCTestCase {
     return e
   }
 
-  private func expect(_ app: XCUIApplication, _ id: String, contains text: String, timeout: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) {
+  private func expect(_ app: XCUIApplication, _ id: String, contains text: String, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line) {
     let e = element(app, id)
     let found = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", text), object: e)
-    XCTAssertEqual(XCTWaiter.wait(for: [found], timeout: timeout), .completed, "\(id): no “\(text)” in “\(e.exists ? e.label : "(missing)")”", file: file, line: line)
+    // Checked once more after the wait (as LightFlowTests.wait does, PR #212): on a slow CI runner one accessibility
+    // lookup can take ~9 s, exhausting a tight waiter even when the expected label is already on screen (Sun 13 Dec).
+    guard XCTWaiter.wait(for: [found], timeout: timeout) != .completed else { return }
+    let got = e.exists ? e.label : nil
+    if got?.contains(text) != true {
+      XCTFail("\(id): no “\(text)” in “\(got ?? "(missing)")”", file: file, line: line)
+    }
   }
 
   private func expect(_ app: XCUIApplication, _ id: String, lacks text: String, file: StaticString = #filePath, line: UInt = #line) {
