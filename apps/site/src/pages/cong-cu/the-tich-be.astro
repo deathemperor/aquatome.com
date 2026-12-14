@@ -48,7 +48,7 @@ const jsonld = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ]
 ---
-<Browse title={t('Tính thể tích bể cá: lít, gallon, độ dày kính')} heading={heading} intro={t('Chọn kiểu bể, nhập kích thước lòng bể. Có 12 kiểu: chữ nhật, lục giác, bát giác, trụ, góc, chữ L…')} crumbs={[['/vi/cong-cu/', t('Công cụ')]]} description={description} jsonld={jsonld}>
+<Browse title={t('Tính thể tích bể cá: lít, gallon, độ dày kính')} heading={heading} intro={t('Chọn kiểu bể, nhập kích thước lòng bể. Có 12 kiểu: chữ nhật, lục giác, bát giác, trụ, góc, chữ L…')} crumbs={[['/vi/cong-cu/', t('Công cụ')]]} structuredBreadcrumb description={description} jsonld={jsonld}>
   <form id="vf" class="calc">
     <fieldset class="shapes">
       <legend>{t('Kiểu bể (nhìn từ trên xuống, mặt áp tường ở trên)')}</legend>

@@ -76,20 +76,30 @@ test('webApplicationLd keeps the page URL, heading, description and HTML languag
   })
 })
 
-test.each(localizedTools)('%s tool %s has localized WebApplication data', (lang, tool) => {
+test.each(localizedTools)('%s tool %s has localized WebApplication and BreadcrumbList data', (lang, tool) => {
   const path = localizePath(lang, tool)
   const { html, dom } = page(path)
   const canonical = dom.querySelector('link[rel="canonical"]')?.getAttribute('href')
   const description = dom.querySelector('meta[name="description"]')
+  const heading = dom.querySelector('main h1')!.text.trim()
   const nodes = ld(html)
   const apps = nodes.filter(node => node['@type'] === 'WebApplication')
+  const crumbs = nodes.filter(node => node['@type'] === 'BreadcrumbList')
+  const hub = dom.querySelector('nav.crumb a')
   expect(new URL(canonical!).pathname).toBe(path)
   expect(dom.querySelector('html')?.getAttribute('lang')).toBe(LANG[lang].html)
   expect(apps, path).toEqual([{
     '@context': 'https://schema.org', '@type': 'WebApplication',
-    name: dom.querySelector('main h1')!.text.trim(),
+    name: heading,
     description: description?.getAttribute('data-full-description') ?? description!.getAttribute('content'),
     url: canonical, inLanguage: LANG[lang].html,
+  }])
+  expect(crumbs, path).toEqual([{
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: hub!.text.trim(), item: new URL(localizePath(lang, '/vi/cong-cu/'), canonical).href },
+      { '@type': 'ListItem', position: 2, name: heading, item: canonical },
+    ],
   }])
   if (!faqTools.has(tool)) expect(nodes.filter(node => node['@type'] === 'FAQPage'), path).toEqual([])
 })
@@ -105,13 +115,23 @@ test.each(localizedFaqTools)('%s tool %s FAQ markup matches its %i rendered answ
   expect(faqs).toEqual([{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: questions }])
 })
 
-test('tools directory pages have no WebApplication markup and Malay omits the unserved setup budget', () => {
+test('tools directory pages have localized BreadcrumbList, no WebApplication markup, and Malay omits the unserved setup budget', () => {
   expect(localizedTools).toHaveLength(23)
   expect(served('ms', '/vi/cong-cu/du-toan-be/')).toBe(false)
   expect(existsSync(join(DIST, 'ms/alat/bajet-tangki/index.html'))).toBe(false)
   for (const lang of LANGS) {
     const path = localizePath(lang, '/vi/cong-cu/')
-    expect(ld(page(path).html).some(node => node['@type'] === 'WebApplication'), path).toBe(false)
+    const { html, dom } = page(path)
+    const nodes = ld(html)
+    const canonical = dom.querySelector('link[rel="canonical"]')?.getAttribute('href')
+    expect(nodes.some(node => node['@type'] === 'WebApplication'), path).toBe(false)
+    expect(nodes.filter(node => node['@type'] === 'BreadcrumbList'), path).toEqual([{
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'AquaTome', item: new URL(localizePath(lang, '/vi/'), canonical).href },
+        { '@type': 'ListItem', position: 2, name: dom.querySelector('main h1')!.text.trim(), item: canonical },
+      ],
+    }])
   }
 })
 
@@ -121,7 +141,7 @@ test('every supported built page has the expected structured data in its own lan
   const lastmod = new Map([...sitemapText().matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)]
     .map(([, url, date]) => [new URL(url!).pathname, date]))
   const articles = ['ca', 'cay', 'thuat-ngu', 'huong-dan', 'nhom']
-  const hubs = ['ca', 'cay', 'thuat-ngu', 'huong-dan', 'kham-pha']
+  const hubs = ['ca', 'cay', 'thuat-ngu', 'huong-dan', 'kham-pha', 'cong-cu', 'thiet-bi', 'video']
   for (const file of readdirSync(DIST, { recursive: true }) as string[]) {
     if (!file.endsWith('index.html')) continue
     const path = `/${file.replace(/index\.html$/, '')}`
@@ -130,7 +150,10 @@ test('every supported built page has the expected structured data in its own lan
     const articleKind = articles.find(key => path.startsWith(section(key)) && /^[^/]+\/$/.test(path.slice(section(key).length)))
     const home = path === localizePath(lang, '/vi/')
     const hub = hubs.some(key => path === section(key)) || ['phan-loai', 'nguon-goc'].some(key => path.startsWith(section(key)))
-    if (!articleKind && !home && !hub) continue
+    const trailed =
+      ['cong-cu', 'thiet-bi', 'san-pham', 'video'].find(key => path.startsWith(section(key)) && /^[^/]+\/$/.test(path.slice(section(key).length)))
+      ?? (path.startsWith(section('video')) && /^kenh\/[^/]+\/$/.test(path.slice(section('video').length)) ? 'video-channel' : undefined)
+    if (!articleKind && !home && !hub && !trailed) continue
     const html = readFileSync(join(DIST, file), 'utf8')
     const data = ld(html)
     if (articleKind === 'nhom' && OFF_LIST_GROUPS.includes(path.slice(section('nhom').length, -1))) {
@@ -160,7 +183,10 @@ test('every supported built page has the expected structured data in its own lan
       const crumbs = nodeOf('BreadcrumbList')?.itemListElement
       expect(crumbs, path).toBeDefined()
       expect(crumbs.length, path).toBeGreaterThanOrEqual(2)
+      expect(crumbs.map((c: { position: number }) => c.position), path).toEqual(crumbs.map((_: unknown, i: number) => i + 1))
       expect(crumbs.at(-1).item, path).toBe(canonical)
+      for (const key of ['cong-cu', 'thiet-bi', 'video']) if (path === section(key)) covered.add(`hub:${key}`)
+      if (trailed) covered.add(`sub:${trailed}`)
     }
     if (articleKind === 'cay') expect(article.about?.['@type'], path).toBe('Taxon')
     if (articleKind === 'thuat-ngu') expect(article.about?.['@type'], path).toBe('DefinedTerm')
@@ -176,7 +202,11 @@ test('every supported built page has the expected structured data in its own lan
     expect(JSON.stringify(data), path).not.toContain('"@type":"HowTo"')
   }
   expect([...datedLocales]).toEqual(expect.arrayContaining(['vi', 'ms']))
-  expect([...covered]).toEqual(expect.arrayContaining([...articles, 'home', 'video']))
+  expect([...covered]).toEqual(expect.arrayContaining([
+    ...articles, 'home', 'video',
+    'hub:cong-cu', 'hub:thiet-bi', 'hub:video',
+    'sub:cong-cu', 'sub:thiet-bi', 'sub:san-pham', 'sub:video', 'sub:video-channel',
+  ]))
   const guide = ld(page('/huong-dan/setup-be-thuy-sinh-dau-tien/').html).find(x => x['@type'] === 'Article')
   expect(guide.datePublished).toBe('2026-10-27')
 })

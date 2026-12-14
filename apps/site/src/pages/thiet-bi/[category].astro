@@ -25,7 +25,7 @@ const { g, vn, label, entity, intro, chips, kinds, choose, mistakes, faq: answer
 const faq = g && g.faq.length > 0 ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []
 const alternates = await alternatesWhere(`/vi/thiet-bi/${u.category}/`, x => hasCategoryPage(x.lang ?? 'vi', x, u.category) && x.equipment.some(e => e.category === u.category && (e.quality?.indexable ?? true)))
 ---
-<Browse title={g ? t('{label}: chọn loại nào, dùng cho loài nào', { label }) : label} heading={label} description={g?.lead} crumbs={[['/vi/thiet-bi/', t('Thiết bị')]]} jsonld={faq} image={g?.hero.url} credits={credits} creditsLater={users.length > PAGE} noindex={g?.quality ? !g.quality.indexable : false} alternates={alternates}>
+<Browse title={g ? t('{label}: chọn loại nào, dùng cho loài nào', { label }) : label} heading={label} description={g?.lead} crumbs={[['/vi/thiet-bi/', t('Thiết bị')]]} structuredBreadcrumb jsonld={faq} image={g?.hero.url} credits={credits} creditsLater={users.length > PAGE} noindex={g?.quality ? !g.quality.indexable : false} alternates={alternates}>
   {g && (
     <header class="hero">
       <img src={g.hero.url} width={g.hero.width} height={g.hero.height} alt={label} fetchpriority="high" />

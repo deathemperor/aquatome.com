@@ -30,7 +30,7 @@ const heading = t('Set một bể hết bao nhiêu tiền?')
 const description = t(TOOL_DESCRIPTIONS['/vi/cong-cu/du-toan-be/'])
 const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, heading, description)]
 ---
-<Browse title={t('Dự toán chi phí set bể thủy sinh: tiền mua đồ và tiền nuôi mỗi tháng')} heading={heading} intro={t('Chọn cỡ bể và mức đầu tư. Công cụ cộng giá từng món, rồi tính tiền điện, CO₂, phân và thức ăn mỗi tháng, tất cả là khoảng giá.')} crumbs={[['/vi/cong-cu/', t('Công cụ')]]} description={description} jsonld={jsonld}>
+<Browse title={t('Dự toán chi phí set bể thủy sinh: tiền mua đồ và tiền nuôi mỗi tháng')} heading={heading} intro={t('Chọn cỡ bể và mức đầu tư. Công cụ cộng giá từng món, rồi tính tiền điện, CO₂, phân và thức ăn mỗi tháng, tất cả là khoảng giá.')} crumbs={[['/vi/cong-cu/', t('Công cụ')]]} structuredBreadcrumb description={description} jsonld={jsonld}>
   <div id="db-tool" data-locale={locale}>
     <form id="db" class="calc">
       <fieldset class="sizes">

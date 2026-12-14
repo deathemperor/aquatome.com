@@ -11,7 +11,7 @@ const heading = t('Bể của tôi')
 const description = t(TOOL_DESCRIPTIONS['/vi/cong-cu/be-cua-toi/'])
 const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, heading, description)]
 ---
-<Browse title={t('Bể của tôi: sổ ghi bể cá, cây và lịch đèn')} heading={heading} intro={t('Ghi lại từng bể: kích thước, nền, cá, cây và đèn với lịch đã đặt. Lưu ngay trên máy này, không cần đăng ký.')} crumbs={[['/vi/cong-cu/', t('Công cụ')]]} description={description} jsonld={jsonld}>
+<Browse title={t('Bể của tôi: sổ ghi bể cá, cây và lịch đèn')} heading={heading} intro={t('Ghi lại từng bể: kích thước, nền, cá, cây và đèn với lịch đã đặt. Lưu ngay trên máy này, không cần đăng ký.')} crumbs={[['/vi/cong-cu/', t('Công cụ')]]} structuredBreadcrumb description={description} jsonld={jsonld}>
   <div class="bar">
     <button id="mt-add" type="button" class="primary">{t('Thêm bể')}</button>
     <p class="where">{t('Lưu trên trình duyệt này.')} <a href="#du-lieu">{t('Dữ liệu ở đâu?')}</a></p>
