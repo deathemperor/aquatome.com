@@ -3,14 +3,20 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parse } from 'node-html-parser'
+import { HTMLElement as ParsedElement, parse } from 'node-html-parser'
 import TurndownService from 'turndown'
 import { APP_PAGES, appState } from '../worker/app-switch.ts'
 
 // Readers' photos load live, and [hidden] elements hold inactive client states (errors, loading, optional rows, account panel).
 const DROP = 'script, style, noscript, template, svg, form, button, nav, .comments, .kit, [data-shop-pick], .app-invite, [data-reader-photos], [hidden]'
+const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const cleanText = (el?: ParsedElement | null) => el?.text.replace(/\s+/g, ' ').trim() ?? ''
+const inListItem = (node: Node) => {
+  for (let p = node.parentNode; p; p = p.parentNode) if (p.nodeName === 'LI') return true
+  return false
+}
 const td = new TurndownService({ headingStyle: 'atx', bulletListMarker: '-', codeBlockStyle: 'fenced' })
-// Card links (an <a> wrapping a heading and labels) become one list line: "- [heading](href) · label · label".
+// Card links (an <a> wrapping a heading and labels) become one line: "[heading](href) · label · label" (prefixed "- " outside a list).
 td.addRule('card', {
   filter: node => node.nodeName === 'A' && !!node.querySelector('h1, h2, h3, h4, h5, h6'),
   replacement: (_, node) => {
@@ -19,10 +25,16 @@ td.addRule('card', {
     const h = a.querySelector('h1, h2, h3, h4, h5, h6')!
     // Every innermost element outside the heading is one label.
     const rest = Array.from(a.getElementsByTagName('*')).filter(el => !el.firstElementChild && !h.contains(el)).map(words).filter(Boolean)
-    const title = words(h)
-    return `\n- [${title}](${a.getAttribute('href')})${rest.map(r => ` · ${r}`).join('')}\n`
+    const line = `[${words(h)}](${a.getAttribute('href')})${rest.map(r => ` · ${r}`).join('')}`
+    return inListItem(node) ? line : `\n- ${line}\n`
   },
 })
+
+function rewriteLink(a: ParsedElement, title: string, tail: string) {
+  const href = a.getAttribute('href')
+  if (!href || !title) return
+  a.replaceWith(`<a href="${escHtml(href)}">${escHtml(title)}</a>${escHtml(tail)}`)
+}
 
 export function toMarkdown(html: string): string | null {
   const doc = parse(html)
@@ -36,9 +48,92 @@ export function toMarkdown(html: string): string | null {
     const v = el.getAttribute(a)
     if (v && !/^(mailto:|data:)/.test(v)) el.setAttribute(a, new URL(v, base).href)
   }
-  // Fact cards (dl > div > dt + dd) read as "label: value" lines, not run-together text.
-  for (const dl of main.querySelectorAll('dl')) {
-    const items = dl.querySelectorAll('dt').map(dt => `<li><strong>${dt.innerHTML}:</strong> ${dt.nextElementSibling?.innerHTML ?? ''}</li>`)
+  // Decorative thumbnails inside text links add empty `![](...)` noise; image-only links (galleries) stay untouched.
+  for (const img of main.querySelectorAll('a img[alt=""]')) {
+    if (img.closest('a')?.text.trim()) img.remove()
+  }
+  // Separate conflict dots, trust legends and care-needs columns that rely on CSS layout rather than punctuation.
+  for (const mark of main.querySelectorAll('.mark')) {
+    const note = cleanText(mark)
+    mark.replaceWith(note ? ` (${escHtml(note)})` : '')
+  }
+  for (const legend of main.querySelectorAll('details.trust summary .legend')) {
+    const note = cleanText(legend)
+    legend.replaceWith(note ? ` — ${escHtml(note)}` : '')
+  }
+  for (const li of main.querySelectorAll('.needs li[data-need]')) {
+    const name = li.querySelector('.nm')?.innerHTML.trim()
+    const level = li.querySelector('.lv')?.innerHTML.trim()
+    const detail = li.querySelector('.fx')?.innerHTML.trim()
+    if (name) li.innerHTML = `<strong>${name}:</strong> ${[level, detail].filter(Boolean).join(' — ')}`
+  }
+  // Companion avoid chips put the species name and warning inside one <a>: move the reason outside the link.
+  for (const why of main.querySelectorAll('.mates li a .why[data-reason]')) {
+    const a = why.closest('a')
+    const reason = why.innerHTML.trim()
+    why.remove()
+    if (a && reason) a.replaceWith(`${a.outerHTML} — ${reason}`)
+  }
+  // Structured list-item cards whose title is <b>, <strong> or .name rather than a heading.
+  for (const a of main.querySelectorAll('ol.steps > li > a')) {
+    const heading = a.querySelector('b')
+    heading?.querySelector('.go')?.remove()
+    const desc = cleanText(a.querySelector('.t'))
+    rewriteLink(a, cleanText(heading), desc ? ` — ${desc}` : '')
+  }
+  for (const a of main.querySelectorAll('ul.tools > li > a')) {
+    const title = cleanText(a.querySelector('.tx > strong, .tx > b'))
+    const desc = cleanText(a.querySelector('.tx > span'))
+    rewriteLink(a, title, desc ? ` — ${desc}` : '')
+  }
+  for (const a of main.querySelectorAll('ul.equip > li > a')) {
+    const title = cleanText(a.querySelector('b'))
+    const desc = cleanText(a.querySelector('span'))
+    rewriteLink(a, title, desc ? ` — ${desc}` : '')
+  }
+  for (const a of main.querySelectorAll('ul.groups > li > a')) {
+    const title = cleanText(a.querySelector('b'))
+    const count = cleanText(a.querySelector('.cnt'))
+    rewriteLink(a, title, count ? ` · ${count}` : '')
+  }
+  for (const a of main.querySelectorAll('ol.parts > li > a')) {
+    const title = cleanText(a.querySelector('.txt > strong'))
+    const meta = [cleanText(a.querySelector('.dur')), cleanText(a.querySelector('.txt > small'))].filter(Boolean).join(' · ')
+    const first = cleanText(a.querySelector('.txt > .first'))
+    rewriteLink(a, title, `${meta ? ` · ${meta}` : ''}${first ? ` — ${first}` : ''}`)
+  }
+  for (const a of main.querySelectorAll('section.used ul.rows > li > a')) {
+    const title = cleanText(a.querySelector('.words > .name'))
+    const sub = cleanText(a.querySelector('.words > .sub'))
+    rewriteLink(a, title, sub ? ` · ${sub}` : '')
+  }
+  // Product price list rows concatenate shop link, variant and price with CSS flex gaps.
+  for (const li of main.querySelectorAll('.prices li')) {
+    const parts = li.childNodes.map(n => n.toString().trim()).filter(Boolean)
+    if (parts.length > 1) li.innerHTML = parts.join(' · ')
+  }
+  // Flex-gap link rows (.picks, .more, .creators) have adjacent <a> siblings with no text separator between them.
+  for (const box of main.querySelectorAll('.picks, .more, .creators li')) {
+    const kids = box.childNodes
+    const sep: ParsedElement[] = []
+    for (let i = 0; i < kids.length; i++) {
+      const cur = kids[i]
+      if (!(cur instanceof ParsedElement) || cur.tagName !== 'A') continue
+      let j = i + 1
+      while (j < kids.length && !(kids[j] instanceof ParsedElement) && !kids[j]!.text.trim()) j++
+      const next = kids[j]
+      if (next instanceof ParsedElement && next.tagName === 'A') sep.push(cur)
+    }
+    for (const a of sep) a.replaceWith(`${a.outerHTML} · `)
+  }
+  // Fact cards (dl > div > dt + dd) and multi-definition lists (dl > dt + dd+) read as "label: value" lines.
+  for (const dl of main.querySelectorAll('dl').reverse()) {
+    const items = dl.querySelectorAll('dt').map(dt => {
+      const dds: string[] = []
+      for (let s = dt.nextElementSibling; s && s.tagName === 'DD'; s = s.nextElementSibling) dds.push(s.innerHTML)
+      const value = dds.length > 1 ? `<ul>${dds.map(d => `<li>${d}</li>`).join('')}</ul>` : (dds[0] ?? '')
+      return `<li><strong>${dt.innerHTML}:</strong> ${value}</li>`
+    })
     dl.replaceWith(`<ul>${items.join('')}</ul>`)
   }
   const descriptionEl = doc.querySelector('meta[name="description"]')

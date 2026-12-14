@@ -89,3 +89,129 @@ test('llms.txt lists the four served languages, their localized entry points and
 test('the agent skill identifies the neon tetra at its existing address', () => {
   expect(skillMd('https://aquatome.com/')).toContain('`ca-neon-xanh` for cá neon xanh, the neon tetra Paracheirodon innesi')
 })
+
+test('a Markdown copy separates fact-card conflict notes, care-needs rows and trust legends', () => {
+  const md = toMarkdown(`<html lang="vi"><head><link rel="canonical" href="https://aquatome.com/ca/ca-neon-vua/"></head><body><main>
+    <h1>Cá neon vua</h1>
+    <dl class="keyfacts">
+      <div><dt>Độ khó<span class="mark" title="Các nguồn ghi khác nhau"><span class="visually-hidden">Các nguồn ghi khác nhau</span></span></dt><dd>Dễ</dd></div>
+    </dl>
+    <div class="datacard">
+      <dl class="card">
+        <div><dt><a class="gl" href="/gioi-thieu/bang-du-lieu/#kich-thuoc">Kích thước</a><span class="mark" title="Các nguồn ghi khác nhau"><span class="visually-hidden">Các nguồn ghi khác nhau</span></span></dt><dd>3,5 cm</dd></div>
+        <div><dt><a class="gl" href="/gioi-thieu/bang-du-lieu/#do-kho">Độ khó</a></dt><dd>
+          <details class="why">
+            <summary>Dễ <span class="n">2/8</span> <span class="q">Vì sao?</span></summary>
+            <div class="needs">
+              <ul>
+                <li data-need="space" data-level="easy"><span class="nm">Không gian</span><span class="lv easy">Dễ</span><span class="fx">bể từ 60 cm, cá dài 3,5 cm</span></li>
+                <li data-need="water" data-level="easy"><span class="nm">Nước</span><span class="lv easy">Dễ</span><span class="fx">pH 3,5–7,5, 1–12 dGH</span></li>
+              </ul>
+            </div>
+          </details>
+        </dd></div>
+      </dl>
+      <details class="trust">
+        <summary><span class="label">Nguồn và độ tin cậy</span><span class="legend" aria-hidden="true"><span class="mark"></span>Các nguồn ghi khác nhau</span></summary>
+        <dl class="by">
+          <div><dt>Kích thước<span class="mark" aria-hidden="true"></span></dt><dd><ul><li>Seriously Fish: 3,5 cm</li></ul></dd></div>
+        </dl>
+      </details>
+    </div>
+  </main></body></html>`)!
+  expect(md).toContain('**Độ khó (Các nguồn ghi khác nhau):** Dễ')
+  expect(md).toContain('**[Kích thước](https://aquatome.com/gioi-thieu/bang-du-lieu/#kich-thuoc) (Các nguồn ghi khác nhau):** 3,5 cm')
+  expect(md).toContain('**Không gian:** Dễ — bể từ 60 cm, cá dài 3,5 cm')
+  expect(md).toContain('**Nước:** Dễ — pH 3,5–7,5, 1–12 dGH')
+  expect(md).toContain('Nguồn và độ tin cậy — Các nguồn ghi khác nhau')
+  expect(md).toContain('**Kích thước:**')
+  expect(md).not.toContain('Độ khóCác nguồn')
+  expect(md).not.toContain('Kích thước](https://aquatome.com/gioi-thieu/bang-du-lieu/#kich-thuoc)Các nguồn')
+  expect(md).not.toContain('Không gianDễ')
+  expect(md).not.toContain('tin cậyCác nguồn')
+  expect(md).not.toContain('Kích thước ()')
+})
+
+test('a Markdown copy keeps every definition in a multi-dd definition list', () => {
+  const md = toMarkdown(`<main>
+    <h1>Đèn mẫu</h1>
+    <dl class="differ">
+      <dt>Độ sáng</dt>
+      <dd>Đủ mạnh cho cây thảm.</dd>
+      <dd>Cần giảm công suất với bể nông.</dd>
+    </dl>
+    <dl class="facts"><div><dt>Công suất</dt><dd>33 W</dd></div></dl>
+  </main>`)!
+  expect(md).toContain('**Độ sáng:**')
+  expect(md).toContain('Đủ mạnh cho cây thảm.')
+  expect(md).toContain('Cần giảm công suất với bể nông.')
+  expect(md).toMatch(/^-\s+\*\*Công suất:\*\* 33 W$/m)
+})
+
+test('a Markdown copy strips decorative link thumbnails, separates companion avoid reasons and keeps gallery images', () => {
+  const md = toMarkdown(`<html lang="vi"><head><link rel="canonical" href="https://aquatome.com/ca/ca-neon-vua/"></head><body><main>
+    <section class="mates">
+      <div class="row">
+        <h4>Hợp với</h4>
+        <ul><li><a href="/ca/ca-neon-xanh/"><img src="https://media.aquatome.com/a.webp" alt="" width="32" height="32" /><span class="nm">Cá neon xanh</span></a></li></ul>
+      </div>
+      <div class="row avoid">
+        <h4>Tránh</h4>
+        <ul><li><a href="/ca/ca-betta/"><img src="https://media.aquatome.com/b.webp" alt="" width="32" height="32" /><span class="nm">Cá betta (cá xiêm)<span class="why" data-reason="aggressive">Hung dữ, thường phải nuôi riêng</span></span></a></li></ul>
+      </div>
+    </section>
+    <ul><li><a href="https://media.aquatome.com/full.webp"><img src="https://media.aquatome.com/thumb.webp" alt="Đàn cá neon vua" /></a></li></ul>
+  </main></body></html>`)!
+  expect(md).toContain('[Cá neon xanh](https://aquatome.com/ca/ca-neon-xanh/)')
+  expect(md).toContain('[Cá betta (cá xiêm)](https://aquatome.com/ca/ca-betta/) — Hung dữ, thường phải nuôi riêng')
+  expect(md).toContain('[![Đàn cá neon vua](https://media.aquatome.com/thumb.webp)](https://media.aquatome.com/full.webp)')
+  expect(md).not.toContain('![](https://media.aquatome.com/')
+  expect(md).not.toContain('cá xiêm)Hung dữ')
+})
+
+test('a Markdown copy separates structured list cards, price rows, video episodes and chip links without nested bullets', () => {
+  const md = toMarkdown(`<html lang="vi"><head><link rel="canonical" href="https://aquatome.com/"></head><body><main>
+    <ol class="steps">
+      <li><a href="/ca/?difficultyMax=3&amp;tankCm=60"><span class="n">1</span><b>Chọn cá hợp bể <span class="go" aria-hidden="true">→</span></b><span class="t">Giữ pH &lt; 7 &amp; chọn loài dễ nuôi.</span></a></li>
+    </ol>
+    <ul class="tools">
+      <li><a href="/cong-cu/nuoi-chung/"><span class="tx"><strong>Nuôi chung</strong><span>Kiểm tra cá có hợp bể không.</span></span></a></li>
+    </ul>
+    <ul class="equip">
+      <li><a href="/thiet-bi/den/"><b>Đèn</b><span>Đèn LED dịu · Đèn cây</span></a></li>
+    </ul>
+    <section class="prices">
+      <ul>
+        <li><a href="https://shop.example/1">Thủy Sinh 365</a><span class="v">WRGB 2 30 cm</span><span class="p">2.100.000 ₫</span></li>
+        <li><a href="https://shop.example/2">Shop B</a><span class="p">1.900.000 ₫</span></li>
+      </ul>
+    </section>
+    <ol class="parts">
+      <li><a href="/huong-dan/v1/"><span class="n">1</span><span class="img"><img src="https://media.aquatome.com/v1.webp" alt="" /><span class="cover">Bể 20L</span><span class="dur">26:38</span></span><span class="txt"><strong>Set bể nano 20 lít</strong><small>Set bể</small><span class="first">Vừa đẹp cho một đàn tép.</span></span></a></li>
+    </ol>
+    <section class="used">
+      <ul class="rows">
+        <li><a href="/ca/ca-neon-vua/"><span class="pic"><img src="https://media.aquatome.com/n.webp" alt="" /></span><span class="words"><span class="name">Cá neon vua</span><span class="sub sci">Paracheirodon axelrodi</span></span></a></li>
+      </ul>
+    </section>
+    <p class="picks">Đã tìm hiểu kỹ: <a href="/san-pham/a/">Đèn A</a><a href="/san-pham/b/">Đèn B</a></p>
+    <p class="more">Hay tìm: <a href="/go/shopee/?k=a">đèn dịu</a><a href="/go/shopee/?k=b">đèn yếu</a></p>
+    <section class="creators"><ul><li><strong>Chihiros</strong> <span class="n">2 video</span> <a href="/huong-dan/v1/">Video 1</a><a href="/huong-dan/v2/">Video 2</a></li></ul></section>
+    <ul class="new"><li><article><a href="/huong-dan/v1/"><h3>Video mới</h3><span class="dur">▶ 8:59</span></a></article></li></ul>
+    <p>Sáng đều<span class="marks"><a href="#s1">[1]</a><a href="#s2">[2]</a></span>.</p>
+  </main></body></html>`)!
+  expect(md).toContain('[Chọn cá hợp bể](https://aquatome.com/ca/?difficultyMax=3&tankCm=60) — Giữ pH < 7 & chọn loài dễ nuôi.')
+  expect(md).toContain('[Nuôi chung](https://aquatome.com/cong-cu/nuoi-chung/) — Kiểm tra cá có hợp bể không.')
+  expect(md).toContain('[Đèn](https://aquatome.com/thiet-bi/den/) — Đèn LED dịu · Đèn cây')
+  expect(md).toContain('[Thủy Sinh 365](https://shop.example/1) · WRGB 2 30 cm · 2.100.000 ₫')
+  expect(md).toContain('[Shop B](https://shop.example/2) · 1.900.000 ₫')
+  expect(md).toContain('[Set bể nano 20 lít](https://aquatome.com/huong-dan/v1/) · 26:38 · Set bể — Vừa đẹp cho một đàn tép.')
+  expect(md).toContain('[Cá neon vua](https://aquatome.com/ca/ca-neon-vua/) · Paracheirodon axelrodi')
+  expect(md).toContain('[Đèn A](https://aquatome.com/san-pham/a/) · [Đèn B](https://aquatome.com/san-pham/b/)')
+  expect(md).toContain('[đèn dịu](https://aquatome.com/go/shopee/?k=a) · [đèn yếu](https://aquatome.com/go/shopee/?k=b)')
+  expect(md).toContain('[Video 1](https://aquatome.com/huong-dan/v1/) · [Video 2](https://aquatome.com/huong-dan/v2/)')
+  expect(md).toMatch(/^-\s+\[Video mới\]\(https:\/\/aquatome\.com\/huong-dan\/v1\/\) · ▶ 8:59$/m)
+  expect(md).not.toMatch(/^-\s+-\s+\[/m)
+  expect(md).not.toContain('![](https://media.aquatome.com/')
+  expect(md).toContain('[\\[1\\]](https://aquatome.com/#s1)[\\[2\\]](https://aquatome.com/#s2)')
+})
