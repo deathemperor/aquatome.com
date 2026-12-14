@@ -126,15 +126,31 @@ struct OwnerScoreboard: View {
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)
-      HStack(alignment: .firstTextBaseline, spacing: 8) {
-        Text(verbatim: figure.value)
-          .font(.title.bold())
-          .monospacedDigit()
-        if let delta = figure.delta {
-          Text(verbatim: delta.text)
-            .font(.footnote.weight(.semibold))
+      if textSize.isAccessibilitySize {
+        VStack(alignment: .leading, spacing: 2) {
+          Text(verbatim: figure.value)
+            .font(.title.bold())
             .monospacedDigit()
-            .foregroundStyle(delta.tone == .plain ? Color.secondary : OwnerDetailTone.color(for: delta.tone))
+          if let delta = figure.delta {
+            Text(verbatim: delta.text)
+              .font(.footnote.weight(.semibold))
+              .monospacedDigit()
+              .foregroundStyle(delta.tone == .plain ? Color.secondary : OwnerDetailTone.color(for: delta.tone))
+              .fixedSize(horizontal: false, vertical: true)
+          }
+        }
+      } else {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+          Text(verbatim: figure.value)
+            .font(.title.bold())
+            .monospacedDigit()
+          if let delta = figure.delta {
+            Text(verbatim: delta.text)
+              .font(.footnote.weight(.semibold))
+              .monospacedDigit()
+              .foregroundStyle(delta.tone == .plain ? Color.secondary : OwnerDetailTone.color(for: delta.tone))
+              .fixedSize(horizontal: false, vertical: true)
+          }
         }
       }
       if let sub = figure.sub {
@@ -164,6 +180,7 @@ struct OwnerScoreboard: View {
           .font(.caption)
           .monospacedDigit()
           .foregroundStyle(delta.tone == .plain ? Color.secondary : OwnerDetailTone.color(for: delta.tone))
+          .fixedSize(horizontal: false, vertical: true)
       }
       if let sub = figure.sub {
         Text(verbatim: sub)
@@ -256,6 +273,8 @@ struct OwnerScoreboard: View {
             Text(verbatim: row.thisWeek)
               .font(.subheadline.weight(.semibold))
               .monospacedDigit()
+              .lineLimit(1)
+              .minimumScaleFactor(0.75)
             if let delta = row.delta {
               Text(verbatim: delta)
                 .font(.caption2.weight(.semibold))
@@ -269,12 +288,16 @@ struct OwnerScoreboard: View {
           Text(verbatim: row.samePoint)
             .font(.subheadline)
             .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
             .foregroundStyle(.secondary)
             .frame(width: 56, alignment: .trailing)
 
           Text(verbatim: row.allLastWeek)
             .font(.subheadline)
             .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
             .foregroundStyle(.secondary)
             .frame(width: 56, alignment: .trailing)
         }

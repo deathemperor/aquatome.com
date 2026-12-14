@@ -223,15 +223,19 @@ struct OwnerContent: View {
                   .fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: row.items)
                   .font(.subheadline.weight(.semibold)).monospacedDigit()
+                  .lineLimit(1).minimumScaleFactor(0.75)
                   .frame(width: 48, alignment: .trailing)
                 Text(verbatim: row.indonesian)
                   .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+                  .lineLimit(1).minimumScaleFactor(0.75)
                   .frame(width: 40, alignment: .trailing)
                 Text(verbatim: row.thai)
                   .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+                  .lineLimit(1).minimumScaleFactor(0.75)
                   .frame(width: 40, alignment: .trailing)
                 Text(verbatim: row.malay)
                   .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+                  .lineLimit(1).minimumScaleFactor(0.75)
                   .frame(width: 40, alignment: .trailing)
               }
             }
@@ -420,7 +424,8 @@ struct OwnerContent: View {
 
       if let secondary {
         Divider()
-        let detail = [secondary.value, secondary.label.lowercased(), secondary.sub].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        let lead = "\(secondary.value) \(secondary.label.lowercased())"
+        let detail = [lead, secondary.sub].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         Text(verbatim: detail)
           .font(.footnote)
           .monospacedDigit()
@@ -459,38 +464,49 @@ struct OwnerContent: View {
     let hasFailed = (OwnerDetailsFormat.integerCount(row.failed) ?? 0) > 0
     let hasBlockedWait = row.tone == .wait && (OwnerDetailsFormat.integerCount(row.blocked) ?? 0) > 0
 
-    let titleWithBadge = HStack(alignment: .firstTextBaseline, spacing: 6) {
-      Text(verbatim: row.name)
-        .font(.subheadline.weight(.semibold))
-        .fixedSize(horizontal: false, vertical: true)
-      if let badge = row.badge, !badge.isEmpty {
-        let color = OwnerDetailTone.color(for: row.tone)
-        Text(verbatim: badge)
-          .font(.caption2.weight(.semibold))
-          .foregroundStyle(color)
-          .padding(.horizontal, 6)
-          .padding(.vertical, 2)
-          .background(color.opacity(0.14), in: Capsule())
-      }
-    }
+    let nameText = Text(verbatim: row.name)
+      .font(.subheadline.weight(.semibold))
+      .fixedSize(horizontal: false, vertical: true)
 
-    let columns = Array(
+    let badgeColor = OwnerDetailTone.color(for: row.tone)
+    let badgeText = (row.badge?.isEmpty == false) ? row.badge : nil
+
+    let standardColumns = Array(
       repeating: GridItem(.flexible(), spacing: 10, alignment: .topLeading),
-      count: textSize.isAccessibilitySize ? 2 : 3
+      count: 3
     )
 
     return VStack(alignment: .leading, spacing: 8) {
       if textSize.isAccessibilitySize {
-        VStack(alignment: .leading, spacing: 3) {
-          titleWithBadge
+        VStack(alignment: .leading, spacing: 4) {
+          nameText
+          if let badgeText {
+            Text(verbatim: badgeText)
+              .font(.caption2.weight(.semibold))
+              .foregroundStyle(badgeColor)
+              .padding(.horizontal, 6)
+              .padding(.vertical, 2)
+              .background(badgeColor.opacity(0.14), in: Capsule())
+          }
           Text(verbatim: "Last change: \(row.lastChange)")
             .font(.caption)
             .foregroundStyle(.secondary)
             .monospacedDigit()
+            .fixedSize(horizontal: false, vertical: true)
         }
       } else {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-          titleWithBadge
+          HStack(alignment: .firstTextBaseline, spacing: 6) {
+            nameText
+            if let badgeText {
+              Text(verbatim: badgeText)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(badgeColor)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(badgeColor.opacity(0.14), in: Capsule())
+            }
+          }
           Spacer(minLength: 4)
           Text(verbatim: row.lastChange)
             .font(.caption)
@@ -500,13 +516,24 @@ struct OwnerContent: View {
         }
       }
 
-      LazyVGrid(columns: columns, alignment: .leading, spacing: 6) {
-        sourceStat("Waiting", row.waiting, color: .primary)
-        sourceStat("Failed", row.failed, color: hasFailed ? OwnerDetailTone.bad : .secondary)
-        sourceStat("Blocked", row.blocked, color: hasBlockedWait ? OwnerDetailTone.wait : .secondary)
-        sourceStat("Found", row.found, color: .secondary)
-        sourceStat("Made", row.made, color: .primary)
-        sourceStat("Skipped", row.skipped, color: .secondary)
+      if textSize.isAccessibilitySize {
+        VStack(alignment: .leading, spacing: 6) {
+          sourceStat("Waiting", row.waiting, color: .primary)
+          sourceStat("Failed", row.failed, color: hasFailed ? OwnerDetailTone.bad : .secondary)
+          sourceStat("Blocked", row.blocked, color: hasBlockedWait ? OwnerDetailTone.wait : .secondary)
+          sourceStat("Found", row.found, color: .secondary)
+          sourceStat("Made", row.made, color: .primary)
+          sourceStat("Skipped", row.skipped, color: .secondary)
+        }
+      } else {
+        LazyVGrid(columns: standardColumns, alignment: .leading, spacing: 6) {
+          sourceStat("Waiting", row.waiting, color: .primary)
+          sourceStat("Failed", row.failed, color: hasFailed ? OwnerDetailTone.bad : .secondary)
+          sourceStat("Blocked", row.blocked, color: hasBlockedWait ? OwnerDetailTone.wait : .secondary)
+          sourceStat("Found", row.found, color: .secondary)
+          sourceStat("Made", row.made, color: .primary)
+          sourceStat("Skipped", row.skipped, color: .secondary)
+        }
       }
     }
     .padding(.horizontal, 16)
@@ -714,9 +741,15 @@ struct OwnerContent: View {
     case .table(let table) where table.folded != nil && table.id != nil:
       OwnerFoldedRow(table: table, draw: draw)
         .ownerCard(padded: false)
-    case .table(let table) where table.id == nil && table.next == nil && table.folded == nil && table.columns.count == 2 && table.rows.allSatisfy({ $0.count == 2 }):
+    case .table(let table)
+      where table.id == nil && table.next == nil && table.folded == nil
+        && table.columns.count == 2
+        && table.rows.allSatisfy({ $0.count == 2 && $0.dropFirst().allSatisfy { $0.text == nil && $0.to == nil } }):
       twoColumnCard(table)
-    case .table(let table) where table.id == nil && table.next == nil && table.folded == nil && table.columns.count == 3 && table.rows.allSatisfy({ $0.count == 3 }):
+    case .table(let table)
+      where table.id == nil && table.next == nil && table.folded == nil
+        && table.columns.count == 3
+        && table.rows.allSatisfy({ $0.count == 3 && $0.dropFirst().allSatisfy { $0.text == nil && $0.to == nil } }):
       threeColumnCard(table)
     default:
       draw.block(block)
