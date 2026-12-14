@@ -10,7 +10,7 @@ const heading = t('Nuôi chung được không? Thả bao nhiêu con?')
 const description = t(TOOL_DESCRIPTIONS['/vi/cong-cu/nuoi-chung/'])
 const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, heading, description)]
 ---
-<Browse title={t('Kiểm tra cá nuôi chung: hợp nước, hợp tính, thả bao nhiêu con')} heading={heading} intro={t('Chọn 1–6 loài và số con. Công cụ so nhiệt độ, pH, độ cứng, kích thước và tính cách, rồi ước mật độ cá theo kích thước bể ở mục dưới. Tính cách lấy từ nội dung hồ sơ; đọc thêm mục “Nuôi chung với con gì?” trong từng hồ sơ trước khi thả chung.')} crumbs={[['/vi/cong-cu/', t('Công cụ')]]} description={description} jsonld={jsonld}>
+<Browse title={t('Kiểm tra cá nuôi chung: hợp nước, hợp tính, thả bao nhiêu con')} heading={heading} intro={t('Chọn 1–6 loài và số con. Công cụ so nhiệt độ, pH, độ cứng, kích thước và tính cách, rồi ước mật độ cá theo kích thước bể ở mục dưới. Tính cách lấy từ nội dung hồ sơ; đọc thêm mục “Nuôi chung với con gì?” trong từng hồ sơ trước khi thả chung.')} crumbs={[['/vi/cong-cu/', t('Công cụ')]]} structuredBreadcrumb description={description} jsonld={jsonld}>
   <div class="tm">
     <form id="tm-form" class="pick" novalidate data-src={`/data/${lang}/tank-mates.json`}>
       <label for="tm-input">{t('Thêm loài')}</label>

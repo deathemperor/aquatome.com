@@ -44,7 +44,7 @@ const jsonld = [
   ...(p.t.faq?.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.t.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
 ]
 ---
-<Browse title={t('{name}: nên mua không, chọn cỡ nào', { name: p.t.name })} heading={p.t.name} description={p.t.summary?.join(' ')} crumbs={[['/vi/thiet-bi/', t('Thiết bị')], ...(eq && hasCategoryPage(lang, c, p.category) ? [[`/vi/thiet-bi/${p.category}/`, eq.name] as [string, string]] : [])]} noindex={!p.t.quality.indexable} jsonld={jsonld} credits={creditsFor(vidPhotos.slice(0, VIDEO_CARDS).map(x => x ?? undefined))}>
+<Browse title={t('{name}: nên mua không, chọn cỡ nào', { name: p.t.name })} heading={p.t.name} description={p.t.summary?.join(' ')} crumbs={[['/vi/thiet-bi/', t('Thiết bị')], ...(eq && hasCategoryPage(lang, c, p.category) ? [[`/vi/thiet-bi/${p.category}/`, eq.name] as [string, string]] : [])]} structuredBreadcrumb noindex={!p.t.quality.indexable} jsonld={jsonld} credits={creditsFor(vidPhotos.slice(0, VIDEO_CARDS).map(x => x ?? undefined))}>
   <p class="kind">{typeName ?? t(categoryLabel(p.category))} · {p.brand}</p>
   {p.t.summary?.length ? <div class="verdict"><h2>{t('Nhận xét nhanh')}</h2>{p.t.summary.map(s => <p>{s}</p>)}</div> : null}
 
