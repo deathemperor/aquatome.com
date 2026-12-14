@@ -33,6 +33,7 @@ Payload fields: `id`, `type`, `eyebrow` (≤ 24 chars), `title` (≤ 70 chars), 
   - Uppercase bold `.footnote` `eyebrow` (`0.82` opacity, contrast ≥ 4.5:1)
   - Heavy `.title` `title` (up to 4 lines at L, unwrapped up to 8 lines at AX5 — never clipped mid-word)
   - Optional 1–2 line lead excerpt from the opening sentence of `body` at standard sizes (omitted at AX5 so the card stays scannable).
+  - **Unsplash feed credit:** If `AppCard.photo` is an Unsplash photo (`AppIndex.credits[photo.url]`, `apps/site/src/lib/app-index.ts:135-138`), display its compact `"Ảnh: <name> trên Unsplash"` credit line on the feed card itself as well as inside the opened post.
 
 ### B. Card WITHOUT a photo (`photo == nil`) — Words alone
 

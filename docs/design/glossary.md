@@ -24,7 +24,7 @@ Render sections in this exact order, omitting any optional section cleanly when 
    - If the term has **no photos** (bare term such as `Amoniac`), skip directly to the definition with no empty box.
 3. **Definition and optional dedicated-page link:**
    - Lead definition paragraph in clear `.body` prose.
-   - Where the term links to a dedicated material, equipment, or treatment page holding full care guidance (such as `Lũa` → `/vat-lieu/lua/`), show a prominent inline link row to that page. Only drop duplicated `Nên làm gì` / `Sai lầm hay gặp` sections when that linked page carries the same content; every other term keeps `Nên làm gì` and `Sai lầm hay gặp`.
+   - Where the term links to a dedicated material/equipment page (`p.material`, e.g. `Lũa` → `/vat-lieu/lua/`) or disease/treatment guide (`p.treat`, per `apps/site/src/pages/thuat-ngu/[slug].astro:73-74`), show a prominent inline link row to that page. Only drop duplicated `Nên làm gì` / `Sai lầm hay gặp` sections when that linked page carries the same content; every other term keeps `Nên làm gì` and `Sai lầm hay gặp`.
 4. **Jump chips:**
    - Horizontal wrapping row of pill chips (`Trong bể của bạn`, `Các loại nền`, `Xem thêm`, `Dùng trong`, etc.) shown **only** when the page has **2 or more** navigable body sections. Omit on short/bare terms.
 5. **Kinds (`Các loại <term>`):**
@@ -38,11 +38,11 @@ Render sections in this exact order, omitting any optional section cleanly when 
 7. **Related terms (`Xem thêm`):**
    - Inset grouped list of related glossary terms where **each row shows both the linked term name and its short definition** underneath (matching `ItemRow` subtitle support in `origin/feat/ios-glossary-related-1205`), plus trailing chevron `›`. Tapping pushes the target term page natively.
 8. **Used in (`Dùng trong N trang`):**
-   - Grouped by page kind in order: `Hướng dẫn`, `Loài cá`, `Cây thủy sinh` (omitting empty groups).
+   - Grouped by page kind in exact order with per-group counts: **`Hướng dẫn (N)`**, **`Loài cá (N)`**, **`Cây thủy sinh (N)`** (omitting empty groups, matching `thuat-ngu/[slug].astro:42-46, 140` and `app-page.ts:346-350`).
    - Each row displays a `3:2` framed thumbnail (omitted cleanly if that page has no photo), page title, and trailing chevron `›`.
    - Ends with a full-width action row **`Tìm mọi trang nhắc đến <Term> →`** opening site/handbook search pre-filtered for the term.
 9. **Sources (`Nguồn tham khảo`):**
-   - Show the **first 5** references inline; fold any remaining references behind **`Xem thêm N nguồn`** (expanding in place on tap).
+   - Show the **first 5** references inline; fold any remaining references behind **`Xem cả <total> nguồn`** (matching web's localized fold label in `thuat-ngu/[slug].astro:161`, expanding in place on tap).
 
 ## 2. Opened Kind sheet (iOS) / Large kind view (web)
 
@@ -60,7 +60,7 @@ Tapping any photo card **or** word card in `Các loại …` opens the large kin
 
 ## 3. Data and Accessibility requirements
 
-- **iOS `glossaryDoc` contract (`apps/site/src/lib/app-page.ts`):** Emit structured `leadPhoto`, `otherPhotos`, `definition`, `materialLink?`, `kinds[]` (`id`, `name`, `aka?`, `summary`, `body`, `photo?` with `url`, `width`, `height`, `caption`, `author`, `licence`, `sourceUrl`), `sections[]`, `related[]` (`name`, `path`, `definition`), `usedIn` grouped by kind, and `refs[]`.
+- **iOS `glossaryDoc` level-2 `PageDoc` compatibility (`apps/site/src/lib/app-page.ts`):** `glossaryDoc` produces shards validated at `PAGE_LEVELS.glossary = 2` (`packages/schema/src/app-page.ts`, `apps/site/test/app-page.test.ts:217-250`). **Keep valid level-2 `PageDoc.blocks`** (reordering `p.photo` and `p.others` ahead of `p.definition`, and emitting `p.treat` alongside `p.material`) so shipped level-2 iOS clients continue rendering glossary pages natively while ignoring unknown top-level fields. Emit the rich glossary structure (`leadPhoto?`, `otherPhotos[]`, `definition`, `materialLink?`, `treatLink?`, `kinds[]` with `{ id, name, aka?, summary, body, photo? }`, `related[]` with `{ name, path, definition }`, `usedIn` grouped in `Hướng dẫn → Loài cá → Cây thủy sinh` order, and `refs[]`) as optional top-level field(s) on `PageDoc` rather than replacing `blocks` or introducing an unversioned `Block.t`.
 - **VoiceOver:** Photo captions and credits are readable; kind cards announce name, aka, look summary, and `"mở chi tiết"`; sheet steppers announce `"Loại trước: <name>"` / `"Loại tiếp theo: <name>"`.
 - **Dark mode:** High-contrast card fills (`#1c1c1e` on `#0c0d0e`), link green `#78d9bf`, hairlines `rgba(235,235,245,0.16)`, photos retain full clarity without dark dimming overlays.
 

@@ -4,9 +4,13 @@ Spec for adding approved YouTube clips and AquaTome silent loops into a species'
 
 ![Videos in a fish's album mockups: fish strip, album grid, YouTube slide, loop slide, and AX5](img/album-videos.webp)
 
-## 1. Eligibility and framing
+## 1. Eligibility, framing, and data contract
 
 - **Order and sources:** Keep the species' existing album photos in their current order, followed by eligible **YouTube clips** showing that fish (`entity.json` `videos`) and eligible **AquaTome loops** (`content/curation.json` `loops`). YouTube is the only external video source for this release.
+- **Data contract gap to wire in `schemas.ts` / `PageDoc` / `AppIndex`:**
+  - `SpeciesSchema.videos` (`packages/schema/src/schemas.ts`) and `PageDoc`'s `videos` block (`packages/schema/src/app-page.ts`, `apps/site/src/lib/app-page.ts`) currently emit `{ youtubeId, title, durationSec, lang }`. To qualify for the album strip and grid, extend them with optional **`poster`** (`url`, `width`, `height`, `box?` for `PhotoFrame`) and **`channel?`**. A YouTube clip is album-eligible **only** when `poster` is present.
+  - AquaTome loops (`LoopSchema` in `packages/schema/src/curation.ts`) carry `{ src, h264?, poster, w, h, seconds, author, title?, licence, licenceUrl, source, frame? }` and are already emitted on `AppIndex.items[].loop` (`apps/site/src/lib/app-index.ts`); expose them on the species' album media list (via `AppIndex.items[].loop` or an optional `PageDoc` field keeping existing `PageDoc.blocks` backward-compatible).
+  - In `apps/site/src/lib/species-page.ts` and `apps/site/src/lib/app-page.ts`, count eligible album videos and loops alongside `p.gallery.length` against **`APP_GALLERY_MIN = 6`** (`apps/site/src/lib/gallery.ts`, distinct from web's `GALLERY_MIN = 1`), and emit the strip/media payload even when `p.gallery.length == 0` if ≥ 1 eligible video or loop exists.
 - **Poster rule (strict):**
   - A YouTube clip **must** carry an approved extracted frame showing the fish — **never** the uploader's thumbnail (thumbnails carry overlaid text, faces, or hands).
   - An AquaTome loop uses its own `poster` image (`https://media.aquatome.com/loops/<slug>.webp`).
@@ -16,13 +20,13 @@ Spec for adding approved YouTube clips and AquaTome silent loops into a species'
 
 ## 2. Fish page photo strip (`PhotoRow`)
 
-- **Preview slot placement:** Keep the existing 1.6:1 horizontal preview strip, total preview cap (`PhotoRow.shown`), and photo order. Give the **last preview slot** directly before **`Xem tất cả`** to the **first eligible video**. If the strip was already full of photos, the displaced last preview photo moves into the album grid alongside the other photos.
+- **Preview slot placement:** Keep v2's existing 1.6:1 horizontal preview strip (`Species.swift` `PhotoRow`, sitting headless on the hero colour band with its single trailing **`Xem tất cả`** tile — no duplicate top-right link), total preview cap (`PhotoRow.shown`), and photo order. Give the **last preview slot** directly before **`Xem tất cả`** to the **first eligible video**. If the strip was already full of photos, the displaced last preview photo moves into the album grid alongside the other photos.
 - **Marks and credit:**
   - **YouTube clip tile:** Translucent centred play mark (`play.fill` in `36 pt` dark circle) + bottom-right duration pill (`5:33`, `.monospacedDigit()`). Channel name sits in secondary caption text underneath the poster (`Aquarium Co-op · YouTube`).
   - **AquaTome loop tile:** Repeat badge (`repeat` symbol + `Loop`) in the corner — no fake duration counter — with author/licence credit underneath (`Andrea Janitzki · CC BY 3.0`).
 - **Separate counts and 6-item threshold:**
-  - Display photo and video counts separately in the hero media pill and the **`Xem tất cả`** album link: e.g. `9 ảnh · 2 video` (never a blurred total like `11 ảnh`).
-  - Count **both** eligible photos and eligible videos toward the 6-item grid threshold (`GALLERY_MIN = 6`). For example, **5 photos + 1 eligible video** reaches 6 items and opens the full album grid.
+  - Display photo and video counts separately in the hero media pill and the **`Xem tất cả`** tile: e.g. `9 ảnh · 2 video` (never a blurred total like `11 ảnh`).
+  - Count **both** eligible photos and eligible videos toward the 6-item app grid threshold (**`APP_GALLERY_MIN = 6`** in `apps/site/src/lib/gallery.ts`). For example, **5 photos + 1 eligible video** reaches 6 items and opens the full album grid.
 - **Empty and video-only states:**
   - **Photos + 0 eligible videos:** Show the existing photo-only strip and grid verbatim; omit the `Video` section heading and omit any video count (`9 ảnh`).
   - **0 photos + ≥1 eligible video:** Show a video-only preview strip (e.g. `1 video`) so keepers can still watch the clip or loop from the top of the species page.
@@ -50,7 +54,7 @@ Tapping any photo or video in either the fish strip or the album grid opens that
   - **Offline:** Show the cached/saved poster; if the keeper taps Play while offline, keep the poster and display an unavailable-offline message without crashing or showing a blank WebView.
 - **AquaTome loop slide:**
   - Plays **muted on repeat** automatically while its slide is the active slide, with a **Pause** button (`pause.fill`) placed **beside Close (`✕`)** in the top bar (swapping to **Play** when paused).
-  - Below the frame, show the full attribution required by Creative Commons: author name, licence (`CC BY 3.0`), `"Cắt từ video gốc"`, and clickable **`Nguồn ↗`** link.
+  - Below the frame, show the full Creative Commons attribution required by `LoopSchema` (`packages/schema/src/curation.ts`, `docs/curation.md`): **`loop.title`** (when present), **`loop.author`**, clickable licence text linked to **`loop.licenceUrl`** (e.g. `CC BY 3.0 ↗`), `"Cắt từ video gốc"` (noting the cut/loop modification required by CC BY / BY-SA), and clickable **`Nguồn ↗`** linked to **`loop.source`**.
   - **Reduce Motion enabled:** Do **not** autoplay. Open paused on the loop's poster still with a centred **Play** button; tapping Play starts muted repeat, and tapping Pause stops it.
 - **Gestures, stop rules, and accessibility:**
   - Photo slides keep all existing pinch-to-zoom, double-tap, and swipe gestures unchanged.
