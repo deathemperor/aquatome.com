@@ -106,6 +106,7 @@ test('the agent skill, skills index and OpenAPI cover all four served languages 
     'https://aquatome.com/ms/alat/rakan-setangki/',
     '`url`',
     '`lang`',
+    "that language's own species slug",
   ]) {
     expect(md, needle).toContain(needle)
   }
@@ -146,6 +147,7 @@ test('a Markdown copy separates fact-card conflict notes, care-needs rows and tr
         </dl>
       </details>
     </div>
+    <p>Lưu ý <span class="mark">không đổi</span> trong đoạn văn.</p>
   </main></body></html>`)!
   expect(md).toContain('**Độ khó (Các nguồn ghi khác nhau):** Dễ')
   expect(md).toContain('**[Kích thước](https://aquatome.com/gioi-thieu/bang-du-lieu/#kich-thuoc) (Các nguồn ghi khác nhau):** 3,5 cm')
@@ -153,6 +155,8 @@ test('a Markdown copy separates fact-card conflict notes, care-needs rows and tr
   expect(md).toContain('**Nước:** Dễ — pH 3,5–7,5, 1–12 dGH')
   expect(md).toContain('Nguồn và độ tin cậy — Các nguồn ghi khác nhau')
   expect(md).toContain('**Kích thước:**')
+  expect(md).toContain('Lưu ý không đổi trong đoạn văn.')
+  expect(md).not.toContain('Lưu ý (không đổi)')
   expect(md).not.toContain('Độ khóCác nguồn')
   expect(md).not.toContain('Kích thước](https://aquatome.com/gioi-thieu/bang-du-lieu/#kich-thuoc)Các nguồn')
   expect(md).not.toContain('Không gianDễ')

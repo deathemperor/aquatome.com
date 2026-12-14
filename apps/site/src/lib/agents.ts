@@ -11,6 +11,7 @@ const joinList = (items: string[], conj: 'and' | 'or') =>
   items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} ${conj} ${items.at(-1)}`
 const LANGUAGES_AND = joinList(LANGS.map(l => ENGLISH_NAME[l]), 'and')
 const LANGUAGES_OR = joinList(LANGS.map(l => ENGLISH_NAME[l]), 'or')
+const OTHER_LANGUAGES_OR = joinList(OTHER_LANGS.map(l => ENGLISH_NAME[l]), 'or')
 const OTHER_PREFIXES = OTHER_LANGS.map(l => `\`${LANG[l].prefix}/\``).join(', ')
 const OTHER_OPENAPI = OTHER_LANGS.map(l => `${ENGLISH_NAME[l]} under ${LANG[l].prefix.slice(1)}/`).join(', ')
 
@@ -104,8 +105,9 @@ and the credited sources.
 
 Link a person to a language's tank-mates tool (for example ${u('/cong-cu/nuoi-chung/')}?ca=<slug>:<count>,<slug>:<count>,
 up to 6 species; the count is optional) to see whether species can share a tank (overlapping temperature, pH and
-hardness, size and temperament) and how full the tank would be. Add \`&l=<cm>&w=<cm>&h=<cm>\` for the tank size
-(default 60 × 30 × 36 cm).
+hardness, size and temperament) and how full the tank would be. Each \`<slug>\` must be that language's own species slug
+from its species list above (for example \`ca-neon-xanh\` on the ${ENGLISH_NAME.vi} tool, or the localized species slug on
+${OTHER_LANGUAGES_OR}). Add \`&l=<cm>&w=<cm>&h=<cm>\` for the tank size (default 60 × 30 × 36 cm).
 
 ## Rules
 

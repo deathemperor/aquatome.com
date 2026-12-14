@@ -293,7 +293,7 @@ test('agent discovery files: llms.txt, OpenAPI, skills index whose digest matche
     for (const raw of ['/vi/', '/vi/ca/', '/vi/cay/', '/vi/cong-cu/nuoi-chung/']) {
       const path = localizePath(lang, raw)
       const href = new URL(path, origin).href
-      expect(skillText, path).toContain(href)
+      expect(skillText, path).toContain(raw === '/vi/' ? `, ${href}):` : href)
       expect(page(path).dom.querySelector('link[rel="canonical"]')?.getAttribute('href'), path).toBe(href)
     }
   }

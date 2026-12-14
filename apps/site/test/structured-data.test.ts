@@ -150,9 +150,10 @@ test('every supported built page has the expected structured data in its own lan
     const articleKind = articles.find(key => path.startsWith(section(key)) && /^[^/]+\/$/.test(path.slice(section(key).length)))
     const home = path === localizePath(lang, '/vi/')
     const hub = hubs.some(key => path === section(key)) || ['phan-loai', 'nguon-goc'].some(key => path.startsWith(section(key)))
+    const videoChannel = localizePath(lang, '/vi/video/kenh/_/').replace(/_\/$/, '')
     const trailed =
       ['cong-cu', 'thiet-bi', 'san-pham', 'video'].find(key => path.startsWith(section(key)) && /^[^/]+\/$/.test(path.slice(section(key).length)))
-      ?? (path.startsWith(section('video')) && /^kenh\/[^/]+\/$/.test(path.slice(section('video').length)) ? 'video-channel' : undefined)
+      ?? (path.startsWith(videoChannel) && /^[^/]+\/$/.test(path.slice(videoChannel.length)) ? 'video-channel' : undefined)
     if (!articleKind && !home && !hub && !trailed) continue
     const html = readFileSync(join(DIST, file), 'utf8')
     const data = ld(html)
@@ -180,11 +181,18 @@ test('every supported built page has the expected structured data in its own lan
       expect(nodeOf('WebSite'), path).toMatchObject({ name: 'AquaTome', url: canonical, inLanguage: lang, publisher })
       covered.add('home')
     } else {
-      const crumbs = nodeOf('BreadcrumbList')?.itemListElement
+      const breadcrumbNodes = data.filter(x => x['@type'] === 'BreadcrumbList')
+      expect(breadcrumbNodes, path).toHaveLength(1)
+      const crumbs = breadcrumbNodes[0]?.itemListElement as { position: number; item: string }[]
       expect(crumbs, path).toBeDefined()
       expect(crumbs.length, path).toBeGreaterThanOrEqual(2)
-      expect(crumbs.map((c: { position: number }) => c.position), path).toEqual(crumbs.map((_: unknown, i: number) => i + 1))
-      expect(crumbs.at(-1).item, path).toBe(canonical)
+      expect(crumbs.map(c => c.position), path).toEqual(crumbs.map((_, i) => i + 1))
+      for (const crumb of crumbs) {
+        const url = new URL(crumb.item)
+        expect(url.origin, path).toBe(site.origin)
+        expect(url.pathname, path).not.toMatch(/^\/vi(?:\/|$)/)
+      }
+      expect(crumbs.at(-1)!.item, path).toBe(canonical)
       for (const key of ['cong-cu', 'thiet-bi', 'video']) if (path === section(key)) covered.add(`hub:${key}`)
       if (trailed) covered.add(`sub:${trailed}`)
     }
