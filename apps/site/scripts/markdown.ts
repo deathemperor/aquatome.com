@@ -53,7 +53,7 @@ export function toMarkdown(html: string): string | null {
     if (img.closest('a')?.text.trim()) img.remove()
   }
   // Separate conflict dots, trust legends and care-needs columns that rely on CSS layout rather than punctuation.
-  for (const mark of main.querySelectorAll('.mark')) {
+  for (const mark of main.querySelectorAll('.keyfacts .mark, .datacard .mark')) {
     const note = cleanText(mark)
     mark.replaceWith(note ? ` (${escHtml(note)})` : '')
   }
