@@ -236,12 +236,22 @@ test('every supported built page has the expected structured data in its own lan
       covered.add(articleKind)
       const dom = parse(html)
       const isBreed = articleKind === 'ca' && dom.querySelector('section.sources') !== null
-      if (articleKind === 'ca' && !isBreed) {
+      if (articleKind === 'ca') {
         const meta = dom.querySelector('meta[name="description"]')
         const expectedDesc = meta?.getAttribute('data-full-description') ?? meta?.getAttribute('content')
-        expect(expectedDesc, path).toBeTruthy()
-        expect(article.description, path).toBe(expectedDesc)
-        covered.add('desc:species')
+        if (isBreed) {
+          if (expectedDesc) {
+            expect(article.description, path).toBe(expectedDesc)
+            covered.add('desc:breed')
+          } else {
+            expect(article, path).not.toHaveProperty('description')
+            covered.add('desc:breed-empty')
+          }
+        } else {
+          expect(expectedDesc, path).toBeTruthy()
+          expect(article.description, path).toBe(expectedDesc)
+          covered.add('desc:species')
+        }
       }
       if (articleKind !== 'nhom') {
         const rawCitations = isBreed
@@ -276,7 +286,10 @@ test('every supported built page has the expected structured data in its own lan
         })
         expect(article, path).not.toHaveProperty('author')
         expect(typeof article.image, path).toBe('string')
-        if (lastmod.has(path)) expect(article.dateModified, path).toBe(lastmod.get(path))
+        if (lastmod.has(path)) {
+          expect(article.dateModified, path).toBe(lastmod.get(path))
+          if (lastmod.get(path)) covered.add('date:thiet-bi')
+        }
         covered.add('article:thiet-bi')
       } else {
         expect(article, path).toBeUndefined()
@@ -317,8 +330,8 @@ test('every supported built page has the expected structured data in its own lan
   expect([...datedLocales]).toEqual(expect.arrayContaining(['vi', 'ms']))
   expect([...covered]).toEqual(expect.arrayContaining([
     ...articles, 'home', 'video',
-    'desc:species', 'cite:ca', 'cite:breed', 'cite:cay', 'cite:thuat-ngu',
-    'cite:guide-translated', 'cite:guide-researched', 'cite:video', 'article:thiet-bi',
+    'desc:species', 'desc:breed', 'desc:breed-empty', 'cite:ca', 'cite:breed', 'cite:cay', 'cite:thuat-ngu',
+    'cite:guide-translated', 'cite:guide-researched', 'cite:video', 'article:thiet-bi', 'date:thiet-bi',
     'hub:cong-cu', 'hub:thiet-bi', 'hub:video',
     'sub:cong-cu', 'sub:thiet-bi', 'sub:san-pham', 'sub:video', 'sub:video-channel',
   ]))
