@@ -18,6 +18,7 @@ import { PLANT_LABELS } from '../../lib/format'
 import { creditsFor, VIDEO_CARDS } from '../../lib/credits'
 import { shareImage } from '../../lib/gallery'
 import { plantParts } from '../../lib/plant-page'
+import { sectionParts } from '../../lib/section-parts'
 import { i18n, langOf } from '../../lib/i18n'
 import { alternatesOf } from '../../lib/alternates'
 import { articleLd, breadcrumbLd, firstPublished, taxonLd } from '../../lib/structured-data'
@@ -45,12 +46,18 @@ import BackToTop from '../../components/BackToTop.astro'
 const alternates = await alternatesOf('plants', p.id)
 const description = `${withSci(p.t.name, p.scientificName)}: ${facts.map(([k, v]) => `${k.toLowerCase()} ${v.toLowerCase()}`).join(', ')}. ${t('Cách trồng và chăm sóc.')}`
 const image = shareImage(p.photos)
+const section = sectionParts(lang, c, {
+  sections: p.sections, t: p.t, self: `plant:${p.id}`,
+  selfNames: [p.scientificName, p.t.name, ...p.t.altNames],
+  figures: figures.map(photo => ({ photo })), co2: p.co2, refs: p.refs,
+})
 const jsonld = [
   articleLd(Astro.site!, lang, Astro.url.pathname, {
     headline: p.t.name,
     alternativeHeadline: sciBeside(p.t.name, p.scientificName) ? p.scientificName : undefined,
     datePublished: firstPublished(c.changelog, lang, 'plant', p.id), dateModified: lastChanged(c.pageDates, pageDateFiles('plants', p.id, lang)), description, image,
     about: taxonLd(p.scientificName, p.t.name, p.t.altNames),
+    citation: section.refs.map(r => r.url),
   }),
   breadcrumbLd(Astro.site!, lang, [['/vi/cay/', t('Cây thủy sinh')], [Astro.url.pathname, p.t.name]]),
 ]
@@ -69,7 +76,7 @@ const jsonld = [
     </div>
   </header>
   {gallery.length > 0 && <GalleryStrip photos={gallery} shown={strip} name={p.t.name} />}
-  <Sections sections={p.sections} t={p.t} self={`plant:${p.id}`} selfNames={[p.scientificName, p.t.name, ...p.t.altNames]} figures={figures.map(photo => ({ photo }))} co2={p.co2} refs={p.refs} />
+  <Sections parts={section} />
   {/* The guides that say more about it, then the shops (Vietnam's, Shopee/Lazada links: Vietnamese pages only). */}
   <GuideLinks guides={guides} heading={t('Bài viết nhắc đến cây này')} />
   <VideoGuideGrid guides={videoGuides} photos={videoPhotos} heading={t('Có trong video hướng dẫn')} />

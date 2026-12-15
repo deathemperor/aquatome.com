@@ -9,3 +9,6 @@ export function pageDateFiles(folder: string, id: string, lang: Lang): string[] 
   if (folder === 'species' && lang === 'vi') files.push(`summaries/${id}.json`)
   return files
 }
+
+export const equipmentDateFile = (category: string, lang: Lang): string =>
+  `equipment/${lang === 'vi' ? '' : `${lang}/`}${category}.json`

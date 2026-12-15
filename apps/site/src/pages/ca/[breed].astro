@@ -37,7 +37,8 @@ const list = t(fish ? 'Loài cá' : 'Loài')
 const jsonld = [
   articleLd(Astro.site!, lang, Astro.url.pathname, {
     headline: b.t.name, alternativeHeadline: b.t.altNames.slice(0, 3).join(', ') || undefined,
-    dateModified: lastChanged(c.pageDates, pageDateFiles('breeds', b.id, lang)), image: shareImage(b.photos), description: b.t.summary?.join(' '),
+    dateModified: lastChanged(c.pageDates, pageDateFiles('breeds', b.id, lang)), image: shareImage(b.photos), description: b.t.summary?.join(' ') || undefined,
+    citation: b.sources.map(s => s.url),
   }),
   breadcrumbLd(Astro.site!, lang, [
     ['/vi/ca/', list], ...(parent ? [[parent.href, parent.name] as const] : []), [Astro.url.pathname, b.t.name],

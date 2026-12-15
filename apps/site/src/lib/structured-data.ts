@@ -26,10 +26,31 @@ type Article = {
   citation?: string[]
 }
 
-export function articleLd(site: URL, lang: Lang, path: string, { dateModified, datePublished, ...article }: Article) {
+function isExternalCitation(url: string, site: URL): boolean {
+  try {
+    const parsed = new URL(url)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '')
+    const own = site.hostname.toLowerCase().replace(/^www\./, '')
+    return host !== own && host !== 'aquatome.com'
+  } catch {
+    return false
+  }
+}
+
+/** Visible external source URLs for a guide page: the video or original article first, then its listed references. */
+export function guideCitations(source: string, sourceUrl: string | undefined, videoUrl: string | undefined, refs: readonly { url: string }[] = []): string[] {
+  const primary = videoUrl ? [videoUrl] : source !== 'aquatome' && sourceUrl ? [sourceUrl] : []
+  return [...new Set([...primary, ...refs.map(r => r.url)].map(u => u.trim()).filter(Boolean))]
+}
+
+export function articleLd(site: URL, lang: Lang, path: string, { dateModified, datePublished, citation, ...article }: Article) {
   const published = datePublished && (!dateModified || datePublished <= dateModified) ? datePublished : undefined
+  const citations = [...new Set((citation ?? []).map(u => u.trim()).filter(u => isExternalCitation(u, site)))]
   return {
-    '@context': CONTEXT, '@type': 'Article', ...article, datePublished: published, dateModified,
+    '@context': CONTEXT, '@type': 'Article', ...article,
+    ...(citations.length ? { citation: citations } : ({} as { citation?: string[] })),
+    datePublished: published, dateModified,
     inLanguage: lang, mainEntityOfPage: pageUrl(site, lang, path), publisher: publisher(site),
   }
 }
