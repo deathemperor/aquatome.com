@@ -1,6 +1,7 @@
 ---
 import { TOOL_DESCRIPTIONS } from '../../lib/tools'
 import Browse from '../../layouts/Browse.astro'
+import CopyLink from '../../components/CopyLink.astro'
 import ShopPicker from '../../components/ShopPicker.astro'
 import { goLink } from '../../lib/format'
 import { i18n } from '../../lib/i18n'
@@ -77,6 +78,7 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
       <p class="hint" id="db-hint" hidden></p>
       <p class="warn" id="db-over" hidden></p>
       <p class="read">{t('Giá tham khảo, đọc ngày {date}.', { date })}{!vn && <> {t('Giá đồ là giá của các cửa hàng thủy sinh ở Việt Nam, tính bằng đồng Việt Nam: chưa có giá ở Indonesia và Thái Lan.')}</>}</p>
+      <CopyLink shown />
       <noscript><p class="read">{t('Bật JavaScript để tính theo bể của bạn. Số trên đây là bể 60 cm, tầm trung, không CO₂.')}</p></noscript>
     </section>
 
@@ -147,6 +149,7 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
 <script>
   import { money, plan, rateText, TARIFFS, type Country, type Input, type Size, type Tier } from '../../scripts/budget'
   import { ct } from '../../scripts/ct'
+  import { initCopyLink } from '../../scripts/tool-share'
 
   const tool = document.getElementById('db-tool')!
   const form = document.getElementById('db') as HTMLFormElement
@@ -154,6 +157,7 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
   const $ = (id: string) => document.getElementById(id)!
   const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement
   const nf = (n: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(n)
+  const share = initCopyLink()
 
   /** The tariff tiers of the chosen country, its research tier picked. */
   function fillTariffs(country: Country) {
@@ -179,7 +183,9 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
     const q = new URLSearchParams()
     for (const [k, v] of new FormData(form)) if (v !== '') q.set(k, String(v))
     history.replaceState(null, '', `${location.pathname}?${q}${location.hash}`)
+    share.reset()
     const p = plan(x)
+    share.show(!!p)
     $('db-hint').hidden = !!p
     $('db-hint').textContent = p ? '' : ct('Nhập dài, rộng và cao, hoặc số lít.')
     tool.classList.toggle('waiting', !p)

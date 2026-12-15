@@ -1,6 +1,7 @@
 ---
 import { TOOL_DESCRIPTIONS } from '../../lib/tools'
 import Browse from '../../layouts/Browse.astro'
+import CopyLink from '../../components/CopyLink.astro'
 import SaveToTank from '../../components/SaveToTank.astro'
 import { i18n } from '../../lib/i18n'
 import { webApplicationLd } from '../../lib/structured-data'
@@ -38,6 +39,7 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
       </form>
       <div id="st-out" aria-live="polite"></div>
     </section>
+    <CopyLink />
     <SaveToTank />
   </div>
 </Browse>
@@ -49,6 +51,7 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
   import { cpath, ct } from '../../scripts/ct'
   import { sciBeside } from '../../lib/sci'
   import { initSaveToTank, withSpecies } from '../../scripts/save-to-tank'
+  import { initCopyLink, tankMatesSearch } from '../../scripts/tool-share'
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
   // The species come as their own file (lib/list-data.ts mateList), after the page shows: the list is filled in once it's here.
@@ -70,7 +73,7 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
     yes: svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.9 2.9L16.2 10"/>'),
   }
 
-  // Chosen species and their numbers live in the address (?ca=slug:6,slug:2) so a result can be shared; ?l=&w=&h= is the tank (cm).
+  // Chosen species and their numbers live in the address (?ca=slug:6,slug:2) so a result can be shared; ?l=&w=&h=&flow= is the tank (cm, L/h).
   const params = new URLSearchParams(location.search)
   const counts = new Map<string, number>()
   const chosen: MateItem[] = []
@@ -81,7 +84,7 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
     return hit
   }).filter((i): i is MateItem => !!i).filter((i, k, a) => a.indexOf(i) === k).slice(0, 6)
   const count = (c: MateItem) => counts.get(c.slug) ?? c.schoolMin ?? 1
-  for (const k of ['l', 'w', 'h']) { const v = params.get(k); if (v) ($<HTMLFormElement>('vol-form').elements.namedItem(k) as HTMLInputElement).value = v }
+  for (const k of ['l', 'w', 'h', 'flow']) { const v = params.get(k); if (v) ($<HTMLFormElement>('vol-form').elements.namedItem(k) as HTMLInputElement).value = v }
 
   // The picker: an ARIA combobox. Suggestions as you type; a species is added only when picked, or when the whole name was typed.
   const form = $<HTMLFormElement>('tm-form'), input = $<HTMLInputElement>('tm-input'), list = $('tm-list')
@@ -188,13 +191,19 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
     input.focus()
   })
 
+  function syncUrl() {
+    // Written out as is (slug:6,slug:2), not percent-encoded, with non-default tank dimensions/flow so a shared address stays readable.
+    const v = $<HTMLFormElement>('vol-form')
+    const url = new URL(location.href)
+    url.search = tankMatesSearch(url.search, chosen.map(c => ({ slug: c.slug, count: count(c) })), {
+      l: num(v, 'l'), w: num(v, 'w'), h: num(v, 'h'), flow: num(v, 'flow'),
+    })
+    history.replaceState(null, '', url)
+    share.reset()
+  }
+
   // The answer first (one sentence), then the warnings, then the species side by side.
   function renderResult() {
-    // Written out as is (slug:6,slug:2), not percent-encoded, so a shared address stays readable.
-    const url = new URL(location.href)
-    url.searchParams.delete('ca')
-    url.search = [chosen.length ? `ca=${chosen.map(c => `${c.slug}:${count(c)}`).join(',')}` : '', url.searchParams.toString()].filter(Boolean).join('&')
-    history.replaceState(null, '', url)
     renderStocking()
     const verdict = $('tm-verdict'), detail = $('tm-detail')
     if (chosen.length < 2) {
@@ -233,7 +242,9 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
 
   // Stocking: the chosen fish against the tank size and filter above.
   function renderStocking() {
+    syncUrl()
     $('mat-do').hidden = !chosen.length
+    share.show(chosen.length > 0)
     save.show(chosen.length > 0)
     const v = $<HTMLFormElement>('vol-form')
     const [l, w, ht, flow] = [num(v, 'l'), num(v, 'w'), num(v, 'h'), num(v, 'flow')]
@@ -258,6 +269,7 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
     // Sides an account takes (up to 1000 cm); past that, a new tank gets no size.
     return [l, w, h].every(x => x > 0 && x <= 1000) ? { l, w, h } : undefined
   }
+  const share = initCopyLink()
   const save = initSaveToTank({
     name: () => { const d = size(); return d ? ct('Bể {l} × {w} × {h}', { l: fmt(d.l), w: fmt(d.w), h: fmt(d.h) }) : ct('Bể mới') },
     fields: kept => {
