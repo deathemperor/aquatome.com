@@ -5,7 +5,7 @@ import { categoryLabel, groupLabel, OFF_LIST_GROUPS } from './format'
 import { localizePath, OTHER_LANGS, PAGES, routeIn, served, toVi, translator } from './i18n'
 import { ORIGINS, RANKS } from './taxa-places'
 import { videoChannels } from './video'
-import { lastChanged, pageDateFiles } from './page-dates'
+import { equipmentDateFile, lastChanged, pageDateFiles } from './page-dates'
 
 /**
  * One sitemap per kind, so Search Console counts what's indexed for each. `/sitemap.xml` is their index. The photo pages'
@@ -69,8 +69,7 @@ export async function sitemapEntries(): Promise<SitemapEntry[]> {
       for (const u of categoriesIn(lang, c)) {
         const guide = c.equipment.find(e => e.category === u.category)
         if (lang === 'vi' || guide?.quality?.indexable) {
-          const file = `equipment/${lang === 'vi' ? '' : `${lang}/`}${u.category}.json`
-          add('equipment', `/vi/thiet-bi/${u.category}/`, [file], guide?.name ?? t(categoryLabel(u.category)))
+          add('equipment', `/vi/thiet-bi/${u.category}/`, [equipmentDateFile(u.category, lang)], guide?.name ?? t(categoryLabel(u.category)))
         }
       }
     }

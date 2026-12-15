@@ -23,7 +23,7 @@ import BackToTop from '../../components/BackToTop.astro'
 import { guideParts } from '../../lib/guide-page'
 import { i18n, langOf, isVietnameseTitle } from '../../lib/i18n'
 import { alternatesOf } from '../../lib/alternates'
-import { articleLd, breadcrumbLd, firstPublished } from '../../lib/structured-data'
+import { articleLd, breadcrumbLd, firstPublished, guideCitations } from '../../lib/structured-data'
 
 export async function getStaticPaths({ routePattern }: { routePattern: string }) {
   const c = await getContent(langOf(routePattern))
@@ -45,11 +45,11 @@ const description = descriptionForSearch(lang, fullDescription)
 const back: [string, string] = g.kind === 'discovery' ? ['/vi/kham-pha/', t('Khám phá')] : ['/vi/huong-dan/', t('Hướng dẫn')]
 const crumbs: [string, string][] = v ? [['/vi/video/', t('Video')]] : [back]
 if (v && series) crumbs.push([`/vi/video/${series.vi.slug}/`, series.vi.name])
-const cites = refs?.map(r => r.url)
+const cites = guideCitations(g.source, g.sourceUrl, v ? watchUrl(v.youtubeId) : undefined, refs)
 const jsonld: object[] = [
   articleLd(Astro.site!, lang, Astro.url.pathname, {
     headline: g.t.name, datePublished: firstPublished(c.changelog, lang, 'guide', g.id), dateModified: lastChanged(c.pageDates, pageDateFiles('guides', g.id, lang)),
-    image: ph?.url, description, citation: cites?.length ? cites : undefined,
+    image: ph?.url, description, citation: cites,
   }),
   breadcrumbLd(Astro.site!, lang, [...crumbs, [Astro.url.pathname, g.t.name]]),
 ]

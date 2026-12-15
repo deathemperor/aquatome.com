@@ -1,12 +1,13 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ChangelogEntry } from '@aq/schema'
+import { parse } from 'node-html-parser'
 import { expect, test } from 'vitest'
 import { getContent } from '../src/lib/content'
 import { LANG, LANGS, langOf, localizePath, served } from '../src/lib/i18n'
 import { OFF_LIST_GROUPS } from '../src/lib/format'
-import { lastChanged, pageDateFiles } from '../src/lib/page-dates'
-import { articleLd, breadcrumbLd, firstPublished, webApplicationLd } from '../src/lib/structured-data'
+import { equipmentDateFile, lastChanged, pageDateFiles } from '../src/lib/page-dates'
+import { articleLd, breadcrumbLd, firstPublished, guideCitations, webApplicationLd } from '../src/lib/structured-data'
 import { DIST, page, sitemapText } from './dist'
 
 const SITE = new URL('https://aquatome.com/')
@@ -42,6 +43,52 @@ test('the Article uses the last change to its entity, its own translation or its
   expect(date('th')).toBe('2026-11-20')
   expect(date('id')).toBe('2026-11-19')
   expect(lastChanged(dates, pageDateFiles('guides', 'x', 'vi'))).toBeUndefined()
+})
+
+test('articleLd keeps external citations once in order and drops empty or same-site URLs', () => {
+  const withCites = articleLd(SITE, 'vi', '/vi/ca/x/', {
+    headline: 'X',
+    citation: [
+      ' https://www.seriouslyfish.com/species/a/ ',
+      '',
+      'https://aquatome.com/vi/gioi-thieu/',
+      'https://www.aquatome.com/gioi-thieu/',
+      'https://www.seriouslyfish.com/species/a/',
+      'https://fishbase.se/summary/1',
+    ],
+  })
+  expect(withCites.citation).toEqual(['https://www.seriouslyfish.com/species/a/', 'https://fishbase.se/summary/1'])
+  const onLocal = articleLd(new URL('http://localhost:4321/'), 'vi', '/vi/ca/x/', {
+    headline: 'X',
+    citation: ['http://localhost:4321/gioi-thieu/', 'https://aquatome.com/vi/gioi-thieu/', 'https://tropica.com/en/plants/a/'],
+  })
+  expect(onLocal.citation).toEqual(['https://tropica.com/en/plants/a/'])
+  const none = articleLd(SITE, 'vi', '/vi/ca/x/', { headline: 'X', citation: ['', 'https://aquatome.com/vi/gioi-thieu/'] })
+  expect(none).not.toHaveProperty('citation')
+})
+
+test('guideCitations includes a video URL or translated source URL before listed references', () => {
+  expect(guideCitations('2hraquarist', 'https://example.invalid/a', undefined, [
+    { url: 'https://example.invalid/b' },
+    { url: 'https://example.invalid/a' },
+  ])).toEqual(['https://example.invalid/a', 'https://example.invalid/b'])
+  expect(guideCitations('youtube', 'https://www.youtube.com/watch?v=abc', 'https://www.youtube.com/watch?v=abc', [
+    { url: 'https://example.invalid/ref' },
+  ])).toEqual(['https://www.youtube.com/watch?v=abc', 'https://example.invalid/ref'])
+  expect(guideCitations('aquatome', 'https://aquatome.com/vi/huong-dan/x/', undefined, [
+    { url: 'https://example.invalid/ref1' },
+  ])).toEqual(['https://example.invalid/ref1'])
+})
+
+test('equipmentDateFile matches the sitemap path for Vietnamese and translated equipment guides', () => {
+  expect(equipmentDateFile('loc', 'vi')).toBe('equipment/loc.json')
+  expect(equipmentDateFile('loc', 'id')).toBe('equipment/id/loc.json')
+  expect(equipmentDateFile('loc', 'th')).toBe('equipment/th/loc.json')
+  expect(equipmentDateFile('loc', 'ms')).toBe('equipment/ms/loc.json')
+  expect(lastChanged(
+    { 'equipment/loc.json': '2026-11-07 000000000001', 'equipment/id/loc.json': '2026-11-08 000000000002' },
+    [equipmentDateFile('loc', 'id')],
+  )).toBe('2026-11-08')
 })
 
 test('breadcrumbs keep their order, use local addresses and fall back to an existing hub', () => {
@@ -135,6 +182,17 @@ test('tools directory pages have localized BreadcrumbList, no WebApplication mar
   }
 })
 
+const externalUrls = (urls: string[], site: URL) => {
+  const own = site.hostname.toLowerCase().replace(/^www\./, '')
+  return [...new Set(urls.map(u => u.trim()).filter(u => {
+    try {
+      const parsed = new URL(u)
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, '')
+      return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && host !== own && host !== 'aquatome.com'
+    } catch { return false }
+  }))]
+}
+
 test('every supported built page has the expected structured data in its own language', async () => {
   const covered = new Set<string>()
   const datedLocales = new Set<string>()
@@ -176,6 +234,66 @@ test('every supported built page has the expected structured data in its own lan
         if (lastmod.get(path)) datedLocales.add(lang)
       }
       covered.add(articleKind)
+      const dom = parse(html)
+      const isBreed = articleKind === 'ca' && dom.querySelector('section.sources') !== null
+      if (articleKind === 'ca') {
+        const meta = dom.querySelector('meta[name="description"]')
+        const expectedDesc = meta?.getAttribute('data-full-description') ?? meta?.getAttribute('content')
+        if (isBreed) {
+          if (expectedDesc) {
+            expect(article.description, path).toBe(expectedDesc)
+            covered.add('desc:breed')
+          } else {
+            expect(article, path).not.toHaveProperty('description')
+            covered.add('desc:breed-empty')
+          }
+        } else {
+          expect(expectedDesc, path).toBeTruthy()
+          expect(article.description, path).toBe(expectedDesc)
+          covered.add('desc:species')
+        }
+      }
+      if (articleKind !== 'nhom') {
+        const rawCitations = isBreed
+          ? dom.querySelectorAll('section.sources ol a[href]').map(a => a.getAttribute('href') ?? '')
+          : articleKind === 'huong-dan'
+            ? dom.querySelectorAll('p.credit a[href^="http"], #nguon a[data-ev="src"]').map(a => a.getAttribute('href') ?? '')
+            : dom.querySelectorAll('#nguon ol a[data-ev="src"]').map(a => a.getAttribute('href') ?? '')
+        const expectedCitations = externalUrls(rawCitations, site)
+        if (expectedCitations.length > 0) {
+          expect(article.citation, path).toEqual(expectedCitations)
+          if (isBreed) covered.add('cite:breed')
+          else if (articleKind === 'huong-dan') {
+            if (nodeOf('VideoObject')) covered.add('cite:video')
+            else covered.add(dom.querySelector('p.credit a[href^="http"]') ? 'cite:guide-translated' : 'cite:guide-researched')
+          } else covered.add(`cite:${articleKind}`)
+        } else {
+          expect(article, path).not.toHaveProperty('citation')
+        }
+      }
+    }
+    if (trailed === 'thiet-bi') {
+      const dom = parse(html)
+      if (dom.querySelector('header.hero')) {
+        const meta = dom.querySelector('meta[name="description"]')
+        const expectedDesc = meta?.getAttribute('data-full-description') ?? meta?.getAttribute('content')
+        expect(article, path).toMatchObject({
+          headline: dom.querySelector('main h1')!.text.trim(),
+          description: expectedDesc,
+          inLanguage: lang,
+          mainEntityOfPage: canonical,
+          publisher,
+        })
+        expect(article, path).not.toHaveProperty('author')
+        expect(typeof article.image, path).toBe('string')
+        if (lastmod.has(path)) {
+          expect(article.dateModified, path).toBe(lastmod.get(path))
+          if (lastmod.get(path)) covered.add('date:thiet-bi')
+        }
+        covered.add('article:thiet-bi')
+      } else {
+        expect(article, path).toBeUndefined()
+      }
     }
     if (home) {
       expect(nodeOf('WebSite'), path).toMatchObject({ name: 'AquaTome', url: canonical, inLanguage: lang, publisher })
@@ -212,6 +330,8 @@ test('every supported built page has the expected structured data in its own lan
   expect([...datedLocales]).toEqual(expect.arrayContaining(['vi', 'ms']))
   expect([...covered]).toEqual(expect.arrayContaining([
     ...articles, 'home', 'video',
+    'desc:species', 'desc:breed', 'desc:breed-empty', 'cite:ca', 'cite:breed', 'cite:cay', 'cite:thuat-ngu',
+    'cite:guide-translated', 'cite:guide-researched', 'cite:video', 'article:thiet-bi', 'date:thiet-bi',
     'hub:cong-cu', 'hub:thiet-bi', 'hub:video',
     'sub:cong-cu', 'sub:thiet-bi', 'sub:san-pham', 'sub:video', 'sub:video-channel',
   ]))
