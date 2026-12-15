@@ -344,19 +344,24 @@ final class MasterFlowTests: XCTestCase {
   // MARK: Codex's second read (17 Nov): each fails without its fix
 
   func testSigningOutBetweenTheLampsOnAndItsColourSendsNoColour() {
-    // The lamp's colour waits 30 s after its "on" (a debug launch argument): the owner signs out once "on" has gone. It
-    // used to be checked once, before the lamp's first recording.
-    let app = launch(["-lamp-colour-wait", "30"])
+    // The lamp's colour waits after its "on" until the test opens `lamp-colour` (`-lamp-colour-held` + `-test-gates`):
+    // the owner signs out once "on" has gone, however slow the runner. It used to be checked once, before the lamp's
+    // first recording.
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch(["-lamp-colour-held", "-test-gates", gates.path])
     make(app, end: "60")
     tap(app, "master-start")
-    expect(app, "master-lamp-sent", contains: "on", timeout: 20)
+    expect(app, "master-lamp-sent", contains: "on", timeout: 30)
     // The plugs' steps (CO2, then the fan) gone too, so the sign-out stops only the colour (Codex, 17 Nov: a fan step
     // not sent yet said "Chưa gửi" rightly).
-    expect(app, "master-log", contains: "switch_3 off", timeout: 20)
+    expect(app, "master-log", contains: "switch_3 off", timeout: 30)
+    expect(app, "master-lamp-sent", lacks: "white")
     app.openAccount()
     app.scrollToAndTap("sign-out")
     XCTAssertTrue(app.signedOut(), "still signed in")
-    RunLoop.current.run(until: Date().addingTimeInterval(35))
+    gates.open("lamp-colour")
+    RunLoop.current.run(until: Date().addingTimeInterval(2))
     app.signInWithStandInApple()
     app.openTab("Đèn")
     // Its "on" went, so the card says the lamp is on and its colour didn't follow, never that nothing was sent (the
@@ -367,19 +372,25 @@ final class MasterFlowTests: XCTestCase {
   }
 
   func testSigningOutWhileBluetoothIsntReadySendsNothingToTheLamp() {
-    // Bluetooth isn't ready until 40 s after the first broadcast is asked for (a debug launch argument, as at the first
-    // send after a launch): the lamp's "on" waits there, and the owner signs out meanwhile. It's asked again as the
-    // broadcast begins, so nothing goes (Codex, 17 Nov: the check ran before the wait).
-    let app = launch(["-fake-lamp-waits", "40"])
+    // Bluetooth isn't ready until the test opens `lamp-bluetooth` (`-fake-lamp-wait-gated` + `-test-gates`, as at the
+    // first send after a launch): the lamp's "on" waits there, and the owner signs out meanwhile, however slow the
+    // runner. It's asked again as the broadcast begins, so nothing goes (Codex, 17 Nov: the check ran before the wait).
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch(["-fake-lamp-wait-gated", "-test-gates", gates.path])
     make(app, end: "60")
     tap(app, "master-start")
-    // Its "on" asked of the air, which waits for Bluetooth: then the sign-out.
-    expect(app, "master-lamp-asked", contains: "on", timeout: 15)
+    // Its "on" asked of the air, which waits for Bluetooth, and plugs done: then the sign-out.
+    expect(app, "master-lamp-asked", contains: "on", timeout: 30)
+    expect(app, "master-log", contains: "switch_3 off", timeout: 30)
+    let sentBefore = element(app, "master-lamp-sent")
+    XCTAssertFalse(sentBefore.exists && sentBefore.label.contains("on"), sentBefore.exists ? sentBefore.label : "")
     app.openAccount()
     app.scrollToAndTap("sign-out")
     XCTAssertTrue(app.signedOut(), "still signed in")
-    // Past the wait, so the answer comes while signed out (Fable, 17 Nov: 20 s was tight for a busy runner).
-    RunLoop.current.run(until: Date().addingTimeInterval(45))
+    // Open Bluetooth while signed out so the answer comes while signed out.
+    gates.open("lamp-bluetooth")
+    RunLoop.current.run(until: Date().addingTimeInterval(2))
     app.signInWithStandInApple()
     app.openTab("Đèn")
     expect(app, "master-problems", contains: "Chưa gửi vì bạn đã đăng xuất.", timeout: 40)
