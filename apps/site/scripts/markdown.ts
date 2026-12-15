@@ -7,8 +7,8 @@ import { HTMLElement as ParsedElement, parse } from 'node-html-parser'
 import TurndownService from 'turndown'
 import { APP_PAGES, appState } from '../worker/app-switch.ts'
 
-// Readers' photos load live, and [hidden] elements hold inactive client states (errors, loading, optional rows, account panel).
-const DROP = 'script, style, noscript, template, svg, form, button, nav, .comments, .kit, [data-shop-pick], .app-invite, [data-reader-photos], [hidden]'
+// Readers' photos load live, [hidden] elements hold inactive client states, and disclosure/modal bars are UI chrome only.
+const DROP = 'script, style, noscript, template, svg, form, button, nav, .comments, .kit, [data-shop-pick], .app-invite, [data-reader-photos], [hidden], details.full > summary, details.why > summary .q, section.refs > details > summary .n, dialog.k-view .kv-bar'
 const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const cleanText = (el?: ParsedElement | null) => el?.text.replace(/\s+/g, ' ').trim() ?? ''
 const inListItem = (node: Node) => {
@@ -42,7 +42,30 @@ export function toMarkdown(html: string): string | null {
   if (!main) return null
   const meta = (sel: string) => doc.querySelector(sel)?.getAttribute('content')?.trim()
   const base = doc.querySelector('link[rel="canonical"]')?.getAttribute('href')
+  // Video chapters are real timestamps and titles stored inside seek buttons: preserve them before DROP removes <button>.
+  for (const btn of main.querySelectorAll('details.chapters li > button')) {
+    const timeEl = btn.querySelector('.t')
+    const time = cleanText(timeEl)
+    timeEl?.remove()
+    const text = [time, cleanText(btn)].filter(Boolean).join(' ')
+    btn.replaceWith(text ? escHtml(text) : '')
+  }
   for (const el of main.querySelectorAll(DROP)) el.remove()
+  // Folded "show all N sources" summaries carry no heading; keep summaries that hold a section's <h2>.
+  for (const summary of main.querySelectorAll('section.refs details > summary')) {
+    if (!summary.querySelector('h2')) summary.remove()
+  }
+  // Drop any <details> left with only its <summary> after DROP removed its form, buttons or .kit block.
+  for (const details of main.querySelectorAll('details').reverse()) {
+    const hasContent = details.childNodes.some(node => {
+      if (node instanceof ParsedElement) {
+        if (node.tagName === 'SUMMARY') return false
+        return node.tagName === 'IMG' || Boolean(cleanText(node) || node.querySelector('img'))
+      }
+      return Boolean(node.text.trim())
+    })
+    if (!hasContent) details.remove()
+  }
   // Absolute links and images: agents read the markdown away from the page, and HTML fragment IDs stay on the source page.
   if (base) for (const el of main.querySelectorAll('[href], [src]')) for (const a of ['href', 'src']) {
     const v = el.getAttribute(a)
@@ -106,6 +129,12 @@ export function toMarkdown(html: string): string | null {
     const title = cleanText(a.querySelector('.words > .name'))
     const sub = cleanText(a.querySelector('.words > .sub'))
     rewriteLink(a, title, sub ? ` · ${sub}` : '')
+  }
+  for (const a of main.querySelectorAll('a.k-card')) {
+    const name = cleanText(a.querySelector('.k-name'))
+    const aka = cleanText(a.querySelector('.k-aka'))
+    const line = cleanText(a.querySelector('.k-line'))
+    rewriteLink(a, name, `${aka ? ` (${aka})` : ''}${line ? ` — ${line}` : ''}`)
   }
   // Product price list rows concatenate shop link, variant and price with CSS flex gaps.
   for (const li of main.querySelectorAll('.prices li')) {
