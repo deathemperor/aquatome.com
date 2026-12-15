@@ -200,7 +200,7 @@ private struct Picks<Pick: View>: View {
     ScrollView(.horizontal, showsIndicators: false) {
       HStack(alignment: .top, spacing: 12) {
         ForEach(items) { item in
-          NavigationLink(value: item) { pick(item).frame(width: width, alignment: .leading) }.buttonStyle(.plain)
+          NavigationLink(value: item) { pick(item).frame(width: width, alignment: .leading).contentShape(.rect) }.buttonStyle(.plain)
         }
       }
       .padding(.trailing, 16)
@@ -318,6 +318,7 @@ private struct Photo: View {
     }
     .aspectRatio(4 / 3, contentMode: .fit)
     .clipShape(RoundedRectangle(cornerRadius: 10))
+    .contentShape(.rect)
   }
 }
 

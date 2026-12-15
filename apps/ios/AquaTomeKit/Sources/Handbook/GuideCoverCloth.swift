@@ -21,8 +21,9 @@ public struct GuideCoverCloth: Sendable, Hashable {
   public static let sections = ["setup", "care", "breeding", "disease", "aquascaping", "plantCare", "discovery"]
 
   public init?(_ item: HandbookIndex.Item) {
+    let parts = item.path.split(separator: "/")
     guard item.kind == .guide, let section = item.section, let palette = Self.tones[section],
-          let slug = item.path.split(separator: "/").last, !slug.isEmpty else { return nil }
+          parts.count >= 2, let slug = parts.last, !slug.isEmpty else { return nil }
     self.section = section
     light = palette.light
     dark = palette.dark

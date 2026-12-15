@@ -63,10 +63,12 @@ private func repoRoot() -> URL {
   let unknown = HandbookIndex.Item(kind: .guide, name: "Khác", path: "/vi/huong-dan/x/", section: "unknown")
   let noSection = HandbookIndex.Item(kind: .guide, name: "Không mục", path: "/vi/huong-dan/x/")
   let emptyPath = HandbookIndex.Item(kind: .guide, name: "Trống", path: "/", section: "setup")
+  let sectionRoot = HandbookIndex.Item(kind: .guide, name: "Hướng dẫn", path: "/huong-dan/", section: "setup")
   #expect(GuideCoverCloth(fish) == nil)
   #expect(GuideCoverCloth(unknown) == nil)
   #expect(GuideCoverCloth(noSection) == nil)
   #expect(GuideCoverCloth(emptyPath) == nil)
+  #expect(GuideCoverCloth(sectionRoot) == nil)
 }
 
 @Test func guideCoverContrastHoldsAcrossAllTones() {

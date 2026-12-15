@@ -185,16 +185,19 @@ final class GuideTopFlowTests: XCTestCase {
     XCTAssertTrue(share.exists && web.exists, "not share and the browser in the ⋯")
     capture(app, "guide-without-lead-menu")
     app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.58)).tap()
+    XCTAssertTrue(save.waitForNonExistence(timeout: 3), "the ⋯ menu didn't close")
     app.pageBack.tap()
-    XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch.isHittable,
-                  "Back didn't return to the guide shelf")
+    let returned = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
+    XCTAssertTrue(returned.waitForExistence(timeout: 5) && returned.isHittable, "Back didn't return to the guide shelf")
   }
 
-  /// From Hôm nay, a guide with no head photo keeps the post's ✕, Mục lục beside it, single ⋯ menu, and title below the bar.
+  /// From Hôm nay, a guide with no head photo shows its category cloth cover (not rust) and opens with the post's ✕,
+  /// Mục lục beside it, single ⋯ menu, and title below the bar.
   func testFromHomNayAPhotolessGuideHasBackMucLucAndMenu() {
     let app = owner("-long-guide", "-no-lead", "-plan", "-today", "2026-11-14")
     let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
     repeatUntil(card.exists && card.isHittable, times: 6) { app.swipeUp() }
+    XCTAssertGreaterThan(coverFill(card.screenshot().image, onHomNay: true), 0.35, "Hôm nay's photo-less guide card didn't draw its care cloth")
     card.tap()
     let page = app.descendants(matching: .any)["native-page"].firstMatch
     XCTAssertTrue(page.waitForExistence(timeout: 8), "the photo-less Hôm nay guide didn't open")
@@ -358,6 +361,7 @@ final class GuideTopFlowTests: XCTestCase {
     app.launchForFlow()
     let guide = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
     XCTAssertTrue(app.scrolledDown(to: guide).isHittable, "no photo-less Hôm nay guide")
+    XCTAssertGreaterThan(coverFill(guide.screenshot().image, onHomNay: true), 0.35, "Hôm nay's photo-less guide card didn't draw its care cloth")
     capture(app, "guide-cover-hom-nay-\(variant)")
     app.openTab("Khám phá")
     revealCover(guide, in: app)
@@ -418,7 +422,7 @@ final class GuideTopFlowTests: XCTestCase {
     XCTAssertTrue(app.navigationBars.buttons["page-more"].waitForExistence(timeout: 5), "not the guide's top")
   }
 
-  private func coverFill(_ image: UIImage) -> Double {
+  private func coverFill(_ image: UIImage, onHomNay: Bool = false) -> Double {
     guard let cg = image.cgImage, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return 0 }
     let width = cg.width, height = cg.height
     var bytes = [UInt8](repeating: 0, count: width * height * 4)
@@ -427,7 +431,8 @@ final class GuideTopFlowTests: XCTestCase {
                                     bytesPerRow: width * 4, space: space,
                                     bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return 0 }
       context.draw(cg, in: CGRect(x: 0, y: 0, width: width, height: height))
-      let tones = [(19, 80, 91), (15, 56, 68)]
+      // Care cloth for `nuoi-ca-neon`: raw light (19,80,91) and dark (15,56,68); on Hôm nay light adds a 0.18 black scrim → (16,66,75).
+      let tones = onHomNay ? [(16, 66, 75), (15, 56, 68)] : [(19, 80, 91), (15, 56, 68)]
       let count = stride(from: 0, to: pixels.count, by: 16).count { index in
         tones.contains { red, green, blue in
           abs(Int(pixels[index]) - red) < 6 && abs(Int(pixels[index + 1]) - green) < 6 && abs(Int(pixels[index + 2]) - blue) < 6

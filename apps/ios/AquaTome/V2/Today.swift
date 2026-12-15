@@ -363,12 +363,15 @@ private struct GuideCard: View {
 
   private func cover(onCloth: Bool = false) -> some View {
     VStack(alignment: .leading, spacing: 6) {
-      if let eyebrow = words?.eyebrow ?? handbook.shelves.sections.first(where: { $0.key == item.section })?.label {
-        Text(verbatim: eyebrow).font(.footnote.weight(.bold)).textCase(.uppercase).opacity(onCloth && scheme == .light ? 1 : 0.8)
+      let fullWhite = onCloth && scheme == .light
+      if let eyebrow = words?.eyebrow
+        ?? item.section.flatMap({ handbook.labels["section", $0] })
+        ?? handbook.shelves.sections.first(where: { $0.key == item.section })?.label {
+        Text(verbatim: eyebrow).font(.footnote.weight(.bold)).textCase(.uppercase).opacity(fullWhite ? 1 : 0.8)
       } else if item.kind == .guide {
-        Eyebrow(text: "Hướng dẫn")
+        Eyebrow(text: "Hướng dẫn", faded: !fullWhite)
       } else {
-        Text(verbatim: item.kindTitle).font(.footnote.weight(.bold)).textCase(.uppercase).opacity(0.8)
+        Text(verbatim: item.kindTitle).font(.footnote.weight(.bold)).textCase(.uppercase).opacity(fullWhite ? 1 : 0.8)
       }
       Text(verbatim: words?.title ?? item.name).font(.system(.title, weight: .heavy)).lineLimit(size.isAccessibilitySize ? 8 : 4)
         .multilineTextAlignment(.leading)
