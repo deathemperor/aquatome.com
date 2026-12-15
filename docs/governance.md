@@ -328,18 +328,26 @@ that would have caught it).
 
 The automatic production deploy can notify participating search engines after Cloudflare publishes the release.
 The first enabled deploy records a baseline. Later deploys compare the sitemap URLs, their Markdown, structured data
-and language alternates. The enabled workflow saves each release’s manifest in private R2 before publishing its
-unique live marker. A later deploy can recover a published manifest if the earlier runner stopped after upload.
-The required manifest save happens before upload. After upload, a submission failure leaves the batch in the outbox
-for the next deploy and the site remains live.
+and language alternates. With `INDEXNOW_ENABLED` off, the deploy runs the single `deploy` job directly as before and
+all IndexNow jobs are skipped.
 
-Enable only after the owner approves submissions. Configure `INDEXNOW_STATE_BUCKET` for a dedicated private R2 bucket
-with standard jurisdiction. Create an R2 account API token with Object Read & Write for that bucket. Save its S3 access
-key ID and secret access key in GitHub Actions secrets `INDEXNOW_STATE_ACCESS_KEY_ID` and
-`INDEXNOW_STATE_SECRET_ACCESS_KEY`. The S3 endpoint uses the existing `CF_ACCOUNT_ID` variable.
-[Cloudflare R2 authentication](https://developers.cloudflare.com/r2/api/tokens/)
+When enabled on `main`, `deploy` seals the checked build archive and its manifest with AES-256-GCM (keyed per run from
+`INDEXNOW_HANDOFF_KEY`) into short-lived 1-day workflow artifacts before handing off to isolated jobs. Only the two
+local reusable workflows (`indexnow-stage.yml` and `indexnow-notify.yml`) receive `id-token: write`, check out only
+`.nvmrc` and `apps/site/scripts/indexnow.mjs`, and never see `CLOUDFLARE_API_TOKEN`, `AB_DASH_TOKEN` or third-party
+installed dependencies. The deployed Site Worker holds the encrypted journal in its existing private `UPLOADS` binding
+at `site-deploy/indexnow-v1.json` and accepts only GitHub OIDC tokens whose signed claims match this repository,
+`refs/heads/main`, `deploy.yml` as caller, and `indexnow-stage.yml` or `indexnow-notify.yml` at the exact commit SHA
+(`job_workflow_ref` and `job_workflow_sha`). `upload` verifies the bundle digest signed off by `indexnow-stage`, writes
+the key and release marker, and publishes that exact checked build without holding `id-token: write`. After upload, a
+notification failure leaves the batch queued for the next deploy and the site remains live.
 
-Set Actions secret `INDEXNOW_KEY` to a random 32-character hexadecimal key, then set the repository variable
+Deploy the Worker route with notifications disabled before enabling the deploy steps. Ensure bucket lifecycle rules
+preserve `site-deploy/indexnow-v1.json`. Keep the existing `ACCOUNT_HMAC_KEY` stable: email account lookup, chat
+deletion and journal decryption depend on it. [GitHub OIDC](https://docs.github.com/en/actions/reference/security/oidc)
+
+Enable only after the owner approves submissions. Set Actions secrets `INDEXNOW_KEY` (a random 32-character
+hexadecimal key) and `INDEXNOW_HANDOFF_KEY` (a random 64-character hexadecimal key), then set the repository variable
 `INDEXNOW_ENABLED` to `on`. The next automatic deploy serves the root key file and records the baseline without a
 submission. Verify the key and the baseline, then look for an accepted batch on the next content-changing deploy.
 Acceptance acknowledges the URL list. Search engines decide when to crawl and index it.

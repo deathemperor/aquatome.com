@@ -1,31 +1,86 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
 const site = 'https://aquatome.com'
 const key = 'fixture-indexnow-key'
+const handoffKey = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
 const firstSha = '1'.repeat(40)
 const nextSha = '2'.repeat(40)
 const hash = char => char.repeat(64)
 
-test('the automatic deploy runs IndexNow only after the successful production upload', () => {
-  const workflow = readFileSync(new URL('../../../.github/workflows/deploy.yml', import.meta.url), 'utf8')
-  const prepare = workflow.indexOf('node apps/site/scripts/indexnow.mjs stage')
-  const upload = workflow.indexOf('scripts/deploy.sh upload')
-  const notify = workflow.indexOf('node apps/site/scripts/indexnow.mjs notify')
-  assert.ok(prepare >= 0 && prepare < upload && upload < notify)
-  const stageStep = workflow.slice(workflow.lastIndexOf('      - name:', prepare), prepare)
-  assert.match(stageStep, /github\.ref == 'refs\/heads\/main' && vars\.INDEXNOW_ENABLED == 'on'/)
-  assert.doesNotMatch(stageStep, /continue-on-error: true/)
-  const notifyStep = workflow.slice(workflow.lastIndexOf('      - name:', notify), notify)
-  assert.match(notifyStep, /success\(\) && github\.ref == 'refs\/heads\/main' && vars\.INDEXNOW_ENABLED == 'on'/)
-  assert.match(notifyStep, /continue-on-error: true/)
-  for (const step of [stageStep, notifyStep]) {
-    assert.match(step, /INDEXNOW_STATE_ACCESS_KEY_ID: \$\{\{ secrets\.INDEXNOW_STATE_ACCESS_KEY_ID \}\}/)
-    assert.match(step, /INDEXNOW_STATE_SECRET_ACCESS_KEY: \$\{\{ secrets\.INDEXNOW_STATE_SECRET_ACCESS_KEY \}\}/)
+function jobBlock(yml, id) {
+  const start = yml.indexOf(`\n  ${id}:\n`)
+  assert.ok(start >= 0, `missing job ${id}`)
+  const rest = yml.slice(start + 1)
+  const next = rest.slice(1).search(/\n  [a-z0-9_-]+:\n/i)
+  return next >= 0 ? rest.slice(0, next + 1) : rest
+}
+
+test('deploy.yml keeps OIDC out of setup, tests, build and upload and preserves the switch-off path', () => {
+  const deployYml = readFileSync(new URL('../../../.github/workflows/deploy.yml', import.meta.url), 'utf8')
+  const stageYml = readFileSync(new URL('../../../.github/workflows/indexnow-stage.yml', import.meta.url), 'utf8')
+  const notifyYml = readFileSync(new URL('../../../.github/workflows/indexnow-notify.yml', import.meta.url), 'utf8')
+
+  // All three workflows deny default permissions at top level.
+  for (const [name, yml] of [['deploy.yml', deployYml], ['indexnow-stage.yml', stageYml], ['indexnow-notify.yml', notifyYml]]) {
+    assert.match(yml, /^permissions: \{\}$/m, `${name} sets top-level permissions: {}`)
+    assert.doesNotMatch(yml, /secrets:\s*inherit/, `${name} never inherits all secrets`)
+    assert.doesNotMatch(yml, /pull_request/, `${name} never triggers on pull requests`)
+    assert.doesNotMatch(yml, /INDEXNOW_STATE_/, `${name} has no legacy bucket S3 variables`)
   }
+
+  // Trigger order: deploy -> indexnow-stage -> upload -> indexnow-notify.
+  const deployJob = jobBlock(deployYml, 'deploy')
+  const stageJob = jobBlock(deployYml, 'indexnow-stage')
+  const uploadJob = jobBlock(deployYml, 'upload')
+  const notifyJob = jobBlock(deployYml, 'indexnow-notify')
+
+  // OIDC permission exists ONLY on the isolated journal jobs, never on deploy or upload.
+  assert.doesNotMatch(deployJob, /id-token/)
+  assert.doesNotMatch(uploadJob, /id-token/)
+  assert.match(deployJob, /permissions:\n\s+contents: read\n/)
+  assert.match(uploadJob, /permissions:\n\s+contents: read\n/)
+  assert.match(stageJob, /permissions:\n\s+contents: read\n\s+id-token: write/)
+  assert.match(notifyJob, /permissions:\n\s+contents: read\n\s+id-token: write/)
+
+  // Reusable workflow wiring and job dependencies.
+  assert.match(stageJob, /needs: deploy/)
+  assert.match(stageJob, /if: github\.ref == 'refs\/heads\/main' && vars\.INDEXNOW_ENABLED == 'on'/)
+  assert.match(stageJob, /uses: \.\/\.github\/workflows\/indexnow-stage\.yml/)
+  assert.match(uploadJob, /needs: \[deploy, indexnow-stage\]/)
+  assert.match(uploadJob, /if: github\.ref == 'refs\/heads\/main' && vars\.INDEXNOW_ENABLED == 'on'/)
+  assert.match(notifyJob, /needs: \[indexnow-stage, upload\]/)
+  assert.match(notifyJob, /if: github\.ref == 'refs\/heads\/main' && vars\.INDEXNOW_ENABLED == 'on'/)
+  assert.match(notifyJob, /uses: \.\/\.github\/workflows\/indexnow-notify\.yml/)
+
+  // Switch-off path stays inside deploy (same as main today), and pack/artifacts are strictly gated on switch-on.
+  assert.match(deployJob, /name: Upload it to Cloudflare\n\s+timeout-minutes: 10\n\s+if: github\.ref != 'refs\/heads\/main' \|\| vars\.INDEXNOW_ENABLED != 'on'/)
+  assert.match(deployJob, /name: Seal the checked release and manifest for IndexNow\n\s+if: github\.ref == 'refs\/heads\/main' && vars\.INDEXNOW_ENABLED == 'on'/)
+  assert.doesNotMatch(deployJob, /secrets\.INDEXNOW_KEY/)
+
+  // Strict secret boundaries on isolated jobs.
+  assert.doesNotMatch(stageJob, /CLOUDFLARE_API_TOKEN|AB_DASH_TOKEN|INDEXNOW_KEY\b/)
+  assert.doesNotMatch(stageYml, /CLOUDFLARE_API_TOKEN|AB_DASH_TOKEN|INDEXNOW_KEY\b|pnpm install/)
+  assert.doesNotMatch(stageYml, /continue-on-error: true/)
+  assert.match(stageYml, /on:\n\s+workflow_call:/)
+  assert.match(stageYml, /sparse-checkout:/)
+  assert.match(stageYml, /persist-credentials: false/)
+
+  assert.doesNotMatch(notifyJob, /CLOUDFLARE_API_TOKEN|AB_DASH_TOKEN|INDEXNOW_HANDOFF_KEY/)
+  assert.doesNotMatch(notifyYml, /CLOUDFLARE_API_TOKEN|AB_DASH_TOKEN|INDEXNOW_HANDOFF_KEY|pnpm install/)
+  assert.match(notifyYml, /continue-on-error: true/)
+  assert.match(notifyYml, /on:\n\s+workflow_call:/)
+  assert.match(notifyYml, /sparse-checkout:/)
+  assert.match(notifyYml, /persist-credentials: false/)
+
+  // Upload job binds strictly to indexnow-stage's outputs before publishing.
+  assert.match(uploadJob, /INDEXNOW_STAGED_RELEASE: \$\{\{ needs\.indexnow-stage\.outputs\.staged_release \}\}/)
+  assert.match(uploadJob, /INDEXNOW_EXPECTED_BUNDLE_SHA256: \$\{\{ needs\.indexnow-stage\.outputs\.bundle_sha256 \}\}/)
+  assert.doesNotMatch(uploadJob, /AB_DASH_TOKEN/)
 })
 
 test('the build fingerprints only canonical sitemap pages and includes structured data', async t => {
@@ -55,6 +110,108 @@ test('the build fingerprints only canonical sitemap pages and includes structure
   assert.throws(() => prepareIndexNowKey(dir, '../outside'), /Invalid IndexNow key/)
   prepareIndexNowKey(dir, key)
   assert.equal(readFileSync(join(dir, key + '.txt'), 'utf8'), key + '\n')
+})
+
+test('sealed handoff keeps unpublished build and manifest private and rejects tampering or archive traversal', async t => {
+  const { packIndexNowHandoff, readSealedIndexNowManifest, unpackIndexNowBundle } = await import('./indexnow.mjs')
+  const work = mkdtempSync(join(tmpdir(), 'aquatome-handoff-'))
+  t.after(() => rmSync(work, { recursive: true, force: true }))
+  const srcSite = join(work, 'src-site')
+  const srcDist = join(srcSite, 'dist')
+  const outDir = join(work, 'handoff')
+  const dstSite = join(work, 'dst-site')
+  mkdirSync(join(srcDist, 'ca/neon'), { recursive: true })
+  mkdirSync(dstSite, { recursive: true })
+  writeFileSync(join(srcDist, 'sitemap.xml'), `<sitemapindex><sitemap><loc>${site}/sitemap-fish.xml</loc></sitemap></sitemapindex>`)
+  writeFileSync(join(srcDist, 'sitemap-fish.xml'), `<urlset><url><loc>${site}/ca/neon/</loc></url></urlset>`)
+  writeFileSync(join(srcDist, 'ca/neon/index.md'), '# Secret Draft Content Marker\n')
+  writeFileSync(join(srcDist, 'ca/neon/index.html'), '<main>Secret Draft Content Marker</main>')
+  writeFileSync(join(srcSite, '.hidden.json'), JSON.stringify({ '/ca/hidden-slug/': 1 }))
+
+  const packed = await packIndexNowHandoff({
+    siteDir: srcSite, outDir, release: '100-1', commit: firstSha, handoffKey,
+  })
+  const manifestEnc = readFileSync(join(outDir, 'manifest.enc'))
+  const bundleEnc = readFileSync(join(outDir, 'bundle.enc'))
+  // Ciphertexts reveal neither URLs, unpublished HTML/Markdown nor hidden-page paths.
+  for (const raw of [manifestEnc.toString('latin1'), bundleEnc.toString('latin1')]) {
+    assert.ok(!raw.includes('aquatome.com'))
+    assert.ok(!raw.includes('Secret Draft Content Marker'))
+    assert.ok(!raw.includes('hidden-slug'))
+  }
+
+  // Stage decrypts manifest (also works on a later attempt of the same run_id, e.g. re-run failed stage).
+  const manifest = readSealedIndexNowManifest({
+    manifestEncPath: join(outDir, 'manifest.enc'),
+    handoffRelease: '100-1',
+    commit: firstSha,
+    handoffKey,
+    expectedManifestSha256: packed.manifestSha256,
+    expectedBundleSha256: packed.bundleSha256,
+  })
+  assert.deepEqual(Object.keys(manifest.pages), [`${site}/ca/neon/`])
+
+  // Wrong key, wrong digest, wrong commit, or tampered ciphertext all fail.
+  assert.throws(() => readSealedIndexNowManifest({
+    manifestEncPath: join(outDir, 'manifest.enc'), handoffRelease: '100-1', commit: firstSha,
+    handoffKey: 'f'.repeat(64), expectedManifestSha256: packed.manifestSha256, expectedBundleSha256: packed.bundleSha256,
+  }))
+  assert.throws(() => readSealedIndexNowManifest({
+    manifestEncPath: join(outDir, 'manifest.enc'), handoffRelease: '100-1', commit: nextSha,
+    handoffKey, expectedManifestSha256: packed.manifestSha256, expectedBundleSha256: packed.bundleSha256,
+  }))
+  assert.throws(() => readSealedIndexNowManifest({
+    manifestEncPath: join(outDir, 'manifest.enc'), handoffRelease: '100-1', commit: firstSha,
+    handoffKey, expectedManifestSha256: packed.manifestSha256, expectedBundleSha256: hash('0'),
+  }))
+
+  // Upload unpacks exact staged bundle and writes key + staged release marker (supports re-run stage attempt 100-2).
+  await unpackIndexNowBundle({
+    bundleEncPath: join(outDir, 'bundle.enc'),
+    siteDir: dstSite,
+    handoffRelease: '100-1',
+    stagedRelease: '100-2',
+    commit: firstSha,
+    handoffKey,
+    key,
+    expectedBundleSha256: packed.bundleSha256,
+    expectedBundleEncSha256: packed.bundleEncSha256,
+  })
+  assert.equal(readFileSync(join(dstSite, 'dist/ca/neon/index.md'), 'utf8'), '# Secret Draft Content Marker\n')
+  assert.equal(readFileSync(join(dstSite, '.hidden.json'), 'utf8'), JSON.stringify({ '/ca/hidden-slug/': 1 }))
+  assert.equal(readFileSync(join(dstSite, 'dist', key + '.txt'), 'utf8'), key + '\n')
+  assert.equal(readFileSync(join(dstSite, 'dist/_indexnow-release.txt'), 'utf8'), '100-2\n')
+
+  // Tampering with bundle ciphertext fails and leaves no stray files.
+  const badBundle = join(work, 'bad-bundle.enc')
+  const mutated = Buffer.from(bundleEnc)
+  mutated[mutated.length - 1] ^= 1
+  writeFileSync(badBundle, mutated)
+  await assert.rejects(unpackIndexNowBundle({
+    bundleEncPath: badBundle, siteDir: dstSite, handoffRelease: '100-1', stagedRelease: '100-1',
+    commit: firstSha, handoffKey, key, expectedBundleSha256: packed.bundleSha256, expectedBundleEncSha256: packed.bundleEncSha256,
+  }), /digest mismatch/i)
+
+  // Archive containing a symlink is rejected before extraction.
+  const badSrc = join(work, 'symlink-site')
+  mkdirSync(join(badSrc, 'dist'), { recursive: true })
+  symlinkSync('/etc/hosts', join(badSrc, 'dist/evil'))
+  const evilTar = join(work, 'evil.tar.gz')
+  execFileSync('tar', ['-czf', evilTar, '-C', badSrc, 'dist'])
+  const { sealHandoffFile, sha256File } = await import('./indexnow.mjs')
+  const evilPlainSha = await sha256File(evilTar)
+  const evilEnc = join(work, 'evil.enc')
+  await sealHandoffFile(evilTar, evilEnc, {
+    release: '100-1', commit: firstSha, bundleSha256: evilPlainSha, handoffKey, purpose: 'indexnow-bundle-v1',
+  })
+  const evilEncSha = await sha256File(evilEnc)
+  const cleanDst = join(work, 'clean-dst')
+  mkdirSync(cleanDst, { recursive: true })
+  await assert.rejects(unpackIndexNowBundle({
+    bundleEncPath: evilEnc, siteDir: cleanDst, handoffRelease: '100-1', stagedRelease: '100-1',
+    commit: firstSha, handoffKey, key, expectedBundleSha256: evilPlainSha, expectedBundleEncSha256: evilEncSha,
+  }), /unexpected archive entry/i)
+  assert.equal(existsSync(join(cleanDst, 'dist/evil')), false)
 })
 
 test('the next deploy recovers an interrupted upload that was live before it removes the page', async () => {
@@ -143,7 +300,7 @@ test('a refused notification leaves the deploy diff queued across later successf
   assert.equal(posts.length, 2)
 })
 
-test('no notification is sent without the exact live build and its key', async () => {
+test('no notification is sent without the exact live build and its key, and error messages omit secrets', async () => {
   const { notifyIndexNow } = await import('./indexnow.mjs')
   const page = site + '/ca/one/'
   const saved = {
@@ -161,27 +318,44 @@ test('no notification is sent without the exact live build and its key', async (
     assert.equal(String(url), site + '/' + key + '.txt')
     return new Response('wrong key')
   }
-  await assert.rejects(notifyIndexNow({ ...options, fetcher }), /Live IndexNow key/)
+  await assert.rejects(notifyIndexNow({ ...options, fetcher }), err => {
+    assert.match(err.message, /Live IndexNow key/)
+    assert.ok(!err.message.includes(key))
+    return true
+  })
   assert.equal(writes, 1, 'save the pending diff before checking the key')
 })
 
-test('the private R2 journal distinguishes absence from a failed read or rejected write', async () => {
-  const { r2IndexNowState } = await import('./indexnow.mjs')
-  const account = 'a'.repeat(32)
-  const credentials = { accessKeyId: 'fixture-access-key', secretAccessKey: 'fixture-secret-key' }
+test('IndexNow asks GitHub for a deploy identity scoped to the journal route', async () => {
+  const { githubDeployToken } = await import('./indexnow.mjs')
+  const request = 'https://pipelines.actions.githubusercontent.com/idtoken?api-version=2.0'
+  const issue = async (url, options) => {
+    assert.equal(url.origin, new URL(request).origin)
+    assert.equal(url.searchParams.get('api-version'), '2.0')
+    assert.equal(url.searchParams.get('audience'), site + '/api/internal/indexnow-state')
+    assert.equal(options.headers.authorization, 'Bearer runner-credential')
+    assert.equal(options.redirect, 'error')
+    return Response.json({ value: 'fixture-identity' })
+  }
+  assert.equal(await githubDeployToken(request, 'runner-credential', issue), 'fixture-identity')
+  await assert.rejects(githubDeployToken('https://example.test/token', 'runner-credential', issue), /Unexpected GitHub Actions OIDC host/)
+})
+
+test('the private journal distinguishes absence from a failed read or rejected write', async () => {
+  const { workerIndexNowState } = await import('./indexnow.mjs')
   let reply
   const fixture = { version: 1, staged: { release: '1-1', commit: firstSha, pages: { [site + '/']: hash('a') } }, pending: [] }
-  const state = r2IndexNowState(account, 'fixture-state', credentials, async (input, options) => {
+  const state = workerIndexNowState('fixture-identity', async (input, options) => {
     const request = new Request(input, options)
-    assert.equal(request.url, `https://${account}.r2.cloudflarestorage.com/fixture-state/search/indexnow-v1.json`)
-    assert.match(request.headers.get('authorization'), /^AWS4-HMAC-SHA256 Credential=fixture-access-key\/\d{8}\/auto\/s3\/aws4_request, SignedHeaders=.+, Signature=[a-f0-9]{64}$/)
+    assert.equal(request.url, `${site}/api/internal/indexnow-state`)
+    assert.equal(request.headers.get('authorization'), 'Bearer fixture-identity')
     assert.equal(request.redirect, 'error')
     if (request.method === 'PUT') assert.deepEqual(await request.json(), fixture)
     return reply
   })
-  reply = new Response('<Error><Code>NoSuchKey</Code></Error>', { status: 404 })
+  reply = new Response(null, { status: 204 })
   assert.equal(await state.read(), undefined)
-  reply = new Response('<Error><Code>NoSuchBucket</Code></Error>', { status: 404 })
+  reply = new Response(null, { status: 404 })
   await assert.rejects(state.read(), /Cannot read.*HTTP 404/)
   reply = new Response(null, { status: 403 })
   await assert.rejects(state.read(), /Cannot read.*HTTP 403/)
@@ -191,6 +365,63 @@ test('the private R2 journal distinguishes absence from a failed read or rejecte
   assert.deepEqual(await state.read(), fixture)
   reply = new Response(null, { status: 403 })
   await assert.rejects(state.write(fixture), /Cannot save.*HTTP 403/)
-  reply = new Response(null, { status: 200 })
+  reply = new Response(null, { status: 204 })
   await state.write(fixture)
+})
+
+test('CLI pack and unpack write only digests and release IDs to logs and GITHUB_OUTPUT', async t => {
+  const work = mkdtempSync(join(tmpdir(), 'aquatome-cli-'))
+  t.after(() => rmSync(work, { recursive: true, force: true }))
+  const srcSite = join(work, 'src')
+  const outDir = join(work, 'out')
+  const dstSite = join(work, 'dst')
+  const ghOut = join(work, 'github-output.txt')
+  mkdirSync(join(srcSite, 'dist/ca/beta'), { recursive: true })
+  mkdirSync(dstSite, { recursive: true })
+  writeFileSync(join(srcSite, 'dist/sitemap.xml'), `<sitemapindex><sitemap><loc>${site}/sitemap-fish.xml</loc></sitemap></sitemapindex>`)
+  writeFileSync(join(srcSite, 'dist/sitemap-fish.xml'), `<urlset><url><loc>${site}/ca/beta/</loc></url></urlset>`)
+  writeFileSync(join(srcSite, 'dist/ca/beta/index.md'), '# Beta\n')
+  writeFileSync(join(srcSite, 'dist/ca/beta/index.html'), '<main>Beta</main>')
+
+  const script = new URL('./indexnow.mjs', import.meta.url).pathname
+  const packOut = execFileSync(process.execPath, [script, 'pack', srcSite, outDir], {
+    encoding: 'utf8',
+    env: {
+      PATH: process.env.PATH,
+      INDEXNOW_HANDOFF_KEY: handoffKey,
+      GITHUB_SHA: firstSha,
+      GITHUB_RUN_ID: '777',
+      GITHUB_RUN_ATTEMPT: '1',
+      GITHUB_OUTPUT: ghOut,
+    },
+  })
+  assert.equal(packOut.trim(), 'IndexNow handoff sealed (1 pages)')
+  const outputs = Object.fromEntries(readFileSync(ghOut, 'utf8').trim().split('\n').map(l => l.split('=')))
+  assert.equal(outputs.release, '777-1')
+  assert.match(outputs.manifest_sha256, /^[a-f0-9]{64}$/)
+  assert.match(outputs.bundle_sha256, /^[a-f0-9]{64}$/)
+  assert.match(outputs.bundle_enc_sha256, /^[a-f0-9]{64}$/)
+
+  const unpackOut = execFileSync(process.execPath, [script, 'unpack', join(outDir, 'bundle.enc'), dstSite], {
+    encoding: 'utf8',
+    env: {
+      PATH: process.env.PATH,
+      INDEXNOW_KEY: key,
+      INDEXNOW_HANDOFF_KEY: handoffKey,
+      INDEXNOW_HANDOFF_RELEASE: outputs.release,
+      INDEXNOW_STAGED_RELEASE: '777-1',
+      INDEXNOW_EXPECTED_BUNDLE_SHA256: outputs.bundle_sha256,
+      INDEXNOW_EXPECTED_BUNDLE_ENC_SHA256: outputs.bundle_enc_sha256,
+      GITHUB_SHA: firstSha,
+      GITHUB_RUN_ID: '777',
+      GITHUB_RUN_ATTEMPT: '2',
+    },
+  })
+  assert.equal(unpackOut.trim(), 'IndexNow release 777-1 unpacked')
+  for (const text of [packOut, unpackOut, readFileSync(ghOut, 'utf8')]) {
+    assert.ok(!text.includes(key))
+    assert.ok(!text.includes(handoffKey))
+    assert.ok(!text.includes('aquatome.com'))
+  }
+  assert.equal(readFileSync(join(dstSite, 'dist/_indexnow-release.txt'), 'utf8'), '777-1\n')
 })

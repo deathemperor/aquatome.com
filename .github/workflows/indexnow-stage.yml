@@ -1,0 +1,63 @@
+name: IndexNow stage
+# Isolated reusable workflow for pre-upload manifest staging. Worker OIDC authorization pins job_workflow_ref and
+# job_workflow_sha to this file on main, keeping journal access out of setup, tests, build and upload jobs.
+on:
+  workflow_call:
+    inputs:
+      handoff_release:
+        required: true
+        type: string
+      manifest_sha256:
+        required: true
+        type: string
+      bundle_sha256:
+        required: true
+        type: string
+    secrets:
+      INDEXNOW_HANDOFF_KEY:
+        required: true
+    outputs:
+      staged_release:
+        description: Release marker saved to the private IndexNow journal
+        value: ${{ jobs.stage.outputs.staged_release }}
+      bundle_sha256:
+        description: SHA-256 digest of the checked release archive paired with the staged manifest
+        value: ${{ jobs.stage.outputs.bundle_sha256 }}
+permissions: {}
+jobs:
+  stage:
+    name: Stage the IndexNow manifest
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 6
+    outputs:
+      staged_release: ${{ steps.stage.outputs.staged_release }}
+      bundle_sha256: ${{ steps.stage.outputs.bundle_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .nvmrc
+            apps/site/scripts/indexnow.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Fetch the sealed manifest
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: indexnow-manifest-${{ inputs.handoff_release }}
+          path: ${{ runner.temp }}/indexnow-handoff
+      - id: stage
+        name: Save the IndexNow release manifest before production upload
+        timeout-minutes: 2
+        env:
+          INDEXNOW_HANDOFF_KEY: ${{ secrets.INDEXNOW_HANDOFF_KEY }}
+          INDEXNOW_HANDOFF_RELEASE: ${{ inputs.handoff_release }}
+          INDEXNOW_EXPECTED_MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+          INDEXNOW_EXPECTED_BUNDLE_SHA256: ${{ inputs.bundle_sha256 }}
+        run: node apps/site/scripts/indexnow.mjs stage "$RUNNER_TEMP/indexnow-handoff/manifest.enc"
