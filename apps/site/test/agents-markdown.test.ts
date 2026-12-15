@@ -150,6 +150,8 @@ test('a Markdown copy separates fact-card conflict notes, care-needs rows and tr
     <p>Lưu ý <span class="mark">không đổi</span> trong đoạn văn.</p>
   </main></body></html>`)!
   expect(md).toContain('**Độ khó (Các nguồn ghi khác nhau):** Dễ')
+  expect(md).toContain('**[Độ khó](https://aquatome.com/gioi-thieu/bang-du-lieu/#do-kho):** Dễ 2/8')
+  expect(md).not.toContain('Vì sao?')
   expect(md).toContain('**[Kích thước](https://aquatome.com/gioi-thieu/bang-du-lieu/#kich-thuoc) (Các nguồn ghi khác nhau):** 3,5 cm')
   expect(md).toContain('**Không gian:** Dễ — bể từ 60 cm, cá dài 3,5 cm')
   expect(md).toContain('**Nước:** Dễ — pH 3,5–7,5, 1–12 dGH')
@@ -246,4 +248,79 @@ test('a Markdown copy separates structured list cards, price rows, video episode
   expect(md).not.toMatch(/^-\s+-\s+\[/m)
   expect(md).not.toContain('![](https://media.aquatome.com/')
   expect(md).toContain('[\\[1\\]](https://aquatome.com/#s1)[\\[2\\]](https://aquatome.com/#s2)')
+})
+
+test('a Markdown copy strips disclosure toggles, empty details and modal chrome, formats glossary kinds, and keeps video chapters', () => {
+  const md = toMarkdown(`<html lang="vi"><head><link rel="canonical" href="https://aquatome.com/thuat-ngu/lua/"></head><body><main>
+    <h1>Lũa</h1>
+    <p><a href="/kham-pha/muc-luc/">Mục lục</a></p>
+    <details class="fbox" open><summary>Lọc theo bể và nước</summary><form><input name="q" /><button type="submit">Lọc</button></form></details>
+    <details class="full" open>
+      <summary><span class="label">Xem đủ bảng</span><svg viewBox="0 0 16 16"></svg></summary>
+      <dl class="card"><div><dt>pH</dt><dd>5,5–7,5</dd></div></dl>
+    </details>
+    <details class="chapters">
+      <summary>Các đoạn trong video (2)</summary>
+      <ol>
+        <li><button type="button" data-t="0"><span class="t">0:00</span> Giới thiệu</button></li>
+        <li><button type="button" data-t="91"><span class="t">1:31</span> Giờ thay nước hợp lý</button></li>
+      </ol>
+    </details>
+    <section class="kinds">
+      <h2 id="cac-loai-lua">Các loại lũa</h2>
+      <ul class="k-cards">
+        <li><a class="k-card" href="#loai-lua-cholla"><span class="k-pic"><img src="https://media.aquatome.com/cholla.webp" alt="Ảnh lũa cholla" /></span><span class="k-name">Lũa cholla</span><span class="k-aka">cholla wood</span><span class="k-line">Thân chết của xương rồng.</span></a></li>
+      </ul>
+      <ul class="k-words">
+        <li><a class="k-card" href="#loai-lua-bonsai"><span class="k-name">Lũa bonsai</span><span class="k-line">Khúc gốc dáng cây bonsai.</span></a></li>
+      </ul>
+      <dialog class="k-view" id="loai-lua-cholla">
+        <div class="kv-bar"><span class="kv-n">1 / 2</span><a class="kv-x" href="#cac-loai-lua" aria-label="Đóng"><svg viewBox="0 0 24 24"></svg></a></div>
+        <div class="kv-body">
+          <h3>Lũa cholla</h3>
+          <div class="kv-text"><p>Lũa nhẹ, nhiều lỗ, tép thích ẩn nấp.</p></div>
+        </div>
+        <nav class="kv-step"><a href="#loai-lua-bonsai">Lũa bonsai ›</a></nav>
+      </dialog>
+    </section>
+    <details class="all">
+      <summary>Gợi ý mua hay gặp (24)</summary>
+      <section class="kit"><h3>Gợi ý mua</h3><a href="/go/shopee/?k=loc">Lọc</a></section>
+    </details>
+    <section class="refs" id="nguon">
+      <details>
+        <summary><h2 id="nguon-h">Nguồn</h2> <span class="n">3 nguồn và tài liệu tham khảo</span><svg viewBox="0 0 16 16"></svg></summary>
+        <ol><li id="nguon-1"><a href="https://example.com/a">Nguồn A</a></li></ol>
+      </details>
+    </section>
+    <section class="refs">
+      <h2>Nguồn tham khảo</h2>
+      <ol><li><a href="https://example.com/1">Ref 1</a></li></ol>
+      <details>
+        <summary>Xem cả 7 nguồn</summary>
+        <ol start="6"><li><a href="https://example.com/6">Ref 6</a></li></ol>
+      </details>
+    </section>
+  </main></body></html>`)!
+  expect(md).toContain('[Mục lục](https://aquatome.com/kham-pha/muc-luc/)')
+  expect(md).not.toContain('Lọc theo bể và nước')
+  expect(md).not.toContain('Xem đủ bảng')
+  expect(md).toContain('**pH:** 5,5–7,5')
+  expect(md).toContain('Các đoạn trong video (2)')
+  expect(md).toContain('0:00 Giới thiệu')
+  expect(md).toContain('1:31 Giờ thay nước hợp lý')
+  expect(md).toContain('[Lũa cholla](https://aquatome.com/thuat-ngu/lua/#loai-lua-cholla) (cholla wood) — Thân chết của xương rồng.')
+  expect(md).toContain('[Lũa bonsai](https://aquatome.com/thuat-ngu/lua/#loai-lua-bonsai) — Khúc gốc dáng cây bonsai.')
+  expect(md).not.toContain('Lũa chollacholla wood')
+  expect(md).not.toContain('![Ảnh lũa cholla]')
+  expect(md).not.toContain('1 / 2')
+  expect(md).not.toContain('[](https://aquatome.com/thuat-ngu/lua/#cac-loai-lua)')
+  expect(md).toContain('### Lũa cholla')
+  expect(md).toContain('Lũa nhẹ, nhiều lỗ, tép thích ẩn nấp.')
+  expect(md).not.toContain('Gợi ý mua hay gặp')
+  expect(md).toContain('## Nguồn')
+  expect(md).toContain('[Nguồn A](https://example.com/a)')
+  expect(md).not.toContain('3 nguồn và tài liệu tham khảo')
+  expect(md).not.toContain('Xem cả 7 nguồn')
+  expect(md).toContain('[Ref 6](https://example.com/6)')
 })
