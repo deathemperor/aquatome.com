@@ -49,8 +49,9 @@ APP, KIT = 'apps/ios/AquaTome/', 'apps/ios/AquaTomeKit/'
 # those of the screens its change reaches (the whole class when it can reach every flow, or edits the class), and main
 # takes them all. The whole class took 30 minutes of a pull request's run on GitHub's Macs (2026-11-08).
 SHOTS = {
-    # A page the app draws, top to bottom: a fish (light, dark, large text), a plant, a guide, a video series, a kind of kit.
-    'pages': ['testAFish', 'testAFishInTheDark', 'testAFishInLargeText', 'testAPlant', 'testAGuide', 'testAVideoSeries',
+    # A page the app draws, top to bottom: a fish (light, dark, large text), a plant, a guide, a glossary term (light, dark), a video series, a kind of kit.
+    'pages': ['testAFish', 'testAFishInTheDark', 'testAFishInLargeText', 'testAPlant', 'testAGuide',
+              'testAGlossaryTerm', 'testAGlossaryTermInTheDark', 'testAVideoSeries',
               'testAKindOfKit', 'testAKindOfKitInTheDark'],
     'video': ['testAVideoPlaying'],
     # The photo viewer over a fish's gallery.

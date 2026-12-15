@@ -2,7 +2,7 @@ import XCTest
 
 /// Screenshots of the handbook's pages, from top to bottom, for a pull request's before and after (docs/governance.md):
 /// kept with the run (`shot-…`), and put in the `ios-page-shots` artifact by apps/ios/scripts/shots.py. A fish, a plant,
-/// a guide, a video series and a kind of kit, in light, the fish and the kit in dark too, the fish's top at a large text
+/// a guide, a glossary term (light and dark), a video series and a kind of kit, in light, the fish and the kit in dark too, the fish's top at a large text
 /// size, and a guide's video playing in its page (the stand-in player); the fish-ID screen with its guesses, light and
 /// dark; the chat, empty, waiting and answered with one of each kind of block, light, dark and at the largest text; photos
 /// as stand-ins (`-fixed-pictures`). Also the Tài khoản sheet with the ways to sign in, in light and in
@@ -27,6 +27,8 @@ final class PageShotsFlowTests: XCTestCase {
   func testAFishInLargeText() { shoot("fish-large", "ca neon", "Cá neon", large: true, screens: 3) }
   func testAPlant() { shoot("plant-light", "rotala", "Rotala đỏ") }
   func testAGuide() { shoot("guide-light", "nuoi ca neon", "Nuôi cá neon trong bể nhỏ") }
+  func testAGlossaryTerm() { shoot("glossary-light", "dem ph", "Đệm pH", more: ["-glossary-related"]) }
+  func testAGlossaryTermInTheDark() { shoot("glossary-dark", "dem ph", "Đệm pH", dark: true, more: ["-glossary-related"]) }
   func testAVideoSeries() { shoot("series-light", "reu hai tu a", "Rêu hại từ A đến Z") }
   func testASearch() { shootSearch("search-light", more: ["-familiar", "5"]) }
   func testASearchInTheDark() { shootSearch("search-dark", dark: true, more: ["-familiar", "5"]) }

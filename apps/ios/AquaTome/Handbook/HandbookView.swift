@@ -364,14 +364,16 @@ struct ItemRow: View {
           .foregroundStyle(relatedTerm ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
           .multilineTextAlignment(.leading)
         // A scientific name in italics; a video series' channel; else what it is (a video guide: a video, and its length
-        // when there's no picture to show it on).
-        if relatedTerm, let definition = item.definition {
-          Text(verbatim: definition)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .lineLimit(size.isAccessibilitySize ? nil : 2)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
+        // when there's no picture to show it on). Related glossary terms show only their published definition when present.
+        if relatedTerm {
+          if let definition = item.definition {
+            Text(verbatim: definition)
+              .font(.caption)
+              .foregroundStyle(.secondary)
+              .lineLimit(size.isAccessibilitySize ? nil : 2)
+              .multilineTextAlignment(.leading)
+              .fixedSize(horizontal: false, vertical: true)
+          }
         } else if let sub = item.subUnderName { Text(sub).font(.caption).italic(item.kind != .video).foregroundStyle(.secondary) }
         else if lengthInLine, let s = item.video { Text(verbatim: "\(HandbookIndex.Kind.video.title) · \(clock(s))").font(.caption).foregroundStyle(.secondary) }
         else { Text(item.video != nil ? HandbookIndex.Kind.video.title : item.kindTitle).font(.caption).foregroundStyle(.secondary) }

@@ -773,12 +773,13 @@ extension HandbookIndex {
   ]
 
   /// UI tests' related glossary terms (`-glossary-related`): two terms with published definitions (one wrapping to two
-  /// lines, one short) linked from `Đệm pH`'s `Xem thêm` panel.
+  /// lines, one short) and one without a definition linked from `Đệm pH`'s `Xem thêm` panel.
   static let fixtureRelatedTerms: [Item] = [
     Item(kind: .glossary, name: "Độ kiềm", path: "/vi/thuat-ngu/do-kiem/",
          definition: "Khả năng trung hòa axit của nước, giúp pH trong bể không tụt đột ngột khi có thêm axit hoặc tanin."),
     Item(kind: .glossary, name: "Lũa", path: "/vi/thuat-ngu/lua/",
          definition: "Gỗ tự nhiên dùng tạo bố cục, buộc rêu và rỉ tanin."),
+    Item(kind: .glossary, name: "GH", path: "/vi/thuat-ngu/gh/"),
   ]
   static let fixturePagesWithRelatedTerms: Data = {
     var all = try! JSONSerialization.jsonObject(with: fixturePages) as! [String: Any]
@@ -787,12 +788,15 @@ extension HandbookIndex {
     var blocks = pages[path]!["blocks"] as! [[String: Any]]
     blocks.append(["t": "pages", "title": "Xem thêm", "paths": fixtureRelatedTerms.map(\.path)])
     pages[path]!["blocks"] = blocks
-    let en = ["/vi/thuat-ngu/do-kiem/": "Tiếng Anh: Alkalinity", "/vi/thuat-ngu/lua/": "Tiếng Anh: Driftwood"]
+    let en = [
+      "/vi/thuat-ngu/do-kiem/": "Tiếng Anh: Alkalinity",
+      "/vi/thuat-ngu/lua/": "Tiếng Anh: Driftwood",
+      "/vi/thuat-ngu/gh/": "Tiếng Anh: General Hardness",
+    ]
     for term in fixtureRelatedTerms {
-      pages[term.path] = [
-        "v": 1, "kind": "glossary", "path": term.path, "title": term.name,
-        "blocks": [["t": "p", "c": [en[term.path] ?? ""]], ["t": "p", "c": [term.definition ?? ""]]],
-      ]
+      var termBlocks: [[String: Any]] = [["t": "p", "c": [en[term.path] ?? ""]]]
+      if let definition = term.definition { termBlocks.append(["t": "p", "c": [definition]]) }
+      pages[term.path] = ["v": 1, "kind": "glossary", "path": term.path, "title": term.name, "blocks": termBlocks]
     }
     all["pages"] = pages
     return try! JSONSerialization.data(withJSONObject: all)
