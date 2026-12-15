@@ -214,7 +214,6 @@ struct TodayCardPostView: View {
       }
     }
     .navigationDestination(item: $onSite) { WebScreen(url: $0).v2ClearOfTheFade().v2InPost(inPost) }
-    .environment(\.openURL, OpenURLAction { url in follow(url) })
     .ownerScreen("card \(card.id)")
     .accessibilityIdentifier("v2-today-card-post")
   }
@@ -327,6 +326,7 @@ struct TodayCardPostView: View {
           .fixedSize(horizontal: false, vertical: true)
       }
     }
+    .environment(\.openURL, OpenURLAction { url in follow(url) })
     .accessibilityIdentifier("v2-card-post-body")
   }
 
