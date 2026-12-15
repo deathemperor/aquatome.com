@@ -76,3 +76,11 @@ private func found(_ pattern: String, in code: [(file: String, lines: [Substring
   let raw = #"(let \w+ = [\w.?]+\.sub\b(?! ==))|(Text\((verbatim: )?[\w.?]+\.sub\b)|(\.sub \?\?)|(\?\? [\w.]+\.sub\b)|(LatinName\(text: [\w.]+\.sub\b)"#
   #expect(try found(raw, in: try appCode().filter { !$0.file.hasPrefix("Owner/") }) == [])
 }
+
+@Test func everySpeciesFactsCardPassesNonFishSpecies() throws {
+  // Every FactsCard displaying species facts (not a plant's `facts: .init(), plant:`) passes `nonFishSpecies:` so
+  // crabs, shrimps, snails and other non-fish use the site's non-fish size wording.
+  let calls = try found(#"FactsCard\(facts:"#, in: try appCode()).filter { !$0.contains("facts: .init(), plant:") }
+  #expect(calls.count >= 4, "fewer than the four species FactsCard call sites: the check reads nothing")
+  #expect(calls.filter { !$0.contains("nonFishSpecies:") } == [])
+}

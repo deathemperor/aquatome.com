@@ -447,7 +447,7 @@ struct SpeciesPage: View {
       }
       header
       // Its figures as a card, white on the colour.
-      FactsCard(facts: facts, plant: item.plant, inPage: true, v2: true)
+      FactsCard(facts: facts, plant: item.plant, nonFishSpecies: item.usesNonFishSizeWording, inPage: true, v2: true)
         .environment(\.colorScheme, .dark)
         .padding(.horizontal, 20)
         .padding(.vertical, 14)

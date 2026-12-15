@@ -16,11 +16,24 @@ extension HandbookIndex.Facts {
     r.min == r.max ? number(r.min, locale) : "\(number(r.min, locale))–\(number(r.max, locale))"
   }
 
+  /// A species' size in the page's language: plain "4 cm" for fish, and the site's non-fish wording ("con dài 3 cm")
+  /// for crabs, shrimps, snails and other non-fish species.
+  public static func size(_ cm: Double, _ locale: Locale, nonFish: Bool, formatNonFish: (String) -> String) -> String {
+    let length = "\(number(cm, locale)) cm"
+    return nonFish ? formatNonFish(length) : length
+  }
+
   /// Whether the card has anything to show: one of the site's data card's figures. A temperament isn't one: the site shows
   /// it with the tank-mates.
   public var any: Bool {
     sizeCm != nil || tempC != nil || ph != nil || gh != nil || tankCm != nil || difficulty != nil || lifeYears != nil
   }
+}
+
+extension HandbookIndex.Item {
+  /// True for species pages that aren't fish (crabs, shrimps, snails, frogs, newts, corals), whose size line uses
+  /// the site's non-fish wording rather than a bare fish length.
+  public var usesNonFishSizeWording: Bool { kind == .fish && !isFish }
 }
 
 extension HandbookIndex.Plant {

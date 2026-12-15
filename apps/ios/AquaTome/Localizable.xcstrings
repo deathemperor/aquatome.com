@@ -17227,6 +17227,28 @@
         }
       }
     },
+    "con dài %@": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "panjang tubuh %@"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "panjang badan %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตัวยาว %@"
+          }
+        }
+      }
+    },
     "còn tiếp: %@": {
       "localizations": {
         "id": {

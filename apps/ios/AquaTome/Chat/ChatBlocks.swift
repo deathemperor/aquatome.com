@@ -178,7 +178,7 @@ private struct SpeciesBlock: View {
         if let plant = card.plant, plant.any {
           FactsCard(facts: .init(), plant: plant, onCard: true)
         } else if let facts = card.facts, facts.any {
-          FactsCard(facts: facts, onCard: true)
+          FactsCard(facts: facts, nonFishSpecies: item?.usesNonFishSizeWording ?? false, onCard: true)
         }
       }
       .padding(EdgeInsets(top: 12, leading: 14, bottom: 14, trailing: 14))
