@@ -76,3 +76,13 @@ private func found(_ pattern: String, in code: [(file: String, lines: [Substring
   let raw = #"(let \w+ = [\w.?]+\.sub\b(?! ==))|(Text\((verbatim: )?[\w.?]+\.sub\b)|(\.sub \?\?)|(\?\? [\w.]+\.sub\b)|(LatinName\(text: [\w.]+\.sub\b)"#
   #expect(try found(raw, in: try appCode().filter { !$0.file.hasPrefix("Owner/") }) == [])
 }
+
+@Test func everyPlaceholderUsesGuideCoverForGuides() throws {
+  // Any view that draws a fallback symbol (`item.kind.symbol`) when `item.img == nil` must also render
+  // `GuideCover` when `GuideCoverCloth(item)` is non-nil so photo-less guides never show a grey symbol box.
+  let code = try appCode()
+  let symbolFiles = Set(try found(#"item\.kind\.symbol"#, in: code).map { String($0.prefix { $0 != ":" }) })
+  #expect(symbolFiles.count >= 4, "fewer than the four placeholder sites: the check reads nothing")
+  let coverFiles = Set(try found(#"GuideCover\("#, in: code).map { String($0.prefix { $0 != ":" }) })
+  #expect(symbolFiles.subtracting(coverFiles).sorted() == [])
+}

@@ -308,10 +308,16 @@ private struct Photo: View {
   let item: HandbookIndex.Item
 
   var body: some View {
-    V2Photo(src: item.img, box: item.imgBox)
-      .aspectRatio(4 / 3, contentMode: .fit)
-      .overlay { if item.img == nil { Image(systemName: item.kind.symbol).font(.title2).foregroundStyle(.secondary) } }
-      .clipShape(RoundedRectangle(cornerRadius: 10))
+    Group {
+      if item.img == nil, let cloth = GuideCoverCloth(item) {
+        GuideCover(cloth: cloth)
+      } else {
+        V2Photo(src: item.img, box: item.imgBox)
+          .overlay { if item.img == nil { Image(systemName: item.kind.symbol).font(.title2).foregroundStyle(.secondary).accessibilityHidden(true) } }
+      }
+    }
+    .aspectRatio(4 / 3, contentMode: .fit)
+    .clipShape(RoundedRectangle(cornerRadius: 10))
   }
 }
 
