@@ -870,8 +870,9 @@ extension HandbookIndex {
         sources: [.init(title: "Identity of the glass catfish", publisher: "Zootaxa", date: "2013", url: "https://example.com/glass-catfish")],
         about: [],
         photo: .init(url: "https://media.aquatome.com/unsplash/glass-catfish-large.webp", width: 1500, height: 1000,
-                     licence: "Unsplash", author: "Minh Tran", authorUrl: "https://unsplash.com/@minhtran",
-                     sourceUrl: "https://unsplash.com/photos/glass-catfish")
+                     licence: "Unsplash", author: "Minh Tran",
+                     authorUrl: "https://unsplash.com/@minhtran?utm_source=aquatome&utm_medium=referral",
+                     sourceUrl: "https://unsplash.com/photos/glass-catfish?utm_source=aquatome&utm_medium=referral")
       )
     ),
   ]
@@ -879,8 +880,8 @@ extension HandbookIndex {
   static let fixtureTodayCardCredits: [String: PageDoc.Image.Credit] = [
     "https://media.aquatome.com/unsplash/glass-catfish-large.webp": PageDoc.Image.Credit(
       text: "Ảnh: Minh Tran trên Unsplash", licence: "Unsplash",
-      url: "https://unsplash.com/photos/glass-catfish",
-      author: "Minh Tran", authorUrl: "https://unsplash.com/@minhtran"
+      url: "https://unsplash.com/photos/glass-catfish?utm_source=aquatome&utm_medium=referral",
+      author: "Minh Tran", authorUrl: "https://unsplash.com/@minhtran?utm_source=aquatome&utm_medium=referral"
     ),
   ]
 

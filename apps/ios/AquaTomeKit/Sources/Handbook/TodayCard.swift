@@ -67,6 +67,8 @@ public struct TodayCard: Codable, Sendable, Hashable, Identifiable {
     public var aspectRatio: Double { height > 0 && width > 0 ? width / height : 4.0 / 3.0 }
     /// Feed card photo aspect ratio: natural ratio clamped between `4:3` and `16:10` (never cropped to `16:9`).
     public var clampedFeedAspect: Double { min(max(aspectRatio, 4.0 / 3.0), 16.0 / 10.0) }
+    /// Licence label safe for display: suppresses `"dùng với sự cho phép"` per governance Photos / Credits rules.
+    public var openLicence: String { licence == "dùng với sự cho phép" ? "" : licence }
     public var isUnsplash: Bool { licence.lowercased().contains("unsplash") }
 
     /// Friendly publisher name derived from `sourceUrl` (Wikimedia Commons, Flickr, Unsplash, etc.).
@@ -112,6 +114,12 @@ public struct TodayCard: Codable, Sendable, Hashable, Identifiable {
 
     /// Feed card event pill text: `"18–20/12/2026 · Kuala Lumpur"`.
     public func pillText() -> String { "\(dateRangeText()) · \(cityLabel())" }
+
+    /// Full venue location with ISO country code suffix (`"Pavilion Bukit Jalil, Kuala Lumpur (MY)"`).
+    public var placeWithCountry: String {
+      let tag = "(\(country))"
+      return country.isEmpty || place.contains(tag) ? place : "\(place) \(tag)"
+    }
   }
 
   public struct InlineSpan: Sendable, Hashable {
@@ -180,8 +188,14 @@ public struct TodayCard: Codable, Sendable, Hashable, Identifiable {
   public var paragraphs: [BodyParagraph] { Self.parseHTML(body) }
 
   /// Opening sentence of the card's body in plain text for the optional 1–2 line lead excerpt on photographed feed cards.
+  /// Skips periods inside genus initials (`K. minor`), taxonomic/common abbreviations (`sp.`, `spp.`, `cf.`, `var.`, `al.`,
+  /// `dkk.`, `tp.`, `dr.`), and decimal/lowercase continuations.
   public var leadExcerpt: String? {
-    guard let first = paragraphs.first?.plainText.trimmingCharacters(in: .whitespacesAndNewlines), !first.isEmpty else { return nil }
+    guard let first = paragraphs.first?.plainText
+      .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+      .trimmingCharacters(in: .whitespacesAndNewlines),
+      !first.isEmpty else { return nil }
+    let abbrevs: Set<String> = ["sp", "spp", "cf", "var", "al", "dkk", "dr", "tp", "mr", "ms", "st", "vs", "etc"]
     var i = first.startIndex
     var chars = 0
     while i < first.endIndex {
@@ -189,6 +203,25 @@ public struct TodayCard: Codable, Sendable, Hashable, Identifiable {
       let next = first.index(after: i)
       chars += 1
       if (ch == "." || ch == "!" || ch == "?"), chars >= 25, next == first.endIndex || first[next].isWhitespace {
+        if ch == "." {
+          // Word immediately before the period.
+          var wStart = i
+          while wStart > first.startIndex {
+            let prev = first.index(before: wStart)
+            if first[prev].isLetter { wStart = prev } else { break }
+          }
+          let word = String(first[wStart..<i])
+          let isInitial = word.count == 1 && word.first?.isUppercase == true
+          let isAbbrev = abbrevs.contains(word.lowercased())
+          // Next non-whitespace character after the period: a lowercase start (`K. minor`) continues the sentence.
+          var after = next
+          while after < first.endIndex && first[after].isWhitespace { after = first.index(after: after) }
+          let nextIsLower = after < first.endIndex && first[after].isLowercase
+          if isInitial || isAbbrev || nextIsLower {
+            i = next
+            continue
+          }
+        }
         return String(first[..<next]).trimmingCharacters(in: .whitespacesAndNewlines)
       }
       i = next
@@ -204,7 +237,7 @@ public struct TodayCard: Codable, Sendable, Hashable, Identifiable {
 
   private static func safeHref(_ raw: String?) -> String? {
     guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
-    if raw.hasPrefix("/") { return raw }
+    if raw.hasPrefix("/") && !raw.hasPrefix("//") { return raw }
     guard let u = URL(string: raw), let scheme = u.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return nil }
     return raw
   }
@@ -241,7 +274,12 @@ public struct TodayCard: Codable, Sendable, Hashable, Identifiable {
     func appendText(_ raw: String) {
       let decoded = decodeEntities(raw)
       guard !decoded.isEmpty else { return }
-      let collapsed = decoded.replacingOccurrences(of: #"[ \t\r\n]+"#, with: " ", options: .regularExpression)
+      var collapsed = decoded.replacingOccurrences(of: #"[ \t\r\n]+"#, with: " ", options: .regularExpression)
+      // Drop leading space right after a hard <br> newline.
+      if let last = current.last, last.text.hasSuffix("\n") {
+        collapsed = collapsed.replacingOccurrences(of: #"^ +"#, with: "", options: .regularExpression)
+      }
+      guard !collapsed.isEmpty else { return }
       let italic = italicDepth > 0
       let bold = boldDepth > 0
       let href = hrefStack.last ?? nil
@@ -249,6 +287,13 @@ public struct TodayCard: Codable, Sendable, Hashable, Identifiable {
         current[current.count - 1] = InlineSpan(text: last.text + collapsed, italic: italic, bold: bold, href: href)
       } else {
         current.append(InlineSpan(text: collapsed, italic: italic, bold: bold, href: href))
+      }
+    }
+
+    func appendLineBreak() {
+      if let last = current.last {
+        let trimmed = last.text.replacingOccurrences(of: #" +$"#, with: "", options: .regularExpression)
+        current[current.count - 1] = InlineSpan(text: trimmed + "\n", italic: last.italic, bold: last.bold, href: last.href)
       }
     }
 
@@ -268,7 +313,7 @@ public struct TodayCard: Codable, Sendable, Hashable, Identifiable {
         case "p":
           flushParagraph()
         case "br":
-          appendText("\n")
+          appendLineBreak()
         case "em", "i":
           italicDepth = max(0, italicDepth + (closing ? -1 : 1))
         case "strong", "b":
@@ -293,7 +338,7 @@ public struct TodayCard: Codable, Sendable, Hashable, Identifiable {
   }
 
   private static func extractHref(_ tag: String) -> String? {
-    guard let range = tag.range(of: #"href\s*=\s*("([^"]*)"|'([^']*)')"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
+    guard let range = tag.range(of: #"(?:^|\s)href\s*=\s*("([^"]*)"|'([^']*)')"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
     let match = String(tag[range])
     guard let eq = match.firstIndex(of: "=") else { return nil }
     let val = match[match.index(after: eq)...].trimmingCharacters(in: .whitespacesAndNewlines)
@@ -307,6 +352,7 @@ public struct TodayCard: Codable, Sendable, Hashable, Identifiable {
       ("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"),
       ("&apos;", "'"), ("&nbsp;", "\u{00A0}"), ("&ndash;", "–"), ("&mdash;", "—"),
       ("&ldquo;", "“"), ("&rdquo;", "”"), ("&lsquo;", "‘"), ("&rsquo;", "’"), ("&hellip;", "…"),
+      ("&deg;", "°"), ("&times;", "×"), ("&plusmn;", "±"), ("&micro;", "µ"),
     ]
     var out = ""
     var i = s.startIndex

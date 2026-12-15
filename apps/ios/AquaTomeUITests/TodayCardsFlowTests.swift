@@ -13,6 +13,7 @@ final class TodayCardsFlowTests: XCTestCase {
 
     card.tap()
     XCTAssertTrue(app.descendants(matching: .any)["v2-today-card-post"].waitForExistence(timeout: 5), "photo card post did not open")
+    XCTAssertFalse(app.tabBars.firstMatch.isHittable, "tab bar should be hidden on opened card post")
     XCTAssertTrue(app.staticTexts["v2-card-post-credit"].waitForExistence(timeout: 5), "photo credit missing")
     XCTAssertTrue(app.staticTexts["v2-card-post-credit"].label.contains("Abu Hamas"))
     XCTAssertTrue(app.staticTexts["v2-card-post-credit"].label.contains("Wikimedia Commons"))
@@ -24,11 +25,11 @@ final class TodayCardsFlowTests: XCTestCase {
     XCTAssertGreaterThanOrEqual(heightOnPixels(aboutRow), 44)
 
     let sourceRow = scrollClearOfTabBar(app, to: app.links["v2-card-source-row"].firstMatch)
-    XCTAssertTrue(sourceRow.waitForExistence(timeout: 5), "Nguồn source row missing")
+    XCTAssertTrue(sourceRow.waitForExistence(timeout: 5), "Nguồn source row missing or still exposed as button")
     XCTAssertGreaterThanOrEqual(heightOnPixels(sourceRow), 44)
     capture(app, "today-card-photo-post-bottom-light")
 
-    // Tap handbook row, verify native species page opens, then Back returns to card post and ✕ returns to Hôm nay.
+    // Tap handbook row, verify native species page opens, then Back returns to card post and ✕ restores Hôm nay scroll position.
     app.swipeDown()
     let related = scrollClearOfTabBar(app, to: app.buttons["v2-card-about-row"].firstMatch)
     related.tap()
@@ -36,7 +37,15 @@ final class TodayCardsFlowTests: XCTestCase {
     app.pageBack.tap()
     XCTAssertTrue(app.descendants(matching: .any)["v2-today-card-post"].waitForExistence(timeout: 5), "Back did not return to card post")
     app.pageBack.tap()
-    XCTAssertTrue(app.buttons["v2-today-card-trivia"].firstMatch.waitForExistence(timeout: 5), "✕ did not return to Hôm nay")
+    let restored = app.buttons["v2-today-card-trivia"].firstMatch
+    XCTAssertTrue(restored.waitForExistence(timeout: 5) && restored.isHittable, "✕ did not restore Hôm nay at the card's scroll position")
+
+    // Also verify left-edge swipe back from opened card post.
+    restored.tap()
+    XCTAssertTrue(app.descendants(matching: .any)["v2-today-card-post"].waitForExistence(timeout: 5))
+    let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
+    edge.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)), withVelocity: .default, thenHoldForDuration: 0.05)
+    XCTAssertTrue(restored.waitForExistence(timeout: 5) && restored.isHittable, "edge swipe back did not return to Hôm nay")
   }
 
   func testEventNoPhotoCardAndPostInDarkAndAX5() {
@@ -49,6 +58,7 @@ final class TodayCardsFlowTests: XCTestCase {
 
     eventCard.tap()
     XCTAssertTrue(darkApp.descendants(matching: .any)["v2-today-card-post"].waitForExistence(timeout: 5), "event card post did not open")
+    XCTAssertFalse(darkApp.tabBars.firstMatch.isHittable, "tab bar should be hidden on opened event post")
     XCTAssertTrue(darkApp.descendants(matching: .any)["v2-card-event-meta"].waitForExistence(timeout: 5), "event metadata card missing")
     XCTAssertFalse(darkApp.descendants(matching: .any)["v2-card-related"].exists, "Liên quan section must be omitted when about is empty")
     XCTAssertTrue(darkApp.descendants(matching: .any)["v2-card-sources"].exists, "Nguồn section missing on event post")
@@ -83,11 +93,15 @@ final class TodayCardsFlowTests: XCTestCase {
       if date == "2026-12-17" { capture(app, "today-card-product-feed-light") }
     }
 
-    // Unsplash feed credit on Hôm nay card (§3A).
+    // Unsplash feed credit on Hôm nay card (§3A) and inside opened post (§4).
     let unsplashApp = launch(today: "2026-12-19", extra: ["-fixed-pictures"])
     let uCard = scrollClearOfTabBar(unsplashApp, to: unsplashApp.buttons["v2-today-card-trivia"].firstMatch)
     XCTAssertTrue(uCard.waitForExistence(timeout: 5) && uCard.isHittable, "Unsplash trivia card missing")
-    XCTAssertTrue(unsplashApp.staticTexts["v2-card-unsplash-credit"].exists || uCard.label.contains("Cá thủy tinh"), "Unsplash card failed")
+    XCTAssertTrue(uCard.label.contains("Ảnh: Minh Tran trên Unsplash"), "Unsplash feed credit missing on card: \(uCard.label)")
+    uCard.tap()
+    let uCredit = unsplashApp.staticTexts["v2-card-post-credit"]
+    XCTAssertTrue(uCredit.waitForExistence(timeout: 5), "Unsplash credit missing in opened post")
+    XCTAssertTrue(uCredit.label.contains("Minh Tran") && uCredit.label.contains("Unsplash"))
 
     // Offline photo failure falls back cleanly to words-only without grey missing-photo icon (§5).
     let offlineApp = launch(today: "2026-12-14", extra: ["-fixed-pictures", "-fail-pictures", "perch"])
@@ -106,8 +120,9 @@ final class TodayCardsFlowTests: XCTestCase {
 
   private func scrollClearOfTabBar(_ app: XCUIApplication, to e: XCUIElement) -> XCUIElement {
     let scrolled = app.scrolledDown(to: e)
-    let tabMinY = app.tabBars.firstMatch.frame.minY
-    let bottom = (tabMinY > 0 ? tabMinY : app.frame.height - 96) - 24
+    let tabBar = app.tabBars.firstMatch
+    guard tabBar.exists && tabBar.isHittable else { return scrolled }
+    let bottom = tabBar.frame.minY - 24
     let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72))
     repeatUntil(scrolled.exists && scrolled.frame.maxY <= bottom, times: 8) {
       start.press(forDuration: 0.08, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -110)), withVelocity: .slow,

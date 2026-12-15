@@ -88,7 +88,7 @@ import Testing
 @Test func cardBodyHtmlParsingAndLeadExcerpt() {
   let card = TodayCard(
     id: "html-test", type: .trivia, eyebrow: "Chuyện ít ai biết", title: "Tiêu đề",
-    body: #"<p>Cá rô đồng (<em>Anabas testudineus</em>) chịu <strong>khô hạn</strong> tốt &amp; có <a href="https://example.com/paper">bài báo</a> lẫn <a href="javascript:alert(1)">mã xấu</a>. Câu thứ hai ngắn hơn.</p><p>Đoạn hai.</p>"#,
+    body: #"<p>Cá rô đồng (<em>Anabas testudineus</em>) chịu <strong>khô hạn</strong> 25&deg;C &plusmn; 2&deg;C &amp; 3&times;4 &micro;m với <a data-href="https://bad.example" href="https://example.com/paper">bài báo</a>, <a href="//evil.example/x">tương đối kép</a> lẫn <a href="javascript:alert(1)">mã xấu</a>. Câu thứ hai ngắn hơn.</p><p>Dòng một.<br>Dòng hai.</p>"#,
     sources: [.init(title: "S", publisher: "P", date: "2024-06", url: "https://example.com")],
     about: []
   )
@@ -97,17 +97,27 @@ import Testing
   #expect(paragraphs[0].spans.contains { $0.text == "Anabas testudineus" && $0.italic && !$0.bold })
   #expect(paragraphs[0].spans.contains { $0.text == "khô hạn" && $0.bold })
   #expect(paragraphs[0].spans.contains { $0.text == "bài báo" && $0.href == "https://example.com/paper" })
-  #expect(paragraphs[0].spans.allSatisfy { $0.href != "javascript:alert(1)" })
+  #expect(paragraphs[0].spans.allSatisfy { $0.href != "javascript:alert(1)" && $0.href != "//evil.example/x" && $0.href != "https://bad.example" })
   #expect(paragraphs[0].spans.contains { $0.text.contains("mã xấu") && $0.href == nil })
-  #expect(paragraphs[0].plainText.contains("tốt & có"))
-  #expect(paragraphs[1].plainText == "Đoạn hai.")
-  #expect(card.leadExcerpt == "Cá rô đồng (Anabas testudineus) chịu khô hạn tốt & có bài báo lẫn mã xấu.")
+  #expect(paragraphs[0].plainText.contains("25°C ± 2°C & 3×4 µm"))
+  #expect(paragraphs[1].plainText == "Dòng một.\nDòng hai.")
+  #expect(card.leadExcerpt == "Cá rô đồng (Anabas testudineus) chịu khô hạn 25°C ± 2°C & 3×4 µm với bài báo, tương đối kép lẫn mã xấu.")
+
+  // Does not truncate mid-scientific-name on "K. minor" (real seed card trivia-glass-catfish-name).
+  let glassCatfish = TodayCard(
+    id: "glass", type: .trivia, eyebrow: "Chuyện ít ai biết", title: "Cá thủy tinh",
+    body: "<p>Hơn 80 năm qua, loài cá thủy tinh trong bể cảnh thường được bán dưới tên <em>Kryptopterus bicirrhis</em> hoặc <em>K. minor</em>, hai loài khác cùng chi. Mãi đến năm 2013 mới đổi tên.</p>",
+    sources: [.init(title: "S", publisher: "P", date: "2013", url: "https://example.com")],
+    about: []
+  )
+  #expect(glassCatfish.leadExcerpt == "Hơn 80 năm qua, loài cá thủy tinh trong bể cảnh thường được bán dưới tên Kryptopterus bicirrhis hoặc K. minor, hai loài khác cùng chi.")
 }
 
 @Test func eventDatesSourceDatesAndPhotoAspectHelpers() {
   let sameMonth = TodayCard.Event(start: "2026-12-18", end: "2026-12-20", place: "Pavilion Bukit Jalil, Kuala Lumpur", country: "MY", organiser: "Murni Ekspo Sdn Bhd")
   #expect(sameMonth.dateRangeText() == "18–20/12/2026")
   #expect(sameMonth.pillText() == "18–20/12/2026 · Kuala Lumpur")
+  #expect(sameMonth.placeWithCountry == "Pavilion Bukit Jalil, Kuala Lumpur (MY)")
 
   let singleDay = TodayCard.Event(start: "2026-12-18", end: "2026-12-18", place: "Hà Nội", country: "VN", organiser: "Hội")
   #expect(singleDay.dateRangeText() == "18/12/2026")
@@ -134,6 +144,11 @@ import Testing
   let tall = TodayCard.Photo(url: "https://media.aquatome.com/c.webp", width: 800, height: 1000, licence: "Unsplash", author: "Eve", sourceUrl: "https://unsplash.com/photos/abc")
   #expect(abs(tall.clampedFeedAspect - 4.0 / 3.0) < 0.001)
   #expect(tall.sourceHostName() == "Unsplash")
+
+  // Permissioned photo suppresses "dùng với sự cho phép" in display credit (governance.md Photos / Credits).
+  let perm = TodayCard.Photo(url: "https://media.aquatome.com/d.webp", width: 1200, height: 900, licence: "dùng với sự cho phép", author: "Author", sourceUrl: "https://example.com/photo")
+  #expect(perm.openLicence.isEmpty)
+  #expect(fourThree.openLicence == "CC BY-SA 4.0")
 }
 
 @Test func allFiveCardThemesMeetSevenToOneContrastAndAreDistinct() {

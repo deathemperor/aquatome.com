@@ -4,12 +4,13 @@ import UIKit
 
 /// Hôm nay's editorial card tile (`docs/design/today-cards.md`, §3): photo card with whole 4:3–16:10 framing and extracted
 /// colour band, or words-only card with per-type gradient and mark (never borrows another species' photo; falls back to
-/// words-only if a remote photo fails offline).
+/// words-only if a remote photo fails offline, and retries on pull-to-refresh).
 @available(iOS 18, *)
 struct TodayCardTile: View {
   let card: TodayCard
   @Environment(HandbookModel.self) private var handbook
   @Environment(\.dynamicTypeSize) private var size
+  @Environment(\.v2PhotoTries) private var tries
   @State private var colour: Color
   @State private var photoFailed = false
 
@@ -37,7 +38,7 @@ struct TodayCardTile: View {
                 .font(.footnote.weight(.bold)).textCase(.uppercase).opacity(0.82)
               Text(verbatim: card.title)
                 .font(.system(.title, weight: .heavy))
-                .lineLimit(size.isAccessibilitySize ? 8 : 4)
+                .lineLimit(size.isAccessibilitySize ? nil : 4)
                 .multilineTextAlignment(.leading)
               if !size.isAccessibilitySize, let excerpt = card.leadExcerpt {
                 Text(verbatim: excerpt)
@@ -67,9 +68,10 @@ struct TodayCardTile: View {
                 .font(.footnote.weight(.bold)).textCase(.uppercase).opacity(0.82)
               Text(verbatim: card.title)
                 .font(.system(.title, weight: .heavy))
-                .lineLimit(size.isAccessibilitySize ? 8 : 4)
+                .lineLimit(size.isAccessibilitySize ? nil : 4)
                 .multilineTextAlignment(.leading)
             }
+            .fixedSize(horizontal: false, vertical: true)
             if let event = card.event {
               Text(verbatim: event.pillText())
                 .font(.footnote.weight(.semibold))
@@ -90,8 +92,15 @@ struct TodayCardTile: View {
     }
     .buttonStyle(CardPress())
     .padding(.horizontal, 20)
+    .onChange(of: tries) { if photoFailed { photoFailed = false } }
+    .onChange(of: card.photo?.url) { photoFailed = false }
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(Text(verbatim: [card.eyebrow, card.title, card.event?.pillText()].compactMap { $0 }.joined(separator: ", ")))
+    .accessibilityLabel(Text(verbatim: [
+      card.eyebrow,
+      card.title,
+      card.event?.pillText(),
+      showsPhoto ? card.photo.flatMap(unsplashFeedCredit) : nil,
+    ].compactMap { $0 }.joined(separator: ", ")))
     .accessibilityIdentifier("v2-today-card-\(card.type.rawValue)")
   }
 
@@ -110,14 +119,20 @@ struct TodayCardTile: View {
 struct TodayCardPostView: View {
   let card: TodayCard
   @Environment(HandbookModel.self) private var handbook
-  @Environment(\.v2Posts) private var posts
+  @Environment(\.v2IsPost) private var isPost
+  @Environment(\.v2InPost) private var inPost
+  @Environment(\.openScreen) private var openScreen
+  @Environment(\.openURL) private var openURL
   @Environment(\.dynamicTypeSize) private var size
   @Environment(\.colorScheme) private var scheme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.v2PhotoTries) private var tries
   @State private var colour: Color
   @State private var photoFailed = false
+  @State private var barFoot: CGFloat = 100
   @State private var scrolled = false
   @State private var titleGone = false
+  @State private var onSite: URL?
 
   init(card: TodayCard) {
     self.card = card
@@ -125,10 +140,20 @@ struct TodayCardPostView: View {
   }
 
   private var aboutItems: [HandbookIndex.Item] {
-    card.about.compactMap { handbook.item(at: $0) }
+    var seen = Set<String>()
+    return card.about.compactMap { path in
+      guard seen.insert(path).inserted else { return nil }
+      return handbook.item(at: path)
+    }
   }
 
   private var showsPhoto: Bool { card.photo != nil && !photoFailed }
+
+  private var needsHeaderContrast: Bool {
+    if #available(iOS 27, *) { return false }
+    if #available(iOS 26, *) { return isPost && scheme == .light && !scrolled }
+    return false
+  }
 
   var body: some View {
     ScrollView {
@@ -152,14 +177,23 @@ struct TodayCardPostView: View {
       }
     }
     .ignoresSafeArea(edges: .top)
-    .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 120 } action: { _, v in scrolled = v }
-    .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 240 } action: { _, v in titleGone = v }
+    .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { if $0 > 0 { barFoot = $0 } }
+    .onChange(of: tries) { if photoFailed { photoFailed = false } }
+    .onChange(of: card.photo?.url) { photoFailed = false }
     .background(Color(.systemBackground))
-    .navigationTitle(card.title)
     .navigationBarTitleDisplayMode(.inline)
     .toolbarBackground(.hidden, for: .navigationBar)
     .toolbarColorScheme(!scrolled ? .dark : scheme, for: .navigationBar)
     .toolbar(.hidden, for: .tabBar)
+    .toolbar {
+      ToolbarItem(placement: .principal) {
+        Text(verbatim: card.title)
+          .font(.headline)
+          .lineLimit(1)
+          .opacity(titleGone ? 1 : 0)
+          .accessibilityHidden(!titleGone)
+      }
+    }
     .overlay(alignment: .top) {
       if showsPhoto {
         LinearGradient(stops: [.init(color: .black.opacity(PageTop.shadeOpacity), location: 0),
@@ -174,11 +208,14 @@ struct TodayCardPostView: View {
     }
     .modifier(ClearUnderTopBar(shown: scrolled, ground: Color(.systemBackground)))
     .background {
-      if posts != nil {
-        PostBack(appearance: .init(backed: true, scrolled: scrolled, titleVisible: titleGone))
+      if isPost {
+        PostBack(appearance: .init(backed: needsHeaderContrast, scrolled: scrolled, titleVisible: titleGone))
           .frame(width: 0, height: 0)
       }
     }
+    .navigationDestination(item: $onSite) { WebScreen(url: $0).v2ClearOfTheFade().v2InPost(inPost) }
+    .environment(\.openURL, OpenURLAction { url in follow(url) })
+    .ownerScreen("card \(card.id)")
     .accessibilityIdentifier("v2-today-card-post")
   }
 
@@ -187,6 +224,7 @@ struct TodayCardPostView: View {
       VStack(alignment: .leading, spacing: 0) {
         CardWholePhoto(src: photo.url, ground: colour, aspect: min(max(photo.aspectRatio, 0.75), 2.0),
                        colour: { colour = $0 }, onFail: { photoFailed = true })
+          .onGeometryChange(for: Bool.self) { [barFoot] in $0.frame(in: .scrollView).maxY < barFoot } action: { scrolled = $0 }
         VStack(alignment: .leading, spacing: 8) {
           Text(photoCreditLine(photo))
             .font(.caption)
@@ -203,6 +241,9 @@ struct TodayCardPostView: View {
             .foregroundStyle(.primary)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
+            .onGeometryChange(for: Bool.self) { [barFoot] in $0.frame(in: .scrollView).maxY < barFoot } action: { gone in
+              withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { titleGone = gone }
+            }
         }
         .padding(.horizontal, 20)
         .padding(.top, 10)
@@ -217,47 +258,62 @@ struct TodayCardPostView: View {
           .foregroundStyle(.white)
           .fixedSize(horizontal: false, vertical: true)
           .accessibilityAddTraits(.isHeader)
+          .onGeometryChange(for: Bool.self) { [barFoot] in $0.frame(in: .scrollView).maxY < barFoot } action: { gone in
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { titleGone = gone }
+          }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(.horizontal, 20)
-      .padding(.top, 112)
+      .padding(.top, max(barFoot + 12, 112))
       .padding(.bottom, 22)
       .background(card.type.theme.gradient)
+      .onGeometryChange(for: Bool.self) { [barFoot] in $0.frame(in: .scrollView).maxY < barFoot } action: { scrolled = $0 }
     }
   }
 
-  private func eventCard(_ event: TodayCard.Event) -> some View {
-    VStack(alignment: .leading, spacing: 10) {
-      eventRow("Thời gian", value: event.dateRangeText(), bold: true)
-      eventRow("Địa điểm", value: event.place, bold: false)
-      eventRow("Tổ chức", value: event.organiser, bold: false)
+  @ViewBuilder private func eventCard(_ event: TodayCard.Event) -> some View {
+    Group {
+      if size.isAccessibilitySize {
+        VStack(alignment: .leading, spacing: 12) {
+          eventStackedRow("Thời gian", value: event.dateRangeText(), bold: true)
+          eventStackedRow("Địa điểm", value: event.placeWithCountry, bold: false)
+          eventStackedRow("Tổ chức", value: event.organiser, bold: false)
+        }
+      } else {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 10) {
+          eventGridRow("Thời gian", value: event.dateRangeText(), bold: true)
+          eventGridRow("Địa điểm", value: event.placeWithCountry, bold: false)
+          eventGridRow("Tổ chức", value: event.organiser, bold: false)
+        }
+      }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(16)
-    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     .overlay {
       RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5)
     }
     .accessibilityIdentifier("v2-card-event-meta")
   }
 
-  @ViewBuilder private func eventRow(_ label: LocalizedStringKey, value: String, bold: Bool) -> some View {
-    if size.isAccessibilitySize {
-      VStack(alignment: .leading, spacing: 2) {
-        Text(label).font(.subheadline).foregroundStyle(.secondary)
-        Text(verbatim: value).font(bold ? .subheadline.weight(.semibold) : .subheadline).foregroundStyle(.primary)
-          .fixedSize(horizontal: false, vertical: true)
-      }
-      .accessibilityElement(children: .combine)
-    } else {
-      HStack(alignment: .firstTextBaseline, spacing: 12) {
-        Text(label).font(.subheadline).foregroundStyle(.secondary).frame(width: 78, alignment: .leading)
-        Text(verbatim: value).font(bold ? .subheadline.weight(.semibold) : .subheadline).foregroundStyle(.primary)
-          .fixedSize(horizontal: false, vertical: true)
-        Spacer(minLength: 0)
-      }
-      .accessibilityElement(children: .combine)
+  private func eventStackedRow(_ label: LocalizedStringKey, value: String, bold: Bool) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(label).font(.subheadline).foregroundStyle(.secondary)
+      Text(verbatim: value).font(bold ? .subheadline.weight(.semibold) : .subheadline).foregroundStyle(.primary)
+        .fixedSize(horizontal: false, vertical: true)
     }
+    .accessibilityElement(children: .combine)
+  }
+
+  private func eventGridRow(_ label: LocalizedStringKey, value: String, bold: Bool) -> some View {
+    GridRow {
+      Text(label).font(.subheadline).foregroundStyle(.secondary)
+        .fixedSize(horizontal: true, vertical: false)
+      Text(verbatim: value).font(bold ? .subheadline.weight(.semibold) : .subheadline).foregroundStyle(.primary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    .accessibilityElement(children: .combine)
   }
 
   private var bodySection: some View {
@@ -280,7 +336,7 @@ struct TodayCardPostView: View {
         .font(.footnote.weight(.semibold)).textCase(.uppercase).foregroundStyle(.secondary)
         .accessibilityAddTraits(.isHeader)
       VStack(spacing: 0) {
-        ForEach(Array(aboutItems.enumerated()), id: \.element.id) { idx, item in
+        ForEach(Array(aboutItems.enumerated()), id: \.element.path) { idx, item in
           if idx > 0 { Divider().padding(.leading, size.isAccessibilitySize ? 14 : 78) }
           NavigationLink(value: item) {
             HStack(spacing: 12) {
@@ -317,7 +373,7 @@ struct TodayCardPostView: View {
           .accessibilityIdentifier("v2-card-about-row")
         }
       }
-      .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+      .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
       .overlay {
         RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5)
       }
@@ -330,15 +386,10 @@ struct TodayCardPostView: View {
       Text("Nguồn")
         .font(.footnote.weight(.semibold)).textCase(.uppercase).foregroundStyle(.secondary)
         .accessibilityAddTraits(.isHeader)
-      VStack(spacing: 0) {
-        ForEach(Array(card.sources.enumerated()), id: \.element.id) { idx, source in
-          if idx > 0 { Divider().padding(.leading, 14) }
+      VStack(spacing: 8) {
+        ForEach(Array(card.sources.enumerated()), id: \.offset) { _, source in
           sourceRow(source)
         }
-      }
-      .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-      .overlay {
-        RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5)
       }
     }
     .accessibilityIdentifier("v2-card-sources")
@@ -363,12 +414,17 @@ struct TodayCardPostView: View {
     }
     .padding(.horizontal, 14).padding(.vertical, 12)
     .frame(minHeight: 44)
+    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    .overlay {
+      RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5)
+    }
     .contentShape(.rect)
 
     if let url = URL(string: source.url) {
       Link(destination: url) { content }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityRemoveTraits(.isButton)
         .accessibilityAddTraits(.isLink)
         .accessibilityIdentifier("v2-card-source-row")
     } else {
@@ -376,6 +432,25 @@ struct TodayCardPostView: View {
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("v2-card-source-row")
     }
+  }
+
+  private func follow(_ url: URL) -> OpenURLAction.Result {
+    let u = url.scheme == nil ? URL(string: url.relativeString, relativeTo: handbook.site)?.absoluteURL ?? url : url
+    if let screen = AppScreen.of(u, site: handbook.site, lang: handbook.lang, listed: { handbook.item(at: $0) != nil },
+                                 group: { !handbook.shelves.fish(group: $0, handbook.labels).isEmpty }) {
+      openScreen(screen)
+      return .handled
+    }
+    if ShopLink.is(u, site: handbook.site) {
+      Task { await OwnCopy.open(u, site: handbook.site) }
+      return .handled
+    }
+    if PageRoute.of(u, site: handbook.site, mainFrame: true, newWindow: false) == .app {
+      onSite = u
+      return .handled
+    }
+    openURL(u)
+    return .handled
   }
 
   private func relatedSubtitle(_ item: HandbookIndex.Item) -> String? {
@@ -407,7 +482,7 @@ struct TodayCardPostView: View {
     if let existing = handbook.credits[photo.url] { return credit(existing) }
     if photo.isUnsplash {
       let c = PageDoc.Image.Credit(text: String(localized: "Ảnh: \(photo.author) trên Unsplash", bundle: .app),
-                                   licence: photo.licence, url: photo.sourceUrl, author: photo.author, authorUrl: photo.authorUrl)
+                                   licence: photo.openLicence, url: photo.sourceUrl, author: photo.author, authorUrl: photo.authorUrl)
       return credit(c)
     }
     var out = AttributedString(String(localized: "Ảnh: \(photo.author)", bundle: .app))
@@ -415,8 +490,8 @@ struct TodayCardPostView: View {
       out[range].link = authorUrl
       out[range].underlineStyle = .single
     }
-    if !photo.licence.isEmpty {
-      out.append(AttributedString(" · \(photo.licence)"))
+    if !photo.openLicence.isEmpty {
+      out.append(AttributedString(" · \(photo.openLicence)"))
     }
     out.append(AttributedString(" · "))
     var source = AttributedString("\(photo.sourceHostName()) ↗")

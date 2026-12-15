@@ -732,6 +732,15 @@ final class PageShotsFlowTests: XCTestCase {
     let id = today == "2026-12-15" ? "v2-today-card-event" : "v2-today-card-trivia"
     let card = app.scrolledDown(to: app.buttons[id].firstMatch)
     XCTAssertTrue(card.waitForExistence(timeout: 5), "\(name): card missing")
+    let tabBar = app.tabBars.firstMatch
+    if tabBar.exists && tabBar.isHittable {
+      let limit = tabBar.frame.minY - 16
+      let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72))
+      repeatUntil(card.frame.midY < limit, times: 6) {
+        start.press(forDuration: 0.08, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -110)), withVelocity: .slow,
+                    thenHoldForDuration: 0.15)
+      }
+    }
     card.tap()
     XCTAssertTrue(app.descendants(matching: .any)["v2-today-card-post"].waitForExistence(timeout: 5), "\(name): post missing")
     capture(app, name, dark: dark, screens: 4)
