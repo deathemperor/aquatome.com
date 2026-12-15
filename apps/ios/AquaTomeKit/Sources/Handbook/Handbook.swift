@@ -25,6 +25,8 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
   /// What's new on the site (Latest): its file's path ("/app/latest/vi.json"), where the language's site has the page;
   /// nil from one without it.
   public let latest: String?
+  /// Unsplash photo credits carried by the index (`AppIndex.credits`), keyed by photo URL.
+  public let credits: [String: PageDoc.Image.Credit]
 
   /// `video`: a series of video guides (its page lists them). `equipment`: a kind of kit (filters, lights), the site's
   /// /vi/thiet-bi/<category>/. `taxon`, `origin`: a taxon page (/vi/phan-loai/…) or an origin page (/vi/nguon-goc/…),
@@ -271,12 +273,16 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
       /// Where the fish is in `guideImg`.
       public var guideImgBox: PhotoBox?
       public var story: Story?
+      /// Optional short editorial card for Hôm nay's planned slot 3 (`AppCard`, docs/design/today-cards.md).
+      public var card: TodayCard?
 
-      public init(date: String, fish: String? = nil, img: String? = nil, guide: String? = nil, guideImg: String? = nil, story: Story? = nil) {
+      public init(date: String, fish: String? = nil, img: String? = nil, guide: String? = nil, guideImg: String? = nil,
+                  story: Story? = nil, card: TodayCard? = nil) {
         self.date = date; self.fish = fish; self.img = img; self.guide = guide; self.guideImg = guideImg; self.story = story
+        self.card = card
       }
 
-      enum CodingKeys: String, CodingKey { case date, fish, img, imgBox, guide, guideImg, guideImgBox, story }
+      enum CodingKeys: String, CodingKey { case date, fish, img, imgBox, guide, guideImg, guideImgBox, story, card }
 
       public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -284,6 +290,7 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
         date = try c.decode(String.self, forKey: .date)
         fish = read(.fish); img = read(.img); guide = read(.guide); guideImg = read(.guideImg); story = read(.story)
         imgBox = (read(.imgBox) as PhotoBox?)?.valid; guideImgBox = (read(.guideImgBox) as PhotoBox?)?.valid
+        card = read(.card)
       }
 
       /// A date as the calendar names it, on the reader's clock: always the Gregorian year, as a Thai phone's own
@@ -496,10 +503,11 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
   }
 
   public init(version: Int = 1, lang: String, items: [Item], home: Home? = nil, labels: Labels = Labels(), pages: [String: Int] = [:],
-              places: [Place] = [], telemetry: Bool = false, latest: String? = nil) {
+              places: [Place] = [], telemetry: Bool = false, latest: String? = nil, credits: [String: PageDoc.Image.Credit] = [:]) {
     self.version = version; self.lang = lang; self.items = items; self.home = home; self.labels = labels; self.pages = pages
     self.places = places; self.telemetry = telemetry
     self.latest = latest
+    self.credits = credits
   }
 
   /// The index format this app reads. A site that changes it on purpose bumps `version`; the app then keeps its copy.
@@ -535,6 +543,8 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
     self.places = places
     telemetry = ((try? c.decodeIfPresent(Bool.self, forKey: .telemetry)) ?? nil) ?? false
     latest = (try? c.decodeIfPresent(String.self, forKey: .latest)) ?? nil
+    let rawCredits = ((try? c.decodeIfPresent([String: Lenient<PageDoc.Image.Credit>].self, forKey: .credits)) ?? nil) ?? [:]
+    credits = rawCredits.compactMapValues(\.value)
   }
 
   public func encode(to encoder: any Encoder) throws {
@@ -548,10 +558,11 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
     if !places.isEmpty { try c.encode(places, forKey: .places) }
     if telemetry { try c.encode(telemetry, forKey: .telemetry) }
     try c.encodeIfPresent(latest, forKey: .latest)
+    if !credits.isEmpty { try c.encode(credits, forKey: .credits) }
   }
 
   // The copy kept on the phone writes `pages` alone: the kinds this app draws, already chosen.
-  private enum CodingKeys: String, CodingKey { case version, lang, items, home, labels, pages, shards, places, telemetry, latest }
+  private enum CodingKeys: String, CodingKey { case version, lang, items, home, labels, pages, shards, places, telemetry, latest, credits }
   private struct Skipped: Decodable { init(from decoder: any Decoder) {} }
   /// The kinds an app knowing `level` draws itself, of the site's `shards`, with their shard counts: those at that level
   /// or a lower one (protocols/page-vectors.json, `levels`).

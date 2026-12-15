@@ -135,7 +135,7 @@ public struct PageDoc: Sendable {
     /// A photo's credit: the line ("Ảnh: Aquarium Breeder"), its licence, the photo's own page. An Unsplash photo's line
     /// is "Ảnh: <name> trên Unsplash", with the name as the line writes it (`author`) and the photographer's Unsplash
     /// page (`authorUrl`), once the site's engine has it.
-    public struct Credit: Sendable {
+    public struct Credit: Codable, Sendable, Hashable {
       public let text: String
       public let licence: String
       public let url: String?
