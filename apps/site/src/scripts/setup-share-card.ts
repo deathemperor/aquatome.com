@@ -519,9 +519,12 @@ function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel,
       ctx.fillStyle = st.filterWarn ? C.cardinal : C.inkSoft
       ctx.fillText(st.filterPrefix, trackX, metaY)
       const pw = ctx.measureText(st.filterPrefix).width
+      const sep = ' · '
+      const sepW = ctx.measureText(sep).width
       ctx.fillStyle = C.inkSoft
-      const rest = ellipsize(` · ${st.advice}`, Math.max(40, innerW - pw), s => ctx.measureText(s).width)
-      ctx.fillText(rest, trackX + pw, metaY)
+      ctx.fillText(sep, trackX + pw, metaY)
+      const rest = ellipsize(st.advice, Math.max(40, innerW - pw - sepW), s => ctx.measureText(s).width)
+      ctx.fillText(rest, trackX + pw + sepW, metaY)
     } else {
       ctx.fillStyle = st.filterWarn ? C.cardinal : C.inkSoft
       metaLines.forEach((line, i) => ctx.fillText(line, trackX, metaY + i * metaLineH))
@@ -745,7 +748,7 @@ function drawTankVolumeCard(ctx: CanvasRenderingContext2D, m: TankVolumeCardMode
   // Fit proportional plan bounding box inside safe margins (≥24px clearance for dimension ticks on all sides).
   const safeLeft = PAD_X + (m.plan.dims.left ? 84 : 52)
   const safeRight = splitX - (m.plan.dims.right ? 94 : 44)
-  const safeTop = plateY + (m.plan.dims.top ? 92 : 64)
+  const safeTop = plateY + (m.plan.dims.top ? 104 : 68)
   const safeBottom = plateY + plateH - (m.plan.dims.bottom ? 92 : 66)
   const boxAvailW = Math.max(80, safeRight - safeLeft)
   const boxAvailH = Math.max(80, safeBottom - safeTop)

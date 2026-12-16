@@ -213,7 +213,7 @@ test('buildTankVolumeCardModel: box with water line, >19 mm glass warning, non-b
   })
   expect(inches.plan.dims.top).toBe('24 in')
   expect(inches.plan.dims.right).toBe('12 in')
-  expect(inches.elevation.heightLabel).toContain('14 in')
+  expect(inches.elevation.heightLabel).toContain('14\u00a0in')
   expect(inches.heroSecondary).toContain('288 in²')
 
   // Extreme aspect ratio is clamped to [0.25, 4.0] in plan and [0.35, 2.5] in elevation while preserving exact labels.
@@ -288,4 +288,16 @@ test('all four served languages translate share-card strings cleanly without mis
       expect(tv.metrics[0]!.kicker, lang).not.toBe('Nước thực tế')
     }
   }
+})
+
+test('wrapLines glues parentheses/punctuation and preserves non-breaking spaces for height labels', () => {
+  const w = (s: string) => s.length
+  const vi = wrapLines('Nước, kính & ~15% nền (chưa tủ)', 30, w, 'vi', 3)
+  expect(vi.every(line => !line.startsWith(')') && !line.endsWith('('))).toBe(true)
+
+  const id = wrapLines('Air, kaca & ~15% substrat (tanpa kabinet)', 27, w, 'id', 3)
+  expect(id).toEqual(['Air, kaca & ~15% substrat', '(tanpa kabinet)'])
+
+  const elev = wrapLines('Cao 36\u00a0cm', 6, w, 'vi', 2)
+  expect(elev).toEqual(['Cao', '36\u00a0cm'])
 })

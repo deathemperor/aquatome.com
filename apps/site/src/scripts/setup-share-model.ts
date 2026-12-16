@@ -28,18 +28,59 @@ export function tankVolumeFilename(shape: ShapeId): string {
   return `aquatome-the-tich-${slug || 'be'}.png`
 }
 
-/** Segment text into word-like tokens using Intl.Segmenter so spaceless Thai wraps at word boundaries. */
+const BREAK_SPACE = /^[ \t\r\n]+$/
+const OPEN_PUNCT = /^[([“«~]+$/
+const CLOSE_PUNCT = /^[)\].,;:!?”»%°]+$/
+
+/** Segment text into word-like tokens using Intl.Segmenter so spaceless Thai wraps at word boundaries without orphaning punctuation or non-breaking spaces. */
 function segmentTokens(text: string, lang: string): string[] {
+  let raw: string[]
   const Segmenter = (Intl as unknown as {
     Segmenter?: new (locale: string, opts: { granularity: 'word' }) => { segment(s: string): Iterable<{ segment: string }> }
   }).Segmenter
   if (typeof Segmenter === 'function') {
     try {
       const seg = new Segmenter(lang || 'vi', { granularity: 'word' })
-      return Array.from(seg.segment(text), s => s.segment)
-    } catch { /* fall through to regex split */ }
+      raw = Array.from(seg.segment(text), s => s.segment)
+    } catch {
+      raw = text.split(/([ \t\r\n]+)/).filter(Boolean)
+    }
+  } else {
+    raw = text.split(/([ \t\r\n]+)/).filter(Boolean)
   }
-  return text.split(/(\s+)/).filter(Boolean)
+
+  // Pass 1: glue non-breaking spaces (\u00a0) with surrounding tokens and attach closing punctuation to preceding token.
+  const pass1: string[] = []
+  for (let i = 0; i < raw.length; i++) {
+    const tok = raw[i]!
+    if (tok === '\u00a0') {
+      const next = raw[i + 1]
+      if (pass1.length && !BREAK_SPACE.test(pass1.at(-1)!)) {
+        pass1[pass1.length - 1] += tok + (next && !BREAK_SPACE.test(next) ? (i++, next) : '')
+      } else if (next && !BREAK_SPACE.test(next)) {
+        i++
+        pass1.push(tok + next)
+      } else {
+        pass1.push(tok)
+      }
+    } else if (CLOSE_PUNCT.test(tok) && pass1.length && !BREAK_SPACE.test(pass1.at(-1)!)) {
+      pass1[pass1.length - 1] += tok
+    } else {
+      pass1.push(tok)
+    }
+  }
+
+  // Pass 2: attach opening punctuation (`(`, `[`, `~`, quotes) to the following non-space token.
+  const out: string[] = []
+  for (let i = 0; i < pass1.length; i++) {
+    const tok = pass1[i]!
+    if (OPEN_PUNCT.test(tok) && i + 1 < pass1.length && !BREAK_SPACE.test(pass1[i + 1]!)) {
+      pass1[i + 1] = tok + pass1[i + 1]!
+    } else {
+      out.push(tok)
+    }
+  }
+  return out
 }
 
 /** Truncate a single line with trailing ellipsis so `measure(result) <= maxWidth`. */
@@ -68,14 +109,14 @@ export function wrapLines(
   lang = 'vi',
   maxLines?: number,
 ): string[] {
-  const clean = text.replace(/\s+/g, ' ').trim()
+  const clean = text.replace(/[ \t\r\n]+/g, ' ').trim()
   if (!clean) return []
   const tokens = segmentTokens(clean, lang)
   const lines: string[] = []
   let cur = ''
 
   const pushToken = (tok: string) => {
-    const isSpace = /^\s+$/.test(tok)
+    const isSpace = BREAK_SPACE.test(tok)
     if (!cur && isSpace) return
     const next = cur + tok
     if (measure(next.trimEnd()) <= maxWidth) {
@@ -629,7 +670,7 @@ export function buildTankVolumeCardModel(input: TankVolumeCardInput): TankVolume
       fillFraction: hasCustomFill ? clamp(fillCm! / heightCm, 0.04, 0.98) : 0.94,
       hasCustomFill,
       ...(hasCustomFill ? { fillLabel: `${disp(fillCm!)} ${u}` } : {}),
-      heightLabel: ct('Cao {h} {unit}', { h: disp(heightCm), unit: u }),
+      heightLabel: ct('Cao {h} {unit}', { h: disp(heightCm), unit: u }).replace(/ (\S+)$/, '\u00a0$1'),
       caption: hasCustomFill
         ? ct('Mực nước {fill} / {h} {unit}', { fill: disp(fillCm!), h: disp(heightCm), unit: u })
         : ct('Mực nước đầy ({h} {unit})', { h: disp(heightCm), unit: u }),
