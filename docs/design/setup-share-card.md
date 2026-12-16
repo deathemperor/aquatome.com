@@ -35,7 +35,7 @@ Exported PNGs **always** render on the warm light field-handbook palette—even 
 
 ### Typography & grid
 
-- **Fonts:** Wait briefly for `document.fonts.ready` (with a `400 ms` timeout so offline or slow loads never block export), then draw with the page's loaded `'Newsreader Variable', Georgia, serif` (bold `700`) for wordmark, verdict headline, and hero volume numbers, and `'Be Vietnam Pro', system-ui, sans-serif` (with tabular numerals) for labels, water figures, species names, and dimensions.
+- **Fonts:** Wait briefly for `document.fonts.ready` (with a `400 ms` timeout so offline or slow loads never block export), then draw with the page's loaded `'Newsreader Variable', Georgia, serif` (bold `700`, native in its `200–800` axis) for wordmark, verdict headline, and hero volume numbers, and `'Be Vietnam Pro', system-ui, sans-serif` (weights `400`, `500`, and `600`—the three weights registered in `fonts-vi.css`—using `600` for bold sans labels so browsers never synthesize faux-bold over stacked Vietnamese/Thai diacritics; align numeric columns by layout rather than relying on CSS `tabular-nums`, which Canvas 2D `ctx.font` ignores on detached canvases).
 - **Diacritics & four languages (`vi`, `id`, `th`, `ms`):** Keep line height `≥ 1.35×` and generous vertical cell padding so Vietnamese stacked marks (`ế`, `ộ`, `ử`, `ặ`) and Thai tone/vowel marks (`ằ`, `ี้`, `ื้`) never clip. Wrap long strings with `Intl.Segmenter(lang, { granularity: 'word' })` (falling back to whitespace/character wrapping) so spaceless Thai text breaks cleanly at word boundaries.
 - **Outer frame:** `48 px` horizontal padding (`984 px` inner measure), `44 px` top padding, `36 px` bottom padding, `22 px` vertical spacing between sections, `20 px` card radius (`16 px` inner cells, `14 px` count pills).
 
@@ -43,7 +43,7 @@ Exported PNGs **always** render on the warm light field-handbook palette—even 
 
 - **Header (`68 px` height, `1 px #d9d0bd` bottom rule):**
   - Left: Same-origin `/favicon.png` mark (`48 × 48 px`, rounded `12 px`; if offline/load fails, draw a simple inline vector leaf-fish silhouette in `#1d5b60`—never throw or abort export) beside `AquaTome` wordmark (`38 px` Newsreader bold).
-  - Right: Tracked uppercase tool kicker (`19 px`, `700`, `0.07em`, `#4d5a52`) — localized equivalent of `KIỂM TRA CÁ NUÔI CHUNG` or `THỂ TÍCH BỂ CÁ` — plus a rounded `#fbf8f1` shape pill (`Chữ nhật`, `Lục giác lưng phẳng`, etc.) on the tank-size card.
+  - Right: Tracked uppercase tool kicker (`19 px`, `600`, `0.07em`, `#4d5a52`) — localized equivalent of `KIỂM TRA CÁ NUÔI CHUNG` or `THỂ TÍCH BỂ CÁ` — plus a rounded `#fbf8f1` shape pill (`Chữ nhật`, `Lục giác lưng phẳng`, etc.) on the tank-size card.
 - **Footer (`58 px` height, `1 px #d9d0bd` top rule):**
   - Left: Clean localized path without protocol or query string, computed from `aquatome.com${location.pathname.replace(/\/$/, '')}` (e.g. `aquatome.com/cong-cu/nuoi-chung`, `aquatome.com/id/alat/volume-akuarium`, `22 px` `600` `#2f6b4f`). **Never** print raw `?ca=...` or `?hinh=...` query strings or a QR code onto the card (the companion `Chép link` button and Web Share `url` carry the live interactive address).
   - Right: Localized handbook descriptor (`Cẩm nang cá cảnh & thủy sinh`, `20 px`, `#5f6b63`).
@@ -65,13 +65,13 @@ Sections render top to bottom inside the `984 px` measure, matching the live out
      - All species missing that field: `—` in `#5f6b63`.
 4. **Stocking meter panel (`#fbf8f1` plate):**
    - **Valid dimensions (`l > 0 && w > 0 && h > 0`) and ≥ 1 sized species:**
-     - Top line: left `{pct}% · {LEVEL[level][0]}` (`28 px` bold: `#2f6b4f` for `light`/`ok`, `#7d5b04` for `full`, `#a0522d` for `over`); right `Bể {l} × {w} × {h} cm · ~{water} lít nước` (`21 px`, `#4d5a52`).
+     - Top line: left `{pct}% · {LEVEL[level][0]}` (`28 px` `600`: `#2f6b4f` for `light`/`ok`, `#7d5b04` for `full`, `#a0522d` for `over`); right `Bể {l} × {w} × {h} cm · ~{water} lít nước` (`21 px`, `#4d5a52`).
      - Meter track (`18 px` tall, full inner width, pill radius): fill width `Math.min(100, percent / 1.5)%` (`#2f6b4f` / `#c9a227` / `#a0522d`) with a `4 px` `#1d2a22` vertical tick at `66.67%` (`100%` benchmark, matching `#st-out .meter`) and `100%` micro-label underneath.
-     - Meta line (`20 px`): when `tooShort` or `school` notes exist, show up to 2 short stocking warnings in `#a0522d` (`Cá đĩa cần bể dài từ 120 cm · Cá tứ vân cần bể dài từ 80 cm`); else show filter flow (`Lọc {flow} L/h ({turnover}×/giờ)`, turning `#a0522d` if `< 4×` or `> 10×`) + concise `LEVEL[level][1]` advice.
+     - Meta line (`20 px`): when `tooShort` or `school` notes exist, show up to 2 short stocking warnings in `#a0522d` (`Cá đĩa cần bể dài từ 120 cm · Cá tứ vân cần bể dài từ 80 cm`); else if filter `flow` is entered (`r.turnover !== undefined`), show `Lọc {flow} L/h ({turnover}×/giờ)` (turning `#a0522d` if `< 4×` or `> 10×`) + concise `LEVEL[level][1]` advice; when `flow` is omitted and no stocking warnings apply, omit the `Lọc … ·` prefix and show only `LEVEL[level][1]`.
    - **Invalid/empty dimensions:** Single compact muted line (`Chưa nhập kích thước bể`) — never draws `0%` or `NaN`.
    - **No species with `sizeCm`:** Single compact muted line (`Chưa có kích thước cá để ước mật độ`) — matches `tank-check.ts:101-103`.
 5. **Chosen species roster (`LOÀI TRONG BỂ (N)` left, `{sum} con` right):**
-   - **1–3 species → 1-column grouped plate** (`#fbf8f1` with `1 px #e7e0cf` inner dividers): Vietnamese name (`25 px` `600`), italic scientific name (`20 px` `#5f6b63`, omitted when `!sciBeside(name, scientificName)`), adult size (`{sizeCm} cm`, omitted when unknown), and right-aligned count pill `×{count}` (`23 px` `700` `#2f6b4f` on `#f3eee3` pill). For 1-species cards, also include `Đàn từ {schoolMin} con` and `Bể từ {tankCm} cm` when known, plus the subtle adult-size footnote below the plate.
+   - **1–3 species → 1-column grouped plate** (`#fbf8f1` with `1 px #e7e0cf` inner dividers): Vietnamese name (`25 px` `600`), italic scientific name (`20 px` `#5f6b63`, omitted when `!sciBeside(name, scientificName)`), adult size (`{sizeCm} cm`, omitted when unknown), and right-aligned count pill `×{count}` (`23 px` `600` `#2f6b4f` on `#f3eee3` pill). For 1-species cards, also include `Đàn từ {schoolMin} con` and `Bể từ {tankCm} cm` when known, plus the subtle adult-size footnote below the plate.
    - **4–6 species → 2-column × up to 3-row card grid** (`16 px` horizontal gap, `12 px` vertical gap, `484 px` cell width): single-line ellipsized Vietnamese name (`22 px` `600`), second line italic scientific name + `· {sizeCm} cm` (`18 px` `#5f6b63`), trailing `×{count}` pill. Guarantees all 6 species fit comfortably inside `1080 × 1080 px` with zero overlap or clipping.
 6. **Footer bar:** `aquatome.com/<localized-path>` + handbook tagline.
 
@@ -92,7 +92,7 @@ Sections render top to bottom inside the `984 px` measure, matching the live out
        - When `fill` is omitted (`đầy bể`): fill to `94%` rim margin with total height on the right (`Cao 45 cm`) and `Mực nước đầy (45 cm)` below.
 3. **Hero volume lockup:**
    - Primary line: Newsreader bold **`{litres} lít`** (`66 px` `#1d2a22`) + baseline-aligned **`({gallons} gallon Mỹ)`** (`28 px` `#4d5a52`).
-   - Secondary line: when `v.filled !== undefined`, **`Tới mực nước {fill} {unit}: {filled} lít`** (`25 px` `600` `#1d5b60`); otherwise `{SHAPES[id].name} · Diện tích đáy {area} cm²` (`22 px` `#5f6b63`).
+   - Secondary line: when `v.filled !== undefined`, **`Tới mực nước {fill} {unit}: {filled} lít`** (`25 px` `600` `#1d5b60`); otherwise `{SHAPES[id].name} · Diện tích đáy {area} cm²` (`22 px` `#5f6b63`; since `SHAPES[id].area(d)` always computes in `cm²`, when `unit === 'in'` keep `cm²` matched to the number or convert via `÷ 2.54²` to `in²`).
 4. **Adaptive metrics strip (`#fbf8f1` cards, zero empty slots):**
    - **Box shapes (`chu-nhat`, `lap-phuong`) with `glass.order != null` (`3` equal cards):**
      1. `Nước thực tế`: **`~{water} lít`** (`~{water} kg nước · 85% sau nền & đá lũa`, where `water = (v.filled ?? v.litres) * WATER_SHARE`).
@@ -110,7 +110,7 @@ Sections render top to bottom inside the `984 px` measure, matching the live out
 
 ## 4. On-page controls, interaction, and technical constraints
 
-- **Placement & styling:** Add a sibling secondary outline pill button **`Lưu ảnh`** *(draft; add localized `id`/`th`/`ms` strings and run `node apps/site/scripts/i18n-client.mjs`)* directly beside `Chép link` inside the existing `.copy-link` flex row on `/cong-cu/nuoi-chung/` and `/cong-cu/the-tich-be/` (above `SaveToTank`).
+- **Placement & styling:** Add an opt-in prop on `CopyLink.astro` (e.g. `shareImage?: boolean`, default `false` so `/cong-cu/du-toan-be/` stays unchanged without rendering an unwired button) to render a sibling secondary outline pill button **`Lưu ảnh`** *(draft; add localized `id`/`th`/`ms` strings and run `node apps/site/scripts/i18n-client.mjs`)* directly beside `Chép link` inside the existing `.copy-link` flex row on `/cong-cu/nuoi-chung/` and `/cong-cu/the-tich-be/` (above `SaveToTank`).
   - Matches `CopyLink.astro`'s exact pill geometry and theme tokens (`min-height: 2.75rem` / `44 px`, `border-radius: 999px`, `border: 1px solid var(--c-rule)`, `background: var(--c-plate)`, `color: var(--c-ink)`, `2px solid var(--c-focus)` on `:focus-visible`, `16 × 16` stroke image icon `aria-hidden="true"`).
   - Adapts automatically to Light (`#f3eee3` / `#fbf8f1`) and Dark (`#0b1a1e` / `#11262b` / `#6fd6be`) page modes.
   - Wraps cleanly (`flex-wrap: wrap`) on narrow `360 px` phones in longer Indonesian, Thai, and Malay labels with zero sideways scroll.
@@ -119,8 +119,8 @@ Sections render top to bottom inside the `984 px` measure, matching the live out
 - **Share & download behavior:**
   1. Guard against double clicks while rendering (`button.disabled = true` / `aria-busy="true"` until export settles).
   2. Export `1080 × 1080` PNG blob (`canvas.toBlob(cb, 'image/png')`) with sanitized ASCII filename `aquatome-nuoi-chung-{l}x{w}x{h}.png` (or `aquatome-nuoi-chung.png` without valid dims) and `aquatome-the-tich-{shape}.png`.
-  3. If `navigator.canShare?.({ files: [file] })` is true (mobile Safari / Android Chrome), call `navigator.share({ files: [file], title: document.title, url: location.href })`. Treat `AbortError` silently (clear status, no error); on any other share error, fall back to direct download.
-  4. Otherwise trigger `<a download>` via `URL.createObjectURL(blob)` (revoking the URL after dispatch) and announce **`Đã lưu ảnh`** *(draft)* in the shared polite `role="status"` region for `3 s` (clearing immediately if any input changes). If canvas/blob export fails, announce **`Không tạo được ảnh.`** *(draft)* in `--c-cardinal`.
+  3. If `navigator.canShare?.({ files: [file], title: document.title, url: location.href })` is true, call `navigator.share({ files: [file], title: document.title, url: location.href })`; else if `navigator.canShare?.({ files: [file] })` is true (browsers/Android targets that accept files without a combined URL), call `navigator.share({ files: [file], title: document.title })`. Treat `AbortError` silently (clear status, no error); on any other share error, fall back to direct download.
+  4. Otherwise trigger `<a download>` via `URL.createObjectURL(blob)` (revoking the URL after a short delay such as `setTimeout(..., 1000)` so Safari/Firefox never race download start) and announce **`Đã lưu ảnh`** *(draft)* in the shared polite `role="status"` region for `3 s` (clearing immediately if any input changes). If canvas/blob export fails, announce **`Không tạo được ảnh.`** *(draft)* in `--c-cardinal`, and ensure `initCopyLink`'s `reset()` clears that error class/style before subsequent `Đã chép` / `Đã lưu ảnh` announcements.
 
 ## 5. Verification and parity checklist
 
