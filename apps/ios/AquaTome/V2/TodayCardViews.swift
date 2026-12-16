@@ -27,6 +27,7 @@ struct TodayCardTile: View {
         if let photo = card.photo, !photoFailed {
           VStack(spacing: 0) {
             CardWholePhoto(src: photo.url, ground: colour, aspect: photo.clampedFeedAspect,
+                           minAspect: 4.0 / 3.0, maxAspect: 16.0 / 10.0,
                            colour: { colour = $0 }, onFail: { photoFailed = true })
               .overlay(alignment: .bottom) {
                 LinearGradient(colors: [colour.opacity(0), colour], startPoint: .top, endPoint: .bottom)
@@ -75,8 +76,15 @@ struct TodayCardTile: View {
             if let event = card.event {
               Text(verbatim: event.pillText())
                 .font(.footnote.weight(.semibold))
-                .padding(.horizontal, 12).padding(.vertical, 6)
-                .background(Capsule().fill(.white.opacity(0.16)))
+                .padding(.horizontal, size.isAccessibilitySize ? 14 : 12)
+                .padding(.vertical, size.isAccessibilitySize ? 10 : 6)
+                .background {
+                  if size.isAccessibilitySize {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.16))
+                  } else {
+                    Capsule().fill(.white.opacity(0.16))
+                  }
+                }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -212,6 +220,8 @@ struct TodayCardPostView: View {
         PostBack(appearance: .init(backed: needsHeaderContrast, scrolled: scrolled, titleVisible: titleGone))
           .frame(width: 0, height: 0)
       }
+      CardStatusBar(lightContent: !scrolled && scheme == .light)
+        .frame(width: 0, height: 0)
     }
     .navigationDestination(item: $onSite) { WebScreen(url: $0).v2ClearOfTheFade().v2InPost(inPost) }
     .ownerScreen("card \(card.id)")
@@ -222,6 +232,7 @@ struct TodayCardPostView: View {
     if let photo = card.photo, !photoFailed {
       VStack(alignment: .leading, spacing: 0) {
         CardWholePhoto(src: photo.url, ground: colour, aspect: min(max(photo.aspectRatio, 0.75), 2.0),
+                       minAspect: 0.75, maxAspect: 2.0,
                        colour: { colour = $0 }, onFail: { photoFailed = true })
           .onGeometryChange(for: Bool.self) { [barFoot] in $0.frame(in: .scrollView).maxY < barFoot } action: { scrolled = $0 }
         VStack(alignment: .leading, spacing: 8) {
@@ -335,6 +346,7 @@ struct TodayCardPostView: View {
       Text("Liên quan trong cẩm nang")
         .font(.footnote.weight(.semibold)).textCase(.uppercase).foregroundStyle(.secondary)
         .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("v2-card-related")
       VStack(spacing: 0) {
         ForEach(Array(aboutItems.enumerated()), id: \.element.path) { idx, item in
           if idx > 0 { Divider().padding(.leading, size.isAccessibilitySize ? 14 : 78) }
@@ -378,7 +390,6 @@ struct TodayCardPostView: View {
         RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5)
       }
     }
-    .accessibilityIdentifier("v2-card-related")
   }
 
   private var sourcesSection: some View {
@@ -386,13 +397,13 @@ struct TodayCardPostView: View {
       Text("Nguồn")
         .font(.footnote.weight(.semibold)).textCase(.uppercase).foregroundStyle(.secondary)
         .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("v2-card-sources")
       VStack(spacing: 8) {
         ForEach(Array(card.sources.enumerated()), id: \.offset) { _, source in
           sourceRow(source)
         }
       }
     }
-    .accessibilityIdentifier("v2-card-sources")
   }
 
   @ViewBuilder private func sourceRow(_ source: TodayCard.Source) -> some View {
@@ -511,6 +522,8 @@ private struct CardWholePhoto: View {
   let src: String
   let ground: Color
   let aspect: Double
+  let minAspect: Double
+  let maxAspect: Double
   var colour: ((Color) -> Void)?
   var onFail: (() -> Void)?
 
@@ -524,6 +537,17 @@ private struct CardWholePhoto: View {
     return PageImages.cached(V2Photo.full(src)) ?? PageImages.cached(src)
   }
 
+  /// Match the loaded image's own natural aspect ratio (clamped to `minAspect...maxAspect`), falling back to metadata
+  /// `aspect` while loading, so 4:3/3:2 photos sit edge-to-edge without unintended mat strips.
+  private var displayedAspect: Double {
+    let raw: Double = if let image, image.size.height > 0 {
+      Double(image.size.width / image.size.height)
+    } else {
+      aspect
+    }
+    return min(max(raw, minAspect), maxAspect)
+  }
+
   var body: some View {
     Rectangle().fill(ground)
       .overlay {
@@ -535,7 +559,7 @@ private struct CardWholePhoto: View {
             .transition(.opacity)
         }
       }
-      .aspectRatio(aspect, contentMode: .fit)
+      .aspectRatio(displayedAspect, contentMode: .fit)
       .clipped()
       .contentShape(.rect)
       .onGeometryChange(for: CGSize.self) { $0.size } action: { pixels = CGSize(width: $0.width * scale, height: $0.height * scale) }
@@ -563,4 +587,79 @@ private extension TodayCard.Theme {
   var topColor: Color { Color(red: top.r, green: top.g, blue: top.b) }
   var bottomColor: Color { Color(red: bottom.r, green: bottom.g, blue: bottom.b) }
   var gradient: LinearGradient { LinearGradient(colors: [topColor, bottomColor], startPoint: .topLeading, endPoint: .bottomTrailing) }
+}
+
+/// Keeps the system status bar light (`barStyle = .black`) while a dark photo or tinted card header is at the top in
+/// Light Mode, including on iOS 27 where a hidden toolbar background otherwise leaves the clock dark (`FishBackContrast`).
+private struct CardStatusBar: UIViewControllerRepresentable {
+  let lightContent: Bool
+
+  func makeUIViewController(context: Context) -> Holder { Holder(wantsLight: lightContent) }
+  func updateUIViewController(_ holder: Holder, context: Context) { holder.update(lightContent: lightContent) }
+  static func dismantleUIViewController(_ holder: Holder, coordinator: ()) { holder.restore() }
+
+  final class Holder: UIViewController {
+    private var wantsLight: Bool
+    private var visible = false
+    private weak var statusNavigation: UINavigationController?
+    private var originalBarStyle: UIBarStyle?
+
+    init(wantsLight: Bool) {
+      self.wantsLight = wantsLight
+      super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { nil }
+
+    override func viewWillAppear(_ animated: Bool) {
+      super.viewWillAppear(animated)
+      visible = true
+      apply()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+      super.viewDidAppear(animated)
+      visible = true
+      apply()
+      // SwiftUI applies `.toolbarBackground(.hidden)` after the push transition on iOS 27; re-apply on the next turn.
+      DispatchQueue.main.async { [weak self] in self?.apply() }
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+      super.viewWillDisappear(animated)
+      visible = false
+      restore()
+    }
+
+    func update(lightContent: Bool) {
+      wantsLight = lightContent
+      apply()
+    }
+
+    private func apply() {
+      guard visible, wantsLight else { restore(); return }
+      var screen: UIViewController = self
+      while let parent = screen.parent, !(parent is UINavigationController) { screen = parent }
+      guard let nav = screen.navigationController, nav.topViewController === screen else { return }
+      if statusNavigation !== nav {
+        restore()
+        statusNavigation = nav
+        originalBarStyle = nav.navigationBar.barStyle
+      }
+      if nav.navigationBar.barStyle != .black {
+        nav.navigationBar.barStyle = .black
+        nav.setNeedsStatusBarAppearanceUpdate()
+      }
+    }
+
+    func restore() {
+      if let nav = statusNavigation, let originalBarStyle {
+        if nav.navigationBar.barStyle == .black { nav.navigationBar.barStyle = originalBarStyle }
+        nav.setNeedsStatusBarAppearanceUpdate()
+      }
+      originalBarStyle = nil
+      statusNavigation = nil
+    }
+  }
 }

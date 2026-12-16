@@ -40,12 +40,25 @@ final class TodayCardsFlowTests: XCTestCase {
     let restored = app.buttons["v2-today-card-trivia"].firstMatch
     XCTAssertTrue(restored.waitForExistence(timeout: 5) && restored.isHittable, "✕ did not restore Hôm nay at the card's scroll position")
 
-    // Also verify left-edge swipe back from opened card post.
-    restored.tap()
-    XCTAssertTrue(app.descendants(matching: .any)["v2-today-card-post"].waitForExistence(timeout: 5))
-    let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
-    edge.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)), withVelocity: .default, thenHoldForDuration: 0.05)
-    XCTAssertTrue(restored.waitForExistence(timeout: 5) && restored.isHittable, "edge swipe back did not return to Hôm nay")
+    // Verify real interactive left-edge swipe back (animations on, using the repo's zero-hold `edgeSwipe` helper).
+    let swipeApp = launch(today: "2026-12-14", extra: ["-fixed-pictures"], animations: true)
+    let swipeCard = scrollClearOfTabBar(swipeApp, to: swipeApp.buttons["v2-today-card-trivia"].firstMatch)
+    XCTAssertTrue(swipeCard.waitForExistence(timeout: 5) && swipeCard.isHittable)
+    swipeCard.tap()
+    let post = swipeApp.descendants(matching: .any)["v2-today-card-post"].firstMatch
+    XCTAssertTrue(post.waitForExistence(timeout: 5))
+    edgeSwipe(swipeApp, .slow, at: 0.5)
+    XCTAssertTrue(post.waitForNonExistence(timeout: 5), "edge swipe back did not close card post")
+    XCTAssertTrue(swipeCard.waitForExistence(timeout: 5) && swipeCard.isHittable, "edge swipe back did not return to Hôm nay")
+
+    // Dark L: photo trivia card in feed and opened post (§6 required Dark L photo post).
+    let darkPhotoApp = launch(today: "2026-12-14", extra: ["-dark", "-fixed-pictures"])
+    let darkCard = scrollClearOfTabBar(darkPhotoApp, to: darkPhotoApp.buttons["v2-today-card-trivia"].firstMatch)
+    XCTAssertTrue(darkCard.waitForExistence(timeout: 5) && darkCard.isHittable, "Dark photo trivia card missing")
+    darkCard.tap()
+    XCTAssertTrue(darkPhotoApp.descendants(matching: .any)["v2-today-card-post"].waitForExistence(timeout: 5), "Dark photo post did not open")
+    XCTAssertTrue(darkPhotoApp.buttons["v2-card-about-row"].waitForExistence(timeout: 5), "Dark photo post about row missing")
+    capture(darkPhotoApp, "today-card-photo-post-dark")
   }
 
   func testEventNoPhotoCardAndPostInDarkAndAX5() {
@@ -73,24 +86,25 @@ final class TodayCardsFlowTests: XCTestCase {
     let axEvent = launch(today: "2026-12-15", extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
     let axEventCard = scrollClearOfTabBar(axEvent, to: axEvent.buttons["v2-today-card-event"].firstMatch)
     XCTAssertTrue(axEventCard.waitForExistence(timeout: 5) && axEventCard.isHittable, "AX5 event card missing")
+    capture(axEvent, "today-card-event-feed-ax5")
     axEventCard.tap()
     XCTAssertTrue(axEvent.descendants(matching: .any)["v2-card-event-meta"].waitForExistence(timeout: 5), "AX5 event metadata missing")
     capture(axEvent, "today-card-event-post-ax5")
   }
 
   func testRemainingTypesUnsplashCreditAndOfflinePhotoFallback() {
-    // New species, product, and trend words-only cards.
-    for (date, kindId, expectedTitle) in [
-      ("2026-12-16", "v2-today-card-new-species", "Cá sặc tí hon"),
-      ("2026-12-17", "v2-today-card-product", "Đèn Chihiros WRGB II Slim"),
-      ("2026-12-18", "v2-today-card-trend", "Bể nước đen lá bàng"),
+    // Event (Light L), new species, product, and trend words-only cards (§6 all five types).
+    for (date, kindId, expectedTitle, shot) in [
+      ("2026-12-15", "v2-today-card-event", "Triển lãm cá cảnh ở Kuala Lumpur", "today-card-event-feed-light"),
+      ("2026-12-16", "v2-today-card-new-species", "Cá sặc tí hon", "today-card-new-species-feed-light"),
+      ("2026-12-17", "v2-today-card-product", "Đèn Chihiros WRGB II Slim", "today-card-product-feed-light"),
+      ("2026-12-18", "v2-today-card-trend", "Bể nước đen lá bàng", "today-card-trend-feed-light"),
     ] {
       let app = launch(today: date)
       let card = scrollClearOfTabBar(app, to: app.buttons[kindId].firstMatch)
       XCTAssertTrue(card.waitForExistence(timeout: 5) && card.isHittable, "\(kindId) missing on \(date)")
       XCTAssertTrue(card.label.contains(expectedTitle))
-      if date == "2026-12-16" { capture(app, "today-card-new-species-feed-light") }
-      if date == "2026-12-17" { capture(app, "today-card-product-feed-light") }
+      capture(app, shot)
     }
 
     // Unsplash feed credit on Hôm nay card (§3A) and inside opened post (§4).
@@ -98,6 +112,7 @@ final class TodayCardsFlowTests: XCTestCase {
     let uCard = scrollClearOfTabBar(unsplashApp, to: unsplashApp.buttons["v2-today-card-trivia"].firstMatch)
     XCTAssertTrue(uCard.waitForExistence(timeout: 5) && uCard.isHittable, "Unsplash trivia card missing")
     XCTAssertTrue(uCard.label.contains("Ảnh: Minh Tran trên Unsplash"), "Unsplash feed credit missing on card: \(uCard.label)")
+    capture(unsplashApp, "today-card-unsplash-feed-light")
     uCard.tap()
     let uCredit = unsplashApp.staticTexts["v2-card-post-credit"]
     XCTAssertTrue(uCredit.waitForExistence(timeout: 5), "Unsplash credit missing in opened post")
@@ -110,11 +125,16 @@ final class TodayCardsFlowTests: XCTestCase {
     XCTAssertFalse(offlineApp.images["v2-photo-missing"].exists, "offline photo card must fall back to words-only with no missing-photo icon")
   }
 
-  private func launch(today: String, extra: [String] = []) -> XCUIApplication {
+  private func launch(today: String, extra: [String] = [], animations: Bool = false) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults",
                            "-fixed-handbook", "-today-cards", "-today", today] + extra
-    app.launchForFlow(.v2)
+    if animations {
+      app.launchArguments += ["-v2", Look.v2.rawValue]
+      app.launch()
+    } else {
+      app.launchForFlow(.v2)
+    }
     return app
   }
 
