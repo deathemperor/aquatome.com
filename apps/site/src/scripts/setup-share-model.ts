@@ -83,24 +83,75 @@ function segmentTokens(text: string, lang: string): string[] {
   return out
 }
 
-/** Truncate a single line with trailing ellipsis so `measure(result) <= maxWidth`. */
-export function ellipsize(text: string, maxWidth: number, measure: (s: string) => number): string {
+/** Split text into grapheme clusters so Thai/Vietnamese combining marks are never separated from their base character. */
+export function segmentGraphemes(text: string, lang = 'vi'): string[] {
+  const Segmenter = (Intl as unknown as {
+    Segmenter?: new (locale: string, opts: { granularity: 'grapheme' }) => { segment(s: string): Iterable<{ segment: string }> }
+  }).Segmenter
+  if (typeof Segmenter === 'function') {
+    try {
+      return Array.from(new Segmenter(lang || 'vi', { granularity: 'grapheme' }).segment(text), s => s.segment)
+    } catch { /* fall through */ }
+  }
+  return Array.from(text)
+}
+
+const cleanEllipsisEdge = (s: string) => s.trimEnd().replace(/[,;:\s([—–-]+$/, '')
+
+/**
+ * Truncate a single line with trailing ellipsis so `measure(result) <= maxWidth`.
+ * Always respects grapheme clusters; when `opts.wordBoundary` is true, prefers trimming at the last word/segment
+ * boundary via `Intl.Segmenter` and strips trailing `,`/`;`/`:` before `…`.
+ */
+export function ellipsize(
+  text: string,
+  maxWidth: number,
+  measure: (s: string) => number,
+  lang = 'vi',
+  opts?: { wordBoundary?: boolean },
+): string {
   const trimmed = text.trim()
   if (measure(trimmed) <= maxWidth) return trimmed
-  const chars = Array.from(trimmed)
-  let lo = 0, hi = chars.length
+
+  if (opts?.wordBoundary) {
+    const tokens = segmentTokens(trimmed, lang)
+    let acc = ''
+    let best = ''
+    for (const tok of tokens) {
+      const next = acc + tok
+      if (BREAK_SPACE.test(tok)) {
+        acc = next
+        continue
+      }
+      const base = cleanEllipsisEdge(next)
+      if (!base) { acc = next; continue }
+      const cand = `${base}…`
+      if (measure(cand) <= maxWidth) {
+        acc = next
+        if (!/^[•\-–—]+$/.test(base)) best = cand
+      } else {
+        break
+      }
+    }
+    if (best) return best
+  }
+
+  const clusters = segmentGraphemes(trimmed, lang)
+  let lo = 0, hi = clusters.length
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1
-    const cand = `${chars.slice(0, mid).join('').trimEnd()}…`
+    const base = cleanEllipsisEdge(clusters.slice(0, mid).join(''))
+    const cand = base ? `${base}…` : '…'
     if (measure(cand) <= maxWidth) lo = mid
     else hi = mid - 1
   }
-  return lo > 0 ? `${chars.slice(0, lo).join('').trimEnd()}…` : '…'
+  const base = lo > 0 ? cleanEllipsisEdge(clusters.slice(0, lo).join('')) : ''
+  return base ? `${base}…` : '…'
 }
 
 /**
  * Wrap text into lines fitting `maxWidth`, breaking at word boundaries via `Intl.Segmenter`
- * and falling back to character breaks for single tokens wider than `maxWidth`.
+ * and falling back to grapheme-cluster breaks for single tokens wider than `maxWidth`.
  */
 export function wrapLines(
   text: string,
@@ -128,10 +179,10 @@ export function wrapLines(
       cur = isSpace ? '' : tok
       if (measure(cur.trimEnd()) <= maxWidth) return
     }
-    // Single token wider than maxWidth: break by code points.
-    const chars = Array.from(cur.trimStart())
+    // Single token wider than maxWidth: break by grapheme clusters so combining marks stay attached.
+    const clusters = segmentGraphemes(cur.trimStart(), lang)
     cur = ''
-    for (const ch of chars) {
+    for (const ch of clusters) {
       if (cur && measure(cur + ch) > maxWidth) {
         lines.push(cur)
         cur = ch
@@ -147,14 +198,75 @@ export function wrapLines(
   if (maxLines && lines.length > maxLines) {
     const kept = lines.slice(0, maxLines)
     const rest = lines.slice(maxLines - 1).join(' ')
-    kept[maxLines - 1] = ellipsize(rest, maxWidth, measure)
+    kept[maxLines - 1] = ellipsize(rest, maxWidth, measure, lang, { wordBoundary: true })
     return kept
   }
   return lines
 }
 
+/**
+ * Compute vertical metrics for the fish-mates card so worst-case dense 6-species setups
+ * (2-line verdict headline + 2 bullets + missing-data note + 2-line stocking warnings)
+ * compact spacing cleanly and keep grid cells >= 78 px tall with comfortable diacritic line-height.
+ */
+export function computeTankMatesVerticalLayout(params: {
+  headLines: number
+  bodyLines: number
+  hasMissingNote: boolean
+  stockingKind: 'meter' | 'note'
+  metaLines: number
+  rosterLayout: 'list' | 'grid'
+  rosterCount: number
+  hasFootnote: boolean
+}) {
+  const HEADER_BOTTOM = 44 + 68 // 112
+  const FOOTER_TOP = 986
+  const rows = params.rosterLayout === 'grid' ? Math.ceil(params.rosterCount / 2) : params.rosterCount
+
+  const calc = (compact: boolean) => {
+    const secGap = compact ? 14 : 22
+    const vPadY = compact ? 16 : 22
+    const headLineH = compact ? 35 : 38
+    const bodyGap = compact ? 6 : 8
+    const bodyLineH = compact ? 27 : 30
+    const vHeight = vPadY * 2 + params.headLines * headLineH + (params.bodyLines ? bodyGap + params.bodyLines * bodyLineH : 0)
+
+    const pH = params.hasMissingNote ? (compact ? 114 : 124) : (compact ? 104 : 108)
+
+    const stPadY = compact ? 16 : 22
+    const trackOffset = compact ? 38 : 46
+    const trackH = compact ? 16 : 18
+    const tickLabelOffset = compact ? 18 : 20
+    const metaOffset = compact ? 38 : 46
+    const metaLineH = compact ? 25 : 28
+    const stH = params.stockingKind === 'note'
+      ? (compact ? 68 : 76)
+      : compact
+        ? stPadY * 2 + trackOffset + trackH + metaOffset + Math.max(0, params.metaLines - 1) * metaLineH + 6
+        : stPadY * 2 + 34 + 16 + trackH + tickLabelOffset + 10 + params.metaLines * metaLineH
+
+    const rosterHeadH = compact ? 26 : 30
+    const gGapY = compact ? 10 : 12
+    const rosterTop = HEADER_BOTTOM + secGap + vHeight + secGap + pH + secGap + stH + secGap + rosterHeadH
+    const maxRosterBottom = FOOTER_TOP - secGap - (params.hasFootnote ? 34 : 0)
+    const availH = Math.max(96, maxRosterBottom - rosterTop)
+    const cellH = params.rosterLayout === 'grid'
+      ? Math.min(86, Math.floor((availH - gGapY * Math.max(0, rows - 1)) / Math.max(1, rows)))
+      : Math.min(92, Math.floor(availH / Math.max(1, rows)))
+    return {
+      compact, secGap, vPadY, headLineH, bodyGap, bodyLineH, vHeight,
+      pH, stPadY, trackOffset, trackH, tickLabelOffset, metaOffset, metaLineH, stH,
+      rosterHeadH, gGapY, availH, cellH,
+    }
+  }
+
+  const std = calc(false)
+  if (params.rosterLayout === 'grid' && rows === 3 && std.availH < 282) return calc(true)
+  return std
+}
+
 const cap = (s: string, lang: string) => (!s || /^pH\b/.test(s) ? s : s.charAt(0).toLocaleUpperCase(lang || 'vi') + s.slice(1))
-const withPeriod = (s: string) => (/[.!?…]$/.test(s) ? s : `${s}.`)
+const withPeriod = (s: string, lang: string) => (lang === 'th' || /[.!?…]$/.test(s) ? s : `${s}.`)
 
 export type TankMatesCardInput = {
   species: readonly { item: MateItem; count: number }[]
@@ -243,7 +355,7 @@ export function buildTankMatesCardModel(input: TankMatesCardInput): TankMatesCar
       verdict = {
         tone: 'yes',
         head: v.head,
-        bullets: [withPeriod(cap(v.reasons[0] ?? '', lang))],
+        bullets: [withPeriod(cap(v.reasons[0] ?? '', lang), lang)],
         moreCount: 0,
         moreSuffix: '',
       }
@@ -261,7 +373,7 @@ export function buildTankMatesCardModel(input: TankMatesCardInput): TankMatesCar
         }
       }
       const moreCount = Math.max(0, unique.length - 2)
-      const bullets = unique.slice(0, 2).map((line, i) => (i === 1 && moreCount > 0 ? line.replace(/\.$/, '') : withPeriod(line)))
+      const bullets = unique.slice(0, 2).map((line, i) => (i === 1 && moreCount > 0 ? line.replace(/\.$/, '') : withPeriod(line, lang)))
       verdict = {
         tone: v.level,
         head: v.head,
@@ -550,7 +662,7 @@ export function buildTankVolumeCardModel(input: TankVolumeCardInput): TankVolume
       dims = { top: `${disp(cm.l!)} ${u}`, right: `${disp(cm.w!)} ${u}` }
       planCaption = ct('Đáy {l} × {w} {unit} ({area} {areaUnit})', { l: disp(cm.l!), w: disp(cm.w!), unit: u, area: areaDisp, areaUnit })
       primaryDims = `${disp(cm.l!)} × ${disp(cm.w!)} × ${disp(cm.h!)} ${u}`
-      secondaryDims = shapeName
+      secondaryDims = `${ct('Dài')} ${disp(cm.l!)} ${u} · ${ct('Rộng')} ${disp(cm.w!)} ${u}`
       break
     }
     case 'goc-ngu-giac': {
@@ -574,7 +686,7 @@ export function buildTankVolumeCardModel(input: TankVolumeCardInput): TankVolume
       dims = { top: `${disp(cm.l1!)} ${u}`, left: `${disp(cm.l2!)} ${u}`, right: `${disp(cm.w1!)}`, rightSpan: [0, ry], bottom: `${disp(cm.w2!)}`, bottomSpan: [0, rx] }
       planCaption = `${disp(cm.l1!)} × ${disp(cm.w1!)} · ${disp(cm.l2!)} × ${disp(cm.w2!)} ${u} (${areaDisp} ${areaUnit})`
       primaryDims = `${disp(cm.l1!)} × ${disp(cm.l2!)} × ${disp(cm.h!)} ${u}`
-      secondaryDims = `${ct('Rộng nhánh 1')} ${disp(cm.w1!)} ${u} · ${ct('Rộng nhánh 2')} ${disp(cm.w2!)} ${u}`
+      secondaryDims = `${ct('Rộng nhánh 1')}: ${disp(cm.w1!)} ${u} · ${ct('Rộng nhánh 2')}: ${disp(cm.w2!)} ${u}`
       break
     }
     case 'goc-tam-giac': {
@@ -582,9 +694,9 @@ export function buildTankVolumeCardModel(input: TankVolumeCardInput): TankVolume
       rawPlanAspect = cm.a! / cm.b!
       geometry = { kind: 'polygon', points: [[0, 0], [1, 0], [0, 1]] }
       dims = { top: `${disp(cm.a!)} ${u}`, left: `${disp(cm.b!)} ${u}` }
-      planCaption = `${ct('Cạnh 1')} ${disp(cm.a!)} · ${ct('Cạnh 2')} ${disp(cm.b!)} ${u} (${areaDisp} ${areaUnit})`
+      planCaption = `${ct('Cạnh 1')}: ${disp(cm.a!)} · ${ct('Cạnh 2')}: ${disp(cm.b!)} ${u} (${areaDisp} ${areaUnit})`
       primaryDims = `${disp(cm.a!)} × ${disp(cm.b!)} × ${disp(cm.h!)} ${u}`
-      secondaryDims = `${ct('Cạnh 1')} ${disp(cm.a!)} ${u} · ${ct('Cạnh 2')} ${disp(cm.b!)} ${u}`
+      secondaryDims = `${ct('Cạnh 1')}: ${disp(cm.a!)} ${u} · ${ct('Cạnh 2')}: ${disp(cm.b!)} ${u}`
       break
     }
   }

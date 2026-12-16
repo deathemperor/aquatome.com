@@ -1,6 +1,7 @@
 import {
   buildTankMatesCardModel,
   buildTankVolumeCardModel,
+  computeTankMatesVerticalLayout,
   ellipsize,
   tankMatesFilename,
   tankVolumeFilename,
@@ -52,9 +53,10 @@ const C = {
 } as const
 
 const DISPLAY = "'Newsreader Variable', Georgia, 'Noto Serif Thai', 'Noto Sans Thai', Thonburi, 'Leelawadee UI', serif"
+const TH_DISPLAY = "'Noto Sans Thai', Thonburi, 'Leelawadee UI', 'Be Vietnam Pro', system-ui, sans-serif"
 const SANS = "'Be Vietnam Pro', 'Noto Sans Thai', Thonburi, 'Leelawadee UI', system-ui, sans-serif"
 
-const displayFont = (size: number, weight: 700 = 700, style: 'normal' | 'italic' = 'normal') => `${style} ${weight} ${size}px ${DISPLAY}`
+const displayFont = (size: number, lang = 'vi', weight: 700 = 700, style: 'normal' | 'italic' = 'normal') => `${style} ${weight} ${size}px ${lang === 'th' ? TH_DISPLAY : DISPLAY}`
 const sansFont = (size: number, weight: 400 | 500 | 600 = 400, style: 'normal' | 'italic' = 'normal') => `${style} ${weight} ${size}px ${SANS}`
 
 function rrect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -123,7 +125,7 @@ function drawKicker(
   ctx.textBaseline = 'alphabetic'
   ctx.textAlign = align
   if (useTracking) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0.07em'
-  const out = maxWidth ? ellipsize(text, maxWidth, s => ctx.measureText(s).width) : text
+  const out = maxWidth ? ellipsize(text, maxWidth, s => ctx.measureText(s).width, lang) : text
   ctx.fillText(out, x, y)
   ctx.restore()
 }
@@ -221,7 +223,7 @@ function drawFrame(
     ctx.font = sansFont(18, 600)
     const pillPadX = 16
     const maxPillW = Math.min(300, rightEdge - wordEndX - 180)
-    const label = ellipsize(shapePill, Math.max(80, maxPillW - pillPadX * 2), s => ctx.measureText(s).width)
+    const label = ellipsize(shapePill, Math.max(80, maxPillW - pillPadX * 2), s => ctx.measureText(s).width, lang)
     const pillW = Math.ceil(ctx.measureText(label).width) + pillPadX * 2
     const pillH = 38
     const pillX = rightEdge - pillW
@@ -261,14 +263,14 @@ function drawFrame(
   ctx.font = sansFont(20, 400)
   ctx.fillStyle = C.inkFaint
   ctx.textAlign = 'right'
-  const tagText = ellipsize(footerTagline, MEASURE * 0.45, s => ctx.measureText(s).width)
+  const tagText = ellipsize(footerTagline, MEASURE * 0.45, s => ctx.measureText(s).width, lang)
   const tagW = ctx.measureText(tagText).width
   ctx.fillText(tagText, PAD_X + MEASURE, footerY)
 
   ctx.font = sansFont(22, 600)
   ctx.fillStyle = C.moss
   ctx.textAlign = 'left'
-  const pathText = ellipsize(footerPath, MEASURE - tagW - 24, s => ctx.measureText(s).width)
+  const pathText = ellipsize(footerPath, MEASURE - tagW - 24, s => ctx.measureText(s).width, lang)
   ctx.fillText(pathText, PAD_X, footerY)
 }
 
@@ -345,9 +347,7 @@ function drawVerdictIcon(ctx: CanvasRenderingContext2D, tone: TankMatesCardModel
 function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel, mark: HTMLImageElement | null) {
   drawFrame(ctx, mark, m.lang, m.kicker, m.footerPath, m.footerTagline)
 
-  let y = PAD_TOP + HEADER_H + GAP // 134
-
-  // 1. Verdict banner.
+  // Measure verdict & stocking line counts up front so dense 6-species cards compact spacing cleanly.
   const vStyle = m.verdict.tone === 'yes'
     ? { fill: C.mossFill, border: C.mossBorder, head: C.moss, icon: C.moss }
     : m.verdict.tone === 'no' || m.verdict.tone === 'care'
@@ -357,13 +357,11 @@ function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel,
         : { fill: C.plate, border: C.rule, head: C.ink, icon: C.teal }
 
   const vPadX = 28
-  const vPadY = 22
   const textX = PAD_X + vPadX + 32 + 14
   const textMaxW = PAD_X + MEASURE - vPadX - textX
 
-  ctx.font = displayFont(31)
+  ctx.font = displayFont(31, m.lang)
   const headLines = wrapLines(m.verdict.head, textMaxW, s => ctx.measureText(s).width, m.lang, 2)
-  const headLineH = 38
 
   ctx.font = sansFont(21, 400)
   const bodyLines: { text: string; suffix?: string }[] = []
@@ -378,29 +376,56 @@ function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel,
         bodyLines.push({ text: l })
       }
     } else if (bulletCount >= 2) {
-      bodyLines.push({ text: ellipsize(`• ${m.verdict.bullets[0]!}`, textMaxW, s => ctx.measureText(s).width) })
+      bodyLines.push({ text: ellipsize(`• ${m.verdict.bullets[0]!}`, textMaxW, s => ctx.measureText(s).width, m.lang, { wordBoundary: true }) })
       const suffix = m.verdict.moreSuffix ? ` ${m.verdict.moreSuffix}` : ''
       const suffixW = suffix ? ctx.measureText(suffix).width : 0
-      const line2 = ellipsize(`• ${m.verdict.bullets[1]!}`, Math.max(120, textMaxW - suffixW), s => ctx.measureText(s).width)
+      const line2 = ellipsize(`• ${m.verdict.bullets[1]!}`, Math.max(120, textMaxW - suffixW), s => ctx.measureText(s).width, m.lang, { wordBoundary: true })
       bodyLines.push({ text: line2, ...(suffix ? { suffix } : {}) })
     }
   }
-  const bodyLineH = 30
-  const vHeight = vPadY * 2 + headLines.length * headLineH + (bodyLines.length ? 8 + bodyLines.length * bodyLineH : 0)
 
-  fillStrokeRRect(ctx, PAD_X, y, MEASURE, vHeight, 20, vStyle.fill, vStyle.border, 1.5)
-  drawVerdictIcon(ctx, m.verdict.tone, PAD_X + vPadX + 16, y + vPadY + 18, vStyle.icon)
+  const hasMissingNote = m.params.some(p => p.missingNote)
+  const stPadX = 26
+  const innerW = MEASURE - stPadX * 2
+  let metaLines: string[] = []
+  if (m.stocking.kind === 'meter') {
+    const st = m.stocking
+    const metaText = st.warnings.length
+      ? st.warnings.join(' · ')
+      : st.filterPrefix
+        ? `${st.filterPrefix} · ${st.advice}`
+        : st.advice
+    ctx.font = sansFont(19, 400)
+    metaLines = wrapLines(metaText, innerW, s => ctx.measureText(s).width, m.lang, 2)
+  }
+
+  const L = computeTankMatesVerticalLayout({
+    headLines: headLines.length,
+    bodyLines: bodyLines.length,
+    hasMissingNote,
+    stockingKind: m.stocking.kind,
+    metaLines: metaLines.length,
+    rosterLayout: m.rosterLayout,
+    rosterCount: m.roster.length,
+    hasFootnote: Boolean(m.singleFootnote),
+  })
+
+  let y = PAD_TOP + HEADER_H + L.secGap
+
+  // 1. Verdict banner.
+  fillStrokeRRect(ctx, PAD_X, y, MEASURE, L.vHeight, 20, vStyle.fill, vStyle.border, 1.5)
+  drawVerdictIcon(ctx, m.verdict.tone, PAD_X + vPadX + 16, y + L.vPadY + 18, vStyle.icon)
 
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
-  ctx.font = displayFont(31)
+  ctx.font = displayFont(31, m.lang)
   ctx.fillStyle = vStyle.head
-  headLines.forEach((line, i) => ctx.fillText(line, textX, y + vPadY + 28 + i * headLineH))
+  headLines.forEach((line, i) => ctx.fillText(line, textX, y + L.vPadY + 28 + i * L.headLineH))
 
   ctx.font = sansFont(21, 400)
-  const bodyStartY = y + vPadY + headLines.length * headLineH + 28
+  const bodyStartY = y + L.vPadY + headLines.length * L.headLineH + (L.compact ? 25 : 28)
   bodyLines.forEach((line, i) => {
-    const ly = bodyStartY + i * bodyLineH
+    const ly = bodyStartY + i * L.bodyLineH
     ctx.fillStyle = C.ink
     ctx.fillText(line.text, textX, ly)
     if (line.suffix) {
@@ -410,13 +435,12 @@ function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel,
     }
   })
 
-  y += vHeight + GAP
+  y += L.vHeight + L.secGap
 
   // 2. Shared water parameters strip (3 equal cards).
   const pGap = 16
   const pW = (MEASURE - pGap * 2) / 3
-  const hasMissingNote = m.params.some(p => p.missingNote)
-  const pH = hasMissingNote ? 124 : 108
+  const pH = L.pH
 
   m.params.forEach((p, idx) => {
     const px = PAD_X + idx * (pW + pGap)
@@ -425,48 +449,37 @@ function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel,
 
     ctx.font = sansFont(16, 600)
     ctx.fillStyle = C.inkFaint
-    drawKicker(ctx, p.label, px + 22, y + 36, m.lang, 'left', pW - 44)
+    drawKicker(ctx, p.label, px + 22, y + (L.compact ? 32 : 36), m.lang, 'left', pW - 44)
 
     const valColor = p.state === 'ok' ? C.moss : p.state === 'conflict' ? C.cardinal : C.inkFaint
     fitFontSize(ctx, p.value, pW - 44, s => sansFont(s, 600), 28, 20)
     ctx.fillStyle = valColor
     ctx.textAlign = 'left'
     ctx.textBaseline = 'alphabetic'
-    ctx.fillText(p.value, px + 22, y + 78)
+    ctx.fillText(p.value, px + 22, y + (L.compact ? 70 : 78))
 
     if (p.missingNote) {
       ctx.font = sansFont(17, 400)
       ctx.fillStyle = C.inkFaint
-      ctx.fillText(ellipsize(p.missingNote, pW - 44, s => ctx.measureText(s).width), px + 22, y + 106)
+      ctx.fillText(ellipsize(p.missingNote, pW - 44, s => ctx.measureText(s).width, m.lang), px + 22, y + (L.compact ? 98 : 106))
     }
   })
 
-  y += pH + GAP
+  y += pH + L.secGap
 
   // 3. Stocking meter panel.
   if (m.stocking.kind === 'note') {
-    const stH = 76
+    const stH = L.stH
     fillStrokeRRect(ctx, PAD_X, y, MEASURE, stH, 20, C.plate, C.rule, 1)
     ctx.font = sansFont(21, 400)
     ctx.fillStyle = C.inkFaint
     ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
-    ctx.fillText(ellipsize(m.stocking.text, MEASURE - 52, s => ctx.measureText(s).width), PAD_X + 26, y + stH / 2 + 1)
-    y += stH + GAP
+    ctx.fillText(ellipsize(m.stocking.text, MEASURE - 52, s => ctx.measureText(s).width, m.lang), PAD_X + 26, y + stH / 2 + 1)
+    y += stH + L.secGap
   } else {
     const st = m.stocking
-    const stPadX = 26
-    const stPadY = 22
-    const innerW = MEASURE - stPadX * 2
-    const metaText = st.warnings.length
-      ? st.warnings.join(' · ')
-      : st.filterPrefix
-        ? `${st.filterPrefix} · ${st.advice}`
-        : st.advice
-    ctx.font = sansFont(19, 400)
-    const metaLines = wrapLines(metaText, innerW, s => ctx.measureText(s).width, m.lang, 2)
-    const metaLineH = 28
-    const stH = stPadY * 2 + 34 + 16 + 18 + 20 + 10 + metaLines.length * metaLineH
+    const stH = L.stH
 
     fillStrokeRRect(ctx, PAD_X, y, MEASURE, stH, 20, C.plate, C.rule, 1)
 
@@ -477,20 +490,20 @@ function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel,
     ctx.font = sansFont(27, 600)
     ctx.fillStyle = toneColor
     ctx.textAlign = 'left'
-    const headStr = ellipsize(st.headline, innerW * 0.52, s => ctx.measureText(s).width)
+    const headStr = ellipsize(st.headline, innerW * 0.52, s => ctx.measureText(s).width, m.lang)
     const headW = ctx.measureText(headStr).width
-    ctx.fillText(headStr, PAD_X + stPadX, y + stPadY + 24)
+    ctx.fillText(headStr, PAD_X + stPadX, y + L.stPadY + (L.compact ? 22 : 24))
 
     ctx.font = sansFont(20, 400)
     ctx.fillStyle = C.inkSoft
     ctx.textAlign = 'right'
-    const sumStr = ellipsize(st.tankSummary, innerW - headW - 20, s => ctx.measureText(s).width)
-    ctx.fillText(sumStr, PAD_X + MEASURE - stPadX, y + stPadY + 23)
+    const sumStr = ellipsize(st.tankSummary, innerW - headW - 20, s => ctx.measureText(s).width, m.lang)
+    ctx.fillText(sumStr, PAD_X + MEASURE - stPadX, y + L.stPadY + (L.compact ? 21 : 23))
 
     // Meter bar + 100% benchmark tick at 66.67%.
     const trackX = PAD_X + stPadX
-    const trackY = y + stPadY + 46
-    const trackH = 18
+    const trackY = y + L.stPadY + L.trackOffset
+    const trackH = L.trackH
     fillStrokeRRect(ctx, trackX, trackY, innerW, trackH, trackH / 2, C.trackBg, C.rule, 1)
 
     const fillW = st.fillRatio > 0 ? Math.max(trackH, innerW * st.fillRatio) : 0
@@ -505,15 +518,15 @@ function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel,
     ctx.fillStyle = C.inkSoft
     ctx.textAlign = 'center'
     ctx.textBaseline = 'alphabetic'
-    ctx.fillText('100%', tickX, trackY + trackH + 20)
+    ctx.fillText('100%', tickX, trackY + trackH + L.tickLabelOffset)
 
     // Meta line(s).
-    const metaY = trackY + trackH + 46
+    const metaY = trackY + trackH + L.metaOffset
     ctx.font = sansFont(19, 400)
     ctx.textAlign = 'left'
     if (st.warnings.length) {
       ctx.fillStyle = C.cardinal
-      metaLines.forEach((line, i) => ctx.fillText(line, trackX, metaY + i * metaLineH))
+      metaLines.forEach((line, i) => ctx.fillText(line, trackX, metaY + i * L.metaLineH))
     } else if (st.filterPrefix && metaLines.length > 0 && metaLines[0]!.startsWith(st.filterPrefix)) {
       ctx.fillStyle = st.filterWarn ? C.cardinal : C.inkSoft
       ctx.fillText(st.filterPrefix, trackX, metaY)
@@ -521,32 +534,30 @@ function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel,
       ctx.fillStyle = C.inkSoft
       const tail0 = metaLines[0]!.slice(st.filterPrefix.length)
       if (tail0) ctx.fillText(tail0, trackX + pw, metaY)
-      for (let i = 1; i < metaLines.length; i++) ctx.fillText(metaLines[i]!, trackX, metaY + i * metaLineH)
+      for (let i = 1; i < metaLines.length; i++) ctx.fillText(metaLines[i]!, trackX, metaY + i * L.metaLineH)
     } else {
       ctx.fillStyle = C.inkSoft
-      metaLines.forEach((line, i) => ctx.fillText(line, trackX, metaY + i * metaLineH))
+      metaLines.forEach((line, i) => ctx.fillText(line, trackX, metaY + i * L.metaLineH))
     }
 
-    y += stH + GAP
+    y += stH + L.secGap
   }
 
   // 4. Chosen species roster.
   ctx.font = sansFont(17, 600)
   ctx.fillStyle = C.inkFaint
-  drawKicker(ctx, m.rosterHeading, PAD_X, y + 18, m.lang, 'left', MEASURE * 0.7)
+  drawKicker(ctx, m.rosterHeading, PAD_X, y + 17, m.lang, 'left', MEASURE * 0.7)
 
   ctx.font = sansFont(20, 500)
   ctx.fillStyle = C.inkSoft
   ctx.textAlign = 'right'
   ctx.textBaseline = 'alphabetic'
-  ctx.fillText(m.rosterTotalLabel, PAD_X + MEASURE, y + 18)
+  ctx.fillText(m.rosterTotalLabel, PAD_X + MEASURE, y + 17)
 
-  y += 30
-  const maxRosterBottom = FOOTER_TOP - GAP - (m.singleFootnote ? 34 : 0)
-  const availH = Math.max(96, maxRosterBottom - y)
+  y += L.rosterHeadH
 
   if (m.rosterLayout === 'list') {
-    const rowH = Math.min(92, Math.floor(availH / Math.max(1, m.roster.length)))
+    const rowH = L.cellH
     const plateH = rowH * m.roster.length
     fillStrokeRRect(ctx, PAD_X, y, MEASURE, plateH, 20, C.plate, C.rule, 1)
 
@@ -590,10 +601,10 @@ function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel,
       ctx.font = sansFont(24, 600)
       ctx.fillStyle = C.ink
       const nameY = hasSub ? ry + Math.round(rowH * 0.44) : ry + Math.round(rowH * 0.58)
-      ctx.fillText(ellipsize(entry.name, nameMaxW, s => ctx.measureText(s).width), PAD_X + 24, nameY)
+      ctx.fillText(ellipsize(entry.name, nameMaxW, s => ctx.measureText(s).width, m.lang), PAD_X + 24, nameY)
 
       if (hasSub) {
-        drawRosterSubline(ctx, entry.sci, entry.detail, PAD_X + 24, ry + Math.round(rowH * 0.77), nameMaxW, 19)
+        drawRosterSubline(ctx, entry.sci, entry.detail, PAD_X + 24, ry + Math.round(rowH * 0.77), nameMaxW, 19, m.lang)
       }
     })
 
@@ -602,15 +613,14 @@ function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel,
       ctx.fillStyle = C.inkFaint
       ctx.textAlign = 'left'
       ctx.textBaseline = 'alphabetic'
-      ctx.fillText(ellipsize(m.singleFootnote, MEASURE, s => ctx.measureText(s).width), PAD_X, y + plateH + 28)
+      ctx.fillText(ellipsize(m.singleFootnote, MEASURE, s => ctx.measureText(s).width, m.lang), PAD_X, y + plateH + 28)
     }
   } else {
     // 2-column × up to 3-row card grid (4–6 species).
     const gGapX = 16
-    const gGapY = 12
-    const rows = Math.ceil(m.roster.length / 2)
+    const gGapY = L.gGapY
     const cellW = (MEASURE - gGapX) / 2 // 484
-    const cellH = Math.min(86, Math.floor((availH - gGapY * (rows - 1)) / rows))
+    const cellH = L.cellH
 
     m.roster.forEach((entry, idx) => {
       const col = idx % 2
@@ -636,11 +646,11 @@ function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel,
       ctx.textBaseline = 'alphabetic'
       ctx.font = sansFont(21, 600)
       ctx.fillStyle = C.ink
-      const nameY = hasSub ? cy + Math.round(cellH * 0.44) : cy + Math.round(cellH * 0.58)
-      ctx.fillText(ellipsize(entry.name, maxW, s => ctx.measureText(s).width), cx + 20, nameY)
+      const nameY = hasSub ? cy + Math.round(cellH * 0.43) : cy + Math.round(cellH * 0.58)
+      ctx.fillText(ellipsize(entry.name, maxW, s => ctx.measureText(s).width, m.lang), cx + 20, nameY)
 
       if (hasSub) {
-        drawRosterSubline(ctx, entry.sci, entry.detail, cx + 20, cy + Math.round(cellH * 0.78), maxW, 17)
+        drawRosterSubline(ctx, entry.sci, entry.detail, cx + 20, cy + Math.round(cellH * 0.78), maxW, 17, m.lang)
       }
     })
   }
@@ -654,6 +664,7 @@ function drawRosterSubline(
   y: number,
   maxW: number,
   fontSize: number,
+  lang: string,
 ) {
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
@@ -672,19 +683,19 @@ function drawRosterSubline(
     } else {
       const detailBudget = Math.min(fullDetailW, Math.max(60, maxW * 0.55 - sepW))
       const sciBudget = Math.max(60, maxW - sepW - detailBudget)
-      const sciOut = ellipsize(sci, sciBudget, s => ctx.measureText(s).width)
+      const sciOut = ellipsize(sci, sciBudget, s => ctx.measureText(s).width, lang)
       const sciW = ctx.measureText(sciOut).width
       ctx.fillText(sciOut, x, y)
       ctx.font = sansFont(fontSize, 400, 'normal')
-      const detOut = ellipsize(detail, Math.max(40, maxW - sciW - sepW), s => ctx.measureText(s).width)
+      const detOut = ellipsize(detail, Math.max(40, maxW - sciW - sepW), s => ctx.measureText(s).width, lang)
       ctx.fillText(`${sep}${detOut}`, x + sciW, y)
     }
   } else if (sci) {
     ctx.font = sansFont(fontSize, 400, 'italic')
-    ctx.fillText(ellipsize(sci, maxW, s => ctx.measureText(s).width), x, y)
+    ctx.fillText(ellipsize(sci, maxW, s => ctx.measureText(s).width, lang), x, y)
   } else if (detail) {
     ctx.font = sansFont(fontSize, 400, 'normal')
-    ctx.fillText(ellipsize(detail, maxW, s => ctx.measureText(s).width), x, y)
+    ctx.fillText(ellipsize(detail, maxW, s => ctx.measureText(s).width, lang), x, y)
   }
 }
 
@@ -786,7 +797,7 @@ function drawTankVolumeCard(ctx: CanvasRenderingContext2D, m: TankVolumeCardMode
   const safeLeft = PAD_X + (m.plan.dims.left ? 84 : 52)
   const safeRight = splitX - (m.plan.dims.right ? 94 : 44)
   const safeTop = plateY + (m.plan.dims.top ? 104 : 68)
-  const safeBottom = plateY + plateH - (m.plan.dims.bottom ? 92 : 66)
+  const safeBottom = plateY + plateH - (m.plan.dims.bottom ? 108 : 66)
   const boxAvailW = Math.max(80, safeRight - safeLeft)
   const boxAvailH = Math.max(80, safeBottom - safeTop)
 
@@ -838,7 +849,7 @@ function drawTankVolumeCard(ctx: CanvasRenderingContext2D, m: TankVolumeCardMode
   ctx.restore()
 
   // External plan dimension ticks (≥24px outside glass stroke).
-  const CLEAR = 26
+  const CLEAR = 24
   if (m.plan.dims.top) drawDimH(ctx, px, px + drawW, py - CLEAR, m.plan.dims.top, true)
   if (m.plan.dims.right) {
     const [r0, r1] = m.plan.dims.rightSpan ?? [0, 1]
@@ -857,7 +868,7 @@ function drawTankVolumeCard(ctx: CanvasRenderingContext2D, m: TankVolumeCardMode
   ctx.fillStyle = C.inkFaint
   ctx.textAlign = 'center'
   ctx.textBaseline = 'alphabetic'
-  ctx.fillText(ellipsize(m.plan.caption, planPaneW - 36, s => ctx.measureText(s).width), PAD_X + planPaneW / 2, plateY + plateH - 22)
+  ctx.fillText(ellipsize(m.plan.caption, planPaneW - 36, s => ctx.measureText(s).width, m.lang), PAD_X + planPaneW / 2, plateY + plateH - 22)
 
   // Right pane: Front elevation.
   const elevPaneX = splitX
@@ -944,14 +955,14 @@ function drawTankVolumeCard(ctx: CanvasRenderingContext2D, m: TankVolumeCardMode
   ctx.fillStyle = C.inkFaint
   ctx.textAlign = 'center'
   ctx.textBaseline = 'alphabetic'
-  ctx.fillText(ellipsize(m.elevation.caption, elevPaneW - 36, s => ctx.measureText(s).width), elevPaneX + elevPaneW / 2, plateY + plateH - 22)
+  ctx.fillText(ellipsize(m.elevation.caption, elevPaneW - 36, s => ctx.measureText(s).width, m.lang), elevPaneX + elevPaneW / 2, plateY + plateH - 22)
 
   // 2. Hero volume lockup.
   const heroY = plateY + plateH + 74 // 616
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
-  const heroSize = fitFontSize(ctx, m.heroLitres, MEASURE * 0.62, s => displayFont(s), 66, 42)
-  ctx.font = displayFont(heroSize)
+  const heroSize = fitFontSize(ctx, m.heroLitres, MEASURE * 0.62, s => displayFont(s, m.lang), 66, 42)
+  ctx.font = displayFont(heroSize, m.lang)
   ctx.fillStyle = C.ink
   ctx.fillText(m.heroLitres, PAD_X, heroY)
   const litresW = ctx.measureText(m.heroLitres).width
@@ -964,7 +975,7 @@ function drawTankVolumeCard(ctx: CanvasRenderingContext2D, m: TankVolumeCardMode
 
   ctx.font = m.heroSecondaryAccent ? sansFont(24, 600) : sansFont(22, 400)
   ctx.fillStyle = m.heroSecondaryAccent ? C.teal : C.inkFaint
-  ctx.fillText(ellipsize(m.heroSecondary, MEASURE, s => ctx.measureText(s).width), PAD_X, heroY + 40)
+  ctx.fillText(ellipsize(m.heroSecondary, MEASURE, s => ctx.measureText(s).width, m.lang), PAD_X, heroY + 40)
 
   // 3. Adaptive metrics strip (3 equal cards for box, 2 equal cards for non-box).
   const mY = heroY + 66 // 682

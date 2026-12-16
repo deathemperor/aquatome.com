@@ -6,6 +6,9 @@ import {
   buildTankMatesCardModel,
   buildTankVolumeCardModel,
   cleanSharePath,
+  computeTankMatesVerticalLayout,
+  ellipsize,
+  segmentGraphemes,
   tankMatesFilename,
   tankVolumeFilename,
   wrapLines,
@@ -270,6 +273,13 @@ test('buildTankVolumeCardModel: box with water line, >19 mm glass warning, non-b
     if (id === 'chu-l') {
       expect(model.plan.dims.rightSpan).toEqual([0, 35 / 80])
       expect(model.plan.dims.bottomSpan).toEqual([0, 35 / 100])
+      expect(model.metrics[1]!.sub).toBe('Rộng nhánh 1: 35 cm · Rộng nhánh 2: 35 cm')
+    }
+    if (id === 'goc-tam-giac') {
+      expect(model.metrics[1]!.sub).toBe('Cạnh 1: 60 cm · Cạnh 2: 60 cm')
+    }
+    if (id === 'elip') {
+      expect(model.metrics[1]!.sub).toBe('Dài 80 cm · Rộng 40 cm')
     }
   }
 })
@@ -326,4 +336,59 @@ test('wrapLines glues parentheses/punctuation and preserves non-breaking spaces 
 
   const elev = wrapLines('Cao 36\u00a0cm', 6, w, 'vi', 2)
   expect(elev).toEqual(['Cao', '36\u00a0cm'])
+})
+
+test('ellipsize preserves grapheme clusters, trims verdict bullets at word boundaries, and omits Western period on Thai', () => {
+  const w = (s: string) => s.length
+  const idBullet = '• Ikan Diskus bisa memangsa Kardinal Tetra, Neon Tetra, Galaxy Rasbora, Chili Rasbora.'
+  const trimmed = ellipsize(idBullet, 62, w, 'id', { wordBoundary: true })
+  expect(trimmed).toBe('• Ikan Diskus bisa memangsa Kardinal Tetra, Neon Tetra…')
+  expect(trimmed).not.toMatch(/[,;:]…$/)
+
+  // Grapheme-safe truncation never detaches Thai combining marks from their base consonant.
+  const thaiLong = 'อัลโตแลมโปรโลกัส คอมเพรสซิเซปส์'
+  const originalClusters = segmentGraphemes(thaiLong, 'th')
+  for (let max = 6; max < originalClusters.length; max++) {
+    const out = ellipsize(thaiLong, max, s => segmentGraphemes(s, 'th').length, 'th')
+    expect(out.endsWith('…')).toBe(true)
+    const body = out.slice(0, -1)
+    expect(body).not.toMatch(/^[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/)
+    const keptClusters = segmentGraphemes(body, 'th')
+    expect(keptClusters).toEqual(originalClusters.slice(0, keptClusters.length))
+  }
+
+  // Thai verdict bullets never append a trailing Western period.
+  const thCt = translator('th')
+  const a = sp('ปลานีออน', 'Paracheirodon innesi', { tempC: { min: 20, max: 26 }, ph: { min: 6, max: 7 }, gh: { min: 1, max: 10 }, sizeCm: 4, temperament: 'peaceful' })
+  const b = sp('ปลาซิวหนูแดง', 'Boraras brigittae', { tempC: { min: 22, max: 26 }, ph: { min: 6, max: 7 }, gh: { min: 1, max: 10 }, sizeCm: 2, temperament: 'peaceful' })
+  const thYes = buildTankMatesCardModel({ species: [{ item: a, count: 10 }, { item: b, count: 10 }], tank: { l: 60, w: 30, h: 36 }, lang: 'th', pathname: '/th/tools/tank-mates/', ct: thCt })
+  expect(thYes.verdict.bullets[0]!.endsWith('.')).toBe(false)
+})
+
+test('computeTankMatesVerticalLayout compacts worst-case dense 6-species setups so cells stay >= 78 px tall', () => {
+  const worst = computeTankMatesVerticalLayout({
+    headLines: 2,
+    bodyLines: 2,
+    hasMissingNote: true,
+    stockingKind: 'meter',
+    metaLines: 2,
+    rosterLayout: 'grid',
+    rosterCount: 6,
+    hasFootnote: false,
+  })
+  expect(worst.compact).toBe(true)
+  expect(worst.cellH).toBeGreaterThanOrEqual(78)
+
+  const normal = computeTankMatesVerticalLayout({
+    headLines: 1,
+    bodyLines: 2,
+    hasMissingNote: true,
+    stockingKind: 'meter',
+    metaLines: 1,
+    rosterLayout: 'grid',
+    rosterCount: 6,
+    hasFootnote: false,
+  })
+  expect(normal.compact).toBe(false)
+  expect(normal.cellH).toBe(86)
 })

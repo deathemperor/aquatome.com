@@ -367,24 +367,23 @@ test('share picture parity captures from the checked fixture', async ({ page, is
   assertPng1080(over19.bytes, 'card-vol-box-over19-vi')
   await writeFile(join(directory!, 'card-vol-box-over19-vi.png'), over19.bytes)
 
-  // (b) Cylinder, L-shape, and corner-pentagon non-box shapes (verifies rightSpan on asymmetric right walls).
-  await page.goto('/cong-cu/the-tich-be/?hinh=tru&d=40&h=50')
-  await page.evaluate(() => document.fonts.ready)
-  const cyl = await clickAndDownloadPng(page)
-  assertPng1080(cyl.bytes, 'card-vol-cylinder-vi')
-  await writeFile(join(directory!, 'card-vol-cylinder-vi.png'), cyl.bytes)
-
-  await page.goto('/cong-cu/the-tich-be/?hinh=goc-ngu-giac&a=60&b=25&h=50')
-  await page.evaluate(() => document.fonts.ready)
-  const pent = await clickAndDownloadPng(page)
-  assertPng1080(pent.bytes, 'card-vol-pentagon-vi')
-  await writeFile(join(directory!, 'card-vol-pentagon-vi.png'), pent.bytes)
-
-  await page.goto('/cong-cu/the-tich-be/?hinh=chu-l&l1=100&w1=35&l2=80&w2=35&h=45')
-  await page.evaluate(() => document.fonts.ready)
-  const lshape = await clickAndDownloadPng(page)
-  assertPng1080(lshape.bytes, 'card-vol-lshape-vi')
-  await writeFile(join(directory!, 'card-vol-lshape-vi.png'), lshape.bytes)
+  // (b) Non-box shapes (cylinder, corner pentagon, L-shape, octagon, half-cylinder, quarter-circle, corner triangle, ellipse).
+  for (const [name, query] of [
+    ['card-vol-cylinder-vi', 'hinh=tru&d=40&h=50'],
+    ['card-vol-pentagon-vi', 'hinh=goc-ngu-giac&a=60&b=25&h=50'],
+    ['card-vol-lshape-vi', 'hinh=chu-l&l1=100&w1=35&l2=80&w2=35&h=45'],
+    ['card-vol-octagon-vi', 'hinh=bat-giac&l=80&w=40&h=45&f=50&e=20'],
+    ['card-vol-halfcyl-vi', 'hinh=nua-tru&d=60&h=45'],
+    ['card-vol-quarter-vi', 'hinh=goc-tron&r=50&h=45'],
+    ['card-vol-triangle-vi', 'hinh=goc-tam-giac&a=60&b=60&h=45'],
+    ['card-vol-ellipse-vi', 'hinh=elip&l=80&w=40&h=45'],
+  ] as const) {
+    await page.goto(`/cong-cu/the-tich-be/?${query}`)
+    await page.evaluate(() => document.fonts.ready)
+    const png = await clickAndDownloadPng(page)
+    assertPng1080(png.bytes, name)
+    await writeFile(join(directory!, `${name}.png`), png.bytes)
+  }
 
   // (c) Inch unit switch (reset localStorage after so later captures stay metric cm).
   await page.goto('/cong-cu/the-tich-be/?hinh=chu-nhat&l=60.96&w=30.48&h=35.56')
@@ -411,7 +410,90 @@ test('share picture parity captures from the checked fixture', async ({ page, is
   assertPng1080(noDims.bytes, 'card-tm-invalid-dims-vi')
   await writeFile(join(directory!, 'card-tm-invalid-dims-vi.png'), noDims.bytes)
 
-  // (e) Dark-mode exports still use fixed light archival paper palette (both calculators).
+  // (e) Fish-mates unsized-fish fallback (valid tank dims, zero species with sizeCm → muted note, no 0%/NaN, no cm in roster).
+  await page.route('**/data/vi/tank-mates.json', async route => {
+    const unsized = viFixture.map(item => {
+      const next: Record<string, unknown> = { ...item }
+      delete next.sizeCm
+      return next
+    })
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(unsized) })
+  })
+  await page.goto(`/cong-cu/nuoi-chung/?ca=${viSlugs[0]}:10,${viSlugs[1]}:8&l=60&w=30&h=36`)
+  await expect(page.locator('#tm-chosen li')).toHaveCount(2)
+  await page.evaluate(() => document.fonts.ready)
+  const unsizedPng = await clickAndDownloadPng(page)
+  assertPng1080(unsizedPng.bytes, 'card-tm-unsized-vi')
+  await writeFile(join(directory!, 'card-tm-unsized-vi.png'), unsizedPng.bytes)
+  await page.unroute('**/data/vi/tank-mates.json')
+
+  // (f) Dense live-length 6-species stress shots (vi, th, id): long live species names + 2-line verdict headline + missing GH + 2 wrapped stocking warnings + overstocked 6-species grid.
+  const stressConfigs = [
+    {
+      lang: 'vi' as const,
+      file: 'card-tm-stress-6sp-vi',
+      names: [
+        ['l93-pleco', 'Cá lau kiếng vây xanh Isorineloricaria acuarius L93', 'Isorineloricaria acuarius', 18, 120, true],
+        ['lda72-pleco', 'Cá lau kiếng sừng (Horned Bristlenose Pleco) LDA72', 'Ancistrus triradiatus', 14, 100, true],
+        ['bary-pleco', 'Cá tỳ bà đốm vàng Baryancistrus longipinnis L081', 'Baryancistrus longipinnis', 16, 120, false],
+        ['cory-sterbai', 'Cá chuột Sterbai sọc vây cam (Corydoras sterbai)', 'Hoplisoma sterbai', 7, 80, false],
+        ['apist-borellii', 'Cá cảnh dòng Apistogramma borellii mắt xanh', 'Apistogramma borellii', 7, 60, false],
+        ['tetra-congo', 'Cá tetra Congo vây đuôi dài ánh cầu vồng', 'Phenacogrammus interruptus', 8, 90, true],
+      ] as const,
+    },
+    {
+      lang: 'th' as const,
+      file: 'card-tm-stress-6sp-th',
+      names: [
+        ['alto-comp', 'อัลโตแลมโปรโลกัส คอมเพรสซิเซปส์', 'Altolamprologus compressiceps', 15, 120, true],
+        ['bary-long', 'ปลาซักเกอร์ Baryancistrus longipinnis', 'Baryancistrus longipinnis', 16, 120, true],
+        ['aphy-loenn', 'อะไฟโอซีเมียน เลินน์เบอร์กิอาย', 'Aphyosemion loennbergii', 7, 60, false],
+        ['cory-sterbai', 'ปลาแพะสเตอร์ไบครีบส้มลายจุดขาว', 'Hoplisoma sterbai', 7, 80, false],
+        ['congo-tetra', 'ปลาคองโกเตตร้าหางพริ้วสีรุ้งแอฟริกา', 'Phenacogrammus interruptus', 8, 90, false],
+        ['ancistrus-lda', 'ปลาซักเกอร์หนวดเขายาว LDA72 พันธุ์แคระ', 'Ancistrus triradiatus', 13, 100, true],
+      ] as const,
+    },
+    {
+      lang: 'id' as const,
+      file: 'card-tm-stress-6sp-id',
+      names: [
+        ['l93-pleco', 'Ikan Sapu-Sapu Sirip Biru Isorineloricaria L93', 'Isorineloricaria acuarius', 18, 120, true],
+        ['lda72-pleco', 'Ikan Sapu-Sapu Tanduk Bristlenose Pleco LDA72', 'Ancistrus triradiatus', 14, 100, true],
+        ['bary-pleco', 'Ikan Sapu-Sapu Bintik Emas Baryancistrus L081', 'Baryancistrus longipinnis', 16, 120, false],
+        ['cory-sterbai', 'Corydoras Sterbai Sirip Oranye Bintik Putih', 'Hoplisoma sterbai', 7, 80, false],
+        ['apist-borellii', 'Apistogramma Borellii Cichlid Kerdil Biru', 'Apistogramma borellii', 7, 60, false],
+        ['tetra-congo', 'Congo Tetra Sirip Panjang Pelangi Afrika', 'Phenacogrammus interruptus', 8, 90, true],
+      ] as const,
+    },
+  ]
+  for (const cfg of stressConfigs) {
+    const payload = cfg.names.map(([slug, name, scientificName, sizeCm, tankCm, missGh], idx) => ({
+      slug,
+      name,
+      scientificName,
+      group: 'catfish',
+      tempC: { min: 24, max: 27 },
+      ph: { min: 6.2, max: 7.4 },
+      ...(missGh ? {} : { gh: { min: 3, max: 12 } }),
+      sizeCm,
+      tankCm,
+      temperament: 'peaceful',
+      schoolMin: idx >= 3 ? 6 : undefined,
+    }))
+    await page.route(`**/data/${cfg.lang}/tank-mates.json`, async route => {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(payload) })
+    })
+    const q = cfg.names.map(([slug]) => `${slug}:3`).join(',')
+    await page.goto(`${TM_PATHS[cfg.lang]}?ca=${q}&l=60&w=30&h=36`)
+    await expect(page.locator('#tm-chosen li')).toHaveCount(6)
+    await page.evaluate(() => document.fonts.ready)
+    const png = await clickAndDownloadPng(page)
+    assertPng1080(png.bytes, cfg.file)
+    await writeFile(join(directory!, `${cfg.file}.png`), png.bytes)
+    await page.unroute(`**/data/${cfg.lang}/tank-mates.json`)
+  }
+
+  // (g) Dark-mode exports still use fixed light archival paper palette (both calculators).
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/cong-cu/the-tich-be/?hinh=chu-nhat&l=60&w=30&h=36&fill=32')
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark' })
