@@ -200,6 +200,33 @@ test('share picture Web Share API: uses files+url when supported, ignores AbortE
   expect(errors).toEqual([])
 })
 
+const LOCALIZED_FIXTURE_NAMES: Record<'id' | 'th' | 'ms', Record<string, string>> = {
+  id: {
+    'Paracheirodon innesi': 'Neon Tetra',
+    'Paracheirodon axelrodi': 'Kardinal Tetra',
+    'Boraras brigittae': 'Chili Rasbora',
+    'Danio margaritatus': 'Galaxy Rasbora',
+    'Symphysodon aequifasciatus': 'Ikan Diskus',
+    'Apistogramma cacatuoides': 'Apistogramma Kakaktua',
+  },
+  th: {
+    'Paracheirodon innesi': 'ปลานีออน',
+    'Paracheirodon axelrodi': 'ปลาคาร์ดินัลเตตร้า',
+    'Boraras brigittae': 'ปลาซิวหนูแดง',
+    'Danio margaritatus': 'ปลาซิวกาแล็กซี่',
+    'Symphysodon aequifasciatus': 'ปลาปอมปาดัวร์',
+    'Apistogramma cacatuoides': 'ปลาหมอแคระคาคาทอย',
+  },
+  ms: {
+    'Paracheirodon innesi': 'Tetra Neon',
+    'Paracheirodon axelrodi': 'Tetra Kardinal',
+    'Boraras brigittae': 'Rasbora Cili',
+    'Danio margaritatus': 'Rasbora Galaksi',
+    'Symphysodon aequifasciatus': 'Ikan Diskus',
+    'Apistogramma cacatuoides': 'Apistogramma Kakaktua',
+  },
+}
+
 test('share picture parity captures from the checked fixture', async ({ page, isMobile }) => {
   const directory = process.env.SHARE_CARD_SHOTS
   test.skip(LIVE || !directory, 'captures run only when the share picture changes in CI')
@@ -210,8 +237,41 @@ test('share picture parity captures from the checked fixture', async ({ page, is
   const viewW = isMobile ? 390 : 1280
   await page.setViewportSize({ width: viewW, height: isMobile ? 844 : 900 })
 
+  // Read the fixture's species list once from /data/vi/tank-mates.json (fixture-content has all 9 species in vi, 1 in ms,
+  // and 0 in id/th). For non-vi parity captures we serve the exact same fixture records with localized species names.
+  await page.goto(VOL_PATHS.vi)
+  const viFixture = await page.evaluate(async () =>
+    (await (await fetch('/data/vi/tank-mates.json')).json()) as (Record<string, unknown> & { slug: string; name: string; scientificName: string })[],
+  )
+  const bySci = (sci: string) => viFixture.find(i => i.scientificName === sci)!.slug
+  const fixtureFor = (lang: 'vi' | 'id' | 'th' | 'ms', enrichCompat = false) =>
+    viFixture.map(item => {
+      const next: Record<string, unknown> = { ...item }
+      if (lang !== 'vi') {
+        const local = LOCALIZED_FIXTURE_NAMES[lang][item.scientificName]
+        if (local) next.name = local
+      }
+      if (enrichCompat && (item.scientificName === 'Paracheirodon innesi' || item.scientificName === 'Boraras brigittae' || item.scientificName === 'Danio margaritatus')) {
+        next.gh = { min: 1, max: 10 }
+        next.temperament = 'peaceful'
+      }
+      return next
+    })
+  const mockNonVi = async (lang: 'vi' | 'id' | 'th' | 'ms', enrichCompat = false) => {
+    if (lang === 'vi' && !enrichCompat) return
+    await page.route(`**/data/${lang}/tank-mates.json`, async route => {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fixtureFor(lang, enrichCompat)) })
+    })
+  }
+  const unmock = async (lang: 'vi' | 'id' | 'th' | 'ms') => {
+    await page.unroute(`**/data/${lang}/tank-mates.json`)
+  }
+
+  const pairQuery = `${bySci('Paracheirodon innesi')}:10,${bySci('Paracheirodon axelrodi')}:8`
+
   // 1. On-page controls: Light & Dark across all four languages, both calculators.
   for (const lang of ['vi', 'id', 'th', 'ms'] as const) {
+    await mockNonVi(lang, false)
     for (const theme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: theme })
 
@@ -223,26 +283,33 @@ test('share picture parity captures from the checked fixture', async ({ page, is
       await captureBand(page, '#vf-out', '.save-tank', join(directory!, `page-vol-${lang}-${theme}-${form}.png`), viewW)
 
       // Fish-mates action bar (with 2 chosen fixture species + Đã lưu ảnh shown).
-      const slugs = await page.evaluate(async l => {
-        const res = await fetch(`/data/${l}/tank-mates.json`)
-        const all = await res.json() as { slug: string; scientificName: string }[]
-        return [
-          all.find(i => i.scientificName === 'Paracheirodon innesi')!.slug,
-          all.find(i => i.scientificName === 'Paracheirodon axelrodi')!.slug,
-        ]
-      }, lang)
-      await page.goto(`${TM_PATHS[lang]}?ca=${slugs[0]}:10,${slugs[1]}:8&l=60&w=30&h=36&flow=600`)
+      await page.goto(`${TM_PATHS[lang]}?ca=${pairQuery}&l=60&w=30&h=36&flow=600`)
       await page.evaluate(t => { document.documentElement.dataset.theme = t }, theme)
       await expect(page.locator('#tm-chosen li')).toHaveCount(2)
       await page.evaluate(() => document.fonts.ready)
       await clickAndDownloadPng(page)
       await captureBand(page, '#mat-do', '.save-tank', join(directory!, `page-tm-${lang}-${theme}-${form}.png`), viewW)
     }
+    await unmock(lang)
   }
 
   // 2. Exported 1080×1080 PNG captures (viewport-independent; run once on desktop).
   if (isMobile) return
   await page.emulateMedia({ colorScheme: 'light' })
+
+  const sixQuery = [
+    `${bySci('Symphysodon aequifasciatus')}:2`,
+    `${bySci('Apistogramma cacatuoides')}:2`,
+    `${bySci('Paracheirodon innesi')}:10`,
+    `${bySci('Paracheirodon axelrodi')}:8`,
+    `${bySci('Boraras brigittae')}:10`,
+    `${bySci('Danio margaritatus')}:8`,
+  ].join(',')
+  const compatQuery = [
+    `${bySci('Paracheirodon innesi')}:10`,
+    `${bySci('Boraras brigittae')}:10`,
+    `${bySci('Danio margaritatus')}:8`,
+  ].join(',')
 
   for (const lang of ['vi', 'id', 'th', 'ms'] as const) {
     // Tank-size: box 60×30×36 with custom water line 32 cm (Panel 4).
@@ -259,20 +326,8 @@ test('share picture parity captures from the checked fixture', async ({ page, is
     assertPng1080(hexBack.bytes, `card-vol-hex-back-${lang}`)
     await writeFile(join(directory!, `card-vol-hex-back-${lang}.png`), hexBack.bytes)
 
-    // Fish-mates: real fixture 6-species conflict & overstocked (Panel 2 class on real fixture).
-    await page.goto(TM_PATHS[lang])
-    const allFixture = await page.locator('#tm-form').evaluate(async el =>
-      (await (await fetch((el as HTMLElement).dataset.src!)).json()) as { slug: string; scientificName: string }[],
-    )
-    const bySci = (sci: string) => allFixture.find(i => i.scientificName === sci)!.slug
-    const sixQuery = [
-      `${bySci('Symphysodon aequifasciatus')}:2`,
-      `${bySci('Apistogramma cacatuoides')}:2`,
-      `${bySci('Paracheirodon innesi')}:10`,
-      `${bySci('Paracheirodon axelrodi')}:8`,
-      `${bySci('Boraras brigittae')}:10`,
-      `${bySci('Danio margaritatus')}:8`,
-    ].join(',')
+    // Fish-mates: 6-species conflict & overstocked (unmodified fixture in vi; localized fixture records in id/th/ms).
+    await mockNonVi(lang, false)
     await page.goto(`${TM_PATHS[lang]}?ca=${sixQuery}&l=60&w=30&h=36`)
     await expect(page.locator('#tm-chosen li')).toHaveCount(6)
     await page.evaluate(() => document.fonts.ready)
@@ -280,38 +335,24 @@ test('share picture parity captures from the checked fixture', async ({ page, is
     assertPng1080(sixPng.bytes, `card-tm-conflict-6sp-${lang}`)
     await writeFile(join(directory!, `card-tm-conflict-6sp-${lang}.png`), sixPng.bytes)
 
-    // Fish-mates: real fixture 1-species card (Panel 3).
+    // Fish-mates: 1-species stocking card (Panel 3).
     await page.goto(`${TM_PATHS[lang]}?ca=${bySci('Paracheirodon axelrodi')}:15&l=60&w=30&h=36&flow=500`)
     await expect(page.locator('#tm-chosen li')).toHaveCount(1)
     await page.evaluate(() => document.fonts.ready)
     const onePng = await clickAndDownloadPng(page)
     assertPng1080(onePng.bytes, `card-tm-single-1sp-${lang}`)
     await writeFile(join(directory!, `card-tm-single-1sp-${lang}.png`), onePng.bytes)
+    await unmock(lang)
 
     // Fish-mates: compatible 3-species `yes` verdict (enriches fixture 3-species GH/temperament so `yes` moss banner renders in all 4 languages).
-    await page.route(`**/data/${lang}/tank-mates.json`, async route => {
-      const res = await route.fetch()
-      const data = await res.json() as Record<string, unknown>[]
-      for (const item of data) {
-        if (item.scientificName === 'Paracheirodon innesi' || item.scientificName === 'Boraras brigittae' || item.scientificName === 'Danio margaritatus') {
-          item.gh = { min: 1, max: 10 }
-          item.temperament = 'peaceful'
-        }
-      }
-      await route.fulfill({ response: res, body: JSON.stringify(data), contentType: 'application/json' })
-    })
-    const compatQuery = [
-      `${bySci('Paracheirodon innesi')}:10`,
-      `${bySci('Boraras brigittae')}:10`,
-      `${bySci('Danio margaritatus')}:8`,
-    ].join(',')
+    await mockNonVi(lang, true)
     await page.goto(`${TM_PATHS[lang]}?ca=${compatQuery}&l=60&w=30&h=36&flow=600`)
     await expect(page.locator('#tm-chosen li')).toHaveCount(3)
     await page.evaluate(() => document.fonts.ready)
     const compatPng = await clickAndDownloadPng(page)
     assertPng1080(compatPng.bytes, `card-tm-compat-3sp-${lang}`)
     await writeFile(join(directory!, `card-tm-compat-3sp-${lang}.png`), compatPng.bytes)
-    await page.unroute(`**/data/${lang}/tank-mates.json`)
+    await unmock(lang)
   }
 
   // Extra edge-case Vietnamese cards required by spec §5:
@@ -354,7 +395,7 @@ test('share picture parity captures from the checked fixture', async ({ page, is
   assertPng1080(noDims.bytes, 'card-tm-invalid-dims-vi')
   await writeFile(join(directory!, 'card-tm-invalid-dims-vi.png'), noDims.bytes)
 
-  // (e) Fish-mates dark-mode export still uses fixed light archival paper palette.
+  // (e) Dark-mode exports still use fixed light archival paper palette (both calculators).
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/cong-cu/the-tich-be/?hinh=chu-nhat&l=60&w=30&h=36&fill=32')
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark' })
@@ -362,4 +403,12 @@ test('share picture parity captures from the checked fixture', async ({ page, is
   const darkExport = await clickAndDownloadPng(page)
   assertPng1080(darkExport.bytes, 'card-vol-from-dark-vi')
   await writeFile(join(directory!, 'card-vol-from-dark-vi.png'), darkExport.bytes)
+
+  await page.goto(`/cong-cu/nuoi-chung/?ca=${pairQuery}&l=60&w=30&h=36&flow=600`)
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark' })
+  await expect(page.locator('#tm-chosen li')).toHaveCount(2)
+  await page.evaluate(() => document.fonts.ready)
+  const darkTmExport = await clickAndDownloadPng(page)
+  assertPng1080(darkTmExport.bytes, 'card-tm-from-dark-vi')
+  await writeFile(join(directory!, 'card-tm-from-dark-vi.png'), darkTmExport.bytes)
 })
