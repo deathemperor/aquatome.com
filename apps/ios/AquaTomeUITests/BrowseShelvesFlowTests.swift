@@ -78,4 +78,28 @@ final class BrowseShelvesFlowTests: XCTestCase {
     XCTAssertEqual(heading.frame.minY, at, accuracy: 2, "the page moved while the index was read again")
     XCTAssertTrue(app.tabBars.buttons["Khám phá"].isSelected, "not on Khám phá any more")
   }
+
+  /// Opening Khám phá after a slow launch must not read the fixed index a second time (before the fix, `.fixed` left
+  /// `fetched == false`, so on a slow runner `BrowseHome.appear()` triggered a second `load()` past `-index-changes-after`
+  /// before the app ever left the foreground).
+  func testOpeningBrowseAfterASlowLaunchDoesNotReReadTheIndex() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults",
+                           "-index-stale-after", "3", "-index-changes-after", "2"]
+    app.launchForFlow()
+    XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
+    // Stay on Hôm nay past `-index-changes-after` without backgrounding: Khám phá must use the index already read.
+    Thread.sleep(forTimeInterval: 3)
+    app.openTab("Khám phá")
+    let heading = app.staticTexts["Loài quen thuộc"].firstMatch
+    XCTAssertTrue(heading.waitForExistence(timeout: 10), "no Loài quen thuộc")
+    for _ in 0..<8 where heading.frame.minY > app.frame.height * 0.3 {
+      let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.8))
+      let by = min(heading.frame.minY - app.frame.height * 0.2, app.frame.height * 0.5)
+      from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -by)), withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+    let added = app.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Cá mới đến", "Cá mới đến,")).firstMatch
+    XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cá neon")).firstMatch.exists, "the shelf isn't the fixture's")
+    XCTAssertFalse(added.exists, "opening Khám phá read the fixed index a second time")
+  }
 }
