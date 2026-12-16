@@ -81,8 +81,10 @@ test('tank-mates share picture: lazy-loaded on click, downloads 1080x1080 PNG, c
   expect(box.height).toBeGreaterThanOrEqual(44)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
   expect(scripts.some(u => u.includes('setup-share-card'))).toBe(false)
+  const scriptsBefore = scripts.length
 
   const { filename, bytes } = await clickAndDownloadPng(page)
+  expect(scripts.length).toBeGreaterThan(scriptsBefore)
   expect(filename).toBe('aquatome-nuoi-chung-60x30x36.png')
   assertPng1080(bytes, filename)
   await expect(page.locator('.copy-link [role=status]')).toHaveText('Đã lưu ảnh')
@@ -116,8 +118,10 @@ test('tank-size share picture: lazy-loaded on click, box and non-box shapes, hid
   await page.goto('/cong-cu/the-tich-be/')
   await expect(page.locator('.copy-link [data-share-image]')).toBeVisible()
   expect(scripts.some(u => u.includes('setup-share-card'))).toBe(false)
+  const scriptsBefore = scripts.length
 
   const boxPng = await clickAndDownloadPng(page)
+  expect(scripts.length).toBeGreaterThan(scriptsBefore)
   expect(boxPng.filename).toBe('aquatome-the-tich-chu-nhat.png')
   assertPng1080(boxPng.bytes, boxPng.filename)
   await expect(page.locator('.copy-link [role=status]')).toHaveText('Đã lưu ảnh')
@@ -363,12 +367,24 @@ test('share picture parity captures from the checked fixture', async ({ page, is
   assertPng1080(over19.bytes, 'card-vol-box-over19-vi')
   await writeFile(join(directory!, 'card-vol-box-over19-vi.png'), over19.bytes)
 
-  // (b) Cylinder non-box shape.
+  // (b) Cylinder, L-shape, and corner-pentagon non-box shapes (verifies rightSpan on asymmetric right walls).
   await page.goto('/cong-cu/the-tich-be/?hinh=tru&d=40&h=50')
   await page.evaluate(() => document.fonts.ready)
   const cyl = await clickAndDownloadPng(page)
   assertPng1080(cyl.bytes, 'card-vol-cylinder-vi')
   await writeFile(join(directory!, 'card-vol-cylinder-vi.png'), cyl.bytes)
+
+  await page.goto('/cong-cu/the-tich-be/?hinh=goc-ngu-giac&a=60&b=25&h=50')
+  await page.evaluate(() => document.fonts.ready)
+  const pent = await clickAndDownloadPng(page)
+  assertPng1080(pent.bytes, 'card-vol-pentagon-vi')
+  await writeFile(join(directory!, 'card-vol-pentagon-vi.png'), pent.bytes)
+
+  await page.goto('/cong-cu/the-tich-be/?hinh=chu-l&l1=100&w1=35&l2=80&w2=35&h=45')
+  await page.evaluate(() => document.fonts.ready)
+  const lshape = await clickAndDownloadPng(page)
+  assertPng1080(lshape.bytes, 'card-vol-lshape-vi')
+  await writeFile(join(directory!, 'card-vol-lshape-vi.png'), lshape.bytes)
 
   // (c) Inch unit switch (reset localStorage after so later captures stay metric cm).
   await page.goto('/cong-cu/the-tich-be/?hinh=chu-nhat&l=60.96&w=30.48&h=35.56')

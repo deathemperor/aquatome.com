@@ -273,14 +273,15 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
   initShareImage(share, async () => {
     if (!chosen.length) return null
     const v = $<HTMLFormElement>('vol-form')
-    const { exportTankMatesCard } = await import('../../scripts/setup-share-card')
-    return exportTankMatesCard({
+    const snapshot = {
       species: chosen.map(item => ({ item, count: count(item) })),
       tank: { l: num(v, 'l'), w: num(v, 'w'), h: num(v, 'h'), flow: num(v, 'flow') },
       lang: document.documentElement.lang || 'vi',
       pathname: location.pathname,
       ct,
-    })
+    }
+    const { exportTankMatesCard } = await import('../../scripts/setup-share-card')
+    return exportTankMatesCard(snapshot)
   })
   const save = initSaveToTank({
     name: () => { const d = size(); return d ? ct('Bể {l} × {w} × {h}', { l: fmt(d.l), w: fmt(d.w), h: fmt(d.h) }) : ct('Bể mới') },

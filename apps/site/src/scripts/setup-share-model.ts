@@ -153,7 +153,7 @@ export function wrapLines(
   return lines
 }
 
-const cap = (s: string, lang: string) => (s ? s.charAt(0).toLocaleUpperCase(lang || 'vi') + s.slice(1) : '')
+const cap = (s: string, lang: string) => (!s || /^pH\b/.test(s) ? s : s.charAt(0).toLocaleUpperCase(lang || 'vi') + s.slice(1))
 const withPeriod = (s: string) => (/[.!?…]$/.test(s) ? s : `${s}.`)
 
 export type TankMatesCardInput = {
@@ -189,7 +189,8 @@ export type StockingModel =
 
 export type RosterEntry = {
   name: string
-  meta: string
+  sci: string
+  detail: string
   size: string
   countLabel: string
 }
@@ -340,19 +341,19 @@ export function buildTankMatesCardModel(input: TankMatesCardInput): TankMatesCar
   const roster: RosterEntry[] = species.map(({ item, count }) => {
     const sci = sciBeside(item.name, item.scientificName) ? item.scientificName : ''
     const size = positive(item.sizeCm) ? `${fmt(item.sizeCm)} cm` : ''
-    let meta = sci
+    let detail = ''
     if (species.length === 1) {
-      meta = [
-        sci,
+      detail = [
         item.schoolMin ? ct('Đàn từ {n} con', { n: item.schoolMin }) : '',
         item.tankCm ? ct('Bể từ {n} cm', { n: fmt(item.tankCm) }) : '',
       ].filter(Boolean).join(' · ')
     } else if (rosterLayout === 'grid') {
-      meta = [sci, size].filter(Boolean).join(' · ')
+      detail = size
     }
     return {
       name: item.name,
-      meta,
+      sci,
+      detail,
       size: rosterLayout === 'list' ? size : '',
       countLabel: `×${fmt(count, 0)}`,
     }
@@ -409,7 +410,7 @@ export type TankVolumeCardModel = {
     wallBacked: boolean
     aspect: number
     geometry: PlanGeometry
-    dims: { top?: string; right?: string; bottom?: string; left?: string; leftSpan?: [number, number]; bottomSpan?: [number, number] }
+    dims: { top?: string; right?: string; bottom?: string; left?: string; leftSpan?: [number, number]; rightSpan?: [number, number]; bottomSpan?: [number, number] }
     caption: string
   }
   elevation: {
@@ -557,7 +558,7 @@ export function buildTankVolumeCardModel(input: TankVolumeCardInput): TankVolume
       rawPlanAspect = 1
       const br = clamp(cm.b! / cm.a!, 0.08, 0.92)
       geometry = { kind: 'polygon', points: [[0, 0], [1, 0], [1, br], [br, 1], [0, 1]] }
-      dims = { top: `${disp(cm.a!)} ${u}`, left: `${disp(cm.a!)} ${u}`, right: `${disp(cm.b!)} ${u}`, leftSpan: [0, 1] }
+      dims = { top: `${disp(cm.a!)} ${u}`, left: `${disp(cm.a!)} ${u}`, right: `${disp(cm.b!)} ${u}`, rightSpan: [0, br] }
       planCaption = `${ct('Cạnh áp tường')} ${disp(cm.a!)} ${u} · ${ct('Cạnh ngắn')} ${disp(cm.b!)} ${u}`
       seams = [br]
       primaryDims = `${disp(cm.a!)} × ${disp(cm.a!)} × ${disp(cm.h!)} ${u}`
@@ -570,7 +571,7 @@ export function buildTankVolumeCardModel(input: TankVolumeCardInput): TankVolume
       const rx = clamp(cm.w2! / cm.l1!, 0.1, 0.9)
       const ry = clamp(cm.w1! / cm.l2!, 0.1, 0.9)
       geometry = { kind: 'polygon', points: [[0, 0], [1, 0], [1, ry], [rx, ry], [rx, 1], [0, 1]] }
-      dims = { top: `${disp(cm.l1!)} ${u}`, left: `${disp(cm.l2!)} ${u}`, right: `${disp(cm.w1!)}`, bottom: `${disp(cm.w2!)}`, bottomSpan: [0, rx] }
+      dims = { top: `${disp(cm.l1!)} ${u}`, left: `${disp(cm.l2!)} ${u}`, right: `${disp(cm.w1!)}`, rightSpan: [0, ry], bottom: `${disp(cm.w2!)}`, bottomSpan: [0, rx] }
       planCaption = `${disp(cm.l1!)} × ${disp(cm.w1!)} · ${disp(cm.l2!)} × ${disp(cm.w2!)} ${u} (${areaDisp} ${areaUnit})`
       primaryDims = `${disp(cm.l1!)} × ${disp(cm.l2!)} × ${disp(cm.h!)} ${u}`
       secondaryDims = `${ct('Rộng nhánh 1')} ${disp(cm.w1!)} ${u} · ${ct('Rộng nhánh 2')} ${disp(cm.w2!)} ${u}`

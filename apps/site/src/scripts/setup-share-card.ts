@@ -128,10 +128,10 @@ function drawKicker(
   ctx.restore()
 }
 
-let cachedMark: HTMLImageElement | null | undefined
+let cachedMark: HTMLImageElement | undefined
 
 async function loadMark(): Promise<HTMLImageElement | null> {
-  if (cachedMark !== undefined) return cachedMark
+  if (cachedMark) return cachedMark
   try {
     const img = await new Promise<HTMLImageElement | null>(resolve => {
       const el = new Image()
@@ -140,10 +140,9 @@ async function loadMark(): Promise<HTMLImageElement | null> {
       el.onerror = () => { clearTimeout(timer); resolve(null) }
       el.src = '/favicon.png'
     })
-    cachedMark = img
+    if (img) cachedMark = img
     return img
   } catch {
-    cachedMark = null
     return null
   }
 }
@@ -515,18 +514,16 @@ function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel,
     if (st.warnings.length) {
       ctx.fillStyle = C.cardinal
       metaLines.forEach((line, i) => ctx.fillText(line, trackX, metaY + i * metaLineH))
-    } else if (st.filterPrefix && metaLines.length === 1) {
+    } else if (st.filterPrefix && metaLines.length > 0 && metaLines[0]!.startsWith(st.filterPrefix)) {
       ctx.fillStyle = st.filterWarn ? C.cardinal : C.inkSoft
       ctx.fillText(st.filterPrefix, trackX, metaY)
       const pw = ctx.measureText(st.filterPrefix).width
-      const sep = ' · '
-      const sepW = ctx.measureText(sep).width
       ctx.fillStyle = C.inkSoft
-      ctx.fillText(sep, trackX + pw, metaY)
-      const rest = ellipsize(st.advice, Math.max(40, innerW - pw - sepW), s => ctx.measureText(s).width)
-      ctx.fillText(rest, trackX + pw + sepW, metaY)
+      const tail0 = metaLines[0]!.slice(st.filterPrefix.length)
+      if (tail0) ctx.fillText(tail0, trackX + pw, metaY)
+      for (let i = 1; i < metaLines.length; i++) ctx.fillText(metaLines[i]!, trackX, metaY + i * metaLineH)
     } else {
-      ctx.fillStyle = st.filterWarn ? C.cardinal : C.inkSoft
+      ctx.fillStyle = C.inkSoft
       metaLines.forEach((line, i) => ctx.fillText(line, trackX, metaY + i * metaLineH))
     }
 
@@ -587,17 +584,16 @@ function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel,
       }
 
       const nameMaxW = Math.max(140, rightBound - (PAD_X + 24))
+      const hasSub = Boolean(entry.sci || entry.detail)
       ctx.textAlign = 'left'
       ctx.textBaseline = 'alphabetic'
       ctx.font = sansFont(24, 600)
       ctx.fillStyle = C.ink
-      const nameY = entry.meta ? ry + Math.round(rowH * 0.44) : ry + Math.round(rowH * 0.58)
+      const nameY = hasSub ? ry + Math.round(rowH * 0.44) : ry + Math.round(rowH * 0.58)
       ctx.fillText(ellipsize(entry.name, nameMaxW, s => ctx.measureText(s).width), PAD_X + 24, nameY)
 
-      if (entry.meta) {
-        ctx.font = sansFont(19, 400, 'italic')
-        ctx.fillStyle = C.inkFaint
-        ctx.fillText(ellipsize(entry.meta, nameMaxW, s => ctx.measureText(s).width), PAD_X + 24, ry + Math.round(rowH * 0.77))
+      if (hasSub) {
+        drawRosterSubline(ctx, entry.sci, entry.detail, PAD_X + 24, ry + Math.round(rowH * 0.77), nameMaxW, 19)
       }
     })
 
@@ -635,19 +631,60 @@ function drawTankMatesCard(ctx: CanvasRenderingContext2D, m: TankMatesCardModel,
       ctx.fillText(entry.countLabel, pillX + pillW / 2, pillY + pillH / 2 + 1)
 
       const maxW = Math.max(120, pillX - 14 - (cx + 20))
+      const hasSub = Boolean(entry.sci || entry.detail)
       ctx.textAlign = 'left'
       ctx.textBaseline = 'alphabetic'
       ctx.font = sansFont(21, 600)
       ctx.fillStyle = C.ink
-      const nameY = entry.meta ? cy + Math.round(cellH * 0.44) : cy + Math.round(cellH * 0.58)
+      const nameY = hasSub ? cy + Math.round(cellH * 0.44) : cy + Math.round(cellH * 0.58)
       ctx.fillText(ellipsize(entry.name, maxW, s => ctx.measureText(s).width), cx + 20, nameY)
 
-      if (entry.meta) {
-        ctx.font = sansFont(17, 400, 'italic')
-        ctx.fillStyle = C.inkFaint
-        ctx.fillText(ellipsize(entry.meta, maxW, s => ctx.measureText(s).width), cx + 20, cy + Math.round(cellH * 0.78))
+      if (hasSub) {
+        drawRosterSubline(ctx, entry.sci, entry.detail, cx + 20, cy + Math.round(cellH * 0.78), maxW, 17)
       }
     })
+  }
+}
+
+function drawRosterSubline(
+  ctx: CanvasRenderingContext2D,
+  sci: string,
+  detail: string,
+  x: number,
+  y: number,
+  maxW: number,
+  fontSize: number,
+) {
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillStyle = C.inkFaint
+  if (sci && detail) {
+    ctx.font = sansFont(fontSize, 400, 'normal')
+    const sep = ' · '
+    const sepW = ctx.measureText(sep).width
+    const fullDetailW = ctx.measureText(detail).width
+    ctx.font = sansFont(fontSize, 400, 'italic')
+    const fullSciW = ctx.measureText(sci).width
+    if (fullSciW + sepW + fullDetailW <= maxW) {
+      ctx.fillText(sci, x, y)
+      ctx.font = sansFont(fontSize, 400, 'normal')
+      ctx.fillText(`${sep}${detail}`, x + fullSciW, y)
+    } else {
+      const detailBudget = Math.min(fullDetailW, Math.max(60, maxW * 0.55 - sepW))
+      const sciBudget = Math.max(60, maxW - sepW - detailBudget)
+      const sciOut = ellipsize(sci, sciBudget, s => ctx.measureText(s).width)
+      const sciW = ctx.measureText(sciOut).width
+      ctx.fillText(sciOut, x, y)
+      ctx.font = sansFont(fontSize, 400, 'normal')
+      const detOut = ellipsize(detail, Math.max(40, maxW - sciW - sepW), s => ctx.measureText(s).width)
+      ctx.fillText(`${sep}${detOut}`, x + sciW, y)
+    }
+  } else if (sci) {
+    ctx.font = sansFont(fontSize, 400, 'italic')
+    ctx.fillText(ellipsize(sci, maxW, s => ctx.measureText(s).width), x, y)
+  } else if (detail) {
+    ctx.font = sansFont(fontSize, 400, 'normal')
+    ctx.fillText(ellipsize(detail, maxW, s => ctx.measureText(s).width), x, y)
   }
 }
 
@@ -803,7 +840,10 @@ function drawTankVolumeCard(ctx: CanvasRenderingContext2D, m: TankVolumeCardMode
   // External plan dimension ticks (≥24px outside glass stroke).
   const CLEAR = 26
   if (m.plan.dims.top) drawDimH(ctx, px, px + drawW, py - CLEAR, m.plan.dims.top, true)
-  if (m.plan.dims.right) drawDimV(ctx, px + drawW + CLEAR, py, py + drawH, m.plan.dims.right, 'right', m.lang, splitX - (px + drawW + CLEAR + 14))
+  if (m.plan.dims.right) {
+    const [r0, r1] = m.plan.dims.rightSpan ?? [0, 1]
+    drawDimV(ctx, px + drawW + CLEAR, py + r0 * drawH, py + r1 * drawH, m.plan.dims.right, 'right', m.lang, splitX - (px + drawW + CLEAR + 14))
+  }
   if (m.plan.dims.bottom) {
     const [b0, b1] = m.plan.dims.bottomSpan ?? [0, 1]
     drawDimH(ctx, px + b0 * drawW, px + b1 * drawW, py + drawH + CLEAR, m.plan.dims.bottom, false)

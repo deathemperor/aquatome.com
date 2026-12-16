@@ -112,6 +112,8 @@ test('buildTankMatesCardModel: 6 conflicting overstocked species use 2-column gr
     expect(m.stocking.warnings.length).toBeLessThanOrEqual(2)
   }
   expect(m.rosterLayout).toBe('grid')
+  expect(m.roster[0]!.sci).toBe('Betta splendens')
+  expect(m.roster[0]!.detail).toBe('7 cm')
   expect(m.totalCount).toBe(33)
 })
 
@@ -129,8 +131,10 @@ test('buildTankMatesCardModel: single species never fabricates compatibility; in
   expect(single.verdict.head).toBe('Mật độ bể · 1 loài')
   expect(single.verdict.bullets[0]).toContain('15')
   expect(single.verdict.bullets[0]).toContain('Cá neon vua')
-  expect(single.roster[0]!.meta).toContain('Đàn từ 8 con')
-  expect(single.roster[0]!.meta).toContain('Bể từ 60 cm')
+  expect(single.roster[0]!.sci).toBe('Paracheirodon axelrodi')
+  expect(single.roster[0]!.detail).toContain('Đàn từ 8 con')
+  expect(single.roster[0]!.detail).toContain('Bể từ 60 cm')
+  expect(single.roster[0]!.detail).not.toContain('Paracheirodon')
   expect(single.singleFootnote).toBeTruthy()
   if (single.stocking.kind === 'meter') {
     expect(single.stocking.filterPrefix).toBeUndefined()
@@ -259,7 +263,29 @@ test('buildTankVolumeCardModel: box with water line, >19 mm glass warning, non-b
     expect(model.plan.aspect, id).toBeLessThanOrEqual(4.0)
     expect(model.metrics.length, id).toBeGreaterThanOrEqual(2)
     expect(model.heroLitres, id).not.toContain('NaN')
+    if (id === 'goc-ngu-giac') {
+      expect(model.plan.dims.rightSpan).toEqual([0, 25 / 60])
+      expect(model.plan.dims.leftSpan).toBeUndefined()
+    }
+    if (id === 'chu-l') {
+      expect(model.plan.dims.rightSpan).toEqual([0, 35 / 80])
+      expect(model.plan.dims.bottomSpan).toEqual([0, 35 / 100])
+    }
   }
+})
+
+test('verdict bullets preserve leading lowercase pH', () => {
+  const ct = translator('vi')
+  const a = sp('Cá A', 'Alpha alpha', { tempC: { min: 22, max: 26 }, ph: { min: 5, max: 6 }, gh: { min: 1, max: 6 }, sizeCm: 4, temperament: 'peaceful' })
+  const b = sp('Cá B', 'Beta beta', { tempC: { min: 22, max: 26 }, ph: { min: 7.5, max: 8.5 }, gh: { min: 1, max: 6 }, sizeCm: 4, temperament: 'peaceful' })
+  const m = buildTankMatesCardModel({
+    species: [{ item: a, count: 5 }, { item: b, count: 5 }],
+    tank: { l: 60, w: 30, h: 36 },
+    lang: 'vi',
+    pathname: '/cong-cu/nuoi-chung/',
+    ct,
+  })
+  expect(m.verdict.bullets[0]).toMatch(/^pH /)
 })
 
 test('all four served languages translate share-card strings cleanly without missing keys', () => {
