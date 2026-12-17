@@ -30,6 +30,8 @@ struct OwnerScreen: View {
   @State private var bell = false
   @Environment(\.dynamicTypeSize) private var size
   @State private var shortViewport = false
+  @State private var inlineHeadingHeight: CGFloat = 0
+  @State private var inlineTitleScrolledPast = false
   /// The read in flight: a newer one cancels it, so an older answer never lands last.
   @State private var reading: Task<Void, Never>?
 
@@ -51,12 +53,29 @@ struct OwnerScreen: View {
     let overview = key.isEmpty && !needs
     let customDetailPage = Self.detailKeys.contains(key)
     let compactOverview = overview && shortViewport && !size.isAccessibilitySize
+    let screenTitle = needs ? owner.dashboard?.tiles.first { $0.key == "needs" }?.label ?? "Needs you"
+      : key.isEmpty ? "Dashboard" : section?.title ?? owner.dashboard?.name(of: key) ?? ""
+    let inlineAccessibilityHeading = key == "noi-dung" && size.isAccessibilitySize
+    let inlineThreshold = max(inlineHeadingHeight - 8, 24)
     let shown = request.shown
     let draw = OwnerDraw(key: key, period: section?.period, working: working, run: run, send: send, open: { at = $0 },
                          item: { handbook.item(at: $0) ?? handbook.item(at: "/vi" + $0) }, site: owner.page)
     ScrollViewReader { proxy in
       ScrollView {
         VStack(alignment: .leading, spacing: 10) {
+          if inlineAccessibilityHeading, !screenTitle.isEmpty {
+            Text(verbatim: screenTitle)
+              .font(.largeTitle.bold())
+              .multilineTextAlignment(.leading)
+              .fixedSize(horizontal: false, vertical: true)
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .padding(.top, 2)
+              .padding(.horizontal, 4)
+              .accessibilityAddTraits(.isHeader)
+              .accessibilityHeading(.h1)
+              .accessibilityIdentifier("owner-page-title")
+              .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { inlineHeadingHeight = $0 }
+          }
           if let problem {
             if customDetailPage, let s = section {
               let title = s.title.isEmpty ? (owner.dashboard?.name(of: key) ?? "section") : s.title
@@ -82,6 +101,7 @@ struct OwnerScreen: View {
         .padding(.bottom)
       }
       .accessibilityIdentifier(overview ? "owner-overview-scroll" : "owner-section-scroll")
+      .modifier(InlineTitleScroll(active: inlineAccessibilityHeading, threshold: inlineThreshold, scrolledPast: $inlineTitleScrolledPast))
       .scrollBounceBehavior(needs ? .always : .automatic, axes: .vertical)
       .refreshable { await load() }
       .clearOfOwnerReport(overview || customDetailPage ? [] : .bottom)
@@ -92,10 +112,12 @@ struct OwnerScreen: View {
     .background {
       if overview { DashboardViewport { shortViewport = $0 } }
     }
-    .modifier(ClearUnderLargeTitle(ground: Color(.systemGroupedBackground), startsInline: compactOverview))
-    .navigationTitle(Text(verbatim: needs ? owner.dashboard?.tiles.first { $0.key == "needs" }?.label ?? "Needs you"
-                          : key.isEmpty ? "Dashboard" : section?.title ?? owner.dashboard?.name(of: key) ?? ""))
-    .navigationBarTitleDisplayMode(compactOverview ? .inline : .large)
+    .modifier(ClearUnderLargeTitle(ground: Color(.systemGroupedBackground), startsInline: compactOverview || inlineAccessibilityHeading))
+    .navigationTitle(Text(verbatim: inlineAccessibilityHeading && !inlineTitleScrolledPast ? "" : screenTitle))
+    .navigationBarTitleDisplayMode(compactOverview || inlineAccessibilityHeading ? .inline : .large)
+    .onChange(of: inlineAccessibilityHeading) {
+      if !inlineAccessibilityHeading { inlineTitleScrolledPast = false }
+    }
     .toolbar {
       if overview && shown {
         ToolbarItemGroup(placement: .topBarTrailing) {
@@ -232,6 +254,25 @@ struct OwnerScreen: View {
     let canRetry = (e as? OwnerError)?.passes == true
     problem = hasLoadedNeeds && canRetry ? "Couldn’t refresh" : said
     again = canRetry ? retry : nil
+  }
+}
+
+/// Tracks when an in-scroll accessibility heading has scrolled past the inline navigation bar.
+private struct InlineTitleScroll: ViewModifier {
+  let active: Bool
+  let threshold: CGFloat
+  @Binding var scrolledPast: Bool
+
+  func body(content: Content) -> some View {
+    if #available(iOS 18, *) {
+      content.onScrollGeometryChange(for: Bool.self) { g in
+        active && (g.contentOffset.y + g.contentInsets.top >= threshold)
+      } action: { _, past in
+        scrolledPast = past
+      }
+    } else {
+      content
+    }
   }
 }
 

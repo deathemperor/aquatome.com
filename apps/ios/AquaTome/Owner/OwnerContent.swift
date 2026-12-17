@@ -52,7 +52,7 @@ struct OwnerContent: View {
       statusBlock(status.text, tone: status.tone)
     } else {
       if !section.summaryFigures.isEmpty {
-        OwnerFigures(items: section.summaryFigures).ownerCard()
+        qualitySummaryCard(section.summaryFigures)
       }
       ForEach(section.lists.indices, id: \.self) { i in
         let list = section.lists[i]
@@ -70,6 +70,68 @@ struct OwnerContent: View {
         draw.block(section.extraBlocks[i])
       }
     }
+  }
+
+  /// Key-value row card for Quality summary metrics (`Pages with data`, `Ranked`, `Search Console`).
+  private func qualitySummaryCard(_ items: [Owner.Figure]) -> some View {
+    VStack(spacing: 0) {
+      ForEach(items.indices, id: \.self) { i in
+        if i > 0 { Divider().padding(.leading, 16) }
+        qualitySummaryRow(items[i])
+      }
+    }
+    .ownerCard(padded: false)
+  }
+
+  private func qualitySummaryRow(_ figure: Owner.Figure) -> some View {
+    let isNumeric = OwnerDetailsFormat.integerCount(figure.value) != nil
+    let labelStack = VStack(alignment: .leading, spacing: 2) {
+      Text(verbatim: figure.label)
+        .font(.subheadline)
+        .foregroundStyle(.primary)
+        .fixedSize(horizontal: false, vertical: true)
+      if let sub = figure.sub, !sub.isEmpty {
+        Text(verbatim: sub)
+          .font(.caption)
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+    }
+    var valueText = Text(verbatim: figure.value)
+      .font(isNumeric ? .subheadline.weight(.semibold) : .subheadline)
+      .monospacedDigit()
+      .foregroundStyle(isNumeric ? Color.primary : Color.secondary)
+    if let delta = figure.delta {
+      valueText = valueText + Text(verbatim: " " + delta.text)
+        .font(.footnote)
+        .monospacedDigit()
+        .foregroundStyle(delta.tone == .plain ? Color.secondary : OwnerDetailTone.color(for: delta.tone))
+    }
+
+    return Group {
+      if textSize.isAccessibilitySize {
+        VStack(alignment: .leading, spacing: 4) {
+          labelStack
+          valueText
+            .fixedSize(horizontal: false, vertical: true)
+        }
+      } else {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+          labelStack
+            .frame(maxWidth: .infinity, alignment: .leading)
+          valueText
+            .multilineTextAlignment(.trailing)
+            .fixedSize(horizontal: false, vertical: true)
+            .layoutPriority(1)
+        }
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.horizontal, 16)
+    .padding(.vertical, 11)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(verbatim: OwnerDraw.said(figure.label, figure.value, figure.delta?.text, figure.delta?.tone.said, figure.sub)))
+    .accessibilityIdentifier("owner-figure")
   }
 
   private func scoredListCard(_ rows: [OwnerContentModel.ScoredRow], empty: String?) -> some View {
