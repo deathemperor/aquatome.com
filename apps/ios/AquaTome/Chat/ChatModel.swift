@@ -3,6 +3,7 @@ import Foundation
 import Handbook
 import Network
 import Observation
+import Tanks
 
 /// What a chat is about: its header, its empty screen and its starters. A species', breed's or plant's page, or fish
 /// ID's result (the reader's photo, which never goes to the chat: only its guesses).
@@ -24,8 +25,11 @@ struct ChatSubject: Hashable, Codable {
   /// Not a plant, and a fish: false for a crab, a shrimp, a snail, a frog (`Item.isFish`), which the app's own words call
   /// "loài", not "cá".
   var fish = true
+  /// From a saved tank (`from: "tank"`): the tank's id, read live from `TanksModel`.
+  var tankId: String? = nil
 
   var fromPhoto: Bool { guesses != nil }
+  var fromTank: Bool { tankId != nil }
 }
 
 /// The chat screen's route: where it starts, and what it's about.
@@ -41,6 +45,12 @@ extension ChatRoute {
     self.init(start: Chat.Start(from: .species, about: id),
               subject: ChatSubject(plant: item.kind == .plant, name: item.name, sci: item.subUnderName, img: item.img.flatMap(URL.init(string:)), imgBox: item.imgBox,
                                    guesses: nil, second: nil, fish: item.isFish))
+  }
+
+  /// The chat about this saved tank (`from: "tank"`, `tank: t.id`).
+  init(tank: Tank) {
+    self.init(start: Chat.Start(from: .tank, tank: tank.id),
+              subject: ChatSubject(plant: false, name: tank.name, sci: nil, img: nil, guesses: nil, second: nil, fish: false, tankId: tank.id))
   }
 }
 
@@ -99,7 +109,9 @@ final class ChatStore {
   /// The chat for `route`: the open one when it's the same start, by the same account, within its 24 hours; else the one
   /// kept on the phone, on the same terms (the app was closed meanwhile); else a new one.
   func model(for route: ChatRoute, account: AccountModel, site: URL) -> ChatModel {
-    if let current, current.route == route, current.continues(account: account.user?.id) { return current }
+    // Saved-tank chats match by `route.start` (`from: .tank` + `tank: id`) so renaming or editing a tank keeps its thread.
+    let same = current.map { route.start.from == .tank ? $0.route.start == route.start : $0.route == route } ?? false
+    if let current, same, current.continues(account: account.user?.id) { return current }
     let m = ChatModel(route: route, account: account, site: site, store: self)
     current = m
     return m

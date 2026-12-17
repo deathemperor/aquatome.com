@@ -23628,6 +23628,292 @@
           }
         }
       }
+    },
+    "Bể bị rêu hại, xử lý sao?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akuarium kena lumut, cara atasinya bagaimana?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tangki naik lumut, macam mana nak atasi?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตู้มีตะไคร่ จัดการอย่างไรดี"
+          }
+        }
+      }
+    },
+    "Bể đang có cảnh báo, nên xử lý gì trước?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akuarium ada peringatan, mana yang ditangani dulu?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tangki ada amaran, apa patut diurus dahulu?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตู้มีคำเตือน ควรแก้เรื่องไหนก่อน"
+          }
+        }
+      }
+    },
+    "Bể đã xóa": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akuarium sudah dihapus"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tangki telah dipadam"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตู้ที่ลบแล้ว"
+          }
+        }
+      }
+    },
+    "Bể này nên nuôi cá và cây gì?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akuarium ini cocoknya diisi ikan dan tanaman apa?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tangki ini sesuai bela ikan dan tumbuhan apa?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตู้นี้เหมาะเลี้ยงปลาและไม้น้ำอะไร"
+          }
+        }
+      }
+    },
+    "Bể này ổn không?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apakah akuarium ini sudah oke?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adakah tangki ini okey?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตู้นี้โอเคไหม"
+          }
+        }
+      }
+    },
+    "Cách chạy lọc tạo vi sinh cho bể mới?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cara cycling filter untuk akuarium baru?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cara cycling penapis untuk tangki baharu?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วิธีรันระบบกรองสร้างจุลินทรีย์สำหรับตู้ใหม่"
+          }
+        }
+      }
+    },
+    "Cần thêm thiết bị gì cho bể này?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perlu tambah peralatan apa untuk akuarium ini?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perlu tambah peralatan apa untuk tangki ini?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตู้นี้ควรเพิ่มอุปกรณ์อะไรบ้าง"
+          }
+        }
+      }
+    },
+    "Chưa ghi cá hay cây": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada ikan atau tanaman"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada ikan atau tumbuhan"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ได้ใส่ปลาหรือไม้น้ำ"
+          }
+        }
+      }
+    },
+    "Chưa ghi cá hay kích thước": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada ikan atau ukuran"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada ikan atau saiz"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ได้ใส่ปลาหรือขนาดตู้"
+          }
+        }
+      }
+    },
+    "Hỏi gì về bể này?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mau tanya apa tentang akuarium ini?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apa soalan anda tentang tangki ini?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อยากถามอะไรเกี่ยวกับตู้นี้"
+          }
+        }
+      }
+    },
+    "Hỏi về bể này": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanya tentang akuarium ini"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanya tentang tangki ini"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ถามเกี่ยวกับตู้นี้"
+          }
+        }
+      }
+    },
+    "Hỏi về bể này…": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanya tentang akuarium ini…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanya tentang tangki ini…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ถามเกี่ยวกับตู้นี้…"
+          }
+        }
+      }
+    },
+    "Nước đục hoặc cá yếu thì kiểm tra gì trước?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air keruh atau ikan lesu, cek apa dulu?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air keruh atau ikan lemah, semak apa dahulu?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "น้ำขุ่นหรือปลาซึม ควรเช็กอะไรก่อน"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
