@@ -17,6 +17,7 @@ final class TodayCardsFlowTests: XCTestCase {
     XCTAssertTrue(app.staticTexts["v2-card-post-credit"].waitForExistence(timeout: 5), "photo credit missing")
     XCTAssertTrue(app.staticTexts["v2-card-post-credit"].label.contains("Abu Hamas"))
     XCTAssertTrue(app.staticTexts["v2-card-post-credit"].label.contains("Wikimedia Commons"))
+    assertLightStatusBar(context: "photo card post opened from scrolled Hôm nay in Light Mode")
     capture(app, "today-card-photo-post-light")
 
     let aboutRow = scrollClearOfTabBar(app, to: app.buttons["v2-card-about-row"].firstMatch)
@@ -24,14 +25,20 @@ final class TodayCardsFlowTests: XCTestCase {
     XCTAssertTrue(aboutRow.label.contains("Cá neon"))
     XCTAssertGreaterThanOrEqual(heightOnPixels(aboutRow), 44)
 
-    let sourceRow = scrollClearOfTabBar(app, to: app.links["v2-card-source-row"].firstMatch)
+    let sourceRows = app.links.matching(identifier: "v2-card-source-row")
+    let sourceRow = sourceRows.firstMatch
     XCTAssertTrue(sourceRow.waitForExistence(timeout: 5), "Nguồn source row missing or still exposed as button")
+    let lastSource = sourceRows.element(boundBy: max(0, sourceRows.count - 1))
+    repeatUntil(lastSource.exists && lastSource.frame.maxY > 0 && lastSource.frame.maxY <= app.frame.maxY - 24, times: 4) {
+      app.swipeUp()
+    }
     XCTAssertGreaterThanOrEqual(heightOnPixels(sourceRow), 44)
     capture(app, "today-card-photo-post-bottom-light")
 
     // Tap handbook row, verify native species page opens, then Back returns to card post and ✕ restores Hôm nay scroll position.
-    app.swipeDown()
-    let related = scrollClearOfTabBar(app, to: app.buttons["v2-card-about-row"].firstMatch)
+    let related = app.buttons["v2-card-about-row"].firstMatch
+    if !related.isHittable { app.swipeDown() }
+    XCTAssertTrue(related.waitForExistence(timeout: 5) && related.isHittable, "Liên quan row not hittable after scrolling")
     related.tap()
     XCTAssertTrue(app.descendants(matching: .any)["v2-species"].waitForExistence(timeout: 5), "about species page did not push")
     app.pageBack.tap()
@@ -89,7 +96,20 @@ final class TodayCardsFlowTests: XCTestCase {
     capture(axEvent, "today-card-event-feed-ax5")
     axEventCard.tap()
     XCTAssertTrue(axEvent.descendants(matching: .any)["v2-card-event-meta"].waitForExistence(timeout: 5), "AX5 event metadata missing")
+    assertLightStatusBar(context: "AX5 event post opened from scrolled Hôm nay in Light Mode")
     capture(axEvent, "today-card-event-post-ax5")
+
+    XCTAssertFalse(axEvent.descendants(matching: .any)["v2-card-related"].exists, "Liên quan section must be omitted on AX5 event post")
+    axEvent.swipeUp()
+    capture(axEvent, "today-card-event-post-mid-ax5")
+    let axSources = axEvent.links.matching(identifier: "v2-card-source-row")
+    XCTAssertTrue(axSources.firstMatch.waitForExistence(timeout: 5), "AX5 event post Nguồn row missing")
+    let lastAxSource = axSources.element(boundBy: max(0, axSources.count - 1))
+    repeatUntil(lastAxSource.exists && lastAxSource.frame.maxY > 0 && lastAxSource.frame.maxY <= axEvent.frame.maxY - 24, times: 8) {
+      axEvent.swipeUp()
+    }
+    XCTAssertGreaterThanOrEqual(heightOnPixels(axSources.firstMatch), 44)
+    capture(axEvent, "today-card-event-post-bottom-ax5")
   }
 
   func testRemainingTypesUnsplashCreditAndOfflinePhotoFallback() {
@@ -116,7 +136,10 @@ final class TodayCardsFlowTests: XCTestCase {
     uCard.tap()
     let uCredit = unsplashApp.staticTexts["v2-card-post-credit"]
     XCTAssertTrue(uCredit.waitForExistence(timeout: 5), "Unsplash credit missing in opened post")
-    XCTAssertTrue(uCredit.label.contains("Minh Tran") && uCredit.label.contains("Unsplash"))
+    XCTAssertTrue(uCredit.label.contains("Minh Tran") && uCredit.label.contains("Unsplash License"),
+                  "Unsplash credit mismatch: \(uCredit.label)")
+    assertLightStatusBar(context: "Unsplash photo post opened from scrolled Hôm nay in Light Mode")
+    capture(unsplashApp, "today-card-unsplash-post-light")
 
     // Offline photo failure falls back cleanly to words-only without grey missing-photo icon (§5).
     let offlineApp = launch(today: "2026-12-14", extra: ["-fixed-pictures", "-fail-pictures", "perch"])
@@ -156,5 +179,58 @@ final class TodayCardsFlowTests: XCTestCase {
     attachment.name = name
     attachment.lifetime = .keepAlways
     add(attachment)
+  }
+
+  /// Verifies both the leading status-bar clock and trailing status icons render in bright white ink over a dark card
+  /// header (`docs/design/today-cards.md`, §4). Uses raw pixel luminance so an adaptive-legibility mismatch (black clock
+  /// on a dark photo or gradient, even when trailing icons are white) fails immediately.
+  private func assertLightStatusBar(context: String, file: StaticString = #filePath, line: UInt = #line) {
+    let shot = XCUIScreen.main.screenshot()
+    guard let cg = shot.image.cgImage else {
+      XCTFail("missing screenshot cgImage (\(context))", file: file, line: line)
+      return
+    }
+    let scale = shot.image.scale
+    let w = cg.width, h = cg.height
+    let widthPt = CGFloat(w) / scale
+    guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                              space: CGColorSpaceCreateDeviceRGB(),
+                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+          let data = ctx.data else {
+      XCTFail("failed to allocate RGBA bitmap (\(context))", file: file, line: line)
+      return
+    }
+    ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+    let ptr = data.assumingMemoryBound(to: UInt8.self)
+
+    func check(_ side: String, _ rectPt: CGRect) {
+      let x0 = max(0, Int(rectPt.minX * scale)), x1 = min(w, Int(rectPt.maxX * scale))
+      let y0 = max(0, Int(rectPt.minY * scale)), y1 = min(h, Int(rectPt.maxY * scale))
+      var bright = 0, darkBg = 0, total = 0, maxL = 0.0
+      for y in y0..<y1 {
+        for x in x0..<x1 {
+          let i = (y * w + x) * 4
+          let l = 0.2126 * Double(ptr[i]) + 0.7152 * Double(ptr[i + 1]) + 0.0722 * Double(ptr[i + 2])
+          if l > maxL { maxL = l }
+          if l >= 210 { bright += 1 }
+          if l <= 150 { darkBg += 1 }
+          total += 1
+        }
+      }
+      let brightShare = total > 0 ? Double(bright) / Double(total) : 0
+      let darkShare = total > 0 ? Double(darkBg) / Double(total) : 0
+      XCTAssertGreaterThan(darkShare, 0.5,
+                           "status bar \(side) is not over a dark header (\(context); darkShare=\(String(format: "%.3f", darkShare)))",
+                           file: file, line: line)
+      XCTAssertGreaterThanOrEqual(maxL, 210,
+                                  "status bar \(side) ink is dark over a dark header (\(context); maxL=\(Int(maxL)), bright=\(bright)/\(total))",
+                                  file: file, line: line)
+      XCTAssertGreaterThan(brightShare, 0.015,
+                           "status bar \(side) lacks white glyph pixels (\(context); brightShare=\(String(format: "%.4f", brightShare)), bright=\(bright)/\(total))",
+                           file: file, line: line)
+    }
+
+    check("clock", CGRect(x: 18, y: 10, width: 97, height: 34))
+    check("trailing icons", CGRect(x: widthPt - 115, y: 10, width: 97, height: 34))
   }
 }

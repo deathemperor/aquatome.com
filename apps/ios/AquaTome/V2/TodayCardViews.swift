@@ -1,4 +1,5 @@
 import Handbook
+import ObjectiveC
 import SwiftUI
 import UIKit
 
@@ -74,19 +75,31 @@ struct TodayCardTile: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             if let event = card.event {
-              Text(verbatim: event.pillText())
-                .font(.footnote.weight(.semibold))
-                .padding(.horizontal, size.isAccessibilitySize ? 14 : 12)
-                .padding(.vertical, size.isAccessibilitySize ? 10 : 6)
-                .background {
-                  if size.isAccessibilitySize {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.16))
-                  } else {
-                    Capsule().fill(.white.opacity(0.16))
+              Group {
+                if size.isAccessibilitySize {
+                  let dateRange = event.dateRangeText()
+                  VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: dateRange)
+                      .lineLimit(dateRange.count <= 16 ? 1 : nil)
+                      .minimumScaleFactor(0.85)
+                    Text(verbatim: event.cityLabel())
                   }
+                } else {
+                  Text(verbatim: event.pillText())
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+              }
+              .font(.footnote.weight(.semibold))
+              .padding(.horizontal, size.isAccessibilitySize ? 14 : 12)
+              .padding(.vertical, size.isAccessibilitySize ? 10 : 6)
+              .background {
+                if size.isAccessibilitySize {
+                  RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.16))
+                } else {
+                  Capsule().fill(.white.opacity(0.16))
+                }
+              }
+              .multilineTextAlignment(.leading)
+              .fixedSize(horizontal: false, vertical: true)
             }
           }
           .foregroundStyle(.white)
@@ -191,7 +204,6 @@ struct TodayCardPostView: View {
     .background(Color(.systemBackground))
     .navigationBarTitleDisplayMode(.inline)
     .toolbarBackground(.hidden, for: .navigationBar)
-    .toolbarColorScheme(!scrolled ? .dark : scheme, for: .navigationBar)
     .toolbar(.hidden, for: .tabBar)
     .toolbar {
       ToolbarItem(placement: .principal) {
@@ -215,12 +227,13 @@ struct TodayCardPostView: View {
       }
     }
     .modifier(ClearUnderTopBar(shown: scrolled, ground: Color(.systemBackground)))
+    .toolbarColorScheme(!scrolled ? .dark : scheme, for: .navigationBar)
     .background {
       if isPost {
         PostBack(appearance: .init(backed: needsHeaderContrast, scrolled: scrolled, titleVisible: titleGone))
           .frame(width: 0, height: 0)
       }
-      CardStatusBar(lightContent: !scrolled && scheme == .light)
+      CardStatusBar(style: scheme == .light ? (!scrolled ? .lightContent : .darkContent) : nil)
         .frame(width: 0, height: 0)
     }
     .navigationDestination(item: $onSite) { WebScreen(url: $0).v2ClearOfTheFade().v2InPost(inPost) }
@@ -589,23 +602,38 @@ private extension TodayCard.Theme {
   var gradient: LinearGradient { LinearGradient(colors: [topColor, bottomColor], startPoint: .topLeading, endPoint: .bottomTrailing) }
 }
 
-/// Keeps the system status bar light (`barStyle = .black`) while a dark photo or tinted card header is at the top in
-/// Light Mode, including on iOS 27 where a hidden toolbar background otherwise leaves the clock dark (`FishBackContrast`).
+/// Sets an explicit status-bar style while `TodayCardPostView` is at the top of a navigation stack in Light Mode.
+/// - On iOS 18–26, toggling `navigationBar.barStyle = .black` makes `UINavigationController.preferredStatusBarStyle`
+///   return `.lightContent` over a dark photo/gradient header (`FishBackContrast`).
+/// - On iOS 27, `SwiftUI.UIKitNavigationController` keeps `childForStatusBarStyle == nil` while the navigation bar is
+///   visible and returns `.default` even with `barStyle = .black` or `.toolbarColorScheme(.dark, ...)`, leaving iOS 27's
+///   adaptive sampler stuck on scrolled Hôm nay's black clock over the dark header. Patching `preferredStatusBarStyle` on
+///   that navigation controller class (scoped strictly to when this post is `topViewController` and visible) supplies the
+///   explicit `.lightContent` / `.darkContent` style without affecting any other screen.
 private struct CardStatusBar: UIViewControllerRepresentable {
-  let lightContent: Bool
+  let style: UIStatusBarStyle?
 
-  func makeUIViewController(context: Context) -> Holder { Holder(wantsLight: lightContent) }
-  func updateUIViewController(_ holder: Holder, context: Context) { holder.update(lightContent: lightContent) }
+  func makeUIViewController(context: Context) -> Holder { Holder(style: style) }
+  func updateUIViewController(_ holder: Holder, context: Context) { holder.update(style: style) }
   static func dismantleUIViewController(_ holder: Holder, coordinator: ()) { holder.restore() }
 
   final class Holder: UIViewController {
-    private var wantsLight: Bool
+    private final class WeakHolder {
+      weak var value: Holder?
+      init(_ value: Holder) { self.value = value }
+    }
+
+    @MainActor private static var holderKey: UInt8 = 0
+    @MainActor private static var patchedClasses = Set<ObjectIdentifier>()
+
+    private var style: UIStatusBarStyle?
     private var visible = false
     private weak var statusNavigation: UINavigationController?
+    private weak var hostScreen: UIViewController?
     private var originalBarStyle: UIBarStyle?
 
-    init(wantsLight: Bool) {
-      self.wantsLight = wantsLight
+    init(style: UIStatusBarStyle?) {
+      self.style = style
       super.init(nibName: nil, bundle: nil)
     }
 
@@ -622,7 +650,7 @@ private struct CardStatusBar: UIViewControllerRepresentable {
       super.viewDidAppear(animated)
       visible = true
       apply()
-      // SwiftUI applies `.toolbarBackground(.hidden)` after the push transition on iOS 27; re-apply on the next turn.
+      // Re-assert on the next run-loop turn after SwiftUI finishes its push appearance updates.
       DispatchQueue.main.async { [weak self] in self?.apply() }
     }
 
@@ -632,33 +660,88 @@ private struct CardStatusBar: UIViewControllerRepresentable {
       restore()
     }
 
-    func update(lightContent: Bool) {
-      wantsLight = lightContent
+    func update(style: UIStatusBarStyle?) {
+      self.style = style
       apply()
     }
 
+    private func preferredOverride(in nav: UINavigationController) -> UIStatusBarStyle? {
+      guard visible, let style, !nav.isNavigationBarHidden,
+            let screen = hostScreen, nav.topViewController === screen else { return nil }
+      return style
+    }
+
+    private static func activeHolder(for nav: UINavigationController) -> Holder? {
+      (objc_getAssociatedObject(nav, &holderKey) as? WeakHolder)?.value
+    }
+
+    private static func installOverride(on cls: AnyClass) {
+      let key = ObjectIdentifier(cls)
+      guard patchedClasses.insert(key).inserted else { return }
+      let sel = #selector(getter: UIViewController.preferredStatusBarStyle)
+      guard let method = class_getInstanceMethod(cls, sel) else { return }
+      let types = method_getTypeEncoding(method)
+      let origIMP = method_getImplementation(method)
+      let origFn = unsafeBitCast(origIMP, to: (@convention(c) (AnyObject, Selector) -> Int).self)
+      let block: @convention(block) (AnyObject) -> Int = { obj in
+        MainActor.assumeIsolated {
+          if let nav = obj as? UINavigationController,
+             let style = activeHolder(for: nav)?.preferredOverride(in: nav) {
+            return style.rawValue
+          }
+          return origFn(obj, sel)
+        }
+      }
+      let newIMP = imp_implementationWithBlock(block)
+      if !class_addMethod(cls, sel, newIMP, types) {
+        method_setImplementation(method, newIMP)
+      }
+    }
+
     private func apply() {
-      guard visible, wantsLight else { restore(); return }
+      guard visible, let style else { restore(); return }
       var screen: UIViewController = self
       while let parent = screen.parent, !(parent is UINavigationController) { screen = parent }
       guard let nav = screen.navigationController, nav.topViewController === screen else { return }
       if statusNavigation !== nav {
         restore()
         statusNavigation = nav
-        originalBarStyle = nav.navigationBar.barStyle
+        if #unavailable(iOS 27) {
+          originalBarStyle = nav.navigationBar.barStyle
+        }
       }
-      if nav.navigationBar.barStyle != .black {
-        nav.navigationBar.barStyle = .black
+      hostScreen = screen
+      if #available(iOS 27, *) {
+        Self.installOverride(on: type(of: nav))
+        objc_setAssociatedObject(nav, &Self.holderKey, WeakHolder(self), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         nav.setNeedsStatusBarAppearanceUpdate()
+      } else {
+        if style == .lightContent {
+          if nav.navigationBar.barStyle != .black {
+            nav.navigationBar.barStyle = .black
+            nav.setNeedsStatusBarAppearanceUpdate()
+          }
+        } else if let originalBarStyle, nav.navigationBar.barStyle == .black {
+          nav.navigationBar.barStyle = originalBarStyle
+          nav.setNeedsStatusBarAppearanceUpdate()
+        }
       }
     }
 
     func restore() {
-      if let nav = statusNavigation, let originalBarStyle {
-        if nav.navigationBar.barStyle == .black { nav.navigationBar.barStyle = originalBarStyle }
-        nav.setNeedsStatusBarAppearanceUpdate()
+      if let nav = statusNavigation {
+        if #available(iOS 27, *) {
+          if Self.activeHolder(for: nav) === self {
+            objc_setAssociatedObject(nav, &Self.holderKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+          }
+          nav.setNeedsStatusBarAppearanceUpdate()
+        } else if let originalBarStyle {
+          if nav.navigationBar.barStyle == .black { nav.navigationBar.barStyle = originalBarStyle }
+          nav.setNeedsStatusBarAppearanceUpdate()
+        }
       }
       originalBarStyle = nil
+      hostScreen = nil
       statusNavigation = nil
     }
   }
