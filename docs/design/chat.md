@@ -22,7 +22,7 @@ For the inline equipment confirmation card proposed under a completed answer, se
 | A question given back when an answer breaks after its text has begun | AI Lead | #939 |
 | The first line while the chat reads (the Worker) | AI Lead | #951 |
 | The first line on the screen ("The first line", below) | iOS content lead | after #765, where it doesn't hold up a build |
-| Asking from a saved tank ("Asking from a saved tank", below) | iOS content lead | to come (Worker & contract already live on `main`) |
+| Asking from a saved tank ("Asking from a saved tank", below) | iOS content lead (+ AI Lead for optional `?tank=<id>` filter on `GET /api/chat/conversations` alongside `#767`) | to come (`from: "tank"` + `tank: <id>` on `POST` already live on `main`) |
 
 ## Round 27, fixed in the build
 
@@ -542,12 +542,12 @@ Answers the owner's ask ("Where's the AI that I can use to troubleshoot a tank?"
 
 ### 1. Where the button sits on the tank's page (`TankDetail`)
 
-- **Placement:** Inside `TankDetail` (`apps/ios/AquaTome/Tanks/TanksView.swift`), directly below **`Section("Thông tin bể")`** and **above `Cá`, `Cây`, `Nuôi chung`, `Hướng dẫn`, `Đèn`, and `Ổ cắm thông minh`**, so troubleshooting is always reachable on the first screen without scrolling past livestock or warnings (mirroring `"Hỏi về cá …"` directly below `"Thêm vào bể"` on v2's fish page).
+- **Placement:** Inside `TankDetail` (`apps/ios/AquaTome/Tanks/TanksView.swift`), directly below **`Section("Thông tin bể")`** and **above `Cá và tép`, `Cây`, `Thêm cá hoặc cây` (`TankLife.swift`), `Nuôi chung`, `Bài viết nhắc đến các loài trong bể`, `Có trong video hướng dẫn` (`TankGuides.swift`), `Đèn`, and `Ổ cắm` (`PlugsSection.swift`)**, so troubleshooting is always reachable on the first screen without scrolling past livestock or warnings (mirroring `"Hỏi về cá …"` directly below `"Thêm vào bể"` on v2's fish page).
 - **Visibility:** Shown **only while `chatStore.on` is true** (the owner's account alone until chat opens to readers). When chat is off, omit the section completely with no empty gap.
-- **Visual control:** Reuse `AskEntry` (`apps/ios/AquaTome/Chat/ChatComposer.swift`) inside a borderless transparent section (`.listRowBackground(Color.clear)`, zero section header):
-  - Full-width capsule (`minHeight: 50 pt`, `AccentColor` fill: `#28634a` with `#ffffff` semibold text in light; `#78d9bf` with `#00241b` semibold text in dark).
+- **Visual control:** Reuse `AskEntry` (`apps/ios/AquaTome/Chat/ChatComposer.swift`) inside a borderless transparent section (`.listRowBackground(Color.clear)` and `.listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))` so the capsule spans the full `.insetGrouped` card width with zero section header):
+  - Full-width capsule (`minHeight: 50 pt`, `AccentColor` fill: `#2f6b4f` with `#ffffff` semibold text in light; `#6fd6be` with `#00241b` semibold text in dark).
   - Icon: `bubble.left.and.text.bubble.right.fill`.
-  - Label: **`Hỏi về bể này`** (always `"bể này"`, never interpolating the tank's name, because saved tank names allow up to 80 characters and would bloat or truncate a capsule button).
+  - Label: **`Hỏi về bể này`** — add a `.tank` branch in `AskEntry` (`ChatComposer.swift:236`) that renders this static label instead of interpolating `ChatNames.inSentence(route.subject.name)` (saved tank names allow up to 80 characters and would bloat or truncate a capsule button).
   - Caption centred underneath (`.footnote`, `.secondary`): **`Trả lời dựa trên cẩm nang AquaTome`**.
 - **Tap target:** Pushes `ChatRoute` onto `TanksView`'s existing `NavigationStack` (keeping the reader on the `Bể của tôi` tab; Back returns straight to that tank's page at its scroll position; tab bar hides while in chat).
 
@@ -555,26 +555,31 @@ Answers the owner's ask ("Where's the AI that I can use to troubleshoot a tank?"
 
 - **Navigation bar:** Same as every chat screen — leading `<`, centred serif bold **`Hỏi AquaTome`**, trailing past-conversations (`clock.arrow.circlepath`, once `#767` ships) and new-conversation (`square.and.pencil`, dimmed until the first question) glass buttons.
 - **Top context card (`ChatHeader`, `accessibilityIdentifier("chat-about")`):**
-  - **Leading visual (`52 × 40 pt`, `10 pt` continuous corner radius on a subtle neutral fill):** Reuse the tank's own proportional **`TankRowDrawing`** (`TanksView.swift:249-298` — glass rim, water wash, substrate band, plant strokes; falls back to a 2:1 box when dimensions are absent). Never show a generic photo placeholder icon.
+  - **Leading visual (`52 × 40 pt`, `10 pt` continuous corner radius on a subtle neutral fill):** Promote **`TankRowDrawing`** (`TanksView.swift:249-298`) from `private` to internal with caller-controlled sizing (`52 × 40 pt` here; `64 × 48 pt` kept in `TankRow`) so it renders the tank's own proportional glass rim, water wash, substrate band, and plant strokes (falling back to a 2:1 box when dimensions are absent). Never show `Image(systemName: "photo")` or any generic photo placeholder.
   - **Title (`.callout.weight(.semibold)` at L):** **`Về: <t.name>`** (e.g. `Về: Bể 60 phòng khách`; up to 2 lines at standard sizes so 80-character names never push the starters off-screen).
-  - **Summary subtitle (`14 pt`, `.secondary`, up to 2 lines):** Compact summary of the saved facts Claude will read — size and/or litres (`facts(t, includeSubstrate: false)`), followed by non-zero counts (`11 con`, `3 loại cây`, `2 thiết bị`, joined with ` · ` using non-breaking spaces between numbers and units). When a newly added tank has neither fish/plants nor dimensions/litres yet, show `Chưa ghi cá hay kích thước`; when it has dimensions/litres but no fish or plants yet, append `Chưa ghi cá hay cây`.
-  - **At accessibility text sizes (`textSize.isAccessibilitySize`, checked at AX5):** Keep the `ChatHeader` visible (since `"Hỏi gì về bể này?"` does not name the tank — same rule as Fish ID at lines 468–469) and **drop `TankRowDrawing`** (matching `TankRow`'s AX rule in [profile-sheet.md](profile-sheet.md)), leaving a compact text-only card (`Về: <t.name>` + summary) so the title, who-answers line, and first starter(s) clear the composer.
+  - **Summary subtitle (`14 pt`, `.secondary`, up to 2 lines at standard sizes; wraps all parts freely at accessibility sizes):** Compact summary of the saved facts Claude reads, built in a dedicated summary helper from:
+    1. Size and/or litres from `facts(t, includeSubstrate: false)` (volumes `< 100 L` keep 1 decimal via `litresText`, e.g. `64,8 lít`, `40,5 lít`).
+    2. Animal count using `TankRow.animalSummary` (`TanksView.swift:201-217`) so entries with `count == nil` show `Chưa ghi số lượng cá` / `Chưa ghi số lượng` / `Ít nhất N con · …` rather than summing to `0`.
+    3. Non-zero plant kinds (`plantKinds`, e.g. `2 loại cây`).
+    4. Non-zero attached devices (lights + plugs, e.g. `2 thiết bị`).
+    Join present parts with ` · ` and insert explicit non-breaking spaces (`\u{00A0}`) between numbers and units inside the summary helper. Define `hasLife = !t.species.isEmpty || !t.plants.isEmpty || !t.unlisted.isEmpty`: when `!hasLife` and at least one size/litre or device part exists, append `Chưa ghi cá hay cây`; when all four parts are absent, show `Chưa ghi cá hay kích thước`.
+  - **At accessibility text sizes (`textSize.isAccessibilitySize`, checked at AX5):** Update `startsAtTitle` (`ChatView.swift:179`) to return `false` for `.tank` routes (same rule as Fish ID at lines 468–469, because `"Hỏi gì về bể này?"` does not name the tank) so `ChatHeader` stays visible, **drop `TankRowDrawing`** (matching `TankRow`'s AX rule in [profile-sheet.md](profile-sheet.md)), and let `Về: <t.name>` + the full summary wrap cleanly above the title, who-answers line, and first starter.
 - **Empty screen heading & who-answers line:**
   - Heading (`.title2.weight(.bold)`, `.isHeader`): **`Hỏi gì về bể này?`**
   - Directly underneath: the standard `WhoAnswers(fromPhoto: false)` line (long form before the reader's first answer anywhere, then `"Claude (AI) trả lời theo cẩm nang AquaTome."`).
-- **Three context-aware starter chips:** Pick the set from the tank's current local state when the screen opens:
-  - **Populated tank with no active `Nuôi chung` warning** (has at least one fish, plant, or device):
-    1. **`Bể này ổn không?`** *(matches `apps/site/worker/chat/agent.ts:36`, triggering a full tank review, `check_tank_mates`, prioritized fixes, and 1–3 water readings to test)*
-    2. **`Bể bị rêu hại, xử lý sao?`**
-    3. **`Nước đục hoặc cá yếu thì kiểm tra gì trước?`**
-  - **Populated tank with an active `Nuôi chung` warning** (`verdict.level == "no"` or `stocking.level == "over"` from `SavedTankCheck`):
-    1. **`Bể đang có cảnh báo, nên xử lý gì trước?`**
-    2. **`Bể bị rêu hại, xử lý sao?`**
-    3. **`Nước đục hoặc cá yếu thì kiểm tra gì trước?`**
-  - **Empty new tank** (no fish, no plants, and no unlisted livestock/plants yet):
+- **Three context-aware starter chips:** Partitioned strictly by `hasLife = !t.species.isEmpty || !t.plants.isEmpty || !t.unlisted.isEmpty` and the live `SavedTankCheck` state from `TanksModel`:
+  - **Empty tank (`!hasLife`, even if a light or plug is attached):**
     1. **`Bể này nên nuôi cá và cây gì?`**
     2. **`Cách chạy lọc tạo vi sinh cho bể mới?`**
     3. **`Cần thêm thiết bị gì cho bể này?`**
+  - **Populated tank with an active `Nuôi chung` warning (`hasLife` and `verdict.level == "no"` or `stocking.level == "over"` from `SavedTankCheck`):**
+    1. **`Bể đang có cảnh báo, nên xử lý gì trước?`**
+    2. **`Bể bị rêu hại, xử lý sao?`**
+    3. **`Nước đục hoặc cá yếu thì kiểm tra gì trước?`**
+  - **Populated tank with no active `Nuôi chung` warning (`hasLife` and no warning):**
+    1. **`Bể này ổn không?`** *(matches `apps/site/worker/chat/agent.ts:36`, triggering a full tank review, `check_tank_mates`, prioritized fixes, and 1–3 water readings to test)*
+    2. **`Bể bị rêu hại, xử lý sao?`**
+    3. **`Nước đục hoặc cá yếu thì kiểm tra gì trước?`**
   - Tapping a starter sends it (offline: copies into the composer unsent); typing the first letter fades the starters out; clearing the box restores them.
 - **Composer (`ChatComposer`):**
   - Placeholder at both standard sizes and AX5: **`Hỏi về bể này…`** (short enough for one line at AX5).
@@ -583,12 +588,13 @@ Answers the owner's ask ("Where's the AI that I can use to troubleshoot a tank?"
 ### 3. Protocol, sync, conversation lifetime, and edge states
 
 - **First question & sync (`AquaTomeKit` + `ChatModel`):**
-  - Add `case tank` to `Chat.From` and `public let tank: String? = nil` to `Chat.Start` (`apps/ios/AquaTomeKit/Sources/Handbook/Chat.swift`), encoding `"from": "tank"` and `"tank": start.tank` in `Chat.ask` on the first question (and again when continuing in a new conversation after `410 ended`).
+  - Add `case tank` to `Chat.From` and stored property `public let tank: String?` to `Chat.Start` with a `tank: String? = nil` default parameter on `public init(...)` (`apps/ios/AquaTomeKit/Sources/Handbook/Chat.swift`), encoding `"from": "tank"` and `"tank": start.tank` in `Chat.ask` on the first question (and again when continuing in a new conversation after `410 ended`).
   - `ChatModel.ask` (`ChatModel.swift:350`) already runs `await account.sync()` before the first question of a non-resumed conversation so the Worker reads the tank's latest synced fish, plants, devices, and notes. If sync fails or the tank hasn't synced yet, the Worker answers gracefully as unnamed (`protocols/chat.openapi.json`) — never crash or lose the draft.
-- **Which conversation opens & past conversations:**
+- **Which conversation opens, live tank state, & past conversations:**
   - Same rule as a species page: tapping **`Hỏi về bể này`** reopens the latest **open** conversation for that exact `tank` id (same account, under 24 hours and `< maxTurns`) so multi-step troubleshooting stays in one thread; otherwise opens fresh.
-  - Once past conversations (`#767`) ship, the empty screen offers the latest earlier conversation about this tank as one row below the starters: **`Cuộc trước về <t.name>`** / `Hôm qua · <title or opening words>` (filtering by `from == "tank"` and `tank == t.id`; add optional `?tank=<id>` query parameter to `GET /api/chat/conversations` in `protocols/chat.openapi.json` and `apps/site/worker/chat/past.ts` alongside `?about=`).
-  - In the **Cuộc trò chuyện** sheet, a tank row shows a miniature `TankRowDrawing` (or a plain fish/tank glyph if the tank was deleted), the 2-line title, and `<t.name> · N câu · <time>` (or `Bể đã xóa · N câu · <time>`). Reopening a conversation for a deleted tank shows `Về: Bể đã xóa` in `ChatHeader` and remains readable and askable.
+  - **`ChatStore.model(for:account:site:)` (`ChatModel.swift:101-106`):** Match open tank conversations by `route.start` (`from == .tank && tank == t.id`) rather than `current.route == route`, so renaming a tank or editing its fish, plants, or devices never discards an open thread. `ChatHeader` and the starter selector read the tank's live state from `TanksModel` instead of a frozen snapshot on `route.subject`.
+  - Once past conversations (`#767`) ship, the empty screen offers the latest earlier conversation about this tank as one row below the starters: **`Cuộc trước về <t.name>`** / `Hôm qua · <title or opening words>`, preserving `<t.name>`'s own capitalization verbatim (do **not** pass `<t.name>` through `ChatNames.inSentence`). Filter by `from == "tank"` and `tank == t.id` (AI Lead adds optional `?tank=<id>` query parameter to `GET /api/chat/conversations` in `protocols/chat.openapi.json` and `apps/site/worker/chat/past.ts` alongside `?about=`).
+  - **Deleted tank in past conversations & `ChatHeader`:** In the **Cuộc trò chuyện** sheet, an existing tank row shows its miniature `TankRowDrawing`, the 2-line title, and `<t.name> · N câu · <time>`; a deleted tank row shows a 2:1 empty `TankRowDrawing` outline (no substrate band or plant strokes) and `Bể đã xóa · N câu · <time>`. Reopening a conversation whose tank no longer exists in `TanksModel` renders `ChatHeader` with that same 2:1 empty `TankRowDrawing` outline (omitted at accessibility sizes — never `Image(systemName: "photo")`), title **`Về: Bể đã xóa`**, and no subtitle; the thread stays readable and askable.
 - **Signed out / offline / equipment confirmation / answers:**
   - Signed out: `ChatSignIn` replaces the starters with the tank header kept above and send disabled; signing in syncs tanks automatically and reveals the starters.
   - Offline: `Chưa có mạng` pill over the composer, send disabled; tapping a starter puts it in the box unsent.
@@ -598,20 +604,20 @@ Answers the owner's ask ("Where's the AI that I can use to troubleshoot a tank?"
 
 | Role | Vietnamese (`vi`) | Indonesian (`id`) | Thai (`th`) | Malay (`ms`) |
 |---|---|---|---|---|
-| Entry button | `Hỏi về bể này` | `Tanya tentang akuarium ini` | `ถามเกี่ยวกับตู้นี้` | `Tanya tentang akuarium ini` |
-| Empty heading | `Hỏi gì về bể này?` | `Mau tanya apa tentang akuarium ini?` | `อยากถามอะไรเกี่ยวกับตู้นี้` | `Apa soalan anda tentang akuarium ini?` |
-| Composer placeholder | `Hỏi về bể này…` | `Tanya tentang akuarium ini…` | `ถามเกี่ยวกับตู้นี้…` | `Tanya tentang akuarium ini…` |
-| Starter (populated 1) | `Bể này ổn không?` | `Apakah akuarium ini sudah oke?` | `ตู้นี้โอเคไหม` | `Adakah akuarium ini okey?` |
-| Starter (warning 1) | `Bể đang có cảnh báo, nên xử lý gì trước?` | `Akuarium ada peringatan, mana yang ditangani dulu?` | `ตู้มีคำเตือน ควรแก้เรื่องไหนก่อน` | `Akuarium ada amaran, apa patut diurus dahulu?` |
-| Starter (troubleshoot 2) | `Bể bị rêu hại, xử lý sao?` | `Akuarium kena lumut, cara atasinya bagaimana?` | `ตู้มีตะไคร่ จัดการอย่างไรดี` | `Akuarium naik lumut, macam mana nak atasi?` |
+| Entry button | `Hỏi về bể này` | `Tanya tentang akuarium ini` | `ถามเกี่ยวกับตู้นี้` | `Tanya tentang tangki ini` |
+| Empty heading | `Hỏi gì về bể này?` | `Mau tanya apa tentang akuarium ini?` | `อยากถามอะไรเกี่ยวกับตู้นี้` | `Apa soalan anda tentang tangki ini?` |
+| Composer placeholder | `Hỏi về bể này…` | `Tanya tentang akuarium ini…` | `ถามเกี่ยวกับตู้นี้…` | `Tanya tentang tangki ini…` |
+| Starter (populated 1) | `Bể này ổn không?` | `Apakah akuarium ini sudah oke?` | `ตู้นี้โอเคไหม` | `Adakah tangki ini okey?` |
+| Starter (warning 1) | `Bể đang có cảnh báo, nên xử lý gì trước?` | `Akuarium ada peringatan, mana yang ditangani dulu?` | `ตู้มีคำเตือน ควรแก้เรื่องไหนก่อน` | `Tangki ada amaran, apa patut diurus dahulu?` |
+| Starter (troubleshoot 2) | `Bể bị rêu hại, xử lý sao?` | `Akuarium kena lumut, cara atasinya bagaimana?` | `ตู้มีตะไคร่ จัดการอย่างไรดี` | `Tangki naik lumut, macam mana nak atasi?` |
 | Starter (troubleshoot 3) | `Nước đục hoặc cá yếu thì kiểm tra gì trước?` | `Air keruh atau ikan lesu, cek apa dulu?` | `น้ำขุ่นหรือปลาซึม ควรเช็กอะไรก่อน` | `Air keruh atau ikan lemah, semak apa dahulu?` |
-| Starter (empty 1) | `Bể này nên nuôi cá và cây gì?` | `Akuarium ini cocoknya diisi ikan dan tanaman apa?` | `ตู้นี้เหมาะเลี้ยงปลาและไม้น้ำอะไร` | `Akuarium ini sesuai bela ikan dan tumbuhan apa?` |
-| Starter (empty 2) | `Cách chạy lọc tạo vi sinh cho bể mới?` | `Cara cycling filter untuk akuarium baru?` | `วิธีรันระบบกรองสร้างจุลินทรีย์สำหรับตู้ใหม่` | `Cara cycling penapis untuk akuarium baharu?` |
-| Starter (empty 3) | `Cần thêm thiết bị gì cho bể này?` | `Perlu tambah peralatan apa untuk akuarium ini?` | `ตู้นี้ควรเพิ่มอุปกรณ์อะไรบ้าง` | `Perlu tambah peralatan apa untuk akuarium ini?` |
+| Starter (empty 1) | `Bể này nên nuôi cá và cây gì?` | `Akuarium ini cocoknya diisi ikan dan tanaman apa?` | `ตู้นี้เหมาะเลี้ยงปลาและไม้น้ำอะไร` | `Tangki ini sesuai bela ikan dan tumbuhan apa?` |
+| Starter (empty 2) | `Cách chạy lọc tạo vi sinh cho bể mới?` | `Cara cycling filter untuk akuarium baru?` | `วิธีรันระบบกรองสร้างจุลินทรีย์สำหรับตู้ใหม่` | `Cara cycling penapis untuk tangki baharu?` |
+| Starter (empty 3) | `Cần thêm thiết bị gì cho bể này?` | `Perlu tambah peralatan apa untuk akuarium ini?` | `ตู้นี้ควรเพิ่มอุปกรณ์อะไรบ้าง` | `Perlu tambah peralatan apa untuk tangki ini?` |
 | Reopen row | `Cuộc trước về %@` | `Percakapan sebelumnya tentang %@` | `บทสนทนาก่อนหน้าเกี่ยวกับ%@` | `Perbualan sebelum ini tentang %@` |
 | Empty summary (no fish/plants) | `Chưa ghi cá hay cây` | `Belum ada ikan atau tanaman` | `ยังไม่ได้ใส่ปลาหรือไม้น้ำ` | `Belum ada ikan atau tumbuhan` |
 | Bare summary (no size/life) | `Chưa ghi cá hay kích thước` | `Belum ada ikan atau ukuran` | `ยังไม่ได้ใส่ปลาหรือขนาดตู้` | `Belum ada ikan atau saiz` |
-| Deleted tank fallback | `Bể đã xóa` | `Akuarium sudah dihapus` | `ตู้ที่ลบแล้ว` | `Akuarium telah dipadam` |
+| Deleted tank fallback | `Bể đã xóa` | `Akuarium sudah dihapus` | `ตู้ที่ลบแล้ว` | `Tangki telah dipadam` |
 
 ### 5. Parity checklist and required pictures (for the iOS build PR)
 
