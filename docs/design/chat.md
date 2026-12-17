@@ -22,6 +22,7 @@ For the inline equipment confirmation card proposed under a completed answer, se
 | A question given back when an answer breaks after its text has begun | AI Lead | #939 |
 | The first line while the chat reads (the Worker) | AI Lead | #951 |
 | The first line on the screen ("The first line", below) | iOS content lead | after #765, where it doesn't hold up a build |
+| Asking from a saved tank ("Asking from a saved tank", below) | iOS content lead | to come (Worker & contract already live on `main`) |
 
 ## Round 27, fixed in the build
 
@@ -113,6 +114,7 @@ step, then the blocks, then `done` with the whole turn; the first words came 3 s
   fish page it sits directly under "Thêm vào bể" (the owner, 2026-11-09, [v2-fish-page.md](v2-fish-page.md)); on v1's, under the facts.
 - Fish ID's result: a row under the guesses, "Hỏi về con cá này", with "Trả lời dựa trên cẩm nang AquaTome" (the species
   page's line), which hands over the guesses.
+- A saved tank's page (`Bể của tôi` → `TankDetail`): a full-width button, "Hỏi về bể này", with "Trả lời dựa trên cẩm nang AquaTome" under it, directly below "Thông tin bể" on the first screen ([Asking from a saved tank](#asking-from-a-saved-tank)).
 - Tìm: phase 2 (the contract already has `from: search`).
 
 ## The screen
@@ -531,6 +533,95 @@ under it.
 Figures are today's app index (the neon is "Dễ 2/8" since the difficulty fix).
 
 Every state was checked in the design prototype, in dark and at the largest text, through 27 council rounds.
+
+## Asking from a saved tank
+
+Answers the owner's ask ("Where's the AI that I can use to troubleshoot a tank?"). The Worker and contract already accept `from: "tank"` and `tank: <id>` (`protocols/chat.openapi.json`, `apps/site/worker/chat/agent.ts` `openedTank` & the `"bể này ổn không"` tank-review prompt, and `apps/site/worker/chat/past.ts`), and `TanksView` already registers `.navigationDestination(for: ChatRoute.self)`. This section defines the iOS entry point and tank-scoped chat screen.
+
+![Asking AI from a saved tank mockups: TankDetail entry in light, opened tank chat with warning starters and reopen row, dark troubleshooting answer, empty tank and signed-out states, and dark AX5](img/chat-tank.webp)
+
+### 1. Where the button sits on the tank's page (`TankDetail`)
+
+- **Placement:** Inside `TankDetail` (`apps/ios/AquaTome/Tanks/TanksView.swift`), directly below **`Section("Thông tin bể")`** and **above `Cá`, `Cây`, `Nuôi chung`, `Hướng dẫn`, `Đèn`, and `Ổ cắm thông minh`**, so troubleshooting is always reachable on the first screen without scrolling past livestock or warnings (mirroring `"Hỏi về cá …"` directly below `"Thêm vào bể"` on v2's fish page).
+- **Visibility:** Shown **only while `chatStore.on` is true** (the owner's account alone until chat opens to readers). When chat is off, omit the section completely with no empty gap.
+- **Visual control:** Reuse `AskEntry` (`apps/ios/AquaTome/Chat/ChatComposer.swift`) inside a borderless transparent section (`.listRowBackground(Color.clear)`, zero section header):
+  - Full-width capsule (`minHeight: 50 pt`, `AccentColor` fill: `#28634a` with `#ffffff` semibold text in light; `#78d9bf` with `#00241b` semibold text in dark).
+  - Icon: `bubble.left.and.text.bubble.right.fill`.
+  - Label: **`Hỏi về bể này`** (always `"bể này"`, never interpolating the tank's name, because saved tank names allow up to 80 characters and would bloat or truncate a capsule button).
+  - Caption centred underneath (`.footnote`, `.secondary`): **`Trả lời dựa trên cẩm nang AquaTome`**.
+- **Tap target:** Pushes `ChatRoute` onto `TanksView`'s existing `NavigationStack` (keeping the reader on the `Bể của tôi` tab; Back returns straight to that tank's page at its scroll position; tab bar hides while in chat).
+
+### 2. What the chat opens with (`from: "tank"`, `tank: t.id`)
+
+- **Navigation bar:** Same as every chat screen — leading `<`, centred serif bold **`Hỏi AquaTome`**, trailing past-conversations (`clock.arrow.circlepath`, once `#767` ships) and new-conversation (`square.and.pencil`, dimmed until the first question) glass buttons.
+- **Top context card (`ChatHeader`, `accessibilityIdentifier("chat-about")`):**
+  - **Leading visual (`52 × 40 pt`, `10 pt` continuous corner radius on a subtle neutral fill):** Reuse the tank's own proportional **`TankRowDrawing`** (`TanksView.swift:249-298` — glass rim, water wash, substrate band, plant strokes; falls back to a 2:1 box when dimensions are absent). Never show a generic photo placeholder icon.
+  - **Title (`.callout.weight(.semibold)` at L):** **`Về: <t.name>`** (e.g. `Về: Bể 60 phòng khách`; up to 2 lines at standard sizes so 80-character names never push the starters off-screen).
+  - **Summary subtitle (`14 pt`, `.secondary`, up to 2 lines):** Compact summary of the saved facts Claude will read — size and/or litres (`facts(t, includeSubstrate: false)`), followed by non-zero counts (`11 con`, `3 loại cây`, `2 thiết bị`, joined with ` · ` using non-breaking spaces between numbers and units). When a newly added tank has neither fish/plants nor dimensions/litres yet, show `Chưa ghi cá hay kích thước`; when it has dimensions/litres but no fish or plants yet, append `Chưa ghi cá hay cây`.
+  - **At accessibility text sizes (`textSize.isAccessibilitySize`, checked at AX5):** Keep the `ChatHeader` visible (since `"Hỏi gì về bể này?"` does not name the tank — same rule as Fish ID at lines 468–469) and **drop `TankRowDrawing`** (matching `TankRow`'s AX rule in [profile-sheet.md](profile-sheet.md)), leaving a compact text-only card (`Về: <t.name>` + summary) so the title, who-answers line, and first starter(s) clear the composer.
+- **Empty screen heading & who-answers line:**
+  - Heading (`.title2.weight(.bold)`, `.isHeader`): **`Hỏi gì về bể này?`**
+  - Directly underneath: the standard `WhoAnswers(fromPhoto: false)` line (long form before the reader's first answer anywhere, then `"Claude (AI) trả lời theo cẩm nang AquaTome."`).
+- **Three context-aware starter chips:** Pick the set from the tank's current local state when the screen opens:
+  - **Populated tank with no active `Nuôi chung` warning** (has at least one fish, plant, or device):
+    1. **`Bể này ổn không?`** *(matches `apps/site/worker/chat/agent.ts:36`, triggering a full tank review, `check_tank_mates`, prioritized fixes, and 1–3 water readings to test)*
+    2. **`Bể bị rêu hại, xử lý sao?`**
+    3. **`Nước đục hoặc cá yếu thì kiểm tra gì trước?`**
+  - **Populated tank with an active `Nuôi chung` warning** (`verdict.level == "no"` or `stocking.level == "over"` from `SavedTankCheck`):
+    1. **`Bể đang có cảnh báo, nên xử lý gì trước?`**
+    2. **`Bể bị rêu hại, xử lý sao?`**
+    3. **`Nước đục hoặc cá yếu thì kiểm tra gì trước?`**
+  - **Empty new tank** (no fish, no plants, and no unlisted livestock/plants yet):
+    1. **`Bể này nên nuôi cá và cây gì?`**
+    2. **`Cách chạy lọc tạo vi sinh cho bể mới?`**
+    3. **`Cần thêm thiết bị gì cho bể này?`**
+  - Tapping a starter sends it (offline: copies into the composer unsent); typing the first letter fades the starters out; clearing the box restores them.
+- **Composer (`ChatComposer`):**
+  - Placeholder at both standard sizes and AX5: **`Hỏi về bể này…`** (short enough for one line at AX5).
+  - Privacy line under the box: unchanged (`"AquaTome gửi câu hỏi tới Claude và lưu đến khi bạn xóa tài khoản."`).
+
+### 3. Protocol, sync, conversation lifetime, and edge states
+
+- **First question & sync (`AquaTomeKit` + `ChatModel`):**
+  - Add `case tank` to `Chat.From` and `public let tank: String? = nil` to `Chat.Start` (`apps/ios/AquaTomeKit/Sources/Handbook/Chat.swift`), encoding `"from": "tank"` and `"tank": start.tank` in `Chat.ask` on the first question (and again when continuing in a new conversation after `410 ended`).
+  - `ChatModel.ask` (`ChatModel.swift:350`) already runs `await account.sync()` before the first question of a non-resumed conversation so the Worker reads the tank's latest synced fish, plants, devices, and notes. If sync fails or the tank hasn't synced yet, the Worker answers gracefully as unnamed (`protocols/chat.openapi.json`) — never crash or lose the draft.
+- **Which conversation opens & past conversations:**
+  - Same rule as a species page: tapping **`Hỏi về bể này`** reopens the latest **open** conversation for that exact `tank` id (same account, under 24 hours and `< maxTurns`) so multi-step troubleshooting stays in one thread; otherwise opens fresh.
+  - Once past conversations (`#767`) ship, the empty screen offers the latest earlier conversation about this tank as one row below the starters: **`Cuộc trước về <t.name>`** / `Hôm qua · <title or opening words>` (filtering by `from == "tank"` and `tank == t.id`; add optional `?tank=<id>` query parameter to `GET /api/chat/conversations` in `protocols/chat.openapi.json` and `apps/site/worker/chat/past.ts` alongside `?about=`).
+  - In the **Cuộc trò chuyện** sheet, a tank row shows a miniature `TankRowDrawing` (or a plain fish/tank glyph if the tank was deleted), the 2-line title, and `<t.name> · N câu · <time>` (or `Bể đã xóa · N câu · <time>`). Reopening a conversation for a deleted tank shows `Về: Bể đã xóa` in `ChatHeader` and remains readable and askable.
+- **Signed out / offline / equipment confirmation / answers:**
+  - Signed out: `ChatSignIn` replaces the starters with the tank header kept above and send disabled; signing in syncs tanks automatically and reveals the starters.
+  - Offline: `Chưa có mạng` pill over the composer, send disabled; tapping a starter puts it in the box unsent.
+  - Waiting, folding (`Đã xem bể của bạn`, `Đã kiểm tra nuôi chung`, `Đã đọc N trang trong cẩm nang`), `tool` tank-mates cards, `section` guide cards, `Báo sai`, Stop, and inline equipment confirmation cards ([chat-equipment-confirm.md](chat-equipment-confirm.md), which requires `from: "tank"` + `tank: <uuid>`) follow the existing chat rules unchanged.
+
+### 4. Strings in all four languages (draft for `Localizable.xcstrings`)
+
+| Role | Vietnamese (`vi`) | Indonesian (`id`) | Thai (`th`) | Malay (`ms`) |
+|---|---|---|---|---|
+| Entry button | `Hỏi về bể này` | `Tanya tentang akuarium ini` | `ถามเกี่ยวกับตู้นี้` | `Tanya tentang akuarium ini` |
+| Empty heading | `Hỏi gì về bể này?` | `Mau tanya apa tentang akuarium ini?` | `อยากถามอะไรเกี่ยวกับตู้นี้` | `Apa soalan anda tentang akuarium ini?` |
+| Composer placeholder | `Hỏi về bể này…` | `Tanya tentang akuarium ini…` | `ถามเกี่ยวกับตู้นี้…` | `Tanya tentang akuarium ini…` |
+| Starter (populated 1) | `Bể này ổn không?` | `Apakah akuarium ini sudah oke?` | `ตู้นี้โอเคไหม` | `Adakah akuarium ini okey?` |
+| Starter (warning 1) | `Bể đang có cảnh báo, nên xử lý gì trước?` | `Akuarium ada peringatan, mana yang ditangani dulu?` | `ตู้มีคำเตือน ควรแก้เรื่องไหนก่อน` | `Akuarium ada amaran, apa patut diurus dahulu?` |
+| Starter (troubleshoot 2) | `Bể bị rêu hại, xử lý sao?` | `Akuarium kena lumut, cara atasinya bagaimana?` | `ตู้มีตะไคร่ จัดการอย่างไรดี` | `Akuarium naik lumut, macam mana nak atasi?` |
+| Starter (troubleshoot 3) | `Nước đục hoặc cá yếu thì kiểm tra gì trước?` | `Air keruh atau ikan lesu, cek apa dulu?` | `น้ำขุ่นหรือปลาซึม ควรเช็กอะไรก่อน` | `Air keruh atau ikan lemah, semak apa dahulu?` |
+| Starter (empty 1) | `Bể này nên nuôi cá và cây gì?` | `Akuarium ini cocoknya diisi ikan dan tanaman apa?` | `ตู้นี้เหมาะเลี้ยงปลาและไม้น้ำอะไร` | `Akuarium ini sesuai bela ikan dan tumbuhan apa?` |
+| Starter (empty 2) | `Cách chạy lọc tạo vi sinh cho bể mới?` | `Cara cycling filter untuk akuarium baru?` | `วิธีรันระบบกรองสร้างจุลินทรีย์สำหรับตู้ใหม่` | `Cara cycling penapis untuk akuarium baharu?` |
+| Starter (empty 3) | `Cần thêm thiết bị gì cho bể này?` | `Perlu tambah peralatan apa untuk akuarium ini?` | `ตู้นี้ควรเพิ่มอุปกรณ์อะไรบ้าง` | `Perlu tambah peralatan apa untuk akuarium ini?` |
+| Reopen row | `Cuộc trước về %@` | `Percakapan sebelumnya tentang %@` | `บทสนทนาก่อนหน้าเกี่ยวกับ%@` | `Perbualan sebelum ini tentang %@` |
+| Empty summary (no fish/plants) | `Chưa ghi cá hay cây` | `Belum ada ikan atau tanaman` | `ยังไม่ได้ใส่ปลาหรือไม้น้ำ` | `Belum ada ikan atau tumbuhan` |
+| Bare summary (no size/life) | `Chưa ghi cá hay kích thước` | `Belum ada ikan atau ukuran` | `ยังไม่ได้ใส่ปลาหรือขนาดตู้` | `Belum ada ikan atau saiz` |
+| Deleted tank fallback | `Bể đã xóa` | `Akuarium sudah dihapus` | `ตู้ที่ลบแล้ว` | `Akuarium telah dipadam` |
+
+### 5. Parity checklist and required pictures (for the iOS build PR)
+
+A PR implementing the saved-tank chat entry attaches a `## Parity` side-by-side against `img/chat-tank.webp` on **iPhone 13 Pro Max** (iOS 27.2, Xcode on this Mac) and **iPhone 17** (iOS 26.5):
+
+- **`TankDetail` entry:** **`Hỏi về bể này`** + caption directly below `Thông tin bể` (visible above the fold), and omitted cleanly when `chatStore.on == false` — Light L, Dark L, and Dark AX5.
+- **Opened tank chat (populated & warning tank):** `TankRowDrawing` + `Về: <t.name>` + summary line, `Hỏi gì về bể này?`, `WhoAnswers`, warning starter set (`Bể đang có cảnh báo, nên xử lý gì trước?`) vs no-warning starter set (`Bể này ổn không?`), `Hỏi về bể này…` composer — Light L and Dark L.
+- **Troubleshooting turn:** Question bubble, folded step row, diagnosis + numbered steps + supporting card + follow-up chips, plus Back returning cleanly to the tank page — Dark L.
+- **Empty new tank & signed-out states:** Empty-tank setup starters (`Bể này nên nuôi cá và cây gì?`) and signed-out `ChatSignIn` card keeping the tank header intact — Light L.
+- **Largest text (AX5):** Entry capsule unclipped, text-only `ChatHeader` (`TankRowDrawing` dropped), wrapped starters, single-line `Hỏi về bể này…` placeholder — Dark AX5 (or Light AX5).
 
 ## Other languages (the Writing Lead, 2026-11-08)
 
