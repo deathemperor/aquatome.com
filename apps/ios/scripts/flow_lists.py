@@ -22,7 +22,7 @@ HANDBOOK = ['HandbookFlowTests', 'FactsCardFlowTests', 'ReadingFlowTests', 'Nati
 # PhotoViewerFlowTests, WholePhotoFlowTests, ViAtRootFlowTests), the nightly run on fec4f1526 of 2026-11-16
 # (43775012611). A class counts this for each test its file declares, so it grows as tests are added; a class not named
 # here counts FLOW_SECONDS a test. NativePageFlowTests: 29 flows averaged 30.41 s on GitHub on 29 Nov (46310754190).
-TEST_SECONDS = {'AccountFlowTests': 63, 'AppIconFlowTests': 30, 'AppLinkFlowTests': 42, 'BrowseShelvesFlowTests': 40,
+TEST_SECONDS = {'AccountFlowTests': 63, 'AlbumVideoFlowTests': 60, 'AppIconFlowTests': 30, 'AppLinkFlowTests': 42, 'BrowseShelvesFlowTests': 40,
                 'ChatFlowTests': 63, 'FactsCardFlowTests': 23, 'FishIdFlowTests': 46,
                 'FishPageEdgeSwipeFlowTests': 238, 'GuideEdgeSwipeFlowTests': 217, 'GuideTopFlowTests': 48,
                 'HandbookFlowTests': 26, 'LightFlowTests': 88, 'MasterFlowTests': 246, 'NativePageFlowTests': 31,
@@ -37,6 +37,7 @@ TEST_SECONDS = {'AccountFlowTests': 63, 'AppIconFlowTests': 30, 'AppLinkFlowTest
                 # Not on GitHub yet: 8 tests on this Mac's 27.2 simulator (16 Nov), about 750 s; the largest text's shots
                 # and the switch with a plug, a light and an account take the longest.
                 'LanguageFlowTests': 100}
+# AlbumVideoFlowTests (18 Dec) isn't measured on GitHub yet: guessed from VideoFlowTests', with the page's row to scroll to.
 FLOW_SECONDS = 45
 
 # What a path can reach. The longest prefix that matches a path decides: a list of flows (a class, or one of its
@@ -210,8 +211,10 @@ REACH = {
                                      + shots('search', 'tools', 'home', 'tab-bar'),
     # The handbook's screens with a shot of their own: the handbook's flows, and their shots.
     APP + 'Handbook/BrowseView.swift': HANDBOOK_FLOWS + shots('home'),
-    APP + 'Handbook/PhotoViewer.swift': HANDBOOK_FLOWS + ['PhotoViewerFlowTests', 'PhotoGridFlowTests'] + shots('viewer'),
-    APP + 'Handbook/PagePlayer.swift': HANDBOOK_FLOWS + shots('video'),
+    APP + 'Handbook/PhotoViewer.swift': HANDBOOK_FLOWS + ['PhotoViewerFlowTests', 'PhotoGridFlowTests', 'AlbumVideoFlowTests'] + shots('viewer'),
+    APP + 'Handbook/PagePlayer.swift': HANDBOOK_FLOWS + ['AlbumVideoFlowTests'] + shots('video'),
+    # A fish's videos in its album: its row, the grid and the viewer.
+    APP + 'Handbook/AlbumVideo.swift': ['AlbumVideoFlowTests', 'PhotoViewerFlowTests', 'PhotoGridFlowTests', 'V2FlowTests'] + shots('viewer', 'v2'),
     APP + 'Handbook/FishIdView.swift': HANDBOOK_FLOWS + shots('fish-id'),
     APP + 'Handbook/PageView.swift': PAGES,
     # The way round v2's fish page and a guide, the owner's alone for now.
@@ -221,7 +224,7 @@ REACH = {
     APP + 'Handbook/FactsCard.swift': ['FactsCardFlowTests', 'NativePageFlowTests'] + shots('pages'),
     APP + 'Handbook/KeepOffline.swift': ['OfflineFlowTests'],
     # The photo grid: its flows, and its shots (with the viewer's, which it opens).
-    APP + 'Handbook/PhotoGrid.swift': ['PhotoGridFlowTests'] + shots('viewer'),
+    APP + 'Handbook/PhotoGrid.swift': ['PhotoGridFlowTests', 'AlbumVideoFlowTests'] + shots('viewer'),
     # Every page's pictures, the viewer's and the grid's, fetched and kept for offline: the grid's flows count its fetches.
     APP + 'Handbook/PageImages.swift': HANDBOOK_SCREENS + ['PhotoViewerFlowTests', 'PhotoGridFlowTests', 'OfflineFlowTests'],
     # Worked out in the kit (job `kit`), drawn only by the grid.
@@ -285,6 +288,7 @@ REACH = {
     # v2, the app's look since 2026-11-08: its own flows (the switch, its tabs, a link into it, a fish put on a tank from
     # its page), and its page shots. Its root, which every flow on v2 runs through, reaches them all, as AquaTomeApp does.
     APP + 'V2/': ['V2FlowTests', 'BrowseShelvesFlowTests', 'OnePageFlowTests'] + shots('v2'),
+    APP + 'V2/Species.swift': ['V2FlowTests', 'BrowseShelvesFlowTests', 'OnePageFlowTests', 'AlbumVideoFlowTests'] + shots('v2'),
     APP + 'V2/V2Root.swift': ALL,
     # The stand-in server also takes the names readers want pages for (a fish put on a tank by name), and serves the
     # owner's dashboard.
@@ -408,7 +412,7 @@ def check(runs, left, reached, ran):
     got = reached([APP + 'Handbook/NativePage.swift'])
     assert {'OfflineFlowTests', 'TankLifeFlowTests', 'HandbookFlowTests/testAPageOpensInTheApp'} <= got, got
     assert reached([APP + 'Handbook/KeepOffline.swift']) == {'OfflineFlowTests'}
-    assert reached([APP + 'Handbook/PhotoGrid.swift']) == {'PhotoGridFlowTests', *shots('viewer')}
+    assert reached([APP + 'Handbook/PhotoGrid.swift']) == {'PhotoGridFlowTests', 'AlbumVideoFlowTests', *shots('viewer')}
     assert {'PhotoGridFlowTests', 'PhotoViewerFlowTests', 'OfflineFlowTests'} | set(HANDBOOK_SCREENS) <= reached([APP + 'Handbook/PageImages.swift'])
     assert 'PhotoViewerFlowTests' in reached([APP + 'Handbook/PhotoViewer.swift'])
     assert reached([KIT + 'Sources/Handbook/PhotoRows.swift']) == {'PhotoGridFlowTests'}

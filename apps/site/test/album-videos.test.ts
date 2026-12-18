@@ -9,8 +9,8 @@ import { getContent } from '../src/lib/content'
 type Gallery = Extract<Block, { t: 'gallery' }>
 const photo = (n: number): Photo => ({
   url: `https://media.aquatome.com/processed/album-${n}.webp`, width: 1200, height: 800, author: `Tác giả ${n}`, licence: 'cc-by-4.0',
-  sourceUrl: `https://example.org/photo/${n}`, source: 'commons',
-}) as Photo
+  sourceUrl: `https://example.org/photo/${n}`,
+}) as unknown as Photo
 const video = (n: number, o: Partial<SpeciesEntity['videos'][number]> = {}) => ({ youtubeId: `clip-${n}`.padEnd(11, '-'), title: `Video ${n}`, durationSec: 333.4, lang: 'vi', ...o })
 const box = { x: 0.1, y: 0.2, w: 0.5, h: 0.4 }
 const still = (n: number) => ({ poster: { url: `https://media.aquatome.com/stills/${n}.webp`, width: 1280, height: 720, box } })

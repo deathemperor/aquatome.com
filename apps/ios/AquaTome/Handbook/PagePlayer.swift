@@ -107,6 +107,16 @@ final class PagePlayer {
     if ready { web?.evaluateJavaScript("pause()") } else { drop() }
   }
 
+  /// The photo viewer opened over the page, whose clear cover doesn't tell the page's places: the one playing paused.
+  func pause() {
+    if let id { leave(id) }
+  }
+
+  /// A viewer's slide left, or the viewer closed: stopped at once, its web view let go of, a failure's note gone.
+  func stop() {
+    if id != nil || failed != nil { drop() }
+  }
+
   /// The web view's place on the page is gone for good (the page closed): no player, whatever still holds the page's
   /// state (SwiftUI kept a closed page's, this player with it, past the page). Matched by web view, not video: a place
   /// taken down late mustn't drop the player started since.
@@ -448,13 +458,15 @@ private struct FullVideo: View {
 /// A place for the player's web view: on the page, the slot's size; in the cover, 16:9 inside the screen's safe area,
 /// dragged down to close (`dragged`: how far, and whether the finger is up, with its speed counted in). The web view
 /// moves into a place only while that place is on the screen, so it never leaves the window and plays on.
-private struct PlayerHost: UIViewRepresentable {
+struct PlayerHost: UIViewRepresentable {
   /// The player's, which keeps it: one let go of goes, even while SwiftUI keeps this value (on a tab not showing).
   weak var web: WKWebView?
   /// Whether this place has the player now: the page's while it isn't full screen, the cover's while it is.
   let holds: Bool
   let label: String
   let name: String
+  /// A drag that starts on it is the player's (its time bar), never the pager's or the scroll's around it: a viewer's slide.
+  var keepsDrags = false
   var dragged: ((CGFloat, Bool) -> Void)?
   /// This place gone for good (its page closed).
   var gone: (() -> Void)?
@@ -468,6 +480,13 @@ private struct PlayerHost: UIViewRepresentable {
       let pan = UIPanGestureRecognizer(target: host, action: #selector(Host.pan))
       pan.delegate = host
       host.addGestureRecognizer(pan)
+    }
+    if keepsDrags {
+      let pan = UIPanGestureRecognizer()
+      pan.cancelsTouchesInView = false
+      pan.delegate = host
+      host.addGestureRecognizer(pan)
+      host.own = pan
     }
     return host
   }
@@ -487,6 +506,8 @@ private struct PlayerHost: UIViewRepresentable {
     /// The player's, which keeps it: one let go of goes, whether or not this place is drawn again.
     weak var web: WKWebView?
     var fits = false
+    /// Takes any drag on the player before a scroll view around it can (`keepsDrags`).
+    weak var own: UIPanGestureRecognizer?
     var dragged: ((CGFloat, Bool) -> Void)?
     var gone: (() -> Void)?
 
@@ -522,13 +543,19 @@ private struct PlayerHost: UIViewRepresentable {
 
     /// Only a drag down: across, it's YouTube's (its progress bar).
     override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-      guard let pan = g as? UIPanGestureRecognizer else { return true }
+      guard let pan = g as? UIPanGestureRecognizer, pan !== own else { return true }
       let v = pan.velocity(in: self)
       return v.y > abs(v.x)
     }
 
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+      g === own && other.view.map { !$0.isDescendant(of: self) } ?? false
+    }
+
     // Beside the web view's own touches: a tap still reaches YouTube's controls.
-    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+      g !== own || other.view?.isDescendant(of: self) == true
+    }
   }
 }
 

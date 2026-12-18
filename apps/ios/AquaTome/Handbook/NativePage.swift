@@ -250,7 +250,7 @@ struct NativePage: View {
         } else if hero, let gallery {
           // The page's own photo, carrying how many it has: the whole of it opens them all.
           Button { gridAt = .photos } label: {
-            image.overlay(alignment: .bottomTrailing) { PhotosBadge(count: gallery.photos.count).padding(12) }
+            image.overlay(alignment: .bottomTrailing) { PhotosBadge(count: AlbumCount(photos: gallery.photos.count)).padding(12) }
           }
           .buttonStyle(.plain)
           .accessibilityLabel(Text(verbatim: (alt ?? gallery.title) + ", ") + Text("Xem tất cả \(gallery.photos.count) ảnh"))
@@ -964,7 +964,7 @@ struct PagesBlock: View {
 /// How many photos a page has, over its own photo, as the mock draws it: a photo's icon then "N ảnh", white on a dark
 /// rounded blur, the same over a light photo or a dark one. v2's banner shows this one too.
 struct PhotosBadge: View {
-  let count: Int
+  let count: AlbumCount
   @Environment(\.dynamicTypeSize) private var type
   @ScaledMetric(relativeTo: .subheadline) private var scale: CGFloat = 1
 
@@ -974,7 +974,7 @@ struct PhotosBadge: View {
     let ax = type.isAccessibilitySize
     HStack(spacing: 6) {
       Image(systemName: "photo.on.rectangle").font(.system(size: ax ? 23 : 12.25 * scale, weight: .medium))
-      Text("\(count) ảnh")
+      count.text
     }
     .font(.system(size: ax ? 28 : 14 * scale, weight: .semibold))
     .lineLimit(1)

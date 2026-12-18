@@ -6,10 +6,12 @@ import UIKit
 /// it (the owner, 11 Nov). Tapped, its words: the caption, who took it, its licence and its own page, its place in the
 /// gallery and the strip; tapped again, the photo alone. Swiped between, or picked in the strip; pinched or double-tapped to
 /// zoom (no swiping while zoomed); pulled down to close. A photo shows its thumbnail at once (the row it was tapped in has
-/// it in memory) until the full photo comes, and the two either side are fetched while it's looked at.
+/// it in memory) until the full photo comes, and the two either side are fetched while it's looked at. A fish's album has its
+/// videos after its photos, each on a slide of its own (VideoSlide; docs/design/album-videos.md).
 struct GalleryViewer: View {
   let note: String
   let photos: [PageDoc.Image]
+  let videos: [PageDoc.AlbumVideo]
   let readers: [ReaderItem]?
   /// Told the photo it's closing on, as it starts to go (pulled down, the page behind shows at once): the grid scrolls it
   /// into view.
@@ -25,16 +27,23 @@ struct GalleryViewer: View {
   @State private var pull: CGFloat = 0
   @State private var reporting: ReaderItem?
   @State private var blocking: ReaderItem?
+  /// The videos' player, one at a time, the viewer's own: let go of as its slide is left.
+  @State private var player = PagePlayer()
+  @State private var room = ViewerRoom()
+  /// The videos whose counter and strip scroll with them (VideoSlide), by place.
+  @State private var scrolling: Set<Int> = []
   @Environment(HandbookModel.self) private var handbook
   @Environment(\.dismiss) private var dismiss
   @Environment(\.displayScale) private var scale
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
   @Environment(\.accessibilityReduceTransparency) private var opaque
+  @Environment(\.verticalSizeClass) private var upright
 
-  init(note: String, photos: [PageDoc.Image], readers: [ReaderItem]?, index: Int, closing: ((Int) -> Void)? = nil) {
+  init(note: String, photos: [PageDoc.Image], videos: [PageDoc.AlbumVideo] = [], readers: [ReaderItem]?, index: Int, closing: ((Int) -> Void)? = nil) {
     self.note = note
     self.photos = photos
+    self.videos = videos
     self.readers = readers
     self.closing = closing
     _index = State(initialValue: index)
@@ -44,16 +53,29 @@ struct GalleryViewer: View {
 
   /// Its words: shown by a tap, always with VoiceOver on (they're what it reads).
   private var showsChrome: Bool { (chrome || voiceOver) && pull == 0 }
+  /// Its photos, then its videos.
+  private var count: Int { photos.count + videos.count }
+  /// The video shown, if it's one.
+  private var video: PageDoc.AlbumVideo? { videos.indices.contains(index - photos.count) ? videos[index - photos.count] : nil }
 
   var body: some View {
     NavigationStack {
       pager
+        .onGeometryChange(for: ViewerRoom.self) { g in
+          let i = g.safeAreaInsets
+          return ViewerRoom(screen: CGSize(width: g.size.width + i.leading + i.trailing, height: g.size.height + i.top + i.bottom), insets: i)
+        } action: { room = $0 }
         .background(Color.black.opacity(1 - pull).ignoresSafeArea())
         // Its words, or who took it alone; not for a photo the row no longer has (one just reported, as the viewer closes),
         // nor while it's pulled down.
         .overlay(alignment: .bottom) {
-          if pull == 0, photos.indices.contains(index) {
-            if showsChrome { words.transition(.opacity) } else { creditLine.transition(.opacity) }
+          if pull == 0, index < count {
+            if video != nil {
+              // Its title and the rest are on its slide, and with large text the counter and the strip too.
+              if showsChrome, upright != .compact, !scrolling.contains(index) { words.transition(.opacity) }
+            } else {
+              if showsChrome { words.transition(.opacity) } else { creditLine.transition(.opacity) }
+            }
           }
         }
         .overlay(alignment: .top) { if pull == 0 { buttons } }
@@ -86,6 +108,7 @@ struct GalleryViewer: View {
       handbook.safety.viewing = false
       handbook.safety.hidePending()
       pictures.stop()
+      player.stop()
     }
     .ownerScreen("photo viewer")
   }
@@ -93,8 +116,8 @@ struct GalleryViewer: View {
   private var pager: some View {
     ScrollView(.horizontal) {
       LazyHStack(spacing: 0) {
-        ForEach(photos.indices, id: \.self) { i in
-          page(i).containerRelativeFrame([.horizontal, .vertical])
+        ForEach(0..<count, id: \.self) { i in
+          Group { if i < photos.count { page(i) } else { slide(i) } }.containerRelativeFrame([.horizontal, .vertical])
         }
       }
       .scrollTargetLayout()
@@ -109,6 +132,32 @@ struct GalleryViewer: View {
       index = p
       zoomed = false
       pictures.focus(p)
+      player.stop()
+    }
+  }
+
+  /// A video's slide. Only v2's fish pages have videos here, and v2 is iOS 18's.
+  @ViewBuilder private func slide(_ i: Int) -> some View {
+    if #available(iOS 18, *) {
+      VideoSlide(video: videos[i - photos.count], player: player, room: room, turned: upright == .compact, motion: !reduceMotion,
+                 foot: { drawn in
+                   if count > 1 {
+                     VStack(alignment: .leading, spacing: 6) {
+                       Text(counter).foregroundStyle(.white.opacity(0.6)).opacity(drawn ? 1 : 0).accessibilityHidden(!drawn)
+                       if drawn { strip.padding(.top, 6) } else { Color.clear.frame(height: 46) }
+                     }
+                   }
+                 },
+                 tapped: { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { chrome.toggle() } },
+                 scrolls: { if $0 { scrolling.insert(i) } else { scrolling.remove(i) } },
+                 pulled: {
+                   if pull == 0, $0 > 0 { closing?(index) }
+                   pull = $0
+                 },
+                 released: {
+                   player.stop()
+                   withAnimation(.easeOut(duration: 0.2)) { pull = 1 } completion: { close(animated: false) }
+                 })
     }
   }
 
@@ -124,7 +173,7 @@ struct GalleryViewer: View {
                          released: { withAnimation(.easeOut(duration: 0.2)) { pull = 1 } completion: { close(animated: false) } })
       // One element: its place in the gallery (its words, who took it and the counter follow, under it).
       .accessibilityElement(children: .ignore)
-      .accessibilityLabel(Text("Ảnh \(i + 1) trên \(photos.count)"))
+      .accessibilityLabel(Text("Ảnh \(i + 1) trên \(count)"))
       .accessibilityAddTraits(.isImage)
       .accessibilityIdentifier("viewer-photo")
       .overlay { if pull == 0 { state(i, shown) } }
@@ -159,13 +208,14 @@ struct GalleryViewer: View {
   /// it (smaller and quieter, its link to the photo's own page), where it is in the gallery with the gallery's note, and
   /// the strip of the gallery's photos.
   private var words: some View {
-    let p = photos[index]
+    let p = photos.indices.contains(index) ? photos[index] : nil
     return VStack(alignment: .leading, spacing: 6) {
       // Its words read once, here, not as the picture's label too.
-      if let alt = p.alt, !alt.isEmpty { Text(alt).font(.subheadline).foregroundStyle(.white) }
-      if let c = credit(p) { Text(c).foregroundStyle(.white.opacity(0.7)).tint(.white.opacity(0.7)) }
-      Text(counter).foregroundStyle(.white.opacity(0.6))
-      if photos.count > 1 { strip.padding(.top, 6) }
+      if let alt = p?.alt, !alt.isEmpty { Text(alt).font(.subheadline).foregroundStyle(.white) }
+      if let c = p.flatMap({ credit($0) }) { Text(c).foregroundStyle(.white.opacity(0.7)).tint(.white.opacity(0.7)) }
+      // Nothing to count for a video alone.
+      if p != nil || count > 1 { Text(counter).foregroundStyle(.white.opacity(0.6)) }
+      if count > 1 { strip.padding(.top, 6) }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.horizontal)
@@ -180,6 +230,8 @@ struct GalleryViewer: View {
         LinearGradient(colors: [.clear, .black.opacity(opaque ? 1 : 0.55)], startPoint: .top, endPoint: .bottom).frame(height: 48)
         LinearGradient(colors: [.black.opacity(opaque ? 1 : 0.55), .black.opacity(opaque ? 1 : 0.8)], startPoint: .top, endPoint: .bottom)
       }
+      // A video's slide has only the black under them.
+      .opacity(p == nil ? 0 : 1)
       .ignoresSafeArea().allowsHitTesting(false)
     }
   }
@@ -202,6 +254,14 @@ struct GalleryViewer: View {
   /// pale photo zoomed in.
   private var buttons: some View {
     HStack {
+      // The phone turned, a video's slide has no words: the way to YouTube in its margin.
+      if let video, upright == .compact {
+        Link(destination: PagePlayer.watch(video.youtubeId, at: 0)) { disc(Image(systemName: "arrow.up.right")) }
+          .accessibilityLabel(Text("Xem trên YouTube: \(video.title)"))
+          .accessibilityRemoveTraits(.isButton)
+          .accessibilityAddTraits(.isLink)
+          .accessibilityIdentifier("viewer-youtube")
+      }
       if let readers, readers.indices.contains(index), !handbook.safety.isOwn(readers[index]) {
         disc(ReaderMenu(item: readers[index], reporting: $reporting, blocking: $blocking))
       }
@@ -225,32 +285,44 @@ struct GalleryViewer: View {
       .contentShape(Circle())
   }
 
-  /// "12/28 · its note": the number brighter than the note.
+  /// "12/28 · its note": the number brighter than the note. With a video in the album, what it counts in the note's place
+  /// ("29/29 · 28 ảnh · 1 video"): the note's "28 ảnh" wouldn't match the 29.
   private var counter: AttributedString {
-    var at = AttributedString("\(index + 1)/\(photos.count)")
+    var at = AttributedString("\(index + 1)/\(count)")
     at.font = .caption.weight(.semibold).monospacedDigit()
     at.foregroundColor = .white.opacity(0.85)
+    let note = videos.isEmpty ? note : photos.isEmpty ? String(localized: "\(videos.count) video", bundle: .app)
+      : String(localized: "\(photos.count) ảnh · \(videos.count) video", bundle: .app)
     var rest = AttributedString(note.isEmpty ? "" : " · \(note)")
     rest.font = .caption
     return at + rest
   }
 
-  /// The gallery's thumbnails in a row, the one shown marked: tapped, that photo (no swiping past the ones between).
+  /// The gallery's thumbnails in a row, the one shown marked: tapped, that photo (no swiping past the ones between). A video's
+  /// is its frame with a small Play.
   private var strip: some View {
     ScrollViewReader { proxy in
       ScrollView(.horizontal) {
         LazyHStack(spacing: 4) {
-          ForEach(photos.indices, id: \.self) { k in
+          ForEach(0..<count, id: \.self) { k in
+            let video = k >= photos.count
             Button { position = k } label: {
               Group {
-                if let t = photos[k].thumb { PageImage(src: t, ratio: 1, corner: 6) } else { RoundedRectangle(cornerRadius: 6).fill(.fill.tertiary) }
+                if let t = video ? videos[k - photos.count].poster.src : photos[k].thumb {
+                  PageImage(src: t, ratio: 1, corner: 6, plain: video)
+                } else {
+                  RoundedRectangle(cornerRadius: 6).fill(.fill.tertiary)
+                }
+              }
+              .overlay {
+                if video { Image(systemName: "play.fill").font(.system(size: 14)).foregroundStyle(.white).shadow(color: .black.opacity(0.6), radius: 2) }
               }
               .frame(width: 40, height: 40)
               .overlay { if k == index { RoundedRectangle(cornerRadius: 6).strokeBorder(.white, lineWidth: 2) } }
               .opacity(k == index ? 1 : 0.55)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text("Ảnh \(k + 1) trên \(photos.count)"))
+            .accessibilityLabel(Text(video ? "Video \(k + 1) trên \(count)" : "Ảnh \(k + 1) trên \(count)"))
             .accessibilityAddTraits(k == index ? .isSelected : [])
             .accessibilityIdentifier("viewer-thumb")
             .id(k)
@@ -268,6 +340,7 @@ struct GalleryViewer: View {
   /// pull has taken the photo away.
   private func close(animated: Bool = true) {
     closing?(index)
+    player.stop()
     var t = Transaction()
     t.disablesAnimations = !animated || reduceMotion
     withTransaction(t) { dismiss() }
@@ -279,6 +352,7 @@ struct GalleryViewer: View {
   /// its longest side, and how many times its full photo was fetched.
   @ViewBuilder private var testsRead: some View {
     let log = PictureLog.shared
+    PlayerCount()
     Text(verbatim: places(log.full)).font(.system(size: 1)).opacity(0.01).accessibilityIdentifier("picture-requests")
     Text(verbatim: places(log.stopped)).font(.system(size: 1)).opacity(0.01).accessibilityIdentifier("picture-stopped")
     let s = pictures.shown[index], image = s?.full ?? s?.thumb

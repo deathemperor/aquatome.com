@@ -22,6 +22,8 @@ struct V2Photo: View {
   var onGround = false
   /// A card's or a head's: no cut, and the fish clear of the edges (`PhotoFrame.clear`). Rows and tiles allow a fin tip.
   var clear = false
+  /// A photo's mark where it didn't come: none under a video's Play.
+  var mark = true
   var colour: ((Color) -> Void)?
   /// The photo's own shape (its width over its height), once it's there: a page's head takes it where the banner would cut it.
   var shape: ((CGFloat) -> Void)?
@@ -54,7 +56,7 @@ struct V2Photo: View {
             if let ground { ground }
             // One that didn't come: a photo's place, not an empty box, as v1's pictures show it. Not read: what the photo
             // was of is in the page's or the row's own words. None for no photo at all: a row has its own mark.
-            if let src, missing == src {
+            if mark, let src, missing == src {
               Image(systemName: "photo").font(.title2)
                 .foregroundStyle(ground == nil ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.white.opacity(0.4)))
                 .accessibilityIdentifier("v2-photo-missing").accessibilityHidden(true)

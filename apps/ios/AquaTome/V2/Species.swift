@@ -65,6 +65,9 @@ struct SpeciesPage: View {
   @State private var foldMemo = FoldMemo()
   /// The gallery's photo shown full screen.
   @State private var viewing: Int?
+  /// What the viewer closed on, which VoiceOver goes back to where the row has it.
+  @State private var closedOn: String?
+  @AccessibilityFocusState private var spoken: String?
   /// The page's photo grid (PhotoGrid), open where its way in opens it.
   @State private var gridAt: PhotoGrid.Place?
   /// Its readers' photos, as the site answered: nil until it has. Shared by its readers' part and the grid.
@@ -193,9 +196,14 @@ struct SpeciesPage: View {
     // The bookmark isn't in the bar to fill: a save from the ⋯ is felt.
     .sensoryFeedback(.success, trigger: savedFromMore)
     .v2PutOnTank(item, isPresented: $putting)
-    .fullScreenCover(isPresented: Binding(get: { viewing != nil }, set: { if !$0 { viewing = nil } })) {
-      GalleryViewer(note: galleryNote, photos: viewerPhotos, readers: nil, index: viewing ?? 0)
+    .fullScreenCover(isPresented: Binding(get: { viewing != nil }, set: { if !$0 { viewing = nil } }), onDismiss: { spoken = closedOn }) {
+      GalleryViewer(note: galleryNote, photos: viewerPhotos, videos: clips, readers: nil, index: viewing ?? 0) { i in
+        let photos = viewerPhotos
+        closedOn = photos.indices.contains(i) ? V2Photo.full(photos[i].src) : clips.indices.contains(i - photos.count) ? clips[i - photos.count].youtubeId : nil
+      }
     }
+    // Its clear cover doesn't tell the page it's under another.
+    .onChange(of: viewing) { if viewing != nil { player.pause() } }
     // Runs on each appearing too: nothing to do with the page here. A page that didn't come isn't one read.
     .task(id: item.path) { await come() }
   }
@@ -428,12 +436,12 @@ struct SpeciesPage: View {
           .overlay(alignment: .bottom) {
             if whole == nil { LinearGradient(colors: [colour.opacity(0), colour], startPoint: .top, endPoint: .bottom).frame(height: 140) }
           }
-        if let n = galleryCount {
+        if let n = albumCount {
           // With a gallery, it carries how many photos the page has, and the whole of it opens them all. A whole head's
           // count is on the colour under it, as the fish goes edge to edge (`header`).
           Button { allPhotos() } label: { banner.overlay(alignment: .bottomTrailing) { if whole == nil { PhotosBadge(count: n).padding(12) } } }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text(verbatim: (doc?.lead?.alt ?? item.name) + ", ") + Text("Xem tất cả \(n) ảnh"))
+            .accessibilityLabel(Text(verbatim: (doc?.lead?.alt ?? item.name) + ", ") + n.all)
             .accessibilityIdentifier("v2-lead-photo-grid")
         } else {
           banner
@@ -451,7 +459,7 @@ struct SpeciesPage: View {
         .environment(\.colorScheme, .dark)
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
-      if !photos.isEmpty { gallery.padding(.bottom, 24) }
+      if !photos.isEmpty || !clips.isEmpty { gallery.padding(.bottom, 24) }
       // Until it's asked for, the colour runs on past the screen's foot, the spinner on it: no white strip, no tab bar
       // changing, when the page comes. Not a fish with no photo: it'll have no gallery to fill the place.
       if !asked {
@@ -556,15 +564,15 @@ struct SpeciesPage: View {
     VStack(alignment: .leading, spacing: 6) {
       if hero != nil {
         // Under a whole head, its gallery's count on the credit's line, at the left (Design, 14 Nov).
-        if wholeHead != nil, let n = galleryCount {
+        if wholeHead != nil, let n = albumCount {
           HStack(alignment: .firstTextBaseline, spacing: 12) {
             Button { allPhotos() } label: {
-              Label { Text("\(n) ảnh") } icon: { Image(systemName: "photo.on.rectangle") }
+              Label { n.text } icon: { Image(systemName: "photo.on.rectangle") }
                 .font(.footnote.weight(.semibold)).foregroundStyle(.white.opacity(0.75))
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text("Xem tất cả \(n) ảnh"))
+            .accessibilityLabel(n.all)
             .accessibilityIdentifier("v2-lead-photo-count")
             leadCredit
           }
@@ -631,17 +639,22 @@ struct SpeciesPage: View {
   private var viewerPhotos: [PageDoc.Image] { galleryPhotos.isEmpty ? photos : galleryPhotos }
 
   /// The carousel's photos, each with its place in `photos`. With a grid to open, those the page's row shows
-  /// (its gallery's `strip`), so the last tile, to all of them, is a few swipes along and not a hundred.
+  /// (its gallery's `strip`), so the last tile, to all of them, is a few swipes along and not a hundred. Its first video
+  /// takes the last of their places.
   private var rowPhotos: [(i: Int, p: PageDoc.Image)] {
     let all = photos.enumerated().map { (i: $0.offset, p: $0.element) }
-    guard galleryCount != nil else { return all }
+    guard albumCount != nil else { return all }
     var shown = Set<String>()
     for case let .gallery(_, _, list, strip, _) in doc?.blocks ?? [] { shown.formUnion(strip.map { list[$0].src }) }
     let row = all.filter { shown.contains($0.p.src) }
-    return Array((row.isEmpty ? all : row).prefix(PhotoRow.shown))
+    return Array((row.isEmpty ? all : row).prefix(PhotoRow.shown - (clips.isEmpty ? 0 : 1)))
   }
 
-  /// The page's other photos as a carousel, each opening full screen.
+  /// The videos of the fish's album (docs/design/album-videos.md).
+  private var clips: [PageDoc.AlbumVideo] { doc?.album ?? [] }
+
+  /// The page's other photos as a carousel, each opening full screen, then its first video; or with too few in all for a grid,
+  /// its videos alone.
   private var gallery: some View {
     ScrollView(.horizontal, showsIndicators: false) {
       LazyHStack(alignment: .top, spacing: 10) {
@@ -656,6 +669,7 @@ struct SpeciesPage: View {
             }
             .buttonStyle(CardPress())
             .accessibilityLabel(Text(verbatim: p.alt ?? item.name))
+            .accessibilityFocused($spoken, equals: V2Photo.full(p.src))
             // Its credit whole, as wide as the photo, on the page's colour: the licence is never cut off.
             if let line = credit(p) {
               Text(line).foregroundStyle(.white.opacity(0.75)).tint(.white).fixedSize(horizontal: false, vertical: true)
@@ -664,15 +678,35 @@ struct SpeciesPage: View {
           }
           .containerRelativeFrame(.horizontal) { w, _ in shelfCard(w, across: 1, spacing: 10) }
         }
+        ForEach(Array((albumCount != nil ? clips.prefix(1) : clips[...]).enumerated()), id: \.element.youtubeId) { i, v in
+          VStack(alignment: .leading, spacing: 4) {
+            Button { viewing = viewerPhotos.count + i } label: {
+              AlbumPoster(video: v, ratio: 1.6, ground: colour)
+                // As its credit: at the largest text it would cover the fish.
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .clipShape(.rect(cornerRadius: 16, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
+            }
+            .buttonStyle(CardPress())
+            .accessibilityLabel(Text(verbatim: v.spoken))
+            .accessibilityFocused($spoken, equals: v.youtubeId)
+            .accessibilityIdentifier("v2-album-video-\(i + 1)")
+            Text(verbatim: v.credit).font(.caption2).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+              .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+              // In the tile's own words.
+              .accessibilityHidden(true)
+          }
+          .containerRelativeFrame(.horizontal) { w, _ in shelfCard(w, across: 1, spacing: 10) }
+        }
         // Last, all of them: the grid, as the banner opens it.
-        if let n = galleryCount {
+        if let n = albumCount {
           Button { allPhotos() } label: {
             Color.white.opacity(0.14)
               .aspectRatio(1.6, contentMode: .fit)
               .overlay {
                 VStack(spacing: 8) {
                   Image(systemName: "photo.on.rectangle").font(.title2)
-                  Text("Xem tất cả \(n) ảnh").font(.subheadline.weight(.semibold)).multilineTextAlignment(.center)
+                  n.all.font(.subheadline.weight(.semibold)).multilineTextAlignment(.center)
                 }
                 .foregroundStyle(.white)
                 .padding(12)
@@ -942,8 +976,8 @@ struct SpeciesPage: View {
   /// with a name, in the page's order, its readers' in theirs; those after its care with how many each has.
   private func navigatorParts(_ whole: WholeParts, _ doc: PageDoc) -> [PageNavigator.Part] {
     var out: [PageNavigator.Part] = []
-    if let n = galleryCount {
-      out.append(.init(id: Self.photosID, name: "Ảnh", count: n, photos: true, thumbs: galleryPhotos.prefix(3).map { $0.thumb ?? $0.src }))
+    if albumCount != nil {
+      out.append(.init(id: Self.photosID, name: "Ảnh", count: galleryPhotos.count, photos: true, thumbs: galleryPhotos.prefix(3).map { $0.thumb ?? $0.src }))
     }
     let readers = PageNavigator.Part(id: Self.readersID, name: "Ảnh bạn đọc", count: readerPhotos?.count, tail: true)
     // The section on what to keep it with and the tank-mates' rows after its text are one row, to the section, named over both.
@@ -996,13 +1030,13 @@ struct SpeciesPage: View {
 
   /// The page's gallery, as its grid has it (the same as v1's page builds), the lead photo among its photos.
   private var grid: PhotoGrid.Gallery? {
-    whole.flatMap { PhotoGrid.Gallery(pieces: $0.pieces.joined(), name: item.name) }
+    whole.flatMap { PhotoGrid.Gallery(pieces: $0.pieces.joined(), name: item.name, videos: clips) } ?? doc.flatMap { PhotoGrid.Gallery(album: $0, name: item.name) }
   }
 
   private var galleryPhotos: [PageDoc.Image] { grid?.photos ?? [] }
 
-  /// How many photos the grid has, where the page has one: a gallery starts at 6.
-  private var galleryCount: Int? { galleryPhotos.count >= 6 ? galleryPhotos.count : nil }
+  /// How many photos and videos the grid has, where the page has one: from six in all.
+  private var albumCount: AlbumCount? { grid.flatMap { $0.photos.count + $0.videos.count >= 6 ? $0.count : nil } }
 
   /// All the page's photos, in their grid: from the banner, the carousel's last tile and the navigator's "Ảnh".
   private func allPhotos() {
@@ -1118,7 +1152,7 @@ struct SpeciesPage: View {
   /// Its readers' photos and comments, as v1's page has them, under v2's headings; the gap after them only when they show.
   @ViewBuilder private func readers(_ doc: PageDoc) -> some View {
     if let talk = doc.talk {
-      ReadersPart(talk: talk, name: doc.title, photos: $readerPhotos, grid: galleryCount != nil ? { gridAt = .readers } : nil,
+      ReadersPart(talk: talk, name: doc.title, photos: $readerPhotos, grid: albumCount != nil ? { gridAt = .readers } : nil,
                   heading: .title2.bold(), space: (.bottom, 28))
         .padding(.horizontal, 20)
     }
