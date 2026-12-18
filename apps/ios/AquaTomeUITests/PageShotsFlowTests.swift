@@ -64,7 +64,7 @@ final class PageShotsFlowTests: XCTestCase {
     XCTAssertLessThan(Date().timeIntervalSince(start), 8, "the Week Aqua screen was slow to open")
     scan.tap()
     let lights = app.buttons.matching(identifier: "wa-light")
-    XCTAssertTrue(lights.element(boundBy: 2).waitForExistence(timeout: 5), "the three 5746 lights weren't found")
+    XCTAssertTrue(lights.element(boundBy: 2).waitForExistence(timeout: 20), "the three 5746 lights weren't found")
     for i in 0..<3 { lights.element(boundBy: i).tap() }
     app.buttons["wa-connect"].tap()
     XCTAssertTrue(app.staticTexts["wa-title"].waitForExistence(timeout: 10), "the group didn't connect")
@@ -1025,7 +1025,7 @@ final class PageShotsFlowTests: XCTestCase {
     app.openTab("Đèn")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     let pick = app.descendants(matching: .any)["pick-outlet"].firstMatch
     XCTAssertTrue(pick.waitForExistence(timeout: 10), "no outlet to pick")

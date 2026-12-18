@@ -212,17 +212,15 @@ final class MasterFlowTests: XCTestCase {
   }
 
   func testAnEndWhileTheAppWasClosedPutsThePlugsBackAndTheLampWaitsForTraLai() {
-    // Ends 15 s after the press; the app closed then, so away at the end.
-    let args = ["-master-ends-in", "15"]
-    let app = launch(args)
+    let app = launch()
     make(app, end: "60", light: true)
     tap(app, "master-start")
     expect(app, "master-log", contains: "lamp on+white", timeout: 40)
     XCTAssertTrue(element(app, "master-end").waitForExistence(timeout: 10), "not running")
-    // Closed before the end, opened well after it.
+    // Closed during its hour, opened after it: away at the end. The button's clock is what moves on. A real end 15 s after
+    // the press came before the line above could look, on GitHub's Macs, where a look takes 5 to 8 s (18 Dec).
     app.terminate()
-    RunLoop.current.run(until: Date().addingTimeInterval(20))
-    let again = launch(args, signIn: false, reset: false)
+    let again = launch(["-master-clock-ahead", "3660"], signIn: false, reset: false)
     // The lamp waits, near it, for Trả lại. (The stand-in cloud starts afresh at a launch, its light's outlet on again:
     // left as it is, and said so.)
     expect(again, "master-problems", contains: "Đèn chưa về như cũ: đứng gần đèn rồi bấm Trả lại.", timeout: 40)
