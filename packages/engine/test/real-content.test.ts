@@ -2061,7 +2061,7 @@ test('treatment guides: the ich video guide has a title that promises no dose, a
 })
 
 // Open guides where the engine's second reader found a figure that can't be right, two lines that contradict each other, or a
-// line broken off, mended from the guide's own source or its own table (18 Dec 2026). Each is kept (`bodyFixed`), so the other
+// line broken off, mended from the guide's own source or its own table, or the figure taken out (18 Dec 2026). Each is kept (`bodyFixed`), so the other
 // faults recorded on the same guide went with it.
 const SECOND_READER: [id: string, gone: RegExp, kept: string][] = [
   ['aquariumbreeder-how-to-set-up-a-caridina-shrimp-tank', /không còn nitrat|Cần thứ tự|dễ dung thứ/, 'nghĩa là amoniac và nitrit trong bể đã về 0'],
@@ -2076,11 +2076,20 @@ const SECOND_READER: [id: string, gone: RegExp, kept: string][] = [
   ['aquariumbreeder-top-7-nano-aquarium-plants', /nhiệt độ nước 22 – 25°C|tiền cảnh và hậu cảnh là hợp|không chịu được bị vùi rễ/, 'hợp nhất là 18 – 22°C, và chỉ chịu được tới 25°C'],
   ['aquariumbreeder-tank-lids-necessary-or-optional-pros-and-cons', /ngay cả khi…|Aquarium Breeder|emersed/, 'giữ được dáng vẻ ban đầu.'],
   ['seriouslyfish-articles-cycling-an-aquarium', /độc hơn ở pH thấp|diễn đàn|Knowledge Base|chúng tôi/, 'pH càng cao thì phần amoniac độc'],
+  ['youtube-HwD_FoRC2Ig', /3 ngày/, 'khi đo thấy amoniac và nitrit đều về 0'],
+  ['youtube-cJLZq603RAY', /tách con đực khỏi các con cái/, 'nên vớt con cái ra để nó khỏi bị thương'],
+  ['youtube-c_ZRJG6WbLE', /50–70 con|bể 80 lít còn nhỏ/, 'Đàn càng đông thì bể phải càng rộng'],
+  ['youtube-nSfYE7PXUmY', /<td>28–29 °C<\/td>|ngày thứ 5 thì có thể thả/, 'hãy chờ đến khi đo thấy amoniac và nitrit đều về 0 rồi mới thả'],
+  ['youtube-swFoi1J7YTk', /úp (?:mặt|bể)|foot|đem trả lại/, 'đặt bể nằm ngửa, mặt trước hướng lên'],
+  ['youtube-KhxHJd5O7_4', /thành ba đoạn|170 lít|hai ngón tay|Chạm tay/, 'vì một tấm không đủ dài cho cả ba đoạn'],
+  ['youtube-qJAUu-YLvjQ', /phi 69|lỗ khoảng 2 cm|USD|quả sủi/i, 'lỗ phải nhỏ hơn hẳn đường kính ống'],
+  ['youtube-zHy4CtmnzeA', /1\/8 thìa cà phê nước|khoảng 6 mm trên|38 lít|USD/, 'Một ít nước ấm (trên 38°C) để hòa men'],
+  ['youtube-lnOzt5QoSzY', /vặn ốp vào/, 'Bạn xem sơ đồ đó trong video'],
 ]
 test.each(SECOND_READER)('second reader: %s no longer has the line it found wrong', async (id, gone, kept) => {
   const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
   expect(t.bodyFixed).toBe(true)
-  expect(t.body).not.toMatch(gone)
+  expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).not.toMatch(gone)
   expect(t.body).toContain(kept)
 })
 // The soda lifts KH by less than the "2–3 dKH" its source says (5 g in 100 litres is under 2), and the tank that must never go
