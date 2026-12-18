@@ -1874,7 +1874,7 @@ test.each([
   ...([['pethia-erythromycter', 'maintenance'], ['corydoras-longipinnis', 'waterConditions'], ['pseudobagrus-trilineatus', 'maintenance'], ['pseudolaguvia-muricata', 'maintenance'],
     ['heterandria-formosa', 'waterConditions'], ['mimagoniates-barberi', 'waterConditions'], ['devario-annandalei', 'maintenance']] as const)
     .map(([id, key]) => [id, `${key}:glaser`, /room temperature|nhiệt độ phòng|suhu ruang|อุณหภูมิห้อง/] as const),
-])('%s: its part %s no longer gives advice that hurts here, in English and each language', (id, part, gone) => {
+] as const)('%s: its part %s no longer gives advice that hurts here, in English and each language', (id, part, gone) => {
   const dir = fileURLToPath(new URL(`../../../content/species/${id}/`, import.meta.url)), [key, source] = part.split(':')
   const en = (JSON.parse(readFileSync(join(dir, 'entity.json'), 'utf8')) as { sections: { key: string; source: string; html: string; fixed?: boolean }[] }).sections.find(s => s.key === key && s.source === source)!
   expect(en.fixed).toBe(true)
