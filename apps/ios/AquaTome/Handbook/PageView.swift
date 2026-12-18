@@ -23,13 +23,14 @@ struct PageView: View {
   @Environment(\.colorScheme) private var scheme
   @Environment(\.v2IsPost) private var isPost
   @Environment(\.dynamicTypeSize) private var size
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.accessibilityReduceTransparency) private var opaque
   /// The app's look: the lighter top is v2's (V2Switch); the old look keeps the old top.
   @AppStorage(V2Switch.key) private var v2 = V2Switch.byDefault
   /// The way round a long guide (PageNavigator), its title in the bar: the owner's alone for now.
   @State private var navigator = PageNavigator()
-  /// The lighter top's: the words under the photo have reached the bar, so the band comes and the shade goes.
+  /// How much of the band behind the bar is there, where the page says so itself (`top`).
+  @State private var band = BandAmount()
+  /// The lighter top's: that band is half there or more, so the bar's words and the clock have turned.
   @State private var scrolled = false
   /// Saved or unsaved from the ⋯, which shows no bookmark: a tap felt (`sensoryFeedback`).
   @State private var savedFromMore = 0
@@ -90,8 +91,8 @@ struct PageView: View {
     Group {
       if native, let pieces {
         NativePage(pieces: pieces, facts: facts(inPage: true), put: inPagePut ? { putting = true } : nil, ask: chat.on ? ChatRoute(about: item) : nil,
-                   web: { onWeb = true }, nameInView: { nameInView = $0 }, path: item.path, heading: heading, at: at, stillPhoto: item.img,
-                   underBar: lighter, scrolled: { s in withAnimation(.easeInOut(duration: 0.2)) { scrolled = s } }, navigator: trying, sources: sources)
+                   web: { onWeb = true; band.at = 0 }, nameInView: { nameInView = $0 }, path: item.path, heading: heading, at: at, stillPhoto: item.img,
+                   underBar: lighter, near: { band.at = $0; scrolled = $0 >= 0.5 }, navigator: trying, sources: sources)
       } else if native && !tried {
         // Its photo and name while the page is read: a card zoomed into a screen with only a spinner on it, black in dark mode.
         // Under the bar as the page will be, its photo in the same box.
@@ -117,11 +118,13 @@ struct PageView: View {
         sources = doc?.blocks.lazy.compactMap { if case let .refs(_, id?, items, _) = $0 { (id, items.count) } else { nil } }.first
         tried = true
       }
-      // The lighter top: no band until the words under the photo reach the bar, over the photo the bar's words white.
-      .modifier(ClearUnderTopBar(shown: !lighter || scrolled))
+      // The lighter top: no band until the words under the photo near the bar, over the photo the bar's words white.
+      .modifier(ClearAsItScrolls(top))
       .toolbarBackground(lighter ? .hidden : .automatic, for: .navigationBar)
       .toolbarColorScheme(lighter ? (scrolled ? scheme : .dark) : nil, for: .navigationBar)
-      .overlay(alignment: .top) { if lighter { shade } }
+      // The shade gone too while Mục lục's list is open: laid over the page, list and all, it greyed the list's top rows
+      // (Design's parity, 14 Nov). The list's own dimming covers the photo then.
+      .overlay(alignment: .top) { if lighter { TopShade(band: band, hidden: trying?.listOpen == true) } }
       // The bar's middle is the page's own item (the name once scrolled, or none), so iOS's title never shows; it names the
       // page in the back button's list.
       .navigationTitle(item.name)
@@ -188,7 +191,7 @@ struct PageView: View {
   private var website: some View {
     // The site's tools can save to the app's tanks through PageBridge.
     WebPage(url: atHeading, lang: handbook.lang, offline: $offline, failed: $failed, store: tanks.storeForPages(),
-            saved: { tanks.mergeFromPage($0) }, open: openScreen, loaded: { readWhenLoaded($0) })
+            saved: { tanks.mergeFromPage($0) }, open: openScreen, band: band, loaded: { readWhenLoaded($0) })
       .accessibilityIdentifier("page")
       .ignoresSafeArea(edges: .bottom)
   }
@@ -199,15 +202,25 @@ struct PageView: View {
     handbook.read(item)
   }
 
+  /// What's at the page's top, for the band behind its bar.
+  private var top: ClearAsItScrolls.Top {
+    let drawn = !webOnly && !onWeb && handbook.drawsItself(item) && (pieces != nil || !tried)
+    if lighter || !drawn { return .told(band) }
+    return pieces.map(Self.startsWithPhoto) ?? (item.img != nil) ? .photoBelow : .plain
+  }
+
+  private static func startsWithPhoto(_ pieces: [NativePage.Piece]) -> Bool {
+    if case .photo(_, _, _, _, _, _, _, true) = pieces.first { true } else { false }
+  }
+
   /// A guide's or a kind of kit's page the app draws in v2, with a photo at its head: a fish page's lighter top (the photo
   /// under the bar and the status bar, iOS's back, one ⋯), and the owner's navigator on a long one. Every other page, and
   /// the old look, keeps its top.
   private var lighter: Bool {
     guard #available(iOS 18, *), v2, !webOnly else { return false }
     guard item.kind == .guide || item.kind == .equipment, handbook.drawsItself(item), !onWeb else { return false }
-    guard let first = pieces?.first else { return !tried && item.img != nil }
-    if case .photo(_, _, _, _, _, _, _, true) = first { return true }
-    return false
+    guard let pieces, !pieces.isEmpty else { return !tried && item.img != nil }
+    return Self.startsWithPhoto(pieces)
   }
 
   /// On iOS 26 light the native glass can be pale enough to hide the close mark over the guide's photo.
@@ -285,25 +298,6 @@ struct PageView: View {
       .contentShape(Circle())
   }
 
-  /// A shade behind the status bar and the bar, until the band comes, so the clock and iOS's back read on a light photo
-  /// (`PageTop`, as a fish page's); under Reduce Motion it goes at once.
-  private var shade: some View {
-    VStack(spacing: 0) {
-      LinearGradient(stops: [.init(color: .black.opacity(PageTop.shadeOpacity), location: 0),
-                             .init(color: .black.opacity(PageTop.shadeHeldOpacity), location: PageTop.shadeHeld),
-                             .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
-        .frame(height: PageTop.shadeHeight)
-      Spacer(minLength: 0)
-    }
-    .ignoresSafeArea()
-    // Gone too while Mục lục's list is open: laid over the page, list and all, it greyed the list's top rows (Design's
-    // parity, 14 Nov). The list's own dimming covers the photo then.
-    .opacity(scrolled || trying?.listOpen == true ? 0 : 1)
-    .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: scrolled)
-    .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: trying?.listOpen)
-    .allowsHitTesting(false)
-  }
-
   /// How wide the navigator's title may be beside the back button, as a fish page's: any wider and iOS folds the bar's
   /// items into a "⋯" of its own.
   private var titleWidth: CGFloat { max(80, (width > 0 ? width : 402) - 240) }
@@ -365,6 +359,8 @@ private struct WebPage: UIViewRepresentable {
   let saved: (Data) -> Void
   /// A link to a page the app has as its own screen.
   let open: (AppScreen) -> Void
+  /// Told whether the page has moved from its top: the band behind the bar is there then.
+  var band: BandAmount? = nil
   var loaded: ((URL) -> Void)? = nil
 
   func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -382,6 +378,7 @@ private struct WebPage: UIViewRepresentable {
     // The app's own band stands behind the title (ClearUnderTopBar on the page), as on its other screens.
     if #available(iOS 26.0, *) { web.scrollView.topEdgeEffect.isHidden = true }
     web.navigationDelegate = context.coordinator
+    if let band { context.coordinator.follow(web.scrollView, band) }
     web.allowsBackForwardNavigationGestures = true
     // Ads stay out of the app: AdSense isn't allowed in an app's web view that isn't registered with Google.
     WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "no-ads", encodedContentRuleList: Self.noAds) { list, _ in
@@ -444,6 +441,17 @@ private struct WebPage: UIViewRepresentable {
     private var answered = true
 
     init(_ page: WebPage) { self.page = page }
+
+    private var following: NSKeyValueObservation?
+
+    func follow(_ scroll: UIScrollView, _ band: BandAmount) {
+      following = scroll.observe(\.contentOffset) { scroll, _ in
+        MainActor.assumeIsolated {
+          let moved = scroll.contentOffset.y + scroll.adjustedContentInset.top > 0.5 ? 1.0 : 0
+          if band.at != moved { band.at = moved }
+        }
+      }
+    }
 
     func load(_ web: WKWebView, url: URL) {
       if let navigation = web.load(URLRequest(url: url)) { firstRequest = (navigation, url) }

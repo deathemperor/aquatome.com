@@ -120,7 +120,7 @@ struct PhotoGrid: View {
         }
       }
     }
-    .modifier(ClearUnderTopBar(shown: true))
+    .modifier(ClearAsItScrolls())
     .navigationTitle(barTitle)
     .navigationBarTitleDisplayMode(.inline)
     .task {

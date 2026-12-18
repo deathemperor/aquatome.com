@@ -91,7 +91,7 @@ struct OwnerScreen: View {
     .background {
       if overview { DashboardViewport { shortViewport = $0 } }
     }
-    .modifier(ClearUnderLargeTitle(ground: Color(.systemGroupedBackground), startsInline: compactOverview))
+    .modifier(ClearUnderLargeTitle(ground: Color(.systemGroupedBackground), onSheet: true))
     .navigationTitle(Text(verbatim: needs ? owner.dashboard?.tiles.first { $0.key == "needs" }?.label ?? "Needs you"
                           : key.isEmpty ? "Dashboard" : section?.title ?? owner.dashboard?.name(of: key) ?? ""))
     .navigationBarTitleDisplayMode(compactOverview ? .inline : .large)

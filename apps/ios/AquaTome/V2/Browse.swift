@@ -95,7 +95,8 @@ struct BrowseHome: View {
         .padding(.vertical, 12)
       }
       .v2ClearOfTheFade()
-      .modifier(ClearUnderClock())
+      // A tab with no bar: the band behind the clock from the first point of scroll, gone again at the top.
+      .modifier(ClearAsItScrolls())
       .accessibilityIdentifier("v2-browse")
       .v2ClearsFootGoingBack(path.count)
       // As Hôm nay's: its name for what's pushed from it, its header in the page (`TabHeader`), no bar.
