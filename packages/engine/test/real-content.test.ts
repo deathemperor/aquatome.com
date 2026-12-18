@@ -11,6 +11,7 @@ import { droppedName, FISH_NAMES, KIND_PASSAGES, oldNames, renamings } from '../
 import { altKey, NOT_ITS } from '../src/alt-names'
 import { GROUP_ORDERS, GROUPS, MISMATCHED } from '../src/gbif'
 import { productOf } from '../src/fit'
+import { guideText, hardProducts } from '../src/market'
 import { loadPages } from '../src/pages'
 import { ENGLISH_PLACE_WORD, kindTwice } from '../src/place-names'
 import { roundPage } from '../src/round'
@@ -863,6 +864,86 @@ test.each(Object.entries(PLACE_KEPT))('advice for elsewhere: %s keeps each figur
   expect(t.bodyFixed).toBe(true)
   for (const g of gone) expect(t.body).not.toContain(g)
   for (const x of said) expect(t.body).toContain(x)
+})
+
+// The chief of staff, 17 Nov 2026: code's cut of a sentence naming a foreign product takes the care fact in it too (the
+// 16:55 run's first cuts), so its general half goes back by hand the same day, in the sentence's place, and the body is a
+// person's (bodyFixed), so no rewrite takes it out or brings the product back. Put back on 18 Dec 2026 (the hand fix of
+// 17 Nov had never reached main); the salt and the livebearer-breeding guides had theirs back from a later rewrite.
+const HALVES_BACK: Record<string, { gone: string[]; said: string[] }> = {
+  'aquariumcoop-blogs-aquarium-30-gallon-oddball-fish': {
+    gone: ['Nếu nước nhà bạn có GH thấp, nhớ bổ sung khoáng, ví dụ Wonder Shell và Seachem Equilibrium.'],
+    said: ['Nếu nước nhà bạn có GH thấp, nhớ bổ sung khoáng.'],
+  },
+  'aquariumcoop-blogs-aquarium-7-colorful-fish-for-10-gallon-aquarium': {
+    gone: ['Nếu nước máy nhà bạn mềm, hãy dùng san hô vụn, Wonder Shell hoặc Seachem Equilibrium để tăng khoáng cho bể.'],
+    said: ['Nếu nước máy nhà bạn mềm, hãy dùng san hô vụn để tăng khoáng cho bể.'],
+  },
+  'aquariumcoop-blogs-aquarium-how-to-get-started-with-aquarium-plants': {
+    gone: ['Đừng lo – dưới đây là bốn mẹo đã được kiểm chứng của Aquarium Co-Op để bắt đầu với những cây thủy sinh đầu tiên!', 'Cách dễ nhất để biết loài cá nào thân thiện với cây là tìm hiểu trên mạng hoặc hỏi những người trong nhóm Facebook của Aquarium Co-Op.', 'Với người mới, Aquarium Co-Op khuyên nên mua mỗi loại cây bạn thích một cây.'],
+    said: ['Đừng lo – dưới đây là bốn mẹo để bắt đầu với những cây thủy sinh đầu tiên!', 'Cách dễ nhất để biết loài cá nào thân thiện với cây là tìm hiểu trên mạng.', 'Với người mới, nên mua mỗi loại cây bạn thích một cây.'],
+  },
+  'aquariumcoop-blogs-aquarium-molly-fish-care': {
+    gone: ['Ở nơi nước máy mềm, bạn nên bổ sung Wonder Shells hoặc Seachem Equilibrium để tăng lượng canxi, magiê và các khoáng có lợi khác trong bể.'],
+    said: ['Ở nơi nước máy mềm, bạn nên bổ sung khoáng để tăng lượng canxi, magiê và các khoáng có lợi khác trong bể.'],
+  },
+  'aquariumcoop-blogs-aquarium-nano-fish': {
+    gone: ['Nếu nước nhà bạn mềm thì có thể bổ sung Wonder Shells hoặc Seachem Equilibrium.'],
+    said: ['Nếu nước nhà bạn mềm thì có thể bổ sung khoáng.'],
+  },
+  'aquariumcoop-blogs-aquarium-plant-nutrient-deficiencies': {
+    gone: ['Nếu tình trạng vẫn còn trong khi nitrat và photphat đều dư dả, bạn dùng thêm Easy Potassium để bổ sung kali, châm song song với Easy Green.', 'Chẳng hạn, Easy Green gần như không làm thay đổi độ cứng hay lượng canxi trong nước.', 'Còn khi châm thêm Easy Green hoặc viên nhét nền Easy Root Tabs, cây có thêm cả chất đa lượng lẫn vi lượng, và đều ở đúng tỉ lệ.', 'Easy Green là phân nước tổng hợp chứa đủ các chất thiết yếu mà cây thủy sinh cần để phát triển, nên bạn không phải tự đong đếm từng loại chất bổ sung.'],
+    said: ['Nếu tình trạng vẫn còn trong khi nitrat và photphat đều dư dả, bạn bổ sung thêm kali.', 'Còn khi châm thêm phân nước tổng hợp hoặc viên phân nhét nền, cây có thêm cả chất đa lượng lẫn vi lượng.'],
+  },
+  'aquariumcoop-blogs-aquarium-planted-aquarium-substrate': {
+    gone: ['Viên phân nhét nền Easy Root Tabs làm từ đất mặt giàu dinh dưỡng và đất sét, dùng để nuôi những cây ăn rễ mạnh.', 'Bạn chỉ cần cho chúng ăn đủ bằng một loại phân tổng hợp như Easy Green.'],
+    said: ['Viên phân nhét nền dùng để nuôi những cây ăn rễ mạnh.', 'Bạn chỉ cần cho chúng ăn đủ bằng một loại phân tổng hợp.'],
+  },
+  'aquariumcoop-blogs-aquarium-plants-for-african-cichlids': {
+    gone: ['Bạn châm phân nước tổng hợp Easy Green vào bể, cây mẹ sẽ bắt đầu đi ngó và ra cây con nối nhau thành chuỗi trên nền.'],
+    said: ['Bạn châm phân nước tổng hợp vào bể, cây mẹ sẽ bắt đầu đi ngó và ra cây con nối nhau thành chuỗi trên nền.'],
+  },
+  'aquariumcoop-blogs-aquarium-platy-care-guide': {
+    gone: ['Nếu nước máy chỗ bạn quá mềm, bạn có thể bù khoáng bằng Seachem Equilibrium hoặc Wonder Shell.'],
+    said: ['Nếu nước máy chỗ bạn quá mềm, bạn có thể bù khoáng.'],
+  },
+}
+test.each(Object.entries(HALVES_BACK))('foreign products: %s has each care fact back without the product, and stays a person\'s', (id, { gone, said }) => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as { body: string; bodyFixed?: boolean }
+  expect(t.bodyFixed).toBe(true)
+  for (const g of gone) expect(t.body).not.toContain(g)
+  for (const x of said) expect(t.body).toContain(x)
+})
+
+// A body a person fixed is never written again (bodyFixed), so a product readers here can't easily buy left in one stays
+// for good: no Vietnamese page a person fixed names one the market table calls hard to find (the owner's complaint, 7 Nov
+// 2026: "The mention of US med is so irrelevant here"). The how-to-start and nutrient guides fixed above still named Easy
+// Green on 18 Dec 2026.
+test('foreign products: no Vietnamese page a person fixed names a product hard to find here', () => {
+  const content = fileURLToPath(new URL('../../../content', import.meta.url))
+  const named = ['guides', 'species', 'plants', 'breeds', 'glossary', 'materials'].flatMap(kind => readdirSync(join(content, kind)).flatMap(id => {
+    const file = join(content, kind, id, 'vi.json')
+    if (!existsSync(file)) return []
+    const t = JSON.parse(readFileSync(file, 'utf8')) as Parameters<typeof guideText>[0] & { bodyFixed?: boolean }
+    return t.bodyFixed ? hardProducts('vi', guideText(t)).map(p => `${kind}/${id}: ${p.name}`) : []
+  }))
+  expect(named).toEqual([])
+})
+
+// The chief of staff, 20 Nov 2026: a page never tells a reader to set out water for mosquitoes to breed in, as fish food
+// (mosquitoes carry dengue where our readers live). The live-food guide's bucket and the loach almanac's were cut by hand
+// on 18 Dec 2026, their bodies a person's; any page, in any language, that waits for mosquitoes to lay fails here.
+test('no page tells a reader to breed mosquitoes', () => {
+  const content = fileURLToPath(new URL('../../../content', import.meta.url))
+  const wait = /chờ (?:cho )?muỗi|(?:tunggu|menunggu)(?: sampai)? nyamuk|รอ(?:ให้)?ยุง/iu
+  const found = ['guides', 'species', 'plants', 'breeds', 'glossary', 'materials'].flatMap(kind => readdirSync(join(content, kind)).flatMap(id =>
+    readdirSync(join(content, kind, id)).filter(f => f.endsWith('.json') && f !== 'entity.json' && wait.test(readFileSync(join(content, kind, id, f), 'utf8'))).map(f => `${kind}/${id}/${f}`)))
+  expect(found).toEqual([])
+  for (const id of ['aquariumcoop-blogs-aquarium-live-fish-foods', 'loachesonline-care-the-loach-almanac']) {
+    const t = JSON.parse(readFileSync(join(content, 'guides', id, 'vi.json'), 'utf8')) as { body: string; bodyFixed?: boolean }
+    expect(t.bodyFixed, id).toBe(true)
+    expect(t.body, id).not.toMatch(/xô[^.]*ngoài trời/u)
+  }
 })
 
 test('the tap-water fixes hold: Seachem Prime named at its dose, our note on water for lucky bamboo beside its source\'s, our chloramine note, artemia salt in grams', () => {
