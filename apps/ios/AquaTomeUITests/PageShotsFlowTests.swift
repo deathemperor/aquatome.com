@@ -1150,6 +1150,7 @@ final class PageShotsFlowTests: XCTestCase {
     // What a tank says of a notice that isn't set: the waiting line as a reminder is saved, the others at the next opening.
     let gates = Gates()
     defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    gates.open("tank-notices-tries")
     for (mode, says) in [("silent", "unanswered"), ("refuses", "refused"), ("unknown", "restart")] {
       app.terminate()
       app = launch(dark: dark, size: size, args + ["-tank-notices", mode, "-test-gates", gates.path], look: .v2, reset: mode == "silent")

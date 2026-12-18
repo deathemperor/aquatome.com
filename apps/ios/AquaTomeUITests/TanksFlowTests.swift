@@ -717,6 +717,7 @@ final class TanksFlowTests: XCTestCase {
     app.buttons["tank"].firstMatch.tap()
     XCTAssertTrue(app.scrolledDown(to: app.buttons["tank-reminder-add"]).isHittable)
     XCTAssertFalse(line.exists, "a phone that has just started would be told to start again")
+    gates.open("tank-notices-tries")
     XCTAssertTrue(line.waitForExistence(timeout: 15), "iOS goes on refusing, and the screen says nothing")
     XCTAssertEqual(line.label, Self.restartLine)
     XCTAssertFalse(app.buttons["tank-reminder-schedule-retry"].exists, "a second try that can't work is offered")

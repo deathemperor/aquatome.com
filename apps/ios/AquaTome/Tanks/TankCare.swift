@@ -203,10 +203,16 @@ final class TankCare {
     center.removeDeliveredNotifications(withIdentifiers: items.filter { tankNames[$0.tankID] == nil }.map(Self.noticeID))
     var refusals = await submit(future, to: center)
     // In a phone's first seconds iOS knows no app yet, and takes the same notice a second later.
-    for _ in 0..<10 where refusals.values.contains(.restart) {
+    var tries = 10
+    while tries > 0, refusals.values.contains(.restart) {
       try? await Task.sleep(for: .seconds(1))
       guard !Task.isCancelled else { return }
       refusals = await submit(future, to: center)
+      tries -= 1
+      #if DEBUG
+      // A slow Mac takes longer over a test's taps than ten tries do: the last waits until the test has looked.
+      if Self.standIn == "unknown", !TestGate.isOpen("tank-notices-tries") { tries = max(tries, 1) }
+      #endif
     }
     guard !Task.isCancelled else { return }
     refused = refusals
@@ -291,25 +297,26 @@ final class TankCare {
   /// iOS's prompt waits for the keeper, and nothing tells the app that it's up. An iOS that answers another question
   /// meanwhile isn't silent, so nothing is said behind the prompt.
   private func authorize(_ center: UNUserNotificationCenter) async throws {
-    #if DEBUG
-    requestOut = true
-    defer { requestOut = false }
-    #endif
-    async let answer: Void = requestAuthorization()
+    let (answer, heard) = AsyncThrowingStream.makeStream(of: Void.self)
+    // Sent before the question is asked, not beside it: an answer from before the request says nothing of it.
+    requestAuthorization(center) { heard.finish(throwing: $0) }
     _ = await asking { await permissionStatus(center) }
-    try await answer
+    for try await _ in answer {}
   }
 
-  private func requestAuthorization() async throws {
+  private func requestAuthorization(_ center: UNUserNotificationCenter, done: @escaping @Sendable (Error?) -> Void) {
     #if DEBUG
-    if Self.standIn == "silent-ask" { try? await TestGate.wait("tank-notices-answer", or: .seconds(600)) }
+    requestOut = true
     if testsPermission {
-      permissionRequests += 1
-      if permissionRequests == 1 { throw PermissionTestError.unavailable }
+      Task {
+        if Self.standIn == "silent-ask" { try? await TestGate.wait("tank-notices-answer", or: .seconds(600)) }
+        permissionRequests += 1
+        done(permissionRequests == 1 ? PermissionTestError.unavailable : nil)
+      }
       return
     }
     #endif
-    _ = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+    center.requestAuthorization(options: [.alert, .sound]) { _, error in done(error) }
   }
 
   #if DEBUG
@@ -415,7 +422,7 @@ struct TankCareSection: View {
 
   /// Drawn at the text's height, tapped over 44 points.
   private func button(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-    Button(action: action) { Text(title).padding(.vertical, 14).contentShape(.rect) }
+    Button(action: action) { Text(title).padding(.vertical, 14).frame(minWidth: 44, alignment: .leading).contentShape(.rect) }
       .buttonStyle(.plain).foregroundStyle(.tint)
       .padding(.vertical, -14)
   }
