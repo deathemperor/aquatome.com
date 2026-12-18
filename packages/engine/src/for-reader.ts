@@ -183,8 +183,9 @@ export async function rewriteForReader(root: string, id: string, d: { llm: Llm }
   const lost = r0.kept ? figuresLost(plain({ name: vi.name, summary: vi.summary ?? [], body: vi.body ?? '', faq: vi.faq ?? [] }), plain(r0.written), o.gone) : []
   const r = lost.length ? { ...r0, kept: false, notes: [`A figure the guide had is gone or changed: ${[...new Set(lost)].join(', ')}`, ...r0.notes] } : r0
   if (r.kept) {
-    const { bodyFixed: _f, faqFixed: _q, localNote: _n, ...rest } = vi
-    const out = TranslationSchema.parse(metricPage({ ...rest, name: r.written.name, body: r.written.body, ...plainParts(r.written.summary, r.written.faq), quality: { score: r.score, indexable: true } }, 'vi'))
+    const { bodyFixed, faqFixed: _q, localNote, ...rest } = vi
+    // Our note goes with the fixed text it was written for. One put beside a text nobody fixed stays.
+    const out = TranslationSchema.parse(metricPage({ ...rest, ...(localNote && !bodyFixed ? { localNote } : {}), name: r.written.name, body: r.written.body, ...plainParts(r.written.summary, r.written.faq), quality: { score: r.score, indexable: true } }, 'vi'))
     await writeFile(join(dir, 'vi.json'), `${JSON.stringify(out, null, 2)}\n`)
   }
   return { id, ...r }
