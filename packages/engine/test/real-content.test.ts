@@ -175,7 +175,7 @@ test("the chief of staff's fish and plant names stay, each guarded, the old name
   }
   expect(files.filter(holdsOld)).toEqual([])
   // The passages a person found read as they said (names.ts KIND_PASSAGES).
-  for (const r of KIND_PASSAGES) expect(readFileSync(join(content, r.page, 'vi.json'), 'utf8').normalize('NFC'), r.page).not.toContain(r.was)
+  for (const r of KIND_PASSAGES) expect(readFileSync(join(content, r.page, 'vi.json'), 'utf8').normalize('NFC'), r.page).not.toContain(JSON.stringify(r.was).slice(1, -1))
 })
 
 // The naming rule's caption check (the chief of staff, 17 Nov): a caption is also its picture's alt text everywhere on the

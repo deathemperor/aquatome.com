@@ -132,8 +132,8 @@ export const FISH_NAMES: readonly FishName[] = [
   { id: 'sewellia-lineolata', sci: 'Sewellia lineolata', was: 'Cá tỳ bà bướm vân lưới', name: 'Cá tỳ bà bướm hổ', drop: ['Cá tỳ bà bướm vân lưới', 'Cá bám đá vân lưới', 'Cá bám suối vân lưới'] },
   { id: 'balantiocheilos-melanopterus', sci: 'Balantiocheilos melanopterus', was: 'Cá mập bạc', name: 'Cá hỏa tiễn', alts: ['Cá học trò'] },
   { id: 'apteronotus-albifrons', sci: 'Apteronotus albifrons', was: 'Cá dao ma đen', name: 'Cá lông gà', alts: ['Cá hắc ma quỷ'] },
-  { id: 'danio-margaritatus', sci: 'Danio margaritatus', was: 'Cá ngọc trai thiên hà', name: 'Cá thiên hà', alts: ['Cá galaxy'], drop: ['Cá ngọc trai thiên hà', 'Cá trân châu thiên hà', 'Cá danio galaxy', 'Cá ngân hà'] },
-  { id: 'tanichthys-albonubes', sci: 'Tanichthys albonubes', was: 'Cá white cloud mountain minnow', name: 'Cá kim tơ', drop: ['Cá white cloud mountain minnow', 'Cá white cloud mountain', 'Cá white cloud'] },
+  { id: 'danio-margaritatus', sci: 'Danio margaritatus', was: 'Cá ngọc trai thiên hà', name: 'Cá thiên hà', alts: ['Cá galaxy'], drop: ['Cá ngọc trai thiên hà', 'Cá trân châu thiên hà', 'Cá danio ngọc trai thiên hà', 'Cá rasbora thiên hà', 'Cá danio galaxy', 'Cá ngân hà'] },
+  { id: 'tanichthys-albonubes', sci: 'Tanichthys albonubes', was: 'Cá white cloud mountain minnow', name: 'Cá kim tơ', drop: ['Cá white cloud mountain minnow', 'Cá white cloud mountain', 'Cá white cloud'], longer: ['Cá white cloud Việt Nam'] },
   { id: 'nymphaea-zenkeri', kind: 'plants', sci: 'Nymphaea zenkeri', was: 'Sen hổ', name: 'Sen tiger' },
   // A writer's names, each settled on 14 Nov (the naming plan): another kind's word, a word of the writer's own, or an
   // English name in brackets. Each page keeps its address until the owner says to move it (the chief of staff, 16 Nov).
@@ -213,10 +213,18 @@ export const KIND_PASSAGES: readonly KindPassage[] = [
   { page: 'guides/youtube-g6Rqis9uO1Y', was: 'chọn sặc gấm hoặc dario', now: 'chọn thanh ngọc lùn hoặc dario' },
   // Another fish's name, or one no one uses, for a fish whose page has its own: each read in its sentence (18 Dec 2026).
   // "Cá dao đen", the black ghost's English name translated, is the first words of Sternarchogiton preto's name.
-  ...['youtube-FbX_XvXFmW0', 'youtube-KIevoUDWwRw', 'youtube-T7rX6KXAZK0'].flatMap(id => [
+  ...['youtube-FbX_XvXFmW0', 'youtube-T7rX6KXAZK0'].flatMap(id => [
     { page: `guides/${id}`, was: 'cá dao đen', now: 'cá lông gà' },
     { page: `guides/${id}`, was: 'Cá dao đen', now: 'Cá lông gà' },
   ]),
+  // Which knifefish it was can't be told: the guide's own list has the clown knife, not the black ghost.
+  { page: 'guides/youtube-KIevoUDWwRw', was: 'cá dao đen', now: 'cá dao' },
+  ...[['cá heo nữ hoàng', 'cá heo hề'], ['Cá heo nữ hoàng', 'Cá heo hề']].map(([was, now]) => ({ page: 'guides/youtube-LRTzeSTeN-8', was: was!, now: now! })),
+  { page: 'guides/youtube-nJJ6DC3Ying', was: 'cá khủng long đầu bò (Apistogramma cacatuoides)', now: 'cá Apisto cacatuoides' },
+  { page: 'guides/youtube-iMdL-mkSSJY', was: 'Cá vân lưới có nhiều kiểu', now: 'Cá tỳ bà bướm hổ có nhiều kiểu' },
+  { page: 'guides/aquariumbreeder-paludarium-animals', was: 'Cá ngọc trai thiên hà (Celestial', now: 'Cá thiên hà (Celestial' },
+  { page: 'guides/aquariumcoop-blogs-aquarium-top-10-rasboras', was: 'cá rasbora thiên hà" và "cá danio ngọc trai thiên hà" (celestial pearl danio)', now: 'galaxy rasbora" và "celestial pearl danio"' },
+  { page: 'guides/aquariumcoop-blogs-aquarium-loaches', was: 'Heo lùn hơi đắt', now: 'Cá heo lùn hơi đắt' },
   { page: 'guides/youtube-Ojpc5djfQ9U', was: 'Cá trân châu (celestial', now: 'Cá thiên hà (celestial' },
   { page: 'guides/youtube-Ojpc5djfQ9U', was: 'cá trân châu (celestial', now: 'cá thiên hà (celestial' },
   { page: 'guides/youtube-Ojpc5djfQ9U', was: 'dáng gần giống cá trân châu', now: 'dáng gần giống cá thiên hà' },
@@ -246,6 +254,10 @@ export const KIND_PASSAGES: readonly KindPassage[] = [
   { page: 'guides/youtube-aj_iGo-D6GY', was: 'cá sặc gấm lùn (dwarf gourami)', now: 'cá sặc gấm (dwarf gourami)' },
   // In a list after "Ludwigia repens", where the rule reads that as its own scientific name.
   ...['aquariumbreeder-best-plants-for-sand-aquariums', 'aquariumbreeder-diy-root-tabs-pros-and-cons'].map(id => ({ page: `guides/${id}`, was: '<li>Sen hổ đỏ,', now: '<li>Sen tiger đỏ,' })),
+  // Its own page called it "white cloud" in half its parts, and another species by a name translated from that.
+  { page: 'species/tanichthys-albonubes', was: 'cá white cloud Việt Nam', now: 'cá neon Việt Nam' },
+  { page: 'species/tanichthys-albonubes', was: '(white cloud Việt Nam)', now: '(cá neon Việt Nam)' },
+  ...['<p>White cloud ', '. White cloud ', ', white cloud (', ', white cloud là', 'bán white cloud kèm', 'cỡ white cloud,', 'nuôi white cloud', 'vì white cloud', 'thả white cloud', 'ăn white cloud.', 'đàn white cloud'].map(was => ({ page: 'species/tanichthys-albonubes', was, now: was.replace('White cloud', 'Cá kim tơ').replace('white cloud', 'cá kim tơ') })),
   { page: 'species/ambastaia-sidthimunki', was: 'là một loài cá chuột họ Botiidae', now: 'là một loài cá heo họ Botiidae' },
   { page: 'species/barbronia-weberi', was: 'các loài chuột (như cá chuột hề', now: 'các loài cá heo (như cá heo hề' },
   { page: 'species/pristolepis-marginata', was: 'cá hỏa tiễn (cá mập bạc)', now: 'cá hỏa tiễn (silver shark)' },
