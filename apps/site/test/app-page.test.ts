@@ -134,7 +134,7 @@ test('a term\'s source titled in Vietnamese says so in the app, on a page in ano
 
 // A term's page in its parts (`term`), for the app that draws it as the web page does (the Design Lead's drawing,
 // docs/design/glossary.md): the picture before the meaning, its other photos after it, the parts to jump to, its kinds
-// apart from the rest of its text; and the blocks the installed apps draw, the picture before the meaning there too.
+// apart from the rest of its text; and the blocks the installed apps and the chat read, the meaning first as it was.
 test('a term\'s copy holds its page in parts, the picture before the meaning', async () => {
   const c = await getContent('vi')
   const listed = listedPaths('vi', c)
@@ -155,9 +155,10 @@ test('a term\'s copy holds its page in parts, the picture before the meaning', a
   if (term.used) expect(term.jumps.at(-1)).toEqual({ href: '#dung-trong', text: `Dùng trong ${term.used.title.match(/\d+/)![0]}` })
   expect(term.refs).toMatchObject({ id: 'nguon', shown: 5, items: [{ title: 'Shoal' }, { title: 'Cá bầy đàn: nuôi bao nhiêu con là đủ' }] })
   expect(term.refs!.more).toBeUndefined()
-  // The installed apps' blocks: the picture before the meaning, and only the one photo they have drawn.
+  // The installed apps' blocks, which the chat reads too: the meaning before the picture, as before `term`, so a page's
+  // first words still say what the term means; and only the one photo they have drawn.
   const ts = shoal.blocks.map(b => b.t)
-  expect(ts.indexOf('figure')).toBeLessThan(shoal.blocks.findIndex(b => b.t === 'p' && textOf(b.c) === textOf(term.definition)))
+  expect(ts.indexOf('figure')).toBeGreaterThan(shoal.blocks.findIndex(b => b.t === 'p' && textOf(b.c) === textOf(term.definition)))
   expect(ts.filter(t => t === 'figure')).toHaveLength(1)
   // A term of a meaning alone: no photo, no parts to jump to; its material's page a row of its own; its sources folded
   // past five.

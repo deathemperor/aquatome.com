@@ -30,7 +30,7 @@ that would have caught it).
     names, its photo and the row of its others, its meaning and the links after it, the parts to jump to, its kinds, the
     rest of its text, the terms to see next, the pages that use it and its sources, each at the web page's address), held
     to its built page whole; the app that knows it draws the page from it, and its blocks stay the whole page for the apps
-    before it, the picture before the meaning there too (the Design Lead's drawing, `docs/design/glossary.md`).
+    before it and the site's chat, in the order they had.
   - Which app draws which kind: the app index's `shards` gives each kind's shard count and **level**
     (`PAGE_LEVELS` in `apps/site/src/lib/app-page.ts`; the rule in `packages/schema/src/app-page.ts`, cases in
     `page-vectors.json` `levels`):

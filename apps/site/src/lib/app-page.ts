@@ -336,10 +336,9 @@ export function plantDoc(lang: Lang, c: Content, p: Localized<PlantEntity>, list
 
 /**
  * A glossary term's copy (pages/thuat-ngu/[slug].astro, from the same parts): its other names, its English (and Latin)
- * name, its photo, then its definition with its links (the picture before the meaning: the Design Lead's drawing,
- * docs/design/glossary.md), then the pages that use it, each kind with its count. `term`: the same page in its parts, as
- * the web page draws it, which an app that knows it draws instead (termOf). `listed`: the app index's paths
- * (listedPaths).
+ * name, its definition with its links, its photo, then the pages that use it, each kind with its count. `term`: the same
+ * page in its parts, as the web page draws it (the picture before the meaning), which an app that knows it draws instead
+ * (termOf). `listed`: the app index's paths (listedPaths).
  */
 export function glossaryDoc(lang: Lang, c: Content, g: Localized<GlossaryEntity>, listed: Set<string>): PageDoc {
   const t = translator(lang)
@@ -351,7 +350,8 @@ export function glossaryDoc(lang: Lang, c: Content, g: Localized<GlossaryEntity>
     ...pagesBlock(lang, listed, `${t('Cây thủy sinh')} (${num(p.plants.length)})`, p.plants.map(x => x.href), USED_IN_SHOWN.plants),
   ]
   // The blocks keep the one photo the installed apps have drawn: the row of its others is the term's alone (the chief of
-  // staff, 15 Nov 2026: the app gets the row once it is drawn and shot).
+  // staff, 15 Nov 2026: the app gets the row once it is drawn and shot). It stays after the meaning there: the chat reads
+  // a part's first words from them, and a caption first would leave 7 of 39 terms with none of their meaning (18 Dec).
   return {
     v: PAGE_VERSION,
     kind: 'glossary',
@@ -361,9 +361,9 @@ export function glossaryDoc(lang: Lang, c: Content, g: Localized<GlossaryEntity>
     blocks: [
       ...(p.otherNames.length ? [{ t: 'p' as const, c: [t('Tên khác: {names}', { names: p.otherNames.join(', ') })] }] : []),
       { t: 'p', c: g.latin ? [`${t('Tiếng Anh:')} ${g.en}, `, { text: g.latin, i: true }] : [`${t('Tiếng Anh:')} ${g.en}`] },
-      ...(p.photo && image(lang, p.photo, p.photo.caption) ? [{ t: 'figure' as const, img: image(lang, p.photo, p.photo.caption)!, ...(p.photo.caption ? { caption: [p.photo.caption] } : {}) }] : []),
       ...(p.definition ? proseBlocks(lang, `<p>${p.definition}</p>`).blocks : []),
       ...(p.material ? [{ t: 'p' as const, c: [{ text: p.material.text, href: appPath(lang, p.material.href) }] }] : []),
+      ...(p.photo && image(lang, p.photo, p.photo.caption) ? [{ t: 'figure' as const, img: image(lang, p.photo, p.photo.caption)!, ...(p.photo.caption ? { caption: [p.photo.caption] } : {}) }] : []),
       ...(p.treat ? [{ t: 'p' as const, c: [{ text: p.treat.text, href: appPath(lang, p.treat.href) }] }] : []),
       ...(p.body ? proseBlocks(lang, p.body).blocks : []),
       ...pagesBlock(lang, listed, t('Xem thêm'), p.related.map(r => `/vi/thuat-ngu/${r.t.slug}/`), p.related.length),
