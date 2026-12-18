@@ -1,7 +1,7 @@
 import { artworkObservation } from './photo-artwork'
 import { failureKind } from './call-failure'
 import { createHash } from 'node:crypto'
-import { ocrHit, validOcrSummary, type OcrSummary } from '@aq/schema'
+import { GUIDE_SUBJECTS, ocrHit, validOcrSummary, type OcrSummary } from '@aq/schema'
 import { isOwnMarkShop, keptAuthorOk, type KEPT_BY, type KEPT_WORD, type OwnMarkShop } from './own-mark'
 
 export const observationHash = (s:string) => createHash('sha256').update(s).digest('hex')
@@ -59,6 +59,10 @@ export function photoReason(v:Record<string,any>):string {
   for(const k of ['person','logo','mark','brand','poor','unwell'] as const)if(v[k]===true)parts.push(k)
   return parts.join('; ')
 }
+/** The guide subjects a look answered for: kinds of guide-subject.ts's own table, each with its answer in `other`. No free text. */
+export const validAnsweredSubjects = (v: Record<string, any>): boolean => Array.isArray(v.answeredSubjects) &&
+  v.answeredSubjects.every(subject => GUIDE_SUBJECTS.has(subject) && typeof v.other?.[subject] === 'boolean')
+
 export function compactVerdict<T extends Record<string,any>>(v:T):T & {note:string;noteHash:string;hints:PhotoHints} {
   const out:Record<string,unknown>={}
   for(const k of ['ok','typical','young','person','logo','guide','file','mark','brand','poor','unwell','q','other','dead','frames'])if(Object.hasOwn(v,k)){
@@ -68,6 +72,11 @@ export function compactVerdict<T extends Record<string,any>>(v:T):T & {note:stri
     if(k==='other'&&(!x||typeof x!=='object'||Array.isArray(x)||Object.entries(x).some(([s,b])=>!/[a-z]/.test(s)||s.length>64||typeof b!=='boolean')))throw new Error('invalid guide subject decisions')
     if(!['ok','q','other'].includes(k)&&typeof x!=='boolean')throw new Error('invalid photo verdict flag')
     out[k]=x
+  }
+  if (v.answeredSubjects !== undefined) {
+    if (!validAnsweredSubjects(v)) throw new Error('invalid guide subject answer record')
+    const subjects = [...new Set(v.answeredSubjects)]
+    if (subjects.length) out.answeredSubjects = subjects
   }
   const note=photoReason(v),old=typeof v.note==='string'?v.note:''
   return {...out,note,noteHash:old===note&&digest(v.noteHash)?v.noteHash:observationHash(old),hints:photoHints(v)} as T & {note:string;noteHash:string;hints:PhotoHints}
