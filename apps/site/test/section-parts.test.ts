@@ -47,7 +47,7 @@ test('a page\'s second water part gets the note from the figures its text states
     return sectionParts('vi', content, { sections, t, card }).groups[0]!.blocks.map(b => b.off.map(o => o.field))
   }
   expect(off('<p>Cá này không cần sưởi, nuôi ở 18 đến 28°C và pH 8.</p>')).toEqual([[], ['tempC', 'ph']])
-  expect(off('<p>pH quanh trung tính, độ cứng 8 dGH.</p>')).toEqual([[], []]) // the hardness is no pH
+  expect(off('<p>pH trung tính, độ cứng 8 dGH.</p>')).toEqual([[], []]) // the hardness is no pH
   expect(off('<p>Mùa đông nước xuống 10°C cá vẫn chịu được.</p>')).toEqual([[], []]) // told in passing: no figure the source gives as its own
 })
 
