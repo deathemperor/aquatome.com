@@ -246,7 +246,7 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
     $('mt-loading').hidden = true
     const tanks = store.liveTanks(db).sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))
     // In the order they were saved, as the app lists them: a light changed since keeps its place.
-    const devices = store.liveDevices(db).sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))
+    const devices = store.liveDevices(db).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
     // The form is kept out of the list while it is redrawn, then put back where it was being used. Moved only when it
     // has to be: moving a focused field drops the cursor.
     if (form.parentElement !== home) home.insertBefore(form, $('mt-loading'))

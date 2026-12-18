@@ -95,7 +95,7 @@ test('a Love Ecology light the app put on a tank says where it is changed, with 
   const store = {
     v: 1,
     tanks: [{ id: id(1), name: 'Bể 60 phòng ngủ', species: [], plants: [], createdAt: at, updatedAt: at }],
-    devices: [light(2, 'weekaqua', 'L600 Pro'), light(3, 'loveecology', 'Love Ecology')],
+    devices: [light(3, 'loveecology', 'Love Ecology'), light(2, 'weekaqua', 'L600 Pro')],
   }
   await page.addInitScript(s => localStorage.setItem('aq.tanks', s), JSON.stringify(store))
   await page.goto(PAGE)
