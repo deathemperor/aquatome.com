@@ -874,21 +874,23 @@ describe('photo gallery', () => {
     // Each thumb its own photo: without the script, its full photo; with it, the album's photo at its place.
     const thumbs = [...strip.querySelectorAll('li a')]
     for (const a of thumbs) expect(a.getAttribute('href'), a.getAttribute('data-i')!).toBe(album.photos[Number(a.getAttribute('data-i'))]!.u)
-    expect(thumbs[0]!.getAttribute('data-i')).toBe('0')
+    expect(thumbs[0]!.getAttribute('data-i')).toBe('1')
     expect(strip.querySelector('img')!.getAttribute('src')).toMatch(/500px-Neon1\.jpg$/)
     expect(strip.innerHTML).not.toContain('Neon3')
     const credits = dom.querySelector('#photo-credits')!.innerHTML
     for (const n of [1, 2, 4, 5, 6, 7]) expect(credits).toContain(`File:Neon${n}.jpg`)
     // On a tall computer screen the photo column goes on with the album's next photos (`.more`), each at its own place
-    // in the album and credited, up to 40 thumbnails, never the fish's own photo (the 19th).
+    // in the album and credited, up to 40 thumbnails, never the fish's own photo: the album's first (the Design Lead, 19 Dec
+    // 2026; 19th among those gathered), which the page's big photo shows and opens.
     const more = [...strip.querySelectorAll('li.more a')].map(a => Number(a.getAttribute('data-i')))
-    expect(thumbs.slice(0, 8).map(a => Number(a.getAttribute('data-i')))).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
-    expect(more).toEqual([...Array.from({ length: 33 }, (_, i) => i + 8).filter(n => n !== 18)])
+    expect(thumbs.slice(0, 8).map(a => Number(a.getAttribute('data-i')))).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(more).toEqual(Array.from({ length: 32 }, (_, i) => i + 9))
+    expect(album.photos[0]!.u).toBe(dom.querySelector('header.top figure.gallery button.plate img')!.getAttribute('src'))
     expect(credits).toContain('File:NeonVua43.jpg')
     expect(credits).not.toContain('File:NeonVua44.jpg')
     // Every photo's credit for the viewer: its author and source, its licence and the licence's own page; captions whole
     // but no "<" in the page's data, so none can end its script.
-    expect(album.photos[0]).toMatchObject({ a: 'Tác giả 1', l: 'CC BY 2.0', lu: 'https://creativecommons.org/licenses/by/2.0/', s: 'https://commons.wikimedia.org/wiki/File:Neon1.jpg' })
+    expect(album.photos[1]).toMatchObject({ a: 'Tác giả 1', l: 'CC BY 2.0', lu: 'https://creativecommons.org/licenses/by/2.0/', s: 'https://commons.wikimedia.org/wiki/File:Neon1.jpg' })
     expect(album.photos.find(p => p.lu?.includes('publicdomain'))).toBeTruthy()
     for (const p of album.photos) expect([p.u, p.w > 0, p.h > 0, p.a.length > 0, p.s.length > 0]).toEqual([p.u, true, true, true, true])
     expect(album.photos.some(p => p.c?.includes('<b>'))).toBe(true)
@@ -909,6 +911,25 @@ describe('photo gallery', () => {
     expect(albumOf(dom).photos).toHaveLength(1)
     expect(dom.querySelector('nav.jump a[href="#a1"]')).toBeNull()
   })
+  test('every fish, plant and breed page\'s big photo is a button that opens the album, whose first photo it is; the text copy keeps it', () => {
+    let several = 0, alone = 0
+    for (const p of [...sitemapText().matchAll(/<loc>https?:\/\/[^/]+(\/(?:ca|cay)\/[^/]+\/)<\/loc>/g)].map(m => m[1]!)) {
+      const { dom } = page(p), plate = dom.querySelector('header.top figure.gallery .plate')
+      if (!plate) continue
+      expect(['type', 'data-i', 'aria-haspopup'].map(a => plate.getAttribute(a)), p).toEqual(['button', '0', 'dialog'])
+      expect(plate.tagName, p).toBe('BUTTON')
+      const src = plate.querySelector('img')!.getAttribute('src')!, { photos } = albumOf(dom)
+      expect(photos[0]!.u, p).toBe(src)
+      // No thumb of it, and every thumb its own photo; one count in every place that gives it.
+      for (const a of dom.querySelectorAll('section.strip li a')) expect([a.getAttribute('data-i') === '0', photos[Number(a.getAttribute('data-i'))]!.u], p).toEqual([false, a.getAttribute('href')])
+      for (const b of dom.querySelectorAll('section.strip [data-all]')) expect(b.textContent, p).toBe(`Xem tất cả ${photos.length} ảnh`)
+      for (const a of dom.querySelectorAll('nav.jump a[href="#a1"]')) expect(a.text, p).toBe(`Ảnh ${photos.length}`)
+      expect(dom.querySelector('header.top figure.gallery figcaption a'), p).not.toBeNull()
+      expect(readFileSync(join(DIST, p, 'index.md'), 'utf8'), p).toContain(src)
+      if (photos.length > 1) several++; else alone++
+    }
+    expect([several > 0, alone > 0]).toEqual([true, true])
+  })
   test('no photo page is built in any language, and no sitemap lists one', () => {
     const forms = ['/ca/ca-neon-vua/anh/', '/cay/cryptocoryne-wendtii/anh/', '/ca/ca-la-han/anh/', '/id/ikan/ca-neon-vua/foto/', '/th/fish/ca-neon-vua/photos/', '/ms/ikan/ca-neon-vua/foto/', '/id/tanaman/cryptocoryne-wendtii/foto/', '/th/plants/cryptocoryne-wendtii/photos/', '/ms/tumbuhan/cryptocoryne-wendtii/foto/']
     for (const p of forms) expect(() => readFileSync(join(DIST, p, 'index.html')), p).toThrow()
@@ -917,14 +938,15 @@ describe('photo gallery', () => {
   test('a plant gets an album too: the strip on its page, each photo credited, opened over the page', () => {
     const { dom } = page('/cay/cryptocoryne-wendtii/')
     const strip = dom.querySelector('section.strip')!
-    // iNaturalist's CC BY-NC photo is in, its switch on (IMAGE_SWITCHES.inatNonCommercial): 7 photos, all in the strip, so
+    // iNaturalist's CC BY-NC photo is in, its switch on (IMAGE_SWITCHES.inatNonCommercial): 7 photos, all in the strip, and
+    // the plant's big photo, the album's first (lib/photo-page.ts albumOf), with no thumb. So
     // "Xem tất cả" shows only while its row runs past the screen's edge, at any width: hidden (data-fits) until the album's
     // script measures it (seeAll; the Design Lead, 18 Nov; the strip's reader, 21 Nov).
     const album = albumOf(dom)
-    expect(album.photos).toHaveLength(7)
-    expect(strip.querySelectorAll('li a[data-i]')).toHaveLength(7)
+    expect(album.photos).toHaveLength(8)
+    expect(strip.querySelectorAll('li a').map(a => a.getAttribute('data-i'))).toEqual(['1', '2', '3', '4', '5', '6', '7'])
     const all = strip.querySelector('.head [data-all]')!
-    expect([all.tagName, all.classList.contains('phone'), all.hasAttribute('data-fits'), all.textContent!.trim()]).toEqual(['BUTTON', false, true, 'Xem tất cả 7 ảnh'])
+    expect([all.tagName, all.classList.contains('phone'), all.hasAttribute('data-fits'), all.textContent!.trim()]).toEqual(['BUTTON', false, true, 'Xem tất cả 8 ảnh'])
     // Its credit names its licence and the licence's own page.
     expect(album.photos.find(p => p.s === 'https://www.inaturalist.org/photos/107')).toMatchObject({ l: 'CC BY-NC 4.0', lu: 'https://creativecommons.org/licenses/by-nc/4.0/' })
     expect(dom.querySelector('#photo-credits')!.innerHTML).toContain('https://www.flickr.com/photos/1@N00/102')

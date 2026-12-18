@@ -43,6 +43,23 @@ test('one distinct picture is enough for an album', () => {
   expect(hasAlbum([])).toBe(false)
 })
 
+// The Design Lead, 19 Dec 2026: a tap on a page's big photo opens the viewer on it, at 1. On 778 of 2,385 fish pages the
+// gallery hadn't it, on 173 it came later, and 1,153 have no gallery.
+test('a page\'s big photo is the first of its album, once, wherever its gallery has it; the strip under it still shows eight', () => {
+  const plant = base.plants.find(p => p.id === PLANT)!, lead = plant.photos[0]!, photo = (i: number) => ({ ...lead, url: `https://media.aquatome.com/x/${i}.webp` })
+  const ten = Array.from({ length: 10 }, (_, i) => photo(i)), copy = photo(99)
+  const of = (gallery: typeof ten, o = {}) => plantParts('vi', { ...base, galleries: { ...base.galleries, [PLANT]: gallery }, pictureHashes: { [lead.url]: SAME[0]!, [copy.url]: SAME[1]! } }, plant, o)
+  for (const [where, gallery] of [['not in it', ten], ['in the middle', [...ten.slice(0, 4), lead, ...ten.slice(4)]], ['another file of it', [...ten.slice(0, 4), copy, ...ten.slice(4)]]] as const) {
+    const p = of([...gallery])
+    expect(p.gallery, where).toEqual([lead, ...ten])
+    expect(p.strip, where).toEqual([null, ...ten.slice(0, 8)])
+  }
+  expect(of([]).gallery).toEqual([lead])
+  // The app's copy keeps the gallery's own order, and its count.
+  expect(of(ten, { app: true }).gallery).toEqual(ten)
+  expect(of(ten, { app: true }).strip).toEqual(ten.slice(0, 8))
+})
+
 test('a plant shows a strip only when the album adds a picture to its lead', () => {
   const plant = base.plants.find(p => p.id === PLANT)!
   const lead = plant.photos[0]!

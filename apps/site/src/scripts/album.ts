@@ -6,11 +6,12 @@ import { unsplashParts } from '../lib/unsplash'
 
 /**
  * A fish's, breed's or plant's album, opened over its page (GalleryStrip.astro): a thumb opens its photo in the viewer
- * (photo-viewer.ts), which steps through the whole album; "Xem tất cả … ảnh" and the jump row's photo chip (#a1) open
- * the first. Each photo's address is #aN, so a reload, a shared link or an old album address (the Worker forwards it
- * here, and the browser keeps its #aN) opens that photo, with the page under it for Back. The viewer loads at the first
- * tap. Without this script each thumb stays a link to its photo; a tap before it has run is the strip's own (its inline
- * script, GalleryStrip.astro): the photo's #aN, which this opens once it runs.
+ * (photo-viewer.ts), which steps through the whole album; the page's big photo (PhotoGallery.astro), "Xem tất cả … ảnh"
+ * and the jump row's photo chip (#a1) open the first, which is that big photo. Each photo's address is #aN, so a reload,
+ * a shared link or an old album address (the Worker forwards it here, and the browser keeps its #aN) opens that photo,
+ * with the page under it for Back. The viewer loads at the first tap. Without this script each thumb stays a link to its
+ * photo; a tap before it has run is the strip's own (its inline script, GalleryStrip.astro): the photo's #aN, which this
+ * opens once it runs.
  */
 const box = document.querySelector<HTMLElement>('[data-album]')
 const json = box?.querySelector('script[type="application/json"]')?.textContent
@@ -64,8 +65,8 @@ if (box && json) {
     view().then(v => v.open(i, { from }), () => location.assign(photos[i]!.src))
   }
   document.addEventListener('click', e => {
-    // A thumb, the strip's "Xem tất cả" (the first photo) or a link to a photo's address (the jump row's chip).
-    const a = (e.target as Element).closest<HTMLElement>('a[data-i], [data-album] [data-all], a[href^="#a"]')
+    // A thumb or the big photo, the strip's "Xem tất cả" (the first photo) or a link to a photo's address (the jump row's chip).
+    const a = (e.target as Element).closest<HTMLElement>('a[data-i], .plate[data-i], [data-album] [data-all], a[href^="#a"]')
     // A link clicked with a key held opens as the browser does it (a new tab); the button has nothing else to do.
     if (!a || (a.tagName === 'A' && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey))) return
     const i = a.dataset.i !== undefined ? Number(a.dataset.i) : a.hasAttribute('data-all') ? 0 : photoOfHash(a.getAttribute('href')!, photos.length)
@@ -89,7 +90,7 @@ if (box && json) {
   // A tap the strip's inline script took before this ran (GalleryStrip.astro, data-tapped, with the address it went to)
   // opened it, as a tap since does, while the address is still that one.
   const openHere = (how: () => { under?: string; adopt?: boolean }) => void view().then(v => {
-    const i = at(), tapped = box.querySelector<HTMLElement>('[data-tapped]') ?? undefined
+    const i = at(), tapped = document.querySelector<HTMLElement>('[data-tapped]') ?? undefined
     const from = tapped?.dataset.tapped === location.hash ? tapped : undefined
     tapped?.removeAttribute('data-tapped')
     if (i === null || mine()) return

@@ -1,4 +1,4 @@
-import { albumPage } from './album'
+import { albumPage, type Album } from './album'
 import { expect, photosMissing, sideways, test } from './fixtures'
 import { doubleTap, pinchOut, swipe } from './gestures'
 import { LIVE, sourcePages } from './pages'
@@ -50,9 +50,9 @@ for (const [what, section] of [['fish', 'ca'], ['plant', 'cay']] as const) {
 
   // A button with no arrow, there only when the strip doesn't show every photo (the Design Lead, 18 Nov).
   test(`${what} album: "Xem tất cả" opens its first photo over the page, and Back closes it there`, async ({ page, request, errors }) => {
-    // Found by the album, not by the button: past a wrapped strip's 8 (a plant's, a breed's), or 40 or more for a
-    // fish's column, more than a tall screen's column shows: every screen has it.
-    const found = await albumPage(request, section, (a, html) => (/class="strip wrap/.test(html) ? a.photos.length > 8 : a.photos.length >= 40))
+    // Found by the album, not by the button: past a wrapped strip's 8 (a plant's, a breed's) and the big photo over it, or
+    // 40 or more for a fish's column, more than a tall screen's column shows: every screen has it.
+    const found = await albumPage(request, section, (a, html) => (/class="strip wrap/.test(html) ? a.photos.length > 9 : a.photos.length >= 40))
     test.skip(!found, `no ${what} album past its strip in this build`)
     const { path, album } = found!
     await page.goto(path)
@@ -122,7 +122,8 @@ test('a fish with no album has no photos chip: its photo is right above the row'
   let found = false
   for (const fish of sourcePages().filter(p => /^\/ca\/[^/]+\/$/.test(p)).slice(0, 30)) {
     await page.goto(fish)
-    if (!(await page.locator('[data-album]').count()) && await page.locator('nav.jump').count() && await page.locator('header.top .photo').count()) { found = true; break }
+    // Its photo's own album, for a tap on it, isn't shown (GalleryStrip.astro).
+    if (!(await page.locator('[data-album]:not([hidden])').count()) && await page.locator('nav.jump').count() && await page.locator('header.top .photo').count()) { found = true; break }
   }
   test.skip(!found, 'no fish with a photo, a jump row and no album in this build')
   const row = page.locator('nav.jump')
@@ -132,6 +133,77 @@ test('a fish with no album has no photos chip: its photo is right above the row'
   await expect(page.locator('#anh img')).toBeVisible()
   // The row's lower rule is the text's first: no second line right under it.
   await expect(page.locator('nav.jump ~ .body > :first-child')).toHaveCSS('border-top-width', '0px')
+  expect(errors).toEqual([])
+})
+
+// The Design Lead, 18 and 19 Dec 2026: the big photo opened nothing, though the thumbs under it did. It opens the viewer
+// on it, the album's first; with no other photo, alone, with no counter.
+for (const [what, section] of [['a fish', 'ca'], ['a plant', 'cay']] as const) {
+  test(`${what}'s big photo opens the viewer on it, by a tap and by the keyboard; closed, focus is back on it`, async ({ page, request, errors }) => {
+    const found = await albumPage(request, section, (a, html) => a.photos.length > 1 && /<button[^>]*\bplate\b/.test(html))
+    test.skip(!found, `no page of ${what} with a photo and an album in this build`)
+    const { path, album } = found!
+    await page.goto(path)
+    await page.waitForLoadState()
+    const head = page.locator('header.top .gallery button.plate'), viewer = page.locator('dialog.lb')
+    await head.scrollIntoViewIfNeeded()
+    const y = await page.evaluate(() => scrollY)
+    for (const open of [() => head.click(), () => head.press('Enter'), () => head.press('Space')]) {
+      await open()
+      await expect(viewer.getByRole('status')).toHaveText(`1/${album.photos.length}`)
+      await expect(page).toHaveURL(at(path, '#a1'))
+      await expect(viewer.locator('.pv-slide:not([inert]) .pv-full')).toHaveAttribute('src', (await head.locator('img').getAttribute('src'))!)
+      await page.keyboard.press('Escape')
+      await expect(viewer).toBeHidden()
+      await expect(page).toHaveURL(at(path)) // closing goes Back, which ends a moment after the viewer is gone
+      await expect(head).toBeFocused()
+      expect(await page.evaluate(() => scrollY)).toBe(y)
+    }
+    // Its credit under it is its own tap.
+    await expect(page.locator('header.top .gallery figcaption a').first()).toBeVisible()
+    expect(errors).toEqual([])
+  })
+}
+
+test('a fish with no other photo: its big photo opens alone, and nothing else on the page says it has an album', async ({ page, request, errors }) => {
+  let path: string | undefined
+  for (const p of sourcePages().filter(p => /^\/ca\/[^/]+\/$/.test(p)).slice(0, 40)) {
+    if (/<section[^>]*\bhidden\b[^>]*\bdata-album\b/.test(await (await request.get(p)).text())) { path = p; break }
+  }
+  test.skip(!path, 'no fish with one photo in this build')
+  await page.goto(path!)
+  await page.waitForLoadState()
+  await expect(page.locator('section.strip, [data-all], nav.jump a[href="#a1"]')).toHaveCount(0)
+  await page.locator('header.top .gallery button.plate').click()
+  const viewer = page.locator('dialog.lb')
+  await expect(viewer).toBeVisible()
+  await expect(viewer.locator('.by')).not.toBeEmpty()
+  await expect(viewer.getByText('1/1')).toHaveCount(0)
+  await expect(viewer.locator('.step:visible')).toHaveCount(0)
+  await page.goBack()
+  await expect(viewer).toBeHidden()
+  await expect(page).toHaveURL(at(path!))
+  expect(errors).toEqual([])
+})
+
+test('album: the big photo tapped while the album\'s script loads opens once it runs; closed, focus is back on it', async ({ page, request, errors }) => {
+  const found = await albumPage(request, 'ca', (_, html) => /<button[^>]*\bplate\b/.test(html))
+  test.skip(!found, 'no fish album in this build')
+  const { path, album } = found!
+  let release = () => {}
+  const held = new Promise<void>(r => { release = r })
+  await page.route(/\/_astro\/GalleryStrip\.astro_astro_type_script[^/]*\.js$/, async route => { await held; await route.continue() })
+  await page.goto(path, { waitUntil: 'commit' })
+  await page.locator('footer.foot').waitFor({ state: 'attached' })
+  const head = page.locator('header.top .gallery button.plate')
+  await head.click()
+  await expect(page).toHaveURL(at(path, '#a1'))
+  release()
+  const viewer = page.locator('dialog.lb')
+  await expect(viewer.getByRole('status')).toHaveText(`1/${album.photos.length}`)
+  await page.goBack()
+  await expect(viewer).toBeHidden()
+  await expect(head).toBeFocused()
   expect(errors).toEqual([])
 })
 
@@ -165,7 +237,7 @@ test('album: a thumb tapped while the album\'s script loads opens its photo over
 // Two thumbs tapped before the album's script has run: the second photo opens once it runs, on one entry: one Back
 // closes it, the next leaves.
 test('album: two thumbs tapped while the album\'s script loads open the second, and one Back closes it', async ({ page, request, errors }) => {
-  const found = await albumPage(request, 'ca', a => a.photos.length >= 2)
+  const found = await albumPage(request, 'ca', a => a.photos.length >= 3) // the big photo, the first of them, has no thumb
   test.skip(!found, 'no fish album in this build')
   const { path, album } = found!
   let release = () => {}
@@ -675,12 +747,17 @@ test('a short album adds one thumbnail beside the lead and opens it over the pag
   await expect(page.locator('dialog.lb').getByRole('status')).toHaveText('2/2')
 })
 
+/** The places in the album of a page's thumbs, from its HTML. */
+const thumbPlaces = (html: string) => [...(/<section[^>]*\bdata-album\b[\s\S]*?<\/ul>/.exec(html)?.[0] ?? '').matchAll(/\bdata-i="(\d+)"/g)].map(m => Number(m[1]))
+/** Seven thumbs that are the whole album, but the page's big photo, its first, which has none. */
+const wholeRowOfSeven = (a: Album, html: string) => { const at = thumbPlaces(html); return at.length === 7 && a.photos.length === 7 + (at[0] === 0 ? 0 : 1) }
+
 // The photo strip's reader, 20 Nov 2026: a plant's strip on a phone was a grid of three that hid its thumbnails past the
 // sixth. Every strip outside the fish page's photo column is now the column's sideways row: each thumbnail it carries in
 // one row that swipes, none hidden.
 test('a plant\'s strip on a phone 360 px wide: every thumbnail in one sideways row, none hidden', async ({ page, request, isMobile }) => {
   test.skip(!isMobile, 'a phone\'s row')
-  const found = await albumPage(request, 'cay', (_, html) => (/<section[^>]*\bdata-album\b[\s\S]*?<\/ul>/.exec(html)?.[0].match(/data-i=/g)?.length ?? 0) >= 7)
+  const found = await albumPage(request, 'cay', (_, html) => thumbPlaces(html).length >= 7)
   test.skip(!found, 'no plant whose strip carries seven thumbnails or more in this build')
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto(found!.path)
@@ -701,11 +778,11 @@ test('a plant\'s strip on a phone 360 px wide: every thumbnail in one sideways r
 // was cut by 28 px and the button stayed hidden. The row is measured inside those margins.
 test('a plant\'s row 700 or 740 px wide that runs past the edge shows "Xem tất cả", and one that fits doesn\'t', async ({ page, request, isMobile }) => {
   test.skip(isMobile, 'a width between a phone and a computer')
-  // Seven or eight thumbnails that are the whole album (GALLERY_STRIP), so only the row's own measure decides.
-  // Seven exactly: eight thumbnails run past 740 px by more than the margins, so they would pass on the bug (the strip's
+  // Seven or eight thumbnails that are the whole album (GALLERY_STRIP) but the page's big photo, so only the row's own
+  // measure decides. Seven exactly: eight thumbnails run past 740 px by more than the margins, so they would pass on the bug (the strip's
   // third read, 21 Nov).
-  const found = await albumPage(request, 'cay', (a, html) => (/<section[^>]*\bdata-album\b[\s\S]*?<\/ul>/.exec(html)?.[0].match(/data-i=/g)?.length ?? 0) === 7 && a.photos.length === 7)
-  test.skip(!found, 'no plant whose strip is its whole album of seven in this build')
+  const found = await albumPage(request, 'cay', wholeRowOfSeven)
+  test.skip(!found, 'no plant whose strip of seven is its whole album, but its big photo, in this build')
   const ul = page.locator('section.strip ul')
   const see = page.locator('section.strip [data-all]')
   // Each width loaded afresh, so the button is the page's first measure, not one left from the width before.
@@ -726,8 +803,8 @@ test('a plant\'s row 700 or 740 px wide that runs past the edge shows "Xem tất
 // is cut by 1.375 px, and a width rounded up to 767 would make it 1, inside the 1 px allowance.
 test('a plant\'s row whose seventh thumbnail is cut by under two pixels shows "Xem tất cả"', async ({ page, request, isMobile }) => {
   test.skip(isMobile, 'a screen of one pixel to the pixel, as the fractions are counted')
-  const found = await albumPage(request, 'cay', (a, html) => (/<section[^>]*\bdata-album\b[\s\S]*?<\/ul>/.exec(html)?.[0].match(/data-i=/g)?.length ?? 0) === 7 && a.photos.length === 7)
-  test.skip(!found, 'no plant whose strip is its whole album of seven in this build')
+  const found = await albumPage(request, 'cay', wholeRowOfSeven)
+  test.skip(!found, 'no plant whose strip of seven is its whole album, but its big photo, in this build')
   await page.setViewportSize({ width: 800, height: 900 })
   await page.goto(found!.path)
   await expect(page.locator('section.strip[data-ready]')).toHaveCount(1)
@@ -793,7 +870,7 @@ test('a lead-only album has no strip', async ({ page }) => {
   await expect(page.locator('header.top #anh img')).toBeVisible()
   await expect(page.locator('section.strip, nav.jump a[href="#a1"]')).toHaveCount(0)
   await page.goto('/ca/ca-boraras-do/#a1')
-  await expect(page.locator('dialog.lb').getByRole('status')).toHaveText('1/1')
+  await expect(page.locator('dialog.lb .pv-full').nth(1)).toHaveAttribute('src', (await page.locator('#anh img').getAttribute('src'))!)
 })
 
 test('a short album opens on the photo carried through a legacy redirect', async ({ page }) => {
