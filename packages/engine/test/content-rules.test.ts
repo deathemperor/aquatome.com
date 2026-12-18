@@ -1046,3 +1046,22 @@ test('the count of measures is found only on a Seriously Fish line whose card ha
   expect(rule.check(page({ kind: 'species', fields: [{ field: 'sections.quickFacts:glaser', html: '<li>Độ khó: 7/8 (khó)</li>' }], card: [{ field: 'difficulty', source: 'seriouslyfish', value: 6 }] }), ctx)).toEqual([])
   expect(ratcheted([{ rule: 'sf-count', page: page({ kind: 'species' }), detail: 'x' }])).toHaveLength(1)
 })
+
+test('water set out for mosquitoes to lay in is listed, in each language; larvae as food, and a tub with no mosquitoes, are not', () => {
+  const f = (lang: Page['lang'], html: string) => found(page({ lang, fields: [{ field: 'body', html }] }), 'mosquito-water').length
+  // The four guides' own lines, cut on 18 Dec 2026.
+  for (const html of [
+    '<p>Bạn đặt một xô khoảng 20 lít nước đã khử clo ở ngoài trời và chờ muỗi đến đẻ trứng.</p>',
+    '<p>Gần như ngày nào bạn cũng có thể vớt được lăng quăng (ấu trùng muỗi) từ bất kỳ vũng nước tù nào. Thường chỉ cần để một cái xô cũ đầy nước ngoài trời.</p>',
+    '<p>Nên cho ăn giun đen, và cả lăng quăng (để một xô nước nhỏ ngoài trời vào mùa ấm là có).</p>',
+    '<p>Đặt riêng một xô nước 20 lít không cá ngoài trời rồi vớt lăng quăng cho cá trong bể ăn cũng là một cách.</p>',
+  ]) expect(f('vi', html), html).toBe(1)
+  expect(f('id', '<p>Taruh ember berisi air di luar, lalu ambil jentik nyamuknya.</p>')).toBe(1)
+  expect(f('ms', '<p>Letak baldi berisi air di luar rumah dan tunggu nyamuk bertelur.</p>')).toBe(1)
+  expect(f('th', '<p>วางถังน้ำไว้กลางแจ้ง แล้วรอให้ยุงมาวางไข่</p>')).toBe(1)
+  for (const html of [
+    '<p>Cá ăn giun đen, lăng quăng và artemia.</p>',
+    '<p>Daphnia nuôi được ngoài trời trong một bể dư hoặc một cái xô. Bạn nên đậy kín.</p>',
+    '<p>Đặt xô nước ngoài trời cho bay clo.</p><p>Cá bảy màu ăn lăng quăng.</p>',
+  ]) expect(f('vi', html), html).toBe(0)
+})

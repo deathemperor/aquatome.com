@@ -169,8 +169,12 @@ test('the kind record names only a photo this run put on the list, keeps what it
     return look(...a)
   }
   atVerdicts.hook = async () => {
+    // A subject verdict can release the public dead-fish gate. Its page edit and durable rejection precede it.
+    expect((await json(r, 'content/species/aaa-fish/entity.json')).photos.map((p: { url: string }) => p.url)).toEqual([url('a-1')])
+    const saved = await json(r, 'engine-state/_photo-rejected.json')
+    expect(saved[url('named')]).toBeDefined()
     beforeVerdicts = await open(kindsFile, 'r')
-    await writeFile(listFile, JSON.stringify({ ...(await json(r, 'engine-state/_photo-rejected.json')), [url('late')]: 'people: a person in it', [url('elsewhere')]: 'watermark: a logo' }))
+    await writeFile(listFile, JSON.stringify({ ...saved, [url('late')]: 'people: a person in it', [url('elsewhere')]: 'watermark: a logo' }))
   }
   try {
     await checkPagePhotos(r, d, { limit: 10, today: '2026-11-20' })
