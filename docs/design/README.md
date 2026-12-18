@@ -8,7 +8,7 @@ screenshots (light, dark, the largest text) are checked against these before the
 - [The owner's dashboard](dashboard.md) (web and iOS)
 - [App dashboard: Scoreboard, Fish ID, Content and engine](dashboard-details.md) (iOS)
 - [The photo grid](photo-grid.md) (iOS and web)
-- [Videos in a fish's album](album-videos.md) (iOS)
+- [Videos in a fish's album](album-videos.md) (iOS and web)
 - [Video posters: "Tất cả video" and a series' page](video-posters.md) (iOS)
 - [Hôm nay's new cards](today-cards.md) (iOS)
 - [The glossary term page](glossary.md) (iOS and web)
