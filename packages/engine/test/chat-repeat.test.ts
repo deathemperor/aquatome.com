@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { countContradictions, groupRepeats, repeatedTurns, repeatReview } from '../scripts/chat-repeat-lib'
+import { countContradictions, groupRepeats, quotedWhole, repeatedTurns, repeatReview } from '../scripts/chat-repeat-lib'
 
 const inputHash = '0123456789abcdef'
 const page = '/vi/cay/rong-duoi-chon/'
@@ -74,6 +74,18 @@ test('a quote is whole sentences: a part that drops a negation, or a bare mark, 
   expect(() => repeatReview.parse([{ id: 'roots', facts: [{ fact: 'true roots', answers: [claim('yes', '.'), null, null] }] }])).toThrow()
   // A whole sentence, with or without its full stop, and one in a list, back a claim.
   expect(countContradictions(repeats, review('Rong đuôi chồn không có rễ thật'), {}).betweenAnswers).toBe(2)
+  // After a colon, inside a Latin name, or cut before one, a part isn't a sentence; beside bold or quotes, a sentence is.
+  for (const [text, quote] of [
+    ['Không làm: thay 100% nước.', 'thay 100% nước.'],
+    ['Không nuôi C. demersum ở 32 °C.', 'demersum ở 32 °C.'],
+    ['Không nuôi C. demersum ở 32 °C.', 'Không nuôi C.'],
+  ] as const) expect(quotedWhole(text, quote), `${quote} in ${text}`).toBe(false)
+  for (const [text, quote] of [
+    ['**Câu một.** Câu hai.', 'Câu hai.'],
+    ['**Câu một.** Câu hai.', 'Câu một.'],
+    ['Họ nói "Không." Cá cần 24 °C.', 'Cá cần 24 °C.'],
+    ['Nguyên nhân: thiếu CO2.\nThêm đèn.', 'Nguyên nhân: thiếu CO2.'],
+  ] as const) expect(quotedWhole(text, quote), `${quote} in ${text}`).toBe(true)
 })
 
 test('values alike but for case, spacing, dashes and the degree sign are one value', () => {

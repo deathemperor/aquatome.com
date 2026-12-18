@@ -32,13 +32,21 @@ export const repeatReview = z.array(z.strictObject({
 /** The same value however it's spaced, cased or dashed: "24-28 C" is "24–28 °C" and "24 – 28°c". */
 const sameValue = (v: string) => v.normalize('NFKC').toLowerCase().replace(/[‐‑‒–—−]/g, '-').replace(/°/g, '')
   .replace(/\s*-\s*/g, '-').replace(/(\d)\s+(?=\p{L})/gu, '$1').replace(/\s+/g, ' ').trim()
-const SENTENCE_START = /(?:^|[.!?…;:]\s+|\n)(?:\s*(?:[-*+•>]|\d+[.)])\s+)?[*_]*$/u
+// A sentence starts at a line's start (after a list mark), or after one that ended, with a capital or a figure: so
+// neither "C. demersum" nor "Không làm: thay 100% nước." is cut. One ends at its mark before a new line or sentence.
+const LINE_START = /(?:^|\n)[ \t]*(?:(?:[-*+•>]|#{1,6}|\d+[.)])[ \t]+)*["“'‘(*_]*$/u
+const AFTER_SENTENCE = /[.!?…]["”'’)*_]*\s+["“'‘(*_]*$/u
+const OPENS = /^["“'‘(*_]*[\p{Lu}\p{N}]/u
+const ENDED = /[.!?…]["”'’)*_]*$/u
+const THEN_NEW = String.raw`(?:\s*\n|\s+(?=[^\s\p{Ll}])|\s*$)`
+const AFTER_ENDED = new RegExp(`^["”'’)*_]*${THEN_NEW}`, 'u')
+const AFTER_OPEN = new RegExp(`^["”'’)*_]*(?:[.!?…]["”'’)*_]*${THEN_NEW}|\\s*\\n|\\s*$)`, 'u')
 /** The quote is in the text as whole sentences: it starts where a sentence starts and ends where one ends. */
 export function quotedWhole(text: string, quote: string) {
-  const ends = /[.!?…;:][*_]*$/u.test(quote)
   for (let i = text.indexOf(quote); i >= 0; i = text.indexOf(quote, i + 1)) {
-    const after = text.slice(i + quote.length)
-    if (SENTENCE_START.test(text.slice(0, i)) && (ends ? /^[*_]*(?:\s|$)/u : /^[*_]*(?:[.!?…;:]?(?:\s*\n|\s*$)|[.!?…;:]\s)/u).test(after)) return true
+    const before = text.slice(0, i), after = text.slice(i + quote.length)
+    const starts = LINE_START.test(before) || (AFTER_SENTENCE.test(before) && OPENS.test(quote))
+    if (starts && (ENDED.test(quote) ? AFTER_ENDED : AFTER_OPEN).test(after)) return true
   }
   return false
 }
