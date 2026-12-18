@@ -51,8 +51,6 @@ test('the bookkeeping left out of a page\'s date, at any depth', () => {
     prices: [{ vnd: 1, at: 'd' }], sources: [{ url: 'u', at: 'd' }], range: { records: [{ place: 'p', fetched: 'd' }] },
   }
   expect(visibleHash(stamped)).toBe(visibleHash(page))
-  // A head photo's phone copy is the same picture in a smaller file: 2,600 pages got one in December 2026, none newer for it.
-  expect(visibleHash({ photos: [{ url: 'u', phone: 'u-800' }] })).toBe(visibleHash({ photos: [{ url: 'u' }] }))
   expect(visibleHash({ ...page, prices: [{ vnd: 2, at: 'd' }] })).not.toBe(visibleHash(page))
   // A summary reaches the page when it is approved: that's a change a reader sees.
   expect(visibleHash({ summary: 's', review: 'approved' })).not.toBe(visibleHash({ summary: 's', review: 'draft' }))

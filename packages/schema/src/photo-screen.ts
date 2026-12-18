@@ -94,7 +94,7 @@ export function publicPhotoVersion<P extends Photo>(p: P, images: Readonly<Image
   const allowed = images.publishAltered && (mark ? images.removeMarks && permission?.allowed && permission.date === mark.permissionDate : images.upscaleReal)
   if (allowed) return p
   if (!mayFallBack(p)) return undefined
-  const { altered: _altered, original, large: _large, thumb: _thumb, phone: _phone, ...rest } = p
+  const { altered: _altered, original, large: _large, thumb: _thumb, ...rest } = p
   return { ...rest, ...original } as P
 }
 

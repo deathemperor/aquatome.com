@@ -265,6 +265,9 @@ if part pages sf photos; then
   # nothing waits on a box. 400 a run: the albums were boxed by 12 Nov (2,000 a run until then, the chief of staff,
   # 2026-11-12), and a run now boxes only the photos new since the last.
   if part photos; then pnpm engine photo-boxes --limit "${PHOTO_BOXES_LIMIT:-400}" || log "photo-boxes: failed (new photos carry no box: drawn as today)"; fi
+  # A phone's copy of each fish page's head photo (phone-photos.ts), each photo once: 400 a run, about 1,500 to make at
+  # first. The photos part alone, for the same reason; nothing waits on a copy.
+  if part photos; then pnpm engine phone-photos --limit "${PHONE_PHOTOS_LIMIT:-400}" || log "phone-photos: failed (a phone gets the full photo, as today)"; fi
   # Card thumbs for photos stored before thumbs existed; a failure only means full-size photos on cards.
   pnpm engine thumbs || log "thumbs: some failed (cards fall back to full photos)"
   # Wikimedia photos credited before Commons' placeholder authors were tidied on import: "RuthJM", not its sentence.

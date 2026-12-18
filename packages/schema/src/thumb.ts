@@ -1,6 +1,6 @@
 export const MEDIA_HOST = 'media.aquatome.com'
 export const THUMB_WIDTH = 480
-/** A page's head photo on a phone (`phoneOf`). */
+/** A fish page's head photo on a phone (`phoneOf`). */
 export const PHONE_WIDTH = 800
 /**
  * Hosts that set third-party cookies on the photos they serve (Wikimedia's WMF-Uniq and GeoIP; iNaturalist's): a page
@@ -24,9 +24,9 @@ export function thumbOf(url: string): string | undefined {
 }
 
 /**
- * A page's head photo on a phone: our stored photo's `-800.webp` sibling, made by `pnpm engine thumbs` and recorded on the
- * photo as `phone`. Undefined for a photo we don't store. A `phone` that isn't this address belongs to another photo (a
- * repair takes a new address and keeps the rest of the record): it isn't shown, and the engine makes the right one.
+ * A fish page's head photo on a phone: our stored photo's `-800.webp` sibling, made by `pnpm engine phone-photos`, which
+ * records the photo once its copy is stored (engine-state/_photo-phone.json). Undefined for a photo we don't store, and
+ * for a copy of one.
  */
 export const phoneOf = (url: string): string | undefined =>
-  new URL(url).host === MEDIA_HOST && thumbOf(url) ? url.replace(/\.webp$/, `-${PHONE_WIDTH}.webp`) : undefined
+  new URL(url).host === MEDIA_HOST && url.endsWith('.webp') && !new RegExp(`-(?:${THUMB_WIDTH}|${PHONE_WIDTH}|large)\\.webp$`).test(url) ? url.replace(/\.webp$/, `-${PHONE_WIDTH}.webp`) : undefined

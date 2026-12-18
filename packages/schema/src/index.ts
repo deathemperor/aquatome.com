@@ -21,7 +21,7 @@ export { CARE_TOPICS, DEPTH_CHARS, DEPTH_TOPICS, NEAR_EMPTY_WORDS, PROFILE_IF_FU
 export { CARD_TYPES, cardShownIn, CardSchema, CardTextSchema, type Card, type CardEntity, type CardText } from './cards'
 export { addDays, ChipSchema, CurationSchema, vnDate, type Chip, type Curation, type CurationCopy, type CurationDay, type CurationWeek, type Loop } from './curation'
 export { baseLang, languageWord, pageFish, speaksPageLang, videosForPage, videosOnTwoFish } from './videos'
-export { loadAll, MARKET, PHOTO_BOXES_FILE, PHOTO_SCREEN_FILE, placeNamed, QUALITY_THRESHOLD, type LoadOptions, type Localized, type Content } from './load'
+export { loadAll, MARKET, PHONE_PHOTOS_FILE, PHOTO_BOXES_FILE, PHOTO_SCREEN_FILE, placeNamed, QUALITY_THRESHOLD, type LoadOptions, type Localized, type Content } from './load'
 export { linkGlossary, type GlossaryLinkTerm } from './glossary-link'
 export { capitalFirst, glossaryKinds, kindLine, kindsSection, type GlossaryKindItem } from './glossary-kinds'
 export { headingSubject, linkTerms, type LinkTarget } from './link-terms'

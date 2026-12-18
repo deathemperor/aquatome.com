@@ -289,8 +289,8 @@ test("a public build shows no new photo the dead-fish screen still owes a look: 
   expect(await shown(false)).toEqual({ own: ['commons/judged', 'commons/owed'], album: ['commons/album-owed', 'commons/album'] })
   // By address too (the calendar), a thumb's and a larger copy's.
   const c = await loadAll({ root: store, lang: 'vi', publicBuild: true })
-  expect(['commons/owed', 'commons/owed-480', 'commons/owed-large', 'commons/judged'].filter(n => c.photoWaits!(`https://media.test/${n}.webp`)))
-    .toEqual(['commons/owed', 'commons/owed-480', 'commons/owed-large'])
+  expect(['commons/owed', 'commons/owed-480', 'commons/owed-800', 'commons/owed-large', 'commons/judged'].filter(n => c.photoWaits!(`https://media.test/${n}.webp`)))
+    .toEqual(['commons/owed', 'commons/owed-480', 'commons/owed-800', 'commons/owed-large'])
   // Off the list (a faces step found it judged by the screen or the check): each shows by itself in the next build.
   await writeFile(owedFile, '{}')
   expect(await shown(true)).toEqual({ own: ['commons/judged', 'commons/owed'], album: ['commons/album-owed', 'commons/album'] })

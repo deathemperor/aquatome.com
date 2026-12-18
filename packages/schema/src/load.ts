@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import type { z } from 'zod'
 import { shownCard } from './card-facts'
 import { cardShownIn, CardSchema, CardTextSchema, type Card } from './cards'
-import { setsCookies, THUMB_WIDTH } from './thumb'
+import { PHONE_WIDTH, phoneOf, setsCookies, THUMB_WIDTH } from './thumb'
 import { CREDIT_HOLD_FILE, creditHoldPhotoUrls, DEAD_OWED_FILE, DEAD_SCREEN_FILE, deadLooked, reviewedPhotoVersion, expandWholePhotoRejections, isVersionRejection, photoWaitsFor, ownDeadPhotoUrls, publicPhotoVersion, FACES_FILE, GUIDE_LOOKS_FILE, PHOTO_CHECK_FILE, PHOTO_REJECTED_FILE, PHOTO_SUBJECTS_FILE, SECOND_LOOK_RECORD, UNJUDGED_DEAD_LIMIT, UNREAD_FACES_LIMIT, facePhotoStatus, type CreditHoldPhotos, type PhotoScreenEntry } from './photo-screen'
 import { photoAddressSet } from './photo-address'
 import { photoRejections } from './own-mark'
@@ -81,9 +81,10 @@ export type Content = {
   pageDates: Record<string, string>
   /**
    * Whether this build holds a picture back until the watermark screen has judged it (photo-screen.ts), asked by any of
-   * the picture's addresses: its own, its thumb's or its larger copy's. For what names a picture by address alone (the
-   * calendar). It asks the screen's record, not only what this language's build loaded, so a picture on a page this
-   * build leaves out is answered too, and one the record doesn't know waits. None where the build has no screen.
+   * the picture's addresses: its own, its thumb's, its phone copy's or its larger copy's. For what names a picture by
+   * address alone (the calendar). It asks the screen's record, not only what this language's build loaded, so a picture
+   * on a page this build leaves out is answered too, and one the record doesn't know waits. None where the build has no
+   * screen.
    */
   photoWaits?: (address: string) => boolean
   /** The app's short cards (content/cards, cards.ts) in this language, those the gate holds back left out. No page of their own. */
@@ -185,6 +186,8 @@ async function materialParents(root: string): Promise<Map<string, string | undef
 export const PHOTO_SCREEN_FILE = '_photo-watermarks.json'
 /** The engine's box of where the fish is in each photo, by address (null: no animal found), beside the content root. */
 export const PHOTO_BOXES_FILE = '_photo-boxes.json'
+/** The photos the engine has stored a phone's copy of, by address: the copy's width (phone-photos.ts), beside the content root. */
+export const PHONE_PHOTOS_FILE = '_photo-phone.json'
 const records = new Map<string, { at: string; record: Promise<unknown> }>()
 /**
  * An engine record beside this content root (engine-state/<name>), read once per change of the file (a write, a
@@ -286,8 +289,10 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
   }
   // An address this build did not load (a picture on a page this language lacks, or one the gate holds) is asked of the
   // record by its photo's own address: in our store a thumb's and a larger copy's are the photo's with "-480" or
-  // "-large" before ".webp" (thumb.ts, the engine's large-photos.ts). One the record doesn't know waits.
-  const photoWaits = (address: string): boolean => {
+  // "-large" before ".webp" (thumb.ts, the engine's large-photos.ts). One the record doesn't know waits. A phone's copy
+  // ("-800") is always its photo's answer.
+  const photoWaits = (asked: string): boolean => {
+    const address = asked.replace(new RegExp(`-${PHONE_WIDTH}\\.webp$`), '.webp')
     if (shown.has(address)) return false
     if (waiting.has(address)) return true
     const photo = address.replace(new RegExp(`-(?:${THUMB_WIDTH}|large)\\.webp$`), '.webp')
@@ -353,6 +358,13 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
   // A fish's page shows a non-commercial photo (iNaturalist's, the switch on) only as its head with no other real photo,
   // where it's the one way to show that fish (the chief of staff's rule, 17 Nov; the engine's lead-photo.ts puts it there).
   const pagePhotos = <P extends Photo>(xs: P[], page = '', scientificName = ''): P[] => ncAlone(cleanPhotos(xs, page, scientificName, false, true))
+  // A phone's copy of a fish page's photo, once the engine has stored one (its record). By the address shown here, so a
+  // repaired photo and its original each have their own copy or none.
+  const phones = await stateRecord<Record<string, number>>(root, PHONE_PHOTOS_FILE)
+  const phoned = <P extends Photo>(p: P): P => {
+    const width = phones?.[p.url], url = phoneOf(p.url)
+    return width && url ? { ...p, phone: { url, width } } : p
+  }
   /** The card's values from sources this build may show, without a tank length that is that source's tank volume (card-facts). */
   const cleanCard = (card: SpeciesEntity['dataCard'], sections: Section[]): SpeciesEntity['dataCard'] => shownCard(card, sections, s => allowed(s as SourceId))
 
@@ -403,7 +415,7 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
   const generatedPages = new Set<string>()
   const rememberGenerated = <E extends { id: string; photos: Photo[] }>(page: E): E => { if (page.photos.some(p => p.generated)) generatedPages.add(page.id); return page }
   const species = allSpecies.filter(s => !(leaveOutHeld && s.t.held)).map(rememberGenerated)
-    .map(s => oneVoice(judgeDepth({ ...s, sections: cleanSections(s.sections), photos: pagePhotos(s.photos, `species/${s.id}`, s.scientificName), videos: forPage(s.videos), dataCard: cleanCard(s.dataCard, s.sections) }), voices[s.id]))
+    .map(s => oneVoice(judgeDepth({ ...s, sections: cleanSections(s.sections), photos: pagePhotos(s.photos, `species/${s.id}`, s.scientificName).map(phoned), videos: forPage(s.videos), dataCard: cleanCard(s.dataCard, s.sections) }), voices[s.id]))
     .filter(s => s.sections.length > 0)
   const plants = (await loadKind(root, 'plants', PlantSchema, lang, leaveOutHeld)).map(rememberGenerated)
     .map(p => cleanQuality({ ...p, sections: cleanSections(p.sections), photos: pagePhotos(p.photos) }))

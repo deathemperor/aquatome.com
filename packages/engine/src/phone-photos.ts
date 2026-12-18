@@ -1,0 +1,37 @@
+import { readFile, writeFile } from 'node:fs/promises'
+import { PHONE_WIDTH, phoneOf, type Photo } from '@aq/schema'
+
+/** `putPhone`: stores a photo's copy at this key (media.ts), and says how wide it came out. */
+export type PhoneDeps = { get: (url: string) => Promise<Uint8Array>; putPhone: (key: string, bytes: Uint8Array) => Promise<number> }
+
+/**
+ * A photo a phone's copy makes lighter: one of ours wider than the copy, or a repaired one at any width, whose file is
+ * kept lossless (image-publication.ts). Another narrower photo would only be the same picture made again.
+ */
+const wantsCopy = (p: Pick<Photo, 'url' | 'width' | 'altered'>) => !!phoneOf(p.url) && (p.width > PHONE_WIDTH || !!p.altered?.length)
+
+/**
+ * A phone's copy, at most 800 px across, of each fish page's head photo (`heads`, as the site's loader shows them: a
+ * stored photo reaches 900 KB, and a phone's first screen waits on that one file). Each photo once, by address, into
+ * `recordFile` (engine-state/_photo-phone.json, the copy's width; the loader adds the copy to the photo as `phone`),
+ * after its copy is stored, so no page names a copy that isn't there. `limit` photos a run. One that fails isn't recorded
+ * and is tried again next run; a store that says it's asked too often (429) ends the run there.
+ */
+export async function phonePhotos(heads: Pick<Photo, 'url' | 'width' | 'altered'>[], recordFile: string, d: PhoneDeps, o: { limit: number }): Promise<{ made: number; left: number; failed: string[] }> {
+  const record: Record<string, number> = JSON.parse(await readFile(recordFile, 'utf8').catch(() => '{}'))
+  const todo = [...new Set(heads.filter(wantsCopy).map(p => p.url))].filter(u => !(u in record))
+  const failed: string[] = []
+  let made = 0
+  for (const url of todo.slice(0, Math.max(0, o.limit))) {
+    try {
+      record[url] = await d.putPhone(new URL(phoneOf(url)!).pathname.slice(1), await d.get(url))
+      made++
+    } catch (err) {
+      const why = (err as Error).message
+      failed.push(`${url}: ${why.slice(0, 120)}`)
+      if (/\b429\b/.test(why)) break
+    }
+  }
+  if (made) await writeFile(recordFile, `${JSON.stringify(Object.fromEntries(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))), null, 2)}\n`)
+  return { made, left: todo.length - made - failed.length, failed }
+}
