@@ -36,60 +36,27 @@
       ]
     }
   },
-  "dataCard": {
-    "sizeCm": [
-      {
-        "source": "glaser",
-        "value": 4
-      }
-    ]
-  },
+  "dataCard": {},
   "sections": [
     {
       "key": "quickFacts",
-      "source": "glaser",
-      "sourceUrl": "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/barbus_erythromycter_lipstick_barb_en/",
-      "html": "<p>The males of this unique dwarf barb (maximum size around 4 cm) have a red “walrus moustache”. Until the scientific description of the species in 2008 it was known in the trade as Barbus cf. puntio.</p>"
+      "source": "aquatome",
+      "sourceUrl": "https://aquatome.com/vi/gioi-thieu/",
+      "html": "<p><em>Puntius puntio</em> is a fish of the carp family (Cyprinidae). Its old scientific names are <em>Cyprinus puntio</em> and <em>Barbus puntio</em>. The records GBIF holds of it are all in Myanmar.</p><p>AquaTome has found no source on keeping this fish yet, so this page gives no size, tank or water.</p>",
+      "refs": [
+        0
+      ],
+      "fixed": true
     }
   ],
-  "photos": [
-    {
-      "url": "https://media.aquatome.com/glaser/cf694ffdaf1dd604.webp",
-      "thumb": "https://media.aquatome.com/glaser/cf694ffdaf1dd604-480.webp",
-      "width": 850,
-      "height": 567,
-      "licence": "dùng với sự cho phép",
-      "author": "Frank Schäfer / Aquarium Glaser",
-      "sourceUrl": "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/barbus_erythromycter_lipstick_barb_en/",
-      "source": "glaser"
-    },
-    {
-      "url": "https://media.aquatome.com/glaser/105985f91ea84c0a.webp",
-      "thumb": "https://media.aquatome.com/glaser/105985f91ea84c0a-480.webp",
-      "width": 850,
-      "height": 567,
-      "licence": "dùng với sự cho phép",
-      "author": "Frank Schäfer / Aquarium Glaser",
-      "sourceUrl": "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/barbus_erythromycter_lipstick_barb_en/",
-      "source": "glaser"
-    }
-  ],
+  "photos": [],
   "videos": [],
-  "productSlots": [
+  "productSlots": [],
+  "updatedAt": "2026-11-14",
+  "refs": [
     {
-      "category": "be-ca",
-      "keywords": [
-        "bể cá mini 40cm",
-        "bể cá thủy sinh nhỏ"
-      ]
-    },
-    {
-      "category": "thuc-an",
-      "keywords": [
-        "thức ăn cá nhỏ",
-        "thức ăn cá barb"
-      ]
+      "url": "https://www.gbif.org/species/2364082",
+      "title": "GBIF: Puntius puntio"
     }
-  ],
-  "updatedAt": "2026-11-14"
+  ]
 }
