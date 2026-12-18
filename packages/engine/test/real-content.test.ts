@@ -1870,6 +1870,7 @@ test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice w
 test.each([
   ['clavularia-viridis', 'notes:aquariumbreeder', /(?:iodine|iốt|iodin|ไอโอดีน)[^.]{0,12}\(?15 ?ppt/],
   ['fimbriaphyllia-divisa', 'notes:aquariumbreeder', /(?:iodine dip|iốt) \(15 ?ppt/],
+  ['corydoras-longipinnis', 'equipment:glaser', /garden ponds during summertime|Nhà nào có ao ngoài vườn/],
   ...([['pethia-erythromycter', 'maintenance'], ['corydoras-longipinnis', 'waterConditions'], ['pseudobagrus-trilineatus', 'maintenance'], ['pseudolaguvia-muricata', 'maintenance'],
     ['heterandria-formosa', 'waterConditions'], ['mimagoniates-barberi', 'waterConditions'], ['devario-annandalei', 'maintenance']] as const)
     .map(([id, key]) => [id, `${key}:glaser`, /room temperature|nhiệt độ phòng|suhu ruang|อุณหภูมิห้อง/] as const),
@@ -1887,7 +1888,7 @@ test('the Indonesian hot-weather guide gives the degrees its source means, as th
   const read = (lang: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua/${lang}.json`, import.meta.url)), 'utf8')) as Translation
   const id = read('id')
   expect(id.bodyFixed).toBe(true)
-  expect(id.body).not.toMatch(/32–37 °C|bagian (?:atas|bawah)/)
+  expect(id.body).not.toMatch(/32–37 °C|bagian (?:atas|bawah)|12–14 °C/)
   expect(id.body).toMatch(/tahan di suhu sekitar 31–33 °C selama sehari atau lebih/)
   expect(read('vi').body).toMatch(/khoảng 31 °C đến khoảng 33 °C trong một ngày hoặc lâu hơn/)
 })
