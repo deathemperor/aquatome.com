@@ -2,18 +2,19 @@
 import Foundation
 import Handbook
 
-/// `-glossary-term`: three terms the site lists, each page with its parts (`term`) as the site writes them
+/// `-glossary-term`: four terms the site lists, each page with its parts (`term`) as the site writes them
 /// (apps/site/src/lib/app-page.ts `termOf`), for GlossaryTermTopFlowTests, GlossaryKindsFlowTests and
 /// GlossaryLowerFlowTests. Nền bể has all of its top: other names, its English name, its photo and two others (none of
 /// them its kinds', each photo shown once), its meaning, its material's link, three parts to jump to; five kinds, three
 /// with a photo; and two terms to see next, pages of three kinds that use it and seven sources, five in view. Artemia has
 /// one other photo, and two kinds, one with a photo. Amoniac has no photo and no kinds, as a term with no picture and one
-/// part of text has, and two sources.
+/// part of text has, and two sources. Sục khí's one photo is square.
 extension HandbookIndex {
   static let fixtureTerms: [Item] = [
     .init(kind: .glossary, name: "Nền bể", path: "/vi/thuat-ngu/nen-be/"),
     .init(kind: .glossary, name: "Artemia", path: "/vi/thuat-ngu/artemia/"),
     .init(kind: .glossary, name: "Amoniac", path: "/vi/thuat-ngu/amoniac/"),
+    .init(kind: .glossary, name: "Sục khí", path: "/vi/thuat-ngu/suc-khi/"),
   ]
 
   /// The fixture's pages and the terms'.
@@ -90,7 +91,12 @@ extension HandbookIndex {
     "refs":{"id":"nguon","title":"Nguồn tham khảo","shown":5,"items":[{"title":"Nguồn A","url":"https://example.org/amoniac/a"},{"title":"Nguồn B","url":"https://example.org/amoniac/b"}]}},
    "blocks":[{"t":"p","c":["Tiếng Anh: ",{"text":"Ammonia","b":true},", NH₃ / NH₄⁺"]},
     {"t":"p","c":["Chất thải của cá và thức ăn thừa phân hủy ra, độc với cá ngay ở nồng độ thấp."]},
-    {"t":"h","text":"Nên làm gì","id":"nen-lam-gi"},{"t":"p","c":["Thay 30% nước và giảm cho ăn đến khi đo lại bằng 0."]}]}}
+    {"t":"h","text":"Nên làm gì","id":"nen-lam-gi"},{"t":"p","c":["Thay 30% nước và giảm cho ăn đến khi đo lại bằng 0."]}]},
+  "/vi/thuat-ngu/suc-khi/":{"v":1,"kind":"glossary","path":"/vi/thuat-ngu/suc-khi/","title":"Sục khí",
+   "term":{"en":["Tiếng Anh: ",{"text":"Aeration","b":true}],
+    "photos":[{"img":{"src":"https://media.aquatome.com/a/suc-khi.webp","w":1000,"h":1000,"alt":"Đầu sủi khí nhả bọt giữa đám cây thủy sinh.","credit":{"text":"Ảnh: Tác giả 7","licence":"CC BY 4.0","url":"https://example.org/photo/suc-khi"}},"caption":"Đầu sủi khí nhả bọt giữa đám cây thủy sinh."}],
+    "definition":["Đưa không khí vào nước bằng đầu sủi hay dòng chảy mặt, để nước có thêm oxy."],"links":[],"jumps":[],"body":[]},
+   "blocks":[{"t":"p","c":["Tiếng Anh: ",{"text":"Aeration","b":true}]},{"t":"p","c":["Đưa không khí vào nước bằng đầu sủi hay dòng chảy mặt, để nước có thêm oxy."]}]}}
   """#.utf8)
 }
 #endif
