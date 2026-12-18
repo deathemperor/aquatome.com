@@ -151,7 +151,7 @@ final class TodayCardsFlowTests: XCTestCase {
   /// A card's page open under a fish's as the look is switched: the old look's Tìm, handed both, shows the fish's page and
   /// the card's behind it, not a blank one. That screen opens a card's page with its type erased (`CardPost.page`).
   func testACardsPageOpenAsTheLookIsSwitchedOpensInTheOldLook() {
-    let app = launch(today: "2026-12-14", extra: ["-seed-tanks", "litres", "-fixed-pictures"])
+    let app = launch(today: "2026-12-14", extra: ["-seed-tanks", "litres", "-fixed-pictures"], look: nil)
     let card = scrollClearOfTabBar(app, to: app.buttons["v2-today-card-trivia"].firstMatch)
     XCTAssertTrue(card.waitForExistence(timeout: 5) && card.isHittable, "no card on Hôm nay")
     card.tap()
@@ -175,7 +175,8 @@ final class TodayCardsFlowTests: XCTestCase {
     capture(app, "today-card-photo-post-old-look")
   }
 
-  private func launch(today: String, extra: [String] = [], animations: Bool = false) -> XCUIApplication {
+  /// `look`: nil for a test that flips the look itself, which one named at launch would hold.
+  private func launch(today: String, extra: [String] = [], animations: Bool = false, look: Look? = .v2) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults",
                            "-fixed-handbook", "-today-cards", "-today", today] + extra
@@ -183,7 +184,7 @@ final class TodayCardsFlowTests: XCTestCase {
       app.launchArguments += ["-v2", Look.v2.rawValue]
       app.launch()
     } else {
-      app.launchForFlow(.v2)
+      app.launchForFlow(look)
     }
     return app
   }
