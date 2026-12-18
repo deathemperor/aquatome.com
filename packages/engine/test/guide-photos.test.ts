@@ -1,8 +1,8 @@
 import { listAgreed } from '../src/last-photo'
-import { mirrorPlan } from '@aq/schema'
+import { guidePhotoWaits, mirrorPlan } from '@aq/schema'
 import { denied } from './piece-admission'
 import { expectControlledRejections } from './photo-privacy-assertions'
-import { mkdir, mkdtemp, readFile, rename, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
@@ -11,7 +11,6 @@ import { LlmError } from '../src/claude'
 import { guideSubject, screenGuidePhotos, type GuidePhotoDeps, type GuidePhotoVerdict } from '../src/guide-photos'
 import { assertPhotoPrivacy } from '../src/photo-privacy'
 import { videoStills, type StillDeps } from '../src/video-stills'
-import { pruneGuideLegacyUses } from '../src/photo-visibility'
 
 const jpeg = sharp({ create: { width: 64, height: 48, channels: 3, background: '#468' } }).jpeg().toBuffer()
 const url = (n: string) => `https://media.example/${n}.webp`
@@ -355,36 +354,16 @@ test.each([false, true])('a legacy implicit answer stays queued until it is expl
     [url('shared')]: { person: false, mark: false, ...(incomplete ? {} : { brand: false }), other: { platy: false } },
   }))
   const { seen, d } = model({ shared: { other: false } })
+  const standing = async () => (await guidePhotoWaits(join(root, 'content'), await json(root, 'engine-state/_photo-guides.json'))).pendingLegacy.size
   await screenGuidePhotos(root, d, { limit: 0 })
-  expect(await json(root, baseline)).toEqual([[id, 'platy', url('shared')]])
+  expect(await standing()).toBe(1)
   await screenGuidePhotos(root, d, { limit: 1 })
   expect(seen.map(s => s.photos)).toEqual([['shared']])
-  expect(await json(root, baseline)).toEqual([])
-})
-
-test('an ended guide use loses its baseline entry before it can return', async () => {
-  const id = 'platy-care'
-  const former = photo('former')
-  const root = await store({ [id]: { kind: 'care', photos: [] } })
-  const baseline = 'content/guide-legacy-photo-uses.json'
-  await writeFile(join(root, baseline), JSON.stringify([[id, 'platy', former.url]]))
-
-  await pruneGuideLegacyUses(root)
-
-  expect(await json(root, baseline)).toEqual([])
-})
-
-test('an unreadable guide inventory leaves the baseline intact', async () => {
-  const id = 'platy-care', entry = [id, 'platy', url('legacy')]
-  const root = await store({ [id]: { kind: 'care', photos: [photo('legacy')] } })
-  const baseline = 'content/guide-legacy-photo-uses.json'
-  await writeFile(join(root, baseline), JSON.stringify([entry]))
-  const directory = join(root, 'content/guides')
-  await rename(directory, join(root, 'guide-inventory'))
-  await writeFile(directory, 'Not a directory')
-
-  await expect(pruneGuideLegacyUses(root)).rejects.toMatchObject({ code: 'ENOTDIR' })
-  expect(await json(root, baseline)).toEqual([entry])
+  // Answered, its line counts for nothing. No step edits the list: a run that is undone later would have lost the line.
+  expect(await standing()).toBe(0)
+  expect(await json(root, baseline)).toEqual([[id, 'platy', url('shared')]])
+  await screenGuidePhotos(root, d, { limit: 1 })
+  expect(seen).toHaveLength(1)
 })
 
 test('a refused crop cannot suppress a separate rendition’s guide subject retry', async () => {

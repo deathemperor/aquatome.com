@@ -487,6 +487,11 @@ export async function guidePhotoUrlsIn(root: string): Promise<Set<string>> {
   return urls
 }
 
+/**
+ * The guide photos that showed on 26 Nov 2026 on a verdict that can't say whether the guide's kind was asked: they stay
+ * up until the look answers (the chief of staff). Nothing adds to the list, and nothing trims it: a line counts only
+ * while its photo has no answer (`pendingLegacy`), so one that is answered or gone is already spent.
+ */
 export const GUIDE_LEGACY_USES_FILE = 'guide-legacy-photo-uses.json'
 type LegacyGuideUse = [guide: string, subject: string, url: string]
 export const guideUseKey = (id: string, subject: string, url: string) => JSON.stringify([id, subject, url])
@@ -501,11 +506,6 @@ export async function readGuideLegacyUses(root: string): Promise<LegacyGuideUse[
     throw new Error('Invalid legacy guide photo uses')
   }
   return uses as LegacyGuideUse[]
-}
-
-/** Remove only existing exceptions whose guide use has ended or has an explicit subject answer. */
-export function keepGuideLegacyUses(uses: LegacyGuideUse[], waiting: ReadonlySet<string>): LegacyGuideUse[] {
-  return uses.filter(([id, subject, url]) => waiting.has(guideUseKey(id, subject, url)))
 }
 
 /** Per-guide subject decisions and distinct URLs awaiting any applicable answer. */

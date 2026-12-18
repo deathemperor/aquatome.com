@@ -96,9 +96,19 @@ test('guide and ordinary species writers never persist a model explanation or ec
 
 test("a guide look's subject answers are kinds it answered for, never words of its own",()=>{
  const v=compactVerdict({person:false,mark:false,brand:false,note:'',other:{'java fern':false},answeredSubjects:['java fern']})
+ expect(v.answeredSubjects).toEqual(['java fern'])
  expect(photoPrivacyViolations('_photo-guides.json',{u:v})).toEqual([])
- for(const answeredSubjects of [[trip],['a fish on a board'],['java fern','Platy'],'java fern'])
-  expect(photoPrivacyViolations('_photo-guides.json',{u:{...v,answeredSubjects}}).length).toBeGreaterThan(0)
+ for(const answeredSubjects of [[trip],['a fish on a board'],['java fern','platy'],'java fern']){
+  const other=Object.fromEntries([...(Array.isArray(answeredSubjects)?answeredSubjects.filter(s=>s!=='platy'):[]),'java fern'].map(s=>[s,false]))
+  expect(()=>compactVerdict({...v,other,answeredSubjects})).toThrow()
+  expect(photoPrivacyViolations('_photo-guides.json',{u:{...v,other,answeredSubjects}}).length).toBeGreaterThan(0)
+  expect(photoPrivacyViolations('_photo-guides.json',{u:{person:false,mark:false,brand:false,other,answeredSubjects}}).length).toBeGreaterThan(0)
+ }
+})
+test('the check before a publish reads a record whose only words are its subject answers',async()=>{
+ const r=await root(),u={person:false,mark:false,brand:false,other:{'a fish on a board':false},answeredSubjects:['a fish on a board']}
+ await writeFile(join(r,'engine-state/_photo-guides.json'),JSON.stringify({u}))
+ await expect(assertPhotoPrivacy(r)).rejects.toThrow('unsafe observation fields')
 })
 test('every persistence shape and the generated review keep controlled reasons rather than arbitrary extra fields',async()=>{
  const r=await root(),v={ok:'other',typical:false,person:false,logo:true,note:trip,what:trip,secretExtraction:trip}

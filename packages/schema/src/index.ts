@@ -29,7 +29,7 @@ export { GLOSSARY_HELD, heldPhrase, type HeldPhrase } from './glossary-held'
 export { headingRoles, OWN_NUMBER, ownNumber, type HeadingRole } from './headings'
 export { COOKIE_PHOTO_HOSTS, MEDIA_HOST, PHONE_WIDTH, phoneOf, setsCookies, THUMB_WIDTH, thumbOf } from './thumb'
 export { albumLooked, askedByCheckOf, awaitsScreen, guideLooked, guidePhotoUrls, guidePhotoUrlsIn, GUIDE_LOOKS_FILE, GUIDE_UNJUDGED_LIMIT, completedDeadVerdict, DEAD_OWED_FILE, DEAD_SCREEN_FILE, deadLooked, deadPhotoOff, deadScreenPhotoUrls, expandWholePhotoRejections, heldPhotoVersion, reviewedPhotoVersion, passedBefore, originalPhotoRefusals, photoPlacements, isVersionRejection, maySupersedePhotoRefusal, photoLookAnswer, photoVersionAddressSet, photoWaitsFor, ownDeadPhotoUrls, publicPhotoVersion, facePhotoOff, FACES_FILE, PHOTO_CHECK_FILE, PHOTO_REJECTED_FILE, PHOTO_SUBJECTS_FILE, SECOND_LOOK_RECORD, settledWaiting, UNJUDGED_DEAD_LIMIT, UNREAD_FACES_LIMIT, facePhotoStatus, type DeadLookRecords, LOGO_FOLDERS, logoFolder, ocrHit, validOcrSummary, type PhotoScreenEntry, type OcrSummary, type LegacyOcrLine } from './photo-screen'
-export { guideSubject, subjectForGuide } from './guide-subject'
+export { GUIDE_SUBJECTS, guideSubject, subjectForGuide } from './guide-subject'
 export { CREDIT_HOLD_FILE, CREDIT_HOLD_REJECTION, creditHoldAddresses, creditHoldPhotoUrls, type CreditHoldPhotos, documentPhotos, photoClears, photoHolds } from './photo-screen'
 export { mirrorPlan, mirrorSearchTerms, photoAddressSet, photoKey, rejectedEntry, type PhotoRejection } from './photo-address'
 export { cleanPhoto, fitsCard, hashDistance, PictureSet, pictureOf, SAME_PICTURE, unmarked, type PictureHashes } from './pictures'
@@ -41,4 +41,4 @@ export { OWNER_CROPS, ownerCropApproved, ownerCropCanonical, ownerCropFitsPage, 
 
 export { KEPT_BY, KEPT_WORD, OWN_MARK_SHOPS, photoRejections, isOwnMarkShop, keptAuthorOk, ownMarkSite, retainedOwnMark, SCREENED_OWN_MARK, screenedShop, type OwnMarkShop } from './own-mark'
 
-export { GUIDE_LEGACY_USES_FILE, guidePhotoWaits, guideUseKey, keepGuideLegacyUses, readGuideLegacyUses } from './photo-screen'
+export { GUIDE_LEGACY_USES_FILE, guidePhotoWaits, guidePhotoAllowed } from './photo-screen'

@@ -430,7 +430,7 @@ test("a public build shows no guide photo or stock photo the guides' own look ha
   const said = vi.spyOn(console, 'log').mockImplementation(() => {})
   try {
     await loadAll({ root: store, lang: 'vi', publicBuild: true, photoScreen: 'required' })
-    expect(said.mock.calls.map(a => String(a[0])).filter(l => l.includes("guides' own look"))).toEqual(["vi: 2 guide photos and stock photos wait, the guides' own look hasn't judged them"])
+    expect(said.mock.calls.map(a => String(a[0])).filter(l => l.includes("guides' own look"))).toEqual(["vi: 2 guide photos and stock photos wait, the guides' own look hasn't judged them (0 more show on an older answer)"])
     // Past the limit the site's build fails; at it, it builds.
     const many = Array.from({ length: GUIDE_UNJUDGED_LIMIT - 1 }, (_, i) => photo(`many-${i}`))
     const named = [...all, ...many.map(p => short(p.url))]
@@ -482,6 +482,20 @@ test("a public build shows no guide photo or stock photo the guides' own look ha
     [photo('stock-new').url]: { ...passed, other: { platy: false }, answeredSubjects: ['platy'] },
   })
   expect(await shown(true)).toEqual({ own: ['guide-looked'], stock: ['stock-new'] })
+  // What names a picture by address alone (the calendar) gets the guide's answer: one held for its kind waits.
+  const byKind = await loadAll({ root: store, lang: 'vi', publicBuild: true })
+  expect(['guide-looked', 'guide-new', 'guide-new-480', 'stock-looked', 'stock-new'].filter(n => byKind.photoWaits!(`https://media.test/${n}.webp`)))
+    .toEqual(['guide-new', 'guide-new-480', 'stock-looked'])
+  // A person's clear outranks the look's verdict, as it does in the engine, but doesn't stand in for a look.
+  const clear = { why: 'people: withheld', step: 'the guide photo check', at: '2026-12-18', pages: ['guides/g'], look: { said: 'clear', by: 'a person', on: '2026-12-18' } }
+  await state('_photo-second-look.json', { [photo('guide-looked').url]: clear, [photo('guide-new').url]: clear })
+  await state('_photo-guides.json', {
+    [photo('guide-looked').url]: { person: true, mark: true, brand: true, other: { platy: true }, answeredSubjects: ['platy'] },
+    [photo('guide-new').url]: passed,
+  })
+  expect((await shown(true)).own).toEqual(['guide-looked'])
+  await rm(join(site, 'engine-state', '_photo-second-look.json'))
+  expect((await shown(true)).own).toEqual([])
   await write('guides/g/vi.json', { ...alphaVi, slug: 'trang-g' })
   await looked(all)
   // With an alteration withdrawn the served original needs its own verdict.

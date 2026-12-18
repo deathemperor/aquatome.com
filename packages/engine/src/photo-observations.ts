@@ -1,7 +1,7 @@
 import { artworkObservation } from './photo-artwork'
 import { failureKind } from './call-failure'
 import { createHash } from 'node:crypto'
-import { ocrHit, validOcrSummary, type OcrSummary } from '@aq/schema'
+import { GUIDE_SUBJECTS, ocrHit, validOcrSummary, type OcrSummary } from '@aq/schema'
 import { isOwnMarkShop, keptAuthorOk, type KEPT_BY, type KEPT_WORD, type OwnMarkShop } from './own-mark'
 
 export const observationHash = (s:string) => createHash('sha256').update(s).digest('hex')
@@ -59,9 +59,9 @@ export function photoReason(v:Record<string,any>):string {
   for(const k of ['person','logo','mark','brand','poor','unwell'] as const)if(v[k]===true)parts.push(k)
   return parts.join('; ')
 }
-/** The guide subjects a look answered for: names of kinds (guide-subject.ts), each with its answer in `other`. No free text. */
+/** The guide subjects a look answered for: kinds of guide-subject.ts's own table, each with its answer in `other`. No free text. */
 export const validAnsweredSubjects = (v: Record<string, any>): boolean => Array.isArray(v.answeredSubjects) &&
-  v.answeredSubjects.every(subject => typeof subject === 'string' && /^[a-z]+(?: [a-z]+)*$/.test(subject) && typeof v.other?.[subject] === 'boolean')
+  v.answeredSubjects.every(subject => GUIDE_SUBJECTS.has(subject) && typeof v.other?.[subject] === 'boolean')
 
 export function compactVerdict<T extends Record<string,any>>(v:T):T & {note:string;noteHash:string;hints:PhotoHints} {
   const out:Record<string,unknown>={}

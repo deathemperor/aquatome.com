@@ -43,8 +43,8 @@ export function photoPrivacyViolations(file:string,data:unknown):{code:string;lo
    if(v.note!==photoReason(v)&&v.note!==previousOwnerNote)add('free photo verdict explanation',path)
    if(v.noteHash!==undefined&&(typeof v.noteHash!=='string'||!/^[a-f0-9]{64}$/.test(v.noteHash)))add('invalid observation fingerprint',path)
    if(Object.keys(v).some(k=>!['ok','typical','young','person','logo','guide','file','mark','brand','poor','unwell','q','other','answeredSubjects','dead','frames','note','noteHash','hints'].includes(k)))add('uncontrolled verdict field',path)
-   if(v.answeredSubjects!==undefined&&!validAnsweredSubjects(v))add('uncontrolled guide subject answer',path)
   }
+  if(v.answeredSubjects!==undefined&&!validAnsweredSubjects(v))add('uncontrolled guide subject answer',path)
   if(v.hints!==undefined&&(!v.hints||typeof v.hints.dead!=='boolean'||typeof v.hints.people!=='boolean'||(v.hints.artwork!==undefined&&typeof v.hints.artwork!=='boolean')||Object.keys(v.hints).some(k=>!['dead','people','artwork'].includes(k))))add('uncontrolled recheck hints',path)
   for(const[k,x]of Object.entries(v))walk(x,path+'/'+k)
  }
@@ -86,8 +86,8 @@ export function compactPhotoReview(text:string,subjects:Record<string,Record<str
 }
 
 /** Could photoPrivacyViolations flag this file? Only through its three named files' own checks, or a key its walk reacts to
-(ocr, what, note, hints). A key is in the text as written, "ocr", or with a letter escaped (\u006f), never otherwise. */
-const flaggable=(file:string,text:string)=>['_photo-rejected.json','_video-stills.json','_video-rejected.json'].includes(basename(file))||text.includes('\\u')||/"(?:ocr|what|note|hints)"/.test(text)
+(ocr, what, note, hints, answeredSubjects). A key is in the text as written, "ocr", or with a letter escaped (\u006f), never otherwise. */
+const flaggable=(file:string,text:string)=>['_photo-rejected.json','_video-stills.json','_video-rejected.json'].includes(basename(file))||text.includes('\\u')||/"(?:ocr|what|note|hints|answeredSubjects)"/.test(text)
 /** Reads in flight at once: a file the Mac's file cache has let go of waits on the disk, and these waits overlap. */
 const READS_AT_ONCE=16
 // The guard reads every JSON file under engine-state/: 7,732 files, 67 MB, on 14 Nov 2026, when the test that runs it on

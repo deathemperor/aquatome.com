@@ -2,13 +2,14 @@ import sharp from 'sharp'
 import { writePhotoState } from './photo-state'
 import { readPhotoWaits } from './photo-visibility'
 import { readdir, readFile, writeFile } from 'node:fs/promises'
-import { basename, join } from 'node:path'
-import { IMAGE_SWITCHES, isInatNonCommercial, isNonCommercial, isVersionRejection, mirrorPlan, photoLookAnswer, photoVersionAddressSet, THUMB_WIDTH, type ImageSwitches } from '@aq/schema'
+import { basename, dirname, join } from 'node:path'
+import { GUIDE_LOOKS_FILE, guidePhotoAllowed, IMAGE_SWITCHES, isInatNonCommercial, isNonCommercial, isVersionRejection, mirrorPlan, photoLookAnswer, photoVersionAddressSet, subjectForGuide, THUMB_WIDTH, type ImageSwitches } from '@aq/schema'
 import type { Media } from './source-photos'
 import { looks, readSecondLook, writeSecondLook } from './last-photo'
 
 type Stored = Awaited<ReturnType<Media['put']>>
 type Photo = Stored & { licence: string; author: string; sourceUrl: string; original?: Stored }
+type Guide = { kind?: string; source?: string; photos?: Photo[]; video?: { title?: string; figures?: { photo?: Photo }[] } }
 export type MirrorDeps = { bytes: (url: string) => Promise<Uint8Array>; media: Media; sleep: (ms: number) => Promise<void> }
 
 export { mirrorPlan } from '@aq/schema'
@@ -85,10 +86,17 @@ export async function mirrorPhotos(root: string, d: MirrorDeps, o: { limit?: num
   }
   const rejected = caches.get(join(root, 'engine-state', '_photo-rejected.json'))
   const faces = caches.get(join(root, 'engine-state', '_photo-faces.json'))
+  const guideLooks = caches.get(join(root, 'engine-state', GUIDE_LOOKS_FILE))
   let photoWaits: ReturnType<typeof readPhotoWaits> | undefined
   for (const [file, { raw, data }] of docs) {
     const own = ['species', 'plants'].some(kind => file.startsWith(join(root, 'content', kind) + '/'))
-    const guidePhotos = file.startsWith(join(root, 'content/guides') + '/') ? (data as { photos?: Photo[] }).photos ?? [] : []
+    const guide = file.startsWith(join(root, 'content/guides') + '/') ? data as Guide : undefined
+    const guidePhotos = guide?.photos ?? []
+    const sectionPhotos = (guide?.video?.figures ?? []).flatMap(f => f.photo ? [f.photo] : [])
+    const passesGuide = async (url: string) => {
+      const title = JSON.parse(await readFile(join(dirname(file), 'vi.json'), 'utf8').catch((e: NodeJS.ErrnoException) => { if (e.code === 'ENOENT') return '{}'; throw e })) as { name?: string }
+      return guidePhotoAllowed(guideLooks?.[url], subjectForGuide(guide!, basename(dirname(file)), title.name))
+    }
     let changed = false
     for (const p of photosIn(data)) {
       const plan = mirrorPlan(p.url)
@@ -131,7 +139,9 @@ export async function mirrorPhotos(root: string, d: MirrorDeps, o: { limit?: num
         // The build hides a guide's own photo with no face reading, and a fish's or a plant's with no dead look either.
         // The faces step doesn't read a copy only an album shows, so the source stays until something else has it read.
         const unread = guidePhotos.includes(p) && !!faces && !Object.hasOwn(faces, stored.url)
-        if (!waits(p.url) && (unread || waits(stored.url, own))) continue
+        // Nor does it show one, or its video section's, that the guides' own look hasn't passed for this guide.
+        const unpassed = !!guideLooks && (guidePhotos.includes(p) || sectionPhotos.includes(p)) && !await passesGuide(stored.url)
+        if (!waits(p.url) && (unread || unpassed || waits(stored.url, own))) continue
       }
       moved.push([p.url, stored.url])
       Object.assign(p, { url: stored.url, thumb: stored.thumb, width: stored.width, height: stored.height })

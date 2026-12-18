@@ -302,6 +302,30 @@ test("a guide keeps its served photo while the stored copy it would move to has 
   expect(JSON.parse(await read(r, guide)).photos[0].url).toBe(mirror)
 })
 
+test("a guide keeps its served photos while the stored copy hasn't passed the guides' own look for its kind, and they move once it has", async () => {
+  const r = await root()
+  const source = 'https://live.staticflickr.com/8518/8600709463_7a79b898cf_b.jpg'
+  const { d } = deps()
+  const mirror = d.media.urlFor(mirrorPlan(source)!.key)
+  const guide = 'guides/aquatome-a/entity.json'
+  await mkdir(join(r, 'content/guides/aquatome-a'), { recursive: true })
+  await writeFile(join(r, 'content', guide), JSON.stringify({ id: 'aquatome-a', kind: 'care', photos: [photo(source)], video: { figures: [{ photo: photo(source) }] } }))
+  await writeFile(join(r, 'content/guides/aquatome-a/vi.json'), JSON.stringify({ name: 'Hướng dẫn nuôi cá platy' }))
+  await writeFile(join(r, 'content/gallery/astronotus-ocellatus.json'), JSON.stringify({ photos: [photo(mirror)] }))
+  await writeFile(join(r, 'engine-state/_photo-faces.json'), JSON.stringify({ [source]: 0, [mirror]: 0 }))
+  const passed = { person: false, mark: false, brand: false, other: { platy: false }, answeredSubjects: ['platy'] }
+  const places = async () => { const g = JSON.parse(await read(r, guide)); return [g.photos[0].url, g.video.figures[0].photo.url] }
+
+  for (const atMirror of [undefined, { person: false, mark: false, brand: false }, { ...passed, other: { platy: true } }, { ...passed, person: true }]) {
+    await writeFile(join(r, 'engine-state/_photo-guides.json'), JSON.stringify({ [source]: passed, ...(atMirror ? { [mirror]: atMirror } : {}) }))
+    await mirrorPhotos(r, d)
+    expect(await places(), JSON.stringify(atMirror ?? 'none')).toEqual([source, source])
+  }
+  await writeFile(join(r, 'engine-state/_photo-guides.json'), JSON.stringify({ [source]: passed, [mirror]: passed }))
+  await mirrorPhotos(r, d)
+  expect(await places()).toEqual([mirror, mirror])
+})
+
 test('a photo off at its first verdict, waiting for its second look, is not copied: its waiting entry and its record keep one address', async () => {
   const r = await root()
   const why = 'dead: withheld [sha256:' + 'a'.repeat(64) + ']'

@@ -8,6 +8,8 @@ const SUBJECTS: Record<string, string[]> = {
   anubias: ['anubias', 'ráy'], 'java fern': ['java fern', 'dương xỉ'], 'java moss': ['java moss', 'rêu java'], cryptocoryne: ['cryptocoryne', 'crypts?'], bucephalandra: ['bucephalandra'], vallisneria: ['vallisneria'],
   'amazon sword': ['amazon sword', 'sword plants?'], ludwigia: ['ludwigia'], rotala: ['rotala'], hornwort: ['hornwort'], duckweed: ['duckweed', 'bèo tấm'], hygrophila: ['hygrophila'], 'monte carlo': ['monte carlo'],
 }
+/** Their names, the only words a look's `answeredSubjects` may hold. A kind renamed or dropped here needs its records changed too. */
+export const GUIDE_SUBJECTS: ReadonlySet<string> = new Set(Object.keys(SUBJECTS))
 const SUBJECT_WORDS = Object.entries(SUBJECTS).map(([s, ws]) => [s, new RegExp(`(?<![\\p{L}\\p{N}])(?:${ws.join('|')})(?![\\p{L}\\p{N}])`, 'iu')] as const)
 const SUBJECT_KINDS = new Set(['care', 'breeding', 'plantCare', 'discovery'])
 const OTHERS_EXPECTED = /tank.?mates?|bạn cùng bể|cá cùng bể|nuôi chung|sống chung|chung bể|thả chung|compatib/iu
