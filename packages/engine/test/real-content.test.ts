@@ -1950,6 +1950,36 @@ test.each([
   expect(list[off]?.guides).toEqual([id])
 })
 
+// The same evening, five more that a word search had missed, and one sentence of a sixth: the moss terrarium (cut the pump's
+// cord, wire its plug back on), the coffee-table tank (an old light out of its housing, its wires put back "as they were"), the
+// tank under a flood light, the two-bucket water change (a kit that switches the pump), the tank made of an old television
+// (open it, cut its wires, break the picture tube), and the arowana tank's wall switch.
+test.each([
+  { id: 'youtube-9zhkRJllCNg', says: ['Đừng cắt dây bơm: dây đó mang điện lưới 220 V.', 'Rút phích ra và nhờ thợ điện kiểm tra lại phần 220 V rồi hãy dùng tiếp.'], off: ['https://commons.wikimedia.org/wiki/File:M16_cable_gland.jpg', 'https://media.aquatome.com/video/9zhkRJllCNg/at335-hd.webp'], sections: 7 },
+  { id: 'youtube-SAO9fY_5ATA', says: ['Nhờ thợ điện làm phần 220 V của đèn, theo sơ đồ in trên đèn.', 'Rút phích ra và nhờ thợ điện kiểm tra lại phần 220 V rồi hãy dùng tiếp.'], off: ['https://media.aquatome.com/video/SAO9fY_5ATA/at1130-hd.webp'], sections: 9 },
+  { id: 'youtube-OBvaJ0FgHPI', says: ['Đem vào nhà thì nhờ thợ điện làm phần 220 V, theo sơ đồ in trên đèn.'], off: [], sections: 8 },
+  { id: 'youtube-XtekO7RRRcA', says: ['Nhờ thợ điện làm phần 220 V của bộ châm nước tự động, cả chỗ nối với bơm, theo sơ đồ in trên máy.'], off: [], sections: 6 },
+  { id: 'youtube-z3PJqCTO8uQ', says: ['thì nhờ thợ điện đi dây và lắp một công tắc âm tường gần cửa ra vào.'], off: [], sections: 8 },
+  { id: 'youtube-oc5mid3nQLY', says: ['Bóng hình thì để thợ sửa tivi tháo ra và xử lý cho an toàn.'], off: ['https://commons.wikimedia.org/wiki/File:CRT_Television_Screen.jpg', 'https://commons.wikimedia.org/wiki/File:Mini_Star_416_-_cathode_ray_tube_with_deflection_coils-2212.jpg', 'https://media.aquatome.com/video/oc5mid3nQLY/at640-hd.webp', 'https://media.aquatome.com/video/oc5mid3nQLY/at650-hd.webp', 'https://media.aquatome.com/video/oc5mid3nQLY/at660-hd.webp'], sections: 1 },
+])('$id has no reader work on mains power or open a television', async ({ id, says, off, sections }) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const dir = join(root, 'content/guides', id)
+  const t = JSON.parse(await readFile(join(dir, 'vi.json'), 'utf8')) as Translation
+  const said = [t.name, t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a]), t.cover].join('\n')
+  expect(said).not.toMatch(/(?<!Đừng )cắt (?:hết |bỏ )?dây (?:bơm(?! theo trang này)|nguồn|nối)|đấu (?:lại|dây|nối)|ốc siết cáp|chấn lưu|đầu dây|hộp đấu nối|nối bơm với|Dự định sắp tới|tấm lưng|xả khí|rạch|búa|gõ|bo mạch/iu)
+  for (const x of says) expect(said).toContain(x)
+  // The picture tube's guide has no tank standing yet, and the arowana tank's line is about a wall, not the water.
+  if (!['youtube-oc5mid3nQLY', 'youtube-z3PJqCTO8uQ'].includes(id)) expect(said).toContain('Trước khi thò tay vào nước, luôn rút phích cắm.')
+  if (id !== 'youtube-z3PJqCTO8uQ') expect(said).toContain('Hình hay clip nào làm khác, kể cả clip trên trang này, thì cũng đừng làm theo.')
+  expect((t.body ?? '').match(/<h3>/g)?.length).toBeGreaterThanOrEqual(sections)
+  expect([t.bodyFixed, t.faqFixed, t.nameFixed]).toEqual([true, true, true])
+  const entity = await readFile(join(dir, 'entity.json'), 'utf8')
+  const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>
+  for (const x of off) { expect(entity).not.toContain(x); expect(list[x]?.guides).toContain(id) }
+  // A picture under a heading the text no longer has goes to the end of the page: here every one left has its heading.
+  if (id === 'youtube-9zhkRJllCNg' || id === 'youtube-oc5mid3nQLY') for (const f of (JSON.parse(entity) as { video: { figures: { heading: string }[] } }).video.figures) expect(t.body).toContain(`<h3>${f.heading}</h3>`)
+})
+
 // The chief of staff, 16 Nov 2026: no email address in any file under content/, in any field, a page's text or a video's
 // title or a photo's credit. The repository is public, and an address belongs to a person. No list of allowed addresses: a
 // list would print them here. A failure names the file and the field, never the address (a key with one is named by its
