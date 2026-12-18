@@ -21,6 +21,8 @@ final class ChatSwitch {
   }
 
   let offer: Chat.Offer
+  /// The tank's name as it was offered, for a tank deleted since.
+  let tankName: String
   private(set) var step = Step.offered
   @ObservationIgnored private let switcher: Switcher
   @ObservationIgnored private let command: DeviceCommand
@@ -33,6 +35,7 @@ final class ChatSwitch {
     self.offer = offer
     self.switcher = switcher
     self.command = command
+    tankName = switcher.tanks.store.tank(offer.tank)?.name ?? ""
     holds = {
       user != nil && account.user?.id == user
         && command.mayGo(for: offer.role.rawValue, on: offer.tank, in: switcher.tanks.store, lamp: LoveEcologyModel.owns(account))
@@ -45,6 +48,7 @@ final class ChatSwitch {
   /// The one send, checked again by `holds` as it goes (Switcher.send).
   func confirm() async {
     guard step == .offered else { return }
+    guard holds() else { return step = .gone }
     step = .sending
     if !command.isLamp { await switcher.plugs.refresh() }
     let (result, mayHaveSent) = await switcher.send(command, holds: holds)
@@ -61,6 +65,7 @@ struct ChatSwitchCard: View {
   @Environment(TanksModel.self) private var tanks
   @Environment(\.openScreen) private var openScreen
   @Environment(\.dynamicTypeSize) private var size
+  @Environment(\.colorScheme) private var scheme
 
   private var offer: Chat.Offer { offered.offer }
   private var on: Bool { offer.on }
@@ -71,7 +76,7 @@ struct ChatSwitchCard: View {
       // At the largest sizes the icon stands above, so the words get the card's full width (Design, 18 Dec).
       let header = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
       header {
-        Image(systemName: warns ? "exclamationmark.triangle" : offered.step == .done ? "checkmark" : symbol)
+        Image(systemName: warns ? "exclamationmark.triangle.fill" : offered.step == .done ? "checkmark" : symbol)
           .font(.system(size: 17, weight: .semibold))
           .foregroundStyle(tone ?? .primary)
           .frame(width: 38, height: 38)
@@ -92,7 +97,8 @@ struct ChatSwitchCard: View {
           Button { offered.cancel() } label: { label(Text("Hủy")) }.buttonStyle(SwitchButton()).accessibilityIdentifier("chat-switch-cancel")
           Button { Task { await offered.confirm() } } label: {
             if offered.step == .sending {
-              label(HStack(spacing: 8) { ProgressView().tint(nil); Text("Đang gửi…") })
+              // The spinner in the words' colour: disabled, it would be grey (as the master button's).
+              label(HStack(spacing: 8) { ProgressView().tint(SwitchButton.ink(scheme)).environment(\.isEnabled, true); Text("Đang gửi…") })
             } else {
               label(Text(confirm.inApp))
             }
@@ -143,7 +149,7 @@ struct ChatSwitchCard: View {
 
   /// The tank's name, and the lamp's once its command went or may have: what to go and look at.
   private var place: String {
-    let tank = tanks.store.tank(offer.tank)?.name ?? ""
+    let tank = tanks.store.tank(offer.tank)?.name ?? offered.tankName
     return offer.role == .lamp && [.sent, .noAnswer].contains(offered.step) ? "\(tank) · \(String(localized: "Đèn Love Ecology", bundle: .app))" : tank
   }
 
@@ -207,9 +213,12 @@ private struct SwitchButton: ButtonStyle {
   @Environment(\.isEnabled) private var enabled
   @Environment(\.colorScheme) private var scheme
 
+  /// The named button's words, on its green.
+  static func ink(_ scheme: ColorScheme) -> Color { scheme == .dark ? InkOnMint.ink : .white }
+
   func makeBody(configuration: Configuration) -> some View {
     configuration.label
-      .foregroundStyle(prominent ? (scheme == .dark ? InkOnMint.ink : .white) : .primary)
+      .foregroundStyle(prominent ? Self.ink(scheme) : .primary)
       .background(prominent ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.fill.tertiary), in: .rect(cornerRadius: 12))
       .contentShape(.rect)
       .opacity(enabled ? configuration.isPressed ? 0.7 : 1 : 0.52)

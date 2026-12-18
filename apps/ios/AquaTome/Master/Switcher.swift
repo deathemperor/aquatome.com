@@ -119,6 +119,8 @@ final class Switcher {
                    withdrawn: @MainActor () -> CommandEnd.Withdrawal?) async -> (result: SwitchResult, sent: Bool) {
     if let gone = gone(c) { return (.failed(gone), false) }
     if c.isLamp {
+      await LampRadio.takeTurn()
+      defer { LampRadio.endTurn() }
       let before = lamp.sent.count
       let e = await lamp.send(c, allowed: allowed)
       let end = CommandEnd.lamp(sentAny: lamp.sent.count > before, cut: e == .cut, failed: e != nil,

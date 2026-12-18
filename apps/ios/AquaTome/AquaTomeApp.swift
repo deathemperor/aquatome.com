@@ -91,9 +91,9 @@ struct AquaTomeApp: App {
     }
     let plugs = AquaTomeApp.plugs()
     _plugs = State(initialValue: plugs)
-    let switcher = Switcher(tanks: tanks, plugs: plugs)
-    _chat = State(initialValue: ChatStore(switcher: switcher))
-    let master = MasterModel(switcher: switcher)
+    // Each its own: the master button counts what its press sent the lamp.
+    _chat = State(initialValue: ChatStore(switcher: Switcher(tanks: tanks, plugs: plugs)))
+    let master = MasterModel(switcher: Switcher(tanks: tanks, plugs: plugs))
     // The master button is the owner's: a press stops sending once the owner signs out (MasterCard shows it to them alone).
     master.owner = { account.user == nil ? false : account.owner.isOwner }
     _master = State(initialValue: master)

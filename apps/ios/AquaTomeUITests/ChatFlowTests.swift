@@ -1290,6 +1290,7 @@ final class ChatFlowTests: XCTestCase {
     confirm.tap()
     XCTAssertTrue(card(app, says: "Đã gửi lệnh tắt đèn. Kiểm tra đèn tại bể.", timeout: 40), "the lamp's command went, and the card doesn't say so")
     XCTAssertTrue(app.staticTexts["Bể 60 phòng ngủ · Đèn Love Ecology"].exists, "it doesn't say which lamp")
+    XCTAssertEqual(element(app, "lamp-starts").label, "1", "not one broadcast")
     attachShot(app, "chat-switch-sent-light")
 
     // "Xem thiết bị" opens the plug's tank; the fan the chat switched is on there.
@@ -1323,6 +1324,41 @@ final class ChatFlowTests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Bể 60 phòng ngủ · Đèn Love Ecology"].exists, "it doesn't say which lamp")
     XCTAssertFalse(confirm.exists, "a second send is offered")
     attachShot(app, "chat-switch-lamp-unknown-light")
+    let open = app.buttons.matching(identifier: "chat-switch-open")
+    reveal(app, open.element(boundBy: open.count - 1))
+    open.element(boundBy: open.count - 1).tap()
+    XCTAssertTrue(app.navigationBars["Đèn"].waitForExistence(timeout: 5), "the lamp's card didn't open Đèn")
+  }
+
+  /// The lamp hears one broadcast at a time: two of the chat's confirmed together and a colour tapped on Đèn meanwhile
+  /// each go whole, in turn. Side by side, one's end cut the next short, and all three were called sent.
+  func testTheLampsCommandsGoOneAtATime() {
+    let app = switchChat([offer("lamp", 4, on: false), offer("lamp", 4, on: true)], "-lamp-on-air", "10")
+    askForSwitch(app, 1)
+    askForSwitch(app, 2)
+    XCTAssertTrue(card(app, says: "Bật đèn bể?"), "no card")
+    let confirms = app.buttons.matching(identifier: "chat-switch-confirm"), cancels = app.buttons.matching(identifier: "chat-switch-cancel")
+    XCTAssertEqual(confirms.count, 2)
+    reveal(app, confirms.element(boundBy: 1))
+    confirms.element(boundBy: 1).tap()
+    let first = confirms.element(boundBy: 0)
+    repeatUntil(first.isHittable, times: 12) { app.swipeDown(velocity: .slow) }
+    first.tap()
+    // It waits for the other's ten seconds, then has its own.
+    XCTAssertTrue(soon(first.label == "Đang gửi…", timeout: 5), "it doesn't say it's being sent")
+    XCTAssertFalse(first.isEnabled || cancels.element(boundBy: 0).isEnabled, "it can be tapped again while it's sent")
+    app.openTab("Đèn")
+    let yellow = app.buttons["lamp-yellow"]
+    XCTAssertTrue(app.scrolledDown(to: yellow).isHittable, "no Vàng")
+    yellow.tap()
+    let status = element(app, "lamp-status")
+    XCTAssertTrue(soon(status.label.contains("Đã gửi “Vàng”"), timeout: 90), "Vàng never went: \(status.label)")
+    XCTAssertEqual(element(app, "lamp-starts").label, "3")
+    XCTAssertEqual(element(app, "lamp-stops").label, "3", "one's end cut another short")
+    app.openTab("Bể của tôi")
+    for says in ["Đã gửi lệnh bật đèn. Kiểm tra đèn tại bể.", "Đã gửi lệnh tắt đèn. Kiểm tra đèn tại bể."] {
+      XCTAssertTrue(app.staticTexts[says].waitForExistence(timeout: 5), "no “\(says)”")
+    }
   }
 
   /// No card for a switch the reader's own records don't hold, whatever the answer offers: CO2 on, a heater called a fan, an

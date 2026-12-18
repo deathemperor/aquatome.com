@@ -63,6 +63,21 @@ enum LampRadio {
     air.stop()
   }
 
+  /// Whether a command of the master button's or the chat's is on its way.
+  private(set) static var busy = false
+  private static var waiting: [CheckedContinuation<Void, Never>] = []
+
+  /// One command at a time, each whole (on, then its colour): another's begun beside it would cut it short, or be cut by
+  /// its end, and be called sent all the same. The next waits here for its turn, and the light's card waits for them all.
+  static func takeTurn() async {
+    if busy { await withCheckedContinuation { waiting.append($0) } } else { busy = true }
+  }
+
+  /// Handed straight to the next in line, so none can slip in between.
+  static func endTurn() {
+    if waiting.isEmpty { busy = false } else { waiting.removeFirst().resume() }
+  }
+
   /// Returns once the gap after the last broadcast has passed (at once if it has).
   static func gapPassed() async {
     while let e = lastEnded, ContinuousClock.now < e + gap {
