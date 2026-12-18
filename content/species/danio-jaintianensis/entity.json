@@ -94,7 +94,8 @@
       "key": "beforeYouBuy",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/danio-jaintianensis",
-      "html": "<ul><li>Needs a tight-fitting lid as this species is known to jump. The aquarium must have a very tightly-fitting cover as members of this genus are accomplished jumpers and can fit through surprisingly small gaps.</li></ul><p>Danio jaintianensis is a small cyprinid known only from the Jaintia Hills of Meghalaya, in the Brahmaputra system of northeastern India. It is likely to be restricted to small, slower-moving hill streams with gravel and rocky substrates and thick marginal vegetation. It is best kept in an unheated tank and tends to struggle above 25 °C for long periods. Its temperature needs and rarity make it hard to recommend for the general community.</p>"
+      "html": "<ul><li>Needs a tight-fitting lid as this species is known to jump. The aquarium must have a very tightly-fitting cover as members of this genus are accomplished jumpers and can fit through surprisingly small gaps.</li></ul><p>Danio jaintianensis is a small cyprinid known only from the Jaintia Hills of Meghalaya, in the Brahmaputra system of northeastern India. It is likely to be restricted to small, slower-moving hill streams with gravel and rocky substrates and thick marginal vegetation. It is best kept in cool water and tends to struggle above 25 °C for long periods. Its temperature needs and rarity make it hard to recommend for the general community.</p>",
+      "fixed": true
     },
     {
       "key": "distribution",
@@ -124,7 +125,8 @@
       "key": "waterConditions",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/danio-jaintianensis",
-      "html": "<ul><li>Temperature: 18–23°C</li><li>pH: 6.0–7.0</li><li>Hardness: 1–8 dGH</li></ul><p>Temperature: Air temperatures in Meghalaya vary from sub-zero in winter to around 23°C in summer so it is best kept in an unheated tank and tends to struggle if maintained above 25°C for extended periods. Both aeration and feeding should be increased during warmer months.</p>"
+      "html": "<ul><li>Temperature: 18–23°C</li><li>pH: 6.0–7.0</li><li>Hardness: 1–8 dGH</li></ul><p>Temperature: Air temperatures in Meghalaya vary from sub-zero in winter to around 23°C in summer so it is best kept in cool water and tends to struggle if maintained above 25°C for extended periods. Both aeration and feeding should be increased during warmer months.</p>",
+      "fixed": true
     },
     {
       "key": "diet",

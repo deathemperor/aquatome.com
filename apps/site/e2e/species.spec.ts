@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, openCard, test } from './fixtures'
+import { expect, openCard, PICTURE, test } from './fixtures'
 import { albumIn } from './album'
 import { sourcePages } from './pages'
 
@@ -181,12 +181,12 @@ test('species page: the gallery\'s thumbnails sit under the photo, beside the fa
   const strip = page.locator('main section.strip')
   await expect(strip).toHaveCount(1)
   await expect(strip.locator('h2')).toHaveText(`Ảnh ${(await page.locator('h1').textContent())!.trim()}`)
-  const srcs = await strip.locator('li img').evaluateAll(is => is.map(i => i.getAttribute('src')!))
+  const srcs = await strip.locator('li ' + PICTURE).evaluateAll(is => is.map(i => i.getAttribute('src')!))
   expect(srcs.length, 'thumbnails').toBeGreaterThan(0)
   expect(srcs.length, 'thumbnails').toBeLessThanOrEqual(40) // the strip's 8, then on a tall computer screen as many as the column has room for
   const more = await strip.locator('.head [data-all]').count() ? Number(/\d+/.exec((await strip.locator('.head [data-all]').textContent())!)![0]) : srcs.length
   expect(more, '"Xem tất cả N ảnh"').toBeGreaterThanOrEqual(srcs.length)
-  const onPage = await page.locator('main img').evaluateAll(is => is.map(i => i.getAttribute('src')))
+  const onPage = await page.locator('main ' + PICTURE).evaluateAll(is => is.map(i => i.getAttribute('src')))
   for (const src of srcs) expect(onPage.filter(s => s === src), `${src} on the page`).toHaveLength(1)
 
   const [photo, facts, box] = [(await page.locator('header.top .photo').boundingBox())!, (await page.locator('header.top > .facts').boundingBox())!, (await strip.boundingBox())!]
@@ -324,7 +324,7 @@ test('species page on a computer: the photo column fills its room with whole row
   // No photo twice: each thumbnail its own photo on the gallery page, and none the page shows elsewhere.
   const { thumbs } = await photoColumn(page, path!, 1800, 1400)
   expect(new Set(thumbs.map(t => t.n)).size, 'one thumbnail a photo').toBe(thumbs.length)
-  const pictures = (await page.locator('main img').evaluateAll(is => is.map(i => i.getAttribute('src')!))).filter(Boolean).map(pictureOf)
+  const pictures = (await page.locator('main ' + PICTURE).evaluateAll(is => is.map(i => i.getAttribute('src')!))).filter(Boolean).map(pictureOf)
   for (const t of thumbs) expect(pictures.filter(p => p === pictureOf(t.src)), `#a${t.n}: ${pictureOf(t.src)} once on the page`).toHaveLength(1)
 })
 

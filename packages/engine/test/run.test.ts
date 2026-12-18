@@ -681,6 +681,21 @@ test('a page from a shop listing alone is recorded out of search (thin); an in-d
   expect((await vi()).quality).toEqual({ score: 0.9, indexable: true, bySource: { bwaquatics: 0.9, seriouslyfish: 0.9 } })
 })
 
+test('a newer read with no text left for the fish never takes a page\'s last text', async () => {
+  const root = await fresh()
+  const GLASER = 'https://www.aquariumglaser.de/en/fisharchive/'
+  const shop = (page: object) => { const x = deps(root, { page }); x.d.fetcher.text = async () => `<urlset><url><loc>${GLASER}paracheirodon-axelrodi</loc></url></urlset>`; return x.d }
+  await runEngine(shop(species), { sources: ['glaser'] })
+  const read = async (f: string) => JSON.parse(await readFile(join(root, `content/species/paracheirodon-axelrodi/${f}.json`), 'utf8'))
+  expect((await read('entity')).sections).toHaveLength(1)
+  const vi = await read('vi')
+  const stock = { ...species, sections: [{ key: 'notes', en: '<p>For our customers: code 364006 on our stocklist.</p>', vi: '<p>Dành cho khách hàng: mã 364006.</p>' }] }
+  const r = await runEngine(shop(stock), { sources: ['glaser'], force: true, only: /axelrodi/ })
+  expect((await read('entity')).sections.map((s: { html: string }) => s.html)).toEqual(['<p>Blackwater.</p>'])
+  expect(await read('vi')).toEqual(vi)
+  expect(r.shopText.join(' ')).toContain('the page keeps what it had')
+})
+
 test('a page about one variety stays off the species page, now and on every later run', async () => {
   // BW Aquatics' Copper Alien product page gave the betta's page the hybrid's facts (design critique 2026-11-06).
   const root = await fresh()

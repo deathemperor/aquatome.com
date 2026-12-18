@@ -187,6 +187,13 @@
       "html": "<p>The shrimp originate from the island of Sulawesi.</p>"
     },
     {
+      "key": "waterConditions",
+      "source": "glaser",
+      "sourceUrl": "https://www.aquariumglaser.de/en/31-crayfishes-shrimps-crabs-snails-mussels/caridina_cf_propinqua_orange_shrimp_en/",
+      "html": "<p>If the shrimp start to lose their colour, reduce the pH.</p>",
+      "was": true
+    },
+    {
       "key": "dimorphism",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/31-crayfishes-shrimps-crabs-snails-mussels/caridina-cf-propinqua/",

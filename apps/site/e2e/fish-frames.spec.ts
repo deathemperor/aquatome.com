@@ -1,12 +1,12 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, shownWhole, test } from './fixtures'
+import { expect, overItsGround, PICTURE, shownWhole, test } from './fixtures'
 import { LIVE } from './pages'
 
 // Where a fish's frame would cut the fish (its box: image-geometry.ts subjectFrame), the crop moves onto it, or the photo
 // shows whole: a 4:3 tile on the same photo blurred, or on the tile's mat where the strips would be thin, in the tile's
 // shape, so the grid stays even (SpeciesCard.astro); a page's head in its own shape on its plate, decided at 4:3 on a
-// computer and at 16:9 on a species page on a phone (PhotoGallery.astro). The Design Lead's frames board, 12 Nov. The fixture boxes five heads, one for each way
-// (test/engine-state/_photo-boxes.json); the cards the list's script builds come out the same (list-cards.spec.ts).
+// computer and at 16:9 on a species page on a phone (PhotoGallery.astro). The Design Lead's frames board, 12 Nov. The fixture boxes five heads and three
+// of an album's photos, one for each way (test/engine-state/_photo-boxes.json); the cards the list's script builds come out the same (list-cards.spec.ts).
 const style = (img: Locator) => img.evaluate(i => { const s = getComputedStyle(i), r = i.getBoundingClientRect(); return { fit: s.objectFit, pos: s.objectPosition, ratio: r.width / r.height } })
 
 test('a fish tile that would cut the fish shows it whole, on itself blurred or on the mat, in the tile\'s shape', async ({ page, errors }) => {
@@ -60,4 +60,40 @@ test('the fixture\'s boxed fish: each tile and head framed as the rule decides, 
   // The ram: moved to the left edge on a computer, centred at the phone's 16:9. The discus: moved up at both.
   expect((await head(page, 'ca-phuong-hoang')).pos).toBe(phone ? '50% 50%' : '0% 50%')
   expect(await head(page, 'ca-dia')).toMatchObject({ fit: 'cover', pos: '50% 0%' })
+})
+
+// The photo row's thumbnails were cropped at their middle whatever the photo: of 5,254 whose fish is boxed, 1,198 cut it,
+// on 685 pages (18 December). They take the tile's own rule.
+test('a photo row\'s thumbnail keeps the whole fish: the crop moved onto it, or the photo whole in the thumbnail\'s shape', async ({ page, errors }) => {
+  test.skip(LIVE, 'reads the fixture\'s box record')
+  await page.goto('/ca/ca-la-han/')
+  const thumb = (photo: string) => page.locator('section.strip li a').filter({ has: page.locator(`img[src*="${photo}.jpg"]`) })
+  // 2:1, the fish nearly its whole width: the photo whole, on itself blurred.
+  const long = thumb('Breed4').locator('img')
+  await expect(long).toHaveCount(2)
+  expect(await shownWhole(long.first()), 'the fish is cut').toBe(true)
+  expect(await overItsGround(long.first()), 'the photo over its blurred ground, the ground over the frame').toBe(true)
+  await expect(long.last()).toHaveAttribute('aria-hidden', 'true')
+  expect(await long.last().evaluate(i => getComputedStyle(i).filter)).toContain('blur')
+  // 2:1, the fish at its left: the crop moves there.
+  expect(await style(thumb('Breed5').locator('img'))).toMatchObject({ fit: 'cover', pos: '0% 50%' })
+  // 3:2, the fish its whole width: whole on the mat, strips too thin for the blur.
+  await expect(thumb('Breed6').locator('img')).toHaveCount(1)
+  expect(await shownWhole(thumb('Breed6').locator('img')), 'the fish is cut').toBe(true)
+  // One with no box: centred, as before. The row stays even.
+  expect(await style(thumb('Breed2').locator('img'))).toMatchObject({ fit: 'cover', pos: '50% 50%' })
+  for (const a of await page.locator('section.strip li a:visible').all()) {
+    const b = (await a.boundingBox())!
+    expect(Math.abs(b.width / b.height - 4 / 3), 'a thumbnail out of the row\'s shape').toBeLessThan(0.02)
+  }
+  // Under the pointer a cropped photo grows a little; a whole one doesn't, as its frame would cut it, nor does its ground.
+  await page.locator('section.strip').evaluate(s => { for (const i of s.querySelectorAll('img')) i.style.transition = 'none' })
+  await thumb('Breed5').hover()
+  await expect(thumb('Breed5').locator('img')).toHaveCSS('transform', 'matrix(1.04, 0, 0, 1.04, 0, 0)')
+  await thumb('Breed4').hover()
+  await expect(long.first()).toHaveCSS('transform', 'none')
+  await expect(long.last()).toHaveCSS('transform', 'matrix(1.25, 0, 0, 1.25, 0, 0)')
+  // The ground is no second picture to the checks of what a page shows.
+  for (const photo of ['Breed4', 'Breed5', 'Breed6']) await expect(thumb(photo).locator(PICTURE)).toHaveCount(1)
+  expect(errors).toEqual([])
 })

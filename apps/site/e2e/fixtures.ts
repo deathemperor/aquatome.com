@@ -100,3 +100,16 @@ export const shownWhole = (img: Locator) => img.evaluate(i => {
   const fit = getComputedStyle(i).objectFit
   return fit === 'contain' || fit === 'scale-down' || Math.abs(r.width / r.height - own) / own < 0.01
 })
+
+/** The pictures a reader is shown: not the blurred ground under a whole one, the same file again (GalleryStrip.astro). */
+export const PICTURE = 'img:not([aria-hidden="true"])'
+
+/** Whether a thumbnail's whole photo is painted over its blurred ground, and the ground over the frame, where both show. */
+export const overItsGround = (img: Locator) => img.evaluate(i => {
+  i.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
+  const r = i.getBoundingClientRect(), frame = i.parentElement!
+  const layers = document.elementsFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+  // Hit in the order they're painted, but a frame before what its own stacking holds behind its content: so against its <li>.
+  const [photo, ground, outside] = [i, frame.querySelector('.ground')!, frame.parentElement!].map(e => layers.indexOf(e)) as [number, number, number]
+  return photo >= 0 && photo < ground && ground < outside
+})
