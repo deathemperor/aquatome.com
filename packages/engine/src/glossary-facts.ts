@@ -38,6 +38,13 @@ export type FactCheck = {
 
 const plain = (html: string) => unescapePlain(html.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim()
 
+/**
+ * Where a sentence ends and a capital, a quote or a bracket starts the next. Never after a rank or a mark in a scientific
+ * name ("Bucephalandra sp. Round Leaf", "Anubias barteri var. 'Nana'"): cut there, the name's bracket fell into two pieces no
+ * check could read (the outside read of #1958, 18 Dec 2026).
+ */
+const SPLIT = /(?<=[.!?…])(?<!(?<!\p{L})(?:spp?|var|subsp|ssp|cf|aff|cv)\.)\s+(?=[\p{Lu}"“(])/u
+
 /** A heading, whole, or a tag that starts or ends a block of text; any other (bold, a link) stands inside one. */
 const TOKENS = /<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>|<\/?(?:p|ul|ol|li|table|thead|tbody|tfoot|tr|th|td|caption|div|section|blockquote|dl|dt|dd|figure|figcaption|br|hr)\b[^>]*>/gi
 
@@ -90,7 +97,7 @@ export function sentences(e: { definition: string; body: string }): Sentence[] {
     }
   }
   text(e.body.slice(at))
-  return blocks.flatMap(b => b.block.split(/(?<=[.!?…])\s+(?=[\p{Lu}"“(])/u).map(text => ({ text: text.trim(), ...b })).filter(s => s.text.length > 1))
+  return blocks.flatMap(b => b.block.split(SPLIT).map(text => ({ text: text.trim(), ...b })).filter(s => s.text.length > 1))
 }
 /** Where a sentence stands: its heading, and the kind its item is about. */
 const under = (s: Sentence) => [s.heading, s.item].filter(Boolean).join(' › ')
@@ -123,7 +130,7 @@ const SYSTEM = 'You check a guide against its facts, sentence by sentence. Reply
  * ruling of 22 Nov 2026). Identity only: whether the facts carry the species, and the rest of the sentence, stay the reads'.
  * None given, the prompt is as it was.
  */
-const told = (pairs: string[]) => (pairs.length ? `\n\nPAIRS (each line is a name the entry gives a fish or plant, "=", and the scientific name the entry writes in brackets after it at its first mention; code has checked that the name is the site's page name for that scientific name. A sentence that uses the name means that species, as if it wrote the scientific name. Whether the FACTS carry that species, and everything else in the sentence, judge as usual. PAIRS is no fact and carries no claim):\n${pairs.join('\n')}` : '')
+const pairsTold = (pairs: string[]) => (pairs.length ? `\n\nPAIRS (each line is a name the entry gives a fish or plant, "=", and the scientific name the entry writes in brackets after it at its first mention; code has checked that the name is the site's page name for that scientific name. A sentence that uses the name means that species, as if it wrote the scientific name. Whether the FACTS carry that species, and everything else in the sentence, judge as usual. PAIRS is no fact and carries no claim):\n${pairs.join('\n')}` : '')
 /**
  * Every fact read runs on Opus, whatever the engine's model (the chief of staff, 14 Nov 2026). On Lũa's draft 7, two whole
  * checks each: Opus stopped the boiling and rot lines both times, Sonnet 2 times in 5 and 1 in 5, and neither stopped a
@@ -150,7 +157,7 @@ const asRead = (v: { verdict?: string; why?: string } | undefined): Read | null 
 async function readAll(llm: Llm, facts: object, listed: string, n: number, pairs: string[] = []): Promise<(Read | null)[][]> {
   const out: (Read | null)[][] = Array.from({ length: n }, () => [])
   for (let k = 0; k < 3; k++) {
-    const r = await llm<{ verdicts?: { n: number; verdict?: string; why?: string }[] }>({ system: SYSTEM, model: READ_MODEL, schema: MANY, prompt: `${ALL}\n\nFACTS:\n${JSON.stringify(facts)}${told(pairs)}\n\nSENTENCES:\n${listed}` })
+    const r = await llm<{ verdicts?: { n: number; verdict?: string; why?: string }[] }>({ system: SYSTEM, model: READ_MODEL, schema: MANY, prompt: `${ALL}\n\nFACTS:\n${JSON.stringify(facts)}${pairsTold(pairs)}\n\nSENTENCES:\n${listed}` })
     const byN = new Map((r.verdicts ?? []).map(v => [v.n, v]))
     for (let i = 0; i < n; i++) out[i]!.push(asRead(byN.get(i + 1)))
   }
@@ -184,7 +191,7 @@ export async function checkSentences(llm: Llm, facts: object, e: { definition: s
     let all = count(rs, STOP) >= 2 ? rs : null
     if (!all && count(rs, STOP) === 1) {
       const again: (Read | null)[] = []
-      for (let k = 0; k < 3; k++) again.push(asRead(await llm<{ verdict?: string; why?: string }>({ system: SYSTEM, model: READ_MODEL, schema: SINGLE, prompt: `${ONE}\n\nFACTS:\n${JSON.stringify(facts)}${told(pairs)}\n\nHEADING:\n${s.meaning ? '(the definition)' : under(s) || '(none)'}\n\nOPENING:\n${s.opening ?? '(none)'}\n\nPARAGRAPH:\n${s.block}\n\nSENTENCE:\n${s.text}\n\nBEFORE:\n${list[i - 1]?.text ?? '(none)'}\n\nAFTER:\n${list[i + 1]?.text ?? '(none)'}` })))
+      for (let k = 0; k < 3; k++) again.push(asRead(await llm<{ verdict?: string; why?: string }>({ system: SYSTEM, model: READ_MODEL, schema: SINGLE, prompt: `${ONE}\n\nFACTS:\n${JSON.stringify(facts)}${pairsTold(pairs)}\n\nHEADING:\n${s.meaning ? '(the definition)' : under(s) || '(none)'}\n\nOPENING:\n${s.opening ?? '(none)'}\n\nPARAGRAPH:\n${s.block}\n\nSENTENCE:\n${s.text}\n\nBEFORE:\n${list[i - 1]?.text ?? '(none)'}\n\nAFTER:\n${list[i + 1]?.text ?? '(none)'}` })))
       // Re-reads too few of which give a verdict don't settle it: it stops, unjudged (Codex, 14 Nov 2026).
       if (again.filter(Boolean).length < 2) { stops.push({ ...flagged(s, [...rs, ...again]), unjudged: 6, ...(claim ? {} : { unscored: true as const }) }); if (claim) stopped++; continue }
       if (count(again, STOP) >= 2) all = [...rs, ...again]
@@ -365,8 +372,15 @@ export async function rewordLoose<E extends { definition: string; body: string }
     }
     return { entry, done }
   }
-  const first = place(now)
-  for (const x of now) if (!first.done.includes(x)) log.push(`Loose, not reworded: "${x.s.text}"`)
+  // A rewording that takes a pair out of the entry, or writes one in, goes back before the read (the outside read of #1958,
+  // 18 Dec 2026): the reads judge a page's name alone by the pairs of the text they read, so a pair gone from it stopped
+  // sentences the entry as returned, its pair put back, still carries. With the pairs the same, the final read's hold.
+  const told = (x: E) => JSON.stringify((keep.pairsOf?.(x) ?? []).toSorted())
+  const pairs = told(e)
+  const steady = now.reduce<Rewording[]>((xs, x) => (told(place([...xs, x]).entry) === pairs ? [...xs, x] : xs), [])
+  for (const x of now) if (!steady.includes(x)) log.push(`Loose, rewording changed a fish's or plant's name and its scientific name in brackets, old wording kept for the reader: "${x.s.text}" (not "${x.to}")`)
+  const first = place(steady)
+  for (const x of steady) if (!first.done.includes(x)) log.push(`Loose, not reworded: "${x.s.text}"`)
   const changed = first.done
   if (!changed.length) return { entry: e, log, stops: [] }
   const final = await checkSentences(llm, facts, first.entry, keep.pass, keep.pairsOf as ((e: { definition: string; body: string }) => string[]) | undefined)

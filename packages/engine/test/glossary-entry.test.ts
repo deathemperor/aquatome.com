@@ -1339,7 +1339,7 @@ test('a fish named "page name (scientific name)" first and by its page\'s name a
   // The writer is told the pair's form and each page's scientific name; the rules read, rule 6's pair and rule 16.
   expect(ok.writes[0]).toContain('viết tên trang rồi tên khoa học trong ngoặc, đúng từng chữ như dòng đó ghi ("cá neon Việt Nam (Tanichthys micagemmae)")')
   expect(ok.writes[0]).toContain('--- TRANG CỦA AQUATOME (tên trang | tên khoa học | tên khác) ---\nCá neon Việt Nam | Tanichthys micagemmae')
-  expect(rules[0]).toContain('alone or followed by its scientific name in brackets; code checks each such pair, so don\'t note one.')
+  expect(rules[0]).toContain('alone or followed by its scientific name in brackets exactly as its line writes it: don\'t note that pair. Any other name in brackets after it')
   expect(rules[0]).toContain('16. An animal or plant in PAGES is first named')
   // A lone stop is read again alone, and those reads are told the pair too: settled, saved.
   const lone: string[] = []

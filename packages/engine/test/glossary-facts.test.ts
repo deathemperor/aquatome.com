@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Llm } from '../src/claude'
+import { pageLabels } from '../src/glossary-entry'
 import { checkSentences, droppedInRewrite, rewordLoose, sentences, stopNote } from '../src/glossary-facts'
 
 // The glossary's fact check, sentence by sentence (the chief of staff, 14 Nov 2026): the old one-score check judged claims of
@@ -660,4 +661,48 @@ test('each read is told the pairs of the text it reads; none given, the prompt i
   const gone = model([{}, {}, {}])
   await checkSentences(gone.llm, facts, { ...e, body: '<p>Cá neon Việt Nam sống ở suối.</p>' }, () => false, pairsOf)
   for (const p of gone.calls) expect(p).not.toContain('PAIRS')
+})
+
+// The outside read of #1958 (18 Dec 2026): a rewording that took the pair out was read with no pair told, so the read stopped
+// the sentences after it; the rewording went back, its pair with it, and the stops stayed.
+test('a rewording that takes a pair out, or writes one in, goes back before the read: no later sentence stops for it', async () => {
+  const e = { definition: 'Loài chỉ sống ở một vùng.', body: '<p>Cá neon Việt Nam (Tanichthys micagemmae) thường chỉ được biết ở một vùng suối.</p><p>Cá neon Việt Nam cần nước sạch.</p>' }
+  const pairsOf = (x: { body: string }) => (x.body.includes('Cá neon Việt Nam (Tanichthys micagemmae)') ? ['Cá neon Việt Nam = Tanichthys micagemmae'] : [])
+  const was = 'Cá neon Việt Nam (Tanichthys micagemmae) thường chỉ được biết ở một vùng suối.'
+  const run = async (to: string) => {
+    const prompts: string[] = []
+    const llm: Llm = async ({ prompt, system }) => {
+      if (system.startsWith('You reword')) return { sentences: [{ n: 1, text: to }] } as never
+      prompts.push(prompt)
+      const v = (t: string) => ({ verdict: /Cá neon Việt Nam(?! \()/.test(t) && !prompt.includes('PAIRS') ? 'unsupported' : 'supported' })
+      return { verdicts: [...prompt.split('\n\nSENTENCES:\n')[1]!.matchAll(/^(\d+)\. (.*)$/gm)].map(m => ({ n: Number(m[1]), ...v(m[2]!) })) } as never
+    }
+    const loose = sentences(e).filter(s => s.text === was).map(s => ({ ...s, verdicts: ['loose' as const, 'loose' as const], why: [] }))
+    return { r: await rewordLoose(llm, 'opus', facts, e, loose, { pairsOf }), prompts }
+  }
+  for (const to of ['Tanichthys micagemmae chỉ được biết ở một vùng suối.', 'Cá neon Việt Nam chỉ được biết ở một vùng suối.']) {
+    const { r } = await run(to)
+    expect(r.entry).toEqual(e)
+    expect(r.stops).toEqual([])
+    expect(r.log[0]).toContain('old wording kept for the reader')
+  }
+  // One that keeps the pair is placed and read as before.
+  const kept = await run('Cá neon Việt Nam (Tanichthys micagemmae) chỉ được biết ở một vùng suối.')
+  expect(kept.prompts).toHaveLength(3)
+  expect(kept.r.stops).toEqual([])
+})
+
+test('a sentence isn\'t cut after "sp." or "var." in a scientific name', () => {
+  const cut = (t: string) => sentences({ definition: t, body: '' }).map(s => s.text)
+  expect(cut('Bucephalandra lá tròn (Bucephalandra sp. Round Leaf) mọc chậm. Cây ưa bóng râm.')).toEqual(['Bucephalandra lá tròn (Bucephalandra sp. Round Leaf) mọc chậm.', 'Cây ưa bóng râm.'])
+  expect(cut('Nước cần sạch. Cá cần oxy.')).toHaveLength(2)
+})
+
+test('a page\'s own bracket gives way to its scientific name in a revise: the name itself stands', () => {
+  const names = pageLabels(['Cá betta (cá xiêm) | Betta splendens | Betta'])
+  expect(names).toEqual(['Cá betta', 'Betta splendens'])
+  const was = { definition: 'Lá bàng khô nhả tanin.', body: '<p>Người nuôi dùng lá cho cá ưa nước mềm, chua như cá đĩa và cá betta (cá xiêm).</p>' }
+  const now = { ...was, body: was.body.replace('(cá xiêm)', '(Betta splendens)') }
+  expect(droppedInRewrite(was, now, facts, [], names)).toEqual([])
+  expect(droppedInRewrite(was, { ...was, body: '<p>Người nuôi dùng lá cho cá ưa nước mềm, chua như cá đĩa.</p>' }, facts, [], names).join()).toContain('the name Cá betta')
 })
