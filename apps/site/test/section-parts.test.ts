@@ -25,8 +25,30 @@ test('a note for water that reaches 2 °C or 0.5 pH outside the card, never for 
   expect(farFromCard([{ field: 'ph', own: { min: 6, max: 7.5 }, card: ph }])).toEqual([{ field: 'ph', card: ph }])
   expect(farFromCard([{ field: 'ph', own: { min: 4.6, max: 7.2 }, card: ph }])).toEqual([]) // half a pH is the least
   expect(farFromCard([{ field: 'ph', own: { min: 6, max: 6.5 }, card: ph }])).toEqual([])
+  // Both sides of each limit, at both ends.
+  const says = (field: 'tempC' | 'ph', min: number, max: number) => farFromCard([{ field, own: { min, max }, card: field === 'ph' ? ph : temp }]).length
+  expect([says('tempC', 16, 22), says('tempC', 16.1, 22), says('tempC', 20, 26), says('tempC', 20, 25.9)]).toEqual([1, 0, 1, 0])
+  expect([says('ph', 4.5, 6), says('ph', 4.6, 6), says('ph', 6, 7.5), says('ph', 6, 7.4)]).toEqual([1, 0, 1, 0])
   // A range measured in tenths: 6.8 is 0.5 past 6.3 as a reader counts, though the sum in floating point falls short.
   expect(farFromCard([{ field: 'ph', own: { min: 6, max: 6.8 }, card: { min: 5, max: 6.3 } }])).toHaveLength(1)
+})
+
+// The note as a page gets it, from the part's own words: Seriously Fish's figures are the card's, the second source's aren't.
+test('a page\'s second water part gets the note from the figures its text states, and only from its source\'s own', async () => {
+  const content = await getContent('vi')
+  const fish = content.species.find(s => s.id === 'paracheirodon-innesi')!
+  const card = {
+    tempC: [{ source: 'seriouslyfish' as const, value: { min: 18, max: 24 } }, { source: 'glaser' as const, value: { min: 18, max: 28 } }],
+    ph: [{ source: 'seriouslyfish' as const, value: { min: 5, max: 7 } }, { source: 'glaser' as const, value: { min: 8, max: 8 } }],
+  }
+  const sections = (['seriouslyfish', 'glaser'] as const).map(source => ({ ...fish.sections[0]!, key: 'waterConditions' as const, source, html: '' }))
+  const off = (glaser: string) => {
+    const t = { ...fish.t, sections: { 'waterConditions:seriouslyfish': '<p>Nhiệt độ: 18–24°C, pH 5,0–7,0.</p>', 'waterConditions:glaser': glaser } }
+    return sectionParts('vi', content, { sections, t, card }).groups[0]!.blocks.map(b => b.off.map(o => o.field))
+  }
+  expect(off('<p>Cá này không cần sưởi, nuôi ở 18 đến 28°C và pH 8.</p>')).toEqual([[], ['tempC', 'ph']])
+  expect(off('<p>pH quanh trung tính, độ cứng 8 dGH.</p>')).toEqual([[], []]) // the hardness is no pH
+  expect(off('<p>Mùa đông nước xuống 10°C cá vẫn chịu được.</p>')).toEqual([[], []]) // told in passing: no figure the source gives as its own
 })
 
 test('a tank in litres is read as the ready-made tank that holds it, and the card\'s tank is given once', () => {
