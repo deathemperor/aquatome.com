@@ -909,14 +909,6 @@ The layers above still check the result.
     Aquarium Co-op test-strip bottle in the betta setup guide, where only the face detector (no face in either) and the
     watermark step (which calls a product's own label part of the scene) had looked; 5,960 of 6,428 guide pictures had
     never had a model look for a mark.
-    - The look comes first (the chief of staff, 22 Nov): a guide shows its own photo or a video section's photo only
-      once this look has judged it, the guide's kind included, and the build fails with more than 200 waiting or the
-      record missing (`GUIDE_UNJUDGED_LIMIT`, `load.ts`). The same photo in a fish's album goes by the album's own
-      checks. A person's clear outranks the look's verdict. Verdicts from
-      before this rule don't say whether the kind was answered or left out, so the 699 uses that rested on one on 26 Nov
-      stay up, listed in `content/guide-legacy-photo-uses.json` (the chief of staff). The list is closed: the engine asks
-      each once, an answered line counts for nothing, and the build's log says how many are left. A guide retitled to
-      another kind is a new question, and its photos wait.
     - It asks the same of a video guide's stills, ahead of the guides' other photos, since a still shows only with a verdict
       (`stillShown`, `person`): teaching videos show hands planting and siphoning. `video-stills` asks it of each frame
       before upload; `guide-photos` asks it of the rest. A person or a mark takes the still off
