@@ -358,13 +358,6 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
   // A fish's page shows a non-commercial photo (iNaturalist's, the switch on) only as its head with no other real photo,
   // where it's the one way to show that fish (the chief of staff's rule, 17 Nov; the engine's lead-photo.ts puts it there).
   const pagePhotos = <P extends Photo>(xs: P[], page = '', scientificName = ''): P[] => ncAlone(cleanPhotos(xs, page, scientificName, false, true))
-  // A phone's copy of a fish page's photo, once the engine has stored one (its record). By the address shown here, so a
-  // repaired photo and its original each have their own copy or none.
-  const phones = await stateRecord<Record<string, number>>(root, PHONE_PHOTOS_FILE)
-  const phoned = <P extends Photo>(p: P): P => {
-    const width = phones?.[p.url], url = phoneOf(p.url)
-    return width && url ? { ...p, phone: { url, width } } : p
-  }
   /** The card's values from sources this build may show, without a tank length that is that source's tank volume (card-facts). */
   const cleanCard = (card: SpeciesEntity['dataCard'], sections: Section[]): SpeciesEntity['dataCard'] => shownCard(card, sections, s => allowed(s as SourceId))
 
@@ -415,7 +408,7 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
   const generatedPages = new Set<string>()
   const rememberGenerated = <E extends { id: string; photos: Photo[] }>(page: E): E => { if (page.photos.some(p => p.generated)) generatedPages.add(page.id); return page }
   const species = allSpecies.filter(s => !(leaveOutHeld && s.t.held)).map(rememberGenerated)
-    .map(s => oneVoice(judgeDepth({ ...s, sections: cleanSections(s.sections), photos: pagePhotos(s.photos, `species/${s.id}`, s.scientificName).map(phoned), videos: forPage(s.videos), dataCard: cleanCard(s.dataCard, s.sections) }), voices[s.id]))
+    .map(s => oneVoice(judgeDepth({ ...s, sections: cleanSections(s.sections), photos: pagePhotos(s.photos, `species/${s.id}`, s.scientificName), videos: forPage(s.videos), dataCard: cleanCard(s.dataCard, s.sections) }), voices[s.id]))
     .filter(s => s.sections.length > 0)
   const plants = (await loadKind(root, 'plants', PlantSchema, lang, leaveOutHeld)).map(rememberGenerated)
     .map(p => cleanQuality({ ...p, sections: cleanSections(p.sections), photos: pagePhotos(p.photos) }))
@@ -481,6 +474,13 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
     else if(all.some(p=>!p.generated))page.photos=page.photos.filter(p=>!p.generated)
     page.photos=ncAlone(page.photos)
   }
+  // A phone's copy of a fish page's photo, once the engine has stored one (its record). By the address the page ends up
+  // showing, after a head is taken from the album above, so a repaired photo and its original each have their own or none.
+  const phones = await stateRecord<Record<string, number>>(root, PHONE_PHOTOS_FILE) ?? {}
+  for (const s of species) s.photos = s.photos.map(p => {
+    const width = phones[p.url], url = phoneOf(p.url)
+    return width && url ? { ...p, phone: { url, width } } : p
+  })
   // A fish's or breed's photo with no box, and a plant's taller than it is wide, framed by its whole area (`wholeBoxes`):
   // no frame cuts a fish whose place in the photo isn't known, or a plant's height. A square or wide plant photo fills.
   if (framed && opts.wholeBoxes !== false) {

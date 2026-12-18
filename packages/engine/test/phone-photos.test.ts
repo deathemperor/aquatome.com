@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
-import { phonePhotos } from '../src/phone-photos'
+import { FAILED_IN_A_ROW, phonePhotos } from '../src/phone-photos'
 
 const ours = (name: string) => `https://media.aquatome.com/processed/${name}.webp`
 const repaired = [{ method: 'mark-removal' as const, date: '2026-12-01', originalHash: 'a'.repeat(64) }]
@@ -48,6 +48,16 @@ test('a photo that fails is not recorded and is tried again; a store asked too o
   expect(d.asked).not.toContain(ours('d'))
   expect(await read(record)).toEqual({ [ours('a')]: 800 })
   expect(await phonePhotos(heads, record, store(), { limit: 10 })).toEqual({ made: 3, left: 0, failed: [] })
+})
+
+test('a run cut short keeps what it made; one where every photo fails ends early', async () => {
+  const record = await recordFile(), heads = Array.from({ length: 50 }, (_, i) => ({ url: ours(`p${i}`), width: 1200 }))
+  const d = store(), kept: string[][] = []
+  await phonePhotos(heads, record, { ...d, get: async u => { kept.push(Object.keys(await read(record).catch(() => ({})))); return d.get(u) } }, { limit: 3 })
+  expect(kept).toEqual([[], [ours('p0')], [ours('p0'), ours('p1')]])
+  const no = store(Object.fromEntries(heads.map(h => [h.url, 'R2 upload 403: no'])))
+  expect(await phonePhotos(heads, await recordFile(), no, { limit: 50 })).toMatchObject({ made: 0, left: 50 - FAILED_IN_A_ROW })
+  expect(no.asked).toHaveLength(FAILED_IN_A_ROW)
 })
 
 // Three parts of a cycle run the photo steps side by side: in each, every copy would be made three times over.

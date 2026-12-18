@@ -6,7 +6,7 @@ import type { Media } from './source-photos'
 const thumbKey = (key: string) => key.replace(/\.webp$/, `-${THUMB_WIDTH}.webp`)
 const thumb = (bytes: Uint8Array) => sharp(bytes).rotate().resize({ width: THUMB_WIDTH, withoutEnlargement: true }).webp({ quality: 75 }).toBuffer()
 
-/** A head photo for a phone: a repaired photo's copy keeps the note in its file that says so (image-publication.ts). */
+/** A head photo for a phone: the note in a repaired photo's file that says so (image-publication.ts) goes with its copy. */
 const phone = (bytes: Uint8Array) => sharp(bytes).rotate().resize({ width: PHONE_WIDTH, withoutEnlargement: true }).webp({ quality: 75 }).keepXmp().toBuffer({ resolveWithObject: true })
 
 /** A picture as `put` stores it: WebP, at most 1200 px across. */
@@ -46,7 +46,7 @@ export function r2Media(opts: { accountId: string; token: string; bucket: string
     /** The phone's copy of a stored head photo, at the copy's own key (schema thumb.ts phoneOf); returns its width. */
     putPhone: async (key, bytes) => {
       const { data, info } = await phone(bytes)
-      await upload(key, data)
+      await upload(key, data, 'image/webp', AbortSignal.timeout(120_000))
       return info.width
     },
     /** An original as it came (Facebook originals for later rewriting): no resize, no thumb. */

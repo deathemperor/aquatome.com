@@ -10,28 +10,34 @@ export type PhoneDeps = { get: (url: string) => Promise<Uint8Array>; putPhone: (
  */
 const wantsCopy = (p: Pick<Photo, 'url' | 'width' | 'altered'>) => !!phoneOf(p.url) && (p.width > PHONE_WIDTH || !!p.altered?.length)
 
+/** Failures one after another that say the store or the key is at fault, not a photo (400 a run, several runs a day). */
+export const FAILED_IN_A_ROW = 20
+
 /**
  * A phone's copy, at most 800 px across, of each fish page's head photo (`heads`, as the site's loader shows them: a
  * stored photo reaches 900 KB, and a phone's first screen waits on that one file). Each photo once, by address, into
  * `recordFile` (engine-state/_photo-phone.json, the copy's width; the loader adds the copy to the photo as `phone`),
- * after its copy is stored, so no page names a copy that isn't there. `limit` photos a run. One that fails isn't recorded
- * and is tried again next run; a store that says it's asked too often (429) ends the run there.
+ * as soon as its copy is stored: no page names a copy that isn't there, and a run cut short keeps what it made. `limit`
+ * photos a run. One that fails isn't recorded and is tried again next run. A store that says it's asked too often (429),
+ * or FAILED_IN_A_ROW, ends the run there.
  */
 export async function phonePhotos(heads: Pick<Photo, 'url' | 'width' | 'altered'>[], recordFile: string, d: PhoneDeps, o: { limit: number }): Promise<{ made: number; left: number; failed: string[] }> {
   const record: Record<string, number> = JSON.parse(await readFile(recordFile, 'utf8').catch(() => '{}'))
   const todo = [...new Set(heads.filter(wantsCopy).map(p => p.url))].filter(u => !(u in record))
+  const save = () => writeFile(recordFile, `${JSON.stringify(Object.fromEntries(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))), null, 2)}\n`)
   const failed: string[] = []
-  let made = 0
+  let made = 0, inARow = 0
   for (const url of todo.slice(0, Math.max(0, o.limit))) {
     try {
       record[url] = await d.putPhone(new URL(phoneOf(url)!).pathname.slice(1), await d.get(url))
+      await save()
       made++
+      inARow = 0
     } catch (err) {
       const why = (err as Error).message
       failed.push(`${url}: ${why.slice(0, 120)}`)
-      if (/\b429\b/.test(why)) break
+      if (/\b429\b/.test(why) || ++inARow === FAILED_IN_A_ROW) break
     }
   }
-  if (made) await writeFile(recordFile, `${JSON.stringify(Object.fromEntries(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))), null, 2)}\n`)
   return { made, left: todo.length - made - failed.length, failed }
 }

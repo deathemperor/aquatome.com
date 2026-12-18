@@ -380,7 +380,7 @@ if (cmd === 'photo-privacy') {
   // A phone's copy (800 px) of each fish page's head photo, the one the site shows there, each photo once.
   const { species } = await loadAll({ root: join(ROOT, 'content'), lang: 'vi', publicBuild: true })
   const r = await phonePhotos(species.flatMap(s => s.photos.slice(0, 1)), join(ROOT, 'engine-state', PHONE_PHOTOS_FILE), {
-    get: async u => { const res = await fetch(u, { headers: { 'user-agent': UA } }); if (!res.ok) throw new Error(`HTTP ${res.status}`); return new Uint8Array(await res.arrayBuffer()) },
+    get: async u => { const res = await fetch(u, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(60_000) }); if (!res.ok) throw new Error(`HTTP ${res.status}`); return new Uint8Array(await res.arrayBuffer()) },
     putPhone: media().putPhone,
   }, { limit: values.limit ? Number(values.limit) : 400 })
   console.log(`phone-photos: ${r.made} made, ${r.left} left for later, ${r.failed.length} failed`)
