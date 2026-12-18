@@ -15,6 +15,7 @@ screenshots (light, dark, the largest text) are checked against these before the
 - [The chat screen](chat.md) (iOS)
 - [Equipment confirmation card in Chat](chat-equipment-confirm.md) (iOS)
 - [v2's fish page](v2-fish-page.md) (iOS)
+- [The big title behind the clock](titles.md) (iOS)
 
 The mockups are HTML at iPhone 17 Pro size (402×874 points), with SF Symbols exported from macOS. Their text comes from
 the app's strings or is marked as a draft for the builder to word, and their content from the site's app index.
