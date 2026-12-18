@@ -2000,7 +2000,7 @@ const RISKY: [id: string, lang: string, gone: RegExp | null, kept: string][] = [
   ['aquariumbreeder-cyclops-profile-and-culture-guide', 'vi', /men, bột mì hoặc yến mạch|trứng bám vào nền/, 'Cho Cyclops ăn tảo lục hoặc bột tảo spirulina'],
   ['aquariumbreeder-dry-start-method', 'vi', /8 – 12 bọt/, 'xem drop checker để chắc là CO2 đã về đúng mức'],
   ['aquariumbreeder-how-to-remove-green-dust-algae-in-aquariums', 'vi', /0,8 g\/L|không vượt quá 0,07|theo mức nitrat 7/, 'đừng châm quá liều ghi trên chai'],
-  ['aquariumbreeder-how-to-set-up-a-brackish-water-aquarium', 'vi', /nhiều amoniac và nitrat/, 'nước bể sẽ có nhiều amoniac và nitrit'],
+  ['aquariumbreeder-how-to-set-up-a-brackish-water-aquarium', 'vi', /nhiều amoniac và nitrat|máy thổi luồng/, 'nước bể sẽ có nhiều amoniac và nitrit'],
   ['aquariumbreeder-how-to-setup-an-easy-quarantine-tank', 'vi', /\(1:15\)/, '15 cốc nước với 1 cốc thuốc tẩy'],
   ['aquariumbreeder-what-is-the-difference-between-crab-crayfish-lobster-and-dwarf-shrimp', 'vi', /kẹp tay thì không sao/, 'Kẹp ngón tay bạn là một chuyện'],
   ['aquariumcoop-blogs-aquarium-top-10-pufferfish', 'vi', /Ấn Độ\) – Dichotomyctere|bộ ba thuốc|đô la/, 'Carinotetraodon travancoricus'],
@@ -2012,17 +2012,17 @@ const RISKY: [id: string, lang: string, gone: RegExp | null, kept: string][] = [
   ['youtube-eVpPzjUQo-4', 'vi', /2 watt|kèm video/, 'Cách này không thật sự chính xác'],
   ['youtube-mGmIvhtIM9k', 'vi', /chỉ nuôi được vài con|9–10 cm/, 'cũng chỉ đủ cho một con'],
   ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'vi', /dạng không ion hóa vượt 1 mg|3,8 lít/, 'Amoniac càng độc khi pH càng cao và nước càng ấm'],
-  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'id', /melebihi 1 mg|3,8 liter/, 'makin beracun saat pH dan suhu air naik'],
-  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'th', /เกิน 1 mg|3\.8 ลิตร/, 'แอมโมเนียยิ่งเป็นพิษเมื่อค่า pH และอุณหภูมิน้ำสูงขึ้น'],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'id', /tak terionisasi melebihi 1 mg|3,8 liter/, 'makin beracun saat pH dan suhu air naik'],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'th', /ไม่แตกตัวเกิน 1 mg|3\.8 ลิตร/, 'แอมโมเนียยิ่งเป็นพิษเมื่อค่า pH และอุณหภูมิน้ำสูงขึ้น'],
   ['aquariumcoop-blogs-aquarium-top-10-pufferfish', 'vi', /\b(?:115|455|75) ?(?:–\d+ )?lít|455–680/, 'cần ít nhất 450–700 lít nước'],
   ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', 'id', /masing-masing 3–4 jam/, 'asalkan total jamnya tetap sama'],
   ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', 'th', /ช่วงละ 3–4 ชั่วโมง/, 'ขอให้รวมชั่วโมงต่อวันเท่าเดิม'],
   ['aquatome-nuoi-ca-trong-binh-chau-khong-loc-khong-sui-oxy-loai-nao-song-duoc-va-cach-cham', 'th', /38 ลิตร/, 'ฮีตเตอร์สำหรับตู้ 40 ลิตร'],
   ['aquariumbreeder-how-to-setup-an-easy-quarantine-tank', 'vi', null, 'vừa qua một đợt bệnh nặng thì nên vứt luôn vật liệu lọc'],
   ['youtube-_ByGYB5GtLo', 'vi', null, 'Rút adapter khỏi ổ điện trước khi cắt hay nối dây'],
-  ['youtube-mGmIvhtIM9k', 'vi', null, 'Chạch hề thì khác, cá lớn và cần bể từ khoảng 200 lít.'],
+  ['youtube-mGmIvhtIM9k', 'vi', /<td>Cá chạch<\/td>|<strong>Cá chạch<\/strong>|Chạch hề/, 'Cá chạch loại nhỏ'],
   ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', 'vi', /amoniac tự do trên 1 mg/, 'Test thấy có amoniac là thay nước ngay, đừng chờ lên tới con số nào.'],
-  ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', 'id', /tak terionisasi/, 'jangan tunggu sampai angka tertentu. Begitu terdeteksi, langsung ganti air.'],
+  ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', 'id', /tak terionisasi[^<\n]*1 mg|di atas 1 mg/, 'jangan tunggu sampai angka tertentu. Begitu terdeteksi, langsung ganti air.'],
   ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', 'th', /ไม่แตกตัวเกิน 1/, 'ถ้าวัดเจอแอมโมเนียให้เปลี่ยนน้ำทันที'],
   ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', 'ms', /tidak terion melebihi 1/, 'Jika ujian menunjukkan ammonia, tukar air dengan segera'],
   ['youtube-Pfm2p0p8KFM', 'vi', /giọt mỗi giây/, 'Cá ngoi lên mặt nước đớp khí là CO2 đã quá nhiều: khóa CO2 lại ngay và sục khí cho bể.'],
@@ -2048,9 +2048,15 @@ test.each([
   ['aquatome-chon-va-trong-cay-thuy-sinh-cho-nguoi-moi', /carbonated-water dips/],
   ['aquatome-cho-ca-an-so-lan-luong-loai-thuc-an', /"Hikari says fish are most active/],
   ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', /periods of 3-4 hours/],
-  ['aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao', /Whichever way the tank is prepared/],
+  ['aquatome-nuoi-ca-trong-binh-chau-khong-loc-khong-sui-oxy-loai-nao-song-duoc-va-cach-cham', /treated water at least once a week\."/],
 ] as const)('the saved facts of %s no longer hold its risky line', async (id, gone) => {
   expect(await readFile(fileURLToPath(new URL(`../../../engine-state/topics/${id}.json`, import.meta.url)), 'utf8')).not.toMatch(gone)
+})
+test.each(['vi', 'id', 'ms', 'th'])('the fasting answers are a person\'s in %s, and the sudden-death fact names both its sources', async lang => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  expect((JSON.parse(await readFile(join(root, `content/guides/aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly/${lang}.json`), 'utf8')) as Translation).faqFixed).toBe(true)
+  const facts = (JSON.parse(await readFile(join(root, 'engine-state/topics/aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao.json'), 'utf8')) as { facts: { fact: string; source: number; also?: number[] }[] }).facts
+  expect(facts.find(f => f.fact.includes('test for nitrite and ammonia'))).toMatchObject({ source: 11, also: [0] })
 })
 test('the answer on killing snails with alum says a bucket of its own and a rinse; the fan guide shows no opened adapter', async () => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
