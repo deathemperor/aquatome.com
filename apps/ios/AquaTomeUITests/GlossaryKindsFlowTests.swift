@@ -132,7 +132,10 @@ final class GlossaryKindsFlowTests: XCTestCase {
   func testAtTheLargestTextCardsAreOneAcrossAndTheStepsStacked() {
     let app = launch("-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
     open(app, "nen be", "Nền bể")
-    let cards = app.buttons.matching(identifier: "term-kind")
+    let cards = app.buttons.matching(identifier: "term-kind"), title = app.staticTexts["Các loại nền"], count = app.staticTexts["term-kinds-count"]
+    repeatUntil(count.exists && count.frame.maxY < app.frame.height * 0.6, times: 16) { drag(app) }
+    XCTAssertGreaterThan(count.frame.minY, title.frame.maxY - 1, "how many not under a heading that fills its line")
+    shot(app, "glossary-kinds-head-ax5")
     repeatUntil(cards.firstMatch.exists && cards.firstMatch.frame.minY < app.frame.height * 0.5, times: 16) { drag(app) }
     let a = cards.element(boundBy: 0), b = cards.element(boundBy: 1)
     XCTAssertGreaterThan(b.frame.minY, a.frame.maxY - 1, "the cards side by side at the largest text")
