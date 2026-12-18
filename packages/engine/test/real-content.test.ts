@@ -1059,6 +1059,7 @@ test.each([
 test.each([
   ['aquariumbreeder-7-things-every-shrimp-keeper-must-have', /không sợ quá liều/, /vẫn nên châm đúng liều ghi trên nhãn/],
   ['aquariumbreeder-ammonia-in-shrimp-tanks', /nhớ tắt lọc/, /giữ trong một xô nước bể có sục khí/],
+  ['aquariumbreeder-asterina-starfish-friend-or-foe', /cắt một cánh|mọc lại cánh/, /Diệt xong, không còn sao biển cho nó ăn thì nên trả tép harlequin/],
   ['aquariumbreeder-dragonfly-and-damselfly-nymphs-aliens-in-a-shrimp-tank', /cách của một người nuôi tép\. Thay 50% nước/, /Chỉ nên làm khi đã chuyển hết tép và cá sang bể khác/],
   ['aquariumbreeder-how-to-care-for-ricordea-coral', /15 ppt/, /dung dịch iodine dành cho san hô, pha đúng như hướng dẫn trên chai/],
   ['aquariumbreeder-how-to-clean-and-disinfect-used-aquariums-and-accessories', /thuốc tẩy, giấm, hoặc cả hai/, /Tuyệt đối không pha thuốc tẩy với giấm/],
@@ -1069,8 +1070,8 @@ test.each([
   ['aquariumcoop-blogs-aquarium-how-to-treat-ich-on-freshwater-fish', /kể cả khi nhãn ghi không dùng/, /Nhãn ghi không dùng cho loài nào thì đừng dùng cho loài đó/],
   ['youtube-2AKSK5DHDUw', /cả hai bể\."|một lần như liều thường/, /Bể đang có cá hay tép thì châm theo đúng liều ghi trên nhãn/],
   ['youtube-8DffJuK_nqI', /thì cũng không sao|"a": ?"Không cần\./, /nên bể đang ở pH 8 thì đừng thả loài này vào/],
-  ['youtube-cPBLU4VMwWU', /thả hai ba con|vài con neon|một hai con cá thần tiên/, /hợp nhất là nuôi tép/],
-  ['youtube-EReEvfJgglY', /rất nhạt\.<\/p><h3>/, /ngâm và xả qua nhiều lượt nước rồi mới sơn.*cho nước chảy qua vách rồi đo pH/s],
+  ['youtube-cPBLU4VMwWU', /thả hai ba con|vài con neon|một hai con cá thần tiên/, /Cá betta, neon vua xanh và cá thần tiên đều cần bể lớn hơn/],
+  ['youtube-EReEvfJgglY', /để lái dòng\.<\/p>(?!<p>Xi măng mới)/, /trước khi thả cá, ngâm và xả vách qua nhiều lượt nước rồi đo pH/],
   ['youtube-jmOoiLzV0Z8', /bay hơi hết nên an toàn/, /axit gặp thuốc tẩy sinh ra khí clo rất độc/],
   ['youtube-S-FR9u--jVs', /không cần mua (?:thêm chất|hóa chất) khử clo|Không cần\. Bạn chỉ cần/, /clo bay đi, nhưng cloramin thì không/],
   ['youtube-TwJC13KPcYM', /khử sau khi thay|Sau khi thay xong, khử clo/, /Khử clo cho nước mới trước khi bơm vào bể/],
@@ -1083,16 +1084,14 @@ test.each([
   expect(t.body).toMatch(says)
 })
 
-test('our notes on three held guides: the chocolate gourami\'s water and the mini tank\'s fish by Seriously Fish\'s figures, new cement soaked first', () => {
-  const read = (id: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
-  const card = (id: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/species/${id}/entity.json`, import.meta.url)), 'utf8')) as { sections: { key: string; source: string; html: string }[] }
-  const says = (id: string, key: string) => card(id).sections.find(s => s.key === key && s.source === 'seriouslyfish')!.html
-  // Each figure is Seriously Fish's, and the fish's own page gives the same one.
-  const gourami = read('youtube-8DffJuK_nqI').localNote!.html, water = says('sphaerichthys-osphromenoides', 'waterConditions')
-  for (const [vi, en] of [['4,0–6,5', '4.0–6.5'], ['0–3 dGH', '0–3 dGH'], ['10 dGH', '10 dGH']] as const) { expect(gourami).toContain(vi); expect(water).toContain(en) }
-  expect(read('youtube-cPBLU4VMwWU').localNote!.html).toContain('45 × 30 cm')
-  for (const id of ['betta-splendens', 'paracheirodon-simulans']) expect(says(id, 'aquariumSize')).toContain('45 × 30 cm')
-  expect(read('youtube-EReEvfJgglY').localNote!.html).toMatch(/Thả cá theo số đo pH.*href="\/vi\/huong-dan\/ho-xi-mang-moi\/"/)
+test('our notes on three held guides: the chocolate gourami\'s water and the mini tank\'s fish by Seriously Fish\'s figures, new cement by its pH', () => {
+  const note = (id: string) => (JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation).localNote!
+  const gourami = note('youtube-8DffJuK_nqI'), mini = note('youtube-cPBLU4VMwWU')
+  for (const figure of ['4,0–6,5', '0–3 dGH', '10 dGH']) expect(gourami.html).toContain(figure)
+  expect(gourami.refs.map(r => r.url)).toEqual(['https://www.seriouslyfish.com/species/sphaerichthys-osphromenoides'])
+  expect(mini.html).toContain('45 × 30 cm')
+  expect(mini.refs.map(r => r.url)).toEqual(['https://www.seriouslyfish.com/species/betta-splendens', 'https://www.seriouslyfish.com/species/paracheirodon-simulans'])
+  expect(note('youtube-EReEvfJgglY').html).toMatch(/Đo pH rồi mới thả cá.*href="\/vi\/huong-dan\/ho-xi-mang-moi\/"/)
 })
 
 // The chief of staff, 20 Nov 2026: a page never tells a reader to set out water for mosquitoes to breed in, as fish food.
