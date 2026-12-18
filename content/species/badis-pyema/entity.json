@@ -144,7 +144,8 @@
       "key": "waterConditions",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/badis-pyema",
-      "html": "<p>Temperature: This species is subject to seasonal temperature fluctuations in nature and is comfortable between 15–25°C with even greater extremes being tolerated for short periods. In many countries/well-insulated homes it can therefore be maintained without artificial heating year-round.</p><p>Temperatures towards the upper end of this range are known to stimulate spawning activity, meaning a heater will be required if you want to breed the fish outside of spring and summer months. Set it to around 20–24°C for long-term care and breeding.</p><p>pH: Prefers neutral to slightly alkaline water with a value between 6.5–7.5.</p><p>Hardness: The water in northern Myanmar is typically soft despite the relatively high pH so aim for somewhere within the range 1–5 dGH.</p>"
+      "html": "<p>Temperature: This species is subject to seasonal temperature fluctuations in nature and is comfortable between 15–25°C with even greater extremes being tolerated for short periods.</p><p>Temperatures towards the upper end of this range are known to stimulate spawning activity, meaning a heater will be required if you want to breed the fish while the water is cool. Set it to around 20–24°C for long-term care and breeding.</p><p>pH: Prefers neutral to slightly alkaline water with a value between 6.5–7.5.</p><p>Hardness: The water in northern Myanmar is typically soft despite the relatively high pH so aim for somewhere within the range 1–5 dGH.</p>",
+      "fixed": true
     },
     {
       "key": "diet",
