@@ -18,23 +18,29 @@ if [ -n "$shared" ] && [ -f "$shared/checks.lock" ] && [ ! -L "$lock" ]; then ln
 back=$(mktemp "$HOME/.cache/aquatome/checks-back.XXXXXX") || exit 70
 # Its place among the waiting runs (next-turn.py, ask): a file this script has open, so it's held while this or its lockf
 # waits, and let go however they end. With none (no python3), it goes in the lock's own order.
+# The file is tried in a shell of its own first: where it can't be written, `exec 9>` would end this one.
 waiting=$HOME/.cache/aquatome/checks.waiting
-mkdir -p "$waiting" && exec 9>"$waiting/.$$"
-place=$(python3 "$here/next-turn.py" --ask checks "$waiting/.$$" 2>/dev/null)
+place=
+if mkdir -p "$waiting" && (: >"$waiting/.$$"); then
+  exec 9>"$waiting/.$$"
+  place=$(python3 "$here/next-turn.py" --ask checks "$waiting/.$$")
+fi 2>/dev/null
 trap 'rm -f "$back" "$waiting/.$$" "$waiting/${place:-.$$}"' EXIT
 said=
 while :; do
   : >"$back"
-  # Under the lock: a run that steps back writes why into $back and gives up the turn. Named by its pid or its lockf's
-  # ($PPID there, the one ps shows waiting), it goes, its place closed first, so nothing its command leaves running has it
-  # (closed in the same exec, bash 3.2 hands the command a copy).
+  # Under the lock: a run that steps back writes whom for into $back and gives up the turn. Named by its pid or its
+  # lockf's ($PPID there, the one ps shows waiting), it goes, its place closed first, so nothing its command leaves running
+  # has it (closed in the same exec, bash 3.2 hands the command a copy). The place goes by the environment and --kept keeps
+  # its arguments: a merge under a waiting run leaves this loop with another copy's next-turn.py, and the two must still
+  # know the run a turn is kept for, or it steps back for itself and everyone waits.
   lockf -k "$HOME/.cache/aquatome/checks.lock" sh -c \
-    'python3 "$1/next-turn.py" --kept checks "$5" "$2,$PPID" "$PWD $3" >"$4" 2>/dev/null && exit 0; : >"$4"; shift 5; exec 9>&-; exec "$@"' \
+    'AQ_CHECKS_PLACE="$5" python3 "$1/next-turn.py" --kept checks "$2,$PPID" "$PWD $3" >"$4" 2>/dev/null && exit 0; : >"$4"; shift 5; exec 9>&-; exec "$@"' \
     sh "$here" "$$" "$*" "$back" "$place" "$@"
   status=$?
   [ -s "$back" ] || exit "$status"
-  why=$(cat "$back")
-  [ "$why" = "$said" ] || echo "checks.sh: $why" >&2
-  said=$why
-  sleep "${CHECKS_NEXT_PAUSE:-10}"
+  who=$(cat "$back")
+  [ "$who" = "$said" ] || echo "checks.sh: the next turn is kept for $who: this one steps back until it has had it" >&2
+  said=$who
+  sleep "${CHECKS_NEXT_PAUSE:-10}" 9>&- # without the place, which it would hold on to after a run stopped here
 done

@@ -12,9 +12,10 @@ flows the next turns, ahead of two engine cycles, main's job and a lead's run, a
 
 For scripts/checks.sh, whose runs keep their place while they wait:
 scripts/next-turn.py --ask checks <a file it has open as descriptor 9>: gives the run its place, and prints its name
-scripts/next-turn.py --kept checks <its place> <pid,...> <its folder and command>: for the run at the front. Prints why it
-steps back, for the turn's keeper or a run that asked before it, and exits 0; exits 1 when it goes, giving its place up and
-taking the turn kept for it (any of its pids named counts).
+scripts/next-turn.py --kept checks <pid,...> <its folder and command>: for the run at the front, its place in AQ_CHECKS_PLACE.
+Prints whom it steps back for, the run the turn is kept for or one that asked before it, and exits 0; exits 1 when it goes,
+giving its place up and taking the turn kept for it (any of its pids named counts). A run whose checks.sh is an older copy
+names no place and steps back only for a kept turn.
 """
 import contextlib
 import fcntl
@@ -122,12 +123,12 @@ def keep(args):
 
 def main():
     if sys.argv[1:2] == ["--kept"]:
-        queue, name, pids = sys.argv[2:5]
-        who, mine = kept_for(queue, {int(p) for p in pids.split(",") if p.isdigit()}, " ".join(sys.argv[5:]))
+        (queue, pids), name = sys.argv[2:4], os.environ.get("AQ_CHECKS_PLACE")
+        who, mine = kept_for(queue, {int(p) for p in pids.split(",") if p.isdigit()}, " ".join(sys.argv[4:]))
         if who:
-            print(f"the chief of staff kept the next turn for {who}: this one steps back until it has had it")
+            print(who)
         elif name and not mine and asked_before(queue, name):
-            print("a run that asked before this one still waits: this one steps back")
+            print("a run that asked before this one")
         else:
             if name:
                 with contextlib.suppress(OSError):

@@ -1,9 +1,9 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
-import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test } from 'vitest'
 import { slow } from '@aq/schema/test-time'
 
 // A run waiting in the checks queue (scripts/checks.sh) keeps its place while the chief of staff keeps a turn for another
@@ -20,9 +20,13 @@ const hasLockf = spawnSync('sh', ['-c', 'command -v lockf']).status === 0
 const until = async (ok: () => boolean) => { while (!ok()) await new Promise(r => setTimeout(r, 25)) }
 const BACK = 'steps back'
 
+const homes: string[] = []
+afterEach(() => { for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true }) })
+
 /** A queue of its own (HOME), its turn taken until `release`. */
 async function queue() {
   const dir = mkdtempSync(join(tmpdir(), 'aq-checks-')), state = join(dir, '.cache/aquatome')
+  homes.push(dir)
   const env = { ...process.env, HOME: dir, AQ_SHARED_LOCKS: '' }
   const lines = (file: string) => (existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n').filter(Boolean) : [])
   const order = () => lines(join(dir, 'order'))
@@ -65,7 +69,7 @@ describe.skipIf(!hasLockf)('a waiting run keeps its place', () => {
     expect(await Promise.all([one, two, three, kept].map(r => r.end))).toEqual([0, 0, 0, 0])
     expect(q.order()).toEqual(['kept-run', 'one', 'two', 'three'])
     expect(q.places()).toEqual([])
-    expect(one.said()).toContain('checks.sh: the chief of staff kept the next turn for kept-run: this one steps back until it has had it')
+    expect(one.said()).toContain('checks.sh: the next turn is kept for kept-run: this one steps back until it has had it')
   }, slow(60_000))
 
   test('a kept turn that lapses unused gives the run it was for no head start', async () => {
@@ -94,6 +98,39 @@ describe.skipIf(!hasLockf)('a waiting run keeps its place', () => {
     expect(q.order().filter(w => w.startsWith('new'))).toEqual(['new-1', 'new-2', 'new-3'])
     expect(q.order()).toHaveLength(6)
     expect(q.places()).toEqual([])
+  }, slow(60_000))
+
+  // A run reads checks.sh once and next-turn.py at each turn, so a merge or a checkout under a waiting run pairs one copy's
+  // script with the other's next-turn.py. A kept run that isn't known by the pair steps back for itself, and everyone with it.
+  const PAIRS: [string, string, string][] = [['an older', OLD_CHECKS, CHECKS], ['a newer', CHECKS, OLD_CHECKS]]
+  test.each(PAIRS.flatMap(p => (['pid', 'word'] as const).map(by => [...p, by] as const)))('%s script whose next-turn.py changed while it waited still takes the turn kept for it', async (_, from, to, by) => {
+    const q = await queue()
+    const own = join(q.dir, 'scripts'), copy = join(own, 'checks.sh'), nextTurn = (checks: string) => copyFileSync(join(dirname(checks), 'next-turn.py'), join(own, 'next-turn.py'))
+    mkdirSync(own)
+    copyFileSync(from, copy)
+    nextTurn(from)
+    const one = await q.run('one')
+    const kept = await q.run('kept-run', { copy })
+    nextTurn(to)
+    q.keep(by === 'pid' ? String(kept.p.pid) : 'kept-run')
+    q.release()
+    expect(await Promise.all([one.end, kept.end])).toEqual([0, 0])
+    expect(q.order()).toEqual(['kept-run', 'one'])
+    expect(q.places()).toEqual([])
+  }, slow(60_000))
+
+  test('an older script with the newer next-turn.py beside it has no place, and steps back for no one else\'s', async () => {
+    const q = await queue()
+    const own = join(q.dir, 'scripts')
+    mkdirSync(own)
+    copyFileSync(OLD_CHECKS, join(own, 'checks.sh'))
+    copyFileSync(join(ROOT, 'scripts/next-turn.py'), join(own, 'next-turn.py'))
+    const old = await q.run('old', { copy: join(own, 'checks.sh') })
+    const one = await q.run('one')
+    q.release()
+    expect(await Promise.all([old.end, one.end])).toEqual([0, 0])
+    expect(q.order()).toEqual(['old', 'one'])
+    expect(old.said()).toBe('')
   }, slow(60_000))
 })
 
@@ -125,6 +162,21 @@ describe.skipIf(!hasLockf)('no place outlives its run, which would hold up every
     expect(q.places()).toEqual([])
   }, slow(60_000))
 
+  test('a run stopped while it steps back gives its place up at once, not when its pause ends', async () => {
+    const q = await queue()
+    const stopped = await q.run('stopped', { pause: 20 })
+    q.keep('kept-run')
+    q.release()
+    await stopped.says(BACK)
+    expect(q.places()).toHaveLength(1)
+    q.keep('kept-run', -1)
+    stopped.p.kill('SIGKILL')
+    const next = await q.run('next', { waits: false })
+    expect(await next.end).toBe(0)
+    expect(next.said()).toBe('')
+    expect(q.places()).toEqual([])
+  }, slow(60_000))
+
   test('a run that has had its turn has no place left, whatever its command leaves running', async () => {
     const q = await queue()
     const one = await q.run('one', { then: `sleep 600 >/dev/null 2>&1 & echo $! > "${q.dir}/left"` })
@@ -152,6 +204,18 @@ describe.skipIf(!hasLockf)('no place outlives its run, which would hold up every
     expect(await Promise.all([one.end, two.end])).toEqual([0, 0])
     expect(q.order()).toEqual(['one', 'two'])
     expect(q.places()).toEqual(['1-1'])
+  }, slow(60_000))
+
+  test.each([['the folder of places can\'t be written', 'folder'], ['a file stands where it should be', 'file']])('when %s, a run goes in the lock\'s own order', async (_, what) => {
+    const q = await queue()
+    const waiting = join(q.state, 'checks.waiting')
+    rmSync(waiting, { recursive: true, force: true })
+    if (what === 'folder') mkdirSync(waiting, { mode: 0o555 })
+    else writeFileSync(waiting, '')
+    const runs = [await q.run('one'), await q.run('two')]
+    q.release()
+    expect(await Promise.all(runs.map(r => r.end))).toEqual([0, 0])
+    expect(q.order()).toEqual(['one', 'two'])
   }, slow(60_000))
 
   test('with no turn kept, the runs go first come, first served, and no one steps back', async () => {
