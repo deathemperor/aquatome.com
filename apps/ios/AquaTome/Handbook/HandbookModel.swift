@@ -532,6 +532,7 @@ final class HandbookModel {
       if args.contains("-kit") { items += HandbookIndex.fixtureKits }
       // `-crab`: a crab among the fish pages, as the site lists about 90 that aren't fish (`fixtureCrab`).
       if args.contains("-crab") { items.append(HandbookIndex.fixtureCrab) }
+      if args.contains("-glossary-related") { items += HandbookIndex.fixtureRelatedTerms }
       if args.contains("-tank-sea-slug") {
         items.append(.init(kind: .fish, contentId: "costasiella-kuroshimae", name: "Sên biển cừu lá",
                            path: "/vi/ca/sen-bien-cuu-la/", group: "other", tax: ["", "Costasiellidae", "Costasiella"]))
@@ -622,6 +623,7 @@ final class HandbookModel {
         : launch.contains("-long-part") ? HandbookIndex.fixturePagesWithLongParts
         : launch.contains("-long-guide") ? HandbookIndex.fixturePagesWithALongGuide
         : launch.contains("-lead-in-gallery") ? HandbookIndex.fixturePagesLeadInGallery
+        : launch.contains("-glossary-related") ? HandbookIndex.fixturePagesWithRelatedTerms
         : launch.contains("-crab") ? HandbookIndex.fixturePagesWithACrab : HandbookIndex.fixturePages
       // `-slow-pages`: a page that takes its time to be read.
       let slow = launch.contains("-slow-pages")
@@ -769,6 +771,36 @@ extension HandbookIndex {
           of: "symphysodon-aequifasciatus",
           card: .init(tempC: .init(min: 28, max: 30), ph: .init(min: 5.5, max: 7), sizeCm: 15, tankCm: 120, difficulty: 7)),
   ]
+
+  /// UI tests' related glossary terms (`-glossary-related`): two terms with published definitions (one wrapping to two
+  /// lines, one short) and one without a definition linked from `Đệm pH`'s `Xem thêm` panel.
+  static let fixtureRelatedTerms: [Item] = [
+    Item(kind: .glossary, name: "Độ kiềm", path: "/vi/thuat-ngu/do-kiem/",
+         definition: "Khả năng trung hòa axit của nước, giúp pH trong bể không tụt đột ngột khi có thêm axit hoặc tanin."),
+    Item(kind: .glossary, name: "Lũa", path: "/vi/thuat-ngu/lua/",
+         definition: "Gỗ tự nhiên dùng tạo bố cục, buộc rêu và rỉ tanin."),
+    Item(kind: .glossary, name: "GH", path: "/vi/thuat-ngu/gh/"),
+  ]
+  static let fixturePagesWithRelatedTerms: Data = {
+    var all = try! JSONSerialization.jsonObject(with: fixturePages) as! [String: Any]
+    var pages = all["pages"] as! [String: [String: Any]]
+    let path = "/vi/thuat-ngu/dem-ph/"
+    var blocks = pages[path]!["blocks"] as! [[String: Any]]
+    blocks.append(["t": "pages", "title": "Xem thêm", "paths": fixtureRelatedTerms.map(\.path)])
+    pages[path]!["blocks"] = blocks
+    let en = [
+      "/vi/thuat-ngu/do-kiem/": "Tiếng Anh: Alkalinity",
+      "/vi/thuat-ngu/lua/": "Tiếng Anh: Driftwood",
+      "/vi/thuat-ngu/gh/": "Tiếng Anh: General Hardness",
+    ]
+    for term in fixtureRelatedTerms {
+      var termBlocks: [[String: Any]] = [["t": "p", "c": [en[term.path] ?? ""]]]
+      if let definition = term.definition { termBlocks.append(["t": "p", "c": [definition]]) }
+      pages[term.path] = ["v": 1, "kind": "glossary", "path": term.path, "title": term.name, "blocks": termBlocks]
+    }
+    all["pages"] = pages
+    return try! JSONSerialization.data(withJSONObject: all)
+  }()
 
   /// UI tests' crab among the fish pages (`-crab`; the owner's report of 15 Nov, the fiddler crab's page): its order a
   /// crab's, and the neon's page under its address and name (`fixturePagesWithACrab`).

@@ -116,7 +116,7 @@ struct BrowseView: View {
     case .latest:
       LatestList()
     case let .pages(title, paths):
-      List(paths.compactMap(handbook.item(at:))) { Row(item: $0) }
+      List(paths.compactMap(handbook.item(at:))) { Row(item: $0, showTermDefinition: true) }
         .modifier(ClearUnderLargeTitle(ground: Color(.systemGroupedBackground)))
         .navigationTitle(title)
     case .glossary:
