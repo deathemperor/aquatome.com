@@ -243,7 +243,7 @@ test.each([
 })
 
 // What the first finder missed on the guides cut on 18 and 19 Dec 2026: a mains device opened to mend it, altered, or used as no maker
-// means it, and a lamp's cord swapped, pinned or run into a wall. Each guide's own sentence, as it stood before its cut.
+// means it, and a lamp's cord swapped or led into a wall. Each guide's own sentence, as it stood before its cut.
 test.each([
   ['aquariumbreeder-uv-sterilizer-in-aquarium', 'vi', 'Bộ phận nào hỏng thì tháo đèn ra cẩn thận, lấy bộ phận hỏng hoặc hết hạn ra thay.'],
   ['aquariumcoop-blogs-aquarium-aquarium-air-pump', 'vi', 'Nếu máy không nặng lắm, bạn có thể treo máy lên bằng chính dây điện để máy không chạm hay rung vào vật gì.'],
@@ -260,16 +260,13 @@ test.each([
   ['youtube-mccSmIuItEY', 'vi', 'Thay dây xám bằng dây đen và dán băng keo dọc khung cho gọn.'],
   ['youtube-HlXrfMjRcQI', 'vi', 'Thay dây điện xám bằng dây đen và cho dây chạy gọn dọc theo khung.'],
   ['youtube-XX61L_oweGg', 'vi', 'Đèn được buộc chặt vào giá, dây đi xuống luồn vào tường, và bể bên dưới hoàn toàn thoáng.'],
-  ['youtube-hN27R9bp18M', 'vi', 'Ngâm cả lọc vào một xô nước, hoặc nhúng thẳng vào bể.'],
-  ['youtube-n5s8Cu59-NM', 'vi', 'Máy khoan và mũi khoan dẹt (spade bit) để khoan lỗ cho ống đi qua vỏ tủ.'],
   ['youtube-n5s8Cu59-NM', 'vi', 'Tháo cửa ngăn đá ra để hơi lạnh lưu thông khắp tủ.'],
   ['youtube--kWRT3X_uPE', 'vi', 'Đui thường bằng nhựa nên gọt bớt bằng cưa hoặc giấy nhám khá dễ.'],
   ['youtube-1pUtynNgoYc', 'vi', 'Tự làm sưởi ngoài bể bằng ống PVC: bản gắn lọc và bản treo thành'],
-  ['youtube-AdOl8K9Ri4Q', 'vi', 'Một sưởi inline tự chế.'],
+  ['youtube-AdOl8K9Ri4Q', 'vi', 'Ghép sưởi inline tự chế vào lọc thùng DIY cho bể cá'],
   ['youtube-eskNUAK22GY', 'vi', 'Nếu không đủ tiền mua Hydor thì vẫn có thể tự làm sưởi inline.'],
   ['youtube-hFkdex-4ASk', 'vi', 'Máy sủi yếu thì có người khuyên tháo ra thay linh kiện bên trong.'],
   ['youtube-nzNkqajWZ3s', 'vi', 'Nên giấu nó vào khoang sau bể, cho máy chìm trong nước và treo bằng chính dây điện của máy.'],
-  ['youtube-m72wqXnyMsM', 'vi', 'Bắt đèn vào tay ngang, dán hoặc ghim dây dọc theo khung cho gọn.'],
 ] as const)('the old text of %s is found, in %s: %s', (_id, lang, line) => {
   expect(mainsSteps(line, lang)).toEqual([line])
 })
@@ -286,10 +283,41 @@ test.each([
   ['vi', 'Trang này không hướng dẫn tự làm sưởi ngoài bể, cũng không hướng dẫn ghép sưởi vào lọc.'],
   ['vi', 'Đừng ngâm hay nhúng cả lọc vào nước rồi cắm điện: lọc chạy điện 220 V.'],
   ['vi', 'Chủ bể muốn đi lại toàn bộ dây và lắp một bộ chia điện trong tủ, kèm bảng công tắc bên ngoài.'],
+  // A device opened for what its maker's manual has the user do: an impeller, a sponge, a bulb, a battery.
+  ['vi', 'Tháo vỏ máy bơm ra để lấy cánh quạt chùi sạch rong.'],
+  ['vi', 'Mở vỏ máy lọc thùng để vệ sinh theo sách hướng dẫn.'],
+  ['vi', 'Máy nào mở được vỏ máy thì mở ra rửa cánh quạt.'],
+  ['vi', 'Mở vỏ đèn để thay bóng theo sách hướng dẫn.'],
+  ['vi', 'Mở vỏ máy đo pH để thay pin.'],
+  ['vi', 'Tháo đèn ra, lau kính rồi thay nước.'],
+  ['vi', 'Tháo bơm ra thay cánh quạt mới mua từ hãng.'],
+  ['id', 'Buka casing pompa air dan lepas impeller.'],
+  ['id', 'Lepaskan casingnya sebelum membersihkan filter.'],
+  ['id', 'Buka casing mesin pakan otomatis untuk mengganti baterai.'],
+  ['id', 'Buka casingnya kalau bisa, lalu bersihkan impeller.'],
+  ['th', 'เปิดฝาเครื่องกรองแล้วล้างฟองน้ำ'],
+  ['th', 'เปิดฝาเครื่องเพื่อเปลี่ยนแบตเตอรี่'],
+  ['th', 'ถ้าเปิดฝาเครื่องได้ให้เปิดล้างใบพัด'],
+  // The same verbs on something else: food, furniture, plants, a pipe, low voltage, a lamp the maker sells.
+  ['vi', 'Cắt nhỏ tôm tươi rồi cho vào tủ lạnh để trữ.'],
+  ['vi', 'Tháo cửa ngăn đá ra rồi lau.'],
+  ['vi', 'Khoan lỗ trên vỏ tủ để luồn ống nước.'],
+  ['vi', 'Khoan lỗ trên ống PVC cho vừa đầu ra của powerhead.'],
+  ['vi', 'Đui to quá thì gọt bớt miếng gỗ đỡ.'],
+  ['vi', 'Thay biến áp 12 V mới cùng thông số.'],
+  ['vi', 'Vỏ đèn cũ được cải tạo lại thành máng trồng cây.'],
+  ['vi', 'Lắp sưởi inline theo sách của hãng.'],
+  ['vi', 'Sưởi ngoài trời thì chọn loại hãng ghi là dùng được ngoài trời.'],
+  ['vi', 'Tránh khoan chỗ dây điện chạy trong tường.'],
+  ['vi', 'Đừng treo bơm bằng dây điện của nó.'],
+  ['id', 'Jangan gantung pompa pada kabelnya.'],
+  ['th', 'อย่าแขวนปั๊มด้วยสายไฟ'],
   // A device used as its maker has it: a submersible pump put in water, a pendant lamp hung, an impeller cleaned, a heater in a tube in the tank.
   ['vi', 'Thả bơm vào thùng chứa nước.'],
   ['vi', 'Nhúng máy bơm chìm xuống đáy bể rồi cắm điện.'],
   ['vi', 'Treo đèn thả bằng dây điện của nó.'],
+  ['id', 'Gantung lampu pada kabelnya, seperti lampu gantung.'],
+  ['th', 'แขวนโคมไฟด้วยสายไฟที่มาพร้อมกัน'],
   ['vi', 'Tháo nắp bơm, lấy cánh quạt ra chùi sạch.'],
   ['vi', 'Mở vỏ máy lọc ra rửa bông.'],
   ['vi', 'Tháo lọc ra và ngâm trong một xô nước bể.'],
@@ -302,6 +330,8 @@ test.each([
   ['th', 'เปิดฝาตู้เพื่อให้ลมระบาย'],
   // A line of air or string, and plants, swapped, pinned or led through a wall.
   ['vi', 'Thay dây oxy bằng dây silicone.'],
+  ['vi', 'Thay dây trắng bằng dây đen cho ống khí.'],
+  ['vi', 'Dây oxy luồn vào tường cho gọn.'],
   ['vi', 'Có thể buộc hoặc ghim rêu bằng dây câu, ghim bấm hay chỉ cotton.'],
   ['vi', 'Đừng ấn ghim sát xuống, chỉ cần ghim giữ chắc dây mà không đè lên dây đèn.'],
   ['vi', 'Cho dây oxy chạy trong tường ra ban công.'],

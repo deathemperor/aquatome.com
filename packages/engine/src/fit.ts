@@ -44,7 +44,7 @@ export const FIT_TITLE: Record<FitCheck, string> = {
   'dose-conflict': 'The same treatment, for the same thing, dosed differently on another page',
   'dose-caution': 'A dose without the caution its source gives for shrimp or other sensitive animals',
   lethal: 'A test\'s lethal level (LC50, LD50), which a reader can\'t act on and may take for what an animal stands',
-  mains: 'A step that has the reader work on mains power, or take a mains device apart',
+  mains: 'A step that has the reader work on mains power, or open, alter or misuse a mains device',
 }
 /** The same, as the owner's daily report shows them. */
 export const FIT_LABEL_VI: Record<FitCheck, string> = {
@@ -63,7 +63,7 @@ export const FIT_LABEL_VI: Record<FitCheck, string> = {
   'dose-conflict': 'Cùng một cách trị mà trang này liều khác trang kia',
   'dose-caution': 'Liều thiếu lời dặn cho tép và con vật nhạy',
   lethal: 'Mức gây chết trong thí nghiệm (LC50, LD50), người đọc dễ hiểu nhầm là mức con vật chịu được',
-  mains: 'Bước để người đọc tự đấu điện 220 V hay tháo máy cắm điện',
+  mains: 'Bước để người đọc tự đấu điện 220 V, hay tháo, chế lại hoặc dùng sai máy cắm điện',
 }
 export type FitFinding = { check: FitCheck; part: string; quote: string; why: string; product?: string; fix?: string; by: 'rule' | 'model' }
 /** A dose as a page states it. A figure in here is on the page: keepDoses drops one whose figures aren't in its quote. */
