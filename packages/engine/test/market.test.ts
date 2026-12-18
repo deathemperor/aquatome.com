@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -73,4 +73,20 @@ test('how keepers here treat new fish that look healthy reaches the writer on ne
   expect(marketFor('vi', 'Ich-X', ['ich'])).not.toContain('chỉ cách ly')
   expect(marketFor('vi', 'Hikari', ['cyanobacteria'])).not.toContain('chỉ cách ly')
   expect(marketFor('id', 'Ich-X', ['quarantine'])).not.toContain('chỉ cách ly')
+})
+
+// The kit list under a video offers each product with a shop search. 24 guides' lists named one of these on 18 Dec 2026
+// (Ich-X, Maracyn, ParaCleanse, Easy Green, Easy Carbo, Wonder Shell). The engine leaves them out as it reads a video's kit
+// (video-items.ts), so no new guide can fail this.
+test('no video guide\'s kit list offers a product hard to find here', async () => {
+  const guides = join(ROOT, 'content/guides')
+  const offered: string[] = []
+  let lists = 0
+  for (const id of (await readdir(guides)).filter(x => x.startsWith('youtube-'))) {
+    const { video } = JSON.parse(await readFile(join(guides, id, 'entity.json'), 'utf8')) as { video?: { gear?: { brand?: string; model?: string }[] } }
+    if (video?.gear?.length) lists++
+    for (const g of video?.gear ?? []) if (hardProducts('vi', `${g.brand ?? ''} ${g.model ?? ''}`).length) offered.push(`${id}: ${g.brand} ${g.model ?? ''}`.trim())
+  }
+  expect(lists).toBeGreaterThan(500)
+  expect(offered).toEqual([])
 })

@@ -1,10 +1,8 @@
-import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
 import type { Llm } from '../src/claude'
-import { hardProducts } from '../src/market'
 import { backfillVideoItems, extractVideoItems, matchTaxon, type Gear } from '../src/video-items'
 import { candidates } from '../src/wanted'
 
@@ -58,22 +56,9 @@ test('matchTaxon: exact name, a genus page for "sp.", the single variety page; s
 })
 
 // The owner, 7 Nov 2026: "The mention of US med is so irrelevant here." The kit list under a video offers each product with a
-// shop search, so it names none the market table calls hard to find here. 24 guides' lists did on 18 Dec 2026 (Ich-X,
-// Maracyn, ParaCleanse, Easy Green, Easy Carbo, Wonder Shell).
+// shop search, so it names none the market table calls hard to find here (market.test.ts reads every guide's list).
 test('a video\'s kit leaves out a product hard to find here, and keeps the rest', async () => {
   const gear: Gear[] = [{ category: 'khac', brand: 'Aquarium Solutions', model: 'Ich-X', t: 10 }, { category: 'khac', brand: 'Maracyn', t: 20 }, { category: 'khac', brand: 'Easy Green', model: 'Easy Green' }, { category: 'khac', brand: 'Seachem', model: 'Flourish Excel', t: 30 }, { category: 'loc', brand: 'Sunsun', model: 'HBL-802', t: 40 }]
   const r = await extractVideoItems(async <T,>() => ({ taxa: [], gear }) as T, { title: 'T', channel: 'C', description: '', chapters: [] }, '', kit)
   expect(r.gear.map(g => g.model)).toEqual(['Flourish Excel', 'HBL-802'])
-})
-test('no video guide\'s kit list offers a product hard to find here', async () => {
-  const guides = fileURLToPath(new URL('../../../content/guides', import.meta.url))
-  const offered: string[] = []
-  let lists = 0
-  for (const id of (await readdir(guides)).filter(x => x.startsWith('youtube-'))) {
-    const { video } = JSON.parse(await readFile(join(guides, id, 'entity.json'), 'utf8')) as { video?: { gear?: Gear[] } }
-    if (video?.gear?.length) lists++
-    for (const g of video?.gear ?? []) if (hardProducts('vi', `${g.brand ?? ''} ${g.model ?? ''}`).length) offered.push(`${id}: ${g.brand} ${g.model ?? ''}`.trim())
-  }
-  expect(lists).toBeGreaterThan(500)
-  expect(offered).toEqual([])
 })
