@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, overItsGround, shownWhole, test } from './fixtures'
+import { expect, overItsGround, PICTURE, shownWhole, test } from './fixtures'
 import { LIVE } from './pages'
 
 // Where a fish's frame would cut the fish (its box: image-geometry.ts subjectFrame), the crop moves onto it, or the photo
@@ -86,5 +86,7 @@ test('a photo row\'s thumbnail keeps the whole fish: the crop moved onto it, or 
     const b = (await a.boundingBox())!
     expect(Math.abs(b.width / b.height - 4 / 3), 'a thumbnail out of the row\'s shape').toBeLessThan(0.02)
   }
+  // The ground is no second picture to the checks of what a page shows.
+  for (const photo of ['Breed4', 'Breed5', 'Breed6']) await expect(thumb(photo).locator(PICTURE)).toHaveCount(1)
   expect(errors).toEqual([])
 })
