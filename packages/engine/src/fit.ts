@@ -117,18 +117,19 @@ const VIDEO_NOTE = ` On a guide written from the video above it: the video's bui
  * staff, 19 Dec 2026): a line mended by hand says what one tank had, or what its keeper did, as done and not as advice. The
  * checklist's own list names those words as a fault, and marked them on 26 guides. It frees the form, not the sentence.
  * `keeper`: the guide names its keeper in full somewhere, so "người nuôi" alone after that is the same person; in a guide that
- * never does, it's somebody the reader doesn't know. For whoever checks a guide, not for its writer (checklistLines).
+ * never does, it's somebody the reader doesn't know. For the check's read of a guide (readFit), not for its writer, who names
+ * the tank's size ("Ví dụ, một bể dài 45 cm…") and nobody in the video: the list they're told (checklistLines) is the stricter.
  */
-const formNote = (keeper: boolean) => ` On such a guide, whatever the list above says of words like them, these are this handbook's own form and no finding by themselves: "bể trong bài" for the tank in the video, with a word or two in between too ("bể nhỏ trong bài", "bể suối trong bài"), "bát trong bài" for a bowl ("bát thủy tinh trong bài"), "hồ trong bài" for a pond, and "người nuôi trong bài" for its keeper${keeper ? ', then "người nuôi" alone wherever it comes after that' : ''}. The line says what that one tank had, what was done in it, or what its keeper did, saw or advises ("Trong tháng đầu sau khi set, bể trong bài chỉ được thay nước một hai lần", "Người nuôi trong bài tránh lót lớp cát mịn dày"). The form is free, not the sentence: one that takes it that the reader saw the video, or an earlier one ("Như đã thấy, bể trong bài…", "Bể trong bài đã có nền từ tập trước"), is still a finding, and so is anything else in it that this checklist names.`
+const formNote = (keeper: boolean) => ` On such a guide these names, and only these, are this handbook's own form and no finding by themselves, though the list above has some of them: "bể trong bài" for the tank in the video, with a word or two in between too ("bể nhỏ trong bài", "bể suối trong bài"); "bát trong bài" for a bowl ("bát thủy tinh trong bài"); "hồ trong bài" for a pond; and "người nuôi trong bài" for its keeper${keeper ? ', then "người nuôi" alone anywhere after the guide has first named its keeper in full' : ''}. Any other name for its keeper ("người set bể", "người làm hồ") is still a finding, and any other thing "trong bài" (a filter, a lamp, a jar) is judged by the list above. The line says what that one tank had, what was done in it, or what its keeper did, saw or advises ("Trong tháng đầu sau khi set, bể trong bài chỉ được thay nước một hai lần", "Người nuôi trong bài tránh lót lớp cát mịn dày"). The form is free, not the sentence: one that takes it that the reader saw the video, or an earlier one ("Như đã thấy, bể trong bài…", "Bể trong bài đã có nền từ tập trước"), is still a finding, and so is anything else in it that this checklist names.`
 /**
  * Leaves and wood keepers in Vietnam don't buy or gather (the Writing Lead, 14 Nov 2026): Vietnamese pages only, as it
  * names Vietnam (Astra's read). It names nothing to use instead: a writer that took "lá bàng" from the finding would say
  * what the source didn't (the Writing Lead, 14 Nov 2026).
  */
 const LEAVES_NOTE = ` Leaves, wood and other things for the tank that keepers in Vietnam don't buy or gather, such as beech or oak leaves and wood from European trees: an elsewhere finding. Quote the words.`
-export const fitPrompt = (lang: Lang, kind?: PageKind, video = false, keeper = false) => TEMPLATE
+export const fitPrompt = (lang: Lang, kind?: PageKind, video = false, keeper?: boolean) => TEMPLATE
   .replace('{{CARD_NOTE}}', kind === 'cards' ? CARD_NOTE : '')
-  .replace('{{VIDEO_NOTE}}', video && lang === 'vi' ? VIDEO_NOTE + formNote(keeper) : '')
+  .replace('{{VIDEO_NOTE}}', video && lang === 'vi' ? VIDEO_NOTE + (keeper === undefined ? '' : formNote(keeper)) : '')
   .replace('{{LEAVES_NOTE}}', lang === 'vi' ? LEAVES_NOTE : '')
   .replace('{{CLIMATE_NOTE}}', CLIMATE_NOTE[lang] ?? '')
   .replaceAll('{{COUNTRY}}', COUNTRY[lang]).replaceAll('{{LANG}}', LANG_NAME[lang])
@@ -139,11 +140,10 @@ export const fitPrompt = (lang: Lang, kind?: PageKind, video = false, keeper = f
 /**
  * The checklist's own lines for `checks`, as the check reads a page of `kind` in `lang` (a video guide with its note):
  * each check's line and the lines indented under it, word for word, so a writer told them is told what the check holds a
- * page for, in the check's words (the chief of staff, 19 Nov 2026). But for formNote: a writer names the tank's size
- * ("Ví dụ, một bể dài 45 cm…") and nobody in the video, so for them "bể trong bài" stays on the list of faults.
+ * page for, in the check's words (the chief of staff, 19 Nov 2026).
  */
 export function checklistLines(checks: readonly FitCheck[], lang: Lang, kind?: PageKind, video = false): string {
-  const lines = fitPrompt(lang, kind, video).replace(formNote(false), '').split('\n')
+  const lines = fitPrompt(lang, kind, video).split('\n')
   return checks.map(c => {
     const i = lines.findIndex(l => l.startsWith(`- ${c}:`))
     if (i < 0) throw new Error(`prompts/fit.md has no line for ${c}`)
