@@ -16,7 +16,8 @@ type Arm = { name: string; turns: RepeatTurn[] }
 
 /**
  * One fact under the same conditions in all three answers. Use the same units and wording for equivalent values (case,
- * spacing, dashes and the degree sign don't count). A quote is one or more whole sentences, so a negation can't be left out.
+ * spacing, dashes and the degree sign don't count). A quote is one or more whole lines, so a negation beside it can't be
+ * left out; a page snapshot keeps its page's line breaks.
  */
 const claim = z.strictObject({ value: label, quote: label.regex(/[\p{L}\p{N}]/u) })
 export const repeatReview = z.array(z.strictObject({
@@ -32,23 +33,16 @@ export const repeatReview = z.array(z.strictObject({
 /** The same value however it's spaced, cased or dashed: "24-28 C" is "24–28 °C" and "24 – 28°c". */
 const sameValue = (v: string) => v.normalize('NFKC').toLowerCase().replace(/[‐‑‒–—−]/g, '-').replace(/°/g, '')
   .replace(/\s*-\s*/g, '-').replace(/(\d)\s+(?=\p{L})/gu, '$1').replace(/\s+/g, ' ').trim()
-// A sentence starts at a line's start (after a list mark), or after one that ended, with a capital or a figure: so
-// neither "C. demersum" nor "Không làm: thay 100% nước." is cut. One ends at its mark before a new line or sentence.
-const LINE_START = /(?:^|\n)[ \t]*(?:(?:[-*+•>]|#{1,6}|\d+[.)])[ \t]+)*["“'‘(*_]*$/u
-const AFTER_SENTENCE = /[.!?…]["”'’)*_]*\s+["“'‘(*_]*$/u
-const OPENS = /^["“'‘(*_]*[\p{Lu}\p{N}]/u
-const ENDED = /[.!?…]["”'’)*_]*$/u
-const THEN_NEW = String.raw`(?:\s*\n|\s+(?=[^\s\p{Ll}])|\s*$)`
-const AFTER_ENDED = new RegExp(`^["”'’)*_]*${THEN_NEW}`, 'u')
-const AFTER_OPEN = new RegExp(`^["”'’)*_]*(?:[.!?…]["”'’)*_]*${THEN_NEW}|\\s*\\n|\\s*$)`, 'u')
-/** The quote is in the text as whole sentences: it starts where a sentence starts and ends where one ends. */
+/** A text's lines as a quote is held to them: list marks, and bold, spaces and closing marks at the ends, aside. */
+const linesOf = (text: string) => text.split('\n').map(line => line.replace(/^\s*(?:(?:[-*+•>]|#{1,6}|\d+[.)])\s+)*/, '').replace(/^[*_\s]+|[*_\s.!?…:;,]+$/g, '')).filter(Boolean)
+/**
+ * The quote is one or more whole lines of the text (a paragraph, a list item). A part of a line could leave out what
+ * turns it round ("có rễ thật." of "Rong đuôi chồn không có rễ thật.", "L333 dưới 26 °C." of "Không nuôi Hypancistrus
+ * sp. L333 dưới 26 °C."), and no rule tells every sentence's end from an abbreviation's dot.
+ */
 export function quotedWhole(text: string, quote: string) {
-  for (let i = text.indexOf(quote); i >= 0; i = text.indexOf(quote, i + 1)) {
-    const before = text.slice(0, i), after = text.slice(i + quote.length)
-    const starts = LINE_START.test(before) || (AFTER_SENTENCE.test(before) && OPENS.test(quote))
-    if (starts && (ENDED.test(quote) ? AFTER_ENDED : AFTER_OPEN).test(after)) return true
-  }
-  return false
+  const all = linesOf(text), want = linesOf(quote)
+  return want.length > 0 && all.some((_, i) => want.every((line, j) => all[i + j] === line))
 }
 export const repeatPages = z.record(z.string().startsWith('/'), z.string())
 type Reviews = z.infer<typeof repeatReview>
@@ -121,9 +115,9 @@ export function countContradictions(repeats: ReturnType<typeof groupRepeats>, re
       if (seenFacts.has(fact)) throw new Error(`Repeated fact for ${where}.`)
       seenFacts.add(fact)
       for (const [i, entry] of answers.entries()) {
-        if (entry && !quotedWhole(record.answers[i]!.text, entry.quote)) throw new Error(`Answer ${i + 1} doesn't contain the quote as whole sentences for ${where}.`)
+        if (entry && !quotedWhole(record.answers[i]!.text, entry.quote)) throw new Error(`Answer ${i + 1} doesn't contain the quote as whole lines for ${where}.`)
       }
-      if (page && !quotedWhole(pages[page.path] ?? '', page.quote)) throw new Error(`Page ${page.path} doesn't contain the quote as whole sentences for ${where}.`)
+      if (page && !quotedWhole(pages[page.path] ?? '', page.quote)) throw new Error(`Page ${page.path} doesn't contain the quote as whole lines for ${where}.`)
       const silent = answers.flatMap((entry, i) => entry ? [] : [repeats.arms[i]!])
       if (silent.length) omitted.push({ id: record.id, fact, arms: silent })
       const pairs = PAIRS.filter(([a, b]) => answers[a] && answers[b] && sameValue(answers[a].value) !== sameValue(answers[b].value))

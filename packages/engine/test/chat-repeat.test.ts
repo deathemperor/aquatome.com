@@ -41,7 +41,7 @@ test('the report counts a conflicting answer once per category and keeps omitted
     { id: 'roots', facts: [roots, { ...roots, fact: 'second recorded claim' }] },
     { id: 'page-only', facts: [{ ...roots, answers: [claim('yes', hasRoots), claim('yes', hasRoots), null] }] },
   ])
-  const report = countContradictions(repeats, review, { [page]: `Mô tả. ${noRoots} Cách trồng.` })
+  const report = countContradictions(repeats, review, { [page]: `Mô tả.\n${noRoots}\nCách trồng.` })
   expect(report).toMatchObject({
     arms: ['one', 'two', 'three'], completeCases: 3, reviewedCases: 2, reviewedAnswers: 6,
     unreviewed: ['unreviewed'], betweenAnswers: 2, againstPage: 3, either: 4,
@@ -65,26 +65,28 @@ test('only a complete set and quotes from the actual records can support a revie
   expect(() => countContradictions(repeats, mistaken, { [page]: noRoots })).toThrow("Answer 1 doesn't contain the quote")
 })
 
-test('a quote is whole sentences: a part that drops a negation, or a bare mark, backs no claim', () => {
+test('a quote is whole lines: a part that drops a negation, or a bare mark, backs no claim', () => {
   const listed = `Gợi ý:\n- ${noRoots}\n- Thay nước.`
   const repeats = groupRepeats([arm('one', row('roots', noRoots)), arm('two', row('roots', listed)), arm('three', row('roots', noAnswer))])
   const review = (quote: string) => repeatReview.parse([{ id: 'roots', facts: [{ fact: 'true roots', answers: [claim('yes', quote), claim('no', noRoots), null] }] }])
   // "có rễ thật." is in "Rong đuôi chồn không có rễ thật." but says the opposite.
-  expect(() => countContradictions(repeats, review('có rễ thật.'), {})).toThrow('as whole sentences')
+  expect(() => countContradictions(repeats, review('có rễ thật.'), {})).toThrow('as whole lines')
   expect(() => repeatReview.parse([{ id: 'roots', facts: [{ fact: 'true roots', answers: [claim('yes', '.'), null, null] }] }])).toThrow()
-  // A whole sentence, with or without its full stop, and one in a list, back a claim.
+  // A whole line, with or without its full stop, and one in a list, back a claim.
   expect(countContradictions(repeats, review('Rong đuôi chồn không có rễ thật'), {}).betweenAnswers).toBe(2)
-  // After a colon, inside a Latin name, or cut before one, a part isn't a sentence; beside bold or quotes, a sentence is.
   for (const [text, quote] of [
     ['Không làm: thay 100% nước.', 'thay 100% nước.'],
     ['Không nuôi C. demersum ở 32 °C.', 'demersum ở 32 °C.'],
-    ['Không nuôi C. demersum ở 32 °C.', 'Không nuôi C.'],
+    ['Không nuôi Hypancistrus sp. L333 dưới 26 °C.', 'L333 dưới 26 °C.'],
+    ['Không nuôi Hypancistrus sp. L333 dưới 26 °C.', 'Không nuôi Hypancistrus sp.'],
+    ['Nuôi Otocinclus sp. **không** hợp bể mới.', 'Nuôi Otocinclus sp.'],
   ] as const) expect(quotedWhole(text, quote), `${quote} in ${text}`).toBe(false)
   for (const [text, quote] of [
-    ['**Câu một.** Câu hai.', 'Câu hai.'],
-    ['**Câu một.** Câu hai.', 'Câu một.'],
-    ['Họ nói "Không." Cá cần 24 °C.', 'Cá cần 24 °C.'],
-    ['Nguyên nhân: thiếu CO2.\nThêm đèn.', 'Nguyên nhân: thiếu CO2.'],
+    ['**Câu một.** Câu hai.', '**Câu một.** Câu hai.'],
+    ['**Không thay hết nước.**\nThêm đèn.', 'Không thay hết nước.'],
+    ['Nhiệt độ 24–28 °C. pH giữ 6.5–7.5.', 'Nhiệt độ 24–28 °C. pH giữ 6.5–7.5'],
+    ['## Nước\n1. Nhiệt độ 24 °C.\n2. [Rong đuôi chồn](/vi/cay/rong-duoi-chon/) ưa mát.', '[Rong đuôi chồn](/vi/cay/rong-duoi-chon/) ưa mát.'],
+    ['- Thay 30% nước.\n- Đo nitrit.\n- Bớt cho ăn.', 'Thay 30% nước.\n- Đo nitrit.'],
   ] as const) expect(quotedWhole(text, quote), `${quote} in ${text}`).toBe(true)
 })
 
