@@ -128,6 +128,7 @@ test.each([
   ['vi', 'Cắm phích của bơm vào bộ điều khiển rồi chỉnh nhiệt độ.'],
   ['id', 'Hubungkan pompa ke stopkontak, lalu atur timernya.'],
   ['vi', 'Lắp ổ cắm hẹn giờ cho đèn.'],
+  ['vi', 'Mua bóng loại dimmable, rồi lắp thêm một công tắc dimmer.'],
   ['id', 'Hubungkan kabel listrik ke stopkontak.'],
   ['id', 'Pasang kembali steker setelah filter selesai dibersihkan.'],
   ['id', 'Pasang steker ke stopkontak.'],
@@ -168,6 +169,7 @@ test.each([
   // The low side of a factory-made supply.
   ['vi', 'Cắt dây quạt 12 V rồi nối vào đầu ra của adapter.'],
   ['vi', 'Nối dây đèn LED 24 V với bộ dimmer.'],
+  ['vi', 'Nối hai dây đen với nhau. Đây là dây âm.'],
   ['id', 'Sambungkan kabel lampu LED 12 V ke adaptor.'],
   ['th', 'ต่อสายพัดลม 12 V เข้ากับอะแดปเตอร์'],
   // Cleaning a device as its manual says.
