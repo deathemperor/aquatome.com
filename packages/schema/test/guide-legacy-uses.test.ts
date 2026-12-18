@@ -19,7 +19,8 @@ test('the checked-in legacy guide baseline may only shrink', async () => {
   expect(keys.filter(key => !pendingLegacy.has(key)), `These lines of ${file} no longer stand, so take them out. The guide lost the photo, the photo has its ` +
     "answer, or the guide's new title is about another kind (then the photo waits off the site for the guides' own look: keep the old title's kind to keep it up)").toEqual([])
   const command = (args: string[]) => spawnSync('git', args, { cwd: root, encoding: 'utf8' })
-  const main = command(['rev-parse', '--verify', '-q', 'refs/remotes/origin/main']).stdout.trim()
+  // Where this branch or run left main, not main's tip: the engine may have taken lines out there since.
+  const main = command(['merge-base', 'HEAD', 'refs/remotes/origin/main']).stdout.trim()
   for (const base of new Set(['HEAD', process.env.AQ_GUIDE_BASELINE_REF || main || 'HEAD'])) {
     const prior = command(['show', `${base}:${file}`])
     if (prior.status !== 0) {
