@@ -68,3 +68,19 @@ test('a body splits at its kinds: the heading, the words over the list, each kin
   expect(s.items.map(k => kindLine(k.html))).toEqual(['Hạt tròn 2–4 mm, màu đen.', 'Viên đá trắng cỡ 1–3 cm.', 'Một tiệm ghi.', 'Có tiệm bán dưới các tên này.', 'pH 6,5 hoặc thấp hơn.'])
   expect(kindLine('pH 6,5 hoặc thấp hơn. Khác.')).toBe('pH 6,5 hoặc thấp hơn.')
 })
+
+// The iOS Content lead, 18 Dec 2026, on two live pages: "Thức ăn sống" showed five facts as five kinds, the third named
+// "Blackworm chìm xuống đáy. Nhiều người …", and the card of "Thức ăn đông lạnh"'s Artemia said only ".".
+test('a list of facts under a kinds heading is text, not kinds; a name that ends in a full stop leaves none on its card', () => {
+  const facts = '<h3>Các loại thức ăn sống</h3><p>Một tiệm ghi:</p><ul><li>Cá mồi mua ở tiệm dễ đem bệnh vào bể hơn, mà phần lớn người nuôi không cách ly chúng.</li>'
+    + '<li>Cá vàng chứa nhiều thiaminase. Chất này có thể chặn thiamin (vitamin B1).</li><li>Blackworm chìm xuống đáy.</li></ul><h3>Nên làm gì</h3><p>Rửa sạch.</p>'
+  expect(kindsSection(facts)).toBeNull()
+  expect(glossaryKinds(facts)).toEqual([])
+  // One item without a name of its own doesn't take the cards from a list of kinds.
+  const kinds = '<h3>Các loại mồi</h3><ul><li><strong>Artemia đông lạnh</strong> (Brine shrimp). Tiệm ghi: dài khoảng 1 cm.</li><li><strong>Bo bo</strong>: nhỏ.</li><li>Tim bò cũng có bán.</li></ul>'
+  expect(kindsSection(kinds)!.items).toEqual([
+    { id: 'artemia-dong-lanh', name: 'Artemia đông lạnh', label: 'Artemia đông lạnh', aka: 'Brine shrimp', html: 'Tiệm ghi: dài khoảng 1 cm.' },
+    { id: 'bo-bo', name: 'Bo bo', label: 'Bo bo', html: 'Nhỏ.' },
+    { id: 'tim-bo-cung-co-ban', name: 'Tim bò cũng có bán.', label: 'Tim bò cũng có bán.', html: 'Tim bò cũng có bán.' },
+  ])
+})
