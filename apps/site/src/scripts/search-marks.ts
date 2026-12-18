@@ -8,7 +8,7 @@
  */
 
 /** Sắc, huyền, hỏi, ngã, nặng as combining marks. */
-const TONES = '\u0301\u0300\u0309\u0303\u0323'
+export const TONES = '\u0301\u0300\u0309\u0303\u0323'
 const TONE = new RegExp(`[${TONES}]`)
 /** A word ending in oa, oe or uy, with its tone on either vowel or none. */
 const TWO_PLACES = new RegExp(`^(.*)([ou])([${TONES}]?)([aey])([${TONES}]?)$`, 'i')
@@ -23,7 +23,7 @@ function otherPlacement(word: string): string | undefined {
 
 /** The words as Pagefind cuts them: at spaces, anything between that isn't a letter or a digit let go ("vi-rút": "virút"). */
 const wordsOf = (s: string) => s.split(/\s+/).map(w => w.replace(/[^\p{L}\p{M}\p{N}]/gu, '')).filter(Boolean)
-const toned = (w: string) => TONE.test(w.normalize('NFD'))
+export const toned = (w: string) => TONE.test(w.normalize('NFD'))
 
 /**
  * What to ask the exact-marks search: the toned words as typed, then with each tone on the other vowel where it has one,

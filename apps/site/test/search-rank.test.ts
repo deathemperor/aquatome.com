@@ -55,6 +55,31 @@ test('an old address forwarded with no name adds no alias', () => {
   expect(searchAliases(t, 'Corydoras arcuatus')).toBe('Corydoras arcuatus, Skunk Cory')
 })
 
+// Pagefind's live order on 2026-12-18. "cá" begins "Cách" and "các", so a guide to planting a glass, its title ending in "hậu
+// cảnh", came first for "cá cảnh", and Nanosphronemus and Nanobagrus before the nano tanks.
+test('a page whose name holds every word typed, whole, comes before one that only begins with them', () => {
+  const pets = [doc('ly', 'Cách trồng cây cho ly thủy sinh mini theo tiền, trung, hậu cảnh'), doc('amano', 'Tép Amano và các loài tép cảnh nhỏ: Khả năng nuôi chung'), doc('betta', 'Hướng dẫn chăm sóc cá betta – loài cá cảnh tốt nhất cho người mới bắt đầu'), doc('bat', 'Cách bắt cá cảnh như người chuyên nghiệp')]
+  expect(urls(namedFirst('cá cảnh', pets))).toEqual(['betta', 'bat', 'ly', 'amano'])
+  const nano = [doc('gemma', 'Cá Nanosphronemus gemma'), doc('armatus', 'Cá bagrid lùn Nanobagrus armatus'), doc('ke', 'Bố trí phòng nhiều bể nano: kệ, chỗ đặt bể và cách sưởi')]
+  expect(urls(namedFirst('bể nano', nano))).toEqual(['ke', 'gemma', 'armatus'])
+  // In any order, by another name, and after a page named exactly so.
+  expect(urls(namedFirst('cá đĩa', [doc('oc', 'Ốc đĩa California'), doc('bac', 'Cá neon đĩa bạc'), doc('khac', 'Discus', 'Symphysodon, Cá đĩa xanh'), doc('dia', 'Cá đĩa')]))).toEqual(['dia', 'bac', 'khac', 'oc'])
+})
+
+test('the words are in one name, and one part of it: a list of topics after a colon is not a name', () => {
+  // 2026-12-18, "độ pH": the guide to pH stays before one to a fern whose title goes "nhiệt độ, pH".
+  const ph = [doc('ph', 'pH, GH, KH trong bể cá là gì: cách đo, chỉnh và xử lý pH tụt'), doc('duong-xi', 'Trồng dương xỉ Java cho người mới: đèn, nhiệt độ, pH và cách bám lũa')]
+  expect(urls(namedFirst('độ ph', ph))).toEqual(['ph', 'duong-xi'])
+  expect(urls(namedFirst('cá neon', [doc('a', 'Tép neon'), doc('b', 'Blue dream', 'Tép xanh, Neon shrimp, Cá tép')]))).toEqual(['a', 'b'])
+})
+
+test('a word typed with its tone is held by that word, wherever the tone is written; one typed without, by any', () => {
+  const ds = [doc('loc', 'Cá lóc bông'), doc('loc-ca', 'Lọc cho bể cá'), doc('thuy', 'Đèn bể thủy sinh')]
+  expect(urls(namedFirst('lọc cá', ds))).toEqual(['loc-ca', 'loc', 'thuy'])
+  expect(urls(namedFirst('loc ca', ds))).toEqual(['loc', 'loc-ca', 'thuy'])
+  expect(urls(namedFirst('đèn thuỷ sinh', ds))).toEqual(['thuy', 'loc', 'loc-ca'])
+})
+
 test('no page with that name, or a blank query: Pagefind\'s order unchanged', () => {
   const ds = [doc('a', 'Tép blue dream'), doc('b', 'Tép quạt')]
   expect(urls(namedFirst('tép', ds))).toEqual(['a', 'b'])
