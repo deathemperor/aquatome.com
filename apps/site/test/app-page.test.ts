@@ -132,6 +132,44 @@ test('a term\'s source titled in Vietnamese says so in the app, on a page in ano
   expect((await refs('ms'))?.items.map(i => i.title)).toEqual(['Shoal', `${vi} (${translator('ms')('tiếng Việt')})`])
 })
 
+// A term's page in its parts (`term`), for the app that draws it as the web page does (the Design Lead's drawing,
+// docs/design/glossary.md): the picture before the meaning, its other photos after it, the parts to jump to, its kinds
+// apart from the rest of its text; and the blocks the installed apps draw, the picture before the meaning there too.
+test('a term\'s copy holds its page in parts, the picture before the meaning', async () => {
+  const c = await getContent('vi')
+  const listed = listedPaths('vi', c)
+  const doc = (id: string) => glossaryDoc('vi', c, appGlossary('vi', c).find(g => g.id === id)!, listed)
+  const shoal = doc('ca-dan'), term = shoal.term!
+  expect(PageDoc.safeParse(shoal).error).toBeUndefined()
+  expect(textOf(term.en)).toBe('Tiếng Anh: Shoaling fish')
+  // Its own photo, the widest scene, then its other one; the neon's, which its kind's card holds, in neither.
+  expect(term.photos.map(x => x.caption)).toEqual(['Cá trân châu đực (Danio margaritatus), một loài cá đàn.', 'Một đàn Boraras brigittae, loài cá đàn nhỏ, bơi giữa cây.'])
+  expect(term.photos.every(x => x.img.credit?.text.startsWith('Ảnh: '))).toBe(true)
+  expect(textOf(term.definition)).toBe('Loài cá sống và bơi theo nhóm, cần nuôi số lượng lớn.')
+  // Its kinds first among its parts, as the web page's row; "Dùng trong" last, where pages use it.
+  expect(term.kinds).toMatchObject({ id: 'cac-loai', title: 'Các loại', count: '2 loại' })
+  expect(term.kinds!.items.map(k => [k.name, k.aka, !!k.photo])).toEqual([['Cá neon', 'neon tetra', true], ['Cá trân châu', 'celestial pearl danio', false]])
+  expect(term.kinds!.items[0]!.photo!.caption).toBe('Sọc xanh ánh kim chạy dọc thân, nửa sau thân đỏ.')
+  expect(term.body.filter(b => b.t === 'h')).toEqual([{ t: 'h', text: 'Trong bể của bạn', id: 'trong-be-cua-ban' }])
+  expect(term.jumps.slice(0, 2)).toEqual([{ href: '#cac-loai', text: 'Các loại' }, { href: '#trong-be-cua-ban', text: 'Trong bể của bạn' }])
+  if (term.used) expect(term.jumps.at(-1)).toEqual({ href: '#dung-trong', text: `Dùng trong ${term.used.title.match(/\d+/)![0]}` })
+  expect(term.refs).toMatchObject({ id: 'nguon', shown: 5, items: [{ title: 'Shoal' }, { title: 'Cá bầy đàn: nuôi bao nhiêu con là đủ' }] })
+  expect(term.refs!.more).toBeUndefined()
+  // The installed apps' blocks: the picture before the meaning, and only the one photo they have drawn.
+  const ts = shoal.blocks.map(b => b.t)
+  expect(ts.indexOf('figure')).toBeLessThan(shoal.blocks.findIndex(b => b.t === 'p' && textOf(b.c) === textOf(term.definition)))
+  expect(ts.filter(t => t === 'figure')).toHaveLength(1)
+  // A term of a meaning alone: no photo, no parts to jump to; its material's page a row of its own; its sources folded
+  // past five.
+  const wood = doc('lua').term!
+  expect(wood.photos).toEqual([])
+  expect(wood.jumps).toEqual([])
+  expect(wood.kinds).toBeUndefined()
+  expect(wood.links).toEqual([{ text: 'Xem trang Lũa: cách chọn, xử lý và các loại lũa →', href: '/vi/vat-lieu/lua/' }])
+  expect(wood.refs).toMatchObject({ shown: 5, more: 'Xem cả 7 nguồn' })
+  expect(wood.refs!.items).toHaveLength(7)
+})
+
 // The same for a fish's or a plant's sources (the reader's find on #1681). The fixture has no such page in another
 // language: its Vietnamese ones, made as those pages are. A guide's own video isn't here: video guides are Vietnamese only.
 test('a fish\'s source titled in Vietnamese says so in the app, on a page in another language', async () => {
