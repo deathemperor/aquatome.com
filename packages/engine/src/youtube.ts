@@ -23,7 +23,7 @@ import { setHold } from './video-hold'
 import { readVideoRejected, readVideoGenerated } from './videos'
 import { byRank } from './video-order'
 import { seconds, videoTitle } from './videos'
-import { VI_STYLE as STYLE } from './phrases'
+import { VI_STYLE as STYLE, wordNotes } from './phrases'
 import { checklistLines } from './fit'
 
 /** YouTube is rate-limiting or bot-checking this machine: stop everything and try again next cycle; no video is at fault. */
@@ -364,11 +364,12 @@ export async function editDraft(llm: Llm, d: Draft, model?: string): Promise<Dra
 
 /**
  * The reviewer's notes applied to the draft they are about, checked against the transcript: what the video doesn't say goes,
- * nothing new comes in. A fresh draft fixed the old notes and brought new inventions. null: the edit came back broken.
+ * nothing new comes in. A fresh draft fixed the old notes and brought new inventions. The draft's own words keepers rarely
+ * write are in the notes too (phrases.ts wordNotes). null: the edit came back broken.
  */
 export async function fixDraft(llm: Llm, transcript: string, d: Draft, notes: string[], o: WriteOpts & { lang?: string } = {}): Promise<Draft | null> {
   const own = o.lang === 'vi' ? ['Video bằng tiếng Việt: không chép lại câu nói trong bản ghi; chỗ nào sửa thì viết bằng lời của bạn.'] : []
-  const e = await llm<Draft>({ system: SYSTEM, prompt: [FIX, checkRules(), ...(o.style ? [STYLE] : []), ...own, `Bản ghi:\n${transcript.slice(0, 120_000)}`, `Bài cần sửa (JSON):\n${JSON.stringify(d)}`, `Ghi chú của người duyệt:\n${notes.map(n => `- ${n}`).join('\n')}`].join('\n\n'), schema: DRAFT_SCHEMA, model: o.model })
+  const e = await llm<Draft>({ system: SYSTEM, prompt: [FIX, checkRules(), ...(o.style ? [STYLE] : []), ...own, `Bản ghi:\n${transcript.slice(0, 120_000)}`, `Bài cần sửa (JSON):\n${JSON.stringify(d)}`, `Ghi chú của người duyệt:\n${[...notes, ...wordNotes([d.viTitle, ...d.summary, d.body, ...d.faq.flatMap(f => [f.q, f.a])].join('\n'))].map(n => `- ${n}`).join('\n')}`].join('\n\n'), schema: DRAFT_SCHEMA, model: o.model })
   if (!e.relevant || !usable(e)) return null
   return { ...e, kind: d.kind, relevant: d.relevant, chapters: e.chapters.length === d.chapters.length ? e.chapters : d.chapters }
 }
