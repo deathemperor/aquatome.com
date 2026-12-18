@@ -69,7 +69,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
         if (me !== run) return []
         const pf = await load()
         if (me !== run) return []
-        const { results } = await pf.search(q)
+        const { results } = await pf.search(q, { filters: { not: { later: '1' } } }) // not a list's later pages (scripts/search-index.ts)
         // Pagefind says nothing of a list of pages it couldn't load, and finds none: asked for every page, it has none then.
         if (!results.length && !(await pf.search(null)).results.length) throw new Error('no pages in the index')
         const marked: Hit[][] = []

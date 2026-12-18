@@ -94,6 +94,26 @@ test('the index has every language\'s pages, as many as Pagefind 1.5.2 alone', a
   expect(await pages(BUILT)).toEqual(await pages(whole))
 })
 
+// On 19 December nine of the first ten results for "ikan hias" (pet fish) were a catfish list's later pages.
+test("a list's later pages are in no search's results, and its first page and the pages on it are", async () => {
+  // What the search page asks with, as the searches below do.
+  expect(await readFile(new URL('../src/pages/tim-kiem/index.astro', import.meta.url), 'utf8')).toContain("await pf.search(q, { filters: { not: { later: '1' } } })")
+  const dist = await scratch(), dir = await scratch()
+  const first = { vi: ['/', '/ca/', '/ca/ca-neon/', '/nhom/catfish/', '/huong-dan/2025/', '/huong-dan/2025/ca-neon/', '/huong-dan/10-loai-ca/'], id: ['/id/', '/id/kelompok/catfish/'], ms: ['/ms/', '/ms/kumpulan/catfish/'], th: ['/th/', '/th/groups/catfish/', '/th/guides/2025/'] }
+  const later = { vi: ['/nhom/catfish/trang/2/', '/nhom/catfish/trang/15/', '/cay/trang/3/'], id: ['/id/kelompok/catfish/halaman/15/'], ms: ['/ms/kumpulan/catfish/halaman/2/'], th: ['/th/groups/catfish/page/2/'] }
+  for (const pages of [first, later]) for (const [lang, urls] of Object.entries(pages)) for (const url of urls) {
+    await mkdir(join(dist, url), { recursive: true })
+    await writeFile(join(dist, url, 'index.html'), `<!doctype html><html lang="${lang}"><body><main data-pagefind-body><h1>xyz</h1></main></body></html>`)
+  }
+  const index = await searchIndex()
+  await addPages(index, dist); await writeSearch(index, dir)
+  for (const lang of ['vi', 'id', 'ms', 'th'] as const) {
+    const s = await openSearch(dir, lang), urls = async (o?: object) => (await Promise.all((await s.search('xyz', o)).results.map(async h => (await h.data()).url))).sort()
+    expect(await urls({ filters: { not: { later: '1' } } }), lang).toEqual([...first[lang]].sort())
+    expect(await urls(), `${lang}, every page`).toEqual([...first[lang], ...later[lang]].sort())
+  }
+})
+
 test('the build stops with no pages, a Thai page uncut, or a search file the new release doesn\'t have', async () => {
   await expect(addPages(await searchIndex(), await scratch())).rejects.toThrow('no pages')
   const index = await searchIndex(), dir = await scratch()
