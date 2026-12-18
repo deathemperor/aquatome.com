@@ -60,7 +60,7 @@ export type Page = {
   origin?: { source: string; url: string }
   /** The channels whose videos the page is written from: a video guide's, a product's reviews'. */
   credited?: string[]
-  /** Fish: its texts that stay in the file but off the page, as `fields` names them (@aq/schema oneVoice). */
+  /** Fish: its texts that stay in the file but off the page, as `fields` names them (offPage below). */
   offPage?: string[]
   /** Products: whether AquaTome controls it (@aq/schema controlOf). */
   control?: boolean
@@ -156,7 +156,10 @@ export const reviewLines = (t: Pick<Translation, 'reviews' | 'tested'>) => [
   ...(t.tested ?? []).map((x, i) => ({ field: `tested.${i}`, text: x.text })),
 ]
 
-/** The texts a heading given to another source (content/one-voice.json) leaves off the page: in the file, under no shown section. */
+/**
+ * A fish's texts in the file that its page doesn't show: their heading is given to another source (content/one-voice.json),
+ * their source has no permission to publish, or their English part is gone.
+ */
 const offPage = (s: Content['species'][number]) => {
   const shown = new Set(s.sections.map(x => `${x.key}:${x.source}`)), off = Object.keys(s.t.sections).filter(k => !shown.has(k)).map(k => `sections.${k}`)
   return off.length ? { offPage: off } : {}

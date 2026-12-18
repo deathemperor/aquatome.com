@@ -1,5 +1,4 @@
-import { dropCardRepeats, dropLowCo2, dropOffItems, figuresOffCard, linkTerms, litresOffCard, reachesOutside, tankLengthFor, type Content, type DataCardField, type PlantEntity, type Range, type Section, type SourceId, type SpeciesEntity, type SpeciesRange, type Translation } from '@aq/schema'
-import { gapMatters } from './card-rows'
+import { dropCardRepeats, dropLowCo2, dropOffItems, figuresOffCard, linkTerms, litresOffCard, readsAgainst, tankLengthFor, type Content, type DataCardField, type PlantEntity, type Range, type Section, type SourceId, type SpeciesEntity, type SpeciesRange, type Translation } from '@aq/schema'
 import { citeGroup, citeMark, withCite } from './cite'
 import type { Figure } from './figures'
 import { isRange } from './format'
@@ -23,7 +22,7 @@ export function farFromCard(off: { field: DataCardField | 'tankL'; own: Range | 
   const far = off.flatMap(o => {
     const field = o.field === 'tankL' ? 'tankCm' : o.field
     const own = o.field === 'tankL' ? tankLengthFor(isRange(o.own) ? o.own.min : o.own)! : o.own
-    return gapMatters(field, [{ value: own }, { value: o.card }]) || reachesOutside(field, own, o.card) ? [{ field, card: o.card }] : []
+    return readsAgainst(field, own, o.card) ? [{ field, card: o.card }] : []
   })
   return far.filter((o, i) => far.findIndex(x => x.field === o.field) === i)
 }

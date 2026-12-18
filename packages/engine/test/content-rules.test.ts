@@ -1124,5 +1124,8 @@ test('a part whose water reaches well past the card\'s is listed with both figur
   // Inside the card's, or a degree past it: the sources only round differently.
   const near = (value: { min: number; max: number }) => at(`<p>Nhiệt độ ${value.min}–${value.max} °C.</p>`, { card: [card[0]!, { field: 'tempC', source: 'glaser', value }] })
   expect([near({ min: 20, max: 22 }), near({ min: 17, max: 25 })]).toEqual([[], []])
+  // Two degrees past an end, or clear of the card's altogether, as the page's note has it.
+  expect(near({ min: 20, max: 26 })).toEqual(['waterConditions:glaser: °C 20–26, the card 18–24'])
+  expect(near({ min: 25.5, max: 25.5 })).toEqual(['waterConditions:glaser: °C 25.5–25.5, the card 18–24'])
   expect(ratcheted([{ rule: 'water-off-card', page: page({ kind: 'species' }), detail: 'x' }])).toEqual([])
 })

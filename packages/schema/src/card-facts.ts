@@ -261,17 +261,36 @@ export function figuresOffCard(card: Card, source: string, html: string): { fiel
 }
 
 /**
+ * How far apart two sources' figures must be before the card marks the field (DataCard, KeyFacts): beyond this, between
+ * figures that don't overlap. Under it the sources round differently (a degree, a centimetre, a tenth of pH), and a dot
+ * would only send the reader to the sources for nothing. Size, tank and lifespan: a fifth of the smaller figure.
+ */
+const TOLERANCE: Record<DataCardField, (smaller: number) => number> = {
+  tempC: () => 1, ph: () => 0.3, gh: () => 2, difficulty: () => 1,
+  sizeCm: s => Math.max(1, 0.2 * s), tankCm: s => Math.max(1, 0.2 * s), lifeYears: s => Math.max(1, 0.2 * s),
+}
+
+/** Whether the sources' figures for a field are far enough apart to mark (TOLERANCE). */
+export function gapMatters(field: DataCardField, vals: { value: Figure }[]): boolean {
+  const spans = vals.map(v => (isRange(v.value) ? v.value : { min: v.value, max: v.value }))
+  return spans.some(a => spans.some(b => b.min - a.max > TOLERANCE[field](a.max)))
+}
+
+/**
  * How far past either end of the card's water a block's may reach before its note says so, though the two overlap: a
  * keeper who follows "18–28 °C" warms a fish the card keeps at 18–24. A narrower range inside the card's is advice and
  * says nothing (the owner's report of 10 Nov, one page with two waters).
  */
 const OUTSIDE: Partial<Record<DataCardField, number>> = { tempC: 2, ph: 0.5 }
-export const reachesOutside = (field: DataCardField, own: Figure, card: Figure) => {
+const reachesOutside = (field: DataCardField, own: Figure, card: Figure) => {
   const least = OUTSIDE[field]
   if (least === undefined) return false
   const [a, c] = [own, card].map(v => (isRange(v) ? v : { min: v, max: v })) as [Range, Range]
   return Math.max(c.min - a.min, a.max - c.max) >= least - 1e-9
 }
+
+/** Whether a block's figure reads against the card's: far from it (gapMatters), or its water reaches well outside (OUTSIDE). */
+export const readsAgainst = (field: DataCardField, own: Figure, card: Figure) => gapMatters(field, [{ value: own }, { value: card }]) || reachesOutside(field, own, card)
 
 /** A volume in any of the languages ("8 lít", "54 L", "38 liter", "40 ลิตร"), not a rate ("300 lít/giờ", "lít mỗi giờ"). */
 const LITRES = new RegExp(String.raw`${NOT_SIDE}${NUM}(?:${TO}${NUM})?\s*(?:ลิตร|(?:lít|liter|litres?|liters?|l)(?![\p{L}/]))(?!\s*(?:\/|mỗi|per|tiap|ต่อ))`, 'giu')

@@ -176,6 +176,9 @@ test('a page names the texts it leaves off, where a heading is given to another 
   expect(await off()).toBeUndefined()
   await writeFile(join(root, 'content/one-voice.json'), JSON.stringify({ 'paracheirodon-innesi': { waterConditions: 'glaser' } }))
   expect(await off()).toEqual(['sections.waterConditions:youtube'])
+  // Nor is a source's text that may not be published.
+  await edit(root, 'content/sources.json', x => { x.glaser = { ...x.glaser as object, publish: false } })
+  expect(await off()).toEqual(['sections.waterConditions:glaser'])
 })
 
 // Hemigrammus rubrostriatus, 17 Nov 2026: its source read again, the new Vietnamese refused ("Lô cá này nhập từ Venezuela"),

@@ -1,7 +1,7 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { HTMLElement, type Node, parse, TextNode } from 'node-html-parser'
-import { figuresOffCard, headingRoles, imperialLeft, LANGS, ownNumber, reachesOutside, WRITTEN_LANGS, type DataCardField, type Lang, type WrittenLang } from '@aq/schema'
+import { figuresOffCard, headingRoles, imperialLeft, LANGS, ownNumber, readsAgainst, WRITTEN_LANGS, type DataCardField, type Lang, type WrittenLang } from '@aq/schema'
 import { tidyName } from './alt-names'
 import { showsLNumber, withLNumber } from './l-numbers'
 import { onlyAName, titleKey } from './guide-titles'
@@ -1208,12 +1208,12 @@ export const RULES: Rule[] = [
   },
   {
     id: 'water-off-card', title: 'A part whose water reads against the card',
-    about: 'A fish page\'s part giving its source\'s temperature or pH where that reaches 2 °C or 0.5 pH past either end of the card\'s: two waters on one page (the owner, 10 Nov). The page says so under the part ("Thông số ở đầu trang ghi khác đoạn này"), so nothing is held: the count is here to be watched, and one that jumps is an engine fault or another fish\'s page. The quick facts drop such a line by themselves.',
+    about: 'A fish page\'s part giving its source\'s temperature or pH where that reaches 2 °C or 0.5 pH past either end of the card\'s, or stands more than 1 °C or 0.3 pH clear of it: two waters on one page (the owner, 10 Nov). The page says so under the part ("Thông số ở đầu trang ghi khác đoạn này"), so nothing is held: the count is here to be watched, and one that jumps is an engine fault or another fish\'s page. The quick facts drop such a line by themselves.',
     check: p => p.kind !== 'species' ? [] : p.fields.flatMap(f => {
       const [key, source] = f.field.replace(/^sections\./, '').split(':')
       if (!source || key === 'quickFacts' || key === 'references' || p.offPage?.includes(f.field)) return []
       const card = Object.fromEntries((['tempC', 'ph'] as const).map(field => [field, p.card.filter(v => v.field === field)]))
-      return figuresOffCard(card, source, f.html).filter(o => reachesOutside(o.field, o.own, o.card))
+      return figuresOffCard(card, source, f.html).filter(o => readsAgainst(o.field, o.own, o.card))
         .map(o => `${key}:${source}: ${o.field === 'ph' ? 'pH' : '°C'} ${range(o.own)}, the card ${range(o.card)}`)
     }),
   },
