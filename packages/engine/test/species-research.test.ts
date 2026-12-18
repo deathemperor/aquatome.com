@@ -140,6 +140,9 @@ test('makeSpecies: a species GBIF\'s backbone lacks, researched with its video a
   await expect(readFile(join(r2, 'content/species/nanosphronemus-gemma/entity.json'), 'utf8')).rejects.toThrow()
 })
 
+/** The entity of a page already on file, as makeSpecies wrote it. */
+const LIVE = JSON.stringify({ id: 'nanosphronemus-gemma', scientificName: 'Nanosphronemus gemma', group: 'labyrinth', sections: [], photos: [], videos: [], productSlots: [] })
+
 // 22 Nov 2026: a new page in a word on neither group table goes where its order puts it (gbif.ts newPageGroup), and a page
 // on file keeps its group when it's written again, as merge.ts keeps it (Codex's read).
 test("makeSpecies: a new page in a group word the engine doesn't know takes its order's group; written again, a page keeps its group", async () => {
@@ -158,19 +161,39 @@ test("makeSpecies: a new page in a group word the engine doesn't know takes its 
   expect(await onFile()).toBe('labyrinth')
 })
 
-test('makeSpecies: a Vietnamese page\'s name with another kind\'s word is no name of it; the page takes its plain scientific form, listed for the Writing Lead', async () => {
+// 18 Dec 2026: the rule FishLoft's profiles had (species-videos.test.ts) holds for every new page from research, the hand
+// command's too. Until then such a page opened as "Cá Nanosphronemus gemma".
+test('makeSpecies: a new page waits without a Vietnamese name that passes the naming rule, nothing written; under the name settled for it, it opens', async () => {
   const r = await root()
   const research: Llm = async <T,>() => ({ ...facts, viNames: [{ name: 'Cá rô Huế', source: 4 }], enNames: [...facts.enNames, { name: 'Cá rô Huế', source: 4 }] }) as T
+  let written = 0
   const llm: Llm = async <T,>(a: { schema: object }) => ('score' in (a.schema as { properties: object }).properties
     ? { score: 0.95, notes: [] }
-    : { sections: [{ key: 'reproduction', html: '<p>Cá đực xây tổ bọt.</p>', facts: ['f2'] }] }) as T
-  const out = await makeSpecies(r, { research, llm, http: gbif, now: () => new Date('2026-11-15T00:00:00Z') }, { name: 'Nanosphronemus gemma', videos: [video(false)] })
-  expect(out).toMatchObject({ slug: 'ca-nanosphronemus-gemma', name: 'Cá Nanosphronemus gemma' })
-  const vi = JSON.parse(await readFile(join(r, 'content/species/nanosphronemus-gemma/vi.json'), 'utf8'))
-  expect(vi.altNames).toEqual(['Jewel Gourami'])
-  expect(JSON.parse(await readFile(join(r, 'engine-state/_kind-fallbacks.json'), 'utf8'))).toEqual({
-    'species/nanosphronemus-gemma': { name: 'Cá rô Huế', word: 'rô', took: 'Cá Nanosphronemus gemma', at: '2026-11-15T00:00:00.000Z' },
+    : (written++, { sections: [{ key: 'reproduction', html: '<p>Cá đực xây tổ bọt.</p>', facts: ['f2'] }] })) as T
+  const make = (viName?: string) => makeSpecies(r, { research, llm, http: gbif, now: () => new Date('2026-11-15T00:00:00Z') }, { name: 'Nanosphronemus gemma', videos: [video(false)], ...(viName ? { viName } : {}) }, { reuse: true })
+  expect(await make()).toEqual({ id: 'nanosphronemus-gemma', skipped: 'Nanosphronemus gemma: no Vietnamese name that passes the naming rule; the page waits for the Writing Lead' })
+  expect(written).toBe(0)
+  await expect(readFile(join(r, 'content/species/nanosphronemus-gemma/entity.json'), 'utf8')).rejects.toThrow()
+  const waiting = async () => JSON.parse(await readFile(join(r, 'engine-state/_waiting-pages.json'), 'utf8'))
+  expect(await waiting()).toEqual({ 'Nanosphronemus gemma': { name: 'Nanosphronemus gemma', at: '2026-11-15' } })
+  // The research is kept, so the page costs none again.
+  expect(JSON.parse(await readFile(join(r, 'engine-state/species-research/nanosphronemus-gemma.json'), 'utf8')).found).toBe(true)
+  expect(await make('Cá sặc ngọc Huế')).toMatchObject({ slug: 'ca-sac-ngoc-hue', name: 'Cá sặc ngọc Huế' })
+  expect(await waiting()).toEqual({})
+  expect(JSON.parse(await readFile(join(r, 'content/species/nanosphronemus-gemma/vi.json'), 'utf8'))).toMatchObject({ nameFixed: true, altNames: ['Jewel Gourami'] })
+})
+
+test('makeSpecies never opens a second page for a fish that likely has one: no research is asked for, and it waits on the list', async () => {
+  const r = await root()
+  await mkdir(join(r, 'content/species/parosphromenus-gemma'), { recursive: true })
+  await writeFile(join(r, 'content/species/parosphromenus-gemma/entity.json'), JSON.stringify({ scientificName: 'Parosphromenus gemma', family: 'Osphronemidae', sections: [] }))
+  await mkdir(join(r, 'engine-state'), { recursive: true })
+  await writeFile(join(r, 'engine-state/_gbif-synonyms.json'), JSON.stringify({ 'Parosphromenus minor': ['Nanosphronemus minor'] }))
+  const never = (async () => { throw new Error('no model call') }) as Llm
+  expect(await makeSpecies(r, { research: never, llm: never, http: gbif, now: () => new Date('2026-12-18T00:00:00Z') }, { name: 'Nanosphronemus gemma' })).toEqual({
+    id: 'nanosphronemus-gemma', skipped: 'Nanosphronemus gemma: likely the fish on species/parosphromenus-gemma; waits for the Writing Lead (twin-pages.ts)',
   })
+  expect(JSON.parse(await readFile(join(r, 'engine-state/_waiting-pages.json'), 'utf8'))).toEqual({ 'Nanosphronemus gemma': { name: 'Nanosphronemus gemma', twin: 'parosphromenus-gemma', at: '2026-12-18' } })
 })
 
 test('makeSpecies again on a live page (Astra\'s read): a name with another kind\'s word, or none at all, leaves its name and address as they are', async () => {
@@ -180,6 +203,7 @@ test('makeSpecies again on a live page (Astra\'s read): a name with another kind
   for (const viNames of [[{ name: 'Cá rô Huế', source: 4 }], []]) {
     const r = await root()
     await mkdir(join(r, 'content/species/nanosphronemus-gemma'), { recursive: true })
+    await writeFile(join(r, 'content/species/nanosphronemus-gemma/entity.json'), LIVE)
     await writeFile(join(r, 'content/species/nanosphronemus-gemma/vi.json'), JSON.stringify({ slug: 'ca-ro-hue', name: 'Cá rô Huế', altNames: [], sections: {} }))
     const research: Llm = async <T,>() => ({ ...facts, viNames }) as T
     const out = await makeSpecies(r, { research, llm, http: gbif, now: () => new Date('2026-11-15T00:00:00Z') }, { name: 'Nanosphronemus gemma', videos: [video(false)] })
@@ -195,6 +219,7 @@ test('makeSpecies again (Astra\'s second read): a live page keeps the other name
   const run = async (prev: object, names: string[]) => {
     const r = await root()
     await mkdir(join(r, 'content/species/nanosphronemus-gemma'), { recursive: true })
+    await writeFile(join(r, 'content/species/nanosphronemus-gemma/entity.json'), LIVE)
     await writeFile(join(r, 'content/species/nanosphronemus-gemma/vi.json'), JSON.stringify({ slug: 'ca-bai-trau-hue', sections: {}, ...prev }))
     const research: Llm = async <T,>() => ({ ...facts, viNames: names.map(name => ({ name, source: 4 })) }) as T
     await makeSpecies(r, { research, llm, http: gbif, now: () => new Date('2026-11-15T00:00:00Z') }, { name: 'Nanosphronemus gemma', videos: [video(false)] })

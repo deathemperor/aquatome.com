@@ -11,7 +11,7 @@ import { gbifMatch, gbifSearchTaxon, newPageGroup, type Taxon } from './gbif'
 import { isMarketplace } from './marketplaces'
 import { ensurePlaces, pickSlug, placeId, usableRegion } from './merge'
 import { findPhotos } from './photos'
-import { kindWord, plainName, recordKindFallback, wrongKind } from './kind-words'
+import { kindWord, plainName, wrongKind } from './kind-words'
 import { ABOUT } from './planting'
 import { lastKept, logReviews, type Review } from './review-log'
 import { sanitizeHtml } from './sanitize'
@@ -20,6 +20,7 @@ import { VI_STYLE as STYLE } from './phrases'
 import { TANK_RULE, withTanks } from './round'
 import { WikimediaRefused } from './wikimedia-rest'
 import { withoutRefused } from './refused-sources'
+import { pageWaits, twinOf } from './twin-pages'
 
 const WRITE = withTanks(readFileSync(new URL('./prompts/species.md', import.meta.url), 'utf8'))
 
@@ -177,7 +178,8 @@ export const withNames = (r: Review, text: string, channels: string[]): Review =
 const plain = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
 const read = async <T>(f: string) => JSON.parse(await readFile(f, 'utf8').catch(() => 'null')) as T | null
 
-export type SpeciesAsk = { name: string; videos?: VideoSource[] }
+/** `viName`: a new page's Vietnamese name as the Writing Lead settled it, guarded (`nameFixed`). */
+export type SpeciesAsk = { name: string; videos?: VideoSource[]; viName?: string }
 export type SpeciesDeps = { research: Llm; llm: Llm; http: (url: string) => Promise<unknown>; now: () => Date; findVideos?: (names: string[]) => Promise<Video[]> }
 
 /**
@@ -187,9 +189,10 @@ export type SpeciesDeps = { research: Llm; llm: Llm; http: (url: string) => Prom
  * citing the pages its facts come from, reviewed against them (one rewrite with the notes); a data card of cited
  * figures only, the writer told which no page gives. Its sections are source 'aquatome', with `refs`. Photos only as a
  * page from a source gets them (open licences, screened later by the cycle); a video only when it can be embedded.
- * Never over a page from a licensed source. Files: content/species/<id>/{entity,vi}.json.
+ * Never over a page from a licensed source, never a second page for a fish that likely has one (twin-pages.ts), and a new
+ * page only under a Vietnamese name that passes the naming rule, whichever way it was asked for. Files: content/species/<id>/{entity,vi}.json.
  */
-export async function makeSpecies(root: string, d: SpeciesDeps, a: SpeciesAsk, o: { researchModel?: string; writeModel?: string; reuse?: boolean; namedOnly?: boolean } = {}) {
+export async function makeSpecies(root: string, d: SpeciesDeps, a: SpeciesAsk, o: { researchModel?: string; writeModel?: string; reuse?: boolean } = {}) {
   const content = join(root, 'content')
   const taxon = await speciesTaxon(a.name, d.http)
   if (!taxon?.family || !taxon.order) return { id: slugify(a.name), skipped: `${a.name}: GBIF has no species of that name` }
@@ -198,6 +201,10 @@ export async function makeSpecies(root: string, d: SpeciesDeps, a: SpeciesAsk, o
   const dir = join(content, 'species', id)
   const was = await read<SpeciesEntity>(join(dir, 'entity.json'))
   if (was?.sections.some(s => s.source !== 'aquatome')) return { id, skipped: `${sci}: a licensed source has its page` }
+  const twin = was ? undefined : await twinOf(root, taxon)
+  const waits = { name: sci, at: d.now().toISOString().slice(0, 10) }
+  await pageWaits(root, sci, twin ? { ...waits, twin } : null)
+  if (twin) return { id, skipped: `${sci}: likely the fish on species/${twin}; waits for the Writing Lead (twin-pages.ts)` }
   const factsFile = join(root, 'engine-state/species-research', `${id}.json`)
   const kept = o.reuse ? await read<SpeciesFacts>(factsFile) : null
   // A refused site's facts leave before anything reads them or the file keeps them (refused-sources.ts).
@@ -205,7 +212,7 @@ export async function makeSpecies(root: string, d: SpeciesDeps, a: SpeciesAsk, o
   if (!kept) { await mkdir(join(root, 'engine-state/species-research'), { recursive: true }); await writeFile(factsFile, `${JSON.stringify(researched, null, 2)}\n`) }
   if (!researched.found) return { id, skipped: `${sci}: no published source describes it` }
   const cited = citeResearch(researched, a.videos ?? [])
-  // With `namedOnly`, a new page opens only under a name a Vietnamese page gives that begins with a kind word fitting the
+  // A new page opens only under the name settled for it, or one a Vietnamese page gives that begins with a kind word fitting the
   // animal ("Cá …", "Tép …", `kindWord`), and isn't the scientific name after it or one of its English names: the rest
   // are left out (17 Nov 2026: "Hyphessobrycon cochui" from a .vn page would have named Cochu's blue tetra's page, and
   // "Jewel Gourami", which no kind word judges, could have named a gourami's). Compared as `kindWord` reads a name, so a
@@ -213,11 +220,12 @@ export async function makeSpecies(root: string, d: SpeciesDeps, a: SpeciesAsk, o
   const fold = (s: string) => s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
   const taxonOf = { order: taxon.order, family: taxon.family, genus: taxon.genus ?? sci.split(' ')[0] }
   const foreign = (n: string) => fold(n).includes(fold(sci)) || cited.enNames.some(e => fold(e) === fold(n))
-  const c = o.namedOnly && !was ? { ...cited, viNames: cited.viNames.filter(n => !foreign(n) && kindWord(n, taxonOf)?.fits === true) } : cited
+  const settled = was ? undefined : a.viName
+  const c = was ? cited : { ...cited, viNames: [...(settled ? [settled] : []), ...cited.viNames.filter(n => n !== settled && !foreign(n) && kindWord(n, taxonOf)?.fits === true)] }
   if (!c.facts.length) return { id, skipped: `${sci}: no cited facts` }
-  // `namedOnly`: no new page under its scientific name. Without a Vietnamese name that passes the naming rule (the one the
-  // page would open under, below), it waits for the Writing Lead, before the page is written.
-  if (o.namedOnly && !was && !c.viNames.some(n => !wrongKind(n, taxonOf))) {
+  // No new page under its scientific name: it waits for the Writing Lead to settle one, before the page is written.
+  if (!was && !c.viNames.length) {
+    await pageWaits(root, sci, waits)
     return { id, skipped: `${sci}: no Vietnamese name that passes the naming rule; the page waits for the Writing Lead` }
   }
 
@@ -281,8 +289,7 @@ export async function makeSpecies(root: string, d: SpeciesDeps, a: SpeciesAsk, o
   const had = new Set([...(prev?.altNames ?? []), ...(prev?.name ? [prev.name] : [])])
   const passes = (n: string) => !wrongKind(n, kin) || had.has(n)
   const firstFails = !!c.viNames[0] && wrongKind(c.viNames[0], kin)
-  const name = prev?.nameFixed ? prev.name : (!firstFails && viNames[0]) || prev?.name || (viNames[0] ?? plainName(sci, kin))
-  if (firstFails && !prev?.nameFixed && name !== prev?.name) await recordKindFallback(root, `species/${id}`, { name: c.viNames[0]!, word: kindWord(c.viNames[0]!, kin)!.word, took: name, at: d.now().toISOString() })
+  const name = prev?.nameFixed ? prev.name : settled || (!firstFails && viNames[0]) || prev?.name || (viNames[0] ?? plainName(sci, kin))
   const taken = new Set<string>()
   for (const kind of ['species', 'breeds']) for (const x of await readdir(join(content, kind)).catch(() => [] as string[])) {
     if (kind === 'species' && x === id) continue
@@ -296,7 +303,7 @@ export async function makeSpecies(root: string, d: SpeciesDeps, a: SpeciesAsk, o
     altNames: cleanAltNames({ name, sci, altNames: [...new Set([...(prev?.nameFixed ? prev.altNames : []), ...(prev?.nameFixed ? c.viNames.slice(1) : c.viNames).filter(passes), ...c.enNames.filter(passes)])].filter(n => n !== name) }).altNames,
     sections: Object.fromEntries(sections.map(s => [`${s.key}:aquatome`, s.html])),
     quality: judgeQuality({ score: review.score, indexable: false, bySource: { aquatome: review.score } }, review.score >= QUALITY_THRESHOLD, deep),
-    ...(prev?.nameFixed ? { nameFixed: true } : {}), ...(prev?.redirectFrom ? { redirectFrom: prev.redirectFrom } : {}),
+    ...(prev?.nameFixed || settled ? { nameFixed: true } : {}), ...(prev?.redirectFrom ? { redirectFrom: prev.redirectFrom } : {}),
   }, 'vi'))
   await mkdir(dir, { recursive: true })
   await writeFile(join(dir, 'entity.json'), `${JSON.stringify(entity, null, 2)}\n`)

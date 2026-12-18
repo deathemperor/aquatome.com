@@ -1,6 +1,6 @@
 import { denied } from './piece-admission'
 import { readFileSync } from 'node:fs'
-import { copyFile, mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test, vi } from 'vitest'
@@ -280,6 +280,28 @@ test('a name newer than GBIF is found under a synonym the page gives', async () 
   const r = await runEngine(d, { sources: ['seriouslyfish'] })
   expect(r.perSource.seriouslyfish).toMatchObject({ processed: 1 })
   expect(JSON.parse(await readFile(join(root, 'content/species/paracheirodon-axelrodi/entity.json'), 'utf8')).scientificName).toBe('Paracheirodon axelrodi')
+})
+
+// 18 Dec 2026: ScotCat's Tachysurus trilineatus and Glaser's Pseudobagrus trilineatus, one catfish on two pages.
+test('a new page whose source gives the fish of a page on file as its synonym opens no second page: it waits on the list, and the page on file stays as it was', async () => {
+  const root = await fresh()
+  const old = join(root, 'content/species/hyphessobrycon-axelrodus/entity.json')
+  await mkdir(join(old, '..'), { recursive: true })
+  await writeFile(old, '{"scientificName":"Hyphessobrycon axelrodus","family":"Characidae","sections":[]}')
+  const { d, calls } = deps(root, { urls: ['paracheirodon-axelrodi'], page: { ...species, synonyms: ['Hyphessobrycon axelrodus'] } })
+  const r = await runEngine(d, { sources: ['seriouslyfish'] })
+  expect(r.perSource.seriouslyfish).toMatchObject({ processed: 0, skipped: 1, errors: 0 })
+  expect(r.changed).toEqual([])
+  expect(calls.images + calls.commons).toBe(0)
+  expect(await readdir(join(root, 'content/species'))).toEqual(['hyphessobrycon-axelrodus'])
+  expect(await readFile(old, 'utf8')).toBe('{"scientificName":"Hyphessobrycon axelrodus","family":"Characidae","sections":[]}')
+  const list = async () => JSON.parse(await readFile(join(root, 'engine-state/_waiting-pages.json'), 'utf8'))
+  expect(await list()).toEqual({ [`${SF}paracheirodon-axelrodi`]: { name: 'Paracheirodon axelrodi', twin: 'hyphessobrycon-axelrodus', at: '2026-10-28' } })
+  // Settled (here, the old page is gone) and read again: its page opens and it leaves the list.
+  await rm(join(root, 'content/species/hyphessobrycon-axelrodus'), { recursive: true })
+  await runEngine(d, { sources: ['seriouslyfish'], only: /paracheirodon-axelrodi/, force: true })
+  expect(await readdir(join(root, 'content/species'))).toEqual(['paracheirodon-axelrodi'])
+  expect(await list()).toEqual({})
 })
 
 test('limit is respected per source', async () => {
