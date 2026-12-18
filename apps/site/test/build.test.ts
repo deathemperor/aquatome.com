@@ -34,11 +34,12 @@ describe('species page', () => {
     expect(html).not.toContain('nguồn khác nhau')
   })
   // Answer first, in reading order (a screen reader's too): the name and key facts, the full card (closed on a phone, under
-  // its own heading), the summary, then the photo (design critique, 2026-11-06: the summary was 2.7 screens down).
-  test('the name and four key facts, the card, the summary, then the photo, from the data card\'s own values', () => {
+  // its own heading), the photo, then the summary (design critique, 2026-11-06: the summary was 2.7 screens down; the
+  // Design Lead, 17 Nov: the photo, under the summary, was 1,378 px down on a phone).
+  test('the name and four key facts, the card, the photo, then the summary, from the data card\'s own values', () => {
     const top = dom.querySelector('header.top')!
     const order = (el: typeof top) => el.childNodes.filter(n => n.nodeType === 1).map(n => (n as typeof top).getAttribute('class')?.split(' ')[0])
-    expect(order(top)).toEqual(['id', 'facts', 'qs', 'side'])
+    expect(order(top)).toEqual(['id', 'facts', 'side', 'qs'])
     expect(order(top.querySelector('.id')!).slice(-2)).toEqual(['alt', 'keyfacts'])
     expect(top.querySelector('.facts > h2')?.text).toBe('Bảng dữ liệu')
     expect(top.querySelector('.facts > details.full > summary')?.text).toBe('Xem đủ bảng')
