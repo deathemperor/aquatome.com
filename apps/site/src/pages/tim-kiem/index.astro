@@ -79,7 +79,8 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
           try { for (const m of asked) if (me === run) marked.push((await pf.search(m)).results) }
           finally { await pf.options({ exactDiacritics: false }) }
         }
-        return withinReach(keepMarked(q, results, marked), await pagesNamed(pf, q))
+        const kept = keepMarked(q, results, marked)
+        return kept.length && me === run ? withinReach(kept, await pagesNamed(pf, q)) : kept
       })
       turn = found.catch(() => {})
       return found

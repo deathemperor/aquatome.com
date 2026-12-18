@@ -4,19 +4,21 @@ import Nav from '../components/Nav.astro'
 import type { Credit } from '../lib/credits'
 import { i18n, type Lang } from '../lib/i18n'
 import { breadcrumbLd } from '../lib/structured-data'
-import { nameFilter } from '../scripts/search-rank'
 interface Props { title: string; heading: string; intro?: string; crumbs?: [string, string][]; currentCrumb?: string; structuredBreadcrumb?: boolean; noindex?: boolean; credits?: Credit[]; creditsLater?: boolean; description?: string; jsonld?: object[]; image?: string; alternates?: Partial<Record<Lang, string>>; search?: boolean; ads?: boolean }
 const { title, heading, intro, crumbs = [], currentCrumb, structuredBreadcrumb, noindex, credits, creditsLater, description, jsonld = [], image, alternates, search, ads } = Astro.props
 const { t, lang } = i18n(Astro.url)
 const data = structuredBreadcrumb
   ? [...jsonld, breadcrumbLd(Astro.site!, lang, [...(crumbs.length ? crumbs : [['/vi/', 'AquaTome']] as const), [Astro.url.pathname, currentCrumb ?? heading]])]
   : jsonld
+// The heading as scripts/search-rank.ts's nameFilter has it, for a search for this page's name. Not imported: one more import
+// here moves the layout's CSS in some pages (51 of 12,636 on 19 December). test/search-pages.test.ts holds the two together.
+const name = encodeURIComponent(heading.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^ca /, ''))
 ---
 <Base title={`${title} — AquaTome`} description={description ?? intro} noindex={noindex} credits={credits} creditsLater={creditsLater} jsonld={data} image={image} alternates={alternates} search={search} ads={ads}>
   <Nav slot="header" />
   <div class="wrap page">
     {crumbs.length > 0 && <nav class="crumb" aria-label={t('Đường dẫn')}>{crumbs.map(([href, label], i) => <>{i > 0 && (currentCrumb ? ' › ' : ' / ')}<a href={href}>{label}</a></>)}{currentCrumb && <> › <span aria-current="page">{currentCrumb}</span></>}</nav>}
-    <h1 data-pagefind-filter="name[data-name]" data-name={nameFilter(heading)}><slot name="heading">{heading}</slot></h1>
+    <h1 data-pagefind-filter="name[data-name]" data-name={name}><slot name="heading">{heading}</slot></h1>
     {intro && <p class="intro">{intro}</p>}
     <slot />
   </div>

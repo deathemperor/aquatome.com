@@ -215,13 +215,14 @@ test('a search of the commonest words answers quickly', async ({ page, errors })
 })
 
 // On the live site, 19 December: "tép" (shrimp) had its own list 46th, past the best results the search page looks at.
-test("a list's or a kind of equipment's own name finds its page first", async ({ page, errors }) => {
+// Before it there may be a fish that has that name too.
+test("a list's or a kind of equipment's own name finds its page among the first three", async ({ page, errors }) => {
   test.slow()
   for (const path of ['/thiet-bi/thuc-an/', '/nhom/shrimp/']) {
     await page.goto(path)
     const name = (await page.locator('h1').textContent())!.trim()
-    const [first] = await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent(name)}`, 1)
-    expect(fold(first?.title ?? 'nothing found'), `the first result for "${name}"`).toBe(fold(name))
+    const hits = await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent(name)}`, 1)
+    expect(hits.slice(0, 3).map(h => h.href), `the first results for "${name}"`).toContain(path)
   }
   expect(errors).toEqual([])
 })

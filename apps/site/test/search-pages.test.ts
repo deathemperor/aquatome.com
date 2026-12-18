@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
+import { glob, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -165,16 +165,28 @@ test('a page named exactly what was searched for is first, however far down the 
     const urls = (hits: typeof results) => Promise.all(hits.map(async h => (await h.data()).url))
     expect((await urls(results)).indexOf(url), `"${name}" as the search has it`).toBeGreaterThanOrEqual(NAMED_WINDOW)
     expect((await urls(withinReach(results, ids).slice(0, NAMED_WINDOW))).at(-1), `"${name}"`).toBe(url)
-    expect((await pagesNamed(s, 'cá neon')).size).toBe(0)
+    for (const none of ['cá neon', '(neon)', '"']) expect((await pagesNamed(s, none)).size, none).toBe(0)
   }
+  // Its file of names gone, as a deploy's are: no page is named so, and the search stays as it was.
+  await rm(join(dir, 'filter'), { recursive: true })
+  const s = await openSearch(dir, 'vi'), { results } = await s.search('thức ăn')
+  expect(results.length).toBeGreaterThan(NAMED_WINDOW)
+  expect(withinReach(results, await pagesNamed(s, 'thức ăn'))).toEqual(results)
 })
 
-test("the built lists, terms and kinds of equipment can be asked for by their names", async () => {
-  const s = await openSearch(BUILT, 'vi')
-  for (const dir of ['thuat-ngu', 'thiet-bi']) for (const slug of (await readdir(join(DIST, dir), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name)) {
-    const name = /<h1[^>]*>(.*?)<\/h1>/s.exec(await readFile(join(DIST, dir, slug, 'index.html'), 'utf8'))![1]!.replace(/<[^>]*>/g, '').trim(), ids = await pagesNamed(s, name)
-    const urls = await Promise.all((await s.search(null, { filters: { name: nameFilter(name) } })).results.map(async h => (await h.data()).url))
-    expect(urls, name).toContain(`/${dir}/${slug}/`)
-    expect(ids.size, name).toBeGreaterThan(0)
+// The layout works the name out by itself (layouts/Browse.astro), and the search page by nameFilter: here they have to agree.
+test('every built list, term and kind of equipment can be asked for by its heading', async () => {
+  const pages: Record<string, [string, string][]> = {}
+  for await (const file of glob('**/*.html', { cwd: DIST })) {
+    const html = await readFile(join(DIST, file), 'utf8'), heading = /<h1[^>]* data-pagefind-filter="name\[data-name\]"[^>]*>(.*?)<\/h1>/s.exec(html)?.[1]
+    if (heading && html.includes('data-pagefind-body')) (pages[/<html[^>]* lang="(\w+)"/.exec(html)![1]!] ??= []).push([`/${file.replace(/index\.html$/, '')}`, heading.replace(/<[^>]*>/g, '').replace(/&#?\w+;/g, ' ')])
+  }
+  expect(Object.keys(pages).sort()).toEqual(['id', 'ms', 'th', 'vi'])
+  for (const [lang, named] of Object.entries(pages)) {
+    const s = await openSearch(BUILT, lang)
+    for (const [url, heading] of named) {
+      const { results } = await s.search(null, { filters: { name: nameFilter(heading) } })
+      expect(await Promise.all(results.map(async h => (await h.data()).url)), heading).toContain(url)
+    }
   }
 })
