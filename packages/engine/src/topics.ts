@@ -583,7 +583,7 @@ export async function makeTopic(root: string, d: { research: Llm; llm: Llm }, a:
   const forWriter = { topic: a.topic, kind: a.kind, sources, facts }
   const write = (notes?: string[]) => llm<Written>({
     system: 'You write Vietnamese aquarium guides from facts. Reply only with JSON.', model: o.writeModel ?? 'opus', schema: WRITE_SCHEMA,
-    prompt: `${WRITE}\n\n${STYLE}${notes?.length ? `\n\nBản trước có chỗ vượt quá dữ kiện. Sửa theo các ghi chú sau, chỉ viết điều dữ kiện có:\n${notes.map(n => `- ${n}`).join('\n')}` : ''}\n\n--- DỮ KIỆN ---\n${JSON.stringify(forWriter, null, 1)}`,
+    prompt: `${WRITE}\n\n${STYLE}${notes?.length ? `\n\nBản trước có chỗ vượt quá dữ kiện. Sửa theo các ghi chú sau, chỉ viết điều dữ kiện có (và hai câu về điện lưới, đúng chỗ quy tắc cho):\n${notes.map(n => `- ${n}`).join('\n')}` : ''}\n\n--- DỮ KIỆN ---\n${JSON.stringify(forWriter, null, 1)}`,
   })
   const check = (x: Written) => checkGuide(llm, 'Vietnamese', forWriter, x)
   // A redo starts from what the last review of the guide on the site found, as the rewrite below does.
@@ -662,7 +662,7 @@ export async function localizeTopic(root: string, llm: Llm, id: string, lang: Ta
     if (!facts.length) return { id, skipped: 'no facts' }
     const forWriter = { topic: vi.name, kind: entity.kind, sources, facts }
     const T = TARGETS[lang]
-    const prompt = (notes?: string[]) => `${INTL.replaceAll('{{LANG}}', T.lang).replaceAll('{{COUNTRY}}', T.country).replace('{{STYLE}}', T.style)}${notes?.length ? `\n\nThe previous version went beyond the facts. Fix these, writing only what the facts say:\n${notes.map(n => `- ${n}`).join('\n')}` : ''}\n\n--- FACTS (topic given in Vietnamese) ---\n${JSON.stringify(forWriter, null, 1)}`
+    const prompt = (notes?: string[]) => `${INTL.replaceAll('{{LANG}}', T.lang).replaceAll('{{COUNTRY}}', T.country).replace('{{STYLE}}', T.style)}${notes?.length ? `\n\nThe previous version went beyond the facts. Fix these, writing only what the facts say (and the two lines on mains power, where the rule has them):\n${notes.map(n => `- ${n}`).join('\n')}` : ''}\n\n--- FACTS (topic given in Vietnamese) ---\n${JSON.stringify(forWriter, null, 1)}`
     const write = (notes?: string[]) => llm<Written & { slug: string }>({ system: `You write ${T.lang} aquarium guides from facts. Reply only with JSON.`, model: o.model ?? 'opus', schema: INTL_SCHEMA, prompt: prompt(notes) })
     const check = (x: Written) => checkGuide(llm, T.lang, forWriter, x)
     // A redo starts from what the last review of the guide on the site found.
