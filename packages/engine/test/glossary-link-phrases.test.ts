@@ -56,3 +56,10 @@ test('a page links neither brood parasitism nor a parasitic catfish to Ký sinh 
   expect(to('<p>Đây là một loài cá da trơn ký sinh.</p>')).toEqual([])
   expect(to('<p>Cá mới bắt về hay mang ký sinh trùng.</p>')).toEqual(['ky-sinh-trung'])
 })
+
+// The Writing Lead, 22 Nov 2026: pages write "tubifex" for Trùng chỉ far more than its other name, "giun ống". A save adds no
+// one-word name the writer offers (the read of #1971, 18 Dec 2026), so it is a link phrase, on the term and in its notes.
+test('a page that writes "tubifex" links Trùng chỉ', () => {
+  const targets = terms.map(id => { const t = vi(id); return { key: id, href: `/vi/thuat-ngu/${t.slug}/`, names: [t.name, ...t.altNames, ...(t.linkNames ?? [])] } })
+  expect(linkTerms('<p>Cho ăn Tubifex đông lạnh.</p>', targets, 'gl').keys).toContain('trung-chi')
+})
