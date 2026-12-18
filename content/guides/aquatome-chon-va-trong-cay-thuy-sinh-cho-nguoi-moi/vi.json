@@ -23,7 +23,7 @@
     },
     {
       "q": "Làm sao diệt ốc bám theo cây mới?",
-      "a": "Một người chơi dẫn thử nghiệm ngâm cây 2 ngày trong nước pha 1 muỗng canh phèn chua cho mỗi 3,8 lít. Cách này diệt được ốc và trứng mà cây không chết. Không bao giờ dùng phèn chua ở nơi có cá, tép hay con vật khác."
+      "a": "Một người chơi dẫn thử nghiệm ngâm cây trong xô riêng 2 ngày, nước pha 1 muỗng canh phèn chua cho mỗi 3,8 lít. Cách này diệt được ốc và trứng mà cây không chết. Không bao giờ dùng phèn chua ở nơi có cá, tép hay con vật khác, và rửa cây thật kỹ trước khi trồng."
     },
     {
       "q": "Nước bể nóng thì cây có sao không?",
@@ -34,5 +34,6 @@
     "score": 0.96,
     "indexable": true
   },
-  "bodyFixed": true
+  "bodyFixed": true,
+  "faqFixed": true
 }

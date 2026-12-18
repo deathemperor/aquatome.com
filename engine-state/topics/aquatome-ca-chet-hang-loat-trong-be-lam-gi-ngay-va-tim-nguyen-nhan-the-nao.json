@@ -134,7 +134,10 @@
     {
       "section": "signs",
       "fact": "If fish keep gasping after oxygen has been restored, test for nitrite and ammonia, then look for gill disease.",
-      "source": 11
+      "source": 11,
+      "also": [
+        0
+      ]
     },
     {
       "section": "causes",

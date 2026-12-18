@@ -1978,10 +1978,10 @@ const RISKY: [id: string, lang: string, gone: RegExp | null, kept: string][] = [
   ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', 'id', /uji amonia atau|quart|Kapur tohor terhidrasi/, 'uji nitrit dan amonia, lalu periksa'],
   ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', 'ms', /uji ammonia atau|kuart/, 'uji nitrit dan ammonia, kemudian periksa'],
   ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', 'th', /วัดแอมโมเนียหรือ|ควอร์ต/, 'ให้วัดไนไตรต์และแอมโมเนีย แล้วตรวจหาโรคเหงือก'],
-  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'vi', /Cá bột chỉ nên nhịn tối đa/, 'Riêng cá bột và cá con thì đừng chờ tới 1–2 ngày: nhịn quá 24 giờ đã là ca cấp cứu.'],
-  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'id', null, 'tidak makan lebih dari 24 jam sudah termasuk darurat.'],
-  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'ms', null, 'tidak makan lebih daripada 24 jam sudah dianggap kecemasan.'],
-  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'th', null, 'ถ้าไม่กินเกิน 24 ชั่วโมงถือว่าฉุกเฉินแล้ว'],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'vi', /Cá bột chỉ nên nhịn tối đa|Tối đa 1–2 ngày/, 'Riêng cá bột và cá con: nhịn quá 24 giờ đã là ca cấp cứu.'],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'id', /maksimal 1–2 hari|Batas 1–2 hari/, 'Khusus burayak dan ikan muda: tidak makan lebih dari 24 jam sudah termasuk darurat.'],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'ms', /1–2 hari paling lama/, 'Bagi anak ikan dan ikan juvenil, tidak makan lebih daripada 24 jam sudah dianggap kecemasan.'],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'th', /ไม่เกิน 1–2 วัน/, 'สำหรับลูกปลาและปลาวัยรุ่น ถ้าไม่กินเกิน 24 ชั่วโมงถือว่าฉุกเฉินแล้ว'],
   ['aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao', 'vi', /70% nước/, 'sát ngày đi bạn đừng thay nhiều nước'],
   ['aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao', 'id', /70% air/, 'jangan mengganti banyak air tepat sebelum berangkat'],
   ['aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao', 'th', /70%/, 'อย่าเปลี่ยนน้ำปริมาณมากก่อนออกเดินทางทันที'],
@@ -2011,6 +2011,20 @@ const RISKY: [id: string, lang: string, gone: RegExp | null, kept: string][] = [
   ['youtube-uiMAIK1diUs', 'vi', /30–40% nước|Ốc ăn chất thải/, 'Mấy tuần đầu thay nước lớn mỗi ngày'],
   ['youtube-eVpPzjUQo-4', 'vi', /2 watt|kèm video/, 'Cách này không thật sự chính xác'],
   ['youtube-mGmIvhtIM9k', 'vi', /chỉ nuôi được vài con|9–10 cm/, 'cũng chỉ đủ cho một con'],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'vi', /dạng không ion hóa vượt 1 mg|3,8 lít/, 'Amoniac càng độc khi pH càng cao và nước càng ấm'],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'id', /melebihi 1 mg|3,8 liter/, 'makin beracun saat pH dan suhu air naik'],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'th', /เกิน 1 mg|3\.8 ลิตร/, 'แอมโมเนียยิ่งเป็นพิษเมื่อค่า pH และอุณหภูมิน้ำสูงขึ้น'],
+  ['aquariumcoop-blogs-aquarium-top-10-pufferfish', 'vi', /\b(?:115|455|75) ?(?:–\d+ )?lít|455–680/, 'cần ít nhất 450–700 lít nước'],
+  ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', 'id', /masing-masing 3–4 jam/, 'asalkan total jamnya tetap sama'],
+  ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', 'th', /ช่วงละ 3–4 ชั่วโมง/, 'ขอให้รวมชั่วโมงต่อวันเท่าเดิม'],
+  ['aquatome-nuoi-ca-trong-binh-chau-khong-loc-khong-sui-oxy-loai-nao-song-duoc-va-cach-cham', 'th', /38 ลิตร/, 'ฮีตเตอร์สำหรับตู้ 40 ลิตร'],
+  ['aquariumbreeder-how-to-setup-an-easy-quarantine-tank', 'vi', null, 'vừa qua một đợt bệnh nặng thì nên vứt luôn vật liệu lọc'],
+  ['youtube-_ByGYB5GtLo', 'vi', null, 'Rút adapter khỏi ổ điện trước khi cắt hay nối dây'],
+  ['youtube-mGmIvhtIM9k', 'vi', null, 'Chạch hề thì khác, cá lớn và cần bể từ khoảng 200 lít.'],
+  ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', 'vi', /amoniac tự do trên 1 mg/, 'Test thấy có amoniac là thay nước ngay, đừng chờ lên tới con số nào.'],
+  ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', 'id', /tak terionisasi/, 'jangan tunggu sampai angka tertentu. Begitu terdeteksi, langsung ganti air.'],
+  ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', 'th', /ไม่แตกตัวเกิน 1/, 'ถ้าวัดเจอแอมโมเนียให้เปลี่ยนน้ำทันที'],
+  ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', 'ms', /tidak terion melebihi 1/, 'Jika ujian menunjukkan ammonia, tukar air dengan segera'],
   ['youtube-Pfm2p0p8KFM', 'vi', /giọt mỗi giây/, 'Cá ngoi lên mặt nước đớp khí là CO2 đã quá nhiều: khóa CO2 lại ngay và sục khí cho bể.'],
   ['aquariumcoop-blogs-aquarium-clown-loach', 'vi', null, 'Máy phát chỉ được chạy ngoài nhà, vì khí thải có khí CO rất độc.'],
 ]
@@ -2028,8 +2042,26 @@ test.each([
   ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', /test for ammonia or/],
   ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', /10-15% daily/],
   ['aquatome-oc-hai-trong-be-thuy-sinh-nhan-biet-va-cach-loai-bo', /just over ¾ cup/],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', /goes above 1 mg/],
+  ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', /un-ionized ammonia above 1 mg/],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', /fry 1-2 days maximum/],
+  ['aquatome-chon-va-trong-cay-thuy-sinh-cho-nguoi-moi', /carbonated-water dips/],
+  ['aquatome-cho-ca-an-so-lan-luong-loai-thuc-an', /"Hikari says fish are most active/],
+  ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', /periods of 3-4 hours/],
+  ['aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao', /Whichever way the tank is prepared/],
 ] as const)('the saved facts of %s no longer hold its risky line', async (id, gone) => {
   expect(await readFile(fileURLToPath(new URL(`../../../engine-state/topics/${id}.json`, import.meta.url)), 'utf8')).not.toMatch(gone)
+})
+test('the answer on killing snails with alum says a bucket of its own and a rinse; the fan guide shows no opened adapter', async () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const plants = JSON.parse(await readFile(join(root, 'content/guides/aquatome-chon-va-trong-cay-thuy-sinh-cho-nguoi-moi/vi.json'), 'utf8')) as Translation
+  const alum = plants.faq?.find(f => f.a.includes('phèn chua'))?.a
+  expect(alum).toContain('ngâm cây trong xô riêng')
+  expect(alum).toContain('rửa cây thật kỹ trước khi trồng')
+  expect(plants.faqFixed).toBe(true)
+  const off = 'https://commons.wikimedia.org/wiki/File:Steckernetzteil.JPG'
+  expect(await readFile(join(root, 'content/guides/youtube-_ByGYB5GtLo/entity.json'), 'utf8')).not.toContain(off)
+  expect((JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>)[off]?.guides).toEqual(['youtube-_ByGYB5GtLo'])
 })
 
 // The owner, 7 Nov 2026: "The mention of US med is so irrelevant here." Twelve live guides named a product the market
