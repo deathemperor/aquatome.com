@@ -841,7 +841,7 @@ async function dropRejected(root: string, content: string, rejected: PhotoReject
     const canCapture = !!entriesDir()
     const blocked = (url: string) => {
       const reason = rejected(url)?.[1]
-      return !!reason && (!reason.startsWith('waiting:') || (canCapture && !!waiting(url)))
+      return !!reason && (!reason.startsWith('waiting:') || canCapture || !waiting(url))
     }
     const keep = g.photos.filter(p => !shouldStripPhoto(p, blocked, (url, original, blockedOriginal) =>
       /^(?:dead|people|waiting): /.test(rejected(url)?.[1] ?? '') &&

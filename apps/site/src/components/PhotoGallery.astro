@@ -1,17 +1,19 @@
 ---
-import type { Photo } from '@aq/schema'
+import { THUMB_WIDTH, type Photo } from '@aq/schema'
 import { i18n } from '../lib/i18n'
 import { photoMark } from '../lib/cite'
 import { fishFrame, widthSrcset } from '../lib/img'
 /**
  * `fish`: a fish's or a breed's page, whose head is framed by the fish's box (fishFrame): at 4:3, and on a phone at 16:9
- * too when `phone` (the species page draws its head wider there).
+ * too when `phone` (the species page draws its head wider there). A phone also shows its 480-px copy first there, and the
+ * full file after the page's load (scripts/sharp-photo.ts): this photo is on its first screen.
  */
 interface Props { photos: Photo[]; alt: string; fish?: boolean; phone?: boolean }
 const { photos, alt, fish = false, phone = false } = Astro.props
 const [main] = photos // the rest are placed between sections (Sections.astro)
 const { lang } = i18n(Astro.url)
 const srcset = main && widthSrcset(main)
+const first = phone && srcset ? main!.thumb : undefined
 const sizes = srcset ? '(max-width: 860px) calc(100vw - 4rem), min(51vw, 580px)' : undefined
 // A head no crop can frame without cutting the fish (`headFit: "contain"`) keeps its own shape, whole, at any width.
 const whole = main?.headFit === 'contain'
@@ -22,13 +24,18 @@ const framed = [wide.pos && `--pos: ${wide.pos}`, narrow.pos && `--pos-phone: ${
 ---
 {main && (
   <figure class="gallery">
-    <div class:list={['plate', { phone }]}><img src={main.url} srcset={srcset} sizes={sizes} width={main.width} height={main.height} alt={alt} fetchpriority="high" data-fit={whole ? 'contain' : undefined} data-wide={wide.whole && 'whole'} data-phone={narrow.whole && 'whole'} style={whole ? `aspect-ratio: ${main.width} / ${main.height}` : framed || undefined} /></div>
+    <div class:list={['plate', { phone }]}><picture>{first && <source media="(max-width: 860px)" srcset={first} data-has={THUMB_WIDTH} />}<img src={main.url} srcset={srcset} sizes={sizes} width={main.width} height={main.height} alt={alt} fetchpriority="high" data-fit={whole ? 'contain' : undefined} data-wide={wide.whole && 'whole'} data-phone={narrow.whole && 'whole'} style={whole ? `aspect-ratio: ${main.width} / ${main.height}` : framed || undefined} /></picture></div>
     <figcaption><Fragment set:html={photoMark(lang, main)} /></figcaption>
   </figure>
 )}
+{first && <script>
+  import { sharpenHead } from '../scripts/sharp-photo'
+  sharpenHead()
+</script>}
 <style>
   .gallery { margin: 0; }
   .plate { background: var(--c-plate); padding: 8px; border-radius: var(--radius-plate); box-shadow: 0 1px 0 var(--c-rule); }
+  .plate picture { display: contents; }
   .plate img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: var(--pos, 50% 50%); }
   /* Its own shape, and never taller than most of the screen: past that it sits whole on the plate. */
   .plate img[data-fit='contain'], .plate img[data-wide='whole'] { max-height: 75vh; object-fit: contain; }
