@@ -1,6 +1,6 @@
 import sharp from 'sharp'
 import { afterEach, expect, test, vi } from 'vitest'
-import { r2Media } from '../src/media'
+import { phoneCopy, r2Media } from '../src/media'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -40,8 +40,11 @@ test("a head photo's phone copy: 800 px at most, under its own key, its width to
   const note = '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"/></x:xmpmeta>'
   const repaired = (width: number) => sharp({ create: { width, height: 300, channels: 3, background: '#2f6b4f' } }).webp({ lossless: true }).withXmp(note).toBuffer()
   const m = r2Media({ accountId: 'acc', token: 't', bucket: 'b', publicBase: 'https://media.example' })
-  expect(await m.putPhone('processed/a-800.webp', await repaired(1200))).toBe(800)
-  expect(await m.putPhone('processed/b-800.webp', await repaired(640))).toBe(640)
+  for (const [name, width, told] of [['a', 1200, 800], ['b', 640, 640]] as const) {
+    const copy = await phoneCopy(await repaired(width))
+    expect(copy.width).toBe(told)
+    await m.putPhone(`processed/${name}-800.webp`, copy.data)
+  }
   expect(calls.map(c => c.url.split('/objects/')[1])).toEqual(['processed/a-800.webp', 'processed/b-800.webp'])
   for (const c of calls) expect(c.signal, 'never waited for without end').toBeInstanceOf(AbortSignal)
   const made = await Promise.all(calls.map(c => sharp(Buffer.from(c.body)).metadata()))
