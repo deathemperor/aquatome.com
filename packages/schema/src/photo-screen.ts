@@ -1,5 +1,4 @@
-import { createHash } from 'node:crypto'
-import { photoAddressSet, type PhotoRejection } from './photo-address'
+import { CREDIT_HOLD_REJECTION, isVersionRejection, photoAddressSet, photoVersionAddressSet, type PhotoRejection } from './photo-address'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isOwnerCrop, type ImageSwitches } from './image-policy'
@@ -77,6 +76,7 @@ export const UNREAD_FACES_LIMIT = 300
 
 /** The dead-fish screen's record, in engine-state (address → its verdict): every photo it has judged, dead or not. */
 export const DEAD_SCREEN_FILE = '_dead-screen.json'
+export const GUIDE_LOOKS_FILE = '_photo-guides.json'
 /** The photo check's records, in engine-state: its verdicts by address, the old form, and the one by subject. */
 export const PHOTO_CHECK_FILE = '_photo-check.json'
 export const PHOTO_REJECTED_FILE = '_photo-rejected.json'
@@ -98,10 +98,12 @@ export function publicPhotoVersion<P extends Photo>(p: P, images: Readonly<Image
   return { ...rest, ...original } as P
 }
 
-/** These refusals apply to the version that received the verdict. */
-export const isVersionRejection = (reason: string): boolean => /^(?:dead|people|waiting): /.test(reason)
-const CREDIT_HOLD_TEXT = 'rejected: held for a credit read'
-export const CREDIT_HOLD_REJECTION = `rejected: withheld [sha256:${createHash('sha256').update(CREDIT_HOLD_TEXT).digest('hex')}]`
+export { CREDIT_HOLD_REJECTION, isVersionRejection, photoVersionAddressSet } from './photo-address'
+
+/** A waiver can lift a watermark decision, so it must never replace an independent refusal. */
+export const maySupersedePhotoRefusal = (prior: string | undefined, decision: string): boolean =>
+  !prior || (prior === CREDIT_HOLD_REJECTION && !decision.startsWith('waiting:')) || (!decision.startsWith('watermark:') &&
+    (prior.startsWith('watermark:') || (isVersionRejection(prior) && !isVersionRejection(decision))))
 export const CREDIT_HOLD_FILE = '_credit-holds.json'
 
 /** The stored URL and any original the public loader can use if it withdraws an alteration. */
@@ -198,8 +200,10 @@ export async function expandWholePhotoRejections(
   const added: Record<string, string> = {}
   for (const [url, causes] of originals) {
     const prior = effective(url)?.[1]
-    const cause = causes.values().next().value
-    if (cause && (!prior || isVersionRejection(prior))) added[url] = rejections[cause]!
+    const reasons = [...causes].map(cause => rejections[cause]!)
+    const independent = reasons.find(reason => !reason.startsWith('watermark:'))
+    const reason = independent ?? reasons[0]
+    if (reason && maySupersedePhotoRefusal(prior, reason)) added[url] = reason
   }
   return Object.keys(added).length ? { ...rejections, ...added } : rejections
 }
@@ -226,12 +230,18 @@ export async function facePhotoStatus(root: string, faces?: Record<string, unkno
 
 export type DeadLookRecords = { screen: Record<string, unknown>; check?: Record<string, unknown>; subjects?: Record<string, unknown>; secondLook?: Record<string, unknown> }
 
-const has = (v: unknown, key: string) => !!v && typeof v === 'object' && Object.hasOwn(v, key)
-/** The photos a photo-check verdict judged for a dead fish: one with `logo`, which it has asked with since 5 Nov 2026. */
+const photoCheckAnswers = new Set(['yes', 'other', 'none', 'habitat', 'unsure', 'dead', 'no'])
+const answeredByCheck = (verdict: unknown): boolean => {
+  if (!verdict || typeof verdict !== 'object') return false
+  const { ok, logo } = verdict as { ok?: unknown; logo?: unknown }
+  return typeof ok === 'string' && photoCheckAnswers.has(ok) && typeof logo === 'boolean'
+}
+
+/** A complete check answer from the version that asked about dead fish, marked by its `logo` answer since 5 Nov 2026. */
 export function askedByCheckOf(check: Record<string, unknown> = {}, subjects: Record<string, unknown> = {}): Set<string> {
   const asked = new Set<string>()
-  for (const [u, v] of Object.entries(check)) if (has(v, 'logo')) asked.add(u)
-  for (const [u, by] of Object.entries(subjects)) if (by && typeof by === 'object' && Object.values(by).some(v => has(v, 'logo'))) asked.add(u)
+  for (const [u, v] of Object.entries(check)) if (answeredByCheck(v)) asked.add(u)
+  for (const [u, by] of Object.entries(subjects)) if (by && typeof by === 'object' && Object.values(by).some(answeredByCheck)) asked.add(u)
   return asked
 }
 
@@ -249,8 +259,7 @@ export const completedDeadVerdict = (record: unknown): record is { dead: boolean
  */
 export function deadLooked(r: DeadLookRecords): (url: string) => boolean {
   const asked = askedByCheckOf(r.check, r.subjects)
-  const cleared = photoClears(r.secondLook)
-  return url => completedDeadVerdict(r.screen[url]) || asked.has(url) || cleared(url) ||
+  return url => completedDeadVerdict(r.screen[url]) || asked.has(url) ||
     (!!r.secondLook && Object.hasOwn(r.secondLook, url) && !!photoLookAnswer(r.secondLook[url]))
 }
 /** A second look is answered only with a decision, a reviewer and a dated record. */
@@ -261,13 +270,26 @@ export function photoLookAnswer(record: unknown): { said: 'agree' | 'clear'; by:
   return { said: look.said, by: look.by, on: look.on }
 }
 
-/** A clear applies to both addresses. A completed decision at the requested address takes precedence. */
+/** A completed decision at the requested address takes precedence over a clear on the same Commons file. */
 export function photoClears(records: Record<string, unknown> = {}): (url: string) => boolean {
-  const clears = photoAddressSet(Object.keys(records).filter(url => photoLookAnswer(records[url])?.said === 'clear'))
+  const clears = photoVersionAddressSet(Object.keys(records).filter(url => photoLookAnswer(records[url])?.said === 'clear'))
   return url => {
     const decision = Object.hasOwn(records, url) ? photoLookAnswer(records[url]) : undefined
     return decision ? decision.said === 'clear' : clears(url)
   }
+}
+
+/** A previously passed check can protect a last photo even when it predates the current screening questions. */
+export function passedBefore(subjects: Record<string, unknown> = {}, check: Record<string, unknown> = {}): Set<string> {
+  const passed = (record: unknown) => {
+    const verdict = record as { ok?: string; person?: boolean } | undefined
+    return verdict?.ok === 'yes' && verdict?.person !== true
+  }
+  const urls = new Set(Object.keys(check).filter(url => passed(check[url])))
+  for (const [url, records] of Object.entries(subjects)) {
+    if (records && typeof records === 'object' && !Array.isArray(records) && Object.values(records).some(passed)) urls.add(url)
+  }
+  return urls
 }
 
 type LookMark = { why?: unknown; off?: boolean; originals?: unknown }
@@ -277,6 +299,24 @@ function unansweredHold(record: unknown): boolean {
   return typeof mark?.why === 'string' && !!mark.why && mark.off !== true && !photoLookAnswer(mark)
 }
 
+/** A directly reviewed rendition can have a decision independent of another crop of the same image. */
+export function heldPhotoVersion(records: Record<string, unknown> = {}): (url: string) => boolean {
+  return url => {
+    const mark = records[url] as LookMark | undefined
+    return typeof mark?.why === 'string' && isVersionRejection(mark.why) &&
+      (unansweredHold(mark) || photoLookAnswer(mark)?.said === 'clear')
+  }
+}
+
+/** A separately passed or reviewed rendition does not borrow a first refusal from a different crop. */
+export function reviewedPhotoVersion(
+  reviews?: Record<string, unknown>, check?: Record<string, unknown>, subjects?: Record<string, unknown>,
+): (url: string) => boolean {
+  const held = heldPhotoVersion(reviews)
+  const passed = photoVersionAddressSet(passedBefore(subjects, check))
+  return url => held(url) || passed(url)
+}
+
 /** An unanswered hold stays with the photo when its source is mirrored. */
 export function photoHolds(records: Record<string, unknown> = {}): (url: string) => boolean {
   const held = photoAddressSet(Object.keys(records).filter(url => unansweredHold(records[url])))
@@ -284,12 +324,17 @@ export function photoHolds(records: Record<string, unknown> = {}): (url: string)
 }
 
 /** A first-refusal mark is durable before its rejection entry is written. */
-function photoFirstOff(records: Record<string, unknown> = {}): (url: string) => boolean {
-  return photoAddressSet(Object.entries(records).flatMap(([url, record]) => {
+function photoFirstOff(records: Record<string, unknown> = {}, reviewed = heldPhotoVersion(records)): (url: string) => boolean {
+  const marked = Object.entries(records).filter(([, record]) => {
     const mark = record as LookMark | undefined
-    if (mark?.off !== true || typeof mark.why !== 'string' || photoLookAnswer(mark)?.said === 'clear') return []
-    return [url, ...(Array.isArray(mark.originals) ? mark.originals.filter(u => typeof u === 'string') : [])]
+    return mark?.off === true && typeof mark.why === 'string' && photoLookAnswer(mark)?.said !== 'clear'
+  })
+  const rejected = Object.fromEntries(marked.flatMap(([url, record]) => {
+    const { why, originals } = record as { why: string; originals?: string[] }
+    return [[url, why], ...(Array.isArray(originals) ? originals.filter(u => typeof u === 'string').map(u => [u, why]) : [])]
   }))
+  const refused = photoRejections(rejected, {}, reviewed)
+  return url => !!refused(url)
 }
 
 /** A face found on one version of a photo disqualifies that URL, subject to its second look. */
@@ -319,21 +364,36 @@ export type PhotoWaitRecords = {
   unread?: ReadonlySet<string>
   faces?: Record<string, unknown>
   unjudged?: ReadonlySet<string>
+  lookedForDead?: (url: string) => boolean
+  check?: Record<string, unknown>
+  subjects?: Record<string, unknown>
   deadScreen?: Record<string, unknown>
+  guideLooks?: Record<string, unknown>
   secondLook?: Record<string, unknown>
   rejected?: PhotoRejection
 }
 
 /** The screen records that can withhold a selected photo version, wherever its address is used. */
 export function photoWaitsFor(r: PhotoWaitRecords): (url: string) => boolean {
-  const owesLook = photoAddressSet([...Object.keys(r.owed ?? {}), ...(r.unjudged ?? [])])
+  const directWaits = new Set([...Object.keys(r.owed ?? {}), ...(r.unjudged ?? [])])
+  const owesLook = photoAddressSet(directWaits)
+  const lookedForDead = r.lookedForDead ?? (url =>
+    completedDeadVerdict(r.deadScreen?.[url]) || !!photoLookAnswer(r.secondLook?.[url]))
   const cleared = photoClears(r.secondLook)
   const held = photoHolds(r.secondLook)
-  const firstOff = photoFirstOff(r.secondLook)
-  const faceWaits = photoAddressSet([
-    ...(r.unread ?? []),
-    ...Object.keys(r.faces ?? {}).filter(url => facePhotoOff(url, r.faces, r.secondLook, cleared, held)),
-  ])
+  const firstOff = photoFirstOff(r.secondLook, reviewedPhotoVersion(r.secondLook, r.check, r.subjects))
+  const directFaces = new Set(Object.keys(r.faces ?? {}).filter(url => facePhotoOff(url, r.faces, r.secondLook, cleared, held)))
+  const faceWaits = photoAddressSet([...(r.unread ?? []), ...directFaces])
+  const refusedByCheck = new Set(Object.entries(r.guideLooks ?? {}).flatMap(([url, raw]) => {
+    const verdict = raw as { mark?: unknown; person?: unknown } | null
+    return verdict?.mark === true && verdict.person === true ? [url] : []
+  }))
+  for (const url of new Set([...Object.keys(r.check ?? {}), ...Object.keys(r.subjects ?? {})])) {
+    const by = r.subjects?.[url]
+    const verdicts = [r.check?.[url], ...(by && typeof by === 'object' ? Object.values(by) : [])] as
+      ({ logo?: unknown; ok?: unknown; person?: unknown } | null | undefined)[]
+    if (verdicts.some(v => v?.logo === true) && verdicts.some(v => v?.ok === 'dead' || v?.person === true)) refusedByCheck.add(url)
+  }
   return url => {
     const entry = r.rejected?.(url)
     if (entry && !entry[1].startsWith('watermark:')) return true
@@ -341,7 +401,14 @@ export function photoWaitsFor(r: PhotoWaitRecords): (url: string) => boolean {
       if (awaitsScreen(url, r.watermarks[url])) return true
       if (entry && !retainedOwnMark(url, r.watermarks[url]) && !retainedOwnMark(entry[0], r.watermarks[entry[0]])) return true
     }
-    return owesLook(url) || faceWaits(url) ||
+    const waitsForFace = directFaces.has(url) || r.unread?.has(url) || (!Object.hasOwn(r.faces ?? {}, url) && faceWaits(url))
+    // A mixed check writes the whole-photo watermark reason. Its independent dead/person result still applies
+    // after a shop-mark waiver, pending an applicable review.
+    const review = r.secondLook?.[url] as LookMark | undefined
+    const clearedRefusal = typeof review?.why === 'string' && /^(?:dead|people): /.test(review.why) &&
+      photoLookAnswer(review)?.said === 'clear'
+    const refusedVersion = refusedByCheck.has(url) && !held(url) && !clearedRefusal
+    return directWaits.has(url) || (owesLook(url) && !lookedForDead(url)) || waitsForFace || refusedVersion ||
       deadPhotoOff(url, r.deadScreen, r.secondLook, r.rejected, cleared, held, firstOff)
   }
 }

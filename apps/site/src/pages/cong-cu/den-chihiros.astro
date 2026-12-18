@@ -6,8 +6,11 @@ import { SUPPORTED } from '../../scripts/chihiros'
 import AppInvite from '../../components/AppInvite.astro'
 import { APP_STATE } from '../../lib/app'
 import { i18n } from '../../lib/i18n'
+import { webApplicationLd } from '../../lib/structured-data'
 
 const { lang, t } = i18n(Astro.url)
+const heading = t('Đèn Chihiros')
+const description = t(TOOL_DESCRIPTIONS['/vi/cong-cu/den-chihiros/'])
 const c = await getContent(lang)
 // Guides to link when this language has them.
 const guide = (id: string) => c.guides.find(g => g.id === id)
@@ -39,10 +42,13 @@ const faq = [
   { q: t('Đèn có bị hỏng hay mất cài đặt không?'), a: t('Trang chỉ gửi lệnh chỉnh độ sáng, giờ và lịch, không đụng tới firmware. Ghi lịch mới sẽ thay lịch cũ trên đèn; muốn quay lại cài đặt cũ thì đặt lại bằng ứng dụng My Chihiros.') },
   { q: t('Không thấy đèn trong danh sách?'), a: t('Bật Bluetooth trên máy và lại gần đèn. Đóng ứng dụng My Chihiros trên các điện thoại khác: mỗi lúc đèn chỉ nhận một kết nối. Trên Android, cho phép Chrome dùng thiết bị ở gần (hoặc vị trí, với Android cũ).') },
 ]
-const jsonld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }]
+const jsonld = [
+  webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, heading, description),
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+]
 const HOURS = [0, 3, 6, 9, 12, 15, 18, 21, 24]
 ---
-<Browse title={t('Điều khiển đèn Chihiros trên trình duyệt: hẹn giờ, độ sáng')} heading={t('Đèn Chihiros')} intro={APP_STATE === 'on' ? t('Hẹn giờ bật tắt có sáng dần, tối dần, pha màu và chỉnh giờ cho đèn Chihiros qua Bluetooth, ngay trên Chrome hoặc Edge ở điện thoại Android và máy tính. Trang nhớ đèn và lịch của bạn trên máy này.') : t('Hẹn giờ bật tắt có sáng dần, tối dần, pha màu và chỉnh giờ cho đèn Chihiros qua Bluetooth, ngay trên trình duyệt, không cần cài ứng dụng. Trang nhớ đèn và lịch của bạn trên máy này.')} crumbs={[['/vi/cong-cu/', t('Công cụ')]]} description={t(TOOL_DESCRIPTIONS['/vi/cong-cu/den-chihiros/'])} jsonld={jsonld}>
+<Browse title={t('Điều khiển đèn Chihiros trên trình duyệt: hẹn giờ, độ sáng')} heading={heading} intro={APP_STATE === 'on' ? t('Hẹn giờ bật tắt có sáng dần, tối dần, pha màu và chỉnh giờ cho đèn Chihiros qua Bluetooth, ngay trên Chrome hoặc Edge ở điện thoại Android và máy tính. Trang nhớ đèn và lịch của bạn trên máy này.') : t('Hẹn giờ bật tắt có sáng dần, tối dần, pha màu và chỉnh giờ cho đèn Chihiros qua Bluetooth, ngay trên trình duyệt, không cần cài ứng dụng. Trang nhớ đèn và lịch của bạn trên máy này.')} crumbs={[['/vi/cong-cu/', t('Công cụ')]]} structuredBreadcrumb description={description} jsonld={jsonld}>
   <div class="app">
     <div class="side">
       <section id="ch-light" class="card" aria-labelledby="light-h" data-state="idle">

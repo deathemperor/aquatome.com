@@ -1,8 +1,9 @@
 import sharp from 'sharp'
 import { writePhotoState } from './photo-state'
+import { readPhotoWaits } from './photo-visibility'
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import { IMAGE_SWITCHES, isInatNonCommercial, isNonCommercial, mirrorPlan, THUMB_WIDTH, type ImageSwitches } from '@aq/schema'
+import { IMAGE_SWITCHES, isInatNonCommercial, isNonCommercial, isVersionRejection, mirrorPlan, photoLookAnswer, photoVersionAddressSet, THUMB_WIDTH, type ImageSwitches } from '@aq/schema'
 import type { Media } from './source-photos'
 import { looks, readSecondLook, writeSecondLook } from './last-photo'
 
@@ -50,7 +51,7 @@ export async function mirrorPhotos(root: string, d: MirrorDeps, o: { limit?: num
   const report = { mirrored: 0, files: 0, pending: 0, failed: [] as string[] }
   const done = new Map<string, Stored>()
   const moved: [string, string][] = []
-  const uploaded = new Set<string>()
+  const uploaded = new Map<string, string>()
   const edits = new Map<string, string>()
   // A photo off at its first verdict is coming off every page: it isn't copied, so its waiting entry and its record keep
   // one address (last-photo.ts; the independent reader, 20 Nov).
@@ -82,7 +83,10 @@ export async function mirrorPhotos(root: string, d: MirrorDeps, o: { limit?: num
       if (width && height) placed.set(url, { url, ...(thumb ? { thumb } : {}), width, height })
     }
   }
+  const rejected = caches.get(join(root, 'engine-state', '_photo-rejected.json'))
+  let photoWaits: ReturnType<typeof readPhotoWaits> | undefined
   for (const [file, { raw, data }] of docs) {
+    const own = ['species', 'plants'].some(kind => file.startsWith(join(root, 'content', kind) + '/'))
     let changed = false
     for (const p of photosIn(data)) {
       const plan = mirrorPlan(p.url)
@@ -90,7 +94,7 @@ export async function mirrorPhotos(root: string, d: MirrorDeps, o: { limit?: num
       if (isNonCommercial(p.licence) && !(nc && shows(file) && isInatNonCommercial(p))) continue
       let stored = done.get(plan.key)
       if (!stored) {
-        if (o.dryRun || (o.limit !== undefined && done.size >= o.limit)) { report.pending++; continue }
+        if (o.dryRun) { report.pending++; continue }
         try {
           const url = d.media.urlFor(plan.key)
           stored = placed.get(url)
@@ -100,11 +104,15 @@ export async function mirrorPhotos(root: string, d: MirrorDeps, o: { limit?: num
             stored = { url, thumb: d.media.urlFor(plan.key.replace(/\.webp$/, `-${THUMB_WIDTH}.webp`)), width, height }
           }
           if (!stored) {
-            let bytes: Uint8Array | undefined
-            for (const u of plan.fetch) { bytes = await d.bytes(u).catch(() => undefined); if (bytes) break }
-            if (!bytes) throw new Error('not downloadable')
-            stored = await d.media.put(plan.key, bytes)
-            uploaded.add(stored.url)
+            if (o.limit !== undefined && uploaded.size >= o.limit) { report.pending++; continue }
+            let image: { url: string; bytes: Uint8Array } | undefined
+            for (const url of plan.fetch) {
+              const bytes = await d.bytes(url).catch(() => undefined)
+              if (bytes) { image = { url, bytes }; break }
+            }
+            if (!image) throw new Error('not downloadable')
+            stored = await d.media.put(plan.key, image.bytes)
+            uploaded.set(stored.url, image.url)
             await d.sleep(500) // Wikimedia asks bulk clients to go gently
           }
           done.set(plan.key, stored)
@@ -112,6 +120,13 @@ export async function mirrorPhotos(root: string, d: MirrorDeps, o: { limit?: num
           report.failed.push(`${p.url}: ${(e as Error).message.slice(0, 120)}`)
           continue
         }
+      }
+      if (uploaded.get(stored.url) !== p.url && !photoVersionAddressSet([p.url])(stored.url)) {
+        // Leave two separately judged renditions independent. Keep a served source until its replacement qualifies.
+        const refusals = [rejected?.[p.url], rejected?.[stored.url]]
+        if (refusals.some(reason => typeof reason === 'string' && isVersionRejection(reason))) continue
+        const waits = await (photoWaits ??= readPhotoWaits(root))
+        if (!waits(p.url) && waits(stored.url, own)) continue
       }
       moved.push([p.url, stored.url])
       Object.assign(p, { url: stored.url, thumb: stored.thumb, width: stored.width, height: stored.height })
@@ -122,25 +137,26 @@ export async function mirrorPhotos(root: string, d: MirrorDeps, o: { limit?: num
       edits.set(file, `${JSON.stringify(data, null, indent)}\n`)
     }
   }
+  // A refusal follows the picture identity. An automated judgment follows the rendition actually uploaded.
+  const copies = [...uploaded].map(([to, from]) => [from, to] as const)
   if (moved.length) for (const [path, cache] of caches) {
+    const name = basename(path)
     let n = 0
-    for (const [from, to] of moved) {
-      if (!uploaded.has(to) && basename(path) !== '_photo-rejected.json') continue
+    for (const [from, to] of name === '_photo-rejected.json' ? moved : copies) {
       if (from in cache && !(to in cache)) { cache[to] = cache[from]; n++ }
     }
     if (n) await writePhotoState(path, cache)
   }
-  // A second look's "clear" follows its photo to our bucket, so the cleared verdict copied above doesn't take it off there.
-  if (moved.length) {
+  // A human clear can qualify the rendition it reviewed when those bytes are the ones we uploaded.
+  if (copies.length) {
     const sl = await readSecondLook(root)
-    const cleared = looks(sl).cleared
     let n = 0
-    for (const [from, to] of moved) if (sl[from] && cleared(from) && !(to in sl)) { sl[to] = sl[from]; n++ }
+    for (const [from, to] of copies) if (sl[from] && photoLookAnswer(sl[from])?.said === 'clear' && !(to in sl)) { sl[to] = sl[from]; n++ }
     if (n) await writeSecondLook(root, sl)
   }
   // Keep a source reference available for retry until its transferred records are durable.
   for (const [file, raw] of edits) await writeFile(file, raw)
   report.files = edits.size
-  report.mirrored = done.size
+  report.mirrored = new Set(moved.map(([, destination]) => destination)).size
   return report
 }

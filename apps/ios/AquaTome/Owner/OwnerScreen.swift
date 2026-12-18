@@ -1,10 +1,11 @@
 import AccountSync
 import Handbook
 import SwiftUI
+import UIKit
 
-/// The overview ("") or a section. The overview is drawn as its parts (OwnerOverview.swift), with a bell in the bar for
-/// the daily report's delivery; a section block by block (OwnerBlocks.swift), with its period menu in the bar when it
-/// has periods, and opens at the heading `anchor` names. A button sends its own request, asking first when it deletes
+/// The overview ("") or a section. The overview is drawn as its cards (OwnerOverview.swift), with a bell in the bar for
+/// the daily report's delivery, and its Needs card's page from the same reply (anchor "needs"); a section block by block
+/// (OwnerBlocks.swift), with its period menu in the bar when it has periods, and opens at the heading `anchor` names. A button sends its own request, asking first when it deletes
 /// something, then the section is read again; a switch or a comments filter reads it from its own address. Only the
 /// owner's account signed in now sees what was read: another account, a sign-out or a 401 drops it. The dashboard's own
 /// words are English.
@@ -14,6 +15,9 @@ struct OwnerScreen: View {
   @Environment(AccountModel.self) private var account
   @Environment(HandbookModel.self) private var handbook
   @State private var section: Owner.Section?
+  @State private var readersChartRead = UUID()
+  /// A Readers reply belongs to this visit and query. Returning from a ranked page keeps its chart and scroll view.
+  @State private var readersRead: ReadRequest?
   /// The section's address as a switch or a filter last gave it (nil: its own).
   @State private var at: String?
   /// The period chosen in the bar's menu (nil: the section's own first).
@@ -25,12 +29,29 @@ struct OwnerScreen: View {
   @State private var asking: Owner.Action?
   @State private var bell = false
   @Environment(\.dynamicTypeSize) private var size
+  @State private var shortViewport = false
   /// The read in flight: a newer one cancels it, so an older answer never lands last.
   @State private var reading: Task<Void, Never>?
 
+  private struct ReadRequest: Equatable {
+    let address: String?
+    let period: String?
+    let era: Int
+    let shown: Bool
+  }
+
+  private var readRequest: ReadRequest {
+    ReadRequest(address: at, period: period, era: account.owner.era,
+                shown: account.owner.isOwner == true && account.user != nil)
+  }
+
   var body: some View {
     let owner = account.owner
-    let shown = owner.isOwner == true && account.user != nil
+    let request = readRequest
+    let overview = key.isEmpty && !needs
+    let readersPage = key == "doc-gia"
+    let compactOverview = overview && shortViewport && !size.isAccessibilitySize
+    let shown = request.shown
     let draw = OwnerDraw(key: key, period: section?.period, working: working, run: run, send: send, open: { at = $0 },
                          item: { handbook.item(at: $0) ?? handbook.item(at: "/vi" + $0) }, site: owner.page)
     ScrollViewReader { proxy in
@@ -38,12 +59,20 @@ struct OwnerScreen: View {
         VStack(alignment: .leading, spacing: 10) {
           if let problem {
             Text(verbatim: problem).foregroundStyle(.red).accessibilityIdentifier("owner-message")
-            if let again { Button { Task { await again() } } label: { Text(verbatim: "Try again") }.buttonStyle(.bordered).accessibilityIdentifier("owner-again") }
+            if let again {
+              Button { Task { await again() } } label: { Text(verbatim: needs ? "Retry" : "Try again") }
+                .buttonStyle(.bordered).accessibilityIdentifier("owner-again")
+            }
           }
           if shown, key.isEmpty, let d = owner.dashboard {
-            OwnerOverview(dashboard: d, draw: draw) { part in withAnimation { proxy.scrollTo(part, anchor: .top) } }
+            if needs { OwnerNeeds(dashboard: d, draw: draw) }
+            else { OwnerOverview(dashboard: d, draw: draw, compact: compactOverview) }
           } else if shown, !key.isEmpty, let s = section {
-            ForEach(s.blocks.indices, id: \.self) { draw.block(s.blocks[$0]) }
+            if readersPage, let readers = OwnerReaders(section: s, chartRead: readersChartRead, draw: draw) {
+              readers
+            } else {
+              ForEach(s.blocks.indices, id: \.self) { draw.block(s.blocks[$0]) }
+            }
           } else if shown && problem == nil {
             ProgressView().frame(maxWidth: .infinity)
           }
@@ -51,22 +80,33 @@ struct OwnerScreen: View {
         .padding(.horizontal)
         .padding(.bottom)
       }
-      .clearOfOwnerReport()
+      .accessibilityIdentifier(overview ? "owner-overview-scroll" : "owner-section-scroll")
+      .scrollBounceBehavior(needs ? .always : .automatic, axes: .vertical)
+      .refreshable { await load() }
+      .clearOfOwnerReport(overview || readersPage ? [] : .bottom)
       .background(Color(uiColor: .systemGroupedBackground))
       // Read the first time: at the heading the link named.
       .onChange(of: section == nil) { if let anchor { proxy.scrollTo(anchor, anchor: .top) } }
     }
-    .modifier(ClearUnderLargeTitle(ground: Color(.systemGroupedBackground)))
-    .navigationTitle(Text(verbatim: key.isEmpty ? "Dashboard" : section?.title ?? owner.dashboard?.name(of: key) ?? ""))
-    .navigationBarTitleDisplayMode(.large)
+    .background {
+      if overview { DashboardViewport { shortViewport = $0 } }
+    }
+    .modifier(ClearUnderLargeTitle(ground: Color(.systemGroupedBackground), startsInline: compactOverview))
+    .navigationTitle(Text(verbatim: needs ? owner.dashboard?.tiles.first { $0.key == "needs" }?.label ?? "Needs you"
+                          : key.isEmpty ? "Dashboard" : section?.title ?? owner.dashboard?.name(of: key) ?? ""))
+    .navigationBarTitleDisplayMode(compactOverview ? .inline : .large)
     .toolbar {
-      if key.isEmpty && shown {
-        ToolbarItem(placement: .topBarTrailing) {
+      if overview && shown {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+          OwnerReportToolbarButton(covered: bell)
           Button { bell = true } label: { Image(systemName: "bell.badge") }
             .accessibilityLabel(Text(verbatim: "Daily report"))
             .accessibilityIdentifier("owner-bell")
         }
-      } else if let s = section, !s.periods.isEmpty {
+      } else if readersPage && shown {
+        ToolbarItem(placement: .topBarTrailing) { OwnerReportToolbarButton(covered: false) }
+      }
+      if let s = section, !s.periods.isEmpty {
         ToolbarItem(placement: .topBarTrailing) {
           Menu {
             Picker(selection: Binding(get: { s.period ?? s.periods[0].key }, set: { period = $0 })) {
@@ -87,16 +127,23 @@ struct OwnerScreen: View {
     }
     // Two switches: a sheet of their height, the whole screen only at the largest text.
     .sheet(isPresented: $bell) { OwnerDelivery().presentationDetents(size.isAccessibilitySize ? [.large] : [.medium]).ownerScreen("sheet report-delivery") }
-    .refreshable { await load() }
-    .task(id: "\(at ?? "")|\(period ?? "")|\(owner.era)|\(shown)") { await load() }
+    .task(id: request) {
+      if !hasLoadedNeeds && !(readersPage && section != nil && readersRead == request) {
+        await load()
+      }
+    }
     // Another account, a sign-out, the session over: what this screen read goes with it.
     .onChange(of: owner.era) { section = nil }
     .confirmationDialog(Text(verbatim: "This can't be undone."), isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
                         titleVisibility: .visible, presenting: asking) { a in
       Button(role: .destructive) { Task { _ = await send(a) } } label: { Text(verbatim: a.label) }
     }
-    .ownerScreen("dashboard \(key.isEmpty ? "home" : key)")
+    .ownerScreen("dashboard \(needs ? "needs" : key.isEmpty ? "home" : key)")
   }
+
+  /// The Needs card's page: the overview's needs, read with it.
+  private var needs: Bool { key.isEmpty && anchor == OwnerNeeds.anchor }
+  private var hasLoadedNeeds: Bool { needs && account.owner.dashboard != nil }
 
   private func load() async {
     reading?.cancel()
@@ -106,16 +153,21 @@ struct OwnerScreen: View {
   }
 
   private func read() async {
-    guard account.owner.isOwner == true, account.user != nil else { return }
+    let request = readRequest
+    guard request.shown else { return }
     do {
       if key.isEmpty {
         try await account.owner.overview()
       } else {
-        let s = try await account.owner.ask { [at, key, period] c in
-          if let at { try await c.section(at: at) } else { try await c.section(key, period: period) }
+        let s = try await account.owner.ask { [key] c in
+          if let at = request.address { try await c.section(at: at) } else { try await c.section(key, period: request.period) }
         }
         try Task.checkCancellation()
         section = s
+        if key == "doc-gia" {
+          readersRead = request
+          readersChartRead = UUID()
+        }
       }
       problem = nil
       again = nil
@@ -149,7 +201,48 @@ struct OwnerScreen: View {
     case .signedOut?, .notFound?: section = nil
     default: break
     }
-    problem = said
-    again = (e as? OwnerError)?.passes == true ? retry : nil
+    let canRetry = (e as? OwnerError)?.passes == true
+    problem = hasLoadedNeeds && canRetry ? "Couldn’t refresh" : said
+    again = canRetry ? retry : nil
+  }
+}
+
+/// Reads the dashboard's own window so expanding or collapsing the navigation title cannot move the breakpoint.
+private struct DashboardViewport: UIViewRepresentable {
+  let onChange: (Bool) -> Void
+
+  func makeUIView(context: Context) -> WindowProbe {
+    let view = WindowProbe()
+    view.isUserInteractionEnabled = false
+    view.onChange = onChange
+    return view
+  }
+
+  func updateUIView(_ view: WindowProbe, context: Context) {
+    view.onChange = onChange
+  }
+
+  final class WindowProbe: UIView {
+    var onChange: ((Bool) -> Void)?
+    private var short: Bool?
+
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      reportHeight()
+    }
+
+    override func layoutSubviews() {
+      super.layoutSubviews()
+      reportHeight()
+    }
+
+    private func reportHeight() {
+      guard let height = window?.bounds.height, height > 0 else { return }
+      // The 874 pt window needs the inline title and tighter bands. The 926 pt window fits the roomy layout.
+      let isShort = height < 900
+      guard short != isShort else { return }
+      short = isShort
+      DispatchQueue.main.async { [weak self] in self?.onChange?(isShort) }
+    }
   }
 }

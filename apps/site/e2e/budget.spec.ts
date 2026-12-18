@@ -3,6 +3,13 @@ import { expect, test, VIETNAMESE, VIETNAMESE_ALLOWED } from './fixtures'
 const PATH = '/cong-cu/du-toan-be/'
 
 test('setup budget: a bigger tank and a higher tier raise the total; extras add their rows; the plan is in the address', async ({ page, errors }) => {
+  await page.addInitScript(() => {
+    let last = ''
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (text: string) => { last = text }, readText: async () => last },
+    })
+  })
   await page.goto(PATH)
   const total = page.locator('#db-total')
   const start = await total.textContent()
@@ -32,8 +39,12 @@ test('setup budget: a bigger tank and a higher tier raise the total; extras add 
   await expect(page.locator('tr[data-run=co2]')).toBeVisible()
   await expect(total).not.toHaveText(before!)
 
-  // A shared address opens the same plan.
-  await page.goto(page.url())
+  // A copied share address opens the same plan.
+  await page.locator('.copy-link [data-copy-link]').click()
+  await expect(page.locator('.copy-link [role=status]')).toHaveText('Đã chép')
+  const shared = await page.evaluate(() => navigator.clipboard.readText())
+  expect(shared).toBe(page.url())
+  await page.goto(shared)
   await expect(page.locator('label.chip', { hasText: '120 cm' }).locator('input')).toBeChecked()
   await expect(page.getByLabel('Có CO₂')).toBeChecked()
   await expect(co2Row).toBeVisible()
@@ -47,8 +58,10 @@ test('setup budget: another size by its sides or its litres; the electricity in 
   await expect(page.locator('input[name=l]')).toHaveValue('60')
   await page.locator('input[name=l]').fill('')
   await expect(page.locator('#db-hint')).toBeVisible()
+  await expect(page.locator('.copy-link')).toBeHidden()
   await page.locator('input[name=lit]').fill('600')
   await expect(page.locator('#db-hint')).toBeHidden()
+  await expect(page.locator('.copy-link')).toBeVisible()
   await expect(page.locator('#db-over')).toBeVisible()
 
   // Another country's electricity in its own currency, on a line of its own: never added to the đồng.

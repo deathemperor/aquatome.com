@@ -1,5 +1,5 @@
 import type { ChangelogEntry } from '@aq/schema'
-import { localizePath, served, type Lang } from './i18n'
+import { LANG, localizePath, served, type Lang } from './i18n'
 
 const CONTEXT = 'https://schema.org'
 const publisher = (site: URL) => ({
@@ -26,10 +26,31 @@ type Article = {
   citation?: string[]
 }
 
-export function articleLd(site: URL, lang: Lang, path: string, { dateModified, ...article }: Article) {
-  const edited = dateModified && (!article.datePublished || dateModified >= article.datePublished) ? dateModified : undefined
+function isExternalCitation(url: string, site: URL): boolean {
+  try {
+    const parsed = new URL(url)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '')
+    const own = site.hostname.toLowerCase().replace(/^www\./, '')
+    return host !== own && host !== 'aquatome.com'
+  } catch {
+    return false
+  }
+}
+
+/** Visible external source URLs for a guide page: the video or original article first, then its listed references. */
+export function guideCitations(source: string, sourceUrl: string | undefined, videoUrl: string | undefined, refs: readonly { url: string }[] = []): string[] {
+  const primary = videoUrl ? [videoUrl] : source !== 'aquatome' && sourceUrl ? [sourceUrl] : []
+  return [...new Set([...primary, ...refs.map(r => r.url)].map(u => u.trim()).filter(Boolean))]
+}
+
+export function articleLd(site: URL, lang: Lang, path: string, { dateModified, datePublished, citation, ...article }: Article) {
+  const published = datePublished && (!dateModified || datePublished <= dateModified) ? datePublished : undefined
+  const citations = [...new Set((citation ?? []).map(u => u.trim()).filter(u => isExternalCitation(u, site)))]
   return {
-    '@context': CONTEXT, '@type': 'Article', ...article, dateModified: edited,
+    '@context': CONTEXT, '@type': 'Article', ...article,
+    ...(citations.length ? { citation: citations } : ({} as { citation?: string[] })),
+    datePublished: published, dateModified,
     inLanguage: lang, mainEntityOfPage: pageUrl(site, lang, path), publisher: publisher(site),
   }
 }
@@ -40,6 +61,10 @@ export const taxonLd = (scientificName: string, commonName: string, alt: string[
 
 export function websiteLd(site: URL, lang: Lang, path: string) {
   return { '@context': CONTEXT, '@type': 'WebSite', name: 'AquaTome', url: pageUrl(site, lang, path), inLanguage: lang, publisher: publisher(site) }
+}
+
+export function webApplicationLd(url: URL, lang: Lang, name: string, description: string) {
+  return { '@context': CONTEXT, '@type': 'WebApplication', name, description, url: url.href, inLanguage: LANG[lang].html }
 }
 
 export function breadcrumbLd(site: URL, lang: Lang, trail: readonly (readonly [path: string, name: string])[]) {

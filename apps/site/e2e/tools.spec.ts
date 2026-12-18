@@ -2,11 +2,23 @@ import { expect, test } from './fixtures'
 import { sourcePages } from './pages'
 
 test('tank volume: the default tank, then a new length, with the result shareable in the address', async ({ page }) => {
+  await page.addInitScript(() => {
+    let last = ''
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (text: string) => { last = text }, readText: async () => last },
+    })
+  })
   await page.goto('/cong-cu/the-tich-be/')
   await expect(page.locator('#vf-out .big')).toContainText('64,8 lít')
   await page.locator('#vf-fields input[name=l]').fill('100')
   await expect(page.locator('#vf-out .big')).toContainText('108 lít')
   await expect(page).toHaveURL(/l=100/)
+  await page.locator('.copy-link [data-copy-link]').click()
+  await expect(page.locator('.copy-link [role=status]')).toHaveText('Đã chép')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url())
+  await page.locator('#vf-fields input[name=l]').fill('')
+  await expect(page.locator('.copy-link')).toBeHidden()
 })
 
 // The tank-mates checker's page (E2E_TM_PATH: another address, e.g. the old tools page, to see these fail there).
@@ -109,6 +121,42 @@ test('tank-mates: links to the old place on the tools page open the checker with
   await expect(page).toHaveURL(/\/cong-cu\/nuoi-chung\/\?ca=ca-neon-vua:10,ca-dia:\d+$/)
   await expect(page.locator('#tm-chosen li')).toHaveCount(2)
   await expect(page.locator('#tm-chosen input').first()).toHaveValue('10')
+})
+
+test('tank-mates: tank size and filter flow sync into the shareable address and copy cleanly', async ({ page, errors }) => {
+  await page.addInitScript(() => {
+    let last = ''
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (text: string) => { last = text }, readText: async () => last },
+    })
+  })
+  await page.goto(`${TM}?ca=ca-neon-xanh:10`)
+  await expect(page.locator('#tm-chosen li')).toHaveCount(1)
+  await expect(page.locator('.copy-link')).toBeVisible()
+  await expect(page).toHaveURL(/\?ca=ca-neon-xanh:10$/)
+
+  await page.locator('#vol-form input[name=l]').fill('100')
+  await page.locator('#vol-form input[name=w]').fill('40')
+  await page.locator('#vol-form input[name=h]').fill('45')
+  await page.locator('#vol-form input[name=flow]').fill('800')
+  await expect(page).toHaveURL(/\?ca=ca-neon-xanh:10&l=100&w=40&h=45&flow=800$/)
+  await page.locator('.copy-link [data-copy-link]').click()
+  await expect(page.locator('.copy-link [role=status]')).toHaveText('Đã chép')
+  const shared = await page.evaluate(() => navigator.clipboard.readText())
+  expect(shared).toBe(page.url())
+
+  await page.locator('#vol-form input[name=l]').fill('120')
+  await expect(page).toHaveURL(/\?ca=ca-neon-xanh:10&l=120&w=40&h=45&flow=800$/)
+  await expect(page.locator('.copy-link [role=status]')).toHaveText('')
+
+  await page.goto(shared)
+  await expect(page.locator('#vol-form input[name=l]')).toHaveValue('100')
+  await expect(page.locator('#vol-form input[name=w]')).toHaveValue('40')
+  await expect(page.locator('#vol-form input[name=h]')).toHaveValue('45')
+  await expect(page.locator('#vol-form input[name=flow]')).toHaveValue('800')
+  await expect(page.locator('#st-out')).toContainText('100 × 40 × 45 cm')
+  expect(errors).toEqual([])
 })
 
 test('tools page: a card for every tool; the calculators below by anchor', async ({ page }) => {

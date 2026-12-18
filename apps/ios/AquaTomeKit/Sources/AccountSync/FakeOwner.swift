@@ -69,6 +69,38 @@ public final class FakeOwner {
     }
   }
 
+  /// The optional sequence the Worker sends after Countries, with a landing page in the fixed app index.
+  public func includeReadersReturnVisits() {
+    guard var section = sections["doc-gia"]?.object, var blocks = section["blocks"]?.array,
+          let index = blocks.firstIndex(where: { $0.object?["text"]?.string == "Web and app" }) else { return }
+    let visits = try! JSON.parse(Data(#"""
+      [{"kind":"heading","text":"Return visits","level":2},
+       {"kind":"note","text":"The returning visitor kept their browser code."},
+       {"kind":"figures","items":[{"label":"Visitors","value":"30"},
+         {"label":"Came back another day","value":"6","sub":"20% of visitors","meter":0.2},
+         {"label":"Days to the next visit","value":"2","sub":"the middle returning visitor"}]},
+       {"kind":"table","columns":["Page they first landed on","Visitors who came back"],
+         "rows":[[{"text":"/ca/ca-neon/","href":"/ca/ca-neon/"},{"text":"3"}]]}]
+      """#.utf8))
+    blocks.insert(contentsOf: visits.array ?? [], at: index)
+    section["blocks"] = .array(blocks)
+    sections["doc-gia"] = .object(section)
+  }
+
+  /// A ranked page from the app's fixed index, to exercise the in-app link from Most read pages.
+  public func includeReadersRankedNeon() {
+    guard var section = sections["doc-gia"]?.object, var blocks = section["blocks"]?.array,
+          let heading = blocks.firstIndex(where: { $0.object?["text"]?.string == "Most read pages" }),
+          blocks.indices.contains(heading + 1), var table = blocks[heading + 1].object,
+          var rows = table["rows"]?.array else { return }
+    rows.insert(.array([.object(["text": .string("/ca/ca-neon/"), "href": .string("/ca/ca-neon/")]),
+                        .object(["text": .string("421")])]), at: 0)
+    table["rows"] = .array(rows)
+    blocks[heading + 1] = .object(table)
+    section["blocks"] = .array(blocks)
+    sections["doc-gia"] = .object(section)
+  }
+
   /// The reply to a request on the owner's paths (and to any photo off the site), or nil for another path. `account`:
   /// the bearer's account, nil without a session the server takes.
   func answer(_ r: URLRequest, account: String?, endSessions: (String) -> Void) throws -> (Int, Data, String)? {
@@ -252,7 +284,75 @@ public final class FakeOwner {
   }
 
   /// The overview `overview` names.
-  private var dashboard: JSON { replies.first { $0["name"]?.string == overview }?["body"] ?? .null }
+  private var dashboard: JSON {
+    let partial = overview == "dashboard: missing figures and links"
+    let missingTotal = overview == "dashboard: missing publishing total"
+    let beforeSave = overview == "dashboard: before the nightly publishing save"
+    let loss = overview == "dashboard: publishing loss"
+    let usesBase = partial || missingTotal || beforeSave || loss
+    let reply = replies.first { $0["name"]?.string == (usesBase ? "dashboard" : overview) }?["body"] ?? .null
+    guard usesBase, var body = reply.object else { return reply }
+    if partial {
+      if var answers = body["answers"]?.object {
+        answers["figures"] = nil
+        body["answers"] = .object(answers)
+      }
+      if var shipped = body["shipped"]?.object {
+        shipped["link"] = nil
+        body["shipped"] = .object(shipped)
+      }
+      if var costs = body["costs"]?.object {
+        costs["keys"] = nil
+        body["costs"] = .object(costs)
+      }
+    }
+    if loss, var answers = body["answers"]?.object, var figures = answers["figures"]?.array,
+       let i = figures.firstIndex(where: { $0.object?["label"]?.string == "Readers" }), var readers = figures[i].object {
+      readers["sub"] = .string("App and web")
+      figures[i] = .object(readers)
+      answers["figures"] = .array(figures)
+      body["answers"] = .object(answers)
+    }
+    if beforeSave { body["asOf"] = .string("2026-11-04T19:00:00.000Z") } // Thu 5 Nov, 02:00 in Vietnam.
+    if var publishing = body["publishing"]?.object, var kinds = publishing["kinds"]?.array {
+      if let i = kinds.firstIndex(where: { $0.object?["key"]?.string == "plant" }), var plant = kinds[i].object {
+        if missingTotal { plant["total"] = nil }
+        if partial { Self.setPublishingBar(&plant, offset: 0, value: nil, title: "Not counted") }
+        kinds[i] = .object(plant)
+      }
+      if beforeSave {
+        if let i = kinds.firstIndex(where: { $0.object?["key"]?.string == "fish" }), var fish = kinds[i].object {
+          Self.setPublishingBar(&fish, offset: 0, value: 2, title: "+2 species pages")
+          kinds[i] = .object(fish)
+        }
+        if let i = kinds.firstIndex(where: { $0.object?["key"]?.string == "videoGuide" }), var video = kinds[i].object {
+          video["total"] = .string("1")
+          Self.setPublishingBar(&video, offset: -1, value: 1, title: "+1 video guide")
+          kinds[i] = .object(video)
+        }
+      }
+      if loss, let i = kinds.firstIndex(where: { $0.object?["key"]?.string == "fish" }), var fish = kinds[i].object {
+        Self.setPublishingBar(&fish, offset: 0, value: 0, title: "2 fewer")
+        kinds[i] = .object(fish)
+      }
+      publishing["kinds"] = .array(kinds)
+      body["publishing"] = .object(publishing)
+    }
+    return .object(body)
+  }
+
+  private static func setPublishingBar(_ kind: inout [String: JSON], offset: Int, value: Double?, title: String) {
+    guard var bars = kind["bars"]?.object, let today = bars["today"]?.int,
+          var values = bars["values"]?.array, var readouts = bars["readouts"]?.array else { return }
+    let i = today + offset
+    guard values.indices.contains(i), readouts.indices.contains(i), var readout = readouts[i].object else { return }
+    values[i] = value.map(JSON.number) ?? .null
+    readout["title"] = .string(title)
+    readouts[i] = .object(readout)
+    bars["values"] = .array(values)
+    bars["readouts"] = .array(readouts)
+    kind["bars"] = .object(bars)
+  }
 
   /// The photos the overview says wait, as their private addresses.
   private var waiting: [String] {

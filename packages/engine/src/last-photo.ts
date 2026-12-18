@@ -1,4 +1,4 @@
-import { CREDIT_HOLD_REJECTION, isNonCommercial, isVersionRejection, originalPhotoRefusals, mirrorSearchTerms, photoAddressSet, photoClears, photoHolds, photoKey, photoLookAnswer as lookOf, PHOTO_SCREEN_FILE, photoRejections, rejectedEntry, setsCookies, type Photo } from '@aq/schema'
+import { CREDIT_HOLD_REJECTION, heldPhotoVersion, maySupersedePhotoRefusal, isNonCommercial, isVersionRejection, originalPhotoRefusals, passedBefore, mirrorSearchTerms, photoAddressSet, photoClears, photoHolds, photoKey, photoVersionAddressSet, photoLookAnswer as lookOf, PHOTO_SCREEN_FILE, photoRejections, rejectedEntry, setsCookies, type Photo } from '@aq/schema'
 import { spawnSync } from 'node:child_process'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -54,11 +54,13 @@ export async function readSecondLook(root: string): Promise<SecondLooks> {
 }
 
 /** The second look's answers, as each step asks them. */
-export function looks(sl: SecondLooks) {
+export function looks(sl: SecondLooks, passed: (url: string) => boolean = () => false) {
   const cleared = photoClears(sl)
   const held = photoHolds(sl)
   const off = (url: string) => has(sl, url) && sl[url]!.off === true && !lookOf(sl[url])
-  const pendingOff = photoAddressSet(Object.keys(sl).filter(off))
+  const reviewed = heldPhotoVersion(sl)
+  const firstRefusal = photoRejections(Object.fromEntries(Object.keys(sl).filter(off).map(url => [url, sl[url]!.why])), {}, url => reviewed(url) || passed(url))
+  const pendingOff = (url: string) => !!firstRefusal(url)
   return {
     /** Cleared: no automatic verdict takes it off. */
     cleared: (url: string) => has(sl, url) && lookOf(sl[url])?.said === 'clear',
@@ -124,17 +126,31 @@ export function lastPhotos(pages: PageShows[], off: (url: string, ref: string) =
   return out
 }
 
+/** A verdict follows an alias unless that rendition received a distinct verdict in the same pass. */
+export function verdictAddressSet(urls: Iterable<string>, judged: ReadonlySet<string>): (url: string) => boolean {
+  const addresses = [...urls]
+  const sameVersion = photoVersionAddressSet(addresses)
+  const alias = photoAddressSet(addresses)
+  return url => sameVersion(url) || (!judged.has(url) && alias(url))
+}
+
 /** Attribute a page's loss to the address that received the verdict, even when it serves a mirror. */
 export function lastPhotoVerdicts(
   pages: PageShows[], unavailable: (url: string, ref: string) => boolean, verdicts: Iterable<string>,
   removesWrapper?: (verdictUrl: string) => boolean, originals?: ReadonlyMap<string, ReadonlySet<string>>,
+  separateVersions = false,
 ): Map<string, string[]> {
+  const exact = new Set(verdicts)
   const addresses = new Map<string, string>()
-  for (const url of verdicts) {
+  for (const url of exact) {
     const key = photoKey(url) ?? url
     if (!addresses.has(key)) addresses.set(key, url)
   }
-  const byVerdict = (url: string) => addresses.get(photoKey(url) ?? url)
+  const byVerdict = (url: string) => {
+    const key = photoKey(url)
+    if (separateVersions && exact.has(url) && !removesWrapper?.(url) && !key?.startsWith('commons/')) return url
+    return addresses.get(key ?? url)
+  }
   const linked = new Map<string, Set<string>>()
   for (const [url, causes] of originals ?? []) {
     const key = photoKey(url) ?? url
@@ -170,15 +186,7 @@ export function lastPhotoVerdicts(
 
 const today = () => new Date().toISOString().slice(0, 10)
 
-/** A verdict of the photo check that passed: "yes", with no person in the photo. */
-const passes = (v: unknown) => object(v) && v.ok === 'yes' && v.person !== true
-/** The photos that passed the photo check before: any page's verdict for it, or the first check's, a pass (above). */
-export function passedBefore(subjects: Record<string, unknown>, legacy: Record<string, unknown> = {}): Set<string> {
-  const out = new Set<string>()
-  for (const [u, by] of Object.entries(subjects)) if (object(by) && Object.values(by).some(passes)) out.add(u)
-  for (const [u, v] of Object.entries(legacy)) if (passes(v)) out.add(u)
-  return out
-}
+export { passedBefore } from '@aq/schema'
 /** The same, from the check's verdict files as they are now: a step's start. */
 export async function readPassedBefore(root: string): Promise<Set<string>> {
   const read = async (f: string) => JSON.parse(await readFile(join(root, 'engine-state', f), 'utf8').catch(() => '{}')) as Record<string, unknown>
@@ -237,13 +245,12 @@ export async function listAgreed(root: string, includes: (url: string) => boolea
     // after that night's seven). On one marked off, a mark's entry does too, which a shop's own kept mark could otherwise
     // lift (the independent reader, 20 Nov).
     const prior = rejected[url]
-    if (!prior || prior === CREDIT_HOLD_REJECTION || prior.startsWith('waiting:') || (isVersionRejection(prior) && !isVersionRejection(sl[url]!.why)) ||
-        (prior.startsWith('watermark:') && (sl[url]!.off || !active(url) || (!isVersionRejection(sl[url]!.why) && !sl[url]!.why.startsWith('watermark:'))))) {
-      rejected[url] = sl[url]!.why
-    }
+    const decision = sl[url]!.why
+    if (maySupersedePhotoRefusal(prior, decision) || prior === CREDIT_HOLD_REJECTION || prior?.startsWith('waiting:') ||
+        (prior?.startsWith('watermark:') && (sl[url]!.off || !active(url)))) rejected[url] = decision
     for (const original of sl[url]!.originals ?? []) {
       const previous = active(original)?.[1]
-      if (!previous || previous === CREDIT_HOLD_REJECTION || isVersionRejection(previous) || (previous.startsWith('watermark:') && !sl[url]!.why.startsWith('watermark:'))) rejected[original] = sl[url]!.why
+      if (maySupersedePhotoRefusal(previous, decision) || previous === CREDIT_HOLD_REJECTION) rejected[original] = decision
     }
     delete sl[url]
   }
@@ -285,6 +292,17 @@ export type History = (url: string, since: string) => Promise<LeftPlace[] | unde
 /** The pages, albums and guides a photo shows on. */
 const PLACE = /^content\/(?:(?:species|plants|breeds|guides)\/[^/]+\/entity\.json|gallery\/[^/]+\.json)$/
 
+/** An independently first-refused rendition has its own history and requires its own clear. */
+function reviewedPhotoAddressSet(url: string, reviews: SecondLooks, rejected: Record<string, string>): (address: string) => boolean {
+  const aliases = photoAddressSet([url])
+  const version = photoVersionAddressSet([url])
+  return address => {
+    const reason = rejected[address]
+    const independentlyRefused = reviews[address]?.off === true || (reason && !reason.startsWith('waiting:'))
+    return aliases(address) && (version(address) || !independentlyRefused)
+  }
+}
+
 /**
  * `History` from git in `root`, along main's own line (the independent reader, 21 Nov). The places are the files that
  * showed the photo just before its mark and that it left from the mark on: a check's mark takes it off in its own commit,
@@ -321,7 +339,11 @@ export function gitHistory(root: string): History {
     const urls = (d: { photos?: unknown } | undefined) => (Array.isArray(d?.photos) ? d.photos as Record<string, unknown>[] : [])
     // The places that showed it just before its mark (grep's status is 1 when none does).
     const mirrors = mirrorSearchTerms(url)
-    const samePhoto = photoAddressSet([url])
+    const rejected = JSON.parse(await readFile(join(root, 'engine-state', '_photo-rejected.json'), 'utf8').catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error
+      return '{}'
+    })) as Record<string, string>
+    const samePhoto = reviewedPhotoAddressSet(url, await readSecondLook(root), rejected)
     const shown = (p: Record<string, unknown>) => typeof p?.url === 'string' && samePhoto(p.url)
     const publishable = (p: Record<string, unknown>) => typeof p?.url === 'string' && samePhoto(p.url) && !setsCookies(p.url)
     const terms = [url, ...mirrors].flatMap(s => ['-e', s])
@@ -400,11 +422,13 @@ export async function putBackCleared(root: string, history: History, at = today(
     if (!places) { out.unread.push(u); continue }
     if (!places.length) out.off.push(`${u}: it left no page or album that showed it when it was marked off`)
     const named = new Set(sl[u]!.pages.map(x => x.split('/')[1]))
+    const samePhoto = reviewedPhotoAddressSet(u, sl, rejected)
     for (const p of places) {
       if (p.times > 1) { out.off.push(`${u}: it left ${p.file} again after it came back, and that removal stands`); continue }
       const id = p.file.match(/^content\/(?:species|plants|breeds)\/([^/]+)\/entity\.json$|^content\/gallery\/([^/]+)\.json$/)
       const page = id?.[1] ?? id?.[2]
       const address = typeof p.photo.url === 'string' ? p.photo.url : u
+      if (!samePhoto(address)) continue
       const aliasRejection = address === u ? undefined : rejected[address]
       if (aliasRejection && aliasRejection !== waitingEntry(sl[u]!.why)) {
         out.off.push(`${u}: its copy on ${p.file} is on the never-again list as ${aliasRejection.split(':')[0]}`)
@@ -417,7 +441,6 @@ export async function putBackCleared(root: string, history: History, at = today(
       if (raw === undefined) { out.off.push(`${u}: ${p.file} is gone`); continue }
       const doc = JSON.parse(raw) as { photos?: Record<string, unknown>[] }
       const photos = Array.isArray(doc.photos) ? doc.photos : (doc.photos = [])
-      const samePhoto = photoAddressSet([u, address])
       const blockedHost = setsCookies(address)
       if (photos.some(x => typeof x?.url === 'string' && samePhoto(x.url) && (blockedHost || !setsCookies(x.url)))) continue
       const blockedAlias = blockedHost ? -1 : photos.findIndex(x => typeof x?.url === 'string' && samePhoto(x.url) && setsCookies(x.url))
