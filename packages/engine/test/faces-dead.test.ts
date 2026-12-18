@@ -1772,6 +1772,7 @@ test('face cleanup keeps a waiting stock slot and a separately eligible stock or
   await writeFile(figureFile, JSON.stringify(guide))
   const rejected = join(state, '_photo-rejected.json')
   await writeFile(rejected, JSON.stringify({ [waiting.url]: waitingEntry('dead: withheld'), [stored.url]: 'dead: withheld' }))
+  await writeFile(join(state, '_photo-second-look.json'), JSON.stringify({ [waiting.url]: { why: 'dead: withheld', step: 'the photo check', pages: ['guides/sample'], at: '2026-11-26', off: true } }))
   const { d } = deps()
   await dropFacePhotos(join(root, 'content'), join(state, '_photo-faces.json'), d, rejected, root)
   expect(JSON.parse(await readFile(figureFile, 'utf8'))).toEqual(guide)
