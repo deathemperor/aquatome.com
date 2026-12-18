@@ -1135,6 +1135,37 @@ test('the tap-water fixes hold: Seachem Prime named at its dose, our note on wat
   }
 })
 
+// A scan of every open page for advice that hurts (18 Dec 2026): what no recorded finding had caught, or a finding nothing
+// had acted on. Each mend is a person's: the guide's body marked bodyFixed, a fish's part marked fixed, or a note of ours
+// (localNote), which every writer carries over.
+test.each([
+  ['aquariumbreeder-how-to-remove-black-beard-algae', /mà phải châm quá liều/, /Châm theo đúng liều ghi trên nhãn\..*Bể đang có cá hay tép thì đừng làm theo/],
+  ['aquariumbreeder-how-to-remove-staghorn-algae-in-aquariums', /châm quá liều thật mạnh/, /Châm theo đúng liều ghi trên nhãn\..*Bể đang có cá hay tép thì đừng làm theo/],
+  ['aquariumcoop-blogs-aquarium-hydra', /an toàn với ốc|Safe-Guard/, /fenbendazole/],
+  ['aquatome-cach-tang-cuong-he-mien-dich-va-phong-benh-cho-ca-canh-vitamin-toi-muoi', /giúp cá tiết thêm nhớt\. Nếu không/, /0,5–10 phút ở mức 30 g\/L \(tức 3%\), tùy loài/],
+  ['aquatome-nuoi-ca-koi-trong-be-kinh-va-ho-nho-the-tich-loc-thuc-an-va-mat-do', /muối 3–5 g cho 1\.000 L|Elbagin/, /Nếu dùng muối thì xem liều trong bài/],
+  ['youtube-awWblosRzrQ', /cho nước ra màu\.|nước sôi rồi đổ/, /Khi nước đã nguội bằng nước bể/],
+] as const)('%s no longer gives the advice that hurts', (id, gone, says) => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t.bodyFixed).toBe(true)
+  expect(JSON.stringify([t.body, t.summary, t.faq])).not.toMatch(gone)
+  expect(t.body).toMatch(says)
+})
+
+test('our notes stand on two guides: snails come out before fenbendazole, a drill sprayed with water goes in a socket that cuts out', () => {
+  const read = (id: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
+  expect(read('aquariumcoop-blogs-aquarium-hydra').localNote?.html).toMatch(/bắt hết ốc ra trước khi dùng fenbendazole/)
+  expect(read('youtube-5k5NAA0K30I').localNote?.html).toMatch(/ổ có chống giật.*đừng cắm hay rút phích khi tay còn ướt/)
+})
+
+// "Room temperature" in a German shop is 18 to 22 °C; a room here is far warmer.
+test.each([['epiplatys-chevalieri', 'maintenance', ['vi', 'id', 'th']], ['xiphophorus-milleri', 'waterConditions', ['vi']]] as const)('%s wants cool water, not "room temperature"', (id, key, langs) => {
+  const read = <T>(file: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/species/${id}/${file}.json`, import.meta.url)), 'utf8')) as T
+  const en = read<{ sections: { key: string; source: string; html: string; fixed?: boolean }[] }>('entity').sections.find(x => x.key === key && x.source === 'glaser')!
+  expect(en.fixed).toBe(true)
+  for (const html of [en.html, ...langs.map(l => read<{ sections: Record<string, string> }>(l).sections[`${key}:glaser`]!)]) expect(html).not.toMatch(/room temperature|nhiệt độ phòng|suhu ruangan|อุณหภูมิห้อง/)
+})
+
 // The site lead, 15 Nov 2026, at the chief of staff's word: the rewrites of 14 and 15 Nov cut flagged sentences, and a
 // rule then took any part left with one line or none, so ten fish lost a part whole. A care fact the source supports goes
 // back, fixed by hand; a remark, a source's own notes, habitat and distribution stay off. Two come back here (Leporinus's
