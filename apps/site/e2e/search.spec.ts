@@ -106,7 +106,7 @@ test('site search shows the short description and confirms matches beyond its en
   // Keep the search hit's title and matching locations fixed so the second query can match only the full description.
   await page.route('**/pagefind/pagefind.js', route => route.fulfill({
     contentType: 'text/javascript',
-    body: `export const options = async () => {}; export const search = async () => ({results: [{data: async () => (${JSON.stringify(result)})}]});`,
+    body: `export const options = async () => {}; export const search = async () => ({results: [{id: 'hit', data: async () => (${JSON.stringify(result)})}]}); export const createInstance = () => ({options, search});`,
   }))
 
   await page.goto(`/tim-kiem/?q=${encodeURIComponent(title)}`)
