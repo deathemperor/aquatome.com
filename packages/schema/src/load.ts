@@ -310,7 +310,7 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
       // One source's objection takes effect in the very next build. Its marked original stays hidden, except Glaser's
       // own logo, whose original was permitted; an ordinary upscale always falls back to its unchanged original.
       if (!p.original || (removedMark && p.source !== 'glaser')) return []
-      const { altered: _altered, original, large: _large, thumb: _thumb, ...rest } = p
+      const { altered: _altered, original, large: _large, thumb: _thumb, phone: _phone, ...rest } = p
       return [{ ...rest, ...original } as P]
     }
     return [p]

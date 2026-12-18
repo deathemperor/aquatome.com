@@ -35,6 +35,7 @@ const Section = z.object({ key: z.enum(SECTION_ORDER), source: SourceId, sourceU
 /**
  * `large`: a copy for the app's large cards, 1,200 px on its short side (the engine's large-photos.ts); the site's pages
  * show `url`, at most 1,200 wide.
+ * `phone`: a page's head photo at 800 px, for a phone (thumb.ts phoneOf), on a page's first photo alone.
  * `subject`: where the fish is, in the photo's pixels, from the engine's box record (engine-state/_photo-boxes.json). The
  * engine never writes one into content: the loader adds it from the record alone, behind its switch (image-geometry.ts
  * SUBJECT_FRAMES), to the photos it clears (pages', albums', guides', breeds' and cards'), dropping any other.
@@ -61,7 +62,7 @@ const OriginalPicture = z.object({ url: z.string(), width: z.number(), height: z
  * glossary run reads its entity through this schema and writes back what it parsed, so a field it lacks is lost: Lũa's and
  * Nền cát's photos lost theirs on every run (20 Nov 2026).
  */
-const Photo = z.object({ url: z.string(), thumb: z.string().optional(), report: z.string().optional(), width: z.number(), height: z.number(), large: z.object({ url: z.string(), width: z.number(), height: z.number() }).optional(), licence: z.string(), author: z.string(), authorUrl: z.string().optional(), sourceUrl: z.string(), caption: z.string().optional(), sourceCaption: z.string().optional(), source: SourceId.optional(), ownerCrop: z.object({ id: z.string(), pixelHash: Hash }).optional(), headFit: z.literal("contain").optional(), generated: Generated.optional(), altered: z.array(Alteration).optional(), original: OriginalPicture.optional(), subject: PixelBox.optional() })
+const Photo = z.object({ url: z.string(), thumb: z.string().optional(), phone: z.string().optional(), report: z.string().optional(), width: z.number(), height: z.number(), large: z.object({ url: z.string(), width: z.number(), height: z.number() }).optional(), licence: z.string(), author: z.string(), authorUrl: z.string().optional(), sourceUrl: z.string(), caption: z.string().optional(), sourceCaption: z.string().optional(), source: SourceId.optional(), ownerCrop: z.object({ id: z.string(), pixelHash: Hash }).optional(), headFit: z.literal("contain").optional(), generated: Generated.optional(), altered: z.array(Alteration).optional(), original: OriginalPicture.optional(), subject: PixelBox.optional() })
 export const PhotoSchema = Photo
 /**
  * `originalTitle`, `generated` and `ownTitle` are the loader's (videosForPage): the engine writes none. `ownTitle`: a foreign
