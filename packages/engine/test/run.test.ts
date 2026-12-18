@@ -305,8 +305,13 @@ test('a new page whose source gives the fish of a page on file as its synonym op
   await runEngine({ ...d, fetcher: { ...d.fetcher, bytes }, http: resting }, { sources: ['seriouslyfish'], only: /paracheirodon-axelrodi/, force: true })
   expect(await readdir(join(root, 'content/species'))).toEqual([])
   expect(await list()).toEqual(waits)
-  // Research waits for a name for it too: the page a source opens is that fish's, so both leave.
-  await writeFile(join(root, 'engine-state/_waiting-pages.json'), JSON.stringify({ ...waits, 'Paracheirodon axelrodi': { name: 'Paracheirodon axelrodi', at: '2026-10-28' } }))
+  // The same when its fish has a page by now: its own read isn't on it yet.
+  const page = join(root, 'content/species/paracheirodon-axelrodi')
+  await mkdir(page, { recursive: true })
+  await writeFile(join(page, 'entity.json'), JSON.stringify({ id: 'paracheirodon-axelrodi', scientificName: 'Paracheirodon axelrodi', group: 'tetra', sections: [], photos: [], videos: [], productSlots: [], dataCard: {}, places: [] }))
+  await runEngine({ ...d, fetcher: { ...d.fetcher, bytes }, http: resting }, { sources: ['seriouslyfish'], only: /paracheirodon-axelrodi/, force: true })
+  expect(await list()).toEqual(waits)
+  await rm(page, { recursive: true })
   await runEngine(d, { sources: ['seriouslyfish'], only: /paracheirodon-axelrodi/, force: true })
   expect(await readdir(join(root, 'content/species'))).toEqual(['paracheirodon-axelrodi'])
   expect(await list()).toEqual({})

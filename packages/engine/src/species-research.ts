@@ -20,7 +20,7 @@ import { VI_STYLE as STYLE } from './phrases'
 import { TANK_RULE, withTanks } from './round'
 import { WikimediaRefused } from './wikimedia-rest'
 import { withoutRefused } from './refused-sources'
-import { pageOpened, pageWaits, twinOf } from './twin-pages'
+import { pageWaits, twinOf } from './twin-pages'
 
 const WRITE = withTanks(readFileSync(new URL('./prompts/species.md', import.meta.url), 'utf8'))
 
@@ -204,9 +204,6 @@ export async function makeSpecies(root: string, d: SpeciesDeps, a: SpeciesAsk, o
   const id = slugify(sci)
   const dir = join(content, 'species', id)
   const was = await read<SpeciesEntity>(join(dir, 'entity.json'))
-  // The name asked for too: the list may have its fish under it, from before a person settled it as this one (gbif.ts MISMATCHED).
-  const opened = () => pageOpened(root, sci, a.name.trim())
-  if (was) await opened()
   if (was?.sections.some(s => s.source !== 'aquatome')) return { id, skipped: `${sci}: a licensed source has its page` }
   const twin = was ? undefined : await twinOf(root, taxon)
   const waits = { name: sci, at: d.now().toISOString().slice(0, 10) }
@@ -321,7 +318,7 @@ export async function makeSpecies(root: string, d: SpeciesDeps, a: SpeciesAsk, o
   await mkdir(dir, { recursive: true })
   await writeFile(join(dir, 'entity.json'), `${JSON.stringify(entity, null, 2)}\n`)
   await writeFile(join(dir, 'vi.json'), `${JSON.stringify(vi, null, 2)}\n`)
-  await opened()
+  await pageWaits(root, sci, null)
   await logReviews(root, 'species', { id: `species/${id}`, lang: 'vi' }, tries, review, { now: d.now() })
   await appendChangelog(content, [{ date: today, kind: 'species', id, source: 'aquatome', action: was ? 'updated' : 'new' }])
   return { id, slug: vi.slug, name, score: review.score, notes: review.notes, deep, refs: c.refs.length, card: c.card.map(f => f.field), missing: c.missing, photos: photos.length, videos: videos.length }

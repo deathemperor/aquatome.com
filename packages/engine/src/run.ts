@@ -34,7 +34,7 @@ import { snapshotHash, writeSnapshot } from './snapshot'
 import { ARCHIVE_POLITE, archiveStops } from './archive'
 import { SOURCES, sourceById, type SourceConfig } from './sources'
 import { BROWSER_GONE, attemptsAfter, errorKind, loadState, moveToArchive, needsFetch, noteBlock, saveState, setSourceBlock, sourceBlockedSince, sourcesOnArchive, type UrlState } from './state'
-import { pageOpened, pageWaits, twinOf } from './twin-pages'
+import { pageWaits, twinOf } from './twin-pages'
 import { findVideos, readVideoRejected } from './videos'
 import { popularFirst } from './shops'
 import { acceptedNames, addSourceNames, candidates, resolveWanted, wantedFirst, wantedIn, withPopular, type Wanted } from './wanted'
@@ -470,12 +470,15 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
         await pageWaits(root, url, { name: taxon.canonicalName, twin, at: now })
         return null
       }
-      if (existing.entity) await pageOpened(root, url, taxon.canonicalName)
-      if (outranked(existing.entity?.sections, source, url, page.sections.length, u => titledAs(titleOf({ source, sourceUrl: u }) ?? '', taxon.canonicalName, existing.entity?.lNumber))) return [`species/${slugify(taxon.canonicalName)}`]
+      if (outranked(existing.entity?.sections, source, url, page.sections.length, u => titledAs(titleOf({ source, sourceUrl: u }) ?? '', taxon.canonicalName, existing.entity?.lNumber))) {
+        await pageWaits(root, url, null)
+        return [`species/${slugify(taxon.canonicalName)}`]
+      }
       const item = mergeSpecies(existing, page, { source, url, taxon, now, takenSlugs: new Set([...await s.taken('species', existing.vi?.slug), ...await s.taken('breeds')]), takenNames: new Set([...await s.takenNames('species', slugify(taxon.canonicalName)), ...await s.takenNames('breeds')]), quality: combineQuality(existing.vi?.quality, source, score) })
       // A newer read with no text of its own for the fish (a shop's stock list, all of it cut) never takes a page's last text.
       if (!hasText(item.entity.sections) && hasText(existing.entity?.sections)) {
         report.shopText.push(`species/${item.entity.id}: the newer read of ${source} has no text left, the page keeps what it had`)
+        await pageWaits(root, url, null)
         return [`species/${item.entity.id}`]
       }
       // Judged on depth at every merge too, as the public build shows it (published sources): a thin page is out of search.
@@ -488,8 +491,8 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
       const known = new Set(await s.ids('places'))
       for (const p of ensurePlaces(page.places, known)) await s.write('places', PlaceSchema, p)
       await s.write('species', SpeciesSchema, item)
-      // Off the list once its page is there, not before: a model or Commons that refuses midway leaves it waiting.
-      await pageOpened(root, url, taxon.canonicalName)
+      // Off the list once its read is on its fish's page, not before: Wikimedia refusing midway leaves it waiting.
+      await pageWaits(root, url, null)
       report.shopText.push(...(item.dropped ?? []).map(d => `species/${item.entity.id}: ${d}`))
       // A source's name that names another kind of animal: the page took its plain scientific form, listed for the Writing Lead.
       if (item.fellBack) await recordKindFallback(root, `species/${item.entity.id}`, { ...item.fellBack, took: item.vi.name, at: now })

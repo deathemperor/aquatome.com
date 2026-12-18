@@ -1,5 +1,8 @@
+import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { slugify } from '@aq/schema'
+import { MISMATCHED, mismatchedKey } from './gbif'
 
 /**
  * One fish never gets a second page. GBIF files some fish under two names and accepts both: ScotCat's "Tachysurus
@@ -73,17 +76,24 @@ export async function twinsOnFile(root: string): Promise<[string, string][]> {
   return pages.flatMap((a, i) => pages.slice(i + 1).filter(b => isTwin({ canonicalName: a.name, family: a.family }, b, synonyms, [])).map((b): [string, string] => [a.id, b.id]))
 }
 
-export const waitingPages = (root: string) => read<Record<string, Waiting>>(join(root, WAITING_PAGES), {})
-
-/** A page is on file: what asked for it leaves the list, by its source page's address and by each name research had it under. */
-export async function pageOpened(root: string, ...keys: string[]) { for (const key of keys) await pageWaits(root, key, null) }
+/**
+ * The list without what research asked for and is settled: its fish has a page now, whoever opened it, or waits under the
+ * name a person gave it since (gbif.ts MISMATCHED). A source's page stays until it is read into its fish's page (run.ts).
+ */
+const stillWaits = (root: string, list: Record<string, Waiting>) => Object.fromEntries(Object.entries(list).filter(([key, w]) => {
+  if (key !== w.name) return true
+  const fish = MISMATCHED[mismatchedKey(key) ?? ''] ?? key
+  return !(fish !== key && fish in list) && !existsSync(join(root, 'content/species', slugify(fish), 'entity.json'))
+}))
+const listed = (root: string) => read<Record<string, Waiting>>(join(root, WAITING_PAGES), {})
+export const waitingPages = async (root: string) => stillWaits(root, await listed(root))
 
 /** Puts a new page on the list (by its source page's address, or its name where it comes from research); with null, takes it off. */
 export async function pageWaits(root: string, key: string, page: Waiting | null) {
-  const all = await waitingPages(root)
-  if (page ? all[key]?.name === page.name && all[key].twin === page.twin : !(key in all)) return
-  if (page) all[key] = page
-  else delete all[key]
+  const before = await listed(root), all = stillWaits(root, before)
+  if (!page) delete all[key]
+  else if (all[key]?.name !== page.name || all[key].twin !== page.twin) all[key] = page
+  if (JSON.stringify(all) === JSON.stringify(before)) return
   await mkdir(dirname(join(root, WAITING_PAGES)), { recursive: true })
   await writeFile(join(root, WAITING_PAGES), `${JSON.stringify(Object.fromEntries(Object.entries(all).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`)
 }

@@ -68,3 +68,20 @@ test('what waits is kept once by its source page and leaves the list when settle
   await pageWaits(root, 'Elassoma gilberti', null)
   expect(await waitingPages(root)).toEqual({})
 })
+
+// The reads of #1993: such an entry stayed on the list for good once its page was there by another way.
+test('what research asked for leaves the list once its fish has a page, whoever opened it, or waits under the name a person gave it; a source page stays', async () => {
+  const root = await site({ 'Corydoras arcuatus': 'Callichthyidae', 'Elassoma gilberti': 'Elassomatidae' })
+  const waits = (name: string, twin?: string) => ({ name, ...(twin ? { twin } : {}), at: '2026-12-18' })
+  const url = 'https://example.com/elassoma-gilberti', source = { [url]: waits('Elassoma gilberti', 'elassoma-okatie') }
+  const stored = async () => JSON.parse(await readFile(join(root, WAITING_PAGES), 'utf8'))
+  // gbif.ts MISMATCHED: "Brochis arcuatus" is Corydoras arcuatus, "Megalamphodus rosaceus" is Hyphessobrycon rosaceus.
+  await writeFile(join(root, WAITING_PAGES), JSON.stringify({
+    ...source, 'Elassoma gilberti': waits('Elassoma gilberti'), 'Brochis arcuatus': waits('Brochis arcuatus', 'corydoras-arcuatus'), 'Megalamphodus rosaceus': waits('Megalamphodus rosaceus'),
+  }))
+  expect(await waitingPages(root)).toEqual({ ...source, 'Megalamphodus rosaceus': waits('Megalamphodus rosaceus') })
+  await pageWaits(root, 'Hyphessobrycon rosaceus', waits('Hyphessobrycon rosaceus'))
+  expect(await waitingPages(root)).toEqual({ ...source, 'Hyphessobrycon rosaceus': waits('Hyphessobrycon rosaceus') })
+  await pageWaits(root, url, null)
+  expect(await stored()).toEqual({ 'Hyphessobrycon rosaceus': waits('Hyphessobrycon rosaceus') })
+})
