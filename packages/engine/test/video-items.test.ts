@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import type { Llm } from '../src/claude'
-import { backfillVideoItems, matchTaxon } from '../src/video-items'
+import { backfillVideoItems, extractVideoItems, matchTaxon, type Gear } from '../src/video-items'
 import { candidates } from '../src/wanted'
 
 async function setup() {
@@ -53,4 +53,12 @@ test('matchTaxon: exact name, a genus page for "sp.", the single variety page; s
   expect(matchTaxon('Bucephalandra sp.', ids)).toBe('bucephalandra-sp')
   expect(matchTaxon('Cryptocoryne wendtii', ids)).toBeUndefined()
   expect(matchTaxon('Betta splendens', ids)).toBeUndefined()
+})
+
+// The owner, 7 Nov 2026: "The mention of US med is so irrelevant here." The kit list under a video offers each product with a
+// shop search, so it names none the market table calls hard to find here (market.test.ts reads every guide's list).
+test('a video\'s kit leaves out a product hard to find here, and keeps the rest', async () => {
+  const gear: Gear[] = [{ category: 'khac', brand: 'Aquarium Solutions', model: 'Ich-X', t: 10 }, { category: 'khac', brand: 'Maracyn', t: 20 }, { category: 'khac', brand: 'Easy Green', model: 'Easy Green' }, { category: 'khac', brand: 'Seachem', model: 'Flourish Excel', t: 30 }, { category: 'loc', brand: 'Sunsun', model: 'HBL-802', t: 40 }]
+  const r = await extractVideoItems(async <T,>() => ({ taxa: [], gear }) as T, { title: 'T', channel: 'C', description: '', chapters: [] }, '', kit)
+  expect(r.gear.map(g => g.model)).toEqual(['Flourish Excel', 'HBL-802'])
 })
