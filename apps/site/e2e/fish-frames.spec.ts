@@ -5,8 +5,8 @@ import { LIVE } from './pages'
 // Where a fish's frame would cut the fish (its box: image-geometry.ts subjectFrame), the crop moves onto it, or the photo
 // shows whole: a 4:3 tile on the same photo blurred, or on the tile's mat where the strips would be thin, in the tile's
 // shape, so the grid stays even (SpeciesCard.astro); a page's head in its own shape on its plate, decided at 4:3 on a
-// computer and at 16:9 on a species page on a phone (PhotoGallery.astro). The Design Lead's frames board, 12 Nov. The fixture boxes five heads, one for each way
-// (test/engine-state/_photo-boxes.json); the cards the list's script builds come out the same (list-cards.spec.ts).
+// computer and at 16:9 on a species page on a phone (PhotoGallery.astro). The Design Lead's frames board, 12 Nov. The fixture boxes five heads and three
+// of an album's photos, one for each way (test/engine-state/_photo-boxes.json); the cards the list's script builds come out the same (list-cards.spec.ts).
 const style = (img: Locator) => img.evaluate(i => { const s = getComputedStyle(i), r = i.getBoundingClientRect(); return { fit: s.objectFit, pos: s.objectPosition, ratio: r.width / r.height } })
 
 test('a fish tile that would cut the fish shows it whole, on itself blurred or on the mat, in the tile\'s shape', async ({ page, errors }) => {
