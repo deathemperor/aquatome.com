@@ -1922,6 +1922,28 @@ test.each([
   }
 })
 
+// The same day, the other two open guides that had a reader work on mains power: a flood light over a tank (cut an extension
+// cord, strip it, join it to the light) and a tank set into a wall (move a wall socket and its cable). Right or not, no
+// mains wiring of ours is on the site. The rest of each guide stays.
+test.each([
+  { id: 'youtube-LU_y6OK2qK0', says: 'Nhờ thợ điện làm phần 220 V, theo sơ đồ in trên đèn.', off: 'https://media.aquatome.com/video/LU_y6OK2qK0/at315-hd.webp' },
+  { id: 'youtube-9TtB817u8eE', says: 'Có dây điện hay ổ cắm nằm trong chỗ định cắt thì nhờ thợ điện dời, xong rồi mới cắt tường.', off: 'https://commons.wikimedia.org/wiki/File:Wall_almost_finished_to_hold_electric_wires.jpg' },
+])('$id leaves mains power to an electrician, and keeps the rest of its build', async ({ id, says, off }) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const dir = join(root, 'content/guides', id)
+  const t = JSON.parse(await readFile(join(dir, 'vi.json'), 'utf8')) as Translation
+  const said = [t.name, t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a]), t.cover].join('\n')
+  expect(said).not.toMatch(/đấu (?:dây|nối|điện|vào|thêm)|cắt (?:bỏ )?(?:đầu ổ cắm|phích|dây nối dài|một sợi dây nối dài)|tuốt|lõi dây|co nhiệt|tháo mặt ổ cắm|nhổ ghim|rồi (?:mới )?dời (?:dây|ổ cắm)|luồn dây điện|USD/i)
+  expect(said).toContain(says)
+  expect(said).toContain('Trước khi thò tay vào nước, luôn rút phích cắm.')
+  if (id === 'youtube-9TtB817u8eE') expect(t.body).toContain('Ngắt cầu dao phần tường đó trước khi gỡ hay cắt thạch cao.')
+  expect((t.body ?? '').match(/<h3>/g)?.length).toBeGreaterThanOrEqual(7)
+  expect([t.bodyFixed, t.faqFixed, t.nameFixed]).toEqual([true, true, true])
+  expect(await readFile(join(dir, 'entity.json'), 'utf8')).not.toContain(off)
+  const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>
+  expect(list[off]?.guides).toEqual([id])
+})
+
 // The chief of staff, 16 Nov 2026: no email address in any file under content/, in any field, a page's text or a video's
 // title or a photo's credit. The repository is public, and an address belongs to a person. No list of allowed addresses: a
 // list would print them here. A failure names the file and the field, never the address (a key with one is named by its
