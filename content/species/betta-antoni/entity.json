@@ -20,22 +20,15 @@
         "Borneo"
       ],
       "sources": [
-        "bwaquatics",
         "seriouslyfish"
       ],
       "quotes": [
         {
-          "source": "bwaquatics",
-          "quote": "Wild-caught, from Indonesia (\"LB\" location).",
+          "source": "seriouslyfish",
+          "quote": "Appears to be endemic to the lower Kapuas river basin in the Indonesian province of West Kalimantan (Kalimantan Barat), Borneo.",
           "countries": [
             "ID"
           ],
-          "regions": []
-        },
-        {
-          "source": "seriouslyfish",
-          "quote": "Appears to be endemic to the lower Kapuas river basin in the Indonesian province of West Kalimantan (Kalimantan Barat), Borneo.",
-          "countries": [],
           "regions": [
             "Kapuas",
             "Borneo"
@@ -54,13 +47,6 @@
   "dataCard": {
     "tempC": [
       {
-        "source": "bwaquatics",
-        "value": {
-          "min": 22,
-          "max": 28
-        }
-      },
-      {
         "source": "seriouslyfish",
         "value": {
           "min": 22,
@@ -70,13 +56,6 @@
     ],
     "ph": [
       {
-        "source": "bwaquatics",
-        "value": {
-          "min": 5,
-          "max": 7
-        }
-      },
-      {
         "source": "seriouslyfish",
         "value": {
           "min": 5.5,
@@ -85,11 +64,6 @@
       }
     ],
     "sizeCm": [
-      {
-        "source": "bwaquatics",
-        "value": 12.7,
-        "overruled": "BW Aquatics' 5 inches, from its page for 'Betta antuta'; Seriously Fish gives 50 mm SL. Seriously Fish's figure stands where two sources are twice apart and no second source agrees with the other (rule of 10 Nov 2026; chief of staff, 17 Nov)"
-      },
       {
         "source": "seriouslyfish",
         "value": 5
@@ -120,22 +94,9 @@
   "sections": [
     {
       "key": "quickFacts",
-      "source": "bwaquatics",
-      "sourceUrl": "https://bwaquatics.com/products/betta-antuta-high-quality-wild-betta-fish-lb",
-      "html": "<ul><li>Wild-caught, from Indonesia (\"LB\" location).</li><li>Belongs to the Betta unimaculata complex.</li><li>IUCN Red List: not listed (not found on IUCN).</li><li>Breeding: mouthbrooder.</li></ul>",
-      "fixed": true
-    },
-    {
-      "key": "quickFacts",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/betta-antoni",
       "html": "<p>Betta antoni is a mouthbrooding labyrinth fish that appears endemic to the lower Kapuas basin in West Kalimantan, Indonesian Borneo. Known as Betta sp. 'Sanggau' before its description, it belongs to the Betta akarensis group. It inhabits quiet margins and still pools in clear, flowing forest hill streams, and live fish show blue iridescence on the body scales and a distinct black lower lip.</p>"
-    },
-    {
-      "key": "distribution",
-      "source": "bwaquatics",
-      "sourceUrl": "https://bwaquatics.com/products/betta-antuta-high-quality-wild-betta-fish-lb",
-      "html": "<p>Imported from Indonesia. This batch is from a location designated as LB.</p>"
     },
     {
       "key": "distribution",
@@ -163,34 +124,15 @@
     },
     {
       "key": "waterConditions",
-      "source": "bwaquatics",
-      "sourceUrl": "https://bwaquatics.com/products/betta-antuta-high-quality-wild-betta-fish-lb",
-      "html": "<ul><li>TDS: about 60–100</li><li>pH: 5.0–7.0</li><li>Temperature: 22–28 °C (72–82 °F); cooler temperatures are preferred, but higher temperatures bring out coloration and breeding behaviour.</li></ul>"
-    },
-    {
-      "key": "waterConditions",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/betta-antoni",
       "html": "<ul><li>Temperature: 22–27°C (72–81°F)</li><li>pH: 5.5–7.0. In its natural habitats a range of 5.7–6.3 has been recorded.</li><li>Hardness: 1–5 dGH</li></ul>"
     },
     {
       "key": "diet",
-      "source": "bwaquatics",
-      "sourceUrl": "https://bwaquatics.com/products/betta-antuta-high-quality-wild-betta-fish-lb",
-      "html": "<p>Carnivorous. Fed on live, frozen and dried foods, such as blackworms, frozen bloodworms and pellets.</p>"
-    },
-    {
-      "key": "diet",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/betta-antoni",
       "html": "<p>Preys on insects and other invertebrates in nature with very small fish perhaps being taken as well.</p><p>In the aquarium it will normally accept dried foods once they are recognised as edible but like all fish does best when offered a varied diet.</p><p>In this case regular meals of live or frozen foods such as Daphnia, Artemia or bloodworm will ensure the development of the best colours and condition.</p><p>Small insects such as crickets or Drosophila fruit flies are also suitable to use although it's best to fill the stomachs of these by feeding them fish flakes or some kind of vegetable matter before offering them to the fish.</p><p>Take care not to overfeed as Betta spp. seem particularly prone to obesity.</p>"
-    },
-    {
-      "key": "behaviour",
-      "source": "bwaquatics",
-      "sourceUrl": "https://bwaquatics.com/products/betta-antuta-high-quality-wild-betta-fish-lb",
-      "html": "<p>Like many of the species in this complex, they can be aggressive. It is recommended to keep them in a species-only tank, as they can eat anything that fits in their big mouth.</p>",
-      "fixed": true
     },
     {
       "key": "behaviour",
@@ -206,21 +148,9 @@
     },
     {
       "key": "reproduction",
-      "source": "bwaquatics",
-      "sourceUrl": "https://bwaquatics.com/products/betta-antuta-high-quality-wild-betta-fish-lb",
-      "html": "<p>Mouthbrooder.</p>"
-    },
-    {
-      "key": "reproduction",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/betta-antoni",
       "html": "<p>Paternal mouthbrooder. Organise a separate tank for breeding purposes unless the fish are already being maintained alone, setting this up as suggested above.</p><p>The tank should have the tightest-fitting cover you can find (some breeders use clingfilm instead to ensure no gaps) as the fry need access to a layer of warm, humid air without which development of the labyrinth organ can be impaired.</p><p>A single pair or group of fish can be used but be aware that each male is capable of holding up to 60 fry so considerable space will be needed should you wish to raise them all.</p><p>The female plays the more active role in initiating courtship and defending the area against intruders.</p><p>Eggs and milt are released during an 'embrace' typical of anabantoids in which the male wraps his body around that of the female.</p><p>Several 'practice' embraces may be required before any eggs are released.</p><p>Once spawning commences eggs are laid in small batches and picked up in the mouth of the female before being spat out into the water for the male to catch.</p><p>Once the male has all the eggs in his mouth the cycle is repeated until the female is spent of eggs, a process which can take some time.</p><p>The incubation period is 12-17 days at which point the male will begin to release fully-formed, free-swimming fry.</p><p>While some breeders have never had a problem with this species eating its own young others have lost entire broods through predation, but many remove the female (plus any other fishes present) a few days after spawning.</p><p>This needs to be done as carefully as possible in order to avoid disturbing the male as he may swallow or release the brood prematurely if stressed.</p><p>Once the fry are swimming and foraging freely the male can also be removed if you wish.</p><p>The fry are large enough to accept motile foods such as microworm and Artemia nauplii immediately, though it should be noted that there exist reports of young Betta developing health issues if fed excessive amounts of the latter.</p><p>Offer small amounts of different foods 2-3 times per day for optimal growth rate, and don't change too much water at once, with regular, small changes preferable.</p>"
-    },
-    {
-      "key": "notes",
-      "source": "bwaquatics",
-      "sourceUrl": "https://bwaquatics.com/products/betta-antuta-high-quality-wild-betta-fish-lb",
-      "html": "<p>Brown base body with blue/green iridescence on the head and body. Best known for the larger dragon-like scales on the head. This location has a nice full blue mask on the head and good body masking.</p>"
     },
     {
       "key": "notes",

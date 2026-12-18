@@ -11,7 +11,8 @@ import { droppedName, FISH_NAMES, KIND_PASSAGES, oldNames, renamings } from '../
 import { altKey, NOT_ITS } from '../src/alt-names'
 import { GROUP_ORDERS, GROUPS, MISMATCHED } from '../src/gbif'
 import { productOf } from '../src/fit'
-import { loadPages } from '../src/pages'
+import { guideText, hardProducts } from '../src/market'
+import { fixedParts, loadPages } from '../src/pages'
 import { ENGLISH_PLACE_WORD, kindTwice } from '../src/place-names'
 import { roundPage } from '../src/round'
 import { snapshotName } from '../src/snapshot'
@@ -666,6 +667,50 @@ const FOLDS: [string, string, string, string][] = [
   ['carnegiella-myersi', 'dimorphism', 'https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/thoracocharax-stellatus-gasteropelecus-maculatus-jumbo-carnegiella-myersi-carnegiella-strigata-2/', 'en-09-characoids-tetra-relationship-thoracocharax-stellatus-gasteropelecus-maculatus-jumbo-carnegiella-myersi-carnegiella-strigata-2.md'],
   ['acanthicus-adonis', 'notes', 'https://www.aquariumglaser.de/en/10-catfishes/10b-catfishes-suckermouths-plecos-and-l-numbers/huge_acanthicus_adonis_arrived__en/', 'en-10-catfishes-10b-catfishes-suckermouths-plecos-and-l-numbers-huge-acanthicus-adonis-arrived-en.md'],
 ]
+// Another fish's source page, filed under a fish (the owner's row on water figures that contradict each other, 10 Nov;
+// the chief of staff, 17 Nov): BW Aquatics' four "Betta antuta" sale pages on Betta antoni, a fish of another group, and
+// Glaser's page for Hemichromis cf. cristatus 'Benue' on the jewel cichlid. Their parts, card figures, photos and range
+// quotes are off the page in every language, with what was read off them (a "predator" mark and a "big mouth" on a shy
+// 5 cm betta), and each is in the engine's list of source pages kept off a species page (engine-state/_variety-pages.json):
+// the engine never files it under a fish again, and the sweep takes it off if it is.
+// Only these pages are refused: a page of the same shop's that is about the fish is welcome.
+// [fish, source, the other fish's pages, the places only those gave (the origin pages that no longer list the fish)]
+const BW = 'https://bwaquatics.com/products/'
+const WRONG_FISH: [string, string, string[], string[]][] = [
+  ['betta-antoni', 'bwaquatics', [`${BW}betta-antuta-high-quality-wild-betta-fish-lb`, `${BW}betta-antuta-long-buang-f1`, `${BW}betta-antuta-ts`, `${BW}copy-of-betta-antuta-lb-grade-b`], []],
+  ['hemichromis-bimaculatus', 'glaser', ['https://www.aquariumglaser.de/en/25-perchlike-fishes/25c-perchlike-fishes-3-remaining-cichlids-from-africa/hemichromis_cf_cristatus_benue__en/'], ['cameroon', 'benue', 'nigeria']],
+]
+test('no fish page keeps the parts, figures or range of another fish\'s source page', async () => {
+  const root = fileURLToPath(new URL('../../../content', import.meta.url))
+  const json = <T>(f: string) => JSON.parse(readFileSync(join(root, f), 'utf8')) as T
+  const kept = json<Record<string, { species: string; at: string }>>('../engine-state/_variety-pages.json')
+  for (const [fish, source, urls, placesOff] of WRONG_FISH) {
+    for (const url of urls) expect(kept[url]?.species, `${url} in _variety-pages.json`).toBe(fish)
+    const e = json<{
+      sections: { source: string; sourceUrl: string }[]; dataCard?: Record<string, { source: string }[]>; photos?: { sourceUrl?: string }[]
+      range?: { native?: { sources: string[]; quotes: { source: string }[] } }; places: string[]
+    }>(`species/${fish}/entity.json`)
+    expect(e.sections.filter(s => urls.includes(s.sourceUrl)), fish).toEqual([])
+    expect((e.photos ?? []).filter(p => urls.includes(p.sourceUrl ?? '')), fish).toEqual([])
+    // What was read while those pages were on it is read again from what is left: the traits by their rules (traits.ts
+    // dueFields), where the last read is older than the day they came off.
+    const traits = json<{ rules?: object; generatedAt: string }>(`traits/${fish}.json`)
+    if (traits.generatedAt.slice(0, 10) < kept[urls[0]!]!.at) expect(traits.rules, `traits/${fish}`).toEqual({})
+    // A figure, a quote, a language's part and a place name only their source: the wrong page's while the source gives the
+    // fish no page of its own, the places while no other source than Seriously Fish gives it one.
+    if (e.sections.every(s => s.source === 'seriouslyfish')) expect(e.places.filter(p => placesOff.includes(p)), fish).toEqual([])
+    if (e.sections.some(s => s.source === source)) continue
+    expect(Object.entries(e.dataCard ?? {}).filter(([, vs]) => vs.some(v => v.source === source)).map(([f]) => f), fish).toEqual([])
+    expect([...(e.range?.native?.sources ?? []), ...(e.range?.native?.quotes ?? []).map(q => q.source)].filter(s => s === source), fish).toEqual([])
+    for (const lang of WRITTEN_LANGS) {
+      if (!existsSync(join(root, 'species', fish, `${lang}.json`))) continue
+      expect(Object.keys(json<Translation>(`species/${fish}/${lang}.json`).sections ?? {}).filter(k => k.endsWith(`:${source}`)), `${lang}/${fish}`).toEqual([])
+    }
+  }
+  // Betta antoni's summary said "khá hung dữ, miệng to", the antuta page's words: Seriously Fish's fish is easily scared.
+  expect(json<{ summary: string }>('summaries/betta-antoni.json').summary).not.toMatch(/miệng (?:to|rộng)/)
+})
+
 test('each seller notice\'s lasting fact is on its fish\'s page as the build shows it, cited to the notice, in its own sentences, and fixed', async () => {
   const root = fileURLToPath(new URL('../../../content', import.meta.url))
   const { species } = await loadAll({ root, lang: 'vi', publicBuild: true })
@@ -863,6 +908,96 @@ test.each(Object.entries(PLACE_KEPT))('advice for elsewhere: %s keeps each figur
   expect(t.bodyFixed).toBe(true)
   for (const g of gone) expect(t.body).not.toContain(g)
   for (const x of said) expect(t.body).toContain(x)
+})
+
+// The chief of staff, 17 Nov 2026: code's cut of a sentence naming a foreign product takes the care fact in it too (the
+// 16:55 run's first cuts), so its general half goes back by hand the same day, in the sentence's place, and the body is a
+// person's (bodyFixed), so no rewrite takes it out or brings the product back. Put back on 18 Dec 2026 (the hand fix of
+// 17 Nov had never reached main); the salt and the livebearer-breeding guides had theirs back from a later rewrite.
+const HALVES_BACK: Record<string, { gone: string[]; said: string[] }> = {
+  'aquariumcoop-blogs-aquarium-30-gallon-oddball-fish': {
+    gone: ['Nếu nước nhà bạn có GH thấp, nhớ bổ sung khoáng, ví dụ Wonder Shell và Seachem Equilibrium.'],
+    said: ['Nếu nước nhà bạn có GH thấp, nhớ bổ sung khoáng.'],
+  },
+  'aquariumcoop-blogs-aquarium-7-colorful-fish-for-10-gallon-aquarium': {
+    gone: ['Nếu nước máy nhà bạn mềm, hãy dùng san hô vụn, Wonder Shell hoặc Seachem Equilibrium để tăng khoáng cho bể.'],
+    said: ['Nếu nước máy nhà bạn mềm, hãy dùng san hô vụn hoặc bổ sung khoáng để tăng khoáng cho bể.'],
+  },
+  'aquariumcoop-blogs-aquarium-how-to-get-started-with-aquarium-plants': {
+    gone: ['Đừng lo – dưới đây là bốn mẹo đã được kiểm chứng của Aquarium Co-Op để bắt đầu với những cây thủy sinh đầu tiên!', 'Cách dễ nhất để biết loài cá nào thân thiện với cây là tìm hiểu trên mạng hoặc hỏi những người trong nhóm Facebook của Aquarium Co-Op.', 'Với người mới, Aquarium Co-Op khuyên nên mua mỗi loại cây bạn thích một cây.'],
+    said: ['Đừng lo – dưới đây là bốn mẹo để bắt đầu với những cây thủy sinh đầu tiên!', 'Cách dễ nhất để biết loài cá nào thân thiện với cây là tìm hiểu trên mạng.', 'Với người mới, nên mua mỗi loại cây bạn thích một cây.'],
+  },
+  'aquariumcoop-blogs-aquarium-molly-fish-care': {
+    gone: ['Ở nơi nước máy mềm, bạn nên bổ sung Wonder Shells hoặc Seachem Equilibrium để tăng lượng canxi, magiê và các khoáng có lợi khác trong bể.'],
+    said: ['Ở nơi nước máy mềm, bạn nên bổ sung khoáng để tăng lượng canxi, magiê và các khoáng có lợi khác trong bể.'],
+  },
+  'aquariumcoop-blogs-aquarium-nano-fish': {
+    gone: ['Nếu nước nhà bạn mềm thì có thể bổ sung Wonder Shells hoặc Seachem Equilibrium.'],
+    said: ['Nếu nước nhà bạn mềm thì có thể bổ sung khoáng.'],
+  },
+  'aquariumcoop-blogs-aquarium-plant-nutrient-deficiencies': {
+    gone: ['Nếu tình trạng vẫn còn trong khi nitrat và photphat đều dư dả, bạn dùng thêm Easy Potassium để bổ sung kali, châm song song với Easy Green.', 'Chẳng hạn, Easy Green gần như không làm thay đổi độ cứng hay lượng canxi trong nước.', 'Còn khi châm thêm Easy Green hoặc viên nhét nền Easy Root Tabs, cây có thêm cả chất đa lượng lẫn vi lượng, và đều ở đúng tỉ lệ.', 'Easy Green là phân nước tổng hợp chứa đủ các chất thiết yếu mà cây thủy sinh cần để phát triển, nên bạn không phải tự đong đếm từng loại chất bổ sung.'],
+    said: ['Nếu tình trạng vẫn còn trong khi nitrat và photphat đều dư dả, bạn dùng thêm phân kali riêng, châm song song với phân tổng hợp.', 'Còn khi châm thêm phân nước tổng hợp, hoặc nhét thêm viên phân nền có đủ đa lượng và vi lượng, cây có thêm cả hai nhóm chất này.'],
+  },
+  'aquariumcoop-blogs-aquarium-plants-for-african-cichlids': {
+    gone: ['Bạn châm phân nước tổng hợp Easy Green vào bể, cây mẹ sẽ bắt đầu đi ngó và ra cây con nối nhau thành chuỗi trên nền.'],
+    said: ['Bạn châm phân nước tổng hợp vào bể, cây mẹ thường sẽ bắt đầu đi ngó và ra cây con nối nhau thành chuỗi trên nền.'],
+  },
+  'aquariumcoop-blogs-aquarium-platy-care-guide': {
+    gone: ['Nếu nước máy chỗ bạn quá mềm, bạn có thể bù khoáng bằng Seachem Equilibrium hoặc Wonder Shell.'],
+    said: ['Nếu nước máy chỗ bạn quá mềm, bạn có thể bù khoáng.'],
+  },
+}
+test.each(Object.entries(HALVES_BACK))('foreign products: %s has each care fact back without the product, and stays a person\'s', (id, { gone, said }) => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as { body: string; bodyFixed?: boolean }
+  expect(t.bodyFixed).toBe(true)
+  for (const g of gone) expect(t.body).not.toContain(g)
+  for (const x of said) expect(t.body).toContain(x)
+})
+
+// A text a person fixed is never written again (bodyFixed, faqFixed; a section's `fixed`), so a product readers here can't easily buy
+// left in one stays for good: no Vietnamese text a person fixed names one the market table calls hard to find, or one the
+// shop whose articles these were sells under its own name (the owner's complaint, 7 Nov 2026: "The mention of US med is so
+// irrelevant here"). The how-to-start and nutrient guides still named Easy Green on 18 Dec 2026, and the live-food, molly
+// and nano guides the shop's own foods.
+const SHOPS_OWN = /\bEasy (?:Plant LED|Planter|Shrimp|Potassium|Iron|Fry|Flow|Carbon)\b/i
+test('foreign products: no Vietnamese text a person fixed names a product hard to find here', async () => {
+  const content = fileURLToPath(new URL('../../../content', import.meta.url))
+  const named: string[] = []
+  let texts = 0
+  for (const kind of ['guides', 'species', 'plants', 'breeds', 'glossary', 'materials']) for (const id of readdirSync(join(content, kind))) {
+    const file = join(content, kind, id, 'vi.json')
+    if (!existsSync(file)) continue
+    const t = JSON.parse(readFileSync(file, 'utf8')) as Parameters<typeof guideText>[0] & { bodyFixed?: boolean; faqFixed?: boolean; definition?: string; sections?: Record<string, string> }
+    const sections = Object.entries(t.sections ?? {}).map(([key, text]) => [`sections.${key}`, text] as const)
+    const fixed = await fixedParts(join(content, kind, id))
+    // A questions' list no one fixed can still be written again with the product: the reader-fit read finds it there.
+    const parts = [
+      ...(t.bodyFixed ? [['body', [t.body, ...t.summary ?? [], t.definition].join(' ')] as const, ...sections] : sections.filter(([field]) => fixed.has(field))),
+      ...(t.faqFixed ? [['faq', (t.faq ?? []).map(f => `${f.q} ${f.a}`).join(' ')] as const] : []),
+    ].map(([field, html]) => [field, guideText({ body: html })] as const)
+    for (const [field, text] of parts) {
+      texts++
+      named.push(...[...hardProducts('vi', text).map(p => p.name), ...text.match(SHOPS_OWN) ?? []].map(p => `${kind}/${id} ${field}: ${p}`))
+    }
+  }
+  expect(texts).toBeGreaterThan(150)
+  expect(named).toEqual([])
+})
+
+// The chief of staff, 20 Nov 2026: a page never tells a reader to set out water for mosquitoes to breed in, as fish food.
+// These four did until 18 Dec 2026, each cut by hand; three bodies are a person's, and the outdoor-tub video's waits for a
+// rewrite of its other faults, which works from this text. Every other page is read by the `mosquito-water` content rule,
+// which lists one and stops nothing: it finds words side by side, and an innocent line must not stop a cycle.
+test.each([
+  ['aquariumcoop-blogs-aquarium-live-fish-foods', 'chờ muỗi đến đẻ trứng', true],
+  ['loachesonline-care-the-loach-almanac', 'chờ muỗi mẹ làm nốt phần việc của nó', true],
+  ['aquariumcoop-blogs-aquarium-how-to-breed-egg-scatterers', 'để một xô nước nhỏ ngoài trời vào mùa ấm là có', true],
+  ['youtube-SEnv3QWLIMw', 'Đặt riêng một xô nước 20 lít không cá ngoài trời rồi vớt lăng quăng', false],
+] as const)('%s doesn\'t tell a reader to breed mosquitoes', (id, gone, fixed) => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as { body: string; bodyFixed?: boolean }
+  expect(t.body).not.toContain(gone)
+  if (fixed) expect(t.bodyFixed).toBe(true)
 })
 
 test('the tap-water fixes hold: Seachem Prime named at its dose, our note on water for lucky bamboo beside its source\'s, our chloramine note, artemia salt in grams', () => {
@@ -1639,3 +1774,33 @@ test('no page lists a refused site\'s page in any language, and no kept research
   // 17 Nov 2026, and it stays none, so a refused site's facts can't come back through one unseen (the chief of staff).
   expect(proxied).toEqual([])
 }, slow(120_000))
+
+// The owner, 7 Nov 2026: "The mention of US med is so irrelevant here." Twelve live guides named a product the market
+// table calls hard to find here (Easy Green, Easy Carbo, Wonder Shell) only in passing, beside advice that stands without
+// it. Each sentence keeps its advice with the product gone, or the one shops here sell beside it (Seachem Excel, Seachem
+// Equilibrium), by hand on 18 Dec 2026, and the body and its FAQ are a person's (bodyFixed, faqFixed), so no
+// writer brings the product back. The source's own products in the same bodies went too (Easy Planter, Easy Fry, Easy
+// Shrimp and Snail Shells): a fixed body is never written again.
+const PRODUCTS_OUT: Record<string, { gone: string[]; said: string[] }> = {
+  'aquariumcoop-blogs-aquarium-angelfish-care-guide': { gone: ['Easy Green', 'Easy Fry'], said: ['vài lần châm phân nước tổng hợp là sống khỏe', 'Hikari First Bites hoặc Fluval Bug Bites'] },
+  'aquariumcoop-blogs-aquarium-daphnia-culturing-how-to-raise-daphnia': { gone: ['Wonder Shell'], said: ['Bổ sung khoáng cho nước cứng hơn và có thêm chất điện giải cũng giúp Daphnia rất nhiều.'] },
+  'aquariumcoop-blogs-aquarium-easy-aquarium-plants': { gone: ['Easy Green'], said: ['Bacopa không cần châm CO2 nhưng rất thích phân nước.'] },
+  'aquariumcoop-blogs-aquarium-nerite-snail-care': { gone: ['Wonder Shell', 'Easy Shrimp'], said: ['bổ sung khoáng, chẳng hạn Seachem Equilibrium', 'Thức ăn dành cho tép và ốc, loại có thêm canxi'] },
+  'aquariumcoop-blogs-aquarium-ph-gh-kh': { gone: ['Wonder Shell'], said: ['dùng khoáng bổ sung như Seachem Equilibrium'] },
+  'aquariumcoop-blogs-aquarium-top-10-betta-fish-plants-for-your-aquarium': { gone: ['Easy Green', 'Easy Planter'], said: ['một loại phân nước tổng hợp đầy đủ.', 'châm thêm phân nước tổng hợp', 'vật trang trí rỗng giả đá'] },
+  'aquariumbreeder-how-to-remove-red-algae-in-aquariums': { gone: ['Easy Carbo'], said: ['Flourish Excel là một biến thể (đồng phân) của glutaraldehyde'] },
+  'youtube-2cQKwuP8G8I': { gone: ['Easy Carbo'], said: ['carbon nước như Seachem Excel.', 'carbon nước như Seachem Excel thẳng lên chỗ rêu'] },
+  'youtube-5uUPuLt0j2s': { gone: ['Easy Carbo'], said: ['<strong>Châm carbon nước</strong> như Seachem Excel.'] },
+  'youtube-9w1aF7SgDsk': { gone: ['Easy Green', 'H2O Plants'], said: ['loại tất cả trong một dễ dùng'] },
+  'youtube-I_KBOUM1RXM': { gone: ['Easy Carbo'], said: ['giống hệt Seachem Excel.'] },
+  'youtube-YXhZnSTaUW0': { gone: ['EasyCarbo', 'Easy Life'], said: ['như Masterline Carbo hay Seachem Excel.'] },
+}
+test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice without the product, and stays a person\'s', (id, { gone, said }) => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation & { bodyFixed?: boolean; faqFixed?: boolean }
+  expect(t.bodyFixed).toBe(true)
+  if (t.faq?.length) expect(t.faqFixed).toBe(true)
+  const text = guideText(t)
+  expect(hardProducts('vi', text).map(p => p.name)).toEqual([])
+  for (const g of gone) expect(text).not.toContain(g)
+  for (const x of said) expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).toContain(x)
+})
