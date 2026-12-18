@@ -198,10 +198,10 @@ struct PageView: View {
   }
 
   /// A guide's or a kind of kit's page the app draws in v2, with a photo at its head: a fish page's lighter top (the photo
-  /// under the bar and the status bar, iOS's back, one ⋯), and the owner's navigator on a long one. Every other page, and
-  /// the old look, keeps its top.
+  /// under the bar and the status bar, iOS's back, one ⋯), and the owner's navigator on a long one. Every other page keeps
+  /// its top.
   private var lighter: Bool {
-    guard #available(iOS 18, *), V2Switch.enabled, !webOnly else { return false }
+    guard !webOnly else { return false }
     guard item.kind == .guide || item.kind == .equipment, handbook.drawsItself(item), !onWeb else { return false }
     guard let first = pieces?.first else { return !tried && item.img != nil }
     if case .photo(_, _, _, _, _, _, _, true) = first { return true }

@@ -107,24 +107,7 @@ struct AquaTomeApp: App {
 
   var body: some Scene {
     WindowGroup {
-      Group {
-        // iOS 17 still uses the three-tab shell.
-        if #available(iOS 18, *), V2Switch.enabled {
-          V2Root(tab: $tab, handbookPath: $handbookPath, tanksPath: $tanksPath, selection: $v2Tab, lang: language.code)
-        } else {
-          TabView(selection: $tab) {
-            HandbookView(path: $handbookPath)
-              .tabItem { Label("Tìm", systemImage: "magnifyingglass") }
-              .tag(Tab.handbook)
-            TanksView(path: $tanksPath)
-              .tabItem { Label("Bể của tôi", systemImage: "fish") }
-              .tag(Tab.tanks)
-            LightsView()
-              .tabItem { Label("Đèn", systemImage: "lightbulb") }
-              .tag(Tab.lights)
-          }
-        }
-      }
+      V2Root(tab: $tab, handbookPath: $handbookPath, tanksPath: $tanksPath, selection: $v2Tab)
       // A language picked in the Tài khoản sheet: every tab drawn again in it, at its first screen (`speak`), as opening
       // the app in it would. Here, under the sheet, which stays open, and over nothing that runs once a launch.
       .id(language.code)
