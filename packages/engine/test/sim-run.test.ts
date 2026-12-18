@@ -1,5 +1,5 @@
 import { spawn, spawnSync, unlowered, withSimRunTurn } from './sim-run-turn'
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { setPriority, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -561,7 +561,7 @@ test('once the run a turn was kept for has had it, the waiting runs go in the or
   expect(places(q)).toEqual([])
 }, slow(30_000))
 
-test('a kept turn that lapses unused leaves the waiting runs in the order they first asked, ahead of the run it was for', async () => {
+test('a kept turn that lapses unused gives the run it was for no head start: every run goes in the order it first asked', async () => {
   const q = keptQueue()
   await q.up()
   const first = queued(q, 'first', { pause: 4 })
@@ -617,6 +617,17 @@ test('a run killed while it waits gives its place up', async () => {
   expect(await next.end).toBe(0)
   expect(q.order()).toEqual(['next'])
   expect(places(q)).toEqual([])
+}, slow(30_000))
+
+test('runs whose places were cleared while they waited still run', async () => {
+  const q = keptQueue()
+  await q.up()
+  const runs = ['one', 'two'].map(word => queued(q, word))
+  await Promise.all(runs.map(r => r.says(ASKED)))
+  rmSync(`${q.dir}/.cache/aquatome/sim.waiting`, { recursive: true })
+  q.release()
+  expect(await Promise.all(runs.map(r => r.end))).toEqual([0, 0])
+  expect(q.order().sort()).toEqual(['one', 'two'])
 }, slow(30_000))
 
 // Durable caches can put test homes under /Users. They must never acquire the real Mac's queue.

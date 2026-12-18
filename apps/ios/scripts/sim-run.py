@@ -159,16 +159,19 @@ def asked_before(name):
     it waited let go of its file's lock, and its file goes here. A run from a copy of this script without places isn't
     seen. Until 2026-12-19 a step back was to the end of the queue: with a turn kept, runs from 19:31 waited past 01:50
     while later ones went."""
-    for other in sorted(n for n in os.listdir(WAITING) if n[0] != "." and n < name):
-        path = os.path.join(WAITING, other)
-        place = os.open(path, os.O_RDWR)
-        try:
-            fcntl.flock(place, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            os.unlink(path)
-        except BlockingIOError:
-            return True
-        finally:
-            os.close(place)
+    try:
+        for other in sorted(n for n in os.listdir(WAITING) if n[0] != "." and n < name):
+            path = os.path.join(WAITING, other)
+            place = os.open(path, os.O_RDWR)
+            try:
+                fcntl.flock(place, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                os.unlink(path)
+            except BlockingIOError:
+                return True
+            finally:
+                os.close(place)
+    except FileNotFoundError:  # the folder was cleared while runs waited: the lock's own line is left
+        pass
     return False
 
 
@@ -195,14 +198,17 @@ def main():
             why = "a run that asked before this one still waits: this one steps back"
         else:
             break
-        # It goes to the back of the lock's own line, so the run that goes first comes to the front.
+        # It lets go of the lock and asks for it again, so the run that goes first comes to the front.
         if why != said:
             print(f"sim-run: {why}", flush=True)
             said = why
         fcntl.flock(lock, fcntl.LOCK_UN)
         time.sleep(NEXT_PAUSE)
         fcntl.flock(lock, fcntl.LOCK_EX)
-    os.unlink(os.path.join(WAITING, name))
+    try:
+        os.unlink(os.path.join(WAITING, name))
+    except FileNotFoundError:
+        pass
     os.close(place)
     os.ftruncate(lock, 0)
     os.pwrite(lock, f"pid {os.getpid()}, from {os.getcwd()}, since {time.strftime('%H:%M')}".encode(), 0)
