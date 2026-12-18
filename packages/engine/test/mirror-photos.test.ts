@@ -326,6 +326,24 @@ test("a guide keeps its served photos while the stored copy hasn't passed the gu
   expect(await places()).toEqual([mirror, mirror])
 })
 
+test.each(["the copy has a person's clear", "the guide doesn't show the source either"])("a guide's photo moves to its stored copy as the site's rule has it: %s", async why => {
+  const r = await root()
+  const source = 'https://live.staticflickr.com/8518/8600709463_7a79b898cf_b.jpg'
+  const { d } = deps()
+  const mirror = d.media.urlFor(mirrorPlan(source)!.key)
+  await mkdir(join(r, 'content/guides/aquatome-a'), { recursive: true })
+  await writeFile(join(r, 'content/guides/aquatome-a/entity.json'), JSON.stringify({ id: 'aquatome-a', kind: 'care', photos: [photo(source)] }))
+  await writeFile(join(r, 'content/guides/aquatome-a/vi.json'), JSON.stringify({ name: 'Hướng dẫn nuôi cá platy' }))
+  await writeFile(join(r, 'content/gallery/astronotus-ocellatus.json'), JSON.stringify({ photos: [photo(mirror)] }))
+  await writeFile(join(r, 'engine-state/_photo-faces.json'), JSON.stringify({ [source]: 0, [mirror]: 0 }))
+  const basic = { person: false, mark: false, brand: false }, passed = { ...basic, other: { platy: false }, answeredSubjects: ['platy'] }
+  const cleared = why.includes('clear')
+  await writeFile(join(r, 'engine-state/_photo-guides.json'), JSON.stringify(cleared ? { [source]: passed, [mirror]: { ...passed, mark: true } } : { [source]: basic, [mirror]: basic }))
+  if (cleared) await writeFile(join(r, 'engine-state/_photo-second-look.json'), JSON.stringify({ [mirror]: { why: 'watermark: withheld', step: 'the guide photo check', at: '2026-12-18', pages: ['guides/aquatome-a'], look: { said: 'clear', by: 'a person', on: '2026-12-18' } } }))
+  await mirrorPhotos(r, d)
+  expect(JSON.parse(await read(r, 'guides/aquatome-a/entity.json')).photos[0].url).toBe(mirror)
+})
+
 test('a photo off at its first verdict, waiting for its second look, is not copied: its waiting entry and its record keep one address', async () => {
   const r = await root()
   const why = 'dead: withheld [sha256:' + 'a'.repeat(64) + ']'

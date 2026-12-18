@@ -484,8 +484,13 @@ test("a public build shows no guide photo or stock photo the guides' own look ha
   expect(await shown(true)).toEqual({ own: ['guide-looked'], stock: ['stock-new'] })
   // What names a picture by address alone (the calendar) gets the guide's answer: one held for its kind waits.
   const byKind = await loadAll({ root: store, lang: 'vi', publicBuild: true })
-  expect(['guide-looked', 'guide-new', 'guide-new-480', 'stock-looked', 'stock-new'].filter(n => byKind.photoWaits!(`https://media.test/${n}.webp`)))
-    .toEqual(['guide-new', 'guide-new-480', 'stock-looked'])
+  const asked = ['guide-looked', 'guide-looked-480', 'guide-new', 'guide-new-480', 'stock-looked', 'stock-looked-480', 'stock-looked-large', 'stock-looked-800', 'stock-new']
+  const held = ['guide-new', 'guide-new-480', 'stock-looked', 'stock-looked-480', 'stock-looked-large', 'stock-looked-800']
+  expect(asked.filter(n => byKind.photoWaits!(`https://media.test/${n}.webp`))).toEqual(held)
+  // In a language the guide isn't in yet, too.
+  const without = await loadAll({ root: store, lang: 'th', publicBuild: true })
+  expect(without.guides.map(g => g.id)).not.toContain('g')
+  expect(asked.filter(n => without.photoWaits!(`https://media.test/${n}.webp`))).toEqual(held)
   // A person's clear outranks the look's verdict, as it does in the engine, but doesn't stand in for a look.
   const clear = { why: 'people: withheld', step: 'the guide photo check', at: '2026-12-18', pages: ['guides/g'], look: { said: 'clear', by: 'a person', on: '2026-12-18' } }
   await state('_photo-second-look.json', { [photo('guide-looked').url]: clear, [photo('guide-new').url]: clear })
@@ -511,7 +516,7 @@ test("a public build shows no guide photo or stock photo the guides' own look ha
   await looked([...all, 'original'])
   expect((await shown(true)).own).toEqual(['original'])
   await write('guides/g/entity.json', guide([photo('guide-looked'), photo('guide-new')]))
-  // A dead-fish look on an album mirror cannot answer the guide's separate pending basic look.
+  // The guide waits for its look; the same photo in a fish's album, which never needs that look, doesn't.
   const source = { ...photo('new-source'), url: 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Sample_fish.jpg' }
   const mirror = { ...source, url: `https://media.aquatome.com/${mirrorPlan(source.url)!.key}` }
   await mkdir(join(store, 'gallery'), { recursive: true })
@@ -520,12 +525,13 @@ test("a public build shows no guide photo or stock photo the guides' own look ha
   await state('_photo-watermarks.json', { ...priorMarks, [source.url]: { ocr: [] }, [mirror.url]: { ocr: [] } })
   await state('_photo-faces.json', { ...priorFaces, [source.url]: 0, [mirror.url]: 0 })
   await state('_dead-screen.json', { [mirror.url]: { dead: false } })
-  const waiting = await loadAll({ root: store, lang: 'vi', publicBuild: true })
-  expect(waiting.galleries.alpha ?? []).toEqual([])
-  expect(waiting.photoWaits!(mirror.url)).toBe(true)
-  await state('_photo-guides.json', { ...priorLooks, [mirror.url]: { person: false, mark: false, brand: false } })
-  const lookedAtMirror = await loadAll({ root: store, lang: 'vi', publicBuild: true })
-  expect(lookedAtMirror.galleries.alpha?.map(p => p.url)).toEqual([mirror.url])
+  for (const own of [source, mirror]) {
+    await write('guides/g/entity.json', guide([own]))
+    const waiting = await loadAll({ root: store, lang: 'vi', publicBuild: true })
+    expect(waiting.guides.find(x => x.id === 'g')?.photos).toEqual([])
+    expect(waiting.galleries.alpha?.map(p => p.url)).toEqual([mirror.url])
+    expect(waiting.photoWaits!(mirror.url)).toBe(false)
+  }
   // Inventory and serving use a single identity for the subject decision.
   await write('guides/g/entity.json', { ...guide([photo('guide-looked')]), id: 'stale-guide' })
   await write('guides/g/vi.json', { ...alphaVi, name: 'Nuôi cá platy', slug: 'trang-g' })

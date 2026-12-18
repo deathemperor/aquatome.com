@@ -5,7 +5,7 @@ import type { z } from 'zod'
 import { shownCard } from './card-facts'
 import { cardShownIn, CardSchema, CardTextSchema, type Card } from './cards'
 import { PHONE_WIDTH, phoneOf, setsCookies, THUMB_WIDTH } from './thumb'
-import { CREDIT_HOLD_FILE, creditHoldPhotoUrls, DEAD_OWED_FILE, DEAD_SCREEN_FILE, deadLooked, expandWholePhotoRejections, reviewedPhotoVersion, isVersionRejection, photoClears, photoWaitsFor, ownDeadPhotoUrls, publicPhotoVersion, FACES_FILE, guideLooked, guidePhotoAllowed, guidePhotoWaits, guideUseKey, GUIDE_LOOKS_FILE, GUIDE_UNJUDGED_LIMIT, PHOTO_CHECK_FILE, PHOTO_REJECTED_FILE, PHOTO_SUBJECTS_FILE, SECOND_LOOK_RECORD, UNJUDGED_DEAD_LIMIT, UNREAD_FACES_LIMIT, facePhotoStatus, type CreditHoldPhotos, type PhotoScreenEntry } from './photo-screen'
+import { CREDIT_HOLD_FILE, creditHoldPhotoUrls, DEAD_OWED_FILE, DEAD_SCREEN_FILE, deadLooked, expandWholePhotoRejections, reviewedPhotoVersion, isVersionRejection, photoWaitsFor, ownDeadPhotoUrls, publicPhotoVersion, FACES_FILE, guidePhotoRule, guidePhotoWaits, guideUseKey, GUIDE_LOOKS_FILE, GUIDE_UNJUDGED_LIMIT, PHOTO_CHECK_FILE, PHOTO_REJECTED_FILE, PHOTO_SUBJECTS_FILE, SECOND_LOOK_RECORD, UNJUDGED_DEAD_LIMIT, UNREAD_FACES_LIMIT, facePhotoStatus, type CreditHoldPhotos, type PhotoScreenEntry } from './photo-screen'
 import { photoAddressSet } from './photo-address'
 import { photoRejections, retainedOwnMark } from './own-mark'
 import { ownerCropFitsPage } from './owner-crops'
@@ -275,18 +275,26 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
       if (retryable > UNJUDGED_DEAD_LIMIT) throw new Error(`${lang}: ${retryable} own photos of species and plant pages that no look has judged for a dead fish (${join(dirname(root), 'engine-state', DEAD_SCREEN_FILE)} and the photo check's records). More than ${UNJUDGED_DEAD_LIMIT} is a lost or damaged record, not a run's new photos: not built, rather than publish the pages without them. A faces step (pnpm engine faces) screens them.`)
     }
   }
-  // And a guide's own photo or a video guide's part's stock photo the guides' own look hasn't judged (photo-screen.ts
-  // GUIDE_LOOKS_FILE), wherever it shows, as its stills wait for theirs (the chief of staff, 22 Nov 2026: the look first).
-  // With no record beside the root none waits for it; the site's build of the real content needs the record.
+  // And on a guide, its own photo or a video section's stock photo the guides' own look hasn't judged (photo-screen.ts
+  // GUIDE_LOOKS_FILE), as its stills wait for theirs (the chief of staff, 22 Nov 2026: the look first). With no record
+  // beside the root none waits for it; the site's build of the real content needs the record.
   if (screen && !guideLooks && opts.photoScreen === 'required') throw new Error(`${join(dirname(root), 'engine-state', GUIDE_LOOKS_FILE)}: the guides' own look's record is missing, so no guide photo can be shown as looked at`)
   const guideWaits = guideLooks ? await guidePhotoWaits(root, guideLooks) : undefined
-  const unlooked = guideWaits?.unlooked ?? new Set<string>()
   if (guideWaits && opts.photoScreen === 'required') {
-    const retryable = [...new Set([...unlooked, ...guideWaits.pendingSubjects])].filter(url => !rejectedForDead?.(url) && !heldForCredit(url)).length
+    const retryable = [...new Set([...guideWaits.unlooked, ...guideWaits.pendingSubjects])].filter(url => !rejectedForDead?.(url) && !heldForCredit(url)).length
     console.log(`${lang}: ${retryable} guide photos and stock photos wait, the guides' own look hasn't judged them (${guideWaits.pendingLegacy.size} more show on an older answer)`)
     if (retryable > GUIDE_UNJUDGED_LIMIT) throw new Error(`${lang}: ${retryable} guide photos and stock photos the guides' own look hasn't judged (${join(dirname(root), 'engine-state', GUIDE_LOOKS_FILE)}). More than ${GUIDE_UNJUDGED_LIMIT} is a lost or damaged record, not a run's new photos: not built, rather than publish the guides without them. A photos run's guide look (pnpm engine guide-photos) judges them.`)
   }
-  const waitsForScreen = photoWaitsFor({ watermarks: screen, owed, unread, faces, unjudged, lookedForDead, check, subjects, deadScreen, guideLooks, guideUnjudged: unlooked, secondLook, rejected: rejectedForDead })
+  const retainedMark = photoAddressSet(Object.keys(screen ?? {}).filter(url => retainedOwnMark(url, screen?.[url])))
+  const guideRule = guidePhotoRule(guideLooks, secondLook, retainedMark)
+  const guideShows = (id: string, url: string): boolean => {
+    const subject = guideWaits?.subjects.get(id)
+    return guideRule(url, subject, !!subject && guideWaits!.pendingLegacy.has(guideUseKey(id, subject, url)))
+  }
+  // A photo no guide that has it may show, for what names a picture by address alone (`photoWaits`).
+  const heldOnGuides = new Set(guideWaits?.uses.map(([, url]) => url))
+  for (const [id, url] of guideWaits?.uses ?? []) if (guideShows(id, url)) heldOnGuides.delete(url)
+  const waitsForScreen = photoWaitsFor({ watermarks: screen, owed, unread, faces, unjudged, lookedForDead, check, subjects, deadScreen, guideLooks, secondLook, rejected: rejectedForDead })
   const waitsFor = (url: string) => heldForCredit(url) || waitsForScreen(url)
   // Every picture a build takes from content asks this: a page's, an album's, a guide's and its video sections', a
   // card's, an equipment guide's. Each one's addresses (its own, its thumb's, its larger copy's) are kept by the answer,
@@ -304,10 +312,12 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
   // ("-800") is always its photo's answer.
   const photoWaits = (asked: string): boolean => {
     const address = asked.replace(new RegExp(`-${PHONE_WIDTH}\\.webp$`), '.webp')
-    if (shown.has(address)) return false
-    if (waiting.has(address)) return true
     const photo = address.replace(new RegExp(`-(?:${THUMB_WIDTH}|large)\\.webp$`), '.webp')
-    return waitsFor(photo) || !!guideWaits?.pendingSubjects.has(photo)
+    for (const a of [address, photo]) {
+      if (shown.has(a)) return false
+      if (waiting.has(a)) return true
+    }
+    return waitsFor(photo) || heldOnGuides.has(photo)
   }
   const cleanSections = (xs: Section[]) => xs.filter(s => allowed(s.source))
   // Captions written in Vietnamese (galleries, breed photos) are shown in this language from content/captions/<lang>.json;
@@ -425,23 +435,14 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
     .map(p => cleanQuality({ ...p, sections: cleanSections(p.sections), photos: pagePhotos(p.photos) }))
     .filter(p => p.sections.length > 0)
   const guidePages = (await loadKind(root, 'guides', GuideSchema, lang, leaveOutHeld)).filter(g => allowed(g.source))
-  const retainedGuideMark = photoAddressSet(Object.keys(screen ?? {}).filter(url => retainedOwnMark(url, screen?.[url])))
-  const clearedByPerson = photoClears(secondLook)
   const guides = guidePages.map(g => {
-    const subject = guideWaits?.subjects.get(g.id)
-    // A person's clear outranks the look's verdict, as it does in the engine: no automatic verdict takes the photo off.
-    const guidePasses = (p: Photo) => {
-      const legacy = !!subject && !!guideWaits?.pendingLegacy.has(guideUseKey(g.id, subject, p.url))
-      return !guideLooks || guidePhotoAllowed(guideLooks[p.url], subject, legacy, retainedGuideMark(p.url)) ||
-        (clearedByPerson(p.url) && guideLooked(guideLooks[p.url], legacy ? undefined : subject))
-    }
-    const guidePhotos = (xs: Photo[]) => cleanPhotos(xs, '', '', false, false, guidePasses)
+    const guidePhotos = (xs: Photo[]) => cleanPhotos(xs, '', '', false, false, p => guideShows(g.id, p.url))
     const photos = guidePhotos(g.photos)
     if (!g.video?.figures) return { ...g, photos }
     const figures = g.video.figures.map(f => {
       const version = f.photo && publicPhotoVersion(f.photo, images, f.photo.source ? sources[f.photo.source]?.permission?.markRemoval : undefined)
       const photo = version && f.photo && (version.url === f.photo.url
-        ? screened(version, guidePasses(version)) ? boxed(version) : undefined
+        ? screened(version, guideShows(g.id, version.url)) ? boxed(version) : undefined
         : guidePhotos([f.photo])[0])
       return { ...f, moments: f.moments.filter(m => screened(m)), photo }
     })

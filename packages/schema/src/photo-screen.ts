@@ -398,7 +398,6 @@ export type PhotoWaitRecords = {
   subjects?: Record<string, unknown>
   deadScreen?: Record<string, unknown>
   guideLooks?: Record<string, unknown>
-  guideUnjudged?: ReadonlySet<string>
   secondLook?: Record<string, unknown>
   rejected?: PhotoRejection
 }
@@ -407,7 +406,6 @@ export type PhotoWaitRecords = {
 export function photoWaitsFor(r: PhotoWaitRecords): (url: string) => boolean {
   const directWaits = new Set([...Object.keys(r.owed ?? {}), ...(r.unjudged ?? [])])
   const owesLook = photoAddressSet(directWaits)
-  const owesGuideLook = photoAddressSet(r.guideUnjudged ?? [])
   const lookedForDead = r.lookedForDead ?? (url =>
     completedDeadVerdict(r.deadScreen?.[url]) || !!photoLookAnswer(r.secondLook?.[url]))
   const cleared = photoClears(r.secondLook)
@@ -436,8 +434,7 @@ export function photoWaitsFor(r: PhotoWaitRecords): (url: string) => boolean {
     // A mixed check writes the whole-photo watermark reason. Its independent dead/person result still applies
     // after a shop-mark waiver, until a person clears the photo, whatever reason the check wrote.
     const refusedVersion = refusedByCheck.has(url) && !held(url) && !cleared(url)
-    return directWaits.has(url) || (owesLook(url) && !lookedForDead(url)) ||
-      (owesGuideLook(url) && !guideLooked(r.guideLooks?.[url])) || waitsForFace || refusedVersion ||
+    return directWaits.has(url) || (owesLook(url) && !lookedForDead(url)) || waitsForFace || refusedVersion ||
       deadPhotoOff(url, r.deadScreen, r.secondLook, r.rejected, cleared, held, firstOff)
   }
 }
@@ -454,8 +451,9 @@ export const UNJUDGED_DEAD_LIMIT = 300
 /**
  * The guides' own look's record, in engine-state (address → verdict: person, mark, brand, and another kind of fish or
  * plant; the engine's guide-photos.ts): every own photo of a guide and every stock photo of a video guide's parts it has
- * judged. A public build shows neither until it has (load.ts), as a video guide's stills wait for theirs: a new guide
- * photo or stock photo showed for hours before its look until 22 Nov 2026 (the chief of staff: the look first).
+ * judged. A public build shows neither on a guide until it has (load.ts), as a video guide's stills wait for theirs: a new
+ * guide photo or stock photo showed for hours before its look until 22 Nov 2026 (the chief of staff: the look first). The
+ * same photo in a fish's album goes by the album's own checks, which never ask this one.
  */
 
 /** Guide photos and stock photos have their own look. Video frames have a separate verdict. */
@@ -481,12 +479,6 @@ async function* guidesWithPhotos(root: string): AsyncGenerator<{ id: string; gui
   }
 }
 
-export async function guidePhotoUrlsIn(root: string): Promise<Set<string>> {
-  const urls = new Set<string>()
-  for await (const { guide } of guidesWithPhotos(root)) for (const url of guidePhotoUrls(guide)) urls.add(url)
-  return urls
-}
-
 /**
  * The guide photos that showed on 26 Nov 2026 on a verdict that can't say whether the guide's kind was asked: they stay
  * up until the look answers (the chief of staff). Nothing adds to the list, and nothing trims it: a line counts only
@@ -508,8 +500,9 @@ export async function readGuideLegacyUses(root: string): Promise<LegacyGuideUse[
   return uses as LegacyGuideUse[]
 }
 
-/** Per-guide subject decisions and distinct URLs awaiting any applicable answer. */
+/** Every guide's photos (`uses`), per-guide subject decisions, and distinct URLs awaiting any applicable answer. */
 export async function guidePhotoWaits(root: string, looks: Record<string, unknown>) {
+  const uses: [id: string, url: string][] = []
   const subjects = new Map<string, string>()
   const unlooked = new Set<string>()
   const pendingSubjects = new Set<string>()
@@ -524,6 +517,7 @@ export async function guidePhotoWaits(root: string, looks: Record<string, unknow
     const subject = subjectForGuide(guide, id, text.name)
     if (subject) subjects.set(id, subject)
     for (const url of guidePhotoUrls(guide)) {
+      uses.push([id, url])
       const basic = guideLooked(looks[url])
       if (!basic) unlooked.add(url)
       if (subject && !guideLooked(looks[url], subject)) {
@@ -533,7 +527,7 @@ export async function guidePhotoWaits(root: string, looks: Record<string, unknow
       }
     }
   }
-  return { subjects, unlooked, pendingSubjects, pendingLegacy }
+  return { uses, subjects, unlooked, pendingSubjects, pendingLegacy }
 }
 
 type GuideLook = { person: boolean; mark: boolean; brand: boolean; other?: Record<string, unknown>; answeredSubjects?: string[] }
@@ -545,10 +539,20 @@ export function guideLooked(verdict: unknown, subject?: string): verdict is Guid
     (!subject || (Array.isArray(v.answeredSubjects) && v.answeredSubjects.includes(subject) && typeof v.other?.[subject] === 'boolean'))
 }
 
-/** A guide's own or stock photo has to pass the questions for that specific guide. */
-export function guidePhotoAllowed(verdict: unknown, subject?: string, legacy = false, ownMark = false): boolean {
-  return guideLooked(verdict, legacy ? undefined : subject) && !verdict.person && (!verdict.mark || ownMark) && !verdict.brand &&
-    (!subject || verdict.other?.[subject] === false)
+/**
+ * Whether a guide about `subject` may show a photo, for the site's build and the engine's mirror step alike: its look is
+ * complete, the guide's kind included (`legacy`: an older answer stands in for that), and passes. A shop's own mark it may
+ * keep (`ownMark`) passes, and a person's clear outranks the verdict, as no automatic verdict takes a cleared photo off.
+ * With no record beside the root (the fixture build) every photo passes.
+ */
+export function guidePhotoRule(looks: Record<string, unknown> | undefined, secondLook: Record<string, unknown> | undefined, ownMark: (url: string) => boolean) {
+  const cleared = photoClears(secondLook)
+  return (url: string, subject?: string, legacy = false): boolean => {
+    const v = looks?.[url]
+    if (!looks) return true
+    return guideLooked(v, legacy ? undefined : subject) &&
+      (cleared(url) || (!v.person && (!v.mark || ownMark(url)) && !v.brand && (!subject || v.other?.[subject] === false)))
+  }
 }
 /**
  * More guide photos and stock photos than this with no look of the guides is a lost or damaged record, not a run's new
