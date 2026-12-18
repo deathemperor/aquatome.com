@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { CHECKLIST, dealerNotice, dealerShelf, doseGroups, fitCounts, fitDue, fitFindings, fitKey, fitOrder, fitPrompt, fitReport, fitRules, fitText, hasDose, keepCautions, keepDoses, keepFit, openUnread, productOf, readFit, runFit, SHELF_WHY, type FitCheck, type FitDose } from '../src/fit'
+import { CHECKLIST, checklistLines, dealerNotice, dealerShelf, doseGroups, fitCounts, fitDue, fitFindings, fitKey, fitOrder, fitPrompt, fitReport, fitRules, fitText, hasDose, keepCautions, keepDoses, keepFit, openUnread, productOf, readFit, runFit, SHELF_WHY, type FitCheck, type FitDose } from '../src/fit'
 import { LlmError, type Llm } from '../src/claude'
 import type { Page } from '../src/pages'
 import { retiredTo } from '@aq/schema'
@@ -775,4 +775,31 @@ test('a video guide\'s read takes the video\'s build told as a worked example; n
     expect(fitPrompt(lang, kind, video)).not.toContain('On a guide written from the video')
     expect(fitPrompt(lang, kind, video)).not.toContain('{{VIDEO_NOTE}}')
   }
+})
+
+// The chief of staff, 19 Dec 2026: "bể trong bài" has been the handbook's own form since 20 Nov for what the tank in a
+// guide's video had or did, and the check still named it as a fault, on 17 guides.
+test('a video guide\'s read takes "bể trong bài" for what its tank had or did; no other page\'s, no other form, and not its writer\'s', async () => {
+  const note = /"Bể trong bài" on such a guide, though named above, is this handbook's own form for the tank in the video, and not a finding where the line says what that one tank had, or what was done in it/
+  const asked = async (id: string, lang: Page['lang'] = 'vi') => {
+    let system = ''
+    const llm = (async (a: { system: string }) => { system = a.system; return { findings: [], products: [] } }) as never as Llm
+    await readFit(llm, page('<p>Trong tháng đầu, bể trong bài chỉ được thay nước một hai lần.</p>', { id, lang }), undefined, new Date('2026-12-19'))
+    return system
+  }
+  const read = await asked('youtube-q8ttVMAorSY')
+  // In the source check itself, after the list that names the form as a fault and the note on the video's build.
+  const source = read.slice(read.indexOf('\n- source:'), read.indexOf('\n- units:'))
+  expect(source).toMatch(note)
+  expect(source.search(note)).toBeGreaterThan(source.indexOf('On a guide written from the video above it'))
+  expect(source).toContain('Anything else in that line is judged as usual.')
+  // That form alone: the keeper in the video is still someone the reader doesn't know.
+  expect(source).not.toMatch(/(?:người nuôi|hồ|bát|bình) trong bài/)
+  for (const other of [await asked('aquariumcoop-blogs-aquarium-easy-aquarium-plants'), await asked('youtube-q8ttVMAorSY', 'id')]) {
+    expect(other).not.toMatch(note)
+    expect(other).toContain('"bể mẫu", "bể trong bài"')
+  }
+  const told = checklistLines(['source'], 'vi', 'guides', true)
+  expect(told).not.toMatch(note)
+  expect(told).toContain('"bể mẫu", "bể trong bài"')
 })

@@ -113,6 +113,13 @@ const CLIMATE_NOTE: Partial<Record<Lang, string>> = {
  */
 const VIDEO_NOTE = ` On a guide written from the video above it: the video's build written as an example that names its own size and figures ("Ví dụ, một bể dài 45 cm…", "Với bể 45 cm chẳng hạn, …"). Still a finding: a first-person story, a bare "bể này", "ở đây", "lần này" or "hôm đó", "bể mẫu", the channel's shop, news or stock, and anything for another country.`
 /**
+ * The handbook's own form for the tank a guide's video shows (the Writing Lead, 20 Nov 2026), for a line mended by hand: what
+ * one tank had, or what was done in it, is said as done and not as advice. The checklist's own list names those words as a
+ * fault, and 17 guides were marked for them (19 Dec 2026). That form alone: "người nuôi trong bài" and the like are found as
+ * before. For whoever checks a guide, not for its writer (checklistLines).
+ */
+const TANK_NOTE = ` "Bể trong bài" on such a guide, though named above, is this handbook's own form for the tank in the video, and not a finding where the line says what that one tank had, or what was done in it ("Trong tháng đầu sau khi set, bể trong bài chỉ được thay nước một hai lần"). Anything else in that line is judged as usual.`
+/**
  * Leaves and wood keepers in Vietnam don't buy or gather (the Writing Lead, 14 Nov 2026): Vietnamese pages only, as it
  * names Vietnam (Astra's read). It names nothing to use instead: a writer that took "lá bàng" from the finding would say
  * what the source didn't (the Writing Lead, 14 Nov 2026).
@@ -120,7 +127,7 @@ const VIDEO_NOTE = ` On a guide written from the video above it: the video's bui
 const LEAVES_NOTE = ` Leaves, wood and other things for the tank that keepers in Vietnam don't buy or gather, such as beech or oak leaves and wood from European trees: an elsewhere finding. Quote the words.`
 export const fitPrompt = (lang: Lang, kind?: PageKind, video = false) => TEMPLATE
   .replace('{{CARD_NOTE}}', kind === 'cards' ? CARD_NOTE : '')
-  .replace('{{VIDEO_NOTE}}', video && lang === 'vi' ? VIDEO_NOTE : '')
+  .replace('{{VIDEO_NOTE}}', video && lang === 'vi' ? VIDEO_NOTE + TANK_NOTE : '')
   .replace('{{LEAVES_NOTE}}', lang === 'vi' ? LEAVES_NOTE : '')
   .replace('{{CLIMATE_NOTE}}', CLIMATE_NOTE[lang] ?? '')
   .replaceAll('{{COUNTRY}}', COUNTRY[lang]).replaceAll('{{LANG}}', LANG_NAME[lang])
@@ -131,10 +138,11 @@ export const fitPrompt = (lang: Lang, kind?: PageKind, video = false) => TEMPLAT
 /**
  * The checklist's own lines for `checks`, as the check reads a page of `kind` in `lang` (a video guide with its note):
  * each check's line and the lines indented under it, word for word, so a writer told them is told what the check holds a
- * page for, in the check's words (the chief of staff, 19 Nov 2026).
+ * page for, in the check's words (the chief of staff, 19 Nov 2026). But for TANK_NOTE: a writer names the tank's size
+ * ("Ví dụ, một bể dài 45 cm…"), so for them "bể trong bài" stays on the list of faults.
  */
 export function checklistLines(checks: readonly FitCheck[], lang: Lang, kind?: PageKind, video = false): string {
-  const lines = fitPrompt(lang, kind, video).split('\n')
+  const lines = fitPrompt(lang, kind, video).replace(TANK_NOTE, '').split('\n')
   return checks.map(c => {
     const i = lines.findIndex(l => l.startsWith(`- ${c}:`))
     if (i < 0) throw new Error(`prompts/fit.md has no line for ${c}`)
