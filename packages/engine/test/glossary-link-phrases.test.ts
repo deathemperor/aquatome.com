@@ -47,3 +47,12 @@ test('a page links neither "oxy già" nor a fish\'s white spots, and still links
   expect(to('<p>Giữ oxy hòa tan ở mức cao.</p>')).toEqual(['oxy-hoa-tan'])
   expect(to('<p>Cá dễ bị bệnh đốm trắng khi nước lạnh đột ngột.</p>')).toEqual(['dom-trang'])
 })
+
+// The Writing Lead, 22 Nov 2026: "ký sinh" linked brood parasitism and a parasitic catfish to Ký sinh trùng, parasites of fish.
+test('a page links neither brood parasitism nor a parasitic catfish to Ký sinh trùng, and still links it by its name', () => {
+  const targets = terms.map(id => { const t = vi(id); return { key: id, href: `/vi/thuat-ngu/${t.slug}/`, names: [t.name, ...t.altNames, ...(t.linkNames ?? [])] } })
+  const to = (html: string) => linkTerms(html, targets, 'gl').keys
+  expect(to('<p>Loài này có tập tính ký sinh ấp trứng.</p>')).toEqual([])
+  expect(to('<p>Đây là một loài cá da trơn ký sinh.</p>')).toEqual([])
+  expect(to('<p>Cá mới bắt về hay mang ký sinh trùng.</p>')).toEqual(['ky-sinh-trung'])
+})
