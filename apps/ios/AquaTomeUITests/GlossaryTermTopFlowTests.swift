@@ -48,10 +48,11 @@ final class GlossaryTermTopFlowTests: XCTestCase {
       let meaning = text(app, "Lớp vật liệu trải dưới đáy bể")
       let link = app.descendants(matching: .any)["term-link"].firstMatch
       let chips = app.buttons.matching(identifier: "term-jump")
-      repeatUntil(chips.firstMatch.exists && chips.firstMatch.isHittable, times: 4) { drag(app) }
+      // Clear of the tab bar, behind which a chip can be hit already.
+      repeatUntil(chips.firstMatch.exists && chips.element(boundBy: 2).frame.maxY < app.frame.height * 0.8, times: 4) { drag(app) }
       XCTAssertTrue(meaning.exists && link.exists, "no meaning or no material link")
       XCTAssertGreaterThan(meaning.frame.minY, b.frame.maxY - 1, "the meaning before the other photos")
-      XCTAssertEqual(link.label, "Xem trang Nền: cách chọn, xử lý và các loại nền →")
+      XCTAssertEqual(link.label, "Xem trang Nền: cách chọn, xử lý và các loại nền\u{A0}→")
       XCTAssertGreaterThan(link.frame.minY, meaning.frame.maxY - 1, "the link not after the meaning")
       XCTAssertGreaterThanOrEqual(heightOnPixels(link), 44, "the link answers less than 44 points")
       XCTAssertEqual(chips.count, 3, "not a chip for each part")

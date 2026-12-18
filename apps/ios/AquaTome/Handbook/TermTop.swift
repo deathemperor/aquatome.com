@@ -97,7 +97,8 @@ struct TermLink: View {
 
   var body: some View {
     Button { if let u = URL(string: link.href) { openURL(u) } } label: {
-      Text(link.text)
+      // Its arrow with its last word, never alone on a line.
+      Text(verbatim: link.text.replacingOccurrences(of: " →", with: "\u{A0}→"))
         .font(.body.weight(.semibold))
         .foregroundStyle(.tint)
         .multilineTextAlignment(.leading)
