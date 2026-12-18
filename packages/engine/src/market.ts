@@ -136,6 +136,8 @@ export type Remedy = {
 }
 
 const SALT_GUIDE = 'aquariumcoop-blogs-aquarium-aquarium-salt-for-sick-fish'
+/** The salt guide doesn't say how big its spoon is. This one does. */
+const SPOON_GUIDE = 'aquariumcoop-blogs-aquarium-repashy-gel-fish-food'
 const SALT_FILE = 'sources/aquariumcoop/blogs-aquarium-aquarium-salt-for-sick-fish.md'
 const FINROT_FILE = 'sources/aquariumcoop/blogs-aquarium-fin-rot.md'
 const PEROXIDE_GUIDE = 'aquariumbreeder-blue-green-algae-cyanobacteria-profile-and-how-to-remove'
@@ -153,21 +155,21 @@ export const REMEDIES: Partial<Record<Lang, Remedy[]>> = { vi: [
       refs: [{ url: 'https://thucanchoca.com/san-pham/muoi-hot-cho-ho-ca', title: 'Muối hột cho hồ cá, túi 1 kg (Thức Ăn Cho Cá, xem ngày 07/11/2026)' }] },
     uses: [
       { problem: 'ich', guide: SALT_GUIDE, quotes: [{ file: SALT_FILE, text: 'Use a concentration of 1 Tbsp of salt per 2 gallons of water' }, { file: SALT_FILE, text: 'you can use this recipe to treat ich (a common ailment also known as white spot disease) for a period of 10 days' }],
-        text: 'Với bệnh đốm trắng, bạn cho 1 muỗng canh muối cho mỗi 7,6 lít nước và giữ trong 10 ngày. Nếu sau 5 ngày mà triệu chứng cứ nặng dần, bạn thử tăng nồng độ thêm lần nữa.',
-        words: ['1 muỗng canh muối cho mỗi 7,6 lít nước', 'trong 10 ngày', 'sau 5 ngày mà triệu chứng cứ nặng dần'] },
+        text: 'Với bệnh đốm trắng, bạn cho 1 muỗng canh muối cho mỗi 8 lít nước và giữ trong 10 ngày. Nếu sau 5 ngày bệnh chỉ nặng thêm thì bạn thử tăng nồng độ lên nữa.',
+        words: ['1 muỗng canh muối cho mỗi 8 lít nước', 'trong 10 ngày', 'sau 5 ngày bệnh chỉ nặng thêm'] },
       { problem: 'fungus', guide: SALT_GUIDE, quotes: [{ file: SALT_FILE, text: 'Add 1 tablespoon (Tbsp) of salt per 3 gallons of water' }, { file: SALT_FILE, text: 'It’s used to fight mild cases of bacterial and fungal infection' }],
-        text: 'Với nhiễm khuẩn và nhiễm nấm nhẹ, bạn cho 1 muỗng canh muối cho 11,4 lít nước. Bạn giữ cá trong nước muối 4 đến 5 ngày. Nếu cá không đỡ thì tăng nồng độ lên.',
-        words: ['1 muỗng canh muối cho 11,4 lít nước', 'Bạn giữ cá trong nước muối 4 đến 5 ngày'] },
+        text: 'Với nhiễm khuẩn và nhiễm nấm nhẹ, bạn cho 1 muỗng canh muối cho 11 lít nước. Ngâm cá trong nước muối 4–5 ngày, nếu không đỡ thì tăng nồng độ.',
+        words: ['1 muỗng canh muối cho 11 lít nước', 'Ngâm cá trong nước muối 4–5 ngày'] },
       { problem: 'finRot', guide: SALT_GUIDE, quotes: [{ file: FINROT_FILE, text: 'try treating the fin rot with aquarium salt' }, { file: FINROT_FILE, text: 'this method generally takes longer to cure the infection' }, { file: SALT_FILE, text: 'Add 1 tablespoon (Tbsp) of salt per 3 gallons of water' }],
-        text: 'Với thối vây, bạn bắt đầu từ 1 muỗng canh muối cho 11,4 lít nước, rồi tăng dần nếu cá vẫn chưa hết triệu chứng. Cách này thường lâu khỏi hơn thuốc.',
-        words: ['1 muỗng canh muối cho 11,4 lít nước'], refs: [COOP('fin-rot', '5 Quick and Easy Steps for Treating Fin Rot in Aquarium Fish')] },
+        text: 'Với thối vây, bạn bắt đầu từ 1 muỗng canh muối cho 11 lít nước, rồi tăng dần nếu cá vẫn chưa hết triệu chứng. Cách này thường lâu khỏi hơn thuốc.',
+        words: ['1 muỗng canh muối cho 11 lít nước'], refs: [COOP('fin-rot', '5 Quick and Easy Steps for Treating Fin Rot in Aquarium Fish')] },
       { problem: 'quarantine', guide: SALT_GUIDE, quotes: [{ file: SALT_FILE, text: 'you can treat new fish using the level 1 low salt dosage for 2 weeks' }],
-        text: 'Với cá mới trong bể cách ly, bạn có thể ngâm cá suốt 2 tuần, liều 1 muỗng canh muối cho 11,4 lít nước.',
-        words: ['1 muỗng canh muối cho 11,4 lít nước', 'suốt 2 tuần'] },
+        text: 'Với cá mới trong bể cách ly, bạn có thể ngâm cá trong 2 tuần, liều 1 muỗng canh muối cho 11 lít nước.',
+        words: ['1 muỗng canh muối cho 11 lít nước', 'trong 2 tuần'] },
     ],
-    how: { guide: SALT_GUIDE, quotes: [{ file: SALT_FILE, text: 'aquarium salt does not evaporate or get filtered out' }],
-      text: '1 muỗng canh vào khoảng 15 ml. Bạn đo muối cho cẩn thận vì rất dễ quá liều. Muối không bay hơi và lọc cũng không lọc nó ra được, nên bạn chỉ châm thêm muối khi thay nước, và chỉ châm đúng phần tương ứng với lượng nước thay.',
-      words: ['1 muỗng canh vào khoảng 15 ml'] },
+    how: { guide: SPOON_GUIDE, quotes: [{ file: SALT_FILE, text: 'aquarium salt does not evaporate or get filtered out' }],
+      text: 'Muỗng canh ở đây là loại đong, 1 muỗng canh (khoảng 15 ml). Bạn đong muối cho cẩn thận vì rất dễ quá liều. Muối không bay hơi và lọc cũng không lọc nó ra được, nên bạn chỉ châm thêm muối khi thay nước, và chỉ châm đúng phần tương ứng với lượng nước thay.',
+      words: ['1 muỗng canh (khoảng 15 ml)'] },
     risks: 'Muối không dùng được với phần lớn cây thủy sinh và ốc. Có loài cá da trơn rất nhạy với muối, còn cá da trơn nói chung và cá chạch có thể chịu kém hơn cá khác khi độ mặn thay đổi. Quá liều thì muối giết sạch mọi thứ trong bể.',
     carried: /\d muỗng (?:canh|cà phê) muối cho/i,
     more: SALT_GUIDE,
