@@ -2,6 +2,7 @@
 
 Drawn for **iPhone 13 Pro Max on iOS 27.2**, the owner's phone: 428 pt wide, a notch, the top safe area 47 pt. The
 other specs' 402×874 mocks don't apply here. Positions are in points from the screen's top, at text size L unless said.
+Each rule is stated by the top safe area, so it holds on CI's iPhone 17 (62 pt) as well.
 
 The owner's row, open since Sun 22 Nov: on that phone a big title passes behind the clock, sharp, while Hôm nay scrolls.
 Their words: "why our titles dont work like app store or ios native that it is big and stay on the left".
@@ -15,92 +16,121 @@ file replaces it.
 - The other screens keep iOS's big title, which folds into a small centred title in the bar once scrolled, as iOS's own
   apps do. The chief of staff ruled so on 13 Nov.
 
-![Three kinds of top, four frames each](img/titles.webp)
+![Two kinds of top, four frames each, and the first kind at the largest text](img/titles.webp)
 
 ## Words
 
-- **The strip**: the status bar's space, from the screen's top to 47 pt: the clock in the left ear, the notch, the
-  indicators in the right ear.
+- **The strip**: the top safe area, from the screen's top to 47 pt. It holds the clock in the left ear, the notch and
+  the indicators in the right ear.
 - **The bar's row**: on a screen with a bar, the 54 pt under the strip, from 47 to 101 pt. It holds Back or the account
-  button and, once folded, the small title.
-- **The band**: the page's own ground, opaque, over the strip and, on a screen with a bar, the bar's row. Below it is
-  **the foot**, a fade from the ground to clear: 16 pt at size L, growing with the text to about 50 pt at the largest.
-- **Crossing**: from the frame the title's first glyph enters the foot to the frame its last glyph has left it.
+  button and, once folded, the small title. On Tìm the search field is pinned under it.
+- **A band**: the page's own ground, opaque. **The strip band** covers the strip alone. **The row band** covers the
+  strip, the bar's row and, on Tìm, the search field.
+- **The foot**: under each band, a fade from the ground to clear. It is 16 pt at size L and grows with the text to about
+  50 pt at the largest.
+- **Crossing**: from the frame the title's first glyph enters a foot to the frame its last glyph has left it.
 
 ## The rule, on every screen with a big title, in every frame
 
-1. **Nothing of the page is drawn sharp in the strip.** No glyph of the title, and nothing else of the page, behind the
-   clock, the notch or the indicators. The strip shows the band, or at rest the page's own ground. In the foot a glyph
-   fades; above the foot it's gone.
-2. **The band goes by where the page is, never by a timer.** It's fully there in the frame the first glyph reaches its
-   foot, at any speed: a slow drag, a flick, or a fling that stops mid-title. A 0.2-second fade is what a flick
-   outruns. Where the band is the page's own ground, its coming can't be seen, so it has no reason to fade.
-3. **At rest at the top the title is whole.** No band, foot or fade over any part of it, the diacritics on "Hôm"
-   included. On 17 Nov a band shown at rest wiped Tìm's big title.
-4. **The band is the page's ground**: white or black, or the grouped grey where the page stands on it. It is never a
-   frosted or tinted band, and never iOS's own soft or hard edge: on 10 Nov words stayed legible through both.
-5. **The clock reads on the band**, a dark card under it or not. `V2FlowTests` holds this today.
+1. **No words are drawn sharp in the strip.** No glyph of the title or of any other text on the page passes behind the
+   clock, the notch or the indicators. In a foot a glyph fades, and above the foot it's gone. A page whose top is a
+   photo or its colour by design (a fish's page, a guide with a photo, a Hôm nay post) keeps that photo or colour under
+   the clock. Only its words follow this rule.
+2. **A band goes by where the page is, never by a timer.** It is fully there in the frame the first glyph reaches its
+   foot, at any speed: a slow drag, a flick, or a fling that stops mid-title. A 0.2-second fade is what a flick outruns.
+   Where the band is the page's own ground, its coming can't be seen, so it has no reason to fade.
+3. **At rest at the top the title is whole**, and on Tìm the search field too. No band, foot or fade lies over any part
+   of them, the diacritics on "Hôm" included. On 17 Nov a band shown at rest wiped Tìm's big title.
+4. **A band is the ground each page gives it today**: white or black, the grouped grey, or a fish page's top colour. It
+   is never a frosted or tinted band, and never iOS's own soft or hard edge: on 10 Nov words stayed legible through
+   both.
+5. **The clock reads on a band**, a dark card under it or not. `V2FlowTests` checks this on Hôm nay in light. The Lab's
+   check covers the other screens.
 
 ## Kind 1: Hôm nay and Khám phá (the header scrolls away)
 
 - **At rest.** The strip is the page's ground with the clock alone. The title is big at x 20, its line 44 pt under the
   strip (top at 91 pt). The account button is on that line at the right, and Hôm nay's date is under it.
-- **Moving.** The band is over the strip from the first point of scroll. It's the page's ground, so nothing changes on
-  screen until something reaches it.
-- **Crossing** (about 28 to 100 pt scrolled). The title rises into the foot (47 to 63 pt) and fades line by line, gone
-  at 47 pt. The account button and the date go the same way. There's no bar and no small title, as before.
+- **Moving.** The strip band is there from the first point of scroll. It is the page's ground, so a screenshot shows no
+  change until something reaches it.
+- **Crossing** (about 28 to 100 pt scrolled). The title rises into the foot (47 to 63 pt) and fades line by line. It is
+  gone at 47 pt. The account button and the date go the same way. There's no bar and no small title, as before.
 - **Scrolled.** The cards fade in the foot. The clock stays on plain ground.
 - **Back at the top.** The band leaves only once the page is back at its top. Pulled down past the top to refresh, the
   strip is the page's ground and the spinner shows on it.
-- **At the largest text.** The title is bigger and the foot deeper (about 50 pt, to 97 pt). Rule 3 still holds at rest.
+- **At the largest text.** The title is bigger and the foot deeper, about 50 pt (to 97 pt). Rule 3 still holds at rest.
   From the first point of scroll the title's top is in the foot, and that's right.
 
 ## Kind 2: iOS's big title
 
-Tìm, Bể của tôi, Đèn, the Week Aqua light, a group's page from Khám phá, the handbook's lists, a saved tank, Bể bao
-nhiêu lít?, Kiểm tra nuôi chung, and the dashboard.
+Bể của tôi, Đèn, the Week Aqua light, Tìm, a group's page from Khám phá, a saved tank, Bể bao nhiêu lít?, Kiểm tra nuôi
+chung, and the handbook's lists that have a big title: the guides (all, or a subject's), the video guides, saved, read
+recently, kept for offline, the glossary, what's new, a page's long list, and the ways in.
+
+Not these. The fish and plant lists have a small title and their band always on. The dashboard opens inside the Tài
+khoản sheet, so there's no clock above its bar.
 
 - **At rest.** The bar's row holds the account button (a tab) or Back (a pushed screen). The big title sits at the left
-  under the row. The strip and the row are the page's ground, and no band stands over the title.
-- **Folding** (from the first point of scroll to the title's height, 44 to 72 pt). The big title goes up and the small
-  title comes in, centred in the bar, as iOS's own apps do. No glyph of the big title is drawn sharp in the strip, or in
-  the bar's row under the small title. If iOS lets it rise there, it fades out in the band's foot at the row's lower
-  edge (101 to 117 pt), as in kind 1.
-- **Folded.** The small title is centred. The band covers the strip and the bar's row and is fully there in the frame
-  the first row reaches its foot, not 0.2 seconds later. Rows fade in the foot.
+  under the row, from about 111 pt, and Tìm's field sits under it. The strip and the row are the page's ground. No band
+  lies over the title or the field.
+- **Folding**, from the first point of scroll until iOS has folded the title. The strip band is there from the first
+  point of scroll. It covers only the strip, so nothing stands over the title's place or Tìm's field. iOS folds the big
+  title in the bar's row in its own way. Whatever of it rises past the row fades in the strip band's foot (47 to 63 pt)
+  and is gone above 47 pt.
+- **Folded.** The small title is centred. The row band is fully there in the frame the first row reaches its foot (101
+  to 117 pt on most screens, under the field on Tìm). It doesn't come 0.2 seconds later, and it doesn't wait for another
+  44 to 72 pt of scroll.
 - **Back at the top.** The big title unfolds whole, with no band or foot left over it.
 
-Not yet seen on 27.2: whether iOS lets the big title rise into the strip while it folds. The Site lead read the code
-(the band off for the first 44 to 72 pt, then a 0.2-second fade). The Lab's frames say whether these screens need a
-change or only the check.
+Today the row band waits until the scroll view's offset plus its inset passes the title's height (44 to 72 pt), then
+fades in over 0.2 seconds. The Lab measures in frames whether that count includes the fold itself. Either way these
+screens need the change, for the timer alone. What isn't seen yet on 27.2 is whether iOS lets its big title rise into
+the strip while it folds.
 
-**The Week Aqua light** is kind 2, like Đèn, which opens it. Today it has no band at all, so iOS's own edge shows its
-panels blurred under the bar. It gets Đèn's band, the grouped grey.
+**The Week Aqua light** gets Đèn's bands, on the grouped grey. Today it has no band at all, so iOS's own edge shows its
+panels blurred under the bar.
 
-## Pages that carry their name big in the page
+## Kind 3: pages with their name big in the page, under a small bar
 
-A fish, a plant, a guide: their name is big in the page, under a small bar. Rules 1 and 2 hold. The band's colour is
-the page's top colour, as today. One frame of a name crossing goes in the proof below.
+A fish, a plant, a guide, a kind of kit, a video series, a glossary term, a photo grid ("N ảnh"), and a fish or plant
+page that falls back to the full page.
+
+- Rules 1 and 2 hold for their words: no glyph of the name or the text sharp in the strip, and the band by position.
+- The band's colour stays what each page gives it today. A fish or plant page uses its top colour while the coloured top
+  is under the bar, then the page's ground. A guide or kit with a photo at its top uses the page's ground once the words
+  under the photo reach the bar. The others have it from rest.
+- Today these pages bring the band in with a 0.2-second animation, and a fish page's band only once its header has passed
+  the bar's foot. They get the same fix.
 
 ## What doesn't change
 
 - Hôm nay's and Khám phá's headers scroll away. They get no bar and no small title.
-- Every tab's title is big at the left at rest. The other screens fold the iOS way.
-- A post opened from a scrolled Hôm nay keeps a white clock over its photo. #1947's `CardStatusBar` reads the state
-  the band leaves behind, so that post is shot again with the change.
+- Every tab's title is big at the left at rest, and kind 2 folds the iOS way.
+- If the Hôm nay cards (#1947, a draft in the line) have landed when this is built, shoot a post opened from a scrolled
+  Hôm nay again. Its `CardStatusBar` keeps that post's clock white over the photo and reads the state the band leaves
+  behind. It isn't on main today.
 
 ## Proof (the PR's `## Parity`)
 
 The first line names the Xcode and iOS 27.2 on iPhone 13 Pro Max. Then:
 
-- **Screens.** Kind 1: Hôm nay and Khám phá. Kind 2: Tìm, Bể của tôi, Đèn, the Week Aqua light, a group's page and
-  one list (Hướng dẫn). A fish's page.
-- **States.** At rest; crossing (a line of the title half in the foot); scrolled; and **one frame taken mid-flick**, a
-  screenshot during a fast swipe before it settles.
-- **Looks.** Light L, Dark L and Light at the largest text for every screen. iOS 26.5, Light L, for Hôm nay and Đèn.
-- The post opened from a scrolled Hôm nay, light: a white clock on its photo.
+- **Screens.** Kind 1: Hôm nay and Khám phá. Kind 2: Tìm, Bể của tôi, Đèn, the Week Aqua light, a group's page, and Tất
+  cả hướng dẫn. Kind 3: a fish's page, a guide with a photo, and a photo grid.
+- **States.** At rest, crossing (a line of the title half in a foot), and scrolled.
+- **Looks.** Light L, Dark L and Light at the largest text for every screen, plus Dark at the largest text for Hôm nay.
+  On iOS 26.5 (iPhone 17), Light L for Hôm nay and Đèn.
 
-The check that fails without the fix reads the strip in the mid-flick and crossing frames, **beside the clock too**.
-Every pixel of the strip outside the clock's and the indicators' own boxes is the band's ground. Today's
-`titleReadsCleanly` reads only between the clock and the icons (30 to 70% of the width), which on this phone is mostly
-the notch. It can't see a title passing behind the clock at the left.
+The check that fails without the fix has to see the band while the page moves, with animations on. A settled screenshot
+doesn't fail today: after a drag that stops and holds, the 0.2-second fade has ended. The UI tests' launch without
+animations would hide the timer too. Two ways:
+
+- a recording of a flick, read frame by frame, made as AGENTS.md says (`scripts/quiet-recording.py`, with its frame
+  count from `scripts/frames-check.py`);
+- a test that reads the band's state against the scroll position at each step of a drag.
+
+Either way, no frame has a title glyph in the strip, read across its whole width and height. Measure the clock's and
+the indicators' own boxes once from a shot at rest, and leave them out. It holds on iPhone 13 Pro Max (27.2) and on CI's
+iPhone 17 (26.5).
+
+Today's `titleReadsCleanly` won't do. It reads y 22 to 54 pt between 30 and 70% of the width, once the scroll has
+settled. A short title at the left (Tìm, Đèn, most of Hôm nay, at x 20 to 160 pt) passes the clock outside that box.
