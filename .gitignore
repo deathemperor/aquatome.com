@@ -17,6 +17,8 @@ content/video-titles/*.tmp
 engine-state/_fit.json.*.tmp
 # The translator's record's copy left when its run was killed between the write and the rename (packages/engine/src/localize.ts writeRecord)
 engine-state/localize-*.json.*.tmp
+# The phone copies' record's copy, the same way (packages/engine/src/phone-photos.ts)
+engine-state/_photo-phone.json.*.tmp
 
 # Python bytecode (the iOS scripts run under python3)
 __pycache__/
