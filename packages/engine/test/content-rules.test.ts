@@ -1109,3 +1109,23 @@ test('water set out for mosquitoes to lay in is listed, in each language; larvae
     '<p>Đặt xô nước ngoài trời cho bay clo.</p><p>Cá bảy màu ăn lăng quăng.</p>',
   ]) expect(f('vi', html), html).toBe(0)
 })
+
+test('a part whose water reaches well past the card\'s is listed with both figures, and never holds a cycle', () => {
+  const rule = RULES.find(r => r.id === 'water-off-card')!, ctx: Ctx = { genera: new Set(), species: new Set() }
+  const card: Page['card'] = [{ field: 'tempC', source: 'seriouslyfish', value: { min: 18, max: 24 } }, { field: 'tempC', source: 'glaser', value: { min: 18, max: 28 } }, { field: 'ph', source: 'seriouslyfish', value: { min: 6, max: 7 } }, { field: 'ph', source: 'glaser', value: 7.5 }]
+  const at = (html: string, o: Partial<Page> = {}) => rule.check(page({ kind: 'species', card, fields: [{ field: 'sections.waterConditions:glaser', html }], ...o }), ctx)
+  expect(at('<p>Nhiệt độ 18–28 °C, pH 7,5.</p>')).toEqual(['waterConditions:glaser: °C 18–28, the card 18–24', 'waterConditions:glaser: pH 7.5, the card 6–7'])
+  // The card's own source, a page of another kind, a part that states no figure, and the quick facts, which drop the line.
+  expect(at('<p>Nhiệt độ 18–24 °C.</p>', { fields: [{ field: 'sections.waterConditions:seriouslyfish', html: '<p>Nhiệt độ 18–24 °C.</p>' }] })).toEqual([])
+  expect(at('<p>Nhiệt độ 18–28 °C.</p>', { kind: 'breeds' })).toEqual([])
+  expect(at('<p>Nước ấm.</p>')).toEqual([])
+  expect(at('<p>Nhiệt độ 18–28 °C.</p>', { offPage: ['sections.waterConditions:glaser'] })).toEqual([])
+  expect(at('', { fields: [{ field: 'sections.quickFacts:glaser', html: '<li>Nhiệt độ: 18–28 °C</li>' }] })).toEqual([])
+  // Inside the card's, or a degree past it: the sources only round differently.
+  const near = (value: { min: number; max: number }) => at(`<p>Nhiệt độ ${value.min}–${value.max} °C.</p>`, { card: [card[0]!, { field: 'tempC', source: 'glaser', value }] })
+  expect([near({ min: 20, max: 22 }), near({ min: 17, max: 25 })]).toEqual([[], []])
+  // Two degrees past an end, or clear of the card's altogether, as the page's note has it.
+  expect(near({ min: 20, max: 26 })).toEqual(['waterConditions:glaser: °C 20–26, the card 18–24'])
+  expect(near({ min: 25.5, max: 25.5 })).toEqual(['waterConditions:glaser: °C 25.5–25.5, the card 18–24'])
+  expect(ratcheted([{ rule: 'water-off-card', page: page({ kind: 'species' }), detail: 'x' }])).toEqual([])
+})

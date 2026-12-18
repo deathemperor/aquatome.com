@@ -4,7 +4,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { APPROVED_GENERATED_GATE, MARK_RESIDUE_LIMIT, MARK_RESIDUE_VERSION, IMAGE_SWITCHES, loadAll, PhotoSchema, SourceInfoSchema, type GeneratedRecord, type Photo } from '../src/index'
+import { APPROVED_GENERATED_GATE, MARK_RESIDUE_LIMIT, MARK_RESIDUE_VERSION, IMAGE_SWITCHES, loadAll, PHONE_PHOTOS_FILE, PhotoSchema, SourceInfoSchema, type GeneratedRecord, type Photo } from '../src/index'
 
 const dirs: string[] = []
 afterEach(async () => { await Promise.all(dirs.splice(0).map(p => rm(p, { recursive: true, force: true }))) })
@@ -69,11 +69,14 @@ test('each source can revoke its altered pictures in one build; Glaser falls bac
   for (const id of ['glaser', 'bwaquatics']) sources[id] = { name: id, homepage: `https://${id}.example/`, publish: true, permission: { date: '2026-11-10', file: 'owner statement', scope: ['photos'], markRemoval: { allowed: true, date: '2026-11-10' } } }
   await writeFile(file, JSON.stringify(sources))
   const opts = { root, lang: 'vi' as const, publicBuild: true, imageSwitches: { ...IMAGE_SWITCHES, removeMarks: true, publishAltered: true } }
-  expect((await loadAll(opts)).species[0]!.photos.map(p => p.url)).toEqual([glaser.url, bw.url])
+  // Each has a phone's copy of its own, or none: the original never takes the repaired photo's.
+  await mkdir(join(dirname(root), 'engine-state'), { recursive: true })
+  await writeFile(join(dirname(root), 'engine-state', PHONE_PHOTOS_FILE), JSON.stringify({ [glaser.url]: 800 }))
+  expect((await loadAll(opts)).species[0]!.photos.map(p => [p.url, p.phone?.url])).toEqual([[glaser.url, 'https://media.aquatome.com/clean-glaser-800.webp'], [bw.url, undefined]])
   sources.glaser.permission.markRemoval = { allowed: false }; await writeFile(file, JSON.stringify(sources))
   const photos = (await loadAll(opts)).species[0]!.photos
   expect(photos.map(p => p.url)).toEqual([glaser.original!.url, bw.url])
-  expect(photos[0]!.altered).toBeUndefined(); expect(photos[0]!.thumb).toBeUndefined()
+  expect(photos[0]!.altered).toBeUndefined(); expect(photos[0]!.thumb).toBeUndefined(); expect(photos[0]!.phone).toBeUndefined()
   sources.bwaquatics.permission.markRemoval = { allowed: false }; await writeFile(file, JSON.stringify(sources))
   expect((await loadAll(opts)).species[0]!.photos.map(p => p.url)).toEqual([glaser.original!.url])
   const original = { ...glaser, ...glaser.original! }

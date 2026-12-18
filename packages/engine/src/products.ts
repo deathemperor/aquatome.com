@@ -6,7 +6,7 @@ import type { Llm } from './claude'
 import { isMarketplace } from './marketplaces'
 import { lastKept, logReviews } from './review-log'
 import { plainParts, sanitizeHtml, unescapePlain } from './sanitize'
-import { VI_STYLE as STYLE } from './phrases'
+import { VI_STYLE as STYLE, wordNotes } from './phrases'
 import { withoutRefused } from './refused-sources'
 
 const WRITE = readFileSync(new URL('./prompts/product.md', import.meta.url), 'utf8')
@@ -121,7 +121,7 @@ export async function makeProduct(contentRoot: string, d: { research: Llm; llm: 
   const tries = [review]
   // Any claim beyond the facts: one rewrite with the checker's notes; the better-grounded page is kept.
   if (review.score < QUALITY_THRESHOLD || review.notes.length) {
-    const again = await write(review.notes)
+    const again = await write([...review.notes, ...wordNotes([...w.summary, w.body, ...w.faq.flatMap(f => [f.q, f.a])].join('\n'))])
     const r = await check(again)
     tries.push(r)
     if (r.score > review.score) { w = again; review = r }

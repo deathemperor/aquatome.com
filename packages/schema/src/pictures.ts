@@ -1,4 +1,4 @@
-import { THUMB_WIDTH } from './thumb'
+import { PHONE_WIDTH, THUMB_WIDTH } from './thumb'
 import type { Photo } from './types'
 import { realPhotosFirst } from './image-policy'
 import { photoFitsCard } from './image-geometry'
@@ -44,9 +44,9 @@ export function hashDistance(a: string, b: string): number {
 }
 
 const YOUTUBE = /^https?:\/\/i\d?\.ytimg\.com\/vi(?:_webp)?\/([^/]+)\//
-const THUMB = new RegExp(`-${THUMB_WIDTH}\\.webp$`)
+const THUMB = new RegExp(`-(?:${THUMB_WIDTH}|${PHONE_WIDTH})\\.webp$`)
 
-/** What a picture is known by: `yt:<id>` for a video's thumbnail; else its image hash when known; else its address (a card's thumb is its photo). */
+/** What a picture is known by: `yt:<id>` for a video's thumbnail; else its image hash when known; else its address (a card's thumb, or a phone's copy, is its photo). */
 export function pictureOf(src: string, hashes: PictureHashes): { key: string; hash?: string } {
   const yt = src.match(YOUTUBE)
   if (yt) return { key: `yt:${yt[1]}` }

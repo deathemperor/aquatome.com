@@ -40,6 +40,8 @@ const Section = z.object({ key: z.enum(SECTION_ORDER), source: SourceId, sourceU
  * `subject`: where the fish is, in the photo's pixels, from the engine's box record (engine-state/_photo-boxes.json). The
  * engine never writes one into content: the loader adds it from the record alone, behind its switch (image-geometry.ts
  * SUBJECT_FRAMES), to the photos it clears (pages', albums', guides', breeds' and cards'), dropping any other.
+ * `phone`: a fish page's photo's copy for a phone, at most 800 px across (thumb.ts phoneOf). The loader's too, from the
+ * engine's record of the copies it has stored (engine-state/_photo-phone.json), and never in content.
  */
 const Hash = z.string().regex(/^[a-f0-9]{64}$/)
 const PixelBox = z.object({ x0:z.number().int().nonnegative(),y0:z.number().int().nonnegative(),x1:z.number().int().positive(),y1:z.number().int().positive() })
@@ -63,7 +65,7 @@ const OriginalPicture = z.object({ url: z.string(), width: z.number(), height: z
  * glossary run reads its entity through this schema and writes back what it parsed, so a field it lacks is lost: Lũa's and
  * Nền cát's photos lost theirs on every run (20 Nov 2026).
  */
-const Photo = z.object({ url: z.string(), thumb: z.string().optional(), report: z.string().optional(), width: z.number(), height: z.number(), large: z.object({ url: z.string(), width: z.number(), height: z.number() }).optional(), licence: z.string(), author: z.string(), authorUrl: z.string().optional(), sourceUrl: z.string(), caption: z.string().optional(), sourceCaption: z.string().optional(), source: SourceId.optional(), ownerCrop: z.object({ id: z.string(), pixelHash: Hash }).optional(), headFit: z.literal("contain").optional(), generated: Generated.optional(), altered: z.array(Alteration).optional(), original: OriginalPicture.optional(), subject: PixelBox.optional() })
+const Photo = z.object({ url: z.string(), thumb: z.string().optional(), report: z.string().optional(), width: z.number(), height: z.number(), large: z.object({ url: z.string(), width: z.number(), height: z.number() }).optional(), licence: z.string(), author: z.string(), authorUrl: z.string().optional(), sourceUrl: z.string(), caption: z.string().optional(), sourceCaption: z.string().optional(), source: SourceId.optional(), ownerCrop: z.object({ id: z.string(), pixelHash: Hash }).optional(), headFit: z.literal("contain").optional(), generated: Generated.optional(), altered: z.array(Alteration).optional(), original: OriginalPicture.optional(), subject: PixelBox.optional(), phone: z.object({ url: z.string(), width: z.number() }).optional() })
 export const PhotoSchema = Photo
 /**
  * `originalTitle`, `generated` and `ownTitle` are the loader's (videosForPage): the engine writes none. `ownTitle`: a foreign
@@ -419,7 +421,7 @@ export const TranslationSchema = z.object({
   nameCheck: z.object({ ok: z.boolean(), score: z.number(), at: z.string(), why: z.string().optional() }).optional(),
   /** Owner-fixed text: the engine never replaces this guide's body, or a material page's text (nameFixed's kin, for a fix made by hand). */
   bodyFixed: z.boolean().optional(),
-  /** Owner-fixed questions, set with bodyFixed on a video guide: written again, it keeps this FAQ (its other writers leave a video guide with a fixed body alone; a topic guide's and a translated guide's writers don't read this mark). */
+  /** Owner-fixed questions, set with bodyFixed on a video guide: written again, it keeps this FAQ, as a topic guide does in each language (a video guide's other writers leave one with a fixed body alone; a translated guide's writer doesn't read this mark). */
   faqFixed: z.boolean().optional(),
   /**
    * A note for this language's readers (what is sold here, a cheaper local way), labelled "Ở Việt Nam…" and kept apart from
