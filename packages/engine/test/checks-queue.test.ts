@@ -69,7 +69,7 @@ describe.skipIf(!hasLockf)('a waiting run keeps its place', () => {
     expect(await Promise.all([one, two, three, kept].map(r => r.end))).toEqual([0, 0, 0, 0])
     expect(q.order()).toEqual(['kept-run', 'one', 'two', 'three'])
     expect(q.places()).toEqual([])
-    expect(one.said()).toContain('checks.sh: the next turn is kept for kept-run: this one steps back until it has had it')
+    expect(one.said()).toContain('checks.sh: this one steps back until kept-run has had its turn')
   }, slow(60_000))
 
   test('a kept turn that lapses unused gives the run it was for no head start', async () => {
@@ -171,6 +171,7 @@ describe.skipIf(!hasLockf)('no place outlives its run, which would hold up every
     expect(q.places()).toHaveLength(1)
     q.keep('kept-run', -1)
     stopped.p.kill('SIGKILL')
+    await new Promise(r => stopped.p.once('exit', r)) // its end comes later: its pause still has its stderr
     const next = await q.run('next', { waits: false })
     expect(await next.end).toBe(0)
     expect(next.said()).toBe('')

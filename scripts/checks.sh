@@ -30,17 +30,17 @@ said=
 while :; do
   : >"$back"
   # Under the lock: a run that steps back writes whom for into $back and gives up the turn. Named by its pid or its
-  # lockf's ($PPID there, the one ps shows waiting), it goes, its place closed first, so nothing its command leaves running
-  # has it (closed in the same exec, bash 3.2 hands the command a copy). The place goes by the environment and --kept keeps
-  # its arguments: a merge under a waiting run leaves this loop with another copy's next-turn.py, and the two must still
-  # know the run a turn is kept for, or it steps back for itself and everyone waits.
+  # lockf's ($PPID there, the one ps shows waiting), it goes. Its place is closed first, by an exec of its own (closed in
+  # the command's, bash 3.2 hands it a copy), so nothing the command leaves running has it. The place goes by the
+  # environment and --kept keeps its arguments: a merge under a waiting run leaves this loop with another copy's
+  # next-turn.py, and the two must still know the run a turn is kept for, or it steps back for itself and everyone waits.
   lockf -k "$HOME/.cache/aquatome/checks.lock" sh -c \
     'AQ_CHECKS_PLACE="$5" python3 "$1/next-turn.py" --kept checks "$2,$PPID" "$PWD $3" >"$4" 2>/dev/null && exit 0; : >"$4"; shift 5; exec 9>&-; exec "$@"' \
     sh "$here" "$$" "$*" "$back" "$place" "$@"
   status=$?
   [ -s "$back" ] || exit "$status"
   who=$(cat "$back")
-  [ "$who" = "$said" ] || echo "checks.sh: the next turn is kept for $who: this one steps back until it has had it" >&2
+  [ "$who" = "$said" ] || echo "checks.sh: this one steps back until $who has had its turn" >&2
   said=$who
-  sleep "${CHECKS_NEXT_PAUSE:-10}" 9>&- # without the place, which it would hold on to after a run stopped here
+  sleep "${CHECKS_NEXT_PAUSE:-10}" 9>&- # without the place: left by a run stopped meanwhile, it would hold it
 done
