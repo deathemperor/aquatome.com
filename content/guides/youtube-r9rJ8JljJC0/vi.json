@@ -23,7 +23,7 @@
     },
     {
       "q": "Nuôi L002 có cần sưởi không?",
-      "a": "Cá thích nước khoảng 22–24 °C. Nếu nhà luôn giữ ở mức này thì có thể không cần sưởi, nhưng lắp một cây sưởi chỉnh nhiệt vẫn an toàn hơn."
+      "a": "Cá thích nước khoảng 22–24 °C. Nước lúc nào cũng ở mức này thì có thể không cần sưởi, nhưng lắp một cây sưởi chỉnh nhiệt vẫn an toàn hơn."
     },
     {
       "q": "L002 lớn tối đa bao nhiêu cm?",
@@ -42,5 +42,6 @@
       "youtube": 0.8
     }
   },
-  "bodyFixed": true
+  "bodyFixed": true,
+  "faqFixed": true
 }
