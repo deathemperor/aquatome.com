@@ -11,6 +11,7 @@ import { droppedName, FISH_NAMES, KIND_PASSAGES, oldNames, renamings } from '../
 import { altKey, NOT_ITS } from '../src/alt-names'
 import { GROUP_ORDERS, GROUPS, MISMATCHED } from '../src/gbif'
 import { productOf } from '../src/fit'
+import { guideText, hardProducts } from '../src/market'
 import { loadPages } from '../src/pages'
 import { ENGLISH_PLACE_WORD, kindTwice } from '../src/place-names'
 import { roundPage } from '../src/round'
@@ -1643,28 +1644,29 @@ test('no page lists a refused site\'s page in any language, and no kept research
 // The owner, 7 Nov 2026: "The mention of US med is so irrelevant here." Twelve live guides named a product the market
 // table calls hard to find here (Easy Green, Easy Carbo, Wonder Shell) only in passing, beside advice that stands without
 // it. Each sentence keeps its advice with the product gone, or the one shops here sell beside it (Seachem Excel, Seachem
-// Equilibrium), by hand on 18 Dec 2026, and the body is a person's (bodyFixed; an FAQ changed with it, faqFixed), so no
+// Equilibrium), by hand on 18 Dec 2026, and the body and its FAQ are a person's (bodyFixed, faqFixed), so no
 // writer brings the product back. The source's own products in the same bodies went too (Easy Planter, Easy Fry, Easy
 // Shrimp and Snail Shells): a fixed body is never written again.
-const PRODUCTS_OUT: Record<string, { gone: string[]; said: string[]; faq?: true }> = {
-  'aquariumcoop-blogs-aquarium-angelfish-care-guide': { gone: ['Easy Green', 'Easy Fry'], said: ['vài lần châm phân nước tổng hợp là sống khỏe', 'Hikari First Bites và Fluval Bug Bites'] },
-  'aquariumcoop-blogs-aquarium-daphnia-culturing-how-to-raise-daphnia': { gone: ['Wonder Shell'], said: ['bổ sung thêm khoáng (như loại khoáng cho tép ốc) cho nước cứng hơn'] },
+const PRODUCTS_OUT: Record<string, { gone: string[]; said: string[] }> = {
+  'aquariumcoop-blogs-aquarium-angelfish-care-guide': { gone: ['Easy Green', 'Easy Fry'], said: ['vài lần châm phân nước tổng hợp là sống khỏe', 'Hikari First Bites hoặc Fluval Bug Bites'] },
+  'aquariumcoop-blogs-aquarium-daphnia-culturing-how-to-raise-daphnia': { gone: ['Wonder Shell'], said: ['Bổ sung khoáng cho nước cứng hơn và có thêm chất điện giải cũng giúp Daphnia rất nhiều.'] },
   'aquariumcoop-blogs-aquarium-easy-aquarium-plants': { gone: ['Easy Green'], said: ['Bacopa không cần châm CO2 nhưng rất thích phân nước.'] },
-  'aquariumcoop-blogs-aquarium-nerite-snail-care': { gone: ['Wonder Shell', 'Easy Shrimp'], said: ['bổ sung khoáng, chẳng hạn Seachem Equilibrium', 'thức ăn viên giàu khoáng dành cho tép ốc'] },
+  'aquariumcoop-blogs-aquarium-nerite-snail-care': { gone: ['Wonder Shell', 'Easy Shrimp'], said: ['bổ sung khoáng, chẳng hạn Seachem Equilibrium', 'Thức ăn chìm dành cho tép và ốc, loại có thêm canxi'] },
   'aquariumcoop-blogs-aquarium-ph-gh-kh': { gone: ['Wonder Shell'], said: ['dùng khoáng bổ sung như Seachem Equilibrium'] },
-  'aquariumcoop-blogs-aquarium-top-10-betta-fish-plants-for-your-aquarium': { gone: ['Easy Green', 'Easy Planter'], said: ['một loại phân nước tổng hợp đầy đủ.', 'châm thêm phân nước tổng hợp', 'chậu trang trí giả đá'] },
+  'aquariumcoop-blogs-aquarium-top-10-betta-fish-plants-for-your-aquarium': { gone: ['Easy Green', 'Easy Planter'], said: ['một loại phân nước tổng hợp đầy đủ.', 'châm thêm phân nước tổng hợp', 'vật trang trí rỗng giả đá'] },
   'aquariumbreeder-how-to-remove-red-algae-in-aquariums': { gone: ['Easy Carbo'], said: ['Flourish Excel là một biến thể (đồng phân) của glutaraldehyde'] },
-  'youtube-2cQKwuP8G8I': { gone: ['Easy Carbo'], said: ['carbon nước như Seachem Excel.', 'carbon nước như Seachem Excel thẳng lên chỗ rêu'], faq: true },
-  'youtube-5uUPuLt0j2s': { gone: ['Easy Carbo'], said: ['như Seachem Excel.'] },
-  'youtube-9w1aF7SgDsk': { gone: ['Easy Green', 'H2O Plants'], said: ['loại tổng hợp tất cả trong một là dễ dùng'] },
+  'youtube-2cQKwuP8G8I': { gone: ['Easy Carbo'], said: ['carbon nước như Seachem Excel.', 'carbon nước như Seachem Excel thẳng lên chỗ rêu'] },
+  'youtube-5uUPuLt0j2s': { gone: ['Easy Carbo'], said: ['<strong>Châm carbon nước</strong> như Seachem Excel.'] },
+  'youtube-9w1aF7SgDsk': { gone: ['Easy Green', 'H2O Plants'], said: ['loại tất cả trong một rất dễ dùng'] },
   'youtube-I_KBOUM1RXM': { gone: ['Easy Carbo'], said: ['giống hệt Seachem Excel.'] },
   'youtube-YXhZnSTaUW0': { gone: ['EasyCarbo', 'Easy Life'], said: ['như Masterline Carbo hay Seachem Excel.'] },
 }
-test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice without the product, and stays a person\'s', (id, { gone, said, faq }) => {
+test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice without the product, and stays a person\'s', (id, { gone, said }) => {
   const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation & { bodyFixed?: boolean; faqFixed?: boolean }
   expect(t.bodyFixed).toBe(true)
-  if (faq) expect(t.faqFixed).toBe(true)
-  const text = [t.body ?? '', ...(t.summary ?? []), ...(t.faq ?? []).flatMap(f => [f.q, f.a])].join('\n')
+  if (t.faq?.length) expect(t.faqFixed).toBe(true)
+  const text = guideText(t)
+  expect(hardProducts('vi', text).map(p => p.name)).toEqual([])
   for (const g of gone) expect(text).not.toContain(g)
-  for (const x of said) expect(text).toContain(x)
+  for (const x of said) expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).toContain(x)
 })
