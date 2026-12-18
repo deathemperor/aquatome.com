@@ -212,6 +212,7 @@ export const KIND_PASSAGES: readonly KindPassage[] = [
   { page: 'guides/aquariumcoop-blogs-aquarium-5-high-quality-fish-foods', was: 'y như trùn chỉ đông lạnh', now: 'y như trùng huyết đông lạnh' },
   { page: 'guides/aquariumcoop-blogs-aquarium-5-high-quality-fish-foods', was: 'ngắn hơn trùn chỉ thật', now: 'ngắn hơn trùng huyết thật' },
   { page: 'guides/aquariumcoop-blogs-aquarium-rasbora-hets-and-espei-rasboras-great-for-planted-aquariums', was: 'như trùn chỉ nhỏ, daphnia (rận nước)', now: 'như daphnia (rận nước)' },
+  { page: 'species/heterandria-formosa', was: 'trùng chỉ nước, tức bọ nước daphnia', now: 'bo bo (daphnia)' },
   { page: 'guides/loachesonline-articles-an-introduction-to-keeping-botia', was: 'trùng chỉ nước (daphnia)', now: 'bo bo (daphnia)' },
   { page: 'species/anableps-anableps', was: 'giàu dinh dưỡng, trùn chỉ, Artemia', now: 'giàu dinh dưỡng, trùng huyết, Artemia' },
   { page: 'species/betta-mandor', was: 'bọ gậy, trùn chỉ nhỏ daphnia', now: 'bọ gậy, daphnia' },
