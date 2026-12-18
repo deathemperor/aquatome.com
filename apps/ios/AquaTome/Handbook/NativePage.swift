@@ -101,6 +101,10 @@ struct NativePage: View {
     case readers(PageDoc.Talk, name: String)
     /// A table: its columns' names (the site's header row) and its rows' cells.
     case table(head: [AttributedString]?, rows: [[AttributedString]])
+    /// A glossary term's photos: its own across the column, its others two across under it (TermPhotos).
+    case termPhotos([PageDoc.Term.Pictured])
+    /// A term's parts to jump to, as chips (TermJumps).
+    case jumps([PageDoc.Term.Link])
   }
 
   /// A text's place on the page, which sets the space above it: a heading sits close to what it heads and far from what
@@ -216,6 +220,7 @@ struct NativePage: View {
     case .text(_, _, .line): 4
     case .text(_, _, .heading), .gallery, .fold: 40
     case .text(_, _, .subheading), .facts, .more: 24
+    case .termPhotos, .jumps: 16
     case .cards(.some, _, _): 20
     default: 12
     }
@@ -326,6 +331,10 @@ struct NativePage: View {
                   counted: navigator != nil ? { comments = $0 } : nil)
     case let .table(head, rows):
       TablePart(head: head, rows: rows)
+    case let .termPhotos(photos):
+      TermPhotos(photos: photos)
+    case let .jumps(jumps):
+      TermJumps(jumps: jumps)
     }
   }
 
@@ -433,6 +442,8 @@ struct NativePage: View {
   /// The page as pieces: worked out once, when it's read, not on every redraw. `traits`: a fish's temperament and
   /// smallest school, from the index, for under its tank-mates' heading.
   static func pieces(_ doc: PageDoc, traits: AttributedString? = nil) -> [Piece] {
+    // A glossary term's page from its parts, as its web page draws them.
+    if let term = doc.term { return termPieces(doc, term) }
     var out: [Piece] = []
     let species = doc.kind == "fish" || doc.kind == "plant"
     // Its photo first, then its name and the lines under it: never a line above the name.
