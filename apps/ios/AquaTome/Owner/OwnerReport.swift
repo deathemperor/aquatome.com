@@ -451,11 +451,8 @@ extension View {
     ownerScreen([view, path.split(separator: "/").last.map(String.init)].compactMap { $0 }.joined(separator: " "), path: path)
   }
 
-  /// v2's tab in front, by its name, for a report; nil once v1 is back.
-  func ownerShowsTab(_ tab: String) -> some View {
-    onChange(of: tab, initial: true) { OwnerShowing.v2Tab = tab }
-      .onDisappear { OwnerShowing.v2Tab = nil }
-  }
+  /// v2's tab in front, by its name, for a report.
+  func ownerShowsTab(_ tab: String) -> some View { onChange(of: tab, initial: true) { OwnerShowing.v2Tab = tab } }
 
   /// The chat's conversation and the answers on the screen, while it's up.
   func ownerShowsChat(_ chat: OwnerShowing.Chat?) -> some View { modifier(OwnerChatShown(chat: chat)) }

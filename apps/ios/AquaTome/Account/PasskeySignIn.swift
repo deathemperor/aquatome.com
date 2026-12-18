@@ -37,8 +37,7 @@ final class SystemPasskeySignIn: NSObject, PasskeySignIn, ASAuthorizationControl
     let request = ASAuthorizationPlatformPublicKeyCredentialProvider(relyingPartyIdentifier: c.rpId).createCredentialRegistrationRequest(challenge: c.challenge, name: c.name, userID: c.userId)
     request.userVerificationPreference = .required
     request.attestationPreference = .none
-    // Apps may leave out passkeys from iOS 18 (iOS 17 keeps one passkey per account and site, replacing the old one).
-    if #available(iOS 18, *) { request.excludedCredentials = c.excluded.map { ASAuthorizationPlatformPublicKeyCredentialDescriptor(credentialID: $0) } }
+    request.excludedCredentials = c.excluded.map { ASAuthorizationPlatformPublicKeyCredentialDescriptor(credentialID: $0) }
     guard case .registration(let p) = try await perform(request) else { throw URLError(.badServerResponse) }
     return p
   }
@@ -71,8 +70,7 @@ final class SystemPasskeySignIn: NSObject, PasskeySignIn, ASAuthorizationControl
 
   nonisolated func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
     let code = (error as? ASAuthorizationError)?.code
-    let exists = if #available(iOS 18, *) { code == .matchedExcludedCredential } else { false }
-    MainActor.assumeIsolated { finish(.failure(code == .canceled ? PasskeySignInCancelled() : exists ? PasskeyExists() : error)) }
+    MainActor.assumeIsolated { finish(.failure(code == .canceled ? PasskeySignInCancelled() : code == .matchedExcludedCredential ? PasskeyExists() : error)) }
   }
 
   nonisolated func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {

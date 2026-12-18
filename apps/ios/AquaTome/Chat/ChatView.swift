@@ -63,7 +63,7 @@ private struct ChatThread: View {
   @State private var onSite: URL?
   /// The reader is up the thread while an answer lands: "Câu trả lời mới ↓" over the box.
   @State private var newBelow = false
-  /// Each turn on the screen or not, by its question (iOS 18 on). Watched on every turn, not just the newest: a watch
+  /// Each turn on the screen or not, by its question. Watched on every turn, not just the newest: a watch
   /// added and taken away as a turn stops being the newest made it a new view, losing what it held (a question opened
   /// with "Xem thêm" closed again).
   @State private var visible: [UUID: Bool] = [:]
@@ -941,8 +941,6 @@ private struct Wrap: Layout {
 }
 
 extension View {
-  /// Told whether this view is on screen as the thread scrolls (iOS 18 on; before, never told).
-  @ViewBuilder func onScrollVisible(_ seen: @escaping (Bool) -> Void) -> some View {
-    if #available(iOS 18.0, *) { onScrollVisibilityChange(threshold: 0.05, seen) } else { self }
-  }
+  /// Told whether this view is on screen as the thread scrolls.
+  func onScrollVisible(_ seen: @escaping (Bool) -> Void) -> some View { onScrollVisibilityChange(threshold: 0.05, seen) }
 }

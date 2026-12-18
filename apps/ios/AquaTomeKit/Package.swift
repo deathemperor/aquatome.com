@@ -7,7 +7,7 @@ let small: [SwiftSetting] = [.unsafeFlags(["-Osize"], .when(configuration: .rele
 
 let package = Package(
   name: "AquaTomeKit",
-  platforms: [.iOS(.v17), .macOS(.v14)],
+  platforms: [.iOS(.v18), .macOS(.v14)],
   products: [
     .library(name: "Chihiros", targets: ["Chihiros"]),
     .library(name: "ChihirosBLE", targets: ["ChihirosBLE"]),

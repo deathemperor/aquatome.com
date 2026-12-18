@@ -4,7 +4,6 @@ import SwiftUI
 /// Khám phá's chips, under its title (Design's spec-chips.md, 13 and 14 Nov): the groups as keepers name them, in the
 /// owner's order, each a capsule with a fish of the group and its name, in one row sideways to the screen's edge, as the
 /// Games tab's. Part of the header: it scrolls away with it.
-@available(iOS 18, *)
 struct ChipsRow: View {
   let chips: [HandbookShelves.ChipShelf]
   @ScaledMetric(relativeTo: .body) private var height: CGFloat = 38
@@ -68,7 +67,6 @@ struct ChipRoute: Hashable {
 /// A chip's page (spec-chips.md, "What a chip opens"): the group's name as the big title, what it holds under it, its fish
 /// and breed pages, then the guides and video guides about it. From six pages, the list's tiles with the filter, as a
 /// group's list; under six, a wide card each: a grid of one or two small tiles reads as a page that failed to load.
-@available(iOS 18, *)
 struct ChipPage: View {
   let shelf: HandbookShelves.ChipShelf
   /// From this many pages, the grid.
@@ -152,7 +150,6 @@ struct ChipPage: View {
 }
 
 /// A page of a small group, wide: its photo at 3:2, then its name, the row's line and "Thêm".
-@available(iOS 18, *)
 private struct WideCard: View {
   let item: HandbookIndex.Item
   @Environment(HandbookModel.self) private var handbook

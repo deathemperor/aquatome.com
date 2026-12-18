@@ -6,7 +6,6 @@ import UIKit
 /// from the photos). It runs on the existing tanks, account, and handbook stores. Its tabs: Hôm nay; Khám phá, the handbook's shelves, where links from pages and
 /// from outside the app open (v1's Tìm tab, `handbookPath`); Bể của tôi and Đèn, v1's own; and Tìm, the search tab
 /// (v1's Tìm screen as it is, its search and its lists; a fish found there opens v1's page).
-@available(iOS 18, *)
 struct V2Root: View {
   /// v1's tab: the app's links set it (AquaTomeApp.open), and v2 follows; v2 sets it for the tabs both have.
   @Binding var tab: AquaTomeApp.Tab
@@ -85,7 +84,6 @@ struct V2Root: View {
 /// v2's tabs.
 enum V2Tab: Hashable { case today, browse, tanks, lights, search }
 
-@available(iOS 18, *)
 extension View {
   /// The pages, shelves and tools a v2 stack opens. A fish opens v2's page, the others v1's.
   func v2Destinations() -> some View { modifier(Destinations()) }
@@ -250,7 +248,6 @@ struct Posts {
   var open: Binding<Bool>
 }
 
-@available(iOS 18, *)
 private struct Destinations: ViewModifier {
   @Environment(HandbookModel.self) private var handbook
   /// Hôm nay's stack only.

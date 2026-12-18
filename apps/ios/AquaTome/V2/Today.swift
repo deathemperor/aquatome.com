@@ -6,7 +6,6 @@ import Tanks
 /// the reader's own tank, a video series and what's new on the site, each from the handbook. The fish, guide and story
 /// are the editors' for the day (docs/curation.md); on a date they haven't planned, the app's own (its home picks, turned
 /// by the day). A card opens its page as a post (`Post`).
-@available(iOS 18, *)
 struct TodayView: View {
   @Binding var path: NavigationPath
   @Environment(HandbookModel.self) private var handbook
@@ -222,7 +221,6 @@ extension HandbookIndex.Facts {
 }
 
 /// The fish of the day: its photo, its colour washed over the top for its name, and its lockup on a band of that colour.
-@available(iOS 18, *)
 private struct FishOfTheDay: View {
   let item: HandbookIndex.Item
   /// The card's photo: the editors' for the day, or the fish's own; and where its fish is.
@@ -289,7 +287,6 @@ private struct FishOfTheDay: View {
 /// A guide as a story's cover: its photo, 16:9, as a guide's photos mostly are (video stills, banners), and its title under
 /// it on the photo's colour; the editors pick its photo for that shape (docs/curation.md). A story, the editors' page told
 /// in a few words, is drawn the same, with their eyebrow, title and line under it where they wrote them.
-@available(iOS 18, *)
 private struct GuideCard: View {
   let item: HandbookIndex.Item
   /// The card's photo: the editors' for the day, or the guide's own; and where its fish is.
@@ -372,7 +369,6 @@ private struct GuideCard: View {
 }
 
 /// A topic of the season as a list card: the fish it names, each a lockup with what it needs.
-@available(iOS 18, *)
 private struct SeasonCard: View {
   let items: [HandbookIndex.Item]
   @Environment(HandbookModel.self) private var handbook
@@ -401,7 +397,6 @@ private struct SeasonCard: View {
 }
 
 /// The reader's first tank: its name, water and what lives in it, drawn; it opens on the tanks tab.
-@available(iOS 18, *)
 private struct TankCard: View {
   let tank: Tank
   @Environment(\.openScreen) private var openScreen
@@ -452,7 +447,6 @@ private struct TankCard: View {
 }
 
 /// With no tank yet: an empty one drawn, and the way to add the first, on the tanks tab.
-@available(iOS 18, *)
 private struct FirstTankCard: View {
   @Environment(\.openScreen) private var openScreen
 
@@ -513,7 +507,6 @@ private struct TankSketch: View {
 
 /// A video series, tinted with its play symbol: no thumbnail (YouTube's show faces, hands and logos, which the photo
 /// rules ban), the count of its videos.
-@available(iOS 18, *)
 private struct SeriesCard: View {
   let item: HandbookIndex.Item
   @Environment(\.dynamicTypeSize) private var size
@@ -540,7 +533,6 @@ private struct SeriesCard: View {
 }
 
 /// What's new on the site, the newest three, as a list card.
-@available(iOS 18, *)
 private struct LatestCard: View {
   let rows: [Latest.Row]
   @Environment(\.dynamicTypeSize) private var size

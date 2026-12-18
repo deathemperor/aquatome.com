@@ -47,11 +47,8 @@ struct PageView: View {
   /// The heading it was opened at (a chat section's "Đọc tiếp").
   @State private var heading: String?
   /// The name under the page's photo on the screen: the bar's name hidden, not said twice. In view at first where the
-  /// page says when it scrolls away (iOS 18 on): a page opens on its name, and the bar shouldn't show it then fade.
-  @State private var nameInView: Bool = {
-    if #available(iOS 18, *) { return true }
-    return false
-  }()
+  /// page says when it scrolls away: a page opens on its name, and the bar shouldn't show it then fade.
+  @State private var nameInView = true
 
   var body: some View {
     // A taxon or origin page: the app's shelf of the fish it lists (HandbookShelves.page(at:)); the web page if the
