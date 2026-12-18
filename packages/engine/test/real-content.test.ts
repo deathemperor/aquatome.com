@@ -1930,6 +1930,69 @@ test('no page lists a refused site\'s page in any language, and no kept research
   expect(proxied).toEqual([])
 }, slow(120_000))
 
+// Lines the engine's reader called a danger to the animals (a 70% water change the day before leaving, ammonia at 1 mg/L "not a
+// big matter", shrimp in with ammonia unread, a phone charger as a 12 V supply), mended by hand on 18 Dec 2026 in every
+// language that had them. A figure comes from the page's own source or table, or it is out.
+const RISKY: [id: string, lang: string, gone: RegExp | null, kept: string][] = [
+  ['aquatome-ngo-doc-amoni-va-nitrit-trong-be-ca-dau-hieu-va-cach-cuu-ca', 'vi', /chưa phải chuyện lớn/, 'TAN 1,0 có đáng lo hay không còn tùy pH và nhiệt độ.'],
+  ['aquatome-ngo-doc-amoni-va-nitrit-trong-be-ca-dau-hieu-va-cach-cuu-ca', 'id', /bukan masalah besar/, 'Apakah TAN 1,0 berbahaya tergantung pH dan suhu.'],
+  ['aquatome-ngo-doc-amoni-va-nitrit-trong-be-ca-dau-hieu-va-cach-cuu-ca', 'th', /ไม่ใช่เรื่องน่ากังวลมากนัก/, 'TAN 1.0 อันตรายแค่ไหนขึ้นอยู่กับค่า pH และอุณหภูมิ'],
+  ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', 'vi', /bạn đo amoniac hoặc|quart/, 'bạn đo nitrit và amoniac, rồi tìm bệnh ở mang'],
+  ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', 'id', /uji amonia atau|quart|Kapur tohor terhidrasi/, 'uji nitrit dan amonia, lalu periksa'],
+  ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', 'ms', /uji ammonia atau|kuart/, 'uji nitrit dan ammonia, kemudian periksa'],
+  ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', 'th', /วัดแอมโมเนียหรือ|ควอร์ต/, 'ให้วัดไนไตรต์และแอมโมเนีย แล้วตรวจหาโรคเหงือก'],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'vi', /Cá bột chỉ nên nhịn tối đa|Singapore/, 'Riêng cá bột và cá con thì đừng chờ tới 1–2 ngày: nhịn quá 24 giờ đã là ca cấp cứu.'],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'id', null, 'tidak makan lebih dari 24 jam sudah termasuk darurat.'],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'ms', null, 'tidak makan lebih daripada 24 jam sudah dianggap kecemasan.'],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'th', null, 'ถ้าไม่กินเกิน 24 ชั่วโมงถือว่าฉุกเฉินแล้ว'],
+  ['aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao', 'vi', /70% nước/, 'sát ngày đi bạn đừng thay nhiều nước'],
+  ['aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao', 'id', /70% air/, 'jangan mengganti banyak air tepat sebelum berangkat'],
+  ['aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao', 'th', /70%/, 'อย่าเปลี่ยนน้ำปริมาณมากก่อนออกเดินทางทันที'],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'vi', /10% nhiệt độ|để dùng khi mất điện</, 'chờ một đến hai giờ rồi mới thêm tiếp, và nhìn nhiệt kế'],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'id', /10% setiap satu sampai dua jam/, 'beri jeda satu sampai dua jam sebelum menambah lagi'],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'th', /10% ทุก 1–2 ชั่วโมง/, 'เว้น 1–2 ชั่วโมงก่อนเติมครั้งต่อไป และดูเทอร์โมมิเตอร์'],
+  ['aquatome-nuoi-ca-trong-binh-chau-khong-loc-khong-sui-oxy-loai-nao-song-duoc-va-cach-cham', 'vi', /Chưa có thêm thông tin/, 'bạn đo amoniac và nitrit, thấy có là thay nước ngay'],
+  ['aquatome-nuoi-ca-trong-binh-chau-khong-loc-khong-sui-oxy-loai-nao-song-duoc-va-cach-cham', 'id', null, 'tes amonia dan nitrit, dan begitu terdeteksi, langsung ganti air'],
+  ['aquatome-nuoi-ca-trong-binh-chau-khong-loc-khong-sui-oxy-loai-nao-song-duoc-va-cach-cham', 'th', null, 'ให้วัดแอมโมเนียและไนไตรต์ พบเมื่อไรให้เปลี่ยนน้ำทันที'],
+  ['aquatome-oc-hai-trong-be-thuy-sinh-nhan-biet-va-cach-loai-bo', 'vi', /180 ml|quart|kosher/, 'pha không đặc hơn 1 phần thuốc tẩy với 19 phần nước.'],
+  ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', 'vi', /10–15% mỗi ngày|mỗi đợt 3–4 tiếng/, 'miễn là tổng số giờ không đổi'],
+  ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', 'id', /10–15% setiap hari/, 'Kadar silika bisa ditanyakan ke PDAM.'],
+  ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', 'th', /10–15% ทุกวัน/, 'ปลา กุ้ง และหอยส่วนใหญ่ไม่กินตะไคร่เขากวาง'],
+  ['aquatome-cho-ca-an-bao-nhieu-va-may-lan-mot-ngay-tranh-cho-an-qua-nhieu', 'vi', /Khi nước trên 28 °C thì trao đổi chất của cá chậm lại/, 'Với cá koi và cá vàng nuôi hồ ngoài trời, nhà sản xuất cho biết'],
+  ['aquatome-chon-va-trong-cay-thuy-sinh-cho-nguoi-moi', 'vi', /nước có ga làm chết động vật/, 'rửa cây thật kỹ trước khi trồng'],
+  ['aquariumbreeder-cyclops-profile-and-culture-guide', 'vi', /men, bột mì hoặc yến mạch|trứng bám vào nền/, 'Cho Cyclops ăn tảo lục hoặc bột tảo spirulina'],
+  ['aquariumbreeder-dry-start-method', 'vi', /8 – 12 bọt/, 'xem drop checker để chắc là CO2 đã về đúng mức'],
+  ['aquariumbreeder-how-to-remove-green-dust-algae-in-aquariums', 'vi', /0,8 g\/L|không vượt quá 0,07|theo mức nitrat 7/, 'đừng châm quá liều ghi trên chai'],
+  ['aquariumbreeder-how-to-set-up-a-brackish-water-aquarium', 'vi', /nhiều amoniac và nitrat/, 'nước bể sẽ có nhiều amoniac và nitrit'],
+  ['aquariumbreeder-how-to-setup-an-easy-quarantine-tank', 'vi', /\(1:15\)/, '15 cốc nước với 1 cốc thuốc tẩy'],
+  ['aquariumbreeder-what-is-the-difference-between-crab-crayfish-lobster-and-dwarf-shrimp', 'vi', /kẹp tay thì không sao/, 'Kẹp ngón tay bạn là một chuyện'],
+  ['aquariumcoop-blogs-aquarium-top-10-pufferfish', 'vi', /Dichotomyctere ocellatus hoặc|bộ ba thuốc|đô la/, 'Carinotetraodon travancoricus'],
+  ['youtube-_2gxiDRFPqU', 'vi', /không bao giờ chạm 30 cm|chỉ dâng thêm vài cm/, 'để nước không chạm miệng sump'],
+  ['youtube-_ByGYB5GtLo', 'vi', /cục sạc điện thoại cũ|USD/, 'Sạc điện thoại thường không phải loại 12 V.'],
+  ['youtube-cnQq4fywDzE', 'vi', /khi cá con ra đời thì cả cá cha/, 'khi cá con bắt đầu tự bơi thì cả cá cha lẫn cá mẹ đều đã ở bể khác'],
+  ['youtube-ZtRNkpEKYrE', 'vi', /thả vài con tép nhỏ vào trước|30 euro|Trong trường hợp này|khúc lũa này/, 'thì cũng phải chờ test nước xong'],
+  ['youtube-uiMAIK1diUs', 'vi', /30–40% nước|Ốc ăn chất thải/, 'Mấy tuần đầu thay nước lớn mỗi ngày'],
+  ['youtube-eVpPzjUQo-4', 'vi', /2 watt|kèm video/, 'Cách này không thật sự chính xác'],
+  ['youtube-mGmIvhtIM9k', 'vi', /chỉ nuôi được vài con|9–10 cm/, 'cũng chỉ đủ cho một con'],
+]
+test.each(RISKY)('a risky line: %s in %s', async (id, lang, gone, kept) => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/${lang}.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t.bodyFixed).toBe(true)
+  if (gone) expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).not.toMatch(gone)
+  expect(t.body?.replace(/<[^>]+>/g, '')).toContain(kept)
+})
+// A language written later is written from the facts saved for its guide.
+test.each([
+  ['aquatome-ngo-doc-amoni-va-nitrit-trong-be-ca-dau-hieu-va-cach-cuu-ca', /not a major concern/],
+  ['aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao', /about 70% of the water/],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', /change of about 10%/],
+  ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', /test for ammonia or/],
+  ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', /10-15% daily/],
+  ['aquatome-oc-hai-trong-be-thuy-sinh-nhan-biet-va-cach-loai-bo', /just over ¾ cup/],
+] as const)('the saved facts of %s no longer hold its risky line', async (id, gone) => {
+  expect(await readFile(fileURLToPath(new URL(`../../../engine-state/topics/${id}.json`, import.meta.url)), 'utf8')).not.toMatch(gone)
+})
+
 // The owner, 7 Nov 2026: "The mention of US med is so irrelevant here." Twelve live guides named a product the market
 // table calls hard to find here (Easy Green, Easy Carbo, Wonder Shell) only in passing, beside advice that stands without
 // it. Each sentence keeps its advice with the product gone, or the one shops here sell beside it (Seachem Excel, Seachem
