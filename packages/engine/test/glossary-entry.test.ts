@@ -1352,6 +1352,12 @@ test('a fish named "page name (scientific name)" first and by its page\'s name a
   expect(rules[0]).toContain('or a group of them (a genus, "plecos (Loricariidae)"), is called by anything but its scientific name as the FACTS write it')
   expect(ok.writes[0]).toContain('(một chi, "plecos (Loricariidae)"), thì viết tên khoa học đúng như dữ kiện ghi; dữ kiện không có tên khoa học thì không nhắc tới con đó')
   expect(ok.writes[0]).toContain('Danh sách "Tên người chơi Việt gọi" ở phần văn phong bên dưới chỉ dùng cho nhóm cá như vậy, và "bettas" ở đó vẫn là "cá betta"')
+  // A name the owner settled is never overridden by a rule (the chief of staff, 18 Dec 2026): the writer's style lists "cá chì"
+  // for Nannostomus, and rule 6 called a group with no page by its scientific name, so each rewrite undid the other.
+  expect(rules[0]).toContain('6. A name under SETTLED NAMES, the owner\'s own, comes before everything below in this rule and before every other rule here')
+  for (const p of [rules[0], ok.writes[0]]) expect(p).toContain('- Nannostomus, pencilfish, pencil fish: "cá chì", không gọi là "cá bút chì"')
+  expect(rules[0]).toMatch(/\n\n--- SETTLED NAMES ---\nTên cá và cây chủ trang đã chốt\./)
+  expect(ok.writes[0]).toContain('Tên chủ trang đã chốt (danh sách "Tên cá và cây chủ trang đã chốt" ở phần văn phong bên dưới) đứng trên mọi quy tắc về tên ở đây')
   // A sentence the term's own lines order is settled: Nước đen's orders "cá betta", and two of its other facts write "Betta".
   expect(rules[0]).toContain('Nor note a name in a sentence THIS TERM orders word for word.')
   // A lone stop is read again alone, and those reads are told the pair too: settled, saved.

@@ -48,8 +48,10 @@ const KEPT: Record<string, string[]> = {
   tds: ['tổng chất rắn hòa tan'],
   'thuc-an-dong-lanh': ['Frozen food'],
   'thuc-an-kho': ['cám', 'Dry food'],
-  'trung-chi': ['giun ống'],
   'trung-co': ['infusoria'],
+  // The Writing Lead, 18 Dec 2026: keepers write "trùng chỉ" and "trùn chỉ" alike. "tubifex" stays its link phrase: it is the
+  // Latin and the English word, which the page gives in its own line ("Tiếng Anh: Tubifex worms").
+  'trung-chi': ['giun ống', 'trùn chỉ'],
   'trung-huyet': ['giun đỏ', 'bloodworm'],
   'vi-khuan-co-loi': ['vi sinh có lợi'],
 }
