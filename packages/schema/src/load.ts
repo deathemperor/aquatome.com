@@ -313,11 +313,8 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
   const photoWaits = (asked: string): boolean => {
     const address = asked.replace(new RegExp(`-${PHONE_WIDTH}\\.webp$`), '.webp')
     const photo = address.replace(new RegExp(`-(?:${THUMB_WIDTH}|large)\\.webp$`), '.webp')
-    for (const a of [address, photo]) {
-      if (shown.has(a)) return false
-      if (waiting.has(a)) return true
-    }
-    return waitsFor(photo) || heldOnGuides.has(photo)
+    if (shown.has(address) || shown.has(photo)) return false
+    return waiting.has(address) || waiting.has(photo) || waitsFor(photo) || heldOnGuides.has(photo)
   }
   const cleanSections = (xs: Section[]) => xs.filter(s => allowed(s.source))
   // Captions written in Vietnamese (galleries, breed photos) are shown in this language from content/captions/<lang>.json;

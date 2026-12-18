@@ -532,6 +532,12 @@ test("a public build shows no guide photo or stock photo the guides' own look ha
     expect(waiting.galleries.alpha?.map(p => p.url)).toEqual([mirror.url])
     expect(waiting.photoWaits!(mirror.url)).toBe(false)
   }
+  // One answer for a photo and its copies, though only the guide that can't show it records a thumb and a larger copy.
+  const copy = (size: string) => mirror.url.replace('.webp', `-${size}.webp`)
+  await write('guides/g/entity.json', guide([{ ...mirror, thumb: copy('480'), large: { url: copy('large'), width: 2400, height: 1600 } }]))
+  const mixed = await loadAll({ root: store, lang: 'vi', publicBuild: true })
+  expect(mixed.guides.find(x => x.id === 'g')?.photos).toEqual([])
+  expect([mirror.url, copy('480'), copy('800'), copy('large')].map(u => mixed.photoWaits!(u))).toEqual([false, false, false, false])
   // Inventory and serving use a single identity for the subject decision.
   await write('guides/g/entity.json', { ...guide([photo('guide-looked')]), id: 'stale-guide' })
   await write('guides/g/vi.json', { ...alphaVi, name: 'Nuôi cá platy', slug: 'trang-g' })

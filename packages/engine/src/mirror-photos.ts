@@ -143,7 +143,7 @@ export async function mirrorPhotos(root: string, d: MirrorDeps, o: { limit?: num
         // On a guide, its own photo or its video section's shows only once the guides' own look has passed it there.
         const onGuide = guidePhotos.includes(p) || sectionPhotos.includes(p), about = onGuide ? await guideSubject() : undefined
         const serves = (url: string) => !onGuide || guideRule(url, about)
-        if (!waits(p.url) && serves(p.url) && (unread || !serves(stored.url) || waits(stored.url, own))) continue
+        if (!waits(p.url) && (unread || waits(stored.url, own) || (serves(p.url) && !serves(stored.url)))) continue
       }
       moved.push([p.url, stored.url])
       Object.assign(p, { url: stored.url, thumb: stored.thumb, width: stored.width, height: stored.height })
