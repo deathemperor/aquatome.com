@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { loadAll } from '@aq/schema'
 import { expect, test } from 'vitest'
 import { searchAliases } from '../src/lib/search'
-import { namedFirst } from '../src/scripts/search-rank'
+import { NAMED_WINDOW, namedFirst, withinReach } from '../src/scripts/search-rank'
 
 const doc = (url: string, title: string, aka = '') => ({ url, meta: { title, aka } })
 const urls = (ds: { url: string }[]) => ds.map(d => d.url)
@@ -86,6 +86,16 @@ test('a word typed with its tone is held by that word, wherever the tone is writ
 test('Thai is written without spaces between words, so a search in it keeps the order it had', () => {
   const ds = [doc('nano', 'วิธีจัดตู้ไม้น้ำขนาดเล็ก (ตู้นาโน): ขั้นตอนเซ็ตตู้'), doc('trang-6', 'ไม้น้ำ หน้า 6'), doc('cay', 'ไม้น้ำ')]
   expect(urls(namedFirst('ไม้น้ำ', ds))).toEqual(['cay', 'nano', 'trang-6'])
+})
+
+// A genus's list is named "Betta", as the fish is.
+test('a page named exactly so is brought among the best, behind a fish of that name there', () => {
+  const hits = [...Array.from({ length: 45 }, (_, i) => ({ id: `${i}`, meta: { title: i === 1 ? 'Cá betta (cá xiêm)' : `Cá betta ${i}` } as Record<string, string> })), { id: 'list', meta: { title: 'Betta' } }, { id: 'last', meta: { title: 'Cá mún' } }]
+  const reached = withinReach(hits, new Set(['list']))
+  expect(namedFirst('betta', reached.slice(0, NAMED_WINDOW)).slice(0, 3).map(h => h.id)).toEqual(['1', 'list', '0'])
+  expect(reached.map(h => h.id).sort()).toEqual(hits.map(h => h.id).sort())
+  for (const named of [new Set<string>(), new Set(['3']), new Set(['elsewhere'])]) expect(withinReach(hits, named)).toEqual(hits)
+  expect(withinReach(hits.slice(0, 3), new Set(['1']))).toEqual(hits.slice(0, 3))
 })
 
 test('no page with that name, or a blank query: Pagefind\'s order unchanged', () => {

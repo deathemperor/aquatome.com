@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
+import { glob, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -7,7 +7,7 @@ import { createIndex } from 'pagefind-index'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 import { slow } from '@aq/schema/test-time'
 import { addPages, closeIndexers, ok, SEARCH_FILE, searchIndex, writeIndex, writeSearch } from '../scripts/search-index'
-import { namedFirst } from '../src/scripts/search-rank'
+import { NAMED_WINDOW, namedFirst, nameFilter, pagesNamed, withinReach } from '../src/scripts/search-rank'
 import { cutThai, uncutThai } from '../src/scripts/thai-words'
 import { openSearch, type Search } from './search-node'
 
@@ -142,4 +142,51 @@ test('a Thai page comes first when its own name is searched', async () => {
   // As the search page shows them: a page named what was searched for before one that only has the words.
   const first = await Promise.all(Object.keys(pages).map(async name => [name, namedFirst(name, (await found(s, name)).map(x => ({ meta: { title: uncutThai(x.meta.title!) } })))[0]?.meta.title ?? 'nothing found']))
   expect(Object.fromEntries(first)).toEqual(Object.fromEntries(Object.keys(pages).map(name => [name, name])))
+})
+
+// On 19 December "ตู้ปลา" (fish tank) had its own page 40th, under tetras, and "tép" (shrimp) its list 46th: past the best
+// results the search page looks at.
+test('a page named exactly what was searched for is first, however far down the search has it', async () => {
+  const dist = await scratch(), put = async (path: string, lang: string, name: string, text: string, filter = '') => {
+    await mkdir(join(dist, path), { recursive: true })
+    await writeFile(join(dist, path, 'index.html'), `<!doctype html><html lang="${lang}"><body><main data-pagefind-body><h1${filter}>${name}</h1><p>${text}</p></main></body></html>`)
+  }
+  const named = (name: string) => ` data-pagefind-filter="name[data-name]" data-name="${nameFilter(name)}"` // as layouts/Browse.astro
+  for (let i = 0; i < NAMED_WINDOW + 5; i++) {
+    await put(`huong-dan/${i}`, 'vi', `Thức ăn ${i}`, 'Thức ăn cho cá')
+    await put(`th/guides/${i}`, 'th', `ตู้ปลา ${i}`, 'ตู้ปลา')
+  }
+  await put('thiet-bi/thuc-an', 'vi', 'Thức ăn', 'Cám viên, trùn chỉ. '.repeat(80), named('Thức ăn'))
+  await put('th/equipment/be-ca', 'th', 'ตู้ปลา', 'กระจก อะคริลิก '.repeat(80), named('ตู้ปลา'))
+  const dir = await scratch(), index = await searchIndex()
+  await addPages(index, dist); await writeSearch(index, dir)
+  for (const [lang, name, url] of [['vi', 'thức ăn', '/thiet-bi/thuc-an/'], ['th', 'ตู้ปลา', '/th/equipment/be-ca/']] as const) {
+    const s = await openSearch(dir, lang), { results } = await s.search(name), ids = await pagesNamed(s, name)
+    const urls = (hits: typeof results) => Promise.all(hits.map(async h => (await h.data()).url))
+    expect((await urls(results)).indexOf(url), `"${name}" as the search has it`).toBeGreaterThanOrEqual(NAMED_WINDOW)
+    expect((await urls(withinReach(results, ids).slice(0, NAMED_WINDOW))).at(-1), `"${name}"`).toBe(url)
+    for (const none of ['cá neon', '(neon)', '"']) expect((await pagesNamed(s, none)).size, none).toBe(0)
+  }
+  // Its file of names gone, as a deploy's are: no page is named so, and the search stays as it was.
+  await rm(join(dir, 'filter'), { recursive: true })
+  const s = await openSearch(dir, 'vi'), { results } = await s.search('thức ăn')
+  expect(results.length).toBeGreaterThan(NAMED_WINDOW)
+  expect(withinReach(results, await pagesNamed(s, 'thức ăn'))).toEqual(results)
+})
+
+// The layout works the name out by itself (layouts/Browse.astro), and the search page by nameFilter: here they have to agree.
+test('every built list, term and kind of equipment can be asked for by its heading', async () => {
+  const pages: Record<string, [string, string][]> = {}
+  for await (const file of glob('**/*.html', { cwd: DIST })) {
+    const html = await readFile(join(DIST, file), 'utf8'), heading = /<h1[^>]* data-pagefind-filter="name\[data-name\]"[^>]*>(.*?)<\/h1>/s.exec(html)?.[1]
+    if (heading && html.includes('data-pagefind-body')) (pages[/<html[^>]* lang="(\w+)"/.exec(html)![1]!] ??= []).push([`/${file.replace(/index\.html$/, '')}`, heading.replace(/<[^>]*>/g, '').replace(/&#?\w+;/g, ' ')])
+  }
+  expect(Object.keys(pages).sort()).toEqual(['id', 'ms', 'th', 'vi'])
+  for (const [lang, named] of Object.entries(pages)) {
+    const s = await openSearch(BUILT, lang)
+    for (const [url, heading] of named) {
+      const { results } = await s.search(null, { filters: { name: nameFilter(heading) } })
+      expect(await Promise.all(results.map(async h => (await h.data()).url)), heading).toContain(url)
+    }
+  }
 })

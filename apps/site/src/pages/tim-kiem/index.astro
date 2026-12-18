@@ -24,7 +24,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
   </div>
   <script>
     import { ct } from '../../scripts/ct'
-    import { NAMED_WINDOW, namedFirst } from '../../scripts/search-rank'
+    import { NAMED_WINDOW, namedFirst, pagesNamed, withinReach } from '../../scripts/search-rank'
     import { keepMarked, markedQueries } from '../../scripts/search-marks'
     import { covered } from '../../scripts/search-covered'
     import { uncutThai } from '../../scripts/thai-words'
@@ -32,7 +32,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     // Pagefind's browser API (built into /pagefind/ after `astro build`), the parts used here.
     type Doc = { url: string; excerpt: string; content: string; locations: number[]; meta: Record<string, string | undefined> }
     type Hit = { id: string; score: number; data: () => Promise<Doc> }
-    type Search = { options: (o: object) => Promise<void>; search: (q: string | null) => Promise<{ results: Hit[] }>; destroy: () => Promise<void> }
+    type Search = { options: (o: object) => Promise<void>; search: (q: string | null, o?: object) => Promise<{ results: Hit[] }>; destroy: () => Promise<void> }
 
     const PAGE = 10
     // The index holds Thai cut into words (thai-words.ts), as the steps below compare it. What is shown, and a name compared
@@ -79,7 +79,8 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
           try { for (const m of asked) if (me === run) marked.push((await pf.search(m)).results) }
           finally { await pf.options({ exactDiacritics: false }) }
         }
-        return keepMarked(q, results, marked)
+        const kept = keepMarked(q, results, marked)
+        return kept.length && me === run ? withinReach(kept, await pagesNamed(pf, q)) : kept
       })
       turn = found.catch(() => {})
       return found

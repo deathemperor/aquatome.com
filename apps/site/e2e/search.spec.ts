@@ -214,6 +214,19 @@ test('a search of the commonest words answers quickly', async ({ page, errors })
   expect(errors).toEqual([])
 })
 
+// On the live site, 19 December: "tép" (shrimp) had its own list 46th, past the best results the search page looks at.
+// Before it there may be a fish that has that name too.
+test("a list's or a kind of equipment's own name finds its page among the first three", async ({ page, errors }) => {
+  test.slow()
+  for (const path of ['/thiet-bi/thuc-an/', '/nhom/shrimp/']) {
+    await page.goto(path)
+    const name = (await page.locator('h1').textContent())!.trim()
+    const hits = await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent(name)}`, 1)
+    expect(hits.slice(0, 3).map(h => h.href), `the first results for "${name}"`).toContain(path)
+  }
+  expect(errors).toEqual([])
+})
+
 test('a site search by scientific name finds the species first', async ({ page }) => {
   const hits = await siteSearch(page, '/tim-kiem/?q=Paracheirodon+axelrodi', 1)
   expect(hits[0]?.href).toBe('/ca/ca-neon-vua/')
