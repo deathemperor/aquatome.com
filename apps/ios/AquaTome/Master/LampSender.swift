@@ -24,6 +24,15 @@ enum LampRadio {
     #endif
     return .seconds(2)
   }()
+  /// How long a command waits for Bluetooth to say its broadcast started: a minute, since iOS may be asking whether
+  /// AquaTome may use it. `-lamp-answer <seconds>` in a debug build.
+  nonisolated static let answer: Duration = {
+    #if DEBUG
+    let args = ProcessInfo.processInfo.arguments
+    if let i = args.firstIndex(of: "-lamp-answer"), i + 1 < args.count, let s = Double(args[i + 1]) { return .seconds(s) }
+    #endif
+    return .seconds(60)
+  }()
   /// Who broadcasts now. A stop from another (the card's three seconds ending after the button took over) is ignored.
   private static var holder: ObjectIdentifier?
   /// When the last broadcast ended, the card's or the button's: the next, either's, waits the gap after it. Kept here,
@@ -164,9 +173,18 @@ final class LampSender {
         return .failed
       }
       asked.append(r.id)
+      // One Bluetooth never answers is stopped, as the card's is, and told it didn't go or may have: every command after
+      // it waits for this one's turn to end.
+      let late = Task {
+        try? await Task.sleep(for: LampRadio.answer)
+        if !Task.isCancelled { LampRadio.stop(by: self) }
+      }
       // Answered once: when the broadcast started, or why not.
       let started: LampAirError? = await withCheckedContinuation { done in
-        LampRadio.start(r.uuids, by: self, allowed: allowed) { done.resume(returning: $0) }
+        LampRadio.start(r.uuids, by: self, allowed: allowed) {
+          late.cancel()
+          done.resume(returning: $0)
+        }
       }
       if let started {
         if started == .cut { cut.append(r.id) }

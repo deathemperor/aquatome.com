@@ -165,7 +165,7 @@ MASTER_LAMP = ['MasterFlowTests/' + t for t in (
 LAMP_TURNS = 'ChatFlowTests/testTheLampsCommandsGoOneAtATime'
 CHAT_SWITCH = ['ChatFlowTests/' + t for t in (
     'testASwitchTheChatOffersGoesOnceConfirmedAndSaysWhatTheDeviceDid', 'testASwitchNotKnownToHaveArrivedSaysSo',
-    'testNoCardForASwitchTheReadersRecordsDontHold')] + [LAMP_TURNS]
+    'testNoCardForASwitchTheReadersRecordsDontHold', 'testALampCommandNeverAnsweredLetsTheNextGo')] + [LAMP_TURNS]
 # The tanks tab: a tank's own flows, its plugs section and its hint that opens the Tài khoản sheet (where the account and
 # the posters blocked are, not here), a page's links and the handbook's tools that open it, and the lights kept on a tank.
 TANKS_TAB = ['TanksFlowTests', 'TankLifeFlowTests', 'TankCheckFlowTests', 'AccountFlowTests', 'PlugFlowTests',

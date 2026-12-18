@@ -1361,6 +1361,24 @@ final class ChatFlowTests: XCTestCase {
     }
   }
 
+  /// A command Bluetooth took and never answers is given up, and says it may have gone: the next one goes. Waited for
+  /// without end, it kept every later one from the lamp, the master button's and Đèn's too.
+  func testALampCommandNeverAnsweredLetsTheNextGo() {
+    let app = switchChat([offer("lamp", 4, on: false), offer("lamp", 4, on: true)], "-fake-lamp-silent", "1", "-lamp-answer", "3")
+    let confirm = app.buttons["chat-switch-confirm"]
+    askForSwitch(app, 1)
+    XCTAssertTrue(card(app, says: "Tắt đèn bể?"), "no card")
+    reveal(app, confirm)
+    confirm.tap()
+    XCTAssertTrue(card(app, says: "Chưa rõ đèn đã nhận lệnh chưa", timeout: 40), "still waiting for Bluetooth")
+    askForSwitch(app, 2)
+    XCTAssertTrue(card(app, says: "Bật đèn bể?"), "no card")
+    reveal(app, confirm)
+    confirm.tap()
+    XCTAssertTrue(card(app, says: "Đã gửi lệnh bật đèn. Kiểm tra đèn tại bể.", timeout: 40), "the next command never went")
+    XCTAssertEqual(element(app, "lamp-starts").label, "2")
+  }
+
   /// No card for a switch the reader's own records don't hold, whatever the answer offers: CO2 on, a heater called a fan, an
   /// outlet that isn't there. None in a fish's chat, which can't confirm one.
   func testNoCardForASwitchTheReadersRecordsDontHold() {
