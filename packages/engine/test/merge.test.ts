@@ -141,6 +141,11 @@ test('a source read again keeps a local note and a body fixed by hand; without t
   const vi = { slug: 'tao-lam', name: 'Tảo lam', altNames: [], sections: {}, body: '<p>người sửa</p>', quality: { score: 1, indexable: true }, localNote, refs }
   const again = (bodyFixed: boolean) => writeGuide(page({ kind: 'guide', sections: [], guide: { kind: 'setup', viTitle: 'Tảo lam', viBody: '<p>dịch lại</p>' } }), { source: 'aquariumcoop', url: 'https://www.aquariumcoop.com/blogs/aquarium/bga', now: '2026-11-07', takenSlugs: new Set(), existing: { vi: { ...vi, ...(bodyFixed ? { bodyFixed } : {}) } } })
   expect(again(true)?.vi).toMatchObject({ body: '<p>người sửa</p>', bodyFixed: true, localNote, refs })
+  // The new translation's score is of a text thrown away: it takes no hand-fixed guide out of search.
+  const low = { score: 0.5, indexable: false }
+  const scored = (bodyFixed: boolean) => writeGuide(page({ kind: 'guide', sections: [], guide: { kind: 'setup', viTitle: 'Tảo lam', viBody: '<p>dịch lại</p>' } }), { source: 'aquariumcoop', url: 'https://www.aquariumcoop.com/blogs/aquarium/bga', now: '2026-11-07', takenSlugs: new Set(), quality: low, existing: { vi: { ...vi, ...(bodyFixed ? { bodyFixed } : {}) } } })?.vi.quality
+  expect(scored(true)).toEqual(vi.quality)
+  expect(scored(false)).toEqual(low)
   expect(again(false)?.vi).toMatchObject({ body: '<p>dịch lại</p>', localNote })
   expect(again(false)?.vi.refs).toBeUndefined()
 })

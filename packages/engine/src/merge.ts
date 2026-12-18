@@ -170,7 +170,9 @@ export function writeGuide(page: ProcessedPage, ctx: Ctx & { existing?: { entity
   // A body fixed by hand, the pages it cites and a note for local readers stay too.
   const fixed = prev?.vi?.bodyFixed ? prev.vi.body : undefined
   return { entity, vi: {
-    slug: prev?.vi?.slug ?? pickSlug(name, ctx.source, ctx.takenSlugs), name, altNames: [], sections: {}, body: fixed ?? fixFirst(name, page.guide.kind, page.guide.viBody), quality: ctx.quality ?? DEFAULT_QUALITY,
+    slug: prev?.vi?.slug ?? pickSlug(name, ctx.source, ctx.takenSlugs), name, altNames: [], sections: {}, body: fixed ?? fixFirst(name, page.guide.kind, page.guide.viBody),
+    // The score is the new translation's. A body fixed by hand stays, so its guide keeps its own (as youtube.ts).
+    quality: prev?.vi?.bodyFixed && prev.vi.quality ? prev.vi.quality : ctx.quality ?? DEFAULT_QUALITY,
     ...(prev?.vi?.nameFixed ? { nameFixed: true } : {}), ...(prev?.vi?.redirectFrom ? { redirectFrom: prev.vi.redirectFrom } : {}),
     ...(prev?.vi?.bodyFixed ? { bodyFixed: true, ...(prev.vi.refs ? { refs: prev.vi.refs } : {}) } : {}), ...(prev?.vi?.localNote ? { localNote: prev.vi.localNote } : {}),
   } }

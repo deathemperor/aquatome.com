@@ -4,11 +4,13 @@ import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import type { Llm } from '../src/claude'
 import { writeForReader } from '../src/for-reader'
-import { MAINS, withMains } from '../src/mains'
+import { MAINS, mainsSteps, withMains } from '../src/mains'
 import { processPage } from '../src/process'
-import { reviewTranslation } from '../src/quality'
+import { reviewRewrite, reviewTranslation } from '../src/quality'
 import { checkGuide, localizeTopic, makeTopic } from '../src/topics'
+import { rewriteVi, VI_WRITE } from '../src/vi-rewrite'
 import { fixDraft, reviewDraft, writeDraft, type Draft, type VideoMeta } from '../src/youtube'
+import oldSteps from './mains-old-steps.json'
 
 // Two guides taught a stranger to wire 220 V beside a tank (the chief of staff, 18 Dec 2026). Every writer of a guide is
 // told not to, and every reviewer that holds a guide to its source is told the missing steps are right.
@@ -40,12 +42,15 @@ test('every writer of a guide is told never to say how to wire mains power', asy
   expect(await asked(llm => writeForReader({ llm }, 'g', 'cut the cord'), 2)).toContain(MAINS.vi)
   expect(await asked(llm => processPage(llm, { source: 'aquariumcoop', url: 'https://example.org', title: 'x', outline: 'x', glossary: [] }))).toContain(MAINS.en)
   expect(await asked(llm => localizeTopic(root, llm, 'aquatome-x', 'id'))).toContain(MAINS.en)
+  // Every translated guide goes through this one after its translation, against the English that has the steps.
+  expect(await asked(llm => rewriteVi(llm, [{ id: 'body', en: 'Cut the cord.', vi: 'Nhờ thợ điện.' }], VI_WRITE))).toContain(MAINS.vi)
   expect(await asked(llm => makeTopic(root, { research: (async () => facts) as unknown as Llm, llm }, { topic: 'Châm nước', kind: 'setup' }))).toContain(MAINS.vi)
 })
 
 test('a reviewer holding a guide to its source takes the left-out wiring as right, and steps that are there as a fault', async () => {
   expect(await asked(llm => reviewDraft(llm, 'cut the cord', draft))).toContain(MAINS.review)
   expect(await asked(llm => reviewTranslation(llm, [{ en: 'Cut the cord.', vi: 'Nhờ thợ điện.' }]))).toContain(MAINS.review)
+  expect(await asked(llm => reviewRewrite(llm, [{ before: 'Cắt dây bơm.', after: 'Nhờ thợ điện.' }]))).toContain(MAINS.review)
   expect(await asked(llm => writeForReader({ llm }, 'g', 'cut the cord'), 4)).toContain(MAINS.review)
   expect(await asked(llm => checkGuide(llm, 'Vietnamese', {}, guide))).toContain(MAINS.review)
   expect(await asked(llm => checkGuide(llm, 'Thai', {}, guide))).toContain(MAINS.review)
@@ -53,10 +58,91 @@ test('a reviewer holding a guide to its source takes the left-out wiring as righ
 
 test('the rule keeps the advice that protects a reader, a breaker against shocks and a drip loop, and low-voltage wires', () => {
   for (const word of ['chống giật', 'vòng võng', '12 V']) expect(MAINS.vi).toContain(word)
-  for (const rule of [MAINS.en, MAINS.review]) for (const word of ['residual-current breaker', 'drip loop', 'ow-voltage wires']) expect(rule).toContain(word)
+  for (const rule of [MAINS.en, MAINS.review]) for (const word of ['residual-current breaker', 'drip loop', 'low-voltage wires', '12 V or 24 V', 'impeller|maker\'s manual']) expect(rule).toMatch(new RegExp(word))
+})
+
+test('the rule names what counts and says what stands in its place: 220 V, an electrician, the diagram on the unit', () => {
+  for (const word of ['220 V', 'thợ điện', 'sơ đồ in trên máy', 'nối, cắt, tuốt, nối dài hay dời', 'tivi, bộ nguồn, chấn lưu']) expect(MAINS.vi).toContain(word)
+  for (const rule of [MAINS.en, MAINS.review]) for (const word of ['220 V side by the diagram printed on the unit', 'electrician', 'a television, a power supply, a light\'s ballast']) expect(rule).toContain(word)
 })
 
 test('a prompt that lost its place for the rule stops the step', () => {
   expect(() => withMains('Write a guide.')).toThrow('mains power')
   expect(withMains('- {{MAINS_VI}}')).toBe(`- ${MAINS.vi}`)
+})
+
+// The texts of ten guides as they were before 18 Dec 2026's three cuts, the sentences that had a reader wire 220 V or open a
+// television. Each guide is found by its own sentences, so a text like it is too.
+test.each(Object.entries(oldSteps))('the old text of %s is found', (_id, lines) => {
+  expect(lines.length).toBeGreaterThan(0)
+  for (const line of lines) expect(mainsSteps(line, 'vi'), line).toEqual([line])
+})
+
+test.each([
+  ['vi', 'Cắt đôi dây nguồn rồi tuốt vỏ hai đầu.'],
+  ['vi', 'Nối dây nóng vào chân relay.'],
+  ['vi', 'Đấu dây đèn vào phích cắm mới.'],
+  ['vi', 'Dời ổ cắm xuống thấp, ra khỏi chỗ đặt bể.'],
+  ['vi', 'Mở vỏ bộ nguồn để lấy dây ra.'],
+  ['vi', 'Tháo tivi ra rồi cạy mặt kính trước.'],
+  ['vi', 'Tháo chấn lưu cũ, gắn vào chân đế.'],
+  ['id', 'Potong kabel pompa lalu pasang kembali stekernya.'],
+  ['id', 'Sambungkan kabel fase ke relay.'],
+  ['id', 'Hubungkan ujung kabel netral ke stopkontak.'],
+  ['id', 'Pindahkan stopkontak ke bawah.'],
+  ['id', 'Buka casing adaptor untuk mengambil kabelnya.'],
+  ['id', 'Bongkar TV lama.'],
+  ['ms', 'Potong kabel pam dan pasang semula palam.'],
+  ['ms', 'Sambungkan wayar hidup ke geganti.'],
+  ['ms', 'Alihkan soket ke bawah.'],
+  ['ms', 'Buka penutup bekalan kuasa untuk mengambil wayarnya.'],
+  ['ms', 'Leraikan TV lama.'],
+  ['th', 'ตัดสายไฟแล้วต่อใหม่'],
+  ['th', 'ต่อสายเข้ากับขั้วปลั๊ก'],
+  ['th', 'ย้ายเต้ารับลงมาด้านล่าง'],
+  ['th', 'เปิดฝาหลังทีวี'],
+  ['th', 'แกะอะแดปเตอร์ออกมา'],
+] as const)('a step on mains power, in %s: %s', (lang, line) => {
+  expect(mainsSteps(line, lang)).toEqual([line])
+})
+
+test.each([
+  // Plugging in and unplugging, setting a timer or a controller.
+  ['vi', 'Cắm bơm vào ổ cắm hẹn giờ, đặt 8 tiếng mỗi ngày.'],
+  ['vi', 'Cắm phích của bơm vào bộ điều khiển rồi chỉnh nhiệt độ.'],
+  ['id', 'Hubungkan pompa ke stopkontak, lalu atur timernya.'],
+  ['id', 'Hubungkan kabel listrik ke stopkontak.'],
+  ['id', 'Pasang stopkontak sambungan di tempat kering.'],
+  ['ms', 'Sambung plag pam ke soket pemasa.'],
+  ['ms', 'Sambungkan kabel pam ke soket.'],
+  ['ms', 'Cabut plag sebelum memasukkan tangan ke dalam air.'],
+  ['th', 'เสียบปลั๊กปั๊มเข้ากับเต้ารับแบบตั้งเวลา'],
+  ['th', 'ถอดปลั๊กก่อนเอามือลงน้ำ'],
+  // Safety lines, a drip loop, a breaker an electrician fits.
+  ['vi', 'Ngắt cầu dao trước, rồi mới lau chỗ ướt.'],
+  ['vi', 'Rút phích trước khi thò tay vào nước.'],
+  ['vi', 'Chừa một vòng võng cho dây nguồn thấp hơn ổ cắm.'],
+  ['vi', 'Nhờ thợ điện đấu phần 220 V theo sơ đồ in trên máy.'],
+  ['vi', 'Đừng cắt dây bơm.'],
+  ['id', 'Jangan memotong kabel pompa.'],
+  ['id', 'Minta tukang listrik menyambung kabel fase ke relay.'],
+  ['ms', 'Jangan potong kabel pam.'],
+  ['ms', 'Minta juruelektrik menyambung wayar hidup ke geganti.'],
+  ['th', 'ห้ามตัดสายไฟ'],
+  ['th', 'ให้ช่างไฟต่อสายเข้ากับขั้วปลั๊ก'],
+  // The low side of a factory-made supply.
+  ['vi', 'Cắt dây quạt 12 V rồi nối vào đầu ra của adapter.'],
+  ['vi', 'Nối dây đèn LED 24 V với bộ dimmer.'],
+  ['id', 'Sambungkan kabel lampu LED 12 V ke adaptor.'],
+  ['th', 'ต่อสายพัดลม 12 V เข้ากับอะแดปเตอร์'],
+  // Cleaning a device as its manual says.
+  ['vi', 'Mở nắp lọc, lấy cánh quạt bơm ra chùi sạch rồi lắp lại.'],
+  ['vi', 'Tháo ống và đầu hút của lọc thùng ra rửa.'],
+  ['id', 'Buka tutup filter, keluarkan impeller, lalu bersihkan.'],
+  ['ms', 'Buka penutup penapis, keluarkan impeller dan bersihkan.'],
+  ['th', 'เปิดฝากรอง ถอดใบพัดออกมาล้าง'],
+  // Turning a television on isn't opening it.
+  ['vi', 'Mở tivi to thì cá dễ giật mình.'],
+] as const)('not a step on mains power, in %s: %s', (lang, line) => {
+  expect(mainsSteps(line, lang)).toEqual([])
 })

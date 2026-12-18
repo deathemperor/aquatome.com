@@ -488,7 +488,7 @@ function localFacts(researched: TopicFacts, entity: GuideEntity) {
 /**
  * A guide on the site checked against its facts again as it is, nothing rewritten (review-backfill.ts), after the
  * checker's prompt changed. It reads the facts its writer had, and the check's score is the guide's, so a guide the old
- * prompt marked down is indexed once it passes.
+ * prompt marked down is indexed once it passes. A body a person fixed can say what its facts don't, so its score never falls.
  */
 export async function recheckTopic(root: string, llm: Llm, id: string, lang: 'vi' | TargetLang): Promise<Grounded> {
   const dir = join(root, 'content/guides', id)
@@ -502,7 +502,7 @@ export async function recheckTopic(root: string, llm: Llm, id: string, lang: 'vi
   const cited = entity.refs && new Set(entity.refs.map(r => r.url))
   const { facts, sources } = lang !== 'vi' ? localFacts(researched, entity) : viFacts(cited ? { ...researched, sources: researched.sources.map(x => (cited.has(x.url) ? x : { ...x, url: '' })) } : researched)
   const r = await checkGuide(llm, lang === 'vi' ? 'Vietnamese' : TARGETS[lang].lang, { topic: vi.name, kind: entity.kind, sources, facts }, { name: t.name, summary: t.summary ?? [], body: t.body ?? '', faq: t.faq ?? [] })
-  await writeFile(join(dir, `${lang}.json`), `${JSON.stringify({ ...t, quality: { ...t.quality, score: r.score, indexable: r.score >= QUALITY_THRESHOLD } }, null, 2)}\n`)
+  await writeFile(join(dir, `${lang}.json`), `${JSON.stringify({ ...t, quality: t.bodyFixed && r.score < (t.quality?.score ?? 0) ? t.quality : { ...t.quality, score: r.score, indexable: r.score >= QUALITY_THRESHOLD } }, null, 2)}\n`)
   return r
 }
 
@@ -632,8 +632,10 @@ export async function makeTopic(root: string, d: { research: Llm; llm: Llm }, a:
   const prevVi = JSON.parse(await readFile(join(dir, 'vi.json'), 'utf8').catch(() => 'null')) as Translation | null
   const vi = TranslationSchema.parse(metricPage({
     slug, name, altNames: [], sections: {}, body: prevVi?.bodyFixed ? prevVi.body : sanitizeHtml(w.body), ...plainParts(w.summary, w.faq),
+    // A body fixed by hand keeps its summary, the body in short, and its score: the new draft's is of a text thrown away (as youtube.ts).
+    ...(prevVi?.bodyFixed && prevVi.summary?.length ? { summary: prevVi.summary } : {}),
     ...(prevVi?.faqFixed ? { faq: prevVi.faq } : {}),
-    quality: { score: review.score, indexable: review.score >= QUALITY_THRESHOLD },
+    quality: prevVi?.bodyFixed && prevVi.quality ? prevVi.quality : { score: review.score, indexable: review.score >= QUALITY_THRESHOLD },
     ...(prevVi?.localNote ? { localNote: prevVi.localNote } : {}),
     ...(prevVi?.bodyFixed ? { bodyFixed: true } : {}),
     ...(prevVi?.faqFixed ? { faqFixed: true } : {}),
@@ -685,7 +687,7 @@ export async function localizeTopic(root: string, llm: Llm, id: string, lang: Ta
     // of them kept (Astra's read).
     const prev = JSON.parse(await readFile(file, 'utf8').catch(() => 'null')) as Translation | null
     const said = (x: Written) => {
-      const text = savedText({ ...x, ...(prev?.bodyFixed ? { body: '' } : {}), ...(prev?.faqFixed ? { faq: [] } : {}) })
+      const text = savedText({ ...x, ...(prev?.bodyFixed ? { body: '', ...(prev.summary?.length ? { summary: [] } : {}) } : {}), ...(prev?.faqFixed ? { faq: [] } : {}) })
       return { seasons: foreignSeasons(text, lang), numbers: sourceNumbers(text) }
     }
     const found = said(w)
@@ -719,8 +721,9 @@ export async function localizeTopic(root: string, llm: Llm, id: string, lang: Ta
     const parts = plainParts(w.summary, w.faq)
     const t = TranslationSchema.parse(metricPage({
       slug, name, altNames: [], sections: {}, body: prev?.bodyFixed ? prev.body : sanitizeHtml(w.body), ...parts,
+      ...(prev?.bodyFixed && prev.summary?.length ? { summary: prev.summary } : {}),
       ...(prev?.faqFixed ? { faq: prev.faq } : {}),
-      refs, quality: { score: review.score, indexable: review.score >= QUALITY_THRESHOLD },
+      refs, quality: prev?.bodyFixed && prev.quality ? prev.quality : { score: review.score, indexable: review.score >= QUALITY_THRESHOLD },
       ...(prev?.bodyFixed ? { bodyFixed: true } : {}),
       ...(prev?.faqFixed ? { faqFixed: true } : {}),
     }, lang))
