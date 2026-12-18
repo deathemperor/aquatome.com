@@ -61,3 +61,29 @@ test('the fixture\'s boxed fish: each tile and head framed as the rule decides, 
   expect((await head(page, 'ca-phuong-hoang')).pos).toBe(phone ? '50% 50%' : '0% 50%')
   expect(await head(page, 'ca-dia')).toMatchObject({ fit: 'cover', pos: '50% 0%' })
 })
+
+// The photo row's thumbnails were cropped at their middle whatever the photo: of 5,254 whose fish is boxed, 1,198 cut it,
+// on 685 pages (18 December). They take the tile's own rule.
+test('a photo row\'s thumbnail keeps the whole fish: the crop moved onto it, or the photo whole in the thumbnail\'s shape', async ({ page, errors }) => {
+  test.skip(LIVE, 'reads the fixture\'s box record')
+  await page.goto('/ca/ca-la-han/')
+  const thumb = (photo: string) => page.locator('section.strip li a').filter({ has: page.locator(`img[src*="${photo}.jpg"]`) })
+  // 2:1, the fish nearly its whole width: the photo whole, on itself blurred.
+  const long = thumb('Breed4').locator('img')
+  await expect(long).toHaveCount(2)
+  expect(await shownWhole(long.first()), 'the fish is cut').toBe(true)
+  await expect(long.last()).toHaveAttribute('aria-hidden', 'true')
+  expect(await long.last().evaluate(i => getComputedStyle(i).filter)).toContain('blur')
+  // 2:1, the fish at its left: the crop moves there.
+  expect(await style(thumb('Breed5').locator('img'))).toMatchObject({ fit: 'cover', pos: '0% 50%' })
+  // 3:2, the fish its whole width: whole on the mat, strips too thin for the blur.
+  await expect(thumb('Breed6').locator('img')).toHaveCount(1)
+  expect(await shownWhole(thumb('Breed6').locator('img')), 'the fish is cut').toBe(true)
+  // One with no box: centred, as before. The row stays even.
+  expect(await style(thumb('Breed2').locator('img'))).toMatchObject({ fit: 'cover', pos: '50% 50%' })
+  for (const a of await page.locator('section.strip li a').all()) {
+    const b = (await a.boundingBox())!
+    expect(Math.abs(b.width / b.height - 4 / 3), 'a thumbnail out of the row\'s shape').toBeLessThan(0.02)
+  }
+  expect(errors).toEqual([])
+})
