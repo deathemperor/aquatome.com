@@ -114,10 +114,13 @@ extension TankStore {
                                    now: Date = Date()) throws -> [Device] {
     let known = lights.compactMap { weekAquaLight(address: $0.address) }
     let tankId = try known.first?.tankId ?? ensureTank(name: tankName, now: now).id
+    // A group is saved at one instant: each new light 2 ms after the one before it, so it's listed in the order it was found.
+    var at = now
     return try lights.map { l in
       if let d = weekAquaLight(address: l.address) { return d }
-      var d = try addDevice(tankId: tankId, kind: "light", brand: weekAquaBrand, model: model, bleName: l.bleName, now: now)
-      try updateDevice(d.id, now: now) { $0.json["bleAddress"] = .string(l.address.uppercased()) }
+      var d = try addDevice(tankId: tankId, kind: "light", brand: weekAquaBrand, model: model, bleName: l.bleName, now: at)
+      try updateDevice(d.id, now: at) { $0.json["bleAddress"] = .string(l.address.uppercased()) }
+      at += 0.002
       d = device(d.id) ?? d
       return d
     }
