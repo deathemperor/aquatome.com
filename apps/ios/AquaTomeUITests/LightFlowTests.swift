@@ -1163,8 +1163,9 @@ final class LightFlowTests: XCTestCase {
     XCTAssertFalse(row.label.contains("Cam"), "an older send called the last")
     app.terminate()
 
-    // The owner's too, at the largest text, where the master button's card fills the screen above it. Bluetooth off now.
-    app = launch(any + ["-fake-owner", "ui-apple", "-fake-lamp-off", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"],
+    // The owner's too, at the largest text, where the master button's card fills the screen above it. Bluetooth off now. The
+    // app keeps that this account isn't the owner's (OwnerAccess.notOwner): overridden, so it asks again.
+    app = launch(any + ["-fake-owner", "ui-apple", "-owner.notOwner", "no one", "-fake-lamp-off", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"],
                  reset: false)
     XCTAssertTrue(element(app, "master-create").waitForExistence(timeout: 20), "not the owner")
     app.openTab("Bể của tôi")
