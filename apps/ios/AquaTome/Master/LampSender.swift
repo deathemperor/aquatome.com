@@ -125,6 +125,9 @@ final class LampSender {
   /// `-lamp-colour-wait <seconds>`: a colour waits that much longer after "on", so a flow can sign out between them.
   private static let colourWait = ProcessInfo.processInfo.arguments.firstIndex(of: "-lamp-colour-wait")
     .flatMap { i in ProcessInfo.processInfo.arguments.dropFirst(i + 1).first.flatMap(TimeInterval.init) }
+  /// `-lamp-colour-held` with `-test-gates`: a colour waits after "on" until the test opens `lamp-colour`, so a flow
+  /// can sign out between them without racing a slow runner.
+  private static let colourHeld = ProcessInfo.processInfo.arguments.contains("-lamp-colour-held")
   #endif
 
   /// Nil when every recording went out; why not otherwise (then the rest aren't sent). `allowed` is asked before each
@@ -141,6 +144,7 @@ final class LampSender {
         await LampRadio.gapPassed()
       }
       #if DEBUG
+      if i > 0, Self.colourHeld, !TestGate.isOpen("lamp-colour") { try? await TestGate.wait("lamp-colour", or: .zero) }
       if i > 0, let wait = Self.colourWait { try? await Task.sleep(for: .seconds(wait)) }
       #endif
       guard allowed() else {

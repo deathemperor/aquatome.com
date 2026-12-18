@@ -473,6 +473,24 @@ test('a species\' tank search is the card\'s minimum tank as shops sell it, neve
   expect((await sweep(root)).tanks).toEqual([])
 })
 
+test('a heading given to one source loses its line once that source has no part there, so the check on the lines never stops a cycle', async () => {
+  // 18 Dec 2026: 78 pages' water went to Seriously Fish alone. A later read of it without that part, or a cut to one line,
+  // would have left a line naming a part that isn't there.
+  const root = await store()
+  const file = join(root, 'content/one-voice.json')
+  const voices = {
+    'corydoras-adolfoi': { habitat: 'seriouslyfish', waterConditions: 'seriouslyfish' },
+    'gymnocorymbus-ternetzi': { waterConditions: 'seriouslyfish' },
+    'folded-away': { habitat: 'seriouslyfish' },
+    'channa-africana': { aquariumSize: false },
+  }
+  await writeFile(file, JSON.stringify(voices, null, 2))
+  const r = await sweep(root)
+  expect(JSON.parse(await readFile(file, 'utf8'))).toEqual({ 'corydoras-adolfoi': { habitat: 'seriouslyfish' }, 'channa-africana': { aquariumSize: false } })
+  expect(r.voices).toEqual(['corydoras-adolfoi: waterConditions (seriouslyfish)', 'gymnocorymbus-ternetzi: waterConditions (seriouslyfish)', 'folded-away: habitat (seriouslyfish)'])
+  expect((await sweep(root)).voices).toEqual([])
+})
+
 test('a shop\'s own talk and a page about one variety leave a species page, in every language; never all a page has', async () => {
   // The betta's page (design critique 2026-11-06): BW Aquatics' Copper Alien product page gave it a quick fact about the
   // hybrid, the shop's note on picking fish for its customers, and card figures; Aquarium Glaser its stock-list line.
