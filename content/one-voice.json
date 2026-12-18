@@ -1,6 +1,7 @@
 {
   "astronotus-ocellatus": {
-    "aquariumSize": "seriouslyfish"
+    "aquariumSize": "seriouslyfish",
+    "waterConditions": "seriouslyfish"
   },
   "barboides-gracilis": {
     "aquariumSize": "seriouslyfish"
@@ -9,37 +10,44 @@
     "aquariumSize": "seriouslyfish"
   },
   "betta-brownorum": {
-    "aquariumSize": "seriouslyfish"
+    "aquariumSize": "seriouslyfish",
+    "waterConditions": "seriouslyfish"
   },
   "betta-burdigala": {
-    "aquariumSize": "seriouslyfish"
+    "aquariumSize": "seriouslyfish",
+    "waterConditions": "seriouslyfish"
   },
   "betta-channoides": {
     "aquariumSize": "seriouslyfish"
   },
   "betta-hendra": {
-    "aquariumSize": "seriouslyfish"
+    "aquariumSize": "seriouslyfish",
+    "waterConditions": "seriouslyfish"
   },
   "betta-livida": {
-    "aquariumSize": "seriouslyfish"
+    "aquariumSize": "seriouslyfish",
+    "waterConditions": "seriouslyfish"
   },
   "betta-mahachaiensis": {
     "waterConditions": "seriouslyfish"
   },
   "betta-miniopinna": {
-    "aquariumSize": "seriouslyfish"
+    "aquariumSize": "seriouslyfish",
+    "waterConditions": "seriouslyfish"
   },
   "betta-persephone": {
     "aquariumSize": "seriouslyfish"
   },
   "betta-rutilans": {
-    "aquariumSize": "seriouslyfish"
+    "aquariumSize": "seriouslyfish",
+    "waterConditions": "seriouslyfish"
   },
   "betta-splendens": {
     "aquariumSize": "seriouslyfish"
   },
   "betta-uberis": {
-    "aquariumSize": "seriouslyfish"
+    "aquariumSize": "seriouslyfish",
+    "waterConditions": "seriouslyfish"
   },
   "boraras-brigittae": {
     "aquariumSize": "seriouslyfish"
@@ -48,7 +56,8 @@
     "aquariumSize": "seriouslyfish"
   },
   "chromobotia-macracanthus": {
-    "aquariumSize": "seriouslyfish"
+    "aquariumSize": "seriouslyfish",
+    "waterConditions": "seriouslyfish"
   },
   "corydoras-loxozonus": {
     "waterConditions": "seriouslyfish"
@@ -84,7 +93,8 @@
     "aquariumSize": false
   },
   "parosphromenus-ornaticauda": {
-    "aquariumSize": "seriouslyfish"
+    "aquariumSize": "seriouslyfish",
+    "waterConditions": "seriouslyfish"
   },
   "pseudomugil-furcatus": {
     "aquariumSize": "seriouslyfish",
@@ -101,5 +111,227 @@
   },
   "mesonauta-insignis": {
     "quickFacts": "seriouslyfish"
+  },
+  "ancistrus-claro": {
+    "waterConditions": "seriouslyfish"
+  },
+  "apistogramma-cinilabra": {
+    "waterConditions": "seriouslyfish"
+  },
+  "apteronotus-albifrons": {
+    "waterConditions": "seriouslyfish"
+  },
+  "ariopsis-seemanni": {
+    "waterConditions": "seriouslyfish"
+  },
+  "bagrichthys-obscurus": {
+    "waterConditions": "seriouslyfish"
+  },
+  "baryancistrus-beggini": {
+    "waterConditions": "seriouslyfish"
+  },
+  "betta-balunga": {
+    "waterConditions": "seriouslyfish"
+  },
+  "boraras-maculatus": {
+    "waterConditions": "seriouslyfish"
+  },
+  "boraras-merah": {
+    "waterConditions": "seriouslyfish"
+  },
+  "boraras-micros": {
+    "waterConditions": "seriouslyfish"
+  },
+  "boraras-urophthalmoides": {
+    "waterConditions": "seriouslyfish"
+  },
+  "brachyplatystoma-platynemum": {
+    "waterConditions": "seriouslyfish"
+  },
+  "brachyrhamdia-meesi": {
+    "waterConditions": "seriouslyfish"
+  },
+  "brachyrhamdia-rambarrani": {
+    "waterConditions": "seriouslyfish"
+  },
+  "brevibora-dorsiocellata": {
+    "waterConditions": "seriouslyfish"
+  },
+  "brochis-multiradiatus": {
+    "waterConditions": "seriouslyfish"
+  },
+  "chela-cachius": {
+    "waterConditions": "seriouslyfish"
+  },
+  "chitala-ornata": {
+    "waterConditions": "seriouslyfish"
+  },
+  "cichla-temensis": {
+    "waterConditions": "seriouslyfish"
+  },
+  "clypeobarbus-congicus": {
+    "waterConditions": "seriouslyfish"
+  },
+  "colomesus-asellus": {
+    "waterConditions": "seriouslyfish"
+  },
+  "corydoras-carlae": {
+    "waterConditions": "seriouslyfish"
+  },
+  "corydoras-fowleri": {
+    "waterConditions": "seriouslyfish"
+  },
+  "corydoras-similis": {
+    "waterConditions": "seriouslyfish"
+  },
+  "corydoras-sodalis": {
+    "waterConditions": "seriouslyfish"
+  },
+  "ctenochromis-polli": {
+    "waterConditions": "seriouslyfish"
+  },
+  "ctenopoma-kingsleyae": {
+    "waterConditions": "seriouslyfish"
+  },
+  "cyclocheilichthys-janthochir": {
+    "waterConditions": "seriouslyfish"
+  },
+  "cyprichromis-leptosoma": {
+    "waterConditions": "seriouslyfish"
+  },
+  "dario-dario": {
+    "waterConditions": "seriouslyfish"
+  },
+  "desmopuntius-hexazona": {
+    "waterConditions": "seriouslyfish"
+  },
+  "enteromius-jae": {
+    "waterConditions": "seriouslyfish"
+  },
+  "farlowella-vittata": {
+    "waterConditions": "seriouslyfish"
+  },
+  "hydrolycus-scomberoides": {
+    "waterConditions": "seriouslyfish"
+  },
+  "hyphessobrycon-herbertaxelrodi": {
+    "waterConditions": "seriouslyfish"
+  },
+  "hypostomus-regani": {
+    "waterConditions": "seriouslyfish"
+  },
+  "hypseleotris-compressa": {
+    "waterConditions": "seriouslyfish"
+  },
+  "hypsophrys-nicaraguensis": {
+    "waterConditions": "seriouslyfish"
+  },
+  "indostomus-paradoxus": {
+    "waterConditions": "seriouslyfish"
+  },
+  "kryptopterus-cryptopterus": {
+    "waterConditions": "seriouslyfish"
+  },
+  "lamprologus-signatus": {
+    "waterConditions": "seriouslyfish"
+  },
+  "laubuka-dadiburjori": {
+    "waterConditions": "seriouslyfish"
+  },
+  "lepidocephalichthys-guntea": {
+    "waterConditions": "seriouslyfish"
+  },
+  "megalechis-thoracata": {
+    "waterConditions": "seriouslyfish"
+  },
+  "megalodoras-uranoscopus": {
+    "waterConditions": "seriouslyfish"
+  },
+  "microdevario-kubotai": {
+    "waterConditions": "seriouslyfish"
+  },
+  "microsynodontis-batesii": {
+    "waterConditions": "seriouslyfish"
+  },
+  "nannostomus-beckfordi": {
+    "waterConditions": "seriouslyfish"
+  },
+  "nannostomus-espei": {
+    "waterConditions": "seriouslyfish"
+  },
+  "nannostomus-mortenthaleri": {
+    "waterConditions": "seriouslyfish"
+  },
+  "neoheterandria-elegans": {
+    "waterConditions": "seriouslyfish"
+  },
+  "pachypanchax-sakaramyi": {
+    "waterConditions": "seriouslyfish"
+  },
+  "parosphromenus-anjunganensis": {
+    "waterConditions": "seriouslyfish"
+  },
+  "parosphromenus-linkei": {
+    "waterConditions": "seriouslyfish"
+  },
+  "pethia-stoliczkana": {
+    "waterConditions": "seriouslyfish"
+  },
+  "platydoras-armatulus": {
+    "waterConditions": "seriouslyfish"
+  },
+  "pseudohomaloptera-leonardi": {
+    "waterConditions": "seriouslyfish"
+  },
+  "pseudomystus-siamensis": {
+    "waterConditions": "seriouslyfish"
+  },
+  "pseudotropheus-elongatus": {
+    "waterConditions": "seriouslyfish"
+  },
+  "puntigrus-tetrazona": {
+    "waterConditions": "seriouslyfish"
+  },
+  "rasbosoma-spilocerca": {
+    "waterConditions": "seriouslyfish"
+  },
+  "serrasalmus-brandtii": {
+    "waterConditions": "seriouslyfish"
+  },
+  "sphaerichthys-vaillanti": {
+    "waterConditions": "seriouslyfish"
+  },
+  "squaliforma-emarginata": {
+    "waterConditions": "seriouslyfish"
+  },
+  "steatocranus-tinanti": {
+    "waterConditions": "seriouslyfish"
+  },
+  "stiphodon-semoni": {
+    "waterConditions": "seriouslyfish"
+  },
+  "sundadanio-axelrodi": {
+    "waterConditions": "seriouslyfish"
+  },
+  "synodontis-decorus": {
+    "waterConditions": "seriouslyfish"
+  },
+  "synodontis-eupterus": {
+    "waterConditions": "seriouslyfish"
+  },
+  "synodontis-flavitaeniatus": {
+    "waterConditions": "seriouslyfish"
+  },
+  "synodontis-ocellifer": {
+    "waterConditions": "seriouslyfish"
+  },
+  "tatia-galaxias": {
+    "waterConditions": "seriouslyfish"
+  },
+  "trichogaster-chuna": {
+    "waterConditions": "seriouslyfish"
+  },
+  "trichopodus-leerii": {
+    "waterConditions": "seriouslyfish"
   }
 }
