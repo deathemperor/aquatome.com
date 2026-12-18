@@ -168,10 +168,18 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
     void fetch('/api/v1/wanted', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: u.kind, name: u.name, ...(u.sci ? { sci: u.sci } : {}) }), keepalive: true }).catch(() => {})
   }
 
+  /** A light's maker as it's written: the record keeps its key. */
+  const MAKERS: Record<string, string> = { chihiros: 'Chihiros', weekaqua: 'Week Aqua' }
   function lightHtml(d: Device): string {
+    // A web page can't send to this light, and it keeps no schedule: its row says where it's changed, with nothing to tap
+    // (docs/design/light-any-keeper.md, section 8).
+    if (d.brand === 'loveecology') return `<li class="light">
+        <p class="light-name"><strong>${ct('Đèn Love Ecology')}</strong></p>
+        <p class="hint">${ct('Đổi màu và độ sáng trong ứng dụng AquaTome trên iPhone, ở tab Đèn.')}</p>
+      </li>`
     const active = store.activeSchedule(d) ?? d.schedules?.[0]
     const title = esc(d.nickname ?? d.model ?? ct('Đèn'))
-    const sub = [d.brand === 'chihiros' ? 'Chihiros' : d.brand, d.nickname ? d.model : undefined].filter(Boolean).join(' ')
+    const sub = [d.brand && (MAKERS[d.brand] ?? d.brand), d.nickname ? d.model : undefined].filter(Boolean).join(' ')
     let body = `<p class="hint">${ct('Chưa lưu lịch nào cho đèn này.')}</p>`
     if (active) {
       const p = dayPicture(active, channelsOf(d))
@@ -237,7 +245,8 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
   function render() {
     $('mt-loading').hidden = true
     const tanks = store.liveTanks(db).sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))
-    const devices = store.liveDevices(db)
+    // In the order they were saved, as the app lists them: a light changed since keeps its place.
+    const devices = store.liveDevices(db).sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))
     // The form is kept out of the list while it is redrawn, then put back where it was being used. Moved only when it
     // has to be: moving a focused field drops the cursor.
     if (form.parentElement !== home) home.insertBefore(form, $('mt-loading'))
@@ -513,6 +522,7 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
   :global(.light .day svg) { display: block; width: 100%; height: 3rem; background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--c-rule) calc(25% - 1px) 25%), var(--c-blackwater); border-radius: 4px; }
   :global(.light .ticks) { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--c-ink-faint); font-variant-numeric: tabular-nums; margin-top: 2px; }
   :global(.light .sched) { font-variant-numeric: tabular-nums; }
+  :global(.light .hint) { color: var(--c-ink-faint); }
   :global(.light .meta) { color: var(--c-ink-faint); font-size: var(--step--1); }
   :global(.chips) { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; }
   :global(.chips li) { border: 1px solid var(--c-rule); padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.9rem; background: var(--c-plate); }
