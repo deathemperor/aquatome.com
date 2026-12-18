@@ -423,6 +423,24 @@ test('redo keeps the photos of a body fixed by hand; any other guide starts with
   expect(await redo(true)).toEqual(figures)
 })
 
+// A redo's score is its own draft's. On a body fixed by hand that draft is thrown away, and its 0.60 would have taken the
+// top-off guide out of search, its last second read being 0.55 (the chief of staff, 18 Dec 2026).
+test('redo leaves a body fixed by hand its score, its place in search and its hold; any other guide takes its new one', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'yt-'))
+  await videoGuides(deps(root).d, { playlists: ['PL1'] })
+  const file = join(root, 'content/guides/youtube-a1/vi.json')
+  const quality = { score: 0.75, indexable: true, bySource: { youtube: 0.75 } }
+  const redo = async (bodyFixed: boolean, scores: number[], was: object) => {
+    await writeFile(file, JSON.stringify({ ...(await read(root, 'content/guides/youtube-a1/vi.json')), quality: was, bodyFixed }))
+    await recheck(root, 'a1', 0.55, ['Leaves out a step'], undefined, [0.55, 0.55, 0.6])
+    await videoGuides(later(root, { videos: { a1: {} }, scores }).d, { playlists: ['PL1'], redo: true })
+    return (await read(root, 'content/guides/youtube-a1/vi.json')).quality
+  }
+  expect(await redo(true, [0.6, 0.6], quality)).toEqual(quality)
+  expect(await redo(true, [0.9], { ...quality, chat: false })).toEqual({ ...quality, chat: false })
+  expect(await redo(false, [0.6, 0.6], quality)).toEqual({ score: 0.6, indexable: false, bySource: { youtube: 0.6 } })
+})
+
 // Two guides from one channel had one title (the owner's "Duplicated", 2026-11-11); the titles picked by hand stay.
 test('redo keeps a title picked by hand', async () => {
   const root = await mkdtemp(join(tmpdir(), 'yt-'))
