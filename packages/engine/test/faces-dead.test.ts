@@ -1520,17 +1520,19 @@ test.each([false, true])('an album pass applies a held verdict and preserves rec
   } finally { vi.unstubAllEnvs() }
 })
 
-test.each(['on record', 'given now'])("an album pass leaves a photo that passed before, held as a page's last one, until a person answers (its dead verdict: %s)", async verdict => {
-  const dead = photo('held-dead')
+test.each([['on record', 'its own address'], ['given now', 'its own address'], ['on record', "its source's address"]])("an album pass leaves a photo that passed before, held as a page's last one, until a person answers (its dead verdict: %s; passed and held at %s)", async (verdict, at) => {
+  const source = 'https://live.staticflickr.com/123/456_abc.jpg'
+  const dead = { ...photo('held-dead'), ...(at === 'its own address' ? {} : { url: `https://media.aquatome.com/${mirrorPlan(source)!.key}` }) }
+  const known = at === 'its own address' ? dead.url : source
   const { root, state, file } = await albumFixture([dead])
   const markFile = join(state, '_photo-second-look.json')
   const mark = { why: 'dead: withheld', step: 'the photo check', at: '2026-11-26', pages: ['species/a'] }
   await cp(new URL('../../schema/test/fixtures/store/sources.json', import.meta.url), join(root, 'content/sources.json'))
   await mkdir(join(root, 'content/species/a'), { recursive: true })
   await writeFile(join(root, 'content/species/a/entity.json'), JSON.stringify({ id: 'a', photos: [dead] }))
-  await writeFile(join(state, '_photo-subjects.json'), JSON.stringify({ [dead.url]: { a: { ok: 'yes', typical: true, note: '', logo: false } } }))
+  await writeFile(join(state, '_photo-subjects.json'), JSON.stringify({ [known]: { a: { ok: 'yes', typical: true, note: '', logo: false } } }))
   await writeFile(join(state, '_dead-screen.json'), JSON.stringify(verdict === 'on record' ? { [dead.url]: { dead: true, note: '' } } : {}))
-  await writeFile(markFile, JSON.stringify({ [dead.url]: mark }))
+  await writeFile(markFile, JSON.stringify({ [known]: mark }))
   const { d } = deps()
   vi.stubEnv('AQ_PUT_BACK_ENTRIES', join(root, 'private-put-back'))
   try {
@@ -1538,13 +1540,27 @@ test.each(['on record', 'given now'])("an album pass leaves a photo that passed 
     expect((await json(root, 'engine-state/_dead-screen.json'))[dead.url]).toMatchObject({ dead: true })
     expect(JSON.parse(await readFile(file, 'utf8')).photos).toEqual([dead])
     expect(await urls(root, 'a')).toEqual([dead.url])
-    expect(await json(root, 'engine-state/_photo-second-look.json')).toEqual({ [dead.url]: mark })
+    expect(await json(root, 'engine-state/_photo-second-look.json')).toEqual({ [known]: mark })
 
-    await writeFile(markFile, JSON.stringify({ [dead.url]: { ...mark, look: { said: 'agree', by: 'reviewer', on: '2026-11-27' } } }))
+    await writeFile(markFile, JSON.stringify({ [known]: { ...mark, look: { said: 'agree', by: 'reviewer', on: '2026-11-27' } } }))
     expect(await screenDead(root, d.dead, { limit: 0, albums: true })).toMatchObject({ dead: [expect.stringContaining(dead.url)], pendingTakeOffs: 0 })
     expect(JSON.parse(await readFile(file, 'utf8')).photos).toEqual([])
     expect(await urls(root, 'a')).toEqual([])
   } finally { vi.unstubAllEnvs() }
+})
+
+test("the page queue leaves a photo held and passed at its source's address on its page when its copy's look says dead", async () => {
+  const source = 'https://live.staticflickr.com/123/456_abc.jpg'
+  const copy = { ...photo('copy'), url: `https://media.aquatome.com/${mirrorPlan(source)!.key}` }
+  const root = await onePage([copy])
+  const mark = { why: 'watermark: withheld', step: 'the photo check', at: '2026-11-26', pages: ['species/a'] }
+  await writeFile(join(root, 'engine-state/_photo-subjects.json'), JSON.stringify({ [source]: { a: { ok: 'yes', typical: true, note: '', logo: false } } }))
+  await writeFile(join(root, 'engine-state/_photo-second-look.json'), JSON.stringify({ [source]: mark }))
+  const { d } = deps()
+  const out = await screenDead(root, { ...d.dead, look: async () => ({ tiles: [{ n: 1, dead: true, note: 'fish on a tape measure' }] }) }, { limit: 12 })
+  expect(out).toMatchObject({ judged: 1, dead: [], firstOff: [] })
+  expect(await urls(root, 'a')).toEqual([copy.url])
+  expect(await json(root, 'engine-state/_photo-second-look.json')).toEqual({ [source]: mark })
 })
 
 test.each([false, true])('a dead alteration is reported once and its original survives gallery and face cleanup (kept mark: %s)', async keptMark => {

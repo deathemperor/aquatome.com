@@ -112,10 +112,12 @@ export async function screenDead(root: string, d: DeadScreenDeps, o: { limit: nu
   const isListed = photoRejections(await expandWholePhotoRejections(content, photoRejected, watermarkCache), watermarkCache, separateVersion)
   const initialClears = photoClears(initialLooks)
   // A photo that passed the check before and is held as a page's last one stays, on that page and in the albums, until a
-  // person answers (last-photo.ts). The page queue keeps it by the same rule.
-  const passedCheck = photoVersionAddressSet(o.albums ? await readPassedBefore(root) : [])
+  // person answers (last-photo.ts), in the page queue as here. A hold follows the photo from its source's address to our
+  // copy's, so what passed is asked the same way.
+  const passedBefore = await readPassedBefore(root)
+  const passed = photoVersionAddressSet(passedBefore), passedPhoto = photoAddressSet(passedBefore)
   const onHold = looks(initialLooks)
-  const keptByHold = (url: string) => (onHold.waiting(url) || onHold.held(url)) && passedCheck(url)
+  const keptByHold = (url: string) => (onHold.waiting(url) || onHold.held(url)) && passedPhoto(url)
   const lookedBefore = deadLooked({ screen: cache, check, subjects, secondLook: initialLooks })
   // `firstOff`: a page's last photo the hold doesn't keep, its first verdict on a photo that never passed the check (last-photo.ts).
   const report = { sheets: 0, judged: 0, dead: [] as string[], pendingTakeOffs: 0, albumBatches: [] as { id: string; urls: string[] }[], held: [] as string[], firstOff: [] as string[], failed: [] as string[], left: 0, stopped: '' }
@@ -315,12 +317,11 @@ export async function screenDead(root: string, d: DeadScreenDeps, o: { limit: nu
   // a second look (last-photo.ts); one the second look cleared stays too.
   const secondLook = initialLooks
   // A hold on another reason doesn't keep a photo that never passed from this, its first verdict (photo-check.ts spared).
-  const passed = o.albums ? passedCheck : photoVersionAddressSet(off.some(x => !x.video) ? await readPassedBefore(root) : [])
   const sl = looks(secondLook, o.albums ? undefined : passed)
   const clearedAlbum = photoClears(secondLook)
   const going = new Set(off.filter(x => !x.video && (o.albums
     ? !!x.agreement || x.rejection?.startsWith('dead:') || (!clearedAlbum(x.url) && !keptByHold(x.url))
-    : !sl.clearedPhoto(x.url) && !sl.pendingOff(x.url) && (sl.open(x.url) || ((sl.waiting(x.url) || sl.held(x.url)) && !passed(x.url))))).map(x => x.url))
+    : !sl.clearedPhoto(x.url) && !sl.pendingOff(x.url) && (sl.open(x.url) || ((sl.waiting(x.url) || sl.held(x.url)) && !keptByHold(x.url))))).map(x => x.url))
   // Photos already listed never-again leave every page anyway (the sweep), so they count as going.
   const last = new Map<string, string[]>()
   if (!o.albums && going.size) {
