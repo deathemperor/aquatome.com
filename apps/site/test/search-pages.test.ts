@@ -96,10 +96,10 @@ test('the index has every language\'s pages, as many as Pagefind 1.5.2 alone', a
 
 // On 19 December nine of the first ten results for "ikan hias" (pet fish) were a catfish list's later pages.
 test("a list's later pages are in no search's results, and its first page and the pages on it are", async () => {
-  const asked = /search\(q, (\{.*\})\) \/\/ not a list's later pages/.exec(await readFile(new URL('../src/pages/tim-kiem/index.astro', import.meta.url), 'utf8'))![1]!
-  expect(asked).toBe("{ filters: { not: { later: '1' } } }") // what the search page asks with, and the searches below
+  // What the search page asks with, as the searches below do.
+  expect(await readFile(new URL('../src/pages/tim-kiem/index.astro', import.meta.url), 'utf8')).toContain("await pf.search(q, { filters: { not: { later: '1' } } })")
   const dist = await scratch(), dir = await scratch()
-  const first = { vi: ['/', '/ca/', '/ca/ca-neon/', '/nhom/catfish/', '/huong-dan/2025/', '/huong-dan/10-loai-ca/'], id: ['/id/', '/id/kelompok/catfish/'], ms: ['/ms/', '/ms/kumpulan/catfish/'], th: ['/th/', '/th/groups/catfish/', '/th/guides/2025/'] }
+  const first = { vi: ['/', '/ca/', '/ca/ca-neon/', '/nhom/catfish/', '/huong-dan/2025/', '/huong-dan/2025/ca-neon/', '/huong-dan/10-loai-ca/'], id: ['/id/', '/id/kelompok/catfish/'], ms: ['/ms/', '/ms/kumpulan/catfish/'], th: ['/th/', '/th/groups/catfish/', '/th/guides/2025/'] }
   const later = { vi: ['/nhom/catfish/trang/2/', '/nhom/catfish/trang/15/', '/cay/trang/3/'], id: ['/id/kelompok/catfish/halaman/15/'], ms: ['/ms/kumpulan/catfish/halaman/2/'], th: ['/th/groups/catfish/page/2/'] }
   for (const pages of [first, later]) for (const [lang, urls] of Object.entries(pages)) for (const url of urls) {
     await mkdir(join(dist, url), { recursive: true })

@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures'
 import { LIVE } from './pages'
+import { listParent } from '../worker/paths'
 
 // The fish list's search (/ca/?q=…). The bug this guards: a search opened on 33 unfiltered breed cards, its
 // results five phone screens below (2026-10-31).
@@ -231,7 +232,7 @@ test("a list's or a kind of equipment's own name finds its page among the first 
 // The test content's lists have no later pages.
 test("no result is a list's later page", async ({ page, errors }) => {
   for (const path of ['/id/cari/?q=ikan+hias', '/id/cari/?q=tanaman+air', '/ms/cari/?q=co2', '/th/search/?q=co2', '/tim-kiem/?q=ph']) {
-    expect((await siteSearch(page, path, 1)).map(h => h.href).filter(u => /\/\d+\/$/.test(u)), path).toEqual([])
+    expect((await siteSearch(page, path, 1)).map(h => h.href).filter(listParent), path).toEqual([])
   }
   expect(errors).toEqual([])
 })
