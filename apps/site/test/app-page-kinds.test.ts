@@ -518,7 +518,8 @@ test('each glossary term\'s copy reads as its built page; one in Indonesian has 
     expect(term.photos.slice(1).length, d.path).toBe(dom.querySelectorAll('.others figure').length)
     expect(text(term.definition), d.path).toBe(txt(dom.querySelector('.def')))
     expect(term.links.map(l => [l.text, l.href]), d.path).toEqual(dom.querySelectorAll('.material-link a, .treat a').map(a => [txt(a), appHref(a.getAttribute('href')!)]))
-    expect(term.jumps.map(j => [j.text, j.href]), d.path).toEqual(dom.querySelectorAll('[data-jump] a').map(a => [txt(a), a.getAttribute('href')]))
+    // The page's chips, but for the last one's words: the part's whole heading here (the Design Lead, 18 Dec 2026).
+    expect(term.jumps.map(j => [j.text, j.href]), d.path).toEqual(dom.querySelectorAll('[data-jump] a').map(a => [a.classList.contains('end') ? txt(dom.getElementById('dung-trong')) : txt(a), a.getAttribute('href')]))
     // Each part a jump leads to is there, at the web page's address.
     const ids = [term.kinds?.id, ...term.body.flatMap(b => (b.t === 'h' && b.id ? [b.id] : [])), term.related?.id, term.used?.id]
     for (const j of term.jumps) expect(ids, `${d.path} ${j.href}`).toContain(j.href.slice(1))

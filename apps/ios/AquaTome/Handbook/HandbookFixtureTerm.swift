@@ -5,8 +5,9 @@ import Handbook
 /// `-glossary-term`: three terms the site lists, each page with its parts (`term`) as the site writes them
 /// (apps/site/src/lib/app-page.ts `termOf`), for GlossaryTermTopFlowTests and GlossaryKindsFlowTests. Nền bể has all of
 /// its top: other names, its English name, its photo and two others (none of them its kinds', each photo shown once), its
-/// meaning, its material's link, three parts to jump to; and five kinds, three with a photo. Artemia has two kinds, one
-/// with a photo. Amoniac has no photo and no kinds, as a term with no picture and one part of text has.
+/// meaning, its material's link, three parts to jump to; and five kinds, three with a photo. Artemia has one other
+/// photo, and two kinds, one with a photo. Amoniac has no photo and no kinds, as a term with no picture and one part of
+/// text has.
 extension HandbookIndex {
   static let fixtureTerms: [Item] = [
     .init(kind: .glossary, name: "Nền bể", path: "/vi/thuat-ngu/nen-be/"),
@@ -32,7 +33,7 @@ extension HandbookIndex {
      {"img":{"src":"https://media.aquatome.com/a/nen-soi.webp","w":800,"h":800,"alt":"Sỏi trải lớp mỏng quanh gốc cây.","credit":{"text":"Ảnh: Tác giả 9","licence":"CC BY 4.0","url":"https://example.org/photo/nen-soi"}},"caption":"Sỏi trải lớp mỏng quanh gốc cây."}],
     "definition":["Lớp vật liệu trải dưới đáy bể: sỏi, cát hay phân nền, nơi cây bám rễ và vi sinh sống."],
     "links":[{"text":"Xem trang Nền: cách chọn, xử lý và các loại nền →","href":"/vi/vat-lieu/nen/"}],
-    "jumps":[{"text":"Các loại nền","href":"#cac-loai-nen"},{"text":"Trong bể của bạn","href":"#trong-be-cua-ban"},{"text":"Dùng trong 4","href":"#dung-trong"}],
+    "jumps":[{"text":"Các loại nền","href":"#cac-loai-nen"},{"text":"Trong bể của bạn","href":"#trong-be-cua-ban"},{"text":"Dùng trong 4 trang","href":"#dung-trong"}],
     "kinds":{"id":"cac-loai-nen","title":"Các loại nền","count":"5 loại","intro":[{"t":"p","c":["Mỗi loại nền hợp một kiểu bể."]}],
      "items":[
       {"id":"phan-nen","name":"Phân nền","aka":"aqua soil","line":"Hạt tròn nhỏ 2–4 mm màu đen, nâu sẫm.","text":[
@@ -65,7 +66,10 @@ extension HandbookIndex {
     {"t":"pages","title":"Loài cá (2)","paths":["/vi/ca/ca-neon/","/vi/ca/ca-dia/"]},
     {"t":"refs","title":"Nguồn tham khảo","id":"nguon","items":[{"title":"Nguồn 1","url":"https://example.org/nen/1"}]}]},
   "/vi/thuat-ngu/artemia/":{"v":1,"kind":"glossary","path":"/vi/thuat-ngu/artemia/","title":"Artemia",
-   "term":{"en":["Tiếng Anh: ",{"text":"Brine shrimp","b":true}],"photos":[],
+   "term":{"en":["Tiếng Anh: ",{"text":"Brine shrimp","b":true}],
+    "photos":[
+     {"img":{"src":"https://media.aquatome.com/a/artemia-be.webp","w":1200,"h":800,"alt":"Đàn Artemia bơi trong bình nuôi.","credit":{"text":"Ảnh: Tác giả 8","licence":"CC BY-SA 4.0","url":"https://example.org/photo/artemia-be"}},"caption":"Đàn Artemia bơi trong bình nuôi."},
+     {"img":{"src":"https://media.aquatome.com/a/artemia-nauplii.webp","w":960,"h":720,"alt":"Ấu trùng mới nở, nhìn qua kính hiển vi.","credit":{"text":"Ảnh: Tác giả 9","licence":"CC BY 4.0","url":"https://example.org/photo/artemia-nauplii"}},"caption":"Ấu trùng mới nở, nhìn qua kính hiển vi."}],
     "definition":["Giáp xác nhỏ sống ở nước mặn, ấp từ trứng làm mồi cho cá bột."],"links":[],"jumps":[],
     "kinds":{"id":"cac-dang-artemia","title":"Các dạng Artemia","count":"2 dạng","intro":[],"items":[
       {"id":"trung-artemia","name":"Trứng Artemia","line":"Trứng khô còn vỏ, phải ấp trong nước muối mới có ấu trùng.","text":[{"t":"p","c":["Trứng khô còn vỏ, phải ấp trong nước muối mới có ấu trùng Artemia tươi sống."]}],

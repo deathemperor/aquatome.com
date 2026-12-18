@@ -33,8 +33,8 @@ extension NativePage {
 }
 
 /// A glossary term's photos (docs/design/glossary.md §1.2): its own across the column, the widest scene of it, with its
-/// words and credit under it; its others two across under that, one across at the accessibility text sizes. Each photo
-/// whole in its frame's width, cut to no taller than 4:3.
+/// words and credit under it; its others two across under that, one across at the accessibility text sizes; a single
+/// other with its words in the half beside it. Each photo whole in its frame's width, cut to no taller than 4:3.
 struct TermPhotos: View {
   let photos: [PageDoc.Term.Pictured]
   @Environment(\.dynamicTypeSize) private var size
@@ -43,8 +43,10 @@ struct TermPhotos: View {
     VStack(alignment: .leading, spacing: 16) {
       if let lead = photos.first { photo(lead, words: .footnote, id: "term-photo") }
       let others = Array(photos.dropFirst())
-      if !others.isEmpty {
-        let across = size.isAccessibilitySize ? 1 : 2
+      let across = size.isAccessibilitySize ? 1 : 2
+      if others.count == 1 {
+        photo(others[0], words: .caption2, id: "term-other-photo", beside: across == 2)
+      } else if !others.isEmpty {
         VStack(alignment: .leading, spacing: 16) {
           ForEach(Array(stride(from: 0, to: others.count, by: across)), id: \.self) { row in
             HStack(alignment: .top, spacing: 12) {
@@ -61,8 +63,9 @@ struct TermPhotos: View {
   }
 
   /// `id`: the photo and its words as one, for the UI tests (on the stack alone each of the two would carry it).
-  private func photo(_ p: PageDoc.Term.Pictured, words font: Font, id: String) -> some View {
-    VStack(alignment: .leading, spacing: 6) {
+  private func photo(_ p: PageDoc.Term.Pictured, words font: Font, id: String, beside: Bool = false) -> some View {
+    let stack = beside ? AnyLayout(HStackLayout(alignment: .top, spacing: 12)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+    return stack {
       // Words of its own only: the ones under it are read there (the site sends a photo's caption as its alt too).
       PageImage(src: p.img.src, ratio: max(CGFloat(p.img.w) / CGFloat(p.img.h), 4 / 3), alt: p.img.alt == p.caption ? nil : p.img.alt, corner: 14)
       // Its words, then whose photo it is, in one line of small print (the credit linking the photo's own page).

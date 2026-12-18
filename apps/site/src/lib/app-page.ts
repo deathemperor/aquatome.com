@@ -406,7 +406,9 @@ function termOf(lang: Lang, c: Content, g: Localized<GlossaryEntity>, p: ReturnT
   const body = bodySections(p.pageBody)
   let h = 0
   const parts = [...(kinds ? [{ href: `#${kindsId}`, text: kinds.title }] : []), ...body.parts.map(x => ({ href: x.href, text: x.label }))]
-  const jumps = parts.length >= 2 ? [...parts, ...(p.total ? [{ href: '#dung-trong', text: t('Dùng trong {n}', { n: num(p.total) }) }] : [])] : []
+  // The last one in its heading's words, where the web page's, pinned at the end of a line that scrolls, stays short (the
+  // Design Lead, 18 Dec 2026).
+  const jumps = parts.length >= 2 ? [...parts, ...(p.total ? [{ href: '#dung-trong', text: t('Dùng trong {n} trang', { n: num(p.total) }) }] : [])] : []
   const rows = usedRows(p)
   const pics = usedPictures(c, [p.photo, ...p.others, ...(kinds?.items.flatMap(k => k.photo ?? []) ?? [])], rows, x => guideImages(c, x))
   const row = (href: string, name: string, photo: Photo | null | undefined, sub?: string) => {
