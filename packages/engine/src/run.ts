@@ -281,7 +281,7 @@ function combineQuality(prev: Translation['quality'] | undefined, source: Source
  */
 const outranked = (sections: Section[] | undefined, source: SourceId, url: string, incoming: number, titled: (url: string) => number = () => 0) => {
   const there = (sections ?? []).filter(x => x.source === source && x.sourceUrl !== url)
-  if (!there.length) return false
+  if (!there.length || !incoming) return there.length > 0
   const was = Math.min(...there.map(x => titled(x.sourceUrl))), is = titled(url)
   return was === is ? there.length > incoming : was < is
 }
@@ -460,7 +460,7 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
         return null
       }
       const existing = await s.read<z.infer<typeof SpeciesSchema>>('species', slugify(taxon.canonicalName))
-      if (outranked(existing.entity?.sections, source, url, page.sections.length, u => titledAs(titleOf({ source, sourceUrl: u }) ?? '', taxon.canonicalName))) return [`species/${slugify(taxon.canonicalName)}`]
+      if (outranked(existing.entity?.sections, source, url, page.sections.length, u => titledAs(titleOf({ source, sourceUrl: u }) ?? '', taxon.canonicalName, existing.entity?.lNumber))) return [`species/${slugify(taxon.canonicalName)}`]
       const item = mergeSpecies(existing, page, { source, url, taxon, now, takenSlugs: new Set([...await s.taken('species', existing.vi?.slug), ...await s.taken('breeds')]), takenNames: new Set([...await s.takenNames('species', slugify(taxon.canonicalName)), ...await s.takenNames('breeds')]), quality: combineQuality(existing.vi?.quality, source, score) })
       // Judged on depth at every merge too, as the public build shows it (published sources): a thin page is out of search.
       item.vi.quality = judgeQuality(item.vi.quality, item.vi.quality.indexable, speciesDepth(item.entity.sections.filter(x => mayPublish(sourceNames[x.source], 'text'))).deep)

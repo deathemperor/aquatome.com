@@ -724,8 +724,13 @@ test("a source's page about a look-alike never replaces its own page about the f
   const two = await fresh()
   await read(two, alike, long)
   expect(await from(two)).toEqual([SF + alike])
-  await read(two, own, species)
-  expect(await from(two)).toEqual([SF + own])
+  // Read with no text in it, the fish's own page takes nothing off.
+  await read(two, own, { ...species, sections: [] })
+  expect(await from(two)).toEqual([SF + alike])
+  const three = await fresh()
+  await read(three, alike, long)
+  await read(three, own, species)
+  expect(await from(three)).toEqual([SF + own])
 })
 
 test('a usage limit during the style pass stops the run; nothing publishes unpolished', async () => {

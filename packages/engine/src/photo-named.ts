@@ -23,6 +23,7 @@ import { closeSync, openSync, readSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { photoFitsHead, type Photo } from '@aq/schema'
 import { cardWorthy, type Verdicts } from './curation'
+import { lNumbersOf } from './l-numbers'
 import { snapshotName } from './snapshot'
 
 export const SPECIES = 0
@@ -180,18 +181,22 @@ const stem = (epithet: string) => epithet.replace(/(?:us|um|a|is|e|i+)$/, '')
  * What a source page's own title calls its fish, against the species it is filed under (`sci`), for which of one source's
  * pages stands for that species (run.ts outranked):
  * - 0, the fish: its name anywhere in it ("Auchenoglanis sp. Niger (A. biscutatus)"), an old one with the same epithet
- *   ("Barbus denisonii"), or no Latin name against it.
+ *   ("Barbus denisonii"), its own L number (`record`: "Acanthicus sp. L155"), or no Latin name against it. An epithet counts
+ *   as Latin is written, small after a genus or an initial: "(Spotted Cochliodon)" after "cf. cochliodon" is a trade name.
  * - 1, another name of its genus ("Ctenopoma breviventrale", which GBIF counts as C. kingsleyae): the fish by our names,
  *   maybe not by the source's, which may have a page for each.
  * - 2, a look-alike, not the fish: "cf.", "aff." or "sp." ("Schistura cf. balteata", "Lepidocephalichthys sp. 'LE1'").
  */
-export function titledAs(title: string, sci: string): 0 | 1 | 2 {
+export function titledAs(title: string, sci: string, record?: string): 0 | 1 | 2 {
   const t = flat(title.replace(/„/g, '"'))
   const { genus, epithet } = pageForm(sci)
-  const words = t.split(' ').map(word)
-  if (words.some((w, i) => !!epithet && stem(w) === stem(epithet) && !/^(?:cf|aff|spp?)$/.test(words[i - 1] ?? ''))) return 0
+  const raw = t.split(' '), words = raw.map(word)
+  const latin = (i: number) => words[i - 1] === genus || (/^\W*[a-z]/.test(raw[i]!) && /^\W*[A-Z][a-z]*\W*$/.test(raw[i - 1] ?? ''))
+  if (words.some((w, i) => !!epithet && stem(w) === stem(epithet) && latin(i))) return 0
+  const own = lNumbersOf(record)
+  if (lNumbersOf(t).some(n => own.includes(n))) return 0
   if (classOf(t, { sci }, false) !== SPECIES) return 2
-  return !!epithet && words[0] === genus && /^[a-z]{3,}$/.test(t.split(' ')[1] ?? '') ? 1 : 0
+  return !!epithet && words[0] === genus && /^[a-z]{3,}$/.test(raw[1] ?? '') ? 1 : 0
 }
 
 /** A caption in Vietnamese is ours (the album step writes them), not the source's words: its letters only Vietnamese has. */
