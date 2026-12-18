@@ -777,29 +777,54 @@ test('a video guide\'s read takes the video\'s build told as a worked example; n
   }
 })
 
-// The chief of staff, 19 Dec 2026: "bể trong bài" has been the handbook's own form since 20 Nov for what the tank in a
-// guide's video had or did, and the check still named it as a fault, on 17 guides.
-test('a video guide\'s read takes "bể trong bài" for what its tank had or did; no other page\'s, no other form, and not its writer\'s', async () => {
-  const note = /"Bể trong bài" on such a guide, though named above, is this handbook's own form for the tank in the video, and not a finding where the line says what that one tank had, or what was done in it/
-  const asked = async (id: string, lang: Page['lang'] = 'vi') => {
-    let system = ''
-    const llm = (async (a: { system: string }) => { system = a.system; return { findings: [], products: [] } }) as never as Llm
-    await readFit(llm, page('<p>Trong tháng đầu, bể trong bài chỉ được thay nước một hai lần.</p>', { id, lang }), undefined, new Date('2026-12-19'))
-    return system
-  }
+// The chief of staff, 19 Dec 2026: "bể trong bài" and "người nuôi trong bài" have been the handbook's own form since 20 Nov
+// for what the tank in a guide's video had and what its keeper did, and the check still marked them, on 26 guides.
+const asked = async (id: string, lang: Page['lang'] = 'vi', html = '<p>Trong tháng đầu, bể trong bài chỉ được thay nước một hai lần.</p>') => {
+  let system = ''
+  const llm = (async (a: { system: string }) => { system = a.system; return { findings: [], products: [] } }) as never as Llm
+  await readFit(llm, page(html, { id, lang }), undefined, new Date('2026-12-19'))
+  return system
+}
+const FORM = /On such a guide, whatever the list above says of words like them, these are this handbook's own form and no finding by themselves: [^\n]*/
+
+test.each(['"bể trong bài" for the tank in the video', '"bể nhỏ trong bài"', '"bát thủy tinh trong bài"', '"hồ trong bài" for a pond', '"người nuôi trong bài" for its keeper'])('a video guide\'s read takes the handbook\'s own form: %s', async form => {
   const read = await asked('youtube-q8ttVMAorSY')
   // In the source check itself, after the list that names the form as a fault and the note on the video's build.
   const source = read.slice(read.indexOf('\n- source:'), read.indexOf('\n- units:'))
-  expect(source).toMatch(note)
-  expect(source.search(note)).toBeGreaterThan(source.indexOf('On a guide written from the video above it'))
-  expect(source).toContain('Anything else in that line is judged as usual.')
-  // That form alone: the keeper in the video is still someone the reader doesn't know.
-  expect(source).not.toMatch(/(?:người nuôi|hồ|bát|bình) trong bài/)
-  for (const other of [await asked('aquariumcoop-blogs-aquarium-easy-aquarium-plants'), await asked('youtube-q8ttVMAorSY', 'id')]) {
-    expect(other).not.toMatch(note)
+  expect(source.match(FORM)?.[0]).toContain(form)
+  expect(source.search(FORM)).toBeGreaterThan(source.indexOf('On a guide written from the video above it'))
+})
+
+test('"người nuôi" alone is free in a guide that names its keeper in full, and in no other', async () => {
+  const alone = '"người nuôi trong bài" for its keeper, then "người nuôi" alone wherever it comes after that. The line'
+  const id = 'youtube-FqNP9rxudYs'
+  expect(await asked(id, 'vi', '<p>Người nuôi trong bài để đèn suốt đêm. Người nuôi nói bể mới thì không sao.</p>')).toContain(alone)
+  const never = await asked(id, 'vi', '<p>Sau bốn năm, người nuôi không định mua lại loại này nữa.</p>')
+  expect(never).toMatch(FORM)
+  expect(never).not.toContain('"người nuôi" alone')
+  // Nor does naming the keeper in full free anything on a guide that isn't a video's.
+  expect(await asked('loachesonline-articles-breeding-sewellia', 'vi', '<p>Người nuôi trong bài để đèn suốt đêm.</p>')).not.toContain('"người nuôi" alone')
+})
+
+test('no other page\'s read, no other language\'s, and no writer of a guide is told the form is free', async () => {
+  for (const other of [await asked('aquariumcoop-blogs-aquarium-easy-aquarium-plants'), await asked('youtube-q8ttVMAorSY', 'id'), checklistLines(['source'], 'vi', 'guides', true)]) {
+    expect(other).not.toMatch(FORM)
     expect(other).toContain('"bể mẫu", "bể trong bài"')
   }
-  const told = checklistLines(['source'], 'vi', 'guides', true)
-  expect(told).not.toMatch(note)
-  expect(told).toContain('"bể mẫu", "bể trong bài"')
+  // The person who set a tank up has one name in a guide, the keeper: the other stays marked (the Writing Lead).
+  expect(await asked('youtube-q8ttVMAorSY')).not.toContain('người set bể')
+})
+
+// The chief of staff's condition: the form is free, not the sentence.
+test('a sentence in the handbook\'s own form that takes it that the reader saw the video is still marked', async () => {
+  expect((await asked('youtube-q8ttVMAorSY')).match(FORM)?.[0]).toMatch(/The form is free, not the sentence: one that takes it that the reader saw the video, or an earlier one \([^)]*\), is still a finding/)
+  const video = { id: 'youtube-q8ttVMAorSY' }
+  // By code, with no model: the form beside the video's own words.
+  expect(found('source', '<p>Như đã thấy trong video, bể trong bài chỉ được thay nước một hai lần.</p>', video)).toEqual(['trong video'])
+  expect(found('source', '<p>Người nuôi trong bài nói ở đầu video này rằng không cần lọc.</p>', video)).toEqual(['video này'])
+  expect(found('source', '<p>Bể trong bài chỉ được thay nước một hai lần. Người nuôi trong bài tránh lót lớp cát mịn dày.</p>', video)).toEqual([])
+  // What the model marks in such a sentence is kept: nothing drops a mark because it quotes the form.
+  const mark = { check: 'source', part: 'P1', quote: 'Bể trong bài đã có nền từ hai tập trước', why: 'takes it that the reader saw the earlier videos', fix: '', product: '' }
+  const llm = (async () => ({ findings: [mark], products: [] })) as never as Llm
+  expect((await readFit(llm, page('<p>Bể trong bài đã có nền từ hai tập trước.</p>', video), undefined, new Date('2026-12-19'))).findings.map(f => f.quote)).toEqual([mark.quote])
 })
