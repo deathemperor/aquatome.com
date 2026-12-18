@@ -873,13 +873,16 @@ test("a passage a person found is mended in a guide's title, chapters and cover 
   await mkdir(join(c, 'guides/g'), { recursive: true })
   await mkdir(join(c, 'species/f'), { recursive: true })
   await writeFile(join(c, 'guides/g/vi.json'), JSON.stringify(vi('Bể cho cá mã giáp', {}, { body: '<p>Cá.</p>', chapters: ['Mua cá mã giáp'], cover: 'Bể cá mã giáp' }), null, 2))
-  await writeFile(join(c, 'species/f/vi.json'), JSON.stringify(vi('Cá f', { 'notes:x': '<p>Nuôi với cá mã giáp.</p>' }, { altNames: ['cá mã giáp'] }), null, 2))
+  await writeFile(join(c, 'species/f/vi.json'), JSON.stringify(vi('Một cá mã giáp', { 'notes:x': '<p>Nuôi với cá mã giáp.</p>' }, { altNames: ['cá mã giáp'] }), null, 2))
+  // A guide has no summary there: one under its id is a fish's.
+  await writeFile(join(c, 'summaries/g.json'), JSON.stringify({ id: 'g', summary: 'Nuôi cá mã giáp.', mistakes: [] }, null, 2))
   await writeFile(join(c, 'summaries/f.json'), JSON.stringify({ id: 'f', summary: 'Hợp cá mã giáp.', mistakes: ['Thả cá mã giáp to.'] }, null, 2))
   const rows = ['guides/g', 'species/f'].map(page => ({ page, was: 'cá mã giáp', now: 'cá barb Odessa' }))
   expect(await kindPassages(c, rows)).toEqual(['guides/g/vi.json', 'species/f/vi.json', 'summaries/f.json'])
   expect(await json(root, 'content/guides/g/vi.json')).toMatchObject({ name: 'Bể cho cá barb Odessa', chapters: ['Mua cá barb Odessa'], cover: 'Bể cá barb Odessa' })
-  expect(await json(root, 'content/species/f/vi.json')).toMatchObject({ altNames: ['cá mã giáp'], sections: { 'notes:x': '<p>Nuôi với cá barb Odessa.</p>' } })
+  expect(await json(root, 'content/species/f/vi.json')).toMatchObject({ name: 'Một cá mã giáp', altNames: ['cá mã giáp'], sections: { 'notes:x': '<p>Nuôi với cá barb Odessa.</p>' } })
   expect(await json(root, 'content/summaries/f.json')).toMatchObject({ summary: 'Hợp cá barb Odessa.', mistakes: ['Thả cá barb Odessa to.'] })
+  expect(await json(root, 'content/summaries/g.json')).toMatchObject({ summary: 'Nuôi cá mã giáp.' })
   expect(await kindPassages(c, rows)).toEqual([])
 })
 
