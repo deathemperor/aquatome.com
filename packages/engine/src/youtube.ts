@@ -585,7 +585,9 @@ export async function videoGuides(deps: VideoDeps, opts: { playlists?: string[];
         const prev = { entity: await readJson<GuideEntity>(join(dir, 'entity.json')), vi: await readJson<Translation>(join(dir, 'vi.json')) }
         const held = prev.vi?.quality?.chat === false
         const taxa = items?.taxa ?? prev.entity?.video?.taxa
-        const gear = items?.gear ?? prev.entity?.video?.gear
+        // A body fixed by hand keeps its list of equipment, as it does its photos below: the heaters taken off two guides with
+        // the build that shut them in a pipe would come back from the film, each with a link to a shop search (18 Dec 2026).
+        const gear = (prev.vi?.bodyFixed ? prev.entity?.video?.gear : undefined) ?? items?.gear ?? prev.entity?.video?.gear
         const now = deps.now().toISOString().slice(0, 10)
         const entity = GuideSchema.parse({
           id, kind: d.kind, source: 'youtube', sourceUrl: watch(vid), html: '', photos: [], updatedAt: now,
