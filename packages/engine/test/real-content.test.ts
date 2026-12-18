@@ -1002,6 +1002,23 @@ test('foreign products: no Vietnamese text a person fixed names a product hard t
   expect(named).toEqual([])
 })
 
+// Harmful lines that were on open pages until 18 Dec 2026, mended by hand: tetras offered as company for a sea shrimp, and
+// salinities the source typed as "%" where it means "‰", ten times too much. Each part is a person's, in every language.
+// Every other page is read by the `salinity-percent` content rule, which lists a line and stops nothing.
+test.each([
+  ['lysmata-wurdemanni', 'behaviour', /tetra/i],
+  ['neopetrolisthes-maculatus', 'reproduction', /3[45][.,]0\s*%/],
+  ['halocaridina-rubra', 'waterConditions', /(?:–|đến) ?50%\s*[.;]/],
+  ['procambarus-clarkii', 'maintenance', /15\s*%/],
+] as const)('%s no longer gives advice that kills, in English and each language', (id, key, gone) => {
+  const dir = fileURLToPath(new URL(`../../../content/species/${id}/`, import.meta.url))
+  const part = (JSON.parse(readFileSync(join(dir, 'entity.json'), 'utf8')) as { sections: { key: string; source: string; html: string; fixed?: boolean }[] }).sections.find(s => s.key === key && s.source === 'aquariumbreeder')!
+  expect(part.fixed).toBe(true)
+  expect(part.html).not.toMatch(gone)
+  for (const lang of WRITTEN_LANGS.filter(l => existsSync(join(dir, `${l}.json`))))
+    expect((JSON.parse(readFileSync(join(dir, `${lang}.json`), 'utf8')) as { sections: Record<string, string> }).sections[`${key}:aquariumbreeder`], lang).not.toMatch(gone)
+})
+
 // The chief of staff, 20 Nov 2026: a page never tells a reader to set out water for mosquitoes to breed in, as fish food.
 // These four did until 18 Dec 2026, each cut by hand; three bodies are a person's, and the outdoor-tub video's waits for a
 // rewrite of its other faults, which works from this text. Every other page is read by the `mosquito-water` content rule,

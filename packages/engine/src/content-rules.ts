@@ -905,6 +905,25 @@ export function mosquitoWater(text: string, lang: WrittenLang): string[] {
   })
 }
 
+/**
+ * A water's salinity in percent, several times the sea's (about 3.5%): the source typed "%" where it means "‰", so what
+ * lives in it would die ("độ mặn 34,0–35,0%"). Salinity, then a figure of 5% or more in the same sentence, unless it's a
+ * share of seawater, a change (of the salinity or the water), or the sentence gives the sea's own percentage.
+ */
+const SALINITY_IN: Record<WrittenLang, RegExp> = {
+  vi: /độ mặn|nước lợ(?=\s*\()/iu, id: /salinitas|air payau(?=\s*\()/iu, ms: /kemasinan|saliniti|air payau(?=\s*\()/iu, th: /ความเค็ม|น้ำกร่อย(?=\s*\()/u,
+}
+const SALT_CHANGE = /thay|đổi|giảm|hạ|tăng|ganti|turun|naik|tukar|kurang|เปลี่ยน|ลด|เพิ่ม/iu
+export function salinityPercent(text: string, lang: WrittenLang): string[] {
+  return text.split(/\n|(?<=[.!?])\s+/u).filter(x => {
+    const at = x.search(SALINITY_IN[lang])
+    if (at < 0 || /3[.,]5\s*%/.test(x)) return false
+    const m = /^([^%]*?)(\d+(?:[.,]\d+)?)\s*%(?!\s*(?:độ mặn|của|nước|dari|daripada|air laut|ของ|น้ำ))/iu.exec(x.slice(at))
+    const n = m ? Number(m[2]!.replace(',', '.')) : 0
+    return !!m && n >= 5 && n < 100 && m[1]!.length <= 60 && !SALT_CHANGE.test(m[1]!)
+  })
+}
+
 /** An ad video's title as a photo's caption ("video of: African Chop"): its poster, taken from an ad player in a source's article. */
 export const isAdPoster = (caption: string) => /^video of:/i.test(caption.trim())
 
@@ -1090,6 +1109,11 @@ export const RULES: Rule[] = [
     id: 'mosquito-water', title: 'Water that may be set out for mosquitoes to breed in',
     about: 'Mosquitoes or their larvae, a container and outdoors said together: a page never tells a reader to set out water for mosquitoes to lay in, as live food (they carry dengue where our readers live; the chief of staff, 2026-11-20). Four guides did until 2026-12-18. Listed, for a person to read: a line on fish that eat the larvae in an outdoor tub is found too, and is fine.',
     check: p => [...prose(p).map(f => lines(f.html)), ...p.lines.map(l => l.text)].flatMap(t => mosquitoWater(t, p.lang)).map(s => `"${clip(s, 120)}"`),
+  },
+  {
+    id: 'salinity-percent', title: 'A salinity in percent that can only be per mille',
+    about: 'A water\'s salinity given as 5% or more, when the sea is about 3.5%: the source typed "%" for "‰", and a reader who mixes it kills what lives in it. Three open pages and two held ones said so on 2026-12-18. Listed, for a person to read against the source: the figure comes out or takes the source\'s own right unit.',
+    check: p => [...prose(p).map(f => lines(f.html)), ...p.lines.map(l => l.text)].flatMap(t => salinityPercent(t, p.lang)).map(s => `"${clip(s, 120)}"`),
   },
   {
     id: 'phrasing', title: 'Words hobbyists rarely write',
