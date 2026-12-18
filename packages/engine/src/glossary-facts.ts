@@ -39,11 +39,11 @@ export type FactCheck = {
 const plain = (html: string) => unescapePlain(html.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim()
 
 /**
- * Where a sentence ends and a capital, a quote or a bracket starts the next. Never after a rank or a mark in a scientific
- * name ("Bucephalandra sp. Round Leaf", "Anubias barteri var. 'Nana'"): cut there, the name's bracket fell into two pieces no
- * check could read (the outside read of #1958, 18 Dec 2026).
+ * Where a sentence ends and a capital, a quote or a bracket starts the next. Never inside a bracket that closes: cut there, a
+ * scientific name ("Bucephalandra sp. Round Leaf", 'M. "Monte Carlo"') fell into two pieces no check could read (the outside
+ * reads of #1958, 18 Dec 2026). Outside one, "Caridina spp." can end its sentence as any word does.
  */
-const SPLIT = /(?<=[.!?…])(?<!(?<!\p{L})(?:spp?|var|subsp|ssp|cf|aff|cv)\.)\s+(?=[\p{Lu}"“(])/u
+const SPLIT = /(?<=[.!?…])\s+(?=[\p{Lu}"“(])(?!(?<=\([^()]*)[^()]*\))/u
 
 /** A heading, whole, or a tag that starts or ends a block of text; any other (bold, a link) stands inside one. */
 const TOKENS = /<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>|<\/?(?:p|ul|ol|li|table|thead|tbody|tfoot|tr|th|td|caption|div|section|blockquote|dl|dt|dd|figure|figcaption|br|hr)\b[^>]*>/gi
@@ -320,7 +320,7 @@ const quotes = (note: string) => {
       if (!open.length) found.push(note.slice(at, i))
     }
   }
-  return open.length ? [] : found.map(q => q.replace(/\\"/g, '"').trim()).filter(q => q.length >= 3)
+  return open.length ? [] : found.map(q => q.replace(/\\(["“”])/g, '$1').trim()).filter(q => q.length >= 3)
 }
 
 /**
