@@ -23,6 +23,160 @@
         }
       }
     },
+    "Đã gửi lệnh lúc %@.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perintah terkirim pukul %@."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arahan dihantar pada %@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่งคำสั่งแล้วเมื่อ %@"
+          }
+        }
+      }
+    },
+    "Đã gửi “Tắt” lúc %@. Hỏi một lần, vì chưa rõ đèn của bạn có nhận lệnh này không.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Matikan” terkirim pukul %@. Ditanya sekali saja, karena belum jelas apakah lampu Anda menerima perintah ini."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Matikan” dihantar pada %@. Ditanya sekali sahaja, kerana belum pasti sama ada lampu anda menerima arahan ini."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่ง “ปิด” แล้วเมื่อ %@ ถามครั้งเดียว เพราะยังไม่แน่ใจว่าไฟของคุณรับคำสั่งนี้หรือไม่"
+          }
+        }
+      }
+    },
+    "Đã lưu đèn vào %@.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampu disimpan ke %@."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampu disimpan ke %@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บันทึกไฟไว้ที่ %@ แล้ว"
+          }
+        }
+      }
+    },
+    "Đang gửi lệnh đổi sang %@…": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengirim perintah untuk berganti ke %@…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menghantar arahan untuk bertukar kepada %@…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังส่งคำสั่งเปลี่ยนเป็น%@…"
+          }
+        }
+      }
+    },
+    "AquaTome không trả lại màu cũ được. Bạn đổi lại trong ứng dụng Fish lamp.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AquaTome tidak bisa mengembalikan warna semula. Ubah kembali di aplikasi Fish lamp."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AquaTome tidak dapat mengembalikan warna asal. Tukar semula dalam aplikasi Fish lamp."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AquaTome เปลี่ยนกลับเป็นสีเดิมให้ไม่ได้ ให้เปลี่ยนกลับในแอป Fish lamp"
+          }
+        }
+      }
+    },
+    "AquaTome mới thử được một chiếc đèn, nên đèn của bạn có thể không nhận lệnh.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AquaTome baru diuji dengan satu lampu, jadi lampu Anda mungkin tidak menerima perintah."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AquaTome baru diuji dengan satu lampu, jadi lampu anda mungkin tidak menerima arahan."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AquaTome เคยทดลองกับไฟเพียงดวงเดียว ไฟของคุณจึงอาจไม่รับคำสั่ง"
+          }
+        }
+      }
+    },
+    "Bấm “Gửi thử” rồi nhìn đèn: AquaTome gửi lệnh đổi sang %@.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ketuk “Kirim uji coba”, lalu lihat lampunya: AquaTome mengirim perintah untuk berganti ke %@."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ketik “Hantar percubaan”, kemudian lihat lampu: AquaTome menghantar arahan untuk bertukar kepada %@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แตะ “ส่งทดลอง” แล้วมองที่ไฟ AquaTome จะส่งคำสั่งเปลี่ยนเป็น%@"
+          }
+        }
+      }
+    },
     "bật %@, tắt %@": {
       "localizations": {
         "id": {
@@ -1427,6 +1581,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "วันนี้ AquaTome ใช้โควตาถาม Claude หมดแล้ว"
+          }
+        }
+      }
+    },
+    "Bật đèn rồi đứng cạnh bể.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyalakan lampu, lalu berdiri di dekat akuarium."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidupkan lampu, kemudian berdiri di sebelah akuarium."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดไฟ แล้วยืนข้างตู้"
           }
         }
       }
@@ -2949,6 +3125,28 @@
         }
       }
     },
+    "Cầm điện thoại lại sát đèn.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dekatkan ponsel ke lampu."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dekatkan telefon kepada lampu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ถือโทรศัพท์เข้าใกล้ไฟ"
+          }
+        }
+      }
+    },
     "cam vàng": {
       "localizations": {
         "id": {
@@ -3015,6 +3213,28 @@
         }
       }
     },
+    "Chưa có gì được lưu. Bạn vẫn chỉnh đèn bằng ứng dụng Fish lamp như trước.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada yang disimpan. Anda tetap bisa mengatur lampu di aplikasi Fish lamp seperti sebelumnya."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiada apa-apa disimpan. Anda masih boleh melaras lampu dalam aplikasi Fish lamp seperti sebelum ini."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่มีการบันทึกอะไร คุณยังปรับไฟในแอป Fish lamp ได้เหมือนเดิม"
+          }
+        }
+      }
+    },
     "Chưa gửi lệnh nào từ máy này": {
       "localizations": {
         "id": {
@@ -3033,6 +3253,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "ยังไม่ได้ส่งคำสั่งจากเครื่องนี้"
+          }
+        }
+      }
+    },
+    "Chưa kịp nhìn, gửi lại": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum sempat melihat, kirim lagi"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak sempat melihat, hantar semula"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มองไม่ทัน ส่งอีกครั้ง"
+          }
+        }
+      }
+    },
+    "Có": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช่"
           }
         }
       }
@@ -6865,6 +7129,28 @@
         }
       }
     },
+    "Để sau": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nanti saja"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nanti"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไว้ทีหลัง"
+          }
+        }
+      }
+    },
     "Elip": {
       "localizations": {
         "id": {
@@ -6905,6 +7191,138 @@
           "stringUnit": {
             "state": "translated",
             "value": "อีเมล"
+          }
+        }
+      }
+    },
+    "Đèn có chuyển sang %@ không?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apakah lampu berganti ke %@?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adakah lampu bertukar kepada %@?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟเปลี่ยนเป็น%@หรือไม่"
+          }
+        }
+      }
+    },
+    "Đèn có tắt không?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apakah lampu mati?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adakah lampu padam?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟดับหรือไม่"
+          }
+        }
+      }
+    },
+    "Đèn của bạn chưa dùng được với AquaTome": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampu Anda belum bisa dipakai dengan AquaTome"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampu anda belum boleh digunakan dengan AquaTome"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟของคุณยังใช้กับ AquaTome ไม่ได้"
+          }
+        }
+      }
+    },
+    "Đèn của bạn chưa nhận lệnh bật tắt của AquaTome. Bật tắt trong ứng dụng Fish lamp.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampu Anda belum menerima perintah nyala-mati dari AquaTome. Nyalakan dan matikan di aplikasi Fish lamp."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampu anda belum menerima arahan hidup-mati daripada AquaTome. Hidupkan dan matikan dalam aplikasi Fish lamp."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟของคุณยังไม่รับคำสั่งเปิดปิดจาก AquaTome ให้เปิดปิดในแอป Fish lamp"
+          }
+        }
+      }
+    },
+    "Đèn cùng loại ở gần (bể khác, nhà bên) cũng có thể đổi màu.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampu sejenis di dekatnya (akuarium lain, rumah sebelah) juga bisa berubah warna."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampu jenis sama yang berdekatan (akuarium lain, rumah sebelah) juga mungkin bertukar warna."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟรุ่นเดียวกันที่อยู่ใกล้ (ตู้อื่น บ้านข้างๆ) อาจเปลี่ยนสีด้วย"
+          }
+        }
+      }
+    },
+    "Đèn ở bể": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampu di akuarium"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampu di akuarium"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟอยู่ที่ตู้"
           }
         }
       }
@@ -7807,6 +8225,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "ส่งรูปภาพอื่น"
+          }
+        }
+      }
+    },
+    "Gửi thử": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirim uji coba"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hantar percubaan"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่งทดลอง"
+          }
+        }
+      }
+    },
+    "Gửi thử lần nữa": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirim uji coba lagi"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hantar percubaan lagi"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่งทดลองอีกครั้ง"
           }
         }
       }
@@ -10099,6 +10561,72 @@
         }
       }
     },
+    "Lần này là %@": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kali ini %@"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kali ini %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ครั้งนี้เป็น%@"
+          }
+        }
+      }
+    },
+    "Lệnh bị ngắt vì bạn rời ứng dụng.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perintah terputus karena Anda meninggalkan aplikasi."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arahan terputus kerana anda meninggalkan aplikasi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คำสั่งถูกตัดเพราะคุณออกจากแอป"
+          }
+        }
+      }
+    },
+    "Lệnh đi bằng Bluetooth, xa vài mét có thể không tới.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perintah dikirim lewat Bluetooth; dari jarak beberapa meter mungkin tidak sampai."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arahan dihantar melalui Bluetooth; dari jarak beberapa meter mungkin tidak sampai."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คำสั่งส่งทางบลูทูธ ห่างไม่กี่เมตรก็อาจไปไม่ถึง"
+          }
+        }
+      }
+    },
     "Liên hệ": {
       "localizations": {
         "id": {
@@ -10781,6 +11309,28 @@
         }
       }
     },
+    "màu cam": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "warna oranye"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "warna oren"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สีส้ม"
+          }
+        }
+      }
+    },
     "Màu khác": {
       "localizations": {
         "id": {
@@ -10821,6 +11371,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "สีที่เลือกเอง"
+          }
+        }
+      }
+    },
+    "màu xanh dương": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "warna biru"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "warna biru"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สีน้ำเงิน"
           }
         }
       }
@@ -11837,6 +12409,28 @@
         }
       }
     },
+    "Nhìn đèn của bạn": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lihat lampu Anda"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lihat lampu anda"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มองที่ไฟของคุณ"
+          }
+        }
+      }
+    },
     "Nhóm cá": {
       "localizations": {
         "id": {
@@ -12229,6 +12823,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "ครึ่งทรงกระบอก"
+          }
+        }
+      }
+    },
+    "Đổi màu và độ sáng, cho đèn dùng ứng dụng Fish lamp": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubah warna dan kecerahan, untuk lampu yang memakai aplikasi Fish lamp"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tukar warna dan kecerahan, untuk lampu yang menggunakan aplikasi Fish lamp"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปลี่ยนสีและความสว่าง สำหรับไฟที่ใช้แอป Fish lamp"
           }
         }
       }
@@ -13267,6 +13883,72 @@
         }
       }
     },
+    "Thử lại ở gần hơn": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coba lagi dari lebih dekat"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuba lagi dari lebih dekat"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลองอีกครั้งให้ใกล้ขึ้น"
+          }
+        }
+      }
+    },
+    "Thử lại từ đầu": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coba lagi dari awal"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuba lagi dari mula"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลองใหม่ตั้งแต่ต้น"
+          }
+        }
+      }
+    },
+    "Thử với đèn của bạn": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coba dengan lampu Anda"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuba dengan lampu anda"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลองกับไฟของคุณ"
+          }
+        }
+      }
+    },
     "Thuật ngữ": {
       "localizations": {
         "id": {
@@ -13945,6 +14627,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "เต็มจอ: %@"
+          }
+        }
+      }
+    },
+    "Trả lời đèn có đổi màu không. Đèn không báo lại cho ứng dụng.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jawab apakah warna lampu berubah. Lampu tidak melapor balik ke aplikasi."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jawab sama ada warna lampu bertukar. Lampu tidak melapor balik kepada aplikasi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตอบว่าไฟเปลี่ยนสีหรือไม่ ไฟไม่รายงานกลับมาที่แอป"
           }
         }
       }
@@ -15511,6 +16215,28 @@
         }
       }
     },
+    "Đứng cạnh bể, giữ ứng dụng mở.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berdirilah di dekat akuarium dan biarkan aplikasi terbuka."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berdiri di sebelah akuarium dan biarkan aplikasi terbuka."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยืนข้างตู้และเปิดแอปไว้"
+          }
+        }
+      }
+    },
     "Valentine": {
       "localizations": {
         "id": {
@@ -16255,6 +16981,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "ดู"
+          }
+        }
+      }
+    },
+    "Xem đèn đã bật chưa.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periksa apakah lampu sudah menyala."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semak sama ada lampu sudah hidup."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดูว่าเปิดไฟแล้วหรือยัง"
           }
         }
       }

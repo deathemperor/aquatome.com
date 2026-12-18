@@ -337,8 +337,9 @@ private struct TankDetail: View {
 
   @ViewBuilder private var tank: some View {
     if let t = tanks.tanks.first(where: { $0.id == id }) {
-      // The Love Ecology lamp is on Đèn's own card and the master button: nothing to connect to here.
-      let lights = tanks.devices(in: t).filter { $0.kind == "light" && !$0.isLoveEcology }
+      // The Love Ecology lamp is on Đèn's own card and the master button: nothing to connect to here. Listed once any
+      // keeper may have one, so the tank says which light it counts and what deleting it takes.
+      let lights = tanks.devices(in: t).filter { $0.kind == "light" && (!$0.isLoveEcology || LoveEcologyModel.anyKeeper) }
       List {
         Section("Thông tin bể") {
           let f = facts(t)
@@ -400,7 +401,7 @@ private struct LightButton: View {
         let wa = lights.weekAqua
         wa.isOpen = true
         if !wa.isConnected && !wa.isConnecting { Task { await wa.connect(saved: tankLights.filter(\.isWeekAqua)) } }
-      } else if lights.card == .idle {
+      } else if !device.isLoveEcology, lights.card == .idle {
         Task { await lights.connect(saved: device) }
       }
     } label: {
@@ -420,7 +421,8 @@ private struct LightRow: View {
   let device: Device
 
   var body: some View {
-    if device.isWeekAqua { weekAqua } else { chihiros }
+    // The lamp reports nothing and keeps no schedule of ours: its name is all there is to say.
+    if device.isWeekAqua { weekAqua } else if device.isLoveEcology { Text("Đèn Love Ecology") } else { chihiros }
   }
 
   /// What AquaTome last sent it: the light can't say what it shows.
