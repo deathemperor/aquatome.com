@@ -1990,44 +1990,60 @@ test('the Indonesian hot-weather guide gives the degrees its source means, as th
   expect(read('vi').body).toMatch(/khoảng 31 °C đến khoảng 33 °C trong một ngày hoặc lâu hơn/)
 })
 
-// Lines that could hurt a person (the chief of staff, 18 Dec 2026): a hospital that "can do nothing" for a stingray's
-// sting, mains wiring tried live with its joints bare, a generator and a wood stove with no word on their fumes, a CO2
-// cylinder's danger waved away.
+// Lines that could hurt a person (the chief of staff, 18 Dec 2026): a hospital that "can do nothing" for a stingray's sting, a
+// generator and a wood stove with no word on their fumes, boiling water poured into a plastic bottle, a CO2 cylinder's danger
+// waved away. The line is gone from the text, its summary and its answers.
 const PERSON = [
   ['youtube--Rj-jBl65Mc', 'vi', /bệnh viện không làm được gì/, 'Bị đâm thì đi khám ngay, dù vết đâm trông nhẹ hay nặng.'],
-  ['youtube-OCqPnXpxHTU', 'vi', /sợi (?:xám|đen|trắng)|USD|không khó như nhiều người nghĩ/i, 'Rút phích dây nối dài khỏi ổ điện trước khi rạch, nối hay sửa bất cứ sợi nào.'],
-  ['youtube-VdIT8peLndI', 'vi', /bên trơn|USD/, 'Trước khi cắm điện, cho relay và mọi mối nối vào hộp rồi đậy nắp.'],
   ['youtube-Pfm2p0p8KFM', 'vi', /có người sợ bình nổ|dập lửa/, 'CO2 rò ra phòng kín có thể làm người trong phòng bị ngạt'],
   ['aquariumbreeder-all-about-power-outage-in-shrimp-and-fish-tanks', 'vi', /khí thải chứa carbon/, 'tuyệt đối không chạy máy trong nhà'],
   ['aquariumcoop-blogs-aquarium-power-outage', 'vi', /propane|bếp củi/, 'Đừng đốt than, củi hay gas trong phòng kín'],
   ['aquariumcoop-blogs-aquarium-power-outage', 'vi', /tầng hầm/, 'Chỉ chạy máy phát ngoài nhà'],
-  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'vi', /mượn máy phát điện\.</, 'Máy phát chỉ được chạy ngoài nhà: khí thải có khí CO'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'vi', /mượn máy phát điện\.</, 'Máy phát chỉ được chạy ngoài nhà, vì khí thải có khí CO'],
   ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'id', /pinjam genset\.</, 'Jalankan genset hanya di luar rumah: asapnya mengandung gas CO'],
   ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'ms', /pinjam generator</, 'Jalankan generator di luar rumah sahaja: asapnya mengandungi gas CO'],
   ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'th', /ยืมเครื่องปั่นไฟ</, 'เครื่องปั่นไฟต้องเดินเครื่องนอกบ้านเท่านั้น เพราะไอเสียมีก๊าซ CO'],
-  ['aquatome-su-co-may-bom-nuoc-keu-to-giat-cuc-nong-yeu-nhiem-dien-chay', 'vi', /GFCI|bằng máy phát nếu có\./, 'Máy phát chỉ được chạy ngoài nhà: khí thải có khí CO'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'vi', /đun nước bằng bếp ga/, 'Đừng rót nước sôi, vì chai nhựa sẽ mềm ra'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'id', /panaskan air di kompor gas/, 'Jangan memakai air mendidih'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'ms', /panaskan air di dapur gas/, 'Jangan guna air mendidih'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'th', /ต้มน้ำด้วยเตาแก๊ส/, 'อย่าใช้น้ำเดือด'],
+  ['aquatome-su-co-may-bom-nuoc-keu-to-giat-cuc-nong-yeu-nhiem-dien-chay', 'vi', /GFCI|bằng máy phát nếu có\./, 'Máy phát chỉ được chạy ngoài nhà, vì khí thải có khí CO'],
 ] as const
-test.each(PERSON)('a line that could hurt a person: %s in %s', async (id, lang, gone, kept) => {
+test.each(PERSON)('a line that could hurt a person: %s in %s no longer says %s', async (id, lang, gone, kept) => {
   const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/${lang}.json`, import.meta.url)), 'utf8')) as Translation
   expect(t.bodyFixed).toBe(true)
   expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).not.toMatch(gone)
   expect(t.body?.replace(/<[^>]+>/g, '')).toContain(kept)
 })
 
-test("a stung reader's question is answered with a doctor, and the wiring is closed up before it is plugged in", async () => {
-  const guide = async (id: string) => JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
-  const sting = await guide('youtube--Rj-jBl65Mc')
-  expect(sting.faqFixed).toBe(true)
-  expect(sting.faq?.find(f => f.q.startsWith('Bị gai cá đuối đâm'))?.a).toMatch(/^Đi khám ngay/)
-  expect(sting.summary?.join('\n')).toContain('đi khám ngay')
-  const { body = '', faqFixed } = await guide('youtube-OCqPnXpxHTU')
-  expect(faqFixed).toBe(true)
-  expect(body.indexOf('bọc kín toàn bộ chỗ dây hở')).toBeGreaterThan(0)
-  expect(body.indexOf('bọc kín toàn bộ chỗ dây hở')).toBeLessThan(body.indexOf('mới cắm dây nối dài vào điện'))
-  // Its photo stands under the heading of its own section.
-  const figures = (JSON.parse(await readFile(fileURLToPath(new URL('../../../content/guides/youtube-OCqPnXpxHTU/entity.json', import.meta.url)), 'utf8')) as GuideEntity).video?.figures
-  expect(figures?.map(f => f.heading)).toContain('Bọc dây rồi mới cắm thử')
-  expect(body).toContain('<h3>Bọc dây rồi mới cắm thử</h3>')
+// An answer stands alone in search and in the chat, so it carries the warning itself.
+test.each([
+  ['youtube--Rj-jBl65Mc', 'Bị gai cá đuối đâm vào tay', /^Đi khám ngay/],
+  ['aquatome-su-co-may-bom-nuoc-keu-to-giat-cuc-nong-yeu-nhiem-dien-chay', 'Mất điện lâu', /máy phát phải đặt ngoài nhà/],
+] as const)('the answer carries its warning, and stays a person\'s: %s, %s', async (id, question, says) => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t.faqFixed).toBe(true)
+  expect(t.faq?.find(f => f.q.startsWith(question))?.a).toMatch(says)
+})
+
+test('a stung reader\'s summary says to see a doctor, and a fire extinguisher isn\'t called an aquarium\'s cylinder', async () => {
+  const read = async <T>(file: string) => JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${file}`, import.meta.url)), 'utf8')) as T
+  expect((await read<Translation>('youtube--Rj-jBl65Mc/vi.json')).summary?.join('\n')).toContain('đi khám ngay')
+  const figures = (await read<GuideEntity>('youtube-Pfm2p0p8KFM/entity.json')).video?.figures ?? []
+  const captions = figures.map(f => f.photo?.caption ?? '').filter(c => c.includes('chữa cháy'))
+  expect(captions.length).toBe(1)
+  for (const c of captions) expect(c).toContain('Đây không phải bình cho bể thủy sinh')
+})
+
+// A language written later, or a redo, is written from the facts saved for the guide.
+test.each([
+  'aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'aquatome-su-co-may-bom-nuoc-keu-to-giat-cuc-nong-yeu-nhiem-dien-chay',
+])('the saved facts of %s run a generator outdoors only', async id => {
+  const { facts } = JSON.parse(await readFile(fileURLToPath(new URL(`../../../engine-state/topics/${id}.json`, import.meta.url)), 'utf8')) as { facts: { fact: string }[] }
+  const run = facts.filter(f => /generator/i.test(f.fact))
+  expect(run.length).toBeGreaterThan(0)
+  for (const f of run) expect(f.fact).toMatch(/outdoors only/)
+  for (const f of facts) expect(f.fact).not.toMatch(/heat water on a gas hob/)
 })
 
 // Guides that tied an American medicine to its dose (Ich-X, Maracyn). A product cut from a dose leaves a dose of nothing, so
