@@ -227,6 +227,15 @@ test("a list's or a kind of equipment's own name finds its page among the first 
   expect(errors).toEqual([])
 })
 
+// On the live site, 19 December: nine of the first ten results for "ikan hias" (pet fish) were a catfish list's pages 2 to 15.
+// The test content's lists have no later pages.
+test("no result is a list's later page", async ({ page, errors }) => {
+  for (const path of ['/id/cari/?q=ikan+hias', '/id/cari/?q=tanaman+air', '/ms/cari/?q=co2', '/th/search/?q=co2', '/tim-kiem/?q=ph']) {
+    expect((await siteSearch(page, path, 1)).map(h => h.href).filter(u => /\/\d+\/$/.test(u)), path).toEqual([])
+  }
+  expect(errors).toEqual([])
+})
+
 test('a site search by scientific name finds the species first', async ({ page }) => {
   const hits = await siteSearch(page, '/tim-kiem/?q=Paracheirodon+axelrodi', 1)
   expect(hits[0]?.href).toBe('/ca/ca-neon-vua/')

@@ -11,6 +11,7 @@ import { pathToFileURL } from 'node:url'
 import { close as closeSearch, createIndex as newSearch, type PagefindIndex } from 'pagefind'
 import { close as closeIndex, createIndex } from 'pagefind-index'
 import { cutThai } from '../src/scripts/thai-words.ts'
+import { listParent } from '../worker/paths.ts'
 
 /** The files that search, among those an index comes with. */
 export const SEARCH_FILE = /^(?:pagefind\.js|pagefind-worker\.js|wasm\.[\w-]+\.pagefind)$/
@@ -26,16 +27,21 @@ export const searchIndex = async (make: typeof createIndex = createIndex) => ok(
 /**
  * The built site's pages into an index, and how many. Thai's go in as `tha`, Thai's other code: Pagefind cuts the text of a
  * page in `th` by its own word list, and takes the words of one in `tha` as they stand.
- * Not a list's later pages (/nhom/catfish/trang/15/, in a folder named by its number): all they hold is the names of pages
- * that are in the index themselves. On 19 December nine of the first ten results for "ikan hias" (pet fish) were such pages.
+ * A list's later pages (/nhom/catfish/trang/15/) go in marked `later`, and the search page asks for results without them: all
+ * they hold is the names of other pages, and on 19 December nine of the first ten results for "ikan hias" (pet fish) were
+ * such pages. Left out instead, their words would leave too, and the order of other searches change with them.
  */
 export async function addPages(index: PagefindIndex, dist: string): Promise<number> {
   const others = (await readdir(dist, { withFileTypes: true })).filter(d => d.isDirectory() && d.name !== 'th' && !d.name.startsWith('.')).flatMap(d => [`${d.name}/*.html`, `${d.name}/**/*[!0-9]*/*.html`])
+  // Pagefind's own pass over the folders, but for pages in a folder named by a number: which of those are lists' is seen below.
   let { page_count } = ok(await index.addDirectory({ path: dist, glob: `{${['*.html', ...others].join(',')}}` }))
-  for await (const sourcePath of glob('th/**/*.html', { cwd: dist })) {
-    if (/\/\d+\/[^/]*$/.test(sourcePath)) continue
-    const html = await readFile(join(dist, sourcePath), 'utf8')
-    const { file } = ok(await index.addHTMLFile({ sourcePath, content: cutThai(html).replace(/(<html\b[^>]*\blang=")th"/, '$1tha"') }))
+  for await (const sourcePath of glob('**/*.html', { cwd: dist })) {
+    const thai = sourcePath.startsWith('th/')
+    if (!thai && !/\/\d+\/[^/]*$/.test(sourcePath)) continue
+    let content = await readFile(join(dist, sourcePath), 'utf8')
+    if (listParent(`/${dirname(sourcePath)}/`)) content = content.replace('<main ', '<main data-pagefind-filter="later:1" ')
+    if (thai) content = cutThai(content).replace(/(<html\b[^>]*\blang=")th"/, '$1tha"')
+    const { file } = ok(await index.addHTMLFile({ sourcePath, content }))
     if (file.url) page_count++
   }
   if (!page_count) throw new Error(`pagefind: no pages in ${dist}`)

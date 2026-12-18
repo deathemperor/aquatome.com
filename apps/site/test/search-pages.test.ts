@@ -9,7 +9,6 @@ import { slow } from '@aq/schema/test-time'
 import { addPages, closeIndexers, ok, SEARCH_FILE, searchIndex, writeIndex, writeSearch } from '../scripts/search-index'
 import { NAMED_WINDOW, namedFirst, nameFilter, pagesNamed, withinReach } from '../src/scripts/search-rank'
 import { cutThai, uncutThai } from '../src/scripts/thai-words'
-import { listParent } from '../worker/paths'
 import { openSearch, type Search } from './search-node'
 
 // The search files are one Pagefind release's and the index another's, which Pagefind doesn't promise to work
@@ -96,23 +95,22 @@ test('the index has every language\'s pages, as many as Pagefind 1.5.2 alone', a
 })
 
 // On 19 December nine of the first ten results for "ikan hias" (pet fish) were a catfish list's later pages.
-test("a list's later pages stay out of the search, and its first page and the pages on it stay in", async () => {
+test("a list's later pages are in no search's results, and its first page and the pages on it are", async () => {
+  const asked = /search\(q, (\{.*\})\) \/\/ not a list's later pages/.exec(await readFile(new URL('../src/pages/tim-kiem/index.astro', import.meta.url), 'utf8'))![1]!
+  expect(asked).toBe("{ filters: { not: { later: '1' } } }") // what the search page asks with, and the searches below
   const dist = await scratch(), dir = await scratch()
-  const kept = { '/': 'vi', '/ca/': 'vi', '/ca/ca-neon/': 'vi', '/nhom/catfish/': 'vi', '/huong-dan/10-loai-ca/': 'vi', '/phan-loai/a/b/c/': 'vi', '/id/': 'id', '/id/kelompok/catfish/': 'id', '/th/': 'th', '/th/groups/catfish/': 'th' }
-  const later = { '/nhom/catfish/trang/2/': 'vi', '/nhom/catfish/trang/15/': 'vi', '/cay/trang/3/': 'vi', '/id/kelompok/catfish/halaman/15/': 'id', '/th/groups/catfish/page/2/': 'th' }
-  for (const [url, lang] of Object.entries({ ...kept, ...later })) {
+  const first = { vi: ['/', '/ca/', '/ca/ca-neon/', '/nhom/catfish/', '/huong-dan/2025/', '/huong-dan/10-loai-ca/'], id: ['/id/', '/id/kelompok/catfish/'], ms: ['/ms/', '/ms/kumpulan/catfish/'], th: ['/th/', '/th/groups/catfish/', '/th/guides/2025/'] }
+  const later = { vi: ['/nhom/catfish/trang/2/', '/nhom/catfish/trang/15/', '/cay/trang/3/'], id: ['/id/kelompok/catfish/halaman/15/'], ms: ['/ms/kumpulan/catfish/halaman/2/'], th: ['/th/groups/catfish/page/2/'] }
+  for (const pages of [first, later]) for (const [lang, urls] of Object.entries(pages)) for (const url of urls) {
     await mkdir(join(dist, url), { recursive: true })
     await writeFile(join(dist, url, 'index.html'), `<!doctype html><html lang="${lang}"><body><main data-pagefind-body><h1>xyz</h1></main></body></html>`)
   }
   const index = await searchIndex()
-  expect(await addPages(index, dist)).toBe(Object.keys(kept).length)
-  await writeSearch(index, dir)
-  const urls: string[] = []
-  for (const lang of ['vi', 'id', 'th']) urls.push(...(await found(await openSearch(dir, lang), 'xyz')).map(x => x.url))
-  expect(urls.sort()).toEqual(Object.keys(kept).sort())
-  // The index knows such a page by its folder's number alone: no other page made for the search may have one.
-  for (const file of await readdir(DIST, { recursive: true })) {
-    if (/\/\d+\/[^/]*\.html$/.test(file) && (await readFile(join(DIST, file), 'utf8')).includes('data-pagefind-body')) expect(listParent(`/${file.replace(/index\.html$/, '')}`), file).toBeDefined()
+  await addPages(index, dist); await writeSearch(index, dir)
+  for (const lang of ['vi', 'id', 'ms', 'th'] as const) {
+    const s = await openSearch(dir, lang), urls = async (o?: object) => (await Promise.all((await s.search('xyz', o)).results.map(async h => (await h.data()).url))).sort()
+    expect(await urls({ filters: { not: { later: '1' } } }), lang).toEqual([...first[lang]].sort())
+    expect(await urls(), `${lang}, every page`).toEqual([...first[lang], ...later[lang]].sort())
   }
 })
 
@@ -153,8 +151,8 @@ test('a Thai page comes first when its own name is searched', async () => {
   }
   const dist = await scratch()
   for (const [i, [name, text]] of Object.entries(pages).entries()) {
-    await mkdir(join(dist, 'th/fish', `fish-${i}`), { recursive: true })
-    await writeFile(join(dist, 'th/fish', `fish-${i}`, 'index.html'), `<!doctype html><html lang="th"><body><main data-pagefind-body><h1>${name}</h1><p>${text}</p></main></body></html>`)
+    await mkdir(join(dist, 'th/fish', String(i)), { recursive: true })
+    await writeFile(join(dist, 'th/fish', String(i), 'index.html'), `<!doctype html><html lang="th"><body><main data-pagefind-body><h1>${name}</h1><p>${text}</p></main></body></html>`)
   }
   await writeFile(join(dist, 'index.html'), '<!doctype html><html lang="vi"><body><main data-pagefind-body><h1>Bể cá</h1></main></body></html>')
   const dir = await scratch(), index = await searchIndex()
