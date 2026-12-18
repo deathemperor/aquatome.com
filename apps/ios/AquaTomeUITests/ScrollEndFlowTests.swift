@@ -185,6 +185,14 @@ final class ScrollEndFlowTests: XCTestCase {
     bandKeepsUp(app, log, "Tìm")
   }
 
+  // Its search field is more than twice as tall there: on 18 Dec the band ended halfway down it, and a card showed through.
+  func testAFlickNeverOutrunsTimsBandAtTheLargestText() {
+    let (app, log) = launchLoggingBands(Self.largest)
+    app.openTab("Tìm kiếm")
+    XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10), "not Tìm's home")
+    bandKeepsUp(app, log, "Tìm, the largest text")
+  }
+
   // MARK: Helpers
 
   /// v2 with animations on, writing the bands it draws to a file (`BandLog`).
@@ -210,8 +218,8 @@ final class ScrollEndFlowTests: XCTestCase {
   }
 
   /// Flicked from its top, the page has its whole band and foot drawn in every frame in which it has scrolled more than `past`
-  /// points, or, under a big title of iOS's, in which its top has gone up past the folded bar's foot. A screenshot can't say:
-  /// it comes once the flick has settled.
+  /// points, or, under a big title of iOS's, in which its top has gone up past the folded bar's foot: down to that foot then,
+  /// and no further than the clock's strip before. A screenshot can't say: it comes once the flick has settled.
   private func bandKeepsUp(_ app: XCUIApplication, _ log: URL, past: CGFloat? = nil, _ screen: String, file: StaticString = #filePath, line: UInt = #line) {
     func lines() -> [Substring] { ((try? String(contentsOf: log, encoding: .utf8)) ?? "").split(separator: "\n") }
     let before = lines().count
@@ -221,14 +229,20 @@ final class ScrollEndFlowTests: XCTestCase {
     let all = lines().map { $0.split(separator: " ") }.enumerated().filter { $0.element.count == 4 }
     // The inset shrinks to the folded bar's as iOS folds the title.
     let folded = all.filter { $0.offset >= before && $0.element[0] == "scroll" }.compactMap { Double($0.element[3]) }.min() ?? 0
-    var band = "", at: (y: Double, inset: Double)?, frames = 0, late: [String] = []
+    // `covers <seconds> <height covered> <the clock's strip>`, under a big title of iOS's.
+    var band = "", covers: (height: Double, strip: Double)?, at: (y: Double, inset: Double)?, frames = 0, late: [String] = []
     func read() {
-      guard let at, past.map({ at.y > $0 }) ?? (at.inset - at.y < folded - 0.5) else { return }
+      guard let at else { return }
+      guard past.map({ at.y > $0 }) ?? (at.inset - at.y < folded - 0.5) else {
+        if past == nil, at.inset - at.y > folded + 1, let covers, covers.height > covers.strip { late.append("\(Int(at.inset - at.y)) pt down: covered over its title") }
+        return
+      }
       frames += 1
       if band != "1.000 1.000" { late.append("\(Int(at.y)) pt: \(band)") }
+      else if past == nil, let covers, covers.height < folded - 1 { late.append("\(Int(at.y)) pt: covers \(Int(covers.height)) of \(Int(folded))") }
     }
     for (i, f) in all {
-      if f[0] == "band" { band = "\(f[2]) \(f[3])" } else if i >= before { read(); at = (Double(f[2]) ?? 0, Double(f[3]) ?? 0) }
+      if f[0] == "covers" { covers = (Double(f[2]) ?? 0, Double(f[3]) ?? 0) } else if f[0] == "band" { band = "\(f[2]) \(f[3])" } else if i >= before { read(); at = (Double(f[2]) ?? 0, Double(f[3]) ?? 0) }
     }
     read()
     XCTAssertGreaterThan(frames, 3, "\(screen): the flick's steps weren't logged", file: file, line: line)

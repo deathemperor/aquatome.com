@@ -514,6 +514,9 @@ private struct ScrollLogged: ViewModifier {
 /// be seen at rest, and the bar's row (with the search field pinned under it) once iOS has folded the title, in the frame
 /// the page's top passes the folded bar's foot. While the title folds, the top inset shrinks with it, so how far the page
 /// has scrolled past its inset says nothing of the fold. iOS 17 has no edge to replace.
+///
+/// The folded bar's foot is told by its row's height, as the inset can run a frame behind the page (Đèn, 27.2). A search field
+/// grows with the text (54 points to about 125), so under one it is the inset itself, which on Tìm keeps up with the page.
 struct ClearUnderLargeTitle: ViewModifier {
   var ground = Color(.systemBackground)
   /// A search field is pinned under the bar.
@@ -524,13 +527,12 @@ struct ClearUnderLargeTitle: ViewModifier {
   /// The folded bar's foot once the page's top has gone up past it, else 0.
   @State private var folded: CGFloat = 0
   @ScaledMetric(relativeTo: .body) private var fade = BandAmount.foot
-  /// The height of the bar's row, and of a search field pinned under it (measured on 26.5 and 27.2).
+  /// The height of the bar's row (measured on 26.5 and 27.2).
   private static let row: CGFloat = if #available(iOS 26, *) { 54 } else { 44 }
-  private static let field: CGFloat = if #available(iOS 26, *) { 54 } else { 52 }
 
   func body(content: Content) -> some View {
     if #available(iOS 18, *) {
-      let strip = onSheet ? 0 : clockStrip, bar = strip + Self.row + (field ? Self.field : 0)
+      let strip = onSheet ? 0 : clockStrip, bar = field ? CGFloat.infinity : strip + Self.row
       edgeHidden(content)
         #if DEBUG
         .modifier(ScrollLogged())
@@ -564,6 +566,7 @@ private struct BigTitleBand: View, Animatable {
 
   var body: some View {
     #if DEBUG
+    let _ = BandLog.covers(covered, strip: strip)
     let _ = BandLog.band(covered > strip ? 1 : 0, foot: covered > strip ? 1 : 0)
     #endif
     VStack(spacing: 0) {
