@@ -1131,7 +1131,7 @@ test.each([
 test('our notes stand on two guides: snails come out before fenbendazole, a drill sprayed with water goes in a socket that cuts out', () => {
   const read = (id: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
   expect(read('aquariumcoop-blogs-aquarium-hydra').localNote?.html).toMatch(/bắt hết ốc ra trước khi dùng fenbendazole/)
-  expect(read('youtube-5k5NAA0K30I').localNote?.html).toMatch(/ổ có chống giật.*hạ nước xuống dưới chỗ khoan/)
+  expect(read('youtube-5k5NAA0K30I').localNote?.html).toMatch(/ổ có chống giật.*đừng cắm hay rút phích khi tay còn ướt/)
 })
 
 // "Room temperature" in a German shop is 18 to 22 °C; a room here is far warmer.
