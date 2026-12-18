@@ -6,9 +6,10 @@ import { CARE_SECTIONS } from '../src/lib/sections'
 // Answer first on a phone (PRODUCT.md). The design critique of 2026-11-06 measured, at 390 × 844, a fish page's summary
 // 2.7–2.9 screens down and its first care question at 5.3–6.1: before them the key facts, the photo, the whole data card
 // repeating the same figures, tank mates, the climate box and the gallery. The page now reads: name and key facts, the
-// card folded under them, the summary, the photo and one row of the gallery's thumbnails (the owner wanted the gallery
-// there, 8 November), then the care text ("Thông tin nhanh" folded too) with tank mates and the climate after the
-// questions they answer, and a screen reader meets them in that order.
+// card folded under them, the photo and one row of the gallery's thumbnails (the owner wanted the gallery there,
+// 8 November; the photo before the summary since the Design Lead's drawing of 17 Nov), the summary, then the care text
+// ("Thông tin nhanh" folded too) with tank mates and the climate after the questions they answer, and a screen reader
+// meets them in that order.
 // Fish both builds have, with a summary: Cá neon vua on the fixture; Cá neon xanh and Cá betta on aquatome.com (betta's
 // first care question was 2.9 screens down on 2026-11-06).
 const FISH = LIVE ? ['/ca/ca-neon-xanh/', '/ca/ca-betta/'] : ['/ca/ca-neon-vua/', '/ca/ca-neon-xanh/']
@@ -101,7 +102,7 @@ test('the jump row marks the part being read, none between parts', async ({ page
     if (cut) await expect(row.locator('ul'), 'a row wider than the screen fades at the end').toHaveAttribute('data-more', /end|both/)
   }
   const marked = row.locator('a[aria-current]')
-  // At the top (the summary, the photo): no part of the row yet.
+  // At the top (the photo, the summary): no part of the row yet.
   await expect(marked).toHaveCount(0)
   // Inside a part (its start just under the row): its chip.
   const href = (await chips.first().getAttribute('href'))!
