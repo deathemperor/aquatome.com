@@ -28,7 +28,7 @@ Render sections in this exact order, omitting any optional section cleanly when 
    - Lead definition paragraph in clear `.body` prose.
    - Where the term links to a dedicated material/equipment page (`p.material`, e.g. `Lũa` → `/vat-lieu/lua/`) or disease/treatment guide (`p.treat`, per `apps/site/src/pages/thuat-ngu/[slug].astro:73-74`), show a prominent inline link row to that page. Only drop duplicated `Nên làm gì` / `Sai lầm hay gặp` sections when that linked page carries the same content; every other term keeps `Nên làm gì` and `Sai lầm hay gặp`.
 4. **Jump chips:**
-   - Horizontal wrapping row of pill chips (`Các loại nền`, `Trong bể của bạn`, `Dùng trong 4 trang`, etc.), in the page's order, shown **only** when the page has **2 or more** navigable body sections. The last one has its heading's words, with the count. `Xem thêm` has no chip: it is short and sits right above `Dùng trong`. Omit on short/bare terms.
+   - Pill chips, one for each of the kinds and the body sections in the page's order (`Các loại nền`, `Trong bể của bạn`), then `Dùng trong` when the term is used in any page. Shown **only** when the page has **2 or more** navigable body sections. On iOS they wrap, and the last one has its heading's words (`Dùng trong 4 trang`). On the web they are one scrolling line with the last one pinned at its end, so there it stays short (`Dùng trong 4`). `Xem thêm`, short and right above `Dùng trong`, and `Nguồn tham khảo` have no chip. Omit on short/bare terms.
 5. **Kinds (`Các loại <term>`):**
    - Section heading with total count right-aligned (`5 loại`).
    - **Photo cards first:**
@@ -75,6 +75,7 @@ Tapping any photo card **or** word card in `Các loại …` opens the large kin
 A PR implementing the iOS glossary term page attaches a `## Parity` side-by-side against `img/glossary.webp` and `img/glossary-more.webp` (where the two differ, as on Nền bể's kinds count and sources, the second holds) on **iPhone 13 Pro Max** (iOS 27.2) and **iPhone 17** (iOS 26.5):
 
 - **Rich term with kinds (`Nền bể` or `Lũa`):** Top with picture before meaning, caption/credit, definition, jump chips, 2-across `Các loại` photo cards + word cards, `Xem thêm` with definitions, `Dùng trong` grouped by kind, folded `Nguồn tham khảo` — Light L, Dark L.
+- **A single extra photo (`Lá bàng` or `Artemia`):** its words in the half beside it — Light L; across the column with its words under it — Light AX5.
 - **Opened Kind sheet:** Whole uncropped photo + caption/credit, full text, `i / n` counter, named prev/next steppers (and verify 2-kind single-side rule + photo-less kind sheet) — Light L, Dark L.
 - **Bare term (`Amoniac` or another photo-less, kind-less term):** Clean title, English/notation, definition directly with no empty image box, no jump chips when `< 2` sections, `Xem thêm` with meanings — Light L.
 - **Largest text (AX5):** `Các loại` collapsed to **1 column**, wrapped kind text and related definitions, stacked sheet steppers with zero truncation — Light AX5.
