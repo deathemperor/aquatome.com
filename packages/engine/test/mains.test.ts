@@ -76,8 +76,8 @@ test('the rule names the six uses no maker means its device or its cord for, and
   expect(MAINS.vi).toContain('thay cả sợi dây vì lý do khác là bước đấu điện')
   expect(MAINS.en).toMatch(/extend, replace or move .* replaced for any other reason is a wiring step/)
   expect(MAINS.review).toMatch(/extending, replacing or moving a power cord.*\(replaced for any other reason, it is wiring\)/)
-  for (const fine of ['thả bơm chìm vào nước', 'treo đèn thả bằng dây của nó', 'bó gọn dây', 'đừng làm một trong sáu việc này thì vẫn viết']) expect(MAINS.vi).toContain(fine)
-  for (const rule of [MAINS.en, MAINS.review]) for (const fine of ['submersible pump in water', 'pendant lamp by its cord', 'cable ties or clips', 'not to do one of the']) expect(rule).toContain(fine)
+  for (const fine of ['thay bóng đèn', 'thả bơm chìm vào nước', 'treo đèn thả bằng dây của nó', 'bó gọn dây', 'đừng làm một trong sáu việc này thì vẫn viết']) expect(MAINS.vi).toContain(fine)
+  for (const rule of [MAINS.en, MAINS.review]) for (const fine of ['changing a light bulb', 'submersible pump in water', 'pendant lamp by its cord', 'cable ties or clips', 'not to do one of the']) expect(rule).toContain(fine)
 })
 
 test('a prompt that lost its place for the rule stops the step', () => {
