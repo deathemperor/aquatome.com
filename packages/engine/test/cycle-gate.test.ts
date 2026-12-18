@@ -12,8 +12,8 @@ const script = (name: string) => readFileSync(join(ROOT, 'scripts', name), 'utf8
 // before the run looks for changes, since its holds are changes, and commits them.
 test('each run that writes pages gates them last, before it commits, and only a crash in the gate stops it', () => {
   for (const [name, message, paths, sweepCommand, commitCommand] of [
-    ['engine-cycle.sh', 'content: engine $PART', 'content sources engine-state docs/review apps/site/src/i18n', 'pnpm engine sweep || log', 'git commit -q -m'],
-    ['video-cycle.sh', 'content: videos', 'content engine-state docs/review', 'pnpm engine sweep || log', 'git commit -q -m'],
+    ['engine-cycle.sh', 'content: engine $PART', 'content sources engine-state docs/review apps/site/src/i18n', 'pnpm engine sweep || { SWEEP_FAILED=1; log', 'git commit -q -m'],
+    ['video-cycle.sh', 'content: videos', 'content engine-state docs/review', 'pnpm engine sweep || { SWEEP_FAILED=1; log', 'git commit -q -m'],
   ] as const) {
     const s = script(name)
     // On a crash it keeps what the run itself would commit.

@@ -1230,6 +1230,10 @@ The layers above still check the result.
     HTML or entities left in the text; a paragraph repeated; sentences left in English; Vietnamese on Indonesian and
     Thai pages outside the names the site marks; imperial units with no metric figure beside them; a photo caption
     naming another fish; data card figures out of bounds, or a minimum tank shorter than twice the adult fish.
+    A fish page never gives as a need a tank under twice the adult length its card shows, up to 5% short let stand (the
+    chief of staff, 2026-11-16; `tank-fit.ts`). Seriously Fish's line for every long fish, "needs a tank at least 2 m long",
+    goes where it breaks that, in English and every language (the sweep, each cycle). A source's own size by its sides is
+    listed, and a person writes it again as what one source gives, beside the adult's length, and fixes the part.
     Two Vietnamese words written as one ("que thử đa chỉtiêu": a word that reads as two syllables, loanwords such as
     "nitơ" aside) are listed; once a person confirms one, the sweep's wording fixes write it apart on every page. Found
     in a design lab (2026-11-07): that word in the tank-cycling guide, a translation's typo, and the least killifish's
@@ -1445,6 +1449,12 @@ The layers above still check the result.
     converted volume where it writes (`round.ts`), since the video jobs have no rounding step before their gate. Found
     on 2026-11-10: of 94 new texts the recheck job's gate put back in two days, 43 had passed the video reviewer, most
     were worse on one check, none was kept, and each guide had had its one go.
+  - No page loses its last text to a new read of its source or a rewrite. Reading a source again replaces its English
+    parts, and each language's text only once it is written and passes, so a text that stays the old one keeps the old
+    English parts beside the new ones, marked `was`, until that language has every one of the source's new parts
+    (`old-parts.ts`, at the gate's end). A new read with no text left in it, a rewrite that would cut the page's one
+    part, and the sweep's cut of a dealer's line leave that last part on the page and list it (the chief of staff,
+    2026-12-18, after 105 parts on 80 language pages sat hidden, three pages with nothing to read).
   - The rewrite (`pnpm engine fit-rewrite`, in small batches, the most-read pages first) writes a failing Vietnamese
     page again: a guide whole, from its source's facts and the market table; a fish, plant or breed page part by part,
     each part a finding quotes, kept only when its reviewer passes it and it says nothing more surely than what it was

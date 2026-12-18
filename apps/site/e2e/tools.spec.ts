@@ -181,6 +181,32 @@ test('Chihiros page without Bluetooth: says which browsers work; the schedule fo
   await expect(page.locator('#ch-hours')).toHaveText(/Giờ tắt phải sau giờ bật/)
 })
 
+// On a phone the tank's picture moved as the page's script arrived (live, 18 December: a layout shift of 0.103, over the
+// budget of 0.1): the card for a browser without Bluetooth took the other one's place, and the time of day, written in
+// front of the caption's sentence, pushed it 214 px along.
+test('Chihiros page: what shows before its script stays where it is: the card for this browser, the caption\'s sentence', async ({ page }) => {
+  await page.addInitScript(() => { delete (Navigator.prototype as { bluetooth?: unknown }).bluetooth })
+  const sentence = () => page.locator('#tank-cap .soft').evaluate(async el => {
+    await document.fonts.ready
+    const r = el.getClientRects()[0]!, c = el.parentElement!.getBoundingClientRect()
+    return [Math.round(r.x - c.x), Math.round(r.y - c.y)]
+  })
+  await page.route(/\/_astro\/.*\.js/, r => r.abort())
+  await page.goto('/cong-cu/den-chihiros/')
+  await expect(page.locator('#ch-unsupported')).toBeVisible()
+  await expect(page.locator('#ch-idle')).toBeHidden()
+  await expect(page.locator('#ch-now'), 'the page\'s script has not run').toBeEmpty()
+  const before = await sentence()
+  await page.unroute(/\/_astro\/.*\.js/)
+  // By day the light is on, at night off, which takes more words.
+  for (const at of ['2026-12-18T15:00:00', '2026-12-18T07:00:00']) {
+    await page.clock.setFixedTime(new Date(at))
+    await page.reload()
+    await expect(page.locator('#ch-now')).not.toBeEmpty()
+    expect(await sentence(), `the caption's sentence at ${at.slice(11, 16)}, from where it was first shown`).toEqual(before)
+  }
+})
+
 test('tank volume: the ready-made tank table fits a small phone in every language, glass column included', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'only a phone is narrow enough')
   await page.setViewportSize({ width: 360, height: 800 })

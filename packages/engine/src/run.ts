@@ -19,6 +19,7 @@ import { ensurePlaces, guideId, mergePlant, mergeSpecies, writeGuide } from './m
 import { METRIC_KINDS } from './metric'
 import { htmlToOutline, isChallenge, type PageImage } from './outline'
 import { namePictureLines, readLineReads, writeLineReads } from './publisher-credits'
+import { storedTitles, titledAs } from './photo-named'
 import { findPhotos } from './photos'
 import { withSections } from './guide-sections'
 import { processPage, type ProcessedPage } from './process'
@@ -273,9 +274,21 @@ function combineQuality(prev: Translation['quality'] | undefined, source: Source
   return { score: min, indexable: min >= QUALITY_THRESHOLD, bySource }
 }
 
-/** A source already has a fuller page about this entity than the one being processed (e.g. species profile vs a news item). */
-const outranked = (sections: Section[] | undefined, source: SourceId, url: string, incoming: number) =>
-  (sections ?? []).filter(x => x.source === source && x.sourceUrl !== url).length > incoming
+/**
+ * A source already has a better page about this entity than the one being processed: a fuller one (a species profile over a
+ * news item), or, whatever their lengths, one whose title names the fish where this one's names its look-alike (`titled`,
+ * photo-named.ts titledAs). Until 18 Dec 2026 only the length counted, and Seriously Fish's "cf." and "sp." pages took the
+ * place of its own pages on three fish, text, figures and name. An old part kept for a language (`was`, old-parts.ts) is no
+ * page of the source's any more: 37 fish had one from another of its pages that day, and it never keeps a newer read out.
+ */
+const outranked = (sections: Section[] | undefined, source: SourceId, url: string, incoming: number, titled: (url: string) => number = () => 0) => {
+  const there = (sections ?? []).filter(x => !x.was && x.source === source && x.sourceUrl !== url)
+  if (!there.length || !incoming) return there.length > 0
+  const was = Math.min(...there.map(x => titled(x.sourceUrl))), is = titled(url)
+  return was === is ? there.length > incoming : was < is
+}
+
+const hasText = (sections: Section[] | undefined) => !!sections?.some(x => x.html.trim())
 
 /**
  * Optional enrichment never fails a page. A refusal is not "nothing found": the archive's stops the source, and
@@ -385,6 +398,7 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
   }, new Map() as Wanted)
   const onSource: Record<string, string> = {}
   const varietyPages = await readVarietyPages(root)
+  const titleOf = storedTitles(join(root, 'sources'))
   const videoRejected = await readVideoRejected(root)
 
   /** The site's Vietnamese style over the first translation (VI_WRITE, scripts/eval-translate.ts); unchanged if the output is
@@ -454,8 +468,13 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
       const twin = existing.entity ? undefined : await twinOf(root, taxon, [page.scientificName!, ...page.synonyms])
       await pageWaits(root, url, twin ? { name: taxon.canonicalName, twin, at: now } : null)
       if (twin) return null
-      if (outranked(existing.entity?.sections, source, url, page.sections.length)) return [`species/${slugify(taxon.canonicalName)}`]
+      if (outranked(existing.entity?.sections, source, url, page.sections.length, u => titledAs(titleOf({ source, sourceUrl: u }) ?? '', taxon.canonicalName, existing.entity?.lNumber))) return [`species/${slugify(taxon.canonicalName)}`]
       const item = mergeSpecies(existing, page, { source, url, taxon, now, takenSlugs: new Set([...await s.taken('species', existing.vi?.slug), ...await s.taken('breeds')]), takenNames: new Set([...await s.takenNames('species', slugify(taxon.canonicalName)), ...await s.takenNames('breeds')]), quality: combineQuality(existing.vi?.quality, source, score) })
+      // A newer read with no text of its own for the fish (a shop's stock list, all of it cut) never takes a page's last text.
+      if (!hasText(item.entity.sections) && hasText(existing.entity?.sections)) {
+        report.shopText.push(`species/${item.entity.id}: the newer read of ${source} has no text left, the page keeps what it had`)
+        return [`species/${item.entity.id}`]
+      }
       // Judged on depth at every merge too, as the public build shows it (published sources): a thin page is out of search.
       item.vi.quality = judgeQuality(item.vi.quality, item.vi.quality.indexable, speciesDepth(item.entity.sections.filter(x => mayPublish(sourceNames[x.source], 'text'))).deep)
       const held: Photo[] = []

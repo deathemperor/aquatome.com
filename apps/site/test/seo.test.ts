@@ -154,12 +154,12 @@ test('every file in the Astro asset directory has a content hash in its name', (
   expect(files.length).toBeGreaterThan(0)
   expect(files.map(f => f.name).filter(name => !/[.-][A-Za-z0-9_-]{8}\.[a-z0-9]+$/i.test(name))).toEqual([])
 })
-test('search index is built and pages carry an accent-free search alias', () => {
+test('search index is built and a page whose name has đ carries it with d, for who types "cá dĩa" or "ca dia"', () => {
   expect(existsSync(join(DIST, 'pagefind', 'pagefind.js'))).toBe(true)
   const { dom } = page('/ca/ca-dia/')
   expect(dom.querySelector('main[data-pagefind-body]')).not.toBeNull()
   // Searched (Pagefind metadata), never shown in a result's excerpt.
-  expect(dom.querySelector('h1[data-pagefind-meta="aka[data-aka]"]')?.getAttribute('data-aka')).toContain('ca dia')
+  expect(dom.querySelector('h1[data-pagefind-meta="aka[data-aka]"]')?.getAttribute('data-aka')).toContain('Cá dĩa')
   expect(() => page('/tim-kiem/')).not.toThrow()
 })
 test('search leaves out reference lists, old names and other names lists', () => {

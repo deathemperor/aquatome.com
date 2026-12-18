@@ -3,7 +3,7 @@ import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
 import { mirrorPlan, photoWaitsFor } from '@aq/schema'
 import { screenDead, type DeadScreenDeps } from '../src/dead-screen'
 import { dropFacePhotos } from '../src/faces'
@@ -26,6 +26,8 @@ const oldPass = { ok: 'yes', typical: true, note: 'a live fish' }
 
 async function store(pages: Record<string, string[]>, subjects: Record<string, Record<string, object>> = {}) {
   const root = await mkdtemp(join(tmpdir(), 'aq-first-off-'))
+  vi.stubEnv('AQ_PUT_BACK_ENTRIES', join(root, 'private-put-back'))
+  onTestFinished(() => { vi.unstubAllEnvs() })
   const c = join(root, 'content')
   await mkdir(join(root, 'engine-state'), { recursive: true })
   await mkdir(join(root, 'docs/review'), { recursive: true })
@@ -550,6 +552,7 @@ test("an agree on an unmarked record whose never-again entry is a waiting one gi
 
 test("a clear takes the waiting entry off the never-again list, and where a step puts the photo back no verdict takes it off again; an agree gives the entry the verdict's own reason and the record leaves", async () => {
   const r = await store({ mmm: ['m-dead'], nnn: ['n-dead'] })
+  vi.stubEnv('AQ_PUT_BACK_ENTRIES', 'off')
   await checkPagePhotos(r, model({ 'm-dead': dead, 'n-dead': dead }), { limit: 10 })
   const file = join(r, 'engine-state/_photo-second-look.json')
   const sl = await json(r, 'engine-state/_photo-second-look.json')
@@ -576,7 +579,8 @@ test("a photo marked off at its first verdict with no waiting entry: the sweep w
   // p-dead's entry is missing, so a step put it back on its page; s-dead's waits for another reason; w-mark is listed for a mark.
   const mark = compactRejection('watermark: a logo bottom left')
   await writeFile(join(r, 'engine-state/_photo-rejected.json'), JSON.stringify({ [url('o-listed')]: compactRejection('dead: on ice'), [url('s-dead')]: waitingEntry('people: another reason'), [url('w-mark')]: mark }))
-  const out = await sweep(r)
+  vi.stubEnv('AQ_PUT_BACK_ENTRIES', join(r, 'private-put-back'))
+  const out = await sweep(r).finally(() => vi.unstubAllEnvs())
   expect(out.waitingBack.sort()).toEqual([url('p-dead'), url('s-dead')])
   const listed = await json(r, 'engine-state/_photo-rejected.json')
   expect(listed[url('p-dead')]).toBe(waitingEntry(p.why))

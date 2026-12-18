@@ -377,7 +377,7 @@ test("the pull ahead of the checks is undone when its holds can't be compared, a
   expect(r.out).toContain('CODE 1')
   expect(r.log).toEqual(['COMMIT content: this run', 'COMMIT main as the run started'])
   expect(r.page.held).toEqual(hold('source'))
-  expect(readFileSync(join(ROOT, 'scripts/engine-cycle.sh'), 'utf8')).toMatch(/\nran=\$\(git rev-parse HEAD\)\ncatch_up \|\| \{ keep_lost_push "\$PART" "[^"\n]+" "\$ran"; exit 1; \}\nbefore_sweep[^\n]*\nsweep_merged[^\n]*\n/)
+  expect(readFileSync(join(ROOT, 'scripts/engine-cycle.sh'), 'utf8')).toMatch(/\nran=\$\(git rev-parse HEAD\)\ncatch_up \|\| \{ keep_lost_push "\$PART" "[^"\n]+" "\$ran"; exit 1; \}\nbefore_sweep[^\n]*\nAQ_PHOTO_PRE_REBASE="\$PRE_SWEEP_HEAD" sweep_merged[^\n]*\n/)
 })
 
 // A reader of #1703: a lock left in the index, and the pull can't be undone. The work kept is the run's own commit, by
