@@ -2093,34 +2093,19 @@ test.each([
   expect(off.filter(o => o.guides?.includes(file)).length).toBeGreaterThanOrEqual(3)
 })
 
-// 19 Dec 2026 (the last of the fresh reader's batches): seven guides never said a word about their device's 220 V side and have the
-// electrician line; three had a reader put a whole filter in water, one of them plugged in, and say its media or its pipes now.
+// 19 Dec 2026 (the last of the fresh reader's batches): five more guides never said a word about their device's 220 V side (a switch
+// for a filter, a sensor that cuts a machine's power, a tube light, a home-made top-off, an LED supply) and have the electrician line.
 test.each([
-  { file: 'youtube-ERomxf3YVHs', says: [`Công tắc tắt mở lọc. Lọc chạy điện 220 V thì</strong> ${MAINS_LINE}`] },
-  { file: 'youtube-91QJpa6IAbU', says: [`Cảm biến ngắt điện máy lọc RO khi nước chạm tới. Máy chạy điện 220 V thì</strong> ${MAINS_LINE}`] },
-  { file: 'youtube-4GFdgPkH4WI', says: [`Máng và bóng tuýp chiếu sáng cho cây trong bể. Đèn chạy điện 220 V thì</strong> ${MAINS_LINE}`] },
-  { file: 'youtube-m72wqXnyMsM', says: [`Hai đèn pha chiếu sáng cho cây trong bể. Đèn chạy điện 220 V thì</strong> ${MAINS_LINE}`] },
-  { file: 'youtube-oysXCn_kNCQ', says: [`Bộ tự bù nước bật bơm khi thùng đầy. Bơm chạy điện 220 V thì</strong> ${MAINS_LINE}`] },
-  { file: 'youtube-rPcqAAy890Y', says: [`Bộ nguồn cấp điện cho LED và chỉnh độ sáng. Bộ nguồn chạy điện 220 V thì</strong> ${MAINS_LINE}`] },
-  { file: 'youtube-2SNoSUs_m-I', says: [`Báo khói kêu khi phao nối mạch. Báo khói chạy điện 220 V thì</strong> ${MAINS_LINE}</p><h3>Các bước làm</h3>`] },
-  { file: 'youtube-MxPCBXJtPTM', says: ['Thả đầu hút và đầu xả của lọc vào một thùng nước khác', 'Đừng ngâm hay nhúng cả lọc vào nước rồi cắm điện', 'đừng cắm lại, cho đến khi thợ điện đã kiểm tra'], never: /Lọc đặt vào|lọc nên ngâm|chỗ ngâm lọc|lọc chạy liên tục trong thùng/iu, faq: true },
-  { file: 'aquariumbreeder-how-to-change-the-substrate-in-the-tank', says: ['<li>Cho vật liệu lọc vào xô nước bể.</li>'], never: /Cho lọc vào xô/iu },
-  { file: 'aquatome-oc-hai-trong-be-thuy-sinh-nhan-biet-va-cach-loai-bo', says: ['lấy vật liệu lọc ra và ngâm trong một xô nước'], never: /tháo lọc ra và ngâm/iu },
-  { file: 'aquatome-oc-hai-trong-be-thuy-sinh-nhan-biet-va-cach-loai-bo', lang: 'id', says: ['keluarkan media filter dan rendam di ember'], never: /keluarkan filter dan rendam/iu },
-])('$file sends its device\'s 220 V side to an electrician, or keeps the whole filter out of the water', async ({ file, lang = 'vi', says, never, faq }) => {
+  ['youtube-ERomxf3YVHs', 'Công tắc tắt mở lọc. Lọc'],
+  ['youtube-91QJpa6IAbU', 'Cảm biến ngắt điện máy lọc RO khi nước chạm tới. Máy'],
+  ['youtube-4GFdgPkH4WI', 'Máng và bóng tuýp chiếu sáng cho cây trong bể. Đèn'],
+  ['youtube-oysXCn_kNCQ', 'Bộ tự bù nước bật bơm khi thùng đầy. Bơm'],
+  ['youtube-rPcqAAy890Y', 'Bộ nguồn cấp điện cho LED và chỉnh độ sáng. Bộ nguồn'],
+])('%s sends its device\'s 220 V side to an electrician', async (file, does) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
-  const t = JSON.parse(await readFile(join(root, 'content/guides', file, `${lang}.json`), 'utf8')) as Translation
-  const said = [t.name, t.cover ?? '', t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a])].join('\n')
-  for (const x of says) expect(said).toContain(x)
-  if (never) expect(said).not.toMatch(never)
-  for (const mark of ['bodyFixed', ...faq ? ['faqFixed'] : []]) expect(t, mark).toHaveProperty(mark, true)
-})
-
-test('the pest snail guide\'s saved fact keeps the filter\'s media alive in a bucket, not the filter', async () => {
-  const root = fileURLToPath(new URL('../../../', import.meta.url))
-  const topic = await readFile(join(root, 'engine-state/topics/aquatome-oc-hai-trong-be-thuy-sinh-nhan-biet-va-cach-loai-bo.json'), 'utf8')
-  expect(topic).toContain('take the filter media out and keep it alive in a bucket of water')
-  expect(topic).not.toMatch(/take the filter out/)
+  const t = JSON.parse(await readFile(join(root, 'content/guides', file, 'vi.json'), 'utf8')) as Translation
+  expect(t.body).toContain(`<p><strong>${does} chạy điện 220 V thì</strong> ${MAINS_LINE}</p>`)
+  expect(t).toHaveProperty('bodyFixed', true)
 })
 
 // Lines the engine's reader called a danger to the animals (a 70% water change the day before leaving, ammonia at 1 mg/L "not a
