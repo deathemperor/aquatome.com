@@ -61,7 +61,7 @@ test('a page\'s big photo is the first of its album, once, wherever its gallery 
 })
 
 // The Design Lead, 19 Dec 2026, on the first build: Cá betta's big photo opened with its source's English words in place of
-// the album's Vietnamese caption of the same picture (49 fish), and 1,400 others with English words no page had shown.
+// the album's Vietnamese caption of the same picture (49 fish), and 1,502 other pages' with words no page had shown.
 test('a big photo opens with the album\'s words for that picture, else its own, and only those in the page\'s language', () => {
   const ours = 'Cá betta đực đuôi hồng xanh trong bể nền đá tối', theirs = 'Siamese fighting fish (Betta splendens)', malay = 'Ikan laga jantan berekor merah jambu'
   const plant = base.plants.find(p => p.id === PLANT)!, { caption: _, ...bare } = plant.photos[0]!
@@ -73,18 +73,25 @@ test('a big photo opens with the album\'s words for that picture, else its own, 
   // The album has the picture, by its address or as another file: its words.
   expect(says(theirs, ours)).toBe(ours)
   expect(says(theirs, ours, { url: `${bare.url}?2` })).toBe(ours)
-  expect(says(ours, '')).toBeUndefined()
+  expect(says(ours, '')).toBe(ours) // the album's copy has none, and the photo's own is ours
   // It hasn't: the photo's own, if they are Vietnamese; not an English line that names a place here.
   expect(says(ours)).toBe(ours)
   expect(says(theirs)).toBeUndefined()
   expect(says('Male specimen from Đồng Tháp province, southern Vietnam.')).toBeUndefined()
-  // The album's own words may be a source's too.
+  // The album's own words may be a source's too, and then the photo's, if those are ours.
+  expect(says(ours, 'Captive-raised juvenile.')).toBe(ours)
   expect(says(undefined, 'Captive-raised juvenile.')).toBeUndefined()
   // Another language: only the captions translated for it.
   const captions = new Set([malay])
   expect(says(theirs, malay, { captions })).toBe(malay)
   expect(says(malay, undefined, { captions })).toBe(malay)
   expect(says(theirs, undefined, { captions })).toBeUndefined()
+})
+
+test('another language\'s content says which captions are ours, translated; Vietnamese content needs no list', async () => {
+  const ms = await loadAll({ root: fileURLToPath(new URL('./fixture-content', import.meta.url)), lang: 'ms', publicBuild: false })
+  expect([...ms.captions!]).toContain('Ikan laga jantan merah')
+  expect(base.captions).toBeUndefined()
 })
 
 test('a plant shows a strip only when the album adds a picture to its lead', () => {

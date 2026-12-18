@@ -171,6 +171,9 @@ for (const [what, section] of [['a fish', 'ca'], ['a plant', 'cay']] as const) {
       await expect(page).toHaveURL(at(path))
       await expect(head).toBeFocused()
     }
+    // Its words, for a photo that doesn't load, are in the page's type.
+    const type = (e: Element) => { const s = getComputedStyle(e); return `${s.fontFamily} ${s.fontSize} ${s.color}` }
+    expect(await head.evaluate(type)).toBe(await head.locator('..').evaluate(type))
     // Its credit under it is its own tap.
     await expect(page.locator('header.top .gallery figcaption a').first()).toBeVisible()
     expect(errors).toEqual([])

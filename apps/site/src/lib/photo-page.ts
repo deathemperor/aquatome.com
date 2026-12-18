@@ -21,16 +21,16 @@ export function albumOf(c: Albums, kind: 'species' | 'breeds' | 'plants', x: Bre
 }
 
 /**
- * The big photo with the words the viewer shows under it: the album's for the same picture, else its own, and only those
- * in the page's language (ours). Its own are mostly its source's, in English, and no page showed
- * them before that photo opened (the Design Lead, 19 Dec 2026: 49 fish lost a Vietnamese caption to them).
+ * The big photo with the words the viewer shows under it: the album's for the same picture, else its own, the first that
+ * is ours in the page's language. Its own are mostly its source's, in English, and no page showed them before that photo
+ * opened (the Design Lead, 19 Dec 2026: 49 fish lost a Vietnamese caption to them).
  */
 function inWords(c: Albums, { caption: own, ...lead }: Photo, photos: Photo[]): Photo {
   const pics = pagePictures(c)
   pics.add(lead.url)
-  const same = photos.find(p => p.url === lead.url) ?? photos.find(p => pics.has(p.url))
-  const caption = same ? same.caption : own
-  return caption && ours(c, caption) ? { ...lead, caption } : lead
+  const same = [...photos.filter(p => p.url === lead.url), ...photos.filter(p => pics.has(p.url))].map(p => p.caption)
+  const caption = [...same, own].find(words => words && ours(c, words))
+  return caption ? { ...lead, caption } : lead
 }
 
 /** Whether a photo's caption is ours, in the page's language: written in Vietnamese, or translated from that. */

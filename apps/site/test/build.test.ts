@@ -933,6 +933,8 @@ describe('photo gallery', () => {
     // The test content's two with their source's English words: one the album has in Vietnamese, one it hasn't.
     const words = (p: string) => albumOf(page(p).dom).photos[0]!.c
     expect([words('/ca/ca-neon-xanh/'), words('/ca/ca-galaxy/')]).toEqual(['Cá neon xanh bơi trong bể cây', undefined])
+    // One with words of ours on its own photo, and their translation on its Malay page.
+    expect([words('/ca/ca-apisto-cacatuoides/'), words('/ms/ikan/ikan-uji-melayu/')]).toEqual(['Cá apisto đực xòe vây trong bể', 'Ikan apisto jantan mengembangkan sirip di dalam akuarium'])
   })
   test('no photo page is built in any language, and no sitemap lists one', () => {
     const forms = ['/ca/ca-neon-vua/anh/', '/cay/cryptocoryne-wendtii/anh/', '/ca/ca-la-han/anh/', '/id/ikan/ca-neon-vua/foto/', '/th/fish/ca-neon-vua/photos/', '/ms/ikan/ca-neon-vua/foto/', '/id/tanaman/cryptocoryne-wendtii/foto/', '/th/plants/cryptocoryne-wendtii/photos/', '/ms/tumbuhan/cryptocoryne-wendtii/foto/']
