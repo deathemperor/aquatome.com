@@ -32,7 +32,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     // Pagefind's browser API (built into /pagefind/ after `astro build`), the parts used here.
     type Doc = { url: string; excerpt: string; content: string; locations: number[]; meta: Record<string, string | undefined> }
     type Hit = { id: string; score: number; data: () => Promise<Doc> }
-    type Search = { options: (o: object) => Promise<void>; search: (q: string) => Promise<{ results: Hit[] }> }
+    type Search = { options: (o: object) => Promise<void>; search: (q: string | null) => Promise<{ results: Hit[] }>; destroy: () => Promise<void> }
 
     const PAGE = 10
     // The index holds Thai cut into words (thai-words.ts), as the steps below compare it. What is shown, and a name compared
@@ -65,6 +65,8 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
         const pf = await load()
         if (me !== run) return []
         const { results } = await pf.search(q)
+        // Pagefind says nothing of a list of pages it couldn't load, and finds none: asked for every page, it has none then.
+        if (!results.length && !(await pf.search(null)).results.length) throw new Error('no pages in the index')
         const marked: Hit[][] = []
         const asked = markedQueries(q)
         if (asked.length && me === run) {
@@ -77,6 +79,11 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
       turn = found.catch(() => {})
       return found
     }
+
+    // Lets go of the index as it was loaded, in its turn, for the next search to ask which files there are now. A deploy puts
+    // new ones in place of the old, and Pagefind goes on asking for those it knew: each search failed until the page was
+    // loaded again.
+    const forget = () => { turn = turn.then(async () => { const was = pagefind; pagefind = undefined; await (await was)?.destroy() }).catch(() => {}) }
 
     const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
     const words = (s: string) => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
@@ -141,7 +148,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
         : ''
     }
 
-    async function search(raw: string) {
+    async function search(raw: string, again = false) {
       const q = raw.trim()
       const me = ++run
       const u = new URL(location.href)
@@ -168,8 +175,10 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
           state(q, 'none')
         } else state(q, 'hits', hits.length)
       } catch {
-        pagefind = undefined // try again on the next search
-        if (me === run) state(q, 'error')
+        if (me !== run) return
+        forget()
+        if (!again) return search(raw, true)
+        state(q, 'error')
       }
     }
 
@@ -182,7 +191,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
       if (more.disabled) return
       more.disabled = true
       const from = list.childElementCount
-      show(from).then(() => (list.children[from] as HTMLElement | undefined)?.querySelector('a')?.focus()).finally(() => { more.disabled = false })
+      show(from).then(() => (list.children[from] as HTMLElement | undefined)?.querySelector('a')?.focus()).catch(() => { forget(); return search(input.value, true) }).finally(() => { more.disabled = false })
     })
 
     const q = new URLSearchParams(location.search).get('q') ?? ''
