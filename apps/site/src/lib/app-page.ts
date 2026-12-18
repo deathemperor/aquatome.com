@@ -409,7 +409,7 @@ function termOf(lang: Lang, c: Content, g: Localized<GlossaryEntity>, p: ReturnT
   const jumps = parts.length >= 2 ? [...parts, ...(p.total ? [{ href: '#dung-trong', text: t('Dùng trong {n}', { n: num(p.total) }) }] : [])] : []
   const rows = usedRows(p)
   const pics = usedPictures(c, [p.photo, ...p.others, ...(kinds?.items.flatMap(k => k.photo ?? []) ?? [])], rows, x => guideImages(c, x))
-  const row = (href: string, name: string, photo: Photo | undefined, sub?: string) => {
+  const row = (href: string, name: string, photo: Photo | null | undefined, sub?: string) => {
     const img = image(lang, photo, undefined, true)
     return { path: at(href), name, ...(sub ? { sub } : {}), ...(img ? { img } : {}) }
   }
