@@ -310,6 +310,13 @@ struct PostList: Hashable {
 /// An editorial card post opened from Hôm nay (`docs/design/today-cards.md`, §4).
 struct CardPost: Hashable {
   let card: TodayCard
+
+  /// Its page as the old look opens it (HandbookView), with no type of its own in that screen's: written there, it cost
+  /// every fling through the old look's lists 0.8 MB, with no card open (the paired readings of 18 Dec 2026).
+  @MainActor var page: AnyView {
+    guard #available(iOS 18, *) else { return AnyView(EmptyView()) }
+    return AnyView(TodayCardPostView(card: card))
+  }
 }
 
 /// Hôm nay's posts: whether one is open.
