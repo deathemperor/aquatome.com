@@ -11,7 +11,7 @@ import { droppedName, FISH_NAMES, KIND_PASSAGES, oldNames, renamings } from '../
 import { altKey, NOT_ITS } from '../src/alt-names'
 import { GROUP_ORDERS, GROUPS, MISMATCHED } from '../src/gbif'
 import { productOf } from '../src/fit'
-import { guideText, hardProducts } from '../src/market'
+import { guideText, hardProducts, PRODUCTS, REMEDIES } from '../src/market'
 import { fixedParts, loadPages } from '../src/pages'
 import { ENGLISH_PLACE_WORD, kindTwice } from '../src/place-names'
 import { roundPage } from '../src/round'
@@ -1803,4 +1803,67 @@ test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice w
   expect(hardProducts('vi', text).map(p => p.name)).toEqual([])
   for (const g of gone) expect(text).not.toContain(g)
   for (const x of said) expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).toContain(x)
+})
+
+// Guides that tied an American medicine to its dose (Ich-X, Maracyn). A product cut from a dose leaves a dose of nothing, so
+// these went by hand (the chief of staff, 18 Dec 2026): the source's text keeps what it says of the disease, the antibiotic
+// and the salt, and loses what was true of that medicine alone: its dose, its days, "safe with shrimp". What's sold here is
+// our labelled note, its words and sources the market table's. The note gives no figure: salt's and the pharmacy peroxide's
+// doses come from an article, not a label, and belong with their steps, on the guide the note links to.
+const TREATED: Record<string, { remedy: 'salt' | 'peroxide'; more: string; gone: string[]; said: string[] }> = {
+  'aquariumcoop-blogs-aquarium-fish-fungus': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['38 lít', '24 giờ', '5 ngày', 'trọn một tuần', 'malachite'],
+    said: ['những bệnh này phải trị bằng kháng sinh', 'dùng đủ liệu trình, kể cả khi triệu chứng có vẻ đã hết', '1 muỗng canh muối cho mỗi 11 lít nước', 'Tuyệt đối không được cho chúng tiếp xúc với muối'] },
+  'aquariumcoop-blogs-aquarium-aquarium-algae': { remedy: 'peroxide', more: 'tao-lam-vi-khuan-lam-cyanobacteria-dac-diem-va-cach-loai-bo',
+    gone: ['40 lít', 'một gói', 'thêm một đợt'],
+    said: ['gỡ tay càng nhiều BGA càng tốt, thay nước kèm hút nền, rồi trị bể bằng kháng sinh erythromycin.'] },
+  'youtube-RSG9M7lgzG8': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['38 lít', '24 giờ', '5 ngày', 'ngâm 7 ngày'],
+    said: ['làm theo hướng dẫn trên hộp thuốc', 'Dùng đủ liệu trình mới diệt hẳn được', 'Không an toàn với cây thủy sinh', 'cực kỳ nhạy với muối'] },
+  'youtube-wICf_0o6ys4': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['38 lít', 'không cho ăn', 'không cho cá ăn', 'Sau 7 ngày', 'không theo hướng dẫn', 'an toàn với cá'],
+    said: ['Vì vậy bạn phải xử lý cả hai', 'Gỡ hết vật liệu lọc hóa học', 'giữ nước đủ oxy', 'nó không an toàn với cây thủy sinh, ốc và một số loài khác'] },
+  'youtube-EO2WPrekSF8': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['38 lít', '76 lít', '5 ml', 'đủ liều', 'nửa liều', '5 ngày', 'ngày thứ', 'trị phòng', 'thay khoảng 1/3'],
+    said: ['Đây là lý do không nên ngưng thuốc ngay khi cá vừa hết đốm', '<td>Cá da trơn, chạch</td><td>Thường không dùng</td>'] },
+}
+test.each(Object.entries(TREATED))('treatment guides: %s gives no American medicine or its dose, and our note names what is sold here with its cautions', (id, { remedy, more, gone, said }) => {
+  const read = (file: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/${file}`, import.meta.url)), 'utf8'))
+  const t = read('vi.json') as Translation
+  expect(t.bodyFixed).toBe(true)
+  if (t.faq?.length) expect(t.faqFixed).toBe(true)
+  const html = t.localNote!.html, note = html.replace(/<[^>]+>/g, '')
+  expect(hardProducts('vi', `${guideText(t)} ${note}`).map(p => p.name)).toEqual([])
+  for (const g of gone) expect(guideText(t), g).not.toContain(g)
+  for (const x of said) expect(t.body).toContain(x)
+  // Ours stays out of the source's text, and the note neither speaks for the source nor explains what's missing.
+  expect(t.body).not.toMatch(/theo nhãn|shop trong nước|Maracyn/iu)
+  expect(html.startsWith(`<p><strong>${AQUATOME_NOTE}</strong> `)).toBe(true)
+  expect(note.replace(AQUATOME_NOTE, '')).not.toMatch(/video|bài gốc|ở mỹ|ở việt nam|không bán|khó mua/iu)
+  // No figure: the one number is the peroxide's strength.
+  expect(note.replaceAll('3%', '')).not.toMatch(/\d/)
+  expect(html).toContain(`<a href="/vi/huong-dan/${more}/">`)
+  const r = REMEDIES.vi!.find(x => x.id === remedy)!
+  if (remedy === 'salt') {
+    expect(note).toContain(r.risks!)
+    expect(note).toMatch(/không vảy.*tép/u)
+    expect(note).toContain('Đừng dùng muối ăn, muối pha cho bể cá biển hay muối Epsom.')
+  } else {
+    expect(note).toContain('Chỉ dùng loại 3%')
+    expect(note).toContain('oxy già có thể làm bỏng mang')
+    for (const x of ['Rêu cảnh, hẹ nước (Vallisneria) và Bucep có thể bị nhũn lá', 'Chưa sửa nguyên nhân thì tảo lam vẫn có thể quay lại']) { expect(r.risks).toContain(x); expect(note).toContain(x) }
+    expect(note).toMatch(/hại cả cá và tép/u)
+  }
+  // Its sources: where the remedy comes from and who sells it, by the table, then the page on mixing medicines.
+  const urls = t.localNote!.refs.map(x => x.url)
+  for (const x of [r.refs[0]!, ...r.lead.refs]) expect(urls).toContain(x.url)
+  const known = [...r.refs, ...r.lead.refs, ...r.uses.flatMap(u => u.refs ?? []), ...PRODUCTS.map(p => p.ingredient.ref)].map(x => x.url)
+  expect(urls.filter(u => !known.includes(u) && u !== 'https://www.aquariumcoop.com/blogs/aquarium/how-to-treat-sick-aquarium-fish')).toEqual([])
+  // A video's pictures sit under its headings by their exact words.
+  const figures = id.startsWith('youtube-') ? (read('entity.json') as { video: { figures?: { heading: string }[] } }).video.figures ?? [] : []
+  for (const f of figures) expect(t.body).toContain(`<h3>${f.heading}</h3>`)
+})
+test('treatment guides: the ich video guide has a title that promises no dose, and keeps its address', () => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL('../../../content/guides/youtube-EO2WPrekSF8/vi.json', import.meta.url)), 'utf8')) as Translation
+  expect(t).toMatchObject({ name: 'Trị bệnh đốm trắng (Ich) cho cá: nhận biết đúng bệnh và lúc nào thuốc có tác dụng', nameFixed: true, slug: 'tri-benh-dom-trang-ich-cho-ca-nhan-biet-dung-va-lich-dung' })
 })
