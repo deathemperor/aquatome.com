@@ -147,7 +147,8 @@ final class GlossaryTermTopFlowTests: XCTestCase {
     XCTAssertTrue(photo.waitForExistence(timeout: 8), "no photo")
     let words = photo.staticTexts.firstMatch
     XCTAssertTrue(words.exists, "no words under the photo")
-    XCTAssertGreaterThanOrEqual(words.frame.minY - photo.frame.minY, photo.frame.width, "a square photo cut")
+    // Its words 6 points under it.
+    XCTAssertEqual(words.frame.minY - photo.frame.minY, photo.frame.width + 6, accuracy: 2, "a square photo not drawn square")
     shot(app, "glossary-square-light")
   }
 
