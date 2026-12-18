@@ -87,8 +87,8 @@ const WORDS: Record<Lang, Words> = {
       re(`${W('mở được vỏ máy thì')}\\s+(?:(?:cứ|hãy|nên)\\s+)?mở(?![^.;\\n]*${W('rửa|chùi|lau bụi|vệ sinh|cánh quạt|bông|lọc|màng|van|dầu|pin')})`),
       re(`${W('tháo')}(?:\\s+(?:máy|bơm|sủi|ra|rời|để|và))*\\s+thay\\s+linh kiện\\s+(?:bên|ở)\\s+trong(?![^.;\\n]*${W('cánh quạt|màng|hãng|bảo hành')})|${W('tháo đèn')}(?:\\s+(?:ra|rời|cẩn thận))*,?(?:\\s+(?:rồi|và|để))?\\s+(?:lấy|thay)\\s+(?:bộ phận|linh kiện)\\s+(?:hỏng|hư|hết hạn)(?![^.;\\n]*${W('bóng|bảo hành')})`),
       // A powerhead bored out, a fridge drilled or its freezer's door taken off for the cold, a lamp's holder sawn down.
-      re(`${W('khoét|khoan|mài|doa')}(?:\\s+(?:rộng|thêm|to|bớt|thủng|lỗ|trên|ở|vào|cái|thân))*\\s+(?:${W('powerhead|vỏ powerhead|vỏ (?:máy )?bơm')}|vỏ trong(?=[^.;\\n]{0,40}\\scánh quạt))|${W('khoét rộng|khoét|mài|doa|mở rộng')}\\s+(?:đường nước vào|buồng)\\s+cánh quạt`),
-      re(`${W('khoan|khoét|đục')}(?:\\s+(?:một|hai|vài|lỗ|thủng|xuyên|qua|trên|ở|vào))*\\s+(?:vỏ|thành|vách|hông|lưng|cửa|cánh)\\s+tủ\\s+(?:lạnh|mát|đông)|${W('tháo')}(?:\\s+(?:bỏ|rời))*\\s+(?:cửa|cánh|nắp)\\s+ngăn đá(?:\\s+ra)?\\s+(?:để|cho)\\s+hơi lạnh`),
+      re(`${W('khoét|khoan|mài|doa')}(?:\\s+(?:rộng|thêm|to|bớt|thủng|lỗ|trên|ở|vào|cái|thân))*\\s+(?:${W('powerhead|vỏ powerhead|vỏ (?:máy )?bơm')}|vỏ trong(?=[^.;\\n]{0,40}\\scánh quạt))|${W('khoét|khoan|mài|doa|mở rộng')}(?:\\s+(?:rộng|thêm|to|bớt))*\\s+(?:đường nước vào|buồng)\\s+cánh quạt`),
+      re(`${W('khoan|khoét|đục')}(?:\\s+(?:một|hai|vài|lỗ|thủng|xuyên|qua|trên|ở|vào))*\\s+(?:vỏ|thành|vách|hông|lưng|cửa|cánh)\\s+tủ\\s+(?:lạnh|mát|đông)|${W('tháo')}(?:\\s+(?:bỏ|rời))*\\s+(?:cửa|cánh|nắp)\\s+ngăn đá(?:\\s+ra)?\\s+(?:để|cho)\\s+(?:(?:cho|lấy|tăng)\\s+)?hơi lạnh`),
       re(`${W('gọt|cưa|mài|giũa')}(?:\\s+(?:bớt|nhỏ|mỏng|phần))*\\s+đui(?=\\s+(?:đèn|nhựa|khi|cho|để|bằng)|\\s*[.,;)]|$)|${W('đui')}[^.;,\\n]{0,25}\\s(?:gọt|cưa|mài|giũa)\\s+bớt(?=\\s+(?:bằng|đi|cho)|\\s*[.,;)]|$)`),
       // A light's transformer changed for another mains voltage, its housing made over for other lamps.
       re(`(?:${W('biến áp')}(?:\\s+đèn)?(?:\\s+(?:đã|được))+\\s+(?:thay|đổi)|${W('thay|đổi')}\\s+biến áp(?:\\s+(?:của\\s+)?đèn)?)\\s+sang\\s+(?!chế độ|nấc)[^.;\\n]{0,30}(?<!\\d)(?:1[0-2]0|2[2-4]0)\\s?V|${W('vỏ đèn')}(?:\\s+(?:cũ|đã|được))*\\s+cải tạo(?:\\s+lại)?\\s+để\\s+(?:chứa|gắn|lắp)\\s[^.;\\n]{0,20}${W('đèn|bóng|LED|chấn lưu')}`),
@@ -168,11 +168,15 @@ const WORDS: Record<Lang, Words> = {
 const LOW = /(?<![\p{L}\p{N}.,])(?:3(?:[.,]\d)?|5|6|9|12|24)\s?V(?![\p{L}\p{N}])|USB|adapt[eo]r|อะแดปเตอร์|(?<!\p{L})(?:pin|baterai|bateri|driver)(?!\p{L})|แบตเตอรี่/iu
 const MAINS_WORD = re(`(?:1[12]0|2[2-4]0)\\s?V(?!\\p{L})|điện lưới|${W(`${FIT.vi}|${FIT.id}|${FIT.ms}|dây nóng|dây lửa|trung tính|listrik PLN`)}|ปลั๊ก|เต้ารับ|รีเลย์|เบรกเกอร์`)
 
-/** For a device misused, what else right before it tells a reader not to: "đừng thử …", "đừng khoét hay mài …", "thay vì …", and our own line on what a page no longer shows. */
+/**
+ * For a device misused, what else before it, in the same clause, tells a reader not to: "đừng thử …", "không khuyên bạn tự ý …", "thay vì …",
+ * "đừng để dây điện …", and our own line on what a page no longer shows. A word that starts the advice after it ("thì", "cứ", "bằng cách")
+ * ends that: "nếu không có móc thì treo …" is a step.
+ */
 const NOT_MISUSE: RegExp[] = [
-  /(?<!\p{L})(?:đừng|chớ|tránh|cấm|thay vì|thay cho|không\s+(?:nên|được|phải|cần|khuyên|khuyến khích|hướng dẫn))(?:\s+(?:phép|bao giờ|thử|cố|vội|việc|bạn|ai|người đọc|mà|tự|đem|mang|tiếp tục))*(?:\s+(?:\p{L}+\s+){1,3}(?:hay|hoặc))?\s*$/iu,
-  /(?<!\p{L})(?:jangan|hindari|dilarang|alih-alih|bukannya|(?:tidak|tak)\s+(?:disarankan|dianjurkan|boleh|perlu))(?:\s+(?:pernah|coba|mencoba|sekali-kali|untuk|sampai))*\s*$/iu,
-  /(?:ไม่แนะนำ|ไม่ควร|หลีกเลี่ยง|เลี่ยง|ไม่ใช่|แทน|อย่า|ห้าม)(?:ให้|การ|ที่จะ|ลอง|พยายาม|นำ|เอา)*\s*$/u,
+  /(?<!\p{L})(?:(?:đừng|chớ|cấm|hạn chế|chẳng nên|không ai nên|(?<!(?:để|muốn|giúp|nhằm)\s)tránh|không\s+(?:nên|được|khuyên|khuyến khích|khuyến cáo|hướng dẫn))(?:\s+(?!(?:thì|cứ|hãy|chỉ|cũng|vẫn|nên|vì|mà|bằng|rồi|có thể|ngại|quên|lo|sợ)(?!\p{L}))\p{L}+){0,6}|(?:đừng|chớ|không nên)\s+vì(?:\s+\p{L}+){1,5}\s+mà|(?:thay vì|thay cho)(?:\s+\p{L}+){0,2}|nguy hiểm\s+(?:khi|nếu)(?:\s+(?:bạn|tự))*)\s*:?\s*$/iu,
+  /(?<!\p{L})(?:(?:jangan|hindari|dilarang|(?:tidak|tak)\s+(?:disarankan|menyarankan|dianjurkan|menganjurkan|direkomendasikan|merekomendasikan|boleh))(?:\s+(?!(?:maka|cukup|tinggal|langsung|dengan|lalu|bisa|agar|supaya|karena|ragu|lupa|takut|khawatir)(?!\p{L}))[\p{L}-]+){0,5}|(?:alih-alih|daripada|bukannya)(?:\s+\p{L}+){0,2}|berbahaya\s+(?:jika|kalau|bila)(?:\s+Anda)?)\s*:?\s*$/iu,
+  /(?:ไม่(?:ได้)?แนะนำ|ไม่ควร|(?<!เพื่อ|หลีก)(?:หลีก)?เลี่ยง|ไม่ใช่|แทน|อย่า|ห้าม)(?:(?!ก็|แค่|เพียง|โดย|ด้วย|แล้ว|เพราะ|กลัว|กังวล|ลืม|ลังเล)\S){0,20}\s*$|อันตราย(?:มาก)?(?:ถ้า|หาก)(?:คุณ)?\s*$/u,
 ]
 /** Our own line to a reader who did it from the page before it was taken off: unplug it. */
 const EARLIER = /^(?:bạn\s+)?đã\s[^.;]*theo trang này từ trước thì rút phích/iu
@@ -194,10 +198,10 @@ export function mainsSteps(text: string, lang: Lang): string[] {
     if (!s || /\?$/.test(s) || electrician.test(s)) return false
     MAINS_WORD.lastIndex = 0
     const low = LOW.test(s) && !MAINS_WORD.test(s)
-    const has = (words: RegExp[], ...told: RegExp[]) => words.some(r => [...s.matchAll(r)].some(m => {
-      const before = s.slice(Math.max(0, m.index - 40), m.index)
-      return !told.some(t => t.test(before))
+    const has = (words: RegExp[], told: RegExp[] = []) => words.some(r => [...s.matchAll(r)].some(m => {
+      const before = (n: number) => s.slice(Math.max(0, m.index - n), m.index)
+      return !not.test(before(40)) && !told.some(t => t.test(before(80)))
     }))
-    return has([...(low ? [] : step), ...open], not) || (!low && !EARLIER.test(s) && has(misuse, not, ...NOT_MISUSE))
+    return has([...(low ? [] : step), ...open]) || (!low && !EARLIER.test(s) && has(misuse, NOT_MISUSE))
   })
 }

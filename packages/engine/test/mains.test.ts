@@ -319,14 +319,17 @@ test.each([
   ['vi', 'Đừng thử treo bơm bằng chính dây điện của nó.'],
   ['vi', 'Đừng khoét hay mài powerhead.'],
   ['vi', 'Không được phép treo bơm bằng dây điện của máy.'],
-  ['vi', 'Chúng tôi không khuyên bạn tự làm sưởi ngoài bể bằng ống PVC.'],
+  ['vi', 'Chúng tôi không khuyên bạn tự ý làm theo cách tự làm sưởi ngoài bể bằng ống PVC.'],
+  ['vi', 'Đừng để dây điện luồn vào tường.'],
+  ['vi', 'Đừng vì tiết kiệm mà treo bơm bằng chính dây điện của nó.'],
   ['vi', 'Thay vì treo bơm bằng dây điện của nó, hãy dùng dây dù.'],
   ['vi', 'Treo bơm bằng chính dây điện của nó cũng được, vì bơm này chạy 12 V.'],
   ['id', 'Jangan gantung pompa pada kabelnya.'],
   ['id', 'Alih-alih menggantung pompa pada kabelnya, gunakan gantungan.'],
   ['id', 'Tidak disarankan menggantung pompa pada kabelnya.'],
+  ['id', 'Kami tidak menyarankan Anda menggantung pompa pada kabelnya.'],
   ['th', 'อย่าแขวนปั๊มด้วยสายไฟ'],
-  ['th', 'ไม่แนะนำให้แขวนปั๊มด้วยสายไฟ'],
+  ['th', 'เราไม่แนะนำให้คุณแขวนปั๊มด้วยสายไฟ'],
   ['th', 'หลีกเลี่ยงการแขวนปั๊มด้วยสายไฟ'],
   // A device used as its maker has it: a submersible pump put in water, a pendant lamp hung, an impeller cleaned, a heater in a tube in the tank.
   ['vi', 'Thả bơm vào thùng chứa nước.'],
@@ -356,4 +359,17 @@ test.each([
   ['vi', 'Nối dây đen với dây đen, dây còn lại với nhau, rồi bọc kín chỗ nối.'],
 ] as const)('not a mains device opened, altered or misused, in %s: %s', (lang, line) => {
   expect(mainsSteps(line, lang)).toEqual([])
+})
+
+test.each([
+  ['vi', 'Nếu không có móc thì treo bơm bằng chính dây điện của nó.'],
+  ['vi', 'Đừng ngại khoét rộng powerhead.'],
+  ['vi', 'Không nên đặt bơm trên sàn vì ồn nên treo bơm bằng chính dây điện của nó.'],
+  ['vi', 'Để tránh rung bạn có thể treo bơm bằng chính dây điện của nó.'],
+  ['id', 'Hindari kebisingan dengan menggantung pompa pada kabelnya.'],
+  ['id', 'Tidak perlu repot, cukup gantung pompa pada kabelnya.'],
+  ['th', 'เพื่อหลีกเลี่ยงเสียงดังให้แขวนปั๊มด้วยสายไฟ'],
+  ['th', 'อย่าลืมแขวนปั๊มด้วยสายไฟ'],
+] as const)('a "not" about something else hides no misuse, in %s: %s', (lang, line) => {
+  expect(mainsSteps(line, lang)).toEqual([line])
 })
