@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
-import { GALLERY_POST, LANGS, loadAll, mayPublish, RETIRED_GUIDES, resolveDataCard, retiredTo, slugify, tankKeywordFits, WRITTEN_LANGS, type Translation } from '@aq/schema'
+import { GALLERY_POST, LANGS, loadAll, mayPublish, RETIRED_GUIDES, resolveDataCard, retiredTo, slugify, tankKeywordFits, WRITTEN_LANGS, type GuideEntity, type Translation } from '@aq/schema'
 import { checkPages, countMismatch, hasEmail, isLink, isMediaFile, mayHoldEmail, photoCaptions, RATCHETED, ratcheted, refCredits, RULES, SWEPT_KINDS, thanksLines } from '../src/content-rules'
 import { englishOf } from '../src/english'
 import { tilapiaUnnamed } from '../src/kind-words'
@@ -1825,7 +1825,7 @@ const TREATED: Record<string, { remedy: 'salt' | 'peroxide'; more: string; gone:
     said: ['Vì vậy bạn phải xử lý cả hai', 'Gỡ hết vật liệu lọc hóa học', 'giữ nước đủ oxy', 'nó không an toàn với cây thủy sinh, ốc và một số loài khác'] },
   'youtube-EO2WPrekSF8': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
     gone: ['38 lít', '76 lít', '5 ml', 'đủ liều', 'nửa liều', '5 ngày', 'ngày thứ', 'trị phòng', 'thay khoảng 1/3'],
-    said: ['Đây là lý do không nên ngưng thuốc ngay khi cá vừa hết đốm', '<td>Cá da trơn, chạch</td><td>Thường không dùng</td>'] },
+    said: ['Đây là lý do không nên ngưng thuốc ngay khi cá vừa hết đốm', '<td>Cá da trơn, chạch</td><td>Không dùng</td>'] },
 }
 test.each(Object.entries(TREATED))('treatment guides: %s gives no American medicine or its dose, and our note names what is sold here with its cautions', (id, { remedy, more, gone, said }) => {
   const read = (file: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/${file}`, import.meta.url)), 'utf8'))
@@ -1833,7 +1833,11 @@ test.each(Object.entries(TREATED))('treatment guides: %s gives no American medic
   expect(t.bodyFixed).toBe(true)
   if (t.faq?.length) expect(t.faqFixed).toBe(true)
   const html = t.localNote!.html, note = html.replace(/<[^>]+>/g, '')
-  expect(hardProducts('vi', `${guideText(t)} ${note}`).map(p => p.name)).toEqual([])
+  // A video's pictures sit under its headings by their exact words, with captions of their own.
+  const video = id.startsWith('youtube-') ? (read('entity.json') as GuideEntity).video : undefined
+  const captions = (video?.figures ?? []).flatMap(f => [f.photo?.caption, ...f.moments.map(m => m.caption)])
+  for (const f of video?.figures ?? []) expect(t.body).toContain(`<h3>${f.heading}</h3>`)
+  expect(hardProducts('vi', [guideText(t), note, ...captions].join(' ')).map(p => p.name)).toEqual([])
   for (const g of gone) expect(guideText(t), g).not.toContain(g)
   for (const x of said) expect(t.body).toContain(x)
   // Ours stays out of the source's text, and the note neither speaks for the source nor explains what's missing.
@@ -1844,6 +1848,8 @@ test.each(Object.entries(TREATED))('treatment guides: %s gives no American medic
   expect(note.replaceAll('3%', '')).not.toMatch(/\d/)
   expect(html).toContain(`<a href="/vi/huong-dan/${more}/">`)
   const r = REMEDIES.vi!.find(x => x.id === remedy)!
+  // An antibiotic's only label a reader is likely to meet here may be a person's.
+  if (/erythromycin/u.test(t.body!)) expect(note).toMatch(/thuốc dành cho cá.*đừng lấy thuốc của người rồi tự tính liều/u)
   if (remedy === 'salt') {
     expect(note).toContain(r.risks!)
     expect(note).toMatch(/không vảy.*tép/u)
@@ -1856,12 +1862,10 @@ test.each(Object.entries(TREATED))('treatment guides: %s gives no American medic
   }
   // Its sources: where the remedy comes from and who sells it, by the table, then the page on mixing medicines.
   const urls = t.localNote!.refs.map(x => x.url)
-  for (const x of [r.refs[0]!, ...r.lead.refs]) expect(urls).toContain(x.url)
+  // The salt guide's source has the figures and the overdose, the ich article the catfish and loaches.
+  for (const x of [...r.refs.slice(0, 2), ...r.lead.refs]) expect(urls).toContain(x.url)
   const known = [...r.refs, ...r.lead.refs, ...r.uses.flatMap(u => u.refs ?? []), ...PRODUCTS.map(p => p.ingredient.ref)].map(x => x.url)
   expect(urls.filter(u => !known.includes(u) && u !== 'https://www.aquariumcoop.com/blogs/aquarium/how-to-treat-sick-aquarium-fish')).toEqual([])
-  // A video's pictures sit under its headings by their exact words.
-  const figures = id.startsWith('youtube-') ? (read('entity.json') as { video: { figures?: { heading: string }[] } }).video.figures ?? [] : []
-  for (const f of figures) expect(t.body).toContain(`<h3>${f.heading}</h3>`)
 })
 test('treatment guides: the ich video guide has a title that promises no dose, and keeps its address', () => {
   const t = JSON.parse(readFileSync(fileURLToPath(new URL('../../../content/guides/youtube-EO2WPrekSF8/vi.json', import.meta.url)), 'utf8')) as Translation
