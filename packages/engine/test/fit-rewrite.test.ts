@@ -954,6 +954,34 @@ test('a short part whose every sentence goes whole comes off the page, with its 
   expect(await readFile(longFile, 'utf8')).toBe(before)
 })
 
+// Crenicichla marmorata, 17 Nov 2026: its last part was a dealer's one line, the cut took it, and the site dropped the page.
+test("a page's last part stays on it: one line left, or as it was when every line would go", async () => {
+  const one = async (html: string) => {
+    const root = await content()
+    const dir = join(root, 'content/species', ID)
+    const e = JSON.parse(await readFile(join(dir, 'entity.json'), 'utf8')), t = JSON.parse(await readFile(join(dir, 'vi.json'), 'utf8'))
+    e.sections = e.sections.filter((s: { key: string }) => s.key === 'habitat')
+    t.sections = { 'habitat:seriouslyfish': html }
+    await writeFile(join(dir, 'entity.json'), JSON.stringify(e, null, 2))
+    await writeFile(join(dir, 'vi.json'), JSON.stringify(t, null, 2))
+    const after = async () => [JSON.parse(await readFile(join(dir, 'entity.json'), 'utf8')).sections.length, JSON.parse(await readFile(join(dir, 'vi.json'), 'utf8')).sections]
+    return { root, after, p: await danio(root) }
+  }
+  const a = await one('<p>Ao cạn nhiều cỏ ở cao nguyên Shan, Myanmar. Một cửa hàng ở Đức có bán.</p>')
+  const shop = { check: 'shop' as const, part: part(a.p, 'sections.habitat:seriouslyfish'), quote: 'Một cửa hàng ở Đức có bán.', why: 'a shop' }
+  const r = await fitRewrite(a.root, [a.p], reading(a.p, [shop]), { llm: fakeLlm(vi => (vi.includes('cửa hàng') ? '' : vi), 0.9).llm, now: () => new Date() }, { limit: 5 })
+  expect(r.rewritten).toEqual([expect.stringMatching(/^vi\/species\/danio-margaritatus sections\.habitat:seriouslyfish \(.+\), one line left and the page's last part: for the chief of staff$/)])
+  expect(await a.after()).toEqual([1, { 'habitat:seriouslyfish': '<p>Ao cạn nhiều cỏ ở cao nguyên Shan, Myanmar.</p>' }])
+
+  const all = '<p>Nơi sống có ảnh chụp: sông Rio Parana, bang Corrientes, Argentina.</p>'
+  const b = await one(all)
+  const photo = { check: 'source' as const, part: part(b.p, 'sections.habitat:seriouslyfish'), quote: 'Nơi sống có ảnh chụp', why: 'the source\'s photo' }
+  const s = await fitRewrite(b.root, [b.p], reading(b.p, [photo]), { llm: fakeLlm(() => '', 0.9).llm, now: () => new Date() }, { limit: 5 })
+  expect([s.rewritten, s.gone]).toEqual([[], []])
+  expect(s.skipped.join(' ')).toContain("every sentence would go, and it's the page's last part: left for the chief of staff")
+  expect(await b.after()).toEqual([1, { 'habitat:seriouslyfish': all }])
+})
+
 // The lane's guides (fit-front.ts): no reader has read them, so they're cut sentence by sentence, not written whole.
 test('a guide in the lane is mended sentence by sentence, not written whole from its facts', async () => {
   const root = await content()

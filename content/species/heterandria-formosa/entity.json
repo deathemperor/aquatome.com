@@ -458,7 +458,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/heterandria_formosa_and_neoheterandria_elegans_en/",
-      "html": "<p>H. formosa can be kept best at room temperature and does not need an additional heater, whereas N. elegans needs rather high temperatures, e.g. 24-28°C. Water conditions (hardness, pH etc.) are of no particular importance.</p>"
+      "html": "<p>H. formosa can be kept best in cool water and does not need an additional heater, whereas N. elegans needs rather high temperatures, e.g. 24-28°C. Water conditions (hardness, pH etc.) are of no particular importance.</p>",
+      "fixed": true
     },
     {
       "key": "waterConditions",

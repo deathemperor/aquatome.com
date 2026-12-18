@@ -533,6 +533,21 @@ test('a shop\'s own talk and a page about one variety leave a species page, in e
   expect((await sweep(root)).files).toEqual([])
 })
 
+// The chief of staff, 18 Dec 2026: a dealer's one line is better than an empty page.
+test('a page whose every part is the shop\'s own talk keeps them, listed for the chief of staff', async () => {
+  const root = await store()
+  const file = (f: string) => join(root, 'content/species/corydoras-adolfoi', f)
+  const e = JSON.parse(await readFile(file('entity.json'), 'utf8'))
+  const talk = ['beforeYouBuy', 'notes'].map(key => ({ key, source: 'bwaquatics', sourceUrl: 'https://bwaquatics.com/x', html: '<p>We always pick the best fish for our customers.</p>' }))
+  await writeFile(file('entity.json'), JSON.stringify({ ...e, sections: talk }, null, 1))
+  const t = JSON.parse(await readFile(file('vi.json'), 'utf8'))
+  await writeFile(file('vi.json'), JSON.stringify({ ...t, sections: Object.fromEntries(talk.map(s => [`${s.key}:bwaquatics`, '<p>Chúng tôi luôn chọn con đẹp nhất cho khách hàng.</p>'])) }, null, 1))
+  const r = await sweep(root)
+  expect(JSON.parse(await readFile(file('entity.json'), 'utf8')).sections).toHaveLength(2)
+  expect(r.dealerOnly).toEqual(expect.arrayContaining(['species/corydoras-adolfoi: beforeYouBuy:bwaquatics', 'species/corydoras-adolfoi: notes:bwaquatics']))
+  expect(r.shop).toEqual([])
+})
+
 // The chief of staff, 13 Nov 2026: a shop's part that is wholly its notice of a current batch or stock comes off when its
 // heading has another source's text, and is listed when it's that heading's only text (fit.ts dealerNotice).
 test('a shop\'s part that is wholly its notice of a batch or stock comes off when its heading has another source; alone, it\'s listed and stays', async () => {
@@ -902,6 +917,29 @@ test('a Seriously Fish quick-facts line that gives its count of measures takes t
   expect((await json(root, `${at}/id.json`)).sections['quickFacts:seriouslyfish']).toContain('Tingkat kesulitan: 6 dari 8 (sulit)')
   expect(await json(root, 'content/summaries/corydoras-sterbai.json')).toMatchObject({ review: 'approved' })
   expect(r.text['sf-count']).toEqual(['species/corydoras-sterbai/en', 'species/corydoras-sterbai/vi', 'species/corydoras-sterbai/id'])
+  expect((await sweep(root)).files).toEqual([])
+})
+
+test('a line saying the fish needs a tank under twice its card\'s adult goes, in English and every language; a longer one stays', async () => {
+  const root = await store()
+  await sweep(root)
+  const at = 'content/species/corydoras-sterbai'
+  const e = await json(root, `${at}/entity.json`)
+  const quick = { key: 'quickFacts', source: 'seriouslyfish', sourceUrl: 'https://www.seriouslyfish.com/x', html: '<ul><li>Max size: 130 cm</li><li>Difficulty: 6 of 8 (difficult), because it needs a tank at least 2 m long</li></ul>' }
+  const t = await json(root, `${at}/vi.json`)
+  const put = async (cm: number) => {
+    await writeFile(join(root, `${at}/entity.json`), `${JSON.stringify({ ...e, dataCard: { sizeCm: [{ source: 'seriouslyfish', value: cm }] }, sections: [...e.sections, quick] }, null, 2)}\n`)
+    await writeFile(join(root, `${at}/vi.json`), `${JSON.stringify({ ...t, sections: { ...t.sections, 'quickFacts:seriouslyfish': '<ul><li>Kích thước: 130 cm</li><li>Cần bể dài ít nhất 2 m</li></ul>' } }, null, 2)}\n`)
+    await writeFile(join(root, `${at}/id.json`), `${JSON.stringify(vi('Corydoras sterbai', { 'quickFacts:seriouslyfish': '<ul><li>Ukuran: 130 cm</li><li>Tingkat kesulitan: 6 dari 8 (sulit, karena butuh akuarium dengan panjang minimal 2 m)</li></ul>' }), null, 2)}\n`)
+  }
+  await put(100)
+  expect((await sweep(root)).text['tank-line']).toBeUndefined()
+  await put(130)
+  const r = await sweep(root)
+  expect(r.text['tank-line']).toEqual(['species/corydoras-sterbai/en', 'species/corydoras-sterbai/vi', 'species/corydoras-sterbai/id'])
+  expect((await json(root, `${at}/entity.json`)).sections.at(-1).html).toBe('<ul><li>Max size: 130 cm</li><li>Difficulty: 6 of 8 (difficult)</li></ul>')
+  expect((await json(root, `${at}/vi.json`)).sections['quickFacts:seriouslyfish']).toBe('<ul><li>Kích thước: 130 cm</li></ul>')
+  expect((await json(root, `${at}/id.json`)).sections['quickFacts:seriouslyfish']).toBe('<ul><li>Ukuran: 130 cm</li><li>Tingkat kesulitan: 6 dari 8 (sulit)</li></ul>')
   expect((await sweep(root)).files).toEqual([])
 })
 

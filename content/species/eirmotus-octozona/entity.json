@@ -164,6 +164,13 @@
       "html": "<p>An aquarium with a base measuring 60 × 30 cm (24 × 12 in) or larger is recommended. Volume: approximately 54 litres (14 US gal).</p>"
     },
     {
+      "key": "aquariumSize",
+      "source": "glaser",
+      "sourceUrl": "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/eirmotus_octozona_en/",
+      "html": "<p>Eirmotus are perfect tankmates for small blackwater tanks.</p>",
+      "was": true
+    },
+    {
       "key": "maintenance",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/eirmotus-octozona",

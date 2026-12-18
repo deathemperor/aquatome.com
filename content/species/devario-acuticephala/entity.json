@@ -136,7 +136,8 @@
       "key": "waterConditions",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/devario-acuticephala",
-      "html": "<ul><li>Temperature: 16–22°C. Air temperatures in Manipur vary from sub-zero in winter to around 32°C in summer so this species can be kept in an unheated tank in many countries. Both aeration and feeding should be increased during warmer months.</li><li>pH: 6.0–7.0</li><li>Hardness: 1–8 dGH</li></ul>"
+      "html": "<ul><li>Temperature: 16–22°C. Air temperatures in Manipur vary from sub-zero in winter to around 32°C in summer. Both aeration and feeding should be increased during warmer months.</li><li>pH: 6.0–7.0</li><li>Hardness: 1–8 dGH</li></ul>",
+      "fixed": true
     },
     {
       "key": "diet",

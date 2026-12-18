@@ -615,6 +615,14 @@ test("a waiting entry with no second-look record stays in force: its photo comes
   expect(again.waitingOdd).toEqual([`${url('q-wait')}: no second-look record marked for it, kept off`])
 })
 
+test.each(['the private folder', 'off'])('the photo check takes a waiting photo with no record off its page too (entries kept in: %s)', async dir => {
+  const r = await store({ qqq: ['q-wait', 'q-fish'] })
+  if (dir === 'off') vi.stubEnv('AQ_PUT_BACK_ENTRIES', 'off')
+  await writeFile(join(r, 'engine-state/_photo-rejected.json'), JSON.stringify({ [url('q-wait')]: waitingEntry(compactRejection('dead: a fish on a board')) }))
+  await checkPagePhotos(r, model({}), { limit: 10 })
+  expect(await photosOf(r, 'qqq')).toEqual(['q-fish'])
+})
+
 test('a pending source watermark cannot count its mirror as a replacement for a passed last photo', async () => {
   const r = await store({ aaa: [], bbb: [] }, { 'a-dead': { aaa: oldPass } })
   const source = 'https://live.staticflickr.com/123/456_abc.jpg'
