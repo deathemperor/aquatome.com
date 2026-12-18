@@ -6,7 +6,8 @@ import { applyCreditReads, CREDIT_HOLDS, creditReadKind, HOLD_NOTE, holdForCredi
 import { listAgreed, unlistCleared, waitingEntry } from '../src/last-photo'
 import { compactRejection } from '../src/photo-observations'
 import { writePhotoState } from '../src/photo-state'
-import { photoKey } from '../src/source-photos'
+import { htmlToOutline } from '../src/outline'
+import { mayTake, photoKey } from '../src/source-photos'
 
 // The real write, which a test can make fail once.
 vi.mock('../src/photo-state', async importOriginal => {
@@ -401,6 +402,22 @@ test.each([
   expect((await applyCreditReads(r)).removed).toHaveLength(1)
   expect((await json(join(r, page))).photos).toEqual([spare])
   expect((await json(join(r, 'engine-state/_photo-rejected.json')))[crop.url]).toMatch(/^rejected: /)
+})
+
+// A page that loads its pictures late gives them all one stand-in until then: it is nobody's picture.
+test.each([
+  ['a drawn one in src', 'src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-srcset'],
+  ['a file in src', 'src="/img/blank.svg" data-srcset'],
+  ['a drawn one in srcset', 'src="/img/real.jpg" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACw= 1w" data-x'],
+])("an agency's credit on one late-loaded picture refuses that picture alone (the stand-in: %s)", (_, late) => {
+  const img = (name: string) => `<img ${late.replace('real', name)}="/img/${name}-300.jpg 300w, /img/${name}.jpg 1200w" width="900" height="600" alt="Fish ${name}">`
+  const images = htmlToOutline(`<main><h1>Fish</h1>${img('one')}${img('two')}</main>`).images
+  images[0]!.credit = 'Example Pictures'
+  const read = pageCredits(images, PAGE, 'sprucepets', SITE, terms, media, '2026-12-18')
+  const blocked = Object.fromEntries(Object.entries(read).filter(([, c]) => c.kind === 'agency').map(([u]) => [u, 'rejected: agency credit']))
+  const take = mayTake('sprucepets', SITE, { ...terms, media, blocked })
+  const at = (i: (typeof images)[number]) => ({ ...i, src: new URL(i.src, PAGE).href, renditions: i.renditions?.map(r => new URL(r, PAGE).href), minWidth: 400 })
+  expect(images.map(i => take(at(i)))).toEqual(['no', 'yes'])
 })
 
 test.each([false, true])('an agency agreement survives a competing watermark agreement (agency processed first: %s)', async agencyFirst => {

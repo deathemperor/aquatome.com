@@ -66,19 +66,24 @@ const creditOf = (i: HTMLElement) => {
   return undefined
 }
 
+/** One entry of a srcset: an address, which may hold commas, and its descriptor. */
+const SRCSET_ENTRY = /\s*([^,\s]\S*[^,\s](?:\s+[^,]+)?)\s*(?:,|$)/g
 /** A srcset `w` is a file width; width/height attributes only describe the page layout. */
 function pageImage(i: HTMLElement): PageImage | null {
   const src = i.getAttribute('src') ?? i.getAttribute('data-src')
   const w = Number(i.getAttribute('width')) || undefined
   const h = Number(i.getAttribute('height')) || undefined
-  const variants = (i.getAttribute('srcset') ?? i.getAttribute('data-srcset') ?? '').split(',')
-    .map(candidate => candidate.trim().split(/\s+/))
+  const variants = [...(i.getAttribute('srcset') ?? i.getAttribute('data-srcset') ?? '').matchAll(SRCSET_ENTRY)]
+    .map(([, entry]) => entry!.split(/\s+/))
     .flatMap(([url, descriptor]) => url ? [{ url, width: descriptor?.endsWith('w') ? Number.parseInt(descriptor) : 0 }] : [])
   const largest = variants.filter(candidate => candidate.width > 0).sort((a, b) => b.width - a.width)[0]
   const sized = largest && (!w || largest.width > w) ? largest : undefined
   const chosen = sized?.url ?? src
   if (!chosen) return null
-  const renditions = [...new Set([src, ...variants.map(candidate => candidate.url)])].filter((url): url is string => !!url && url !== chosen)
+  // A picture loaded late has a stand-in in `src`, or a drawn one (data:), that every picture on the page may share.
+  const late = i.getAttribute('data-src') ?? (i.getAttribute('data-srcset') ? undefined : src)
+  const renditions = [...new Set([late, ...variants.map(candidate => candidate.url)])]
+    .filter((url): url is string => !!url && url !== chosen && !/^data:/i.test(url))
   const alt = clean(dropEmails(i.getAttribute('alt') ?? ''))
   return { src: chosen, alt, ...(sized ? { width: sized.width } : {}), ...(renditions.length ? { renditions } : {}),
     ...(w ? { displayWidth: w } : {}), ...(h ? { displayHeight: h } : {}) }

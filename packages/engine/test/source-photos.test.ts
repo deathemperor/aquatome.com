@@ -20,6 +20,11 @@ test('outline images carry sizes; srcset picks the largest candidate', () => {
   expect(imgs).toEqual([{ src: '/l.jpg', alt: 'A', width: 1200, renditions: ['/s.jpg'] }, { src: '/x.jpg', alt: '', displayWidth: 640, displayHeight: 480 }])
 })
 
+test('a srcset address may hold commas, and its entries may come with no space between', () => {
+  const imgs = htmlToOutline('<main><img src="/w_300,h_200/a.jpg" srcset="/w_300,h_200/a.jpg 300w,/w_1200,h_800/a.jpg 1200w, /w_600,h_400/a.jpg 600w" alt="A"></main>').images
+  expect(imgs).toEqual([{ src: '/w_1200,h_800/a.jpg', alt: 'A', width: 1200, renditions: ['/w_300,h_200/a.jpg', '/w_600,h_400/a.jpg'] }])
+})
+
 test('picks the best source photos from a real page', () => {
   const picked = pickSourcePhotos(htmlToOutline(html, 'main').images, SF, ['Paracheirodon axelrodi', 'Cardinal Tetra']).filter(p => !p.extra)
   expect(picked.length).toBe(4)
