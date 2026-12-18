@@ -212,7 +212,8 @@
       "key": "waterConditions",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/ctenops-nobilis",
-      "html": "<ul><li>Temperature: 15–25 °C (59–77 °F)</li><li>pH: 5.0–7.5</li><li>Hardness: 2–12 dGH</li></ul><p>Temperature: Subject to seasonal temperature fluctuations in nature and comfortable between 15–25 °C with even greater extremes being tolerated for short periods. In many countries/well-insulated homes artificial heating is not required, but should you wish to maintain it at a constant temperature somewhere around the middle of the range suggested above should suffice. Warmer temperatures may cause an increase in aggressive behaviour or the fish may even stop feeding.</p>"
+      "html": "<ul><li>Temperature: 15–25 °C (59–77 °F)</li><li>pH: 5.0–7.5</li><li>Hardness: 2–12 dGH</li></ul><p>Temperature: Subject to seasonal temperature fluctuations in nature and comfortable between 15–25 °C with even greater extremes being tolerated for short periods. Should you wish to maintain it at a constant temperature, somewhere around the middle of the range suggested above should suffice. Warmer temperatures may cause an increase in aggressive behaviour or the fish may even stop feeding.</p>",
+      "fixed": true
     },
     {
       "key": "waterConditions",

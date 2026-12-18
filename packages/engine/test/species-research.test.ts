@@ -94,7 +94,7 @@ test('makeSpecies: a species GBIF\'s backbone lacks, researched with its video a
     if ('score' in props) return { score: ++checks === 1 ? 0.9 : 0.85, notes: [] } as T
     // The first draft names the channel: it is rewritten with that note.
     return (checks === 0
-      ? { sections: [{ key: 'notes', html: '<p>CHRIS LUKHAUP giới thiệu loài này.</p>', facts: ['f0'] }] }
+      ? { sections: [{ key: 'notes', html: '<p>CHRIS LUKHAUP giới thiệu loài này, dù vậy cá còn hiếm.</p>', facts: ['f0'] }] }
       : { sections: [
         { key: 'reproduction', html: '<p>Cá đực xây tổ bọt.</p>', facts: ['f2'] },
         { key: 'notes', html: '<p onclick="x">Loài được mô tả năm 2026, dài chưa tới 2 cm.</p>', facts: ['f0', 'c0', 'f1', 'x9'] },
@@ -109,6 +109,8 @@ test('makeSpecies: a species GBIF\'s backbone lacks, researched with its video a
   expect(prompts[0]).toContain('"missing"')
   expect(prompts[0]).toContain('nhiệt độ (°C)')
   expect(prompts.filter(p => p.includes('"CHRIS LUKHAUP" names the video or its channel'))).toHaveLength(1)
+  // With that note, the first draft's words keepers rarely write (phrases.ts wordNotes).
+  expect(prompts.filter(p => /^- Chữ người chơi Việt ít khi viết.*"dù vậy"/m.test(p))).toHaveLength(1)
 
   const e = SpeciesSchema.parse(JSON.parse(await readFile(join(r, 'content/species/nanosphronemus-gemma/entity.json'), 'utf8')))
   expect(e).toMatchObject({ scientificName: 'Nanosphronemus gemma', order: 'Anabantiformes', family: 'Osphronemidae', genus: 'Nanosphronemus', group: 'labyrinth', places: ['asia', 'vietnam', 'hue'] })
