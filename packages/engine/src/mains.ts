@@ -39,7 +39,7 @@ const FIT = { vi: 'phích(?:\\s+cắm)?|ổ cắm|ổ điện|công tắc|cầu 
 /** What "cắt" is done to as a step. "Cắt cầu dao" turns the breaker off, the safety line itself. */
 const CUT_FIT = 'phích(?:\\s+cắm)?|ổ cắm|ổ điện|chấn lưu|relay|rơ[\\s-]?le'
 /** A line of air or string, never mains. */
-const AIR = 'oxy|khí|hơi|sủi|dẫn\\s+(?:khí|hơi|oxy)|cước|rút|leo|câu'
+const AIR = 'oxy|khí|hơi|sủi|sục|dẫn\\s+(?:khí|hơi|oxy)|cước|rút|leo|câu'
 /** To join, in the two languages that say it of a plug too ("hubungkan pompa ke stopkontak" plugs it in): then only a wire named as one counts. */
 const JOIN = { id: 'sambung|sambungkan|menyambung|menyambungkan|hubungkan|menghubungkan|rangkai', ms: 'sambung|sambungkan|menyambung|menyambungkan|hubungkan|menghubungkan' }
 /** What plugs into the wall and no maker has its user open: a television, a power supply, a light's ballast. A pump or a filter isn't one: its manual has the user open it to clean it. */
@@ -53,17 +53,17 @@ const WORDS: Record<Lang, Words> = {
   vi: {
     step: [
       re(`(?<!kìm\\s)${W('cắt|rạch|lột|tuốt')}(?:\\s+(?:bỏ|đôi|đứt|rời|hết|luôn|vỏ|đầu|cái|sợi|một|phần|lớp))*\\s+${W(`${CORD.vi}|${CUT_FIT}`)}`),
-      re(`${W('đấu')}(?:\\s+(?:lại|thẳng|trực tiếp))?\\s+${W(`dây(?!\\s+(?:nào|(?:các\\s+)?mạch))|điện|${CORD.vi}|${FIT.vi}`)}`),
+      re(`${W('đấu')}(?:\\s+(?:lại|nối|thẳng|trực tiếp))?\\s+${W(`dây(?!\\s+(?:nào|(?:các\\s+)?mạch))|điện|${CORD.vi}|${FIT.vi}`)}`),
       re(`${W('đấu|nối|cắm lại')}(?:\\s+(?:lại|các|hai|mấy|từng|một))*\\s+(?:đầu|sợi|dây)(?:\\s+(?!vào|với|sang|qua)[\\p{L}\\p{N}()-]+){0,8}\\s+(?:vào|với|sang|qua)\\s+(?:[\\p{L}\\p{N}-]+\\s+){0,6}${W(`${FIT.vi}|đèn|hộp nối|cọc|${CORD.vi}`)}`),
       re(`${W('đấu|nối|bắt|cắm|gắn|siết|vặn|chạm|đưa')}(?:\\s+(?:các|hai|mấy|từng|lại|đầu|sợi))*\\s+dây\\s+${W('nóng|lửa|nguội|trung tính|tiếp địa')}`),
       re(`${W('đấu|nối|chập|xoắn|bện')}(?:\\s+(?:các|hai|mấy|từng|lại|những))*\\s+(?:${W(CORD.vi)}|(?:đầu|sợi)\\s+dây(?!\\s+(?:${AIR}|đen|đỏ)))(?:\\s+[\\p{L}\\p{N}]+){0,4}\\s+(?:lại\\s+)?(?:với|vào)\\s+nhau`),
-      re(`${W('lắp|gắn|thay|bắt')}(?:\\s+(?:thêm|lại|một|hai|cái|mới))*\\s+${W('ổ cắm|ổ điện|công tắc|cầu dao|aptomat')}(?!\\s+(?:điện\\s+)?(?:hẹn giờ|thông minh|nối dài|kéo dài|đa năng|di động|chống|timer|dimmer|wifi|phao|áp suất|có))`),
+      re(`${W('lắp|gắn|thay|bắt')}(?:\\s+(?:thêm|lại|một|hai|cái|mới))*\\s+${W('ổ cắm|ổ điện|công tắc|cầu dao|aptomat')}(?!\\s+(?:điện\\s+)?(?:hẹn giờ|thông minh|nối dài|kéo dài|đa năng|di động|chống|timer|dimmer|wifi|phao|nổi|mực nước|áp suất|cảm ứng|từ xa|có))`),
       re(`${W('đấu')}(?:\\s+[\\p{L}\\p{N}]+){1,5}\\s+(?:vào|với|qua)\\s+(?:chân\\s+)?${W(FIT.vi)}`),
       re(`${W('kéo\\s+thêm')}\\s+(?:một\\s+)?(?:ổ cắm|ổ điện|dây điện|đường điện)(?!\\s+(?:nối dài|kéo dài|đa năng))`),
       re(`${W('cắm lại|đấu lại|nối lại')}\\s+(?:các|hai|mấy)\\s+đầu dây`),
       re(`${W('gắn|lắp|thay|nối')}(?:\\s+(?:lại|một|cái|dây và))*\\s+phích(?:\\s+cắm)?(?!\\s+vào\\s+ổ)`),
       re(`${W('nối dài|nối thêm')}\\s+${CORD.vi}|dây(?:\\s+(?!${AIR})\\p{L}+)?\\s+được\\s+nối dài`),
-      re(`${W('đi dây')}(?![^.;\\n]{0,60}(?:võng|thành\\s+(?:một\\s+)?vòng|cắm\\s+(?:điện|vào)))[^.;\\n]{0,40}${W('hộp (?:đấu )?nối|công tắc|ổ cắm')}`),
+      re(`${W('đi dây')}(?![^.;\\n]{0,60}(?:võng|thành\\s+(?:một\\s+)?vòng|(?<!phích\\s)cắm(?:\\s+(?:điện|(?:\\p{L}+\\s+){0,2}vào))))[^.;\\n]{0,40}${W('hộp (?:đấu )?nối|công tắc|ổ cắm')}`),
       re(`${W('dời|di dời')}(?:\\s+(?:các|cái|sợi|đường))?\\s+${W(`dây(?!\\s+(?:${AIR}))|${FIT.vi}`)}`),
       re(`${W('tìm|xác định')}(?:\\s+(?:đúng|sợi))*\\s+dây\\s+(?:nóng|lửa|nguội|trung tính|tiếp địa)`),
     ],
@@ -72,14 +72,14 @@ const WORDS: Record<Lang, Words> = {
       re(`${W('tháo|cạy|bung|khui|phá')}(?:\\s+(?:rời|tung|bỏ|cái|chiếc|bộ))*\\s+${W('ti\\s?vi|TV|chấn lưu|tăng phô|ballast')}`),
       re(`${W('đập|phá|chọc|cắt|tách|xả')}[^.;\\n]{0,40}${W('đèn hình(?!\\s+(?:chữ|tròn|vuông|ống|dài))|bóng hình')}`),
     ],
-    not: /(?:không|đừng|khỏi|chớ|tránh|chưa|thay cho việc|nghĩ)(?:\s+(?:rằng|phải|cần|chỉ|được|nên|bao giờ|tự ý|tự|việc))*\s*$/iu,
-    electrician: /^(?!.*(?:(?<!(?:đừng|chớ|không|không nên|không được|không phải)\s+)(?<!\p{L})tự\s+(?!động|ý)|(?:không|khỏi|chẳng)\s+(?:có|cần|phải)\s+(?:(?:nhờ|gọi|thuê)\s+)?thợ điện)).*thợ điện(?!\s+(?:kiểm tra|xem))/isu,
+    not: /(?:không|đừng|khỏi|chớ|tránh|chưa|thay cho việc|nghĩ)(?:\s+(?:rằng|phải|cần|chỉ|được|nên|có|bao giờ|tự ý|tự|việc))*\s*$/iu,
+    electrician: /^(?!.*(?:(?<!(?:đừng|chớ|không|đừng có|chớ có|đừng bao giờ|không bao giờ|không nên|không được|không phải|không thể)\s+)(?<!\p{L})tự\s+(?!động|ý|cắm|bật|tắt|chỉnh|đặt|hẹn|mua|chọn)|(?:không|khỏi|chẳng)\s+(?:có|cần|phải)\s+(?:(?:nhờ|gọi|thuê)\s+)?thợ điện)).*thợ điện(?!\s+(?:kiểm tra|xem))/isu,
   },
   id: {
     step: [
       re(`${W('potong|memotong|kupas|mengupas|belah|iris')}(?:\\s+(?:putus|kulit|ujung|salah satu|bagian))*\\s+${W(`${CORD.id}|${FIT.id}|kabel(?!\\s+(?:ties?|udara|serat))`)}`),
       re(`${W(JOIN.id)}(?:\\s+[\\p{L}\\p{N}-]+){0,3}?\\s+${W('(?:kabel|ujung|serabut)\\s+(?:kabel\\s+)?(?:fase|netral|arde|ground|tembaga|terkelupas)')}`),
-      re(`${W(JOIN.id)}(?!(?:\\s+(?!dari|fase|netral|${FIT.id})[\\p{L}\\p{N}-]+){0,5}\\s+ke\\s+(?:stop\\s?kontak|colokan|timer|pengatur waktu|(?:sumber\\s+)?(?:listrik|daya)|adaptor|UPS|power\\s?bank))(?:\\s+[\\p{L}\\p{N}-]+){0,5}?\\s+${W(`${CORD.id}|${FIT.id}`)}`),
+      re(`${W(JOIN.id)}(?!(?:\\s+(?!fase|netral|relai|relay|sakelar|saklar|MCB|ballast)[\\p{L}\\p{N}-]+){0,5}\\s+ke\\s+(?:stop\\s?kontak|colokan|timer|pengatur waktu|(?:sumber\\s+)?(?:listrik|daya)|adaptor|UPS|power\\s?bank|(?:thermostat|termostat|kontroler)\\s+colok))(?:\\s+[\\p{L}\\p{N}-]+){0,5}?\\s+${W(`${CORD.id}|${FIT.id}`)}`),
       re(`${W('ganti|mengganti')}\\s+(?:kepala\\s+)?${W('steker|colokan|sakelar|saklar|stop\\s?kontak')}`),
       // "Pasang (kembali) steker" plugs it in: fitting one names the cord's end, or a new plug.
       re(`${W('pasang|memasang')}(?:\\s+(?:kembali|lagi|ulang|kepala))*\\s+${W('steker|colokan')}(?=\\s+(?:yang\\s+)?baru|\\s+(?:baru\\s+)?(?:pada|di|ke)\\s+(?:ujung|kabel))`),
@@ -98,7 +98,7 @@ const WORDS: Record<Lang, Words> = {
     step: [
       re(`${W('potong|memotong|kupas|mengupas|belah')}(?:\\s+(?:putus|kulit|hujung|salah satu|bahagian))*\\s+${W(`${CORD.ms}|${FIT.ms}|(?:wayar|kord|kabel)(?!\\s+(?:ties?|udara|dawai))`)}`),
       re(`${W(JOIN.ms)}(?:\\s+[\\p{L}\\p{N}-]+){0,3}?\\s+${W('(?:wayar|hujung|teras)\\s+(?:wayar\\s+)?(?:hidup|neutral|bumi|kuprum)')}`),
-      re(`${W(JOIN.ms)}(?!(?:\\s+(?!dari|hidup|neutral|${FIT.ms})[\\p{L}\\p{N}-]+){0,5}\\s+ke\\s+(?:soket|palam|plag|pemasa|timer|(?:bekalan|punca)\\s+(?:elektrik|kuasa)|elektrik|UPS))(?:\\s+[\\p{L}\\p{N}-]+){0,5}?\\s+${W(`${CORD.ms}|wayar[^.;\\n]{0,30}\\s(?:${FIT.ms})|suis|pemutus litar|geganti|balast`)}`),
+      re(`${W(JOIN.ms)}(?!(?:\\s+(?!hidup|neutral|suis|geganti|relay|balast|pemutus)[\\p{L}\\p{N}-]+){0,5}\\s+ke\\s+(?:soket|palam|plag|pemasa|timer|(?:bekalan|punca)\\s+(?:elektrik|kuasa)|elektrik|UPS))(?:\\s+[\\p{L}\\p{N}-]+){0,5}?\\s+${W(`${CORD.ms}|wayar[^.;\\n]{0,30}\\s(?:${FIT.ms})|suis|pemutus litar|geganti|balast`)}`),
       re(`${W('ganti|menggantikan|tukar|menukar')}\\s+(?:kepala\\s+)?${W('palam|plag|suis|soket')}`),
       re(`${W('pasang|memasang')}(?:\\s+(?:semula|balik|kepala))*\\s+${W('palam|plag')}(?=\\s+(?:yang\\s+)?baharu|\\s+(?:baharu\\s+)?(?:pada|di|ke)\\s+(?:hujung|wayar|kord|kabel))`),
       re(`${W('pasang|memasang')}(?:\\s+(?:semula|balik|satu))*\\s+${W('suis|soket')}(?!\\s+(?:sambungan|pemasa|pintar|pelampung|apungan|tekanan|dengan|ber))`),
@@ -117,7 +117,7 @@ const WORDS: Record<Lang, Words> = {
       re('(?:ตัด|ปอก|ผ่า)(?:เปลือก|ปลาย)?(?:สายไฟ|สายปั๊ม|สายฮีตเตอร์|สายพ่วง|หัวปลั๊ก|ปลั๊ก)'),
       re('(?:ต่อ|เชื่อม|พ่วง)(?:สาย|ขั้ว|ปลาย)[^\\s.]{0,30}(?:เข้ากับ|เข้า|กับ|ไปยัง)(?:(?:ขั้ว|ขา|หัว)(?:ปลั๊ก|เต้ารับ|เต้าเสียบ)|(?:ขั้ว|ขา|หัว)?(?:สวิตช์(?!ตั้งเวลา)|รีเลย์|เบรกเกอร์|บัลลาสต์|สายไฟ))'),
       re('(?:ต่อ|เชื่อม|พัน|บิด)สายไฟ[^\\s.]{0,20}(?:เข้าด้วยกัน|ติดกัน|ให้ยาว|ยาวขึ้น)'),
-      re('ติดตั้ง(?:เต้ารับ|เต้าเสียบ|สวิตช์|เบรกเกอร์)(?!กัน|ตั้งเวลา|แบบ)'),
+      re('ติดตั้ง(?:เต้ารับ|เต้าเสียบ|สวิตช์|เบรกเกอร์)(?!กัน|ตั้งเวลา|แบบ|ลูกลอย|ระดับน้ำ|อัจฉริยะ|พ่วง)'),
       re('(?:ใส่|ติด|เปลี่ยน|เข้า)หัวปลั๊ก(?:ใหม่|กลับ)'),
       re('(?:ย้าย|เดิน)(?:จุด)?(?:สายไฟ|เต้ารับ|เต้าเสียบ|ปลั๊กไฟ|สวิตช์)(?:ใหม่|เข้าผนัง|ในผนัง|ในกำแพง)?'),
     ],
