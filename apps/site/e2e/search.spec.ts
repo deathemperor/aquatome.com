@@ -237,6 +237,18 @@ test("a list's or a kind of equipment's own name finds its page among the first 
   expect(errors).toEqual([])
 })
 
+// A fish's page gave the search its other names and a term's did not: in main's real content on 19 December "rêu hại" (nuisance
+// algae) had its own term 182nd, and 77 of the 265 other names of terms, in the four languages, didn't find theirs first.
+test("a term's English name and its other names find its page first", async ({ page, errors }) => {
+  test.slow()
+  const path = '/thuat-ngu/ca-dan/'
+  await page.goto(path)
+  const names = await page.$$eval('main p.en [lang="en"], main p.aka', els => els.flatMap(e => e.textContent!.replace(/^.*?: /, '').split(', ')))
+  expect(names).toContain('Shoaling fish')
+  for (const name of names) expect((await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent(name)}`, 1))[0]!.href, `the first result for "${name}"`).toBe(path)
+  expect(errors).toEqual([])
+})
+
 // On the live site, 19 December: nine of the first ten results for "ikan hias" (pet fish) were a catfish list's pages 2 to 15.
 // The test content's lists have no later pages.
 test("no result is a list's later page", async ({ page, errors }) => {
