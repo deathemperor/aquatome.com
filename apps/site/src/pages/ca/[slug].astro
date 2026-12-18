@@ -15,6 +15,7 @@ import KeyFacts from '../../components/KeyFacts.astro'
 import Companions from '../../components/Companions.astro'
 import JumpChips from '../../components/JumpChips.astro'
 import { speciesParts } from '../../lib/species-page'
+import { sectionParts } from '../../lib/section-parts'
 import GuideLinks from '../../components/GuideLinks.astro'
 import RedirectNote from '../../components/RedirectNote.astro'
 import BackToTop from '../../components/BackToTop.astro'
@@ -22,6 +23,7 @@ import VideoGuideGrid from '../../components/VideoGuideGrid.astro'
 import GalleryStrip from '../../components/GalleryStrip.astro'
 import BreedList from '../../components/BreedList.astro'
 import { getContent } from '../../lib/content'
+import { lastChanged, pageDateFiles } from '../../lib/page-dates'
 import { creditsFor, VIDEO_CARDS } from '../../lib/credits'
 import { shareImage } from '../../lib/gallery'
 import { matePhoto } from '../../lib/companions'
@@ -43,12 +45,23 @@ const c = await getContent(lang)
 // The fish list's name at the head of the trail: a crab's, a shrimp's or a snail's page isn't under "Loài cá" (the owner,
 // 15 Nov: the fiddler crab's page).
 const list = t(isFish(s) ? 'Loài cá' : 'Loài')
+// What the page shows, chosen in page order (lib/species-page.ts, which the app's copy reads too).
+const { country, firstSource, researched, card, sources, summary, gallery, strip, more, figures, vn, kit, videos, breeds, breedPhotos, mates, showMates, tool, text, jumps, guides, videoGuides, videoPhotos } = await speciesParts(lang, c, s)
+const section = sectionParts(lang, c, {
+  sections: text.sections, t: text.t, self: `species:${s.id}`,
+  selfNames: [s.scientificName, s.t.name, ...s.t.altNames],
+  figures: figures.map(photo => ({ photo })), card: s.dataCard,
+  range: { id: s.id, name: s.t.name, range: s.range }, refs: s.refs,
+}, { figuresAfterCare: true })
+const description = speciesDescription(lang, s.t.name, s.scientificName, s.dataCard, isFish(s))
 const jsonld = [
   articleLd(Astro.site!, lang, Astro.url.pathname, {
     headline: s.t.name,
     alternativeHeadline: sciBeside(s.t.name, s.scientificName) ? s.scientificName : undefined,
-    datePublished: firstPublished(c.changelog, lang, 'species', s.id), dateModified: s.updatedAt, image: shareImage(s.photos),
+    description,
+    datePublished: firstPublished(c.changelog, lang, 'species', s.id), dateModified: lastChanged(c.pageDates, pageDateFiles('species', s.id, lang)), image: shareImage(s.photos),
     about: taxonLd(s.scientificName, s.t.name, s.t.altNames),
+    citation: section.refs.map(r => r.url),
   }),
   breadcrumbLd(Astro.site!, lang, [
     ['/vi/ca/', list],
@@ -56,13 +69,11 @@ const jsonld = [
     [Astro.url.pathname, s.t.name],
   ]),
 ]
-// What the page shows, chosen in page order (lib/species-page.ts, which the app's copy reads too).
-const { country, firstSource, researched, card, sources, summary, gallery, strip, more, figures, vn, kit, videos, breeds, breedPhotos, mates, showMates, tool, text, jumps, guides, videoGuides, videoPhotos } = await speciesParts(lang, c, s)
 // The shop's tank row says the minimum tank the data card gives.
 const tank = resolveDataCard(s.dataCard.tankCm ?? [], 'tankCm')?.value
 const alternates = await alternatesOf('species', s.id)
 ---
-<Base title={speciesTitle(lang, s.t.name, s.scientificName)} description={speciesDescription(lang, s.t.name, s.scientificName, s.dataCard, isFish(s))} image={shareImage(s.photos)} noindex={!s.t.quality.indexable} jsonld={jsonld} alternates={alternates} credits={creditsFor([...figures, ...strip, ...more, ...breedPhotos, ...(showMates ? [...mates.good, ...mates.avoid].map(m => matePhoto(m.s)) : []), ...videoPhotos.slice(0, VIDEO_CARDS)].map(p => p ?? undefined))}>
+<Base title={speciesTitle(lang, s.t.name, s.scientificName)} description={description} image={shareImage(s.photos)} noindex={!s.t.quality.indexable} jsonld={jsonld} alternates={alternates} credits={creditsFor([...figures, ...strip, ...more, ...breedPhotos, ...(showMates ? [...mates.good, ...mates.avoid].map(m => matePhoto(m.s)) : []), ...videoPhotos.slice(0, VIDEO_CARDS)].map(p => p ?? undefined))}>
   <Nav slot="header" />
   <nav class="wrap crumb" aria-label={t('Đường dẫn')}>
     <a href="/vi/ca/">{list}</a> / <a href={taxonHref(s, 2)}>{s.family}</a> / <a href={taxonHref(s, 3)} class="sci">{s.genus}</a>
@@ -103,7 +114,7 @@ const alternates = await alternatesOf('species', s.id)
   <JumpChips items={jumps} />
 
   {/* The quick facts and buying advice fold on a phone so the first care question is within three screens. */}
-  <Sections sections={text.sections} t={text.t} self={`species:${s.id}`} selfNames={[s.scientificName, s.t.name, ...s.t.altNames]} figures={figures.map(photo => ({ photo }))} figuresAfterCare card={s.dataCard} range={{ id: s.id, name: s.t.name, range: s.range }} refs={s.refs} fold={['quickFacts', 'beforeYouBuy']}>
+  <Sections parts={section} fold={['quickFacts', 'beforeYouBuy']}>
     {vn && <VnClimate slot="waterConditions" card={s.dataCard} />}
     {showMates ? <Companions slot="behaviour" {...mates} tool={tool} /> : <p slot="behaviour" class="srcline mates-tool"><a href={tool}>{t('Kiểm tra nuôi chung với loài khác →')}</a></p>}
   </Sections>

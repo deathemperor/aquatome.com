@@ -91,7 +91,7 @@ function stillSrcset(m: { url: string; width: number }): string {
  * Each section's pictures after its first paragraph (or list): the open-licence photo, then stills from the video
  * whose buttons play the video from that moment (VideoPlayer's click handler).
  */
-export function illustrate(lang: Lang, html: string, v: NonNullable<GuideEntity['video']>, shown?: PictureSet): string {
+export function illustrate(lang: Lang, html: string, v: NonNullable<GuideEntity['video']>, shown?: PictureSet, posterUrl?: string): string {
   if (!v.figures?.length) return html
   const t = translator(lang)
   const root = parse(html)
@@ -101,17 +101,21 @@ export function illustrate(lang: Lang, html: string, v: NonNullable<GuideEntity[
     if (!f0) continue
     // No still under 480p (a storyboard tile, a low-resolution video): the section keeps its words, and the page its
     // video. Then nothing the page already shows: a photo picked for two sections, two stills of the same scene.
-    const sharp = f0.moments.filter(stillShown)
-    const f = shown ? { ...f0, photo: shown.take([f0.photo]), moments: sharp.filter(m => shown.take([m])) } : { ...f0, moments: sharp }
-    if (!f.photo && !f.moments.length) continue
-    const photo = f.photo
-      ? `<figure class="vphoto"><img src="${esc(f.photo.url)}" width="${f.photo.width}" height="${f.photo.height}" alt="${esc(f.photo.caption ?? '')}" loading="lazy"><figcaption>${esc(f.photo.caption ?? '')}${photoMark(lang, f.photo)}</figcaption></figure>`
+    const photo = shown ? shown.take([f0.photo]) : f0.photo
+    // Keep the poster still's play-from-here control in its section without showing the same picture twice.
+    const stills = f0.moments.filter(m => stillShown(m) && (m.url === posterUrl || !shown || shown.take([m])))
+    if (!photo && !stills.length) continue
+    const figure = photo
+      ? `<figure class="vphoto"><img src="${esc(photo.url)}" width="${photo.width}" height="${photo.height}" alt="${esc(photo.caption ?? '')}" loading="lazy"><figcaption>${esc(photo.caption ?? '')}${photoMark(lang, photo)}</figcaption></figure>`
       : ''
-    const moments = f.moments.length
-      ? `<div class="moments"><p class="mh">${t('Trong video')}</p><ul>${f.moments.map(m => `<li><button type="button" class="moment" data-t="${m.t}" data-vp-for="${esc(v.youtubeId)}"><span class="visually-hidden">${t('Xem video từ')}</span> <img src="${esc(m.url)}"${stillSrcset(m)} width="${m.width}" height="${m.height}" alt="" loading="lazy"> <span class="mt"><span aria-hidden="true">▶</span> ${clock(m.t)}</span> <span class="mc">${esc(m.caption)}</span></button></li>`).join('')}</ul></div>`
+    const moments = stills.length
+      ? `<div class="moments"><p class="mh">${t('Trong video')}</p><ul>${stills.map(m => {
+        const image = m.url === posterUrl ? '' : `<img src="${esc(m.url)}"${stillSrcset(m)} width="${m.width}" height="${m.height}" alt="" loading="lazy">`
+        return `<li><button type="button" class="moment" data-t="${m.t}" data-vp-for="${esc(v.youtubeId)}"><span class="visually-hidden">${t('Xem video từ')}</span> ${image} <span class="mt"><span aria-hidden="true">▶</span> ${clock(m.t)}</span> <span class="mc">${esc(m.caption)}</span></button></li>`
+      }).join('')}</ul></div>`
       : ''
     const after = h.nextElementSibling && ['P', 'UL', 'OL'].includes(h.nextElementSibling.tagName) ? h.nextElementSibling : h
-    after.insertAdjacentHTML('afterend', `<div class="vfigs">${photo}${moments}</div>`)
+    after.insertAdjacentHTML('afterend', `<div class="vfigs">${figure}${moments}</div>`)
   }
   return root.toString()
 }
