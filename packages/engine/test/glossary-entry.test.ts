@@ -1345,8 +1345,14 @@ test('a fish named "page name (scientific name)" first and by its page\'s name a
   // as in the writer's prompt: Nước đen lost two revises on "cá tetra", which the rule read as a made-up name.
   // By keepers' own name, not "cá" before any English word ("cá catfish"), and neither calls for a group with a page or one
   // species (the outside read of #1963, 18 Dec 2026: "cá họ chép" and "cichlid" stand in Tên đồng nghĩa today).
-  expect(rules[0]).toContain('is called as Vietnamese keepers name the group, in lower case ("cá betta, cá tetra và cá rasbora" for "bettas, tetras, rasboras", "cá da trơn" for "catfish", "cá họ chép" for "cyprinids", "cichlid" for "cichlids")')
-  expect(ok.writes[0]).toContain('không có tên khoa học, cũng không có trang trong danh sách: gọi bằng tên người chơi Việt gọi nhóm đó, chữ thường ("bettas, tetras, rasboras" là "cá betta, cá tetra, cá rasbora"; "catfish" là "cá da trơn"; "cyprinids" là "cá họ chép")')
+  expect(rules[0]).toContain('is called as Vietnamese keepers name the group, in lower case ("cá betta, cá tetra và cá rasbora" for "bettas, tetras, rasboras", "cá da trơn" for "catfish", "cá họ chép" for "cyprinids", "cá lau kiếng" or "cá tỳ bà" for "plecos", "cichlid" or "cá cichlid" for "cichlids")')
+  expect(ok.writes[0]).toContain('không có tên khoa học, cũng không có trang trong danh sách: gọi bằng tên người chơi Việt gọi nhóm đó, chữ thường ("bettas, tetras, rasboras" là "cá betta, cá tetra, cá rasbora"; "catfish" là "cá da trơn"; "cyprinids" là "cá họ chép"; "plecos" là "cá lau kiếng" hoặc "cá tỳ bà")')
+  // Neither still names "plecos" as a group only its scientific name may call, and the style's list of keepers' names, in the
+  // same prompt, doesn't rule over this one ("cá chuột" for Corydoras, "cá xiêm" for betta).
+  expect(rules[0]).toContain('that the FACTS give a scientific name (a genus, "plecos (Loricariidae)"), is called by anything but that name')
+  expect(rules[0]).toContain('One species with neither a page nor a scientific name in the FACTS is named at all.')
+  expect(ok.writes[0]).toContain('mà dữ kiện có tên khoa học (một chi, "plecos (Loricariidae)"), thì viết tên khoa học đúng như dữ kiện ghi')
+  expect(ok.writes[0]).toContain('con có trang hay có tên khoa học trong dữ kiện thì theo dòng này, và betta luôn là "cá betta"')
   // A lone stop is read again alone, and those reads are told the pair too: settled, saved.
   const lone: string[] = []
   const settled = await run(await withNeons(), entry, reads(lone, 1))
