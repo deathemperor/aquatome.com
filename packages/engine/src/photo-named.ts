@@ -181,10 +181,12 @@ const stem = (epithet: string) => epithet.replace(/(?:us|um|a|is|e|i+)$/, '')
  * What a source page's own title calls its fish, against the species it is filed under (`sci`), for which of one source's
  * pages stands for that species (run.ts outranked):
  * - 0, the fish: its name anywhere in it ("Auchenoglanis sp. Niger (A. biscutatus)"), an old one with the same epithet
- *   ("Barbus denisonii"), its own L number (`record`: "Acanthicus sp. L155"), or no Latin name against it. An epithet counts
- *   as Latin is written, small after a genus or an initial: "(Spotted Cochliodon)" after "cf. cochliodon" is a trade name.
- * - 1, another name of its genus ("Ctenopoma breviventrale", which GBIF counts as C. kingsleyae): the fish by our names,
- *   maybe not by the source's, which may have a page for each.
+ *   ("Barbus denisonii"), or no Latin name against it. An epithet counts as Latin is written, small after a genus or an
+ *   initial: "(Spotted Cochliodon)" after "cf. cochliodon" is a trade name.
+ * - 1, the fish by our names, maybe not by the source's, which may have a page for each: another name of its genus
+ *   ("Ctenopoma breviventrale", which GBIF counts as C. kingsleyae), or the L number on our record (`record`) where the
+ *   title doesn't give the species plainly ("Acanthicus sp. L155", "Pseudacanthicus cf. leopardus (L114)" beside
+ *   "Pseudacanthicus leopardus LDA7": the record may have come from the look-alike's own page).
  * - 2, a look-alike, not the fish: "cf.", "aff." or "sp." ("Schistura cf. balteata", "Lepidocephalichthys sp. 'LE1'").
  */
 export function titledAs(title: string, sci: string, record?: string): 0 | 1 | 2 {
@@ -194,8 +196,7 @@ export function titledAs(title: string, sci: string, record?: string): 0 | 1 | 2
   const latin = (i: number) => words[i - 1] === genus || (/^\W*[a-z]/.test(raw[i]!) && /^\W*[A-Z][a-z]*\W*$/.test(raw[i - 1] ?? ''))
   if (words.some((w, i) => !!epithet && stem(w) === stem(epithet) && latin(i))) return 0
   const own = lNumbersOf(record)
-  if (lNumbersOf(t).some(n => own.includes(n))) return 0
-  if (classOf(t, { sci }, false) !== SPECIES) return 2
+  if (classOf(t, { sci }, false) !== SPECIES) return lNumbersOf(t).some(n => own.includes(n)) ? 1 : 2
   return !!epithet && words[0] === genus && /^[a-z]{3,}$/.test(raw[1] ?? '') ? 1 : 0
 }
 

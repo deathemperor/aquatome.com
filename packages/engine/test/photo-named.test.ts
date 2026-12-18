@@ -257,12 +257,13 @@ test("a source page's title says whether it is about the fish it was filed under
     ['Auchenoglanis biscutatus', 'Auchenoglanis sp. Niger (A. biscutatus) - Aquarium Glaser GmbH', 0],
     // A trade name that repeats the epithet isn't the fish's Latin name, and doesn't outweigh the "cf.".
     ['Hypostomus cochliodon', 'Hypostomus cf. cochliodon (Spotted Cochliodon) · Seriously Fish', 2, 'L50'],
-    // The fish's own L number names it, wherever the title gives it; another's doesn't.
-    ['Acanthicus hystrix', 'Acanthicus sp. L155 Furo Maguari - Aquarium Glaser GmbH', 0, 'L155'],
+    // The L number on our record: before a look-alike without it, after a page that gives the species plainly.
+    ['Acanthicus hystrix', 'Acanthicus sp. L155 Furo Maguari - Aquarium Glaser GmbH', 1, 'L155'],
     ['Acanthicus hystrix', 'Acanthicus sp. L155 Furo Maguari - Aquarium Glaser GmbH', 2, 'L200'],
-    ['Squaliforma emarginata', 'Aphanotorulus sp. L11 - Aquarium Glaser GmbH', 0, 'L11, L35, L108, L116'],
-    ['Baryancistrus beggini', 'L 239, Ancistrinae gen. sp. Blue - Aquarium Glaser GmbH', 0, 'L239'],
-    ['Panaque titan', 'Panaque cf. titan Shampupa L418 - Aquarium Glaser GmbH', 0, 'L418'],
+    ['Squaliforma emarginata', 'Aphanotorulus sp. L11 - Aquarium Glaser GmbH', 1, 'L11, L35, L108, L116'],
+    ['Baryancistrus beggini', 'L 239, Ancistrinae gen. sp. Blue - Aquarium Glaser GmbH', 1, 'L239'],
+    ['Pseudacanthicus leopardus', 'Pseudacanthicus cf. leopardus: L 114 big and small - Aquarium Glaser GmbH', 1, 'L114'],
+    ['Pseudacanthicus leopardus', 'Pseudacanthicus leopardus LDA7 - Aquarium Glaser GmbH', 0, 'L114'],
     // No copy of the page is kept: nothing is known against it.
     ['Nematobrycon palmeri', '', 0],
   ]
