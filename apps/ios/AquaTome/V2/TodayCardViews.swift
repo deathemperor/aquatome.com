@@ -204,7 +204,6 @@ struct TodayCardPostView: View {
     .background(Color(.systemBackground))
     .navigationBarTitleDisplayMode(.inline)
     .toolbarBackground(.hidden, for: .navigationBar)
-    .toolbar(.hidden, for: .tabBar)
     .toolbar {
       ToolbarItem(placement: .principal) {
         Text(verbatim: card.title)

@@ -149,7 +149,8 @@ final class TodayCardsFlowTests: XCTestCase {
   }
 
   /// A card's page open under a fish's as the look is switched: the old look's Tìm, handed both, shows the fish's page and
-  /// the card's behind it, not a blank one. That screen opens a card's page with its type erased (`CardPost.page`).
+  /// the card's behind it, not a blank one, and keeps its tab bar, which only a post on Hôm nay hides. That screen opens a
+  /// card's page with its type erased (`CardPost.page`).
   func testACardsPageOpenAsTheLookIsSwitchedOpensInTheOldLook() {
     let app = launch(today: "2026-12-14", extra: ["-seed-tanks", "litres", "-fixed-pictures"], look: nil)
     let card = scrollClearOfTabBar(app, to: app.buttons["v2-today-card-trivia"].firstMatch)
@@ -167,7 +168,7 @@ final class TodayCardsFlowTests: XCTestCase {
     XCTAssertTrue(toggle.exists, "no switch to the old look")
     toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
     app.closeAccount()
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 5), "the old look didn't open")
+    XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 5), "the old look didn't open, or opened with no tab bar")
     XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 8), "Tìm doesn't show the fish's page")
     app.pageBack.tap()
     XCTAssertTrue(post.waitForExistence(timeout: 5), "the card's page isn't behind it in the old look")
