@@ -1421,9 +1421,9 @@ test('ten video guides name their keeper in full first, and by one name', () => 
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/one-name-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(10)
   for (const id of Object.keys(fixture)) {
-    const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/youtube-${id}/vi.json`, import.meta.url)), 'utf8')) as { body: string; summary: string[] }
-    // The summary stands above the text on the page, and the reader check reads it after: each says it in full first.
-    for (const text of [t.body, t.summary.join('\n')]) {
+    const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/youtube-${id}/vi.json`, import.meta.url)), 'utf8')) as { body: string; summary: string[]; faq: { q: string; a: string }[] }
+    // The summary stands above the text on the page, and the reader check reads it after: each says it in full first, and so do the answers.
+    for (const text of [t.body, t.summary.join('\n'), t.faq.map(f => `${f.q}\n${f.a}`).join('\n')]) {
       const first = /người nuôi(?: trong bài)?/iu.exec(text)?.[0]
       if (first) expect(first, id).toMatch(/trong bài$/u)
       // "Một số người set bể" is some keepers, not this one.

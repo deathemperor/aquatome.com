@@ -21,6 +21,11 @@
       "in": "body",
       "gone": "Người nuôi khuyên: bèo tấm (duckweed) đã bám trong bể",
       "now": "Người nuôi trong bài khuyên: bèo tấm (duckweed) đã bám trong bể"
+    },
+    {
+      "in": "faq",
+      "gone": "Bể trong bài vẫn phải thay nước; người nuôi nói một trong những lý do",
+      "now": "Bể trong bài vẫn phải thay nước; người nuôi trong bài nói một trong những lý do"
     }
   ],
   "ojUhcailsfc": [
@@ -39,7 +44,7 @@
     {
       "in": "body",
       "gone": "Người set bể này chưa gặp nhiều chuyện đó.",
-      "now": "Người nuôi chưa gặp nhiều chuyện đó."
+      "now": "Người nuôi trong bài chưa gặp nhiều chuyện đó."
     },
     {
       "in": "summary",
@@ -119,7 +124,7 @@
     {
       "in": "body",
       "gone": "nên chuyển sang hồ mới là lựa chọn của người làm hồ trong hoàn cảnh đó.",
-      "now": "nên trong hoàn cảnh đó, người nuôi trong bài chọn chuyển sang hồ mới."
+      "now": "nên người nuôi trong bài chọn chuyển sang hồ mới."
     }
   ],
   "5yH835oMU04": [
