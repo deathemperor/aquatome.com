@@ -4,6 +4,8 @@ Spec for an individual glossary term page (`/thuat-ngu/<slug>/` on the web and n
 
 ![Glossary term page mockups: Nền bể top with picture before meaning, dark word cards and related meanings, opened kind sheet, bare Amoniac term, and AX5 1-column kinds](img/glossary.webp)
 
+![What the first board leaves out: the sources folded and opened, the sheet for a term of two kinds (first on the right, second with no photo on the left, in dark), and the sheet at the largest text with its steppers stacked](img/glossary-more.webp)
+
 > **Web status:** `apps/site/src/pages/thuat-ngu/[slug].astro` already implements this layout for web. **iOS app gap:** `apps/site/src/lib/app-page.ts` (`glossaryDoc`) currently places definition before photo and omits `others` photos and structured `kinds`; builders updating the iOS glossary page should emit the structured fields below alongside the related-term meanings work on `origin/feat/ios-glossary-related-1205`.
 
 ## 1. Page structure and element order
@@ -43,19 +45,22 @@ Render sections in this exact order, omitting any optional section cleanly when 
    - Ends with a full-width action row **`Tìm mọi trang nhắc đến <Term> →`** opening site/handbook search pre-filtered for the term.
 9. **Sources (`Nguồn tham khảo`):**
    - Show the **first 5** references inline; fold any remaining references behind **`Xem cả <total> nguồn`** (matching web's localized fold label in `thuat-ngu/[slug].astro:161`, expanding in place on tap).
+   - **Rows:** one grouped card (`14 pt` corners, as `Xem thêm` and `Dùng trong`). Each row is the number, the source's title in the link colour (wrapping, never truncated) and the site's name beneath in secondary text with `↗`; the whole row (`≥ 44 pt`) opens the source.
+   - **The fold row** is the card's last row, full width, with a trailing chevron down. Opening it puts the rest under that row, numbered on from 6, and turns the chevron up; a second tap folds them again, and nothing above it moves. VoiceOver says the row is collapsed or expanded. With 5 sources or fewer there's no fold row.
 
 ## 2. Opened Kind sheet (iOS) / Large kind view (web)
 
 Tapping any photo card **or** word card in `Các loại …` opens the large kind view (native `.sheet` on iOS, lightbox dialog on web):
 
 - **Top bar:** Position counter (`1 / 5`) leading, section title (`Các loại nền`) centred, circular close button (`✕`) trailing.
-- **Whole uncropped photo:** If the kind has a photo, display it **whole without cropping** (`scaledToFit` in a dark/neutral frame, `12 pt` corner radius) so grain, texture, or silhouette is never clipped, followed by full caption, author, licence, and clickable source link (`Flickr ↗`, `Wikimedia Commons ↗`). Omit the photo frame for photo-less kinds.
+- **Whole uncropped photo:** If the kind has a photo, display it **whole without cropping** (`scaledToFit` in a dark/neutral frame, `12 pt` corner radius) so grain, texture, or silhouette is never clipped, followed by full caption, author, licence, and clickable source link (`Flickr ↗`, `Wikimedia Commons ↗`). For a kind with no photo, omit the frame and its credit line: the kind's name comes first, right under the top bar.
+- **Order:** the counter and the steppers follow the cards as the page shows them, the kinds with a photo first and then those in words (as `glossary-page.ts` orders them), so a term's last word card reads `9 / 9`.
 - **Title and complete text:** Large bold kind name (`Phân nền`), optional `Tiếng Anh: …` / `Tên khác: …`, and the kind's **complete** prose text (never truncated; scrollable inside the sheet).
 - **Named previous / next steppers:** Anchored at the bottom of the sheet with full `≥ 44 pt` tap targets:
   - **3 or more kinds:** Show both `← <Previous kind>` and `<Next kind> →`, wrapping cyclically from first to last and last to first.
-  - **Exactly 2 kinds:** Show only the **other** kind once on its corresponding side (do not repeat the same kind on both left and right buttons).
+  - **Exactly 2 kinds:** Show only the **other** kind once on its corresponding side (do not repeat the same kind on both left and right buttons): from the first, the second on the right; from the second, the first on the left. The other half stays empty.
   - **1 kind:** Omit the stepper bar.
-  - **AX5:** Stack steppers vertically if the two kind names do not fit comfortably side by side without truncation.
+  - **AX5:** Stack steppers vertically if the two kind names do not fit comfortably side by side without truncation: the previous kind above the next, each full width, its arrow on its own side, its name whole. The kind's text scrolls above them, so they never cover it.
 - **Dismissal & focus:** Tapping `✕` or swiping down closes the sheet and restores VoiceOver focus to the card that opened it.
 
 ## 3. Data and Accessibility requirements
