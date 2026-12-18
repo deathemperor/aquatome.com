@@ -10,25 +10,25 @@ Spec for an individual glossary term page (`/thuat-ngu/<slug>/` on the web and n
 
 ## 1. Page structure and element order
 
-Render sections in this exact order, omitting any optional section cleanly when the term has no data for it (never render placeholder frames or empty headings):
+Render sections in this exact order, omitting any optional section cleanly when the term has no data for it (never render placeholder frames or empty headings). On iOS the bar's buttons and the serif title are the app's own, as on every page; the boards draw older ones:
 
 1. **Navigation and title block:**
-   - Leading back button (`< Thuật ngữ` on iOS; breadcrumb on web).
+   - Leading back button (the app's round one with no words on iOS; breadcrumb on web).
    - Large title: Vietnamese term name (`Nền bể`, `Lũa`, `Amoniac`).
    - Optional secondary metadata lines directly beneath the title:
      - `Tên khác: <altNames>` (when non-empty)
-     - `Tiếng Anh: <en>` plus optional italic scientific or chemical notation (`NH₃ / NH₄⁺`).
+     - `Tiếng Anh: <en>`, then, after a comma and in italics, its scientific or chemical notation when it has one (`Ammonia, NH₃ / NH₄⁺`).
 2. **Lead picture BEFORE meaning:**
    - Whenever the term has at least one term-level photo (`images[0]`), draw it **above** the definition paragraph at full column width (`3:2` or natural landscape ratio, rounded `14 pt` on iOS) with its Vietnamese caption and photographer/source credit directly beneath.
    - **Lead vs kind photo rule (16 Nov ruling):** The term's lead photo takes the **widest scene** showing the concept in a tank (e.g. a planted gravel floor for `Nền bể`). Each kind's card takes the **closest photo of the thing itself** (e.g. close-up gravel stones for `Sỏi`).
    - **One-photo-once rule:** A photo shown on a kind's card must **not** appear again in the lead or `others` gallery.
-   - If the term has additional term-level photos (`images.slice(1)`), render them directly below the lead photo (2-across grid on phones; a single extra photo may show caption beside it on wide web screens).
+   - If the term has additional term-level photos (`images.slice(1)`), render them directly below the lead photo (2-across grid on phones, 1 across at the accessibility sizes). **A single extra photo** takes the left half and its caption and credit the half beside it, level with its top, on the web and on iOS; at the accessibility sizes it is across the column with its words under it.
    - If the term has **no photos** (bare term such as `Amoniac`), skip directly to the definition with no empty box.
 3. **Definition and optional dedicated-page link:**
    - Lead definition paragraph in clear `.body` prose.
    - Where the term links to a dedicated material/equipment page (`p.material`, e.g. `Lũa` → `/vat-lieu/lua/`) or disease/treatment guide (`p.treat`, per `apps/site/src/pages/thuat-ngu/[slug].astro:73-74`), show a prominent inline link row to that page. Only drop duplicated `Nên làm gì` / `Sai lầm hay gặp` sections when that linked page carries the same content; every other term keeps `Nên làm gì` and `Sai lầm hay gặp`.
 4. **Jump chips:**
-   - Horizontal wrapping row of pill chips (`Trong bể của bạn`, `Các loại nền`, `Xem thêm`, `Dùng trong`, etc.) shown **only** when the page has **2 or more** navigable body sections. Omit on short/bare terms.
+   - Horizontal wrapping row of pill chips (`Các loại nền`, `Trong bể của bạn`, `Dùng trong 4 trang`, etc.), in the page's order, shown **only** when the page has **2 or more** navigable body sections. The last one has its heading's words, with the count. `Xem thêm` has no chip: it is short and sits right above `Dùng trong`. Omit on short/bare terms.
 5. **Kinds (`Các loại <term>`):**
    - Section heading with total count right-aligned (`5 loại`).
    - **Photo cards first:**
