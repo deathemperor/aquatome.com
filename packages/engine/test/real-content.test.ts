@@ -135,6 +135,15 @@ const KEPT_ADDRESS: Record<string, string> = {
   'trichopsis-pumila': 'ca-sac-lun-trichopsis',
   'trichopodus-leerii': 'ca-sac-ngoc-trai',
   'symphysodon-aequifasciatus': 'ca-dia',
+  // Their pages had the name and the address before the row, which only carries the name into the other pages (18 Dec 2026).
+  'chromobotia-macracanthus': 'ca-heo-he',
+  'ambastaia-sidthimunki': 'ca-heo-lun',
+  'sewellia-lineolata': 'ca-ty-ba-buom-ho',
+  'balantiocheilos-melanopterus': 'ca-hoa-tien',
+  'apteronotus-albifrons': 'ca-long-ga',
+  'danio-margaritatus': 'ca-thien-ha',
+  'tanichthys-albonubes': 'ca-kim-to',
+  'nymphaea-zenkeri': 'sen-tiger',
 }
 test("the chief of staff's fish and plant names stay, each guarded, the old name kept for search or dropped, the address as it was or forwarding", () => {
   const content = fileURLToPath(new URL('../../../content', import.meta.url))
@@ -166,7 +175,7 @@ test("the chief of staff's fish and plant names stay, each guarded, the old name
   }
   expect(files.filter(holdsOld)).toEqual([])
   // The passages a person found read as they said (names.ts KIND_PASSAGES).
-  for (const r of KIND_PASSAGES) expect(readFileSync(join(content, r.page, 'vi.json'), 'utf8').normalize('NFC'), r.page).not.toContain(r.was)
+  for (const r of KIND_PASSAGES) expect(readFileSync(join(content, r.page, 'vi.json'), 'utf8').normalize('NFC'), r.page).not.toContain(JSON.stringify(r.was).slice(1, -1))
 })
 
 // The naming rule's caption check (the chief of staff, 17 Nov): a caption is also its picture's alt text everywhere on the
