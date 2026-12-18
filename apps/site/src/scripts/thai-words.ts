@@ -16,8 +16,6 @@ const oneRun = (a: string, b: string) => WORD.test(a) && WORD.test(b) && (THAI.t
 
 /** Tags Pagefind puts a space for where the page has none, any with an id among them. At others (a button's) the words meet. */
 const SPACED = /^<(?:(?:article|br|div|h[1-6]|li|p|section|td|ul)\b|[^/].*?\sid=)/is
-/** Tags it ends a sentence at, with a full stop after a word: nothing after one meets what came before. */
-const ENDS = /^<\/(?:article|div|h[1-6]|li|p|section|td|ul)\b/i
 /** A script or a style whole, a comment, a tag with its attributes, or the text between. */
 const PARTS = /<(script|style)\b[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->|<[/!?a-z](?:"[^"]*"|'[^']*'|[^'">])*>|[^<]+|</gi
 
@@ -52,7 +50,6 @@ export function cutThai(html: string): string {
       if (THAI.test(part)) text(part); else out.push(part)
       ;[last, space] = before
       if (space < 0 && SPACED.test(part)) { space = out.length; out.push('') }
-      if (space < 0 && ENDS.test(part)) last = ''
     }
   }
   return out.join('')

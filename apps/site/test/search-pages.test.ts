@@ -65,10 +65,10 @@ test('the built Thai search finds every page Pagefind 1.5.2 alone finds that has
   }
 })
 
-// Pagefind puts spaces and full stops of its own at tags, which cutThai follows (SPACED and ENDS there).
+// Pagefind puts spaces and full stops of its own at tags, which cutThai follows (SPACED there).
 test('Thai text reads the same cut or not, whatever tags are in it', async () => {
   const fragments = ['<p>น้ำ</p><p>ไฟ</p>', '<p>น้ำ </p><p>ไฟ</p>', '<p>น้ำ</p> <p>ไฟ</p>', '<p>น้ำ<br>ไฟ</p>', '<ul><li>น้ำ</li><li>ไฟ</li></ul>', 'น้ำ<div></div>ไฟ', 'น้ำ<h5>ไฟ</h5>ตู้', '<table><thead><tr><th>น้ำ</th><th>ไฟ</th></tr></thead><tbody><tr><th>ตู้</th><td>ปลา</td><td>กุ้ง</td></tr></tbody></table>',
-    '<button>น้ำ</button><button>ไฟ</button><button id="x">ตู้</button>', '<p>เลี้ยง<a href="/x/">ปลานีออน</a>และ<b>กุ้ง</b> หอย</p>', '<p>น้ำ&nbsp;ไฟ</p>', '<p>ตู้60ลิตร pH 7 ๆ</p><p>ไฟ</p>', '<p>ปลา < 2 ตัว isn\'t</p><p>น้ำ</p>', '<p>น้ำ<!-- ปลา -->ไฟ</p>', '<dl><dt>น้ำ</dt><dd>ไฟ</dd></dl>']
+    '<button>น้ำ</button><button>ไฟ</button><button id="x">ตู้</button>', '<p>เลี้ยง<a href="/x/">ปลานีออน</a>และ<b>กุ้ง</b> หอย</p>', '<p>น้ำ&nbsp;ไฟ</p>', '<p>ตู้60ลิตร pH 7 ๆ</p><p>ไฟ</p>', '<p>ใช้ CO₂</p><p>ไฟ</p>', '<p>ปลา < 2 ตัว isn\'t</p><p>น้ำ</p>', '<p>น้ำ<!-- ปลา -->ไฟ</p>', '<dl><dt>น้ำ</dt><dd>ไฟ</dd></dl>']
   const text = async (language: string, html: (s: string) => string) => {
     const index = await searchIndex(createIndex), dir = await scratch()
     for (const [i, f] of fragments.entries()) ok(await index.addHTMLFile({ url: `/${i}/`, content: `<!doctype html><html lang="${language}"><body><main data-pagefind-body><h1>xyz</h1>${html(f)}</main></body></html>` }))
