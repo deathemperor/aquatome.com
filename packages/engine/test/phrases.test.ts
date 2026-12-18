@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { checkPages, rulesReport, RULES } from '../src/content-rules'
 import { SWAPPED } from '../src/names'
 import type { Page } from '../src/pages'
-import { PHRASES, phraseMatch, phraseSlips, ticCount, ticSlips, VI_STYLE } from '../src/phrases'
+import { PHRASES, phraseMatch, phraseSlips, ticCount, ticSlips, VI_STYLE, wordNotes } from '../src/phrases'
 
 const page = (o: Partial<Page>): Page => ({ lang: 'vi', kind: 'species', id: 's', title: 'T', path: '/vi/ca/s/', fields: [], lines: [], captions: [], latinNames: [], card: [], ...o })
 const phrasing = (pages: Page[]) => checkPages(pages, RULES.filter(r => r.id === 'phrasing'))
@@ -83,4 +83,11 @@ test('every Vietnamese writer\'s style guide names each fish as the owner settle
   expect(VI_STYLE).toContain('"cá chì", không gọi là "cá bút chì" ("cá bút chì" là Crossocheilus')
   // A name that is another animal's is kept off the page's fish, and said to be the other's.
   expect(VI_STYLE).toContain('- Asellus aquaticus: "Asellus aquaticus", không gọi là "Rận nước" (tên của loài khác).')
+})
+
+test("a draft's listed words and tics are one note for its writer, and a clean draft has none", () => {
+  const [note, ...more] = wordNotes('<p>Cá khỏe, dù <em>vậy</em> hay nhảy.</p><p>Nhiều khả năng cá đực.</p><p>Muốn nuôi đàn nên bạn nên mua 6 con.</p>')
+  expect(more).toEqual([])
+  for (const w of ['"dù vậy"', '"nhiều khả năng"', '"nên bạn nên"']) expect(note).toContain(w)
+  expect(wordNotes('<p>Cá khỏe nhưng hay nhảy.</p>')).toEqual([])
 })
