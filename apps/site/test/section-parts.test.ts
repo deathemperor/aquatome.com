@@ -13,6 +13,22 @@ test('a note only for a figure as far from the card as its dot asks', () => {
   expect(farFromCard([{ field: 'sizeCm', own: 20, card: 8 }])).toEqual([{ field: 'sizeCm', card: 8 }])
 })
 
+// The owner, 10 Nov: one page gave two waters. A part that sends a keeper well outside the card's range says so, though the
+// two overlap; one that gives a narrower range inside it is advice, not a contradiction.
+test('a note for water that reaches 2 °C or 0.5 pH outside the card, never for a narrower range inside it', () => {
+  const temp = { min: 18, max: 24 }, ph = { min: 5, max: 7 }
+  expect(farFromCard([{ field: 'tempC', own: { min: 18, max: 28 }, card: temp }])).toEqual([{ field: 'tempC', card: temp }]) // 4 °C warmer
+  expect(farFromCard([{ field: 'tempC', own: { min: 16, max: 24 }, card: temp }])).toEqual([{ field: 'tempC', card: temp }]) // 2 °C colder
+  expect(farFromCard([{ field: 'tempC', own: { min: 17, max: 25 }, card: temp }])).toEqual([]) // rounding
+  expect(farFromCard([{ field: 'tempC', own: { min: 21, max: 22 }, card: { min: 10, max: 28 } }])).toEqual([])
+  expect(farFromCard([{ field: 'tempC', own: 28, card: { min: 10, max: 28 } }])).toEqual([])
+  expect(farFromCard([{ field: 'ph', own: { min: 6, max: 7.5 }, card: ph }])).toEqual([{ field: 'ph', card: ph }])
+  expect(farFromCard([{ field: 'ph', own: { min: 4.6, max: 7.2 }, card: ph }])).toEqual([]) // half a pH is the least
+  expect(farFromCard([{ field: 'ph', own: { min: 6, max: 6.5 }, card: ph }])).toEqual([])
+  // A range measured in tenths: 6.8 is 0.5 past 6.3 as a reader counts, though the sum in floating point falls short.
+  expect(farFromCard([{ field: 'ph', own: { min: 6, max: 6.8 }, card: { min: 5, max: 6.3 } }])).toHaveLength(1)
+})
+
 test('a tank in litres is read as the ready-made tank that holds it, and the card\'s tank is given once', () => {
   expect(farFromCard([{ field: 'tankL', own: 8, card: 45 }])).toEqual([{ field: 'tankCm', card: 45 }]) // a 30 cm tank
   expect(farFromCard([{ field: 'tankL', own: 19, card: 45 }])).toEqual([]) // a 40 cm tank: near enough
