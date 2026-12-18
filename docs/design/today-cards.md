@@ -61,7 +61,7 @@ Tapping any `AppCard` pushes a full-screen editorial post following `TodayView`'
 
 ## 5. Accessibility, dark mode, and offline
 
-- **Dark mode:** Photo cards keep their dark extracted band; words-only cards keep their deep type gradients; opened post surfaces use `.systemBackground` / `.secondarySystemBackground` with high-contrast accent links (`#78d9bf` in dark, `#28634a` in light).
+- **Dark mode:** Photo cards keep their dark extracted band; words-only cards keep their deep type gradients; opened post surfaces use `.systemBackground` / `.secondarySystemBackground` with high-contrast accent links (the app's own: `#6FD6BE` in dark, `#2F6B4F` in light).
 - **Dynamic Type (AX5):** Feed card titles never truncate; whole photo stays intact without text overlaid on top of the subject; opened post event rows stack vertically; source rows wrap cleanly with `≥ 44 pt` tap height.
 - **Offline:** Cached card text, event metadata, and source rows remain readable; if a remote card photo is unavailable offline, fall back gracefully to the card's words-only layout (no broken grey icon box in Hôm nay).
 - **VoiceOver:** Feed card combines into a single tappable element announcing eyebrow, title, and (for events) date/place. Opened post announces heading levels for `Liên quan trong cẩm nang` and `Nguồn`, and marks external source rows as links.

@@ -68,7 +68,7 @@ Tapping any photo card **or** word card in `Các loại …` opens the large kin
 
 - **iOS `glossaryDoc` level-2 `PageDoc` compatibility (`apps/site/src/lib/app-page.ts`):** `glossaryDoc` produces shards validated at `PAGE_LEVELS.glossary = 2` (`packages/schema/src/app-page.ts`, `apps/site/test/app-page.test.ts:217-250`). **Keep valid level-2 `PageDoc.blocks`** (reordering `p.photo` and `p.others` ahead of `p.definition`, and emitting `p.treat` alongside `p.material`) so shipped level-2 iOS clients continue rendering glossary pages natively while ignoring unknown top-level fields. Emit the rich glossary structure (`leadPhoto?`, `otherPhotos[]`, `definition`, `materialLink?`, `treatLink?`, `kinds[]` with `{ id, name, aka?, summary, body, photo? }`, `related[]` with `{ name, path, definition }`, `usedIn` grouped in `Hướng dẫn → Loài cá → Cây thủy sinh` order, and `refs[]`) as optional top-level field(s) on `PageDoc` rather than replacing `blocks` or introducing an unversioned `Block.t`.
 - **VoiceOver:** Photo captions and credits are readable; kind cards announce name, aka, look summary, and `"mở chi tiết"`; sheet steppers announce `"Loại trước: <name>"` / `"Loại tiếp theo: <name>"`.
-- **Dark mode:** High-contrast card fills (`#1c1c1e` on `#0c0d0e`), link green `#78d9bf`, hairlines `rgba(235,235,245,0.16)`, photos retain full clarity without dark dimming overlays.
+- **Dark mode:** High-contrast card fills (`#1c1c1e` on `#0c0d0e`), links in the app's accent (`#6FD6BE`), hairlines `rgba(235,235,245,0.16)`, photos retain full clarity without dark dimming overlays.
 
 ## 4. Parity checklist and required pictures
 
