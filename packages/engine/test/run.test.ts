@@ -668,6 +668,35 @@ test('a page about one variety stays off the species page, now and on every late
   await expect(readFile(join(root, 'content/species/paracheirodon-axelrodi/entity.json'), 'utf8')).rejects.toThrow()
 })
 
+test("a source's page about a look-alike never replaces its own page about the fish, and gives way to it", async () => {
+  // Seriously Fish's "Schistura cf. balteata" took the place of its page on S. balteata, name, figures and all (9 Nov 2026).
+  const SF = 'https://www.seriouslyfish.com/species/', own = 'paracheirodon-axelrodi', alike = 'paracheirodon-cf-axelrodi'
+  const long = { ...species, sections: ['habitat', 'diet', 'behaviour'].map(key => ({ key, en: '<p>Another fish.</p>', vi: '<p>Cá khác.</p>' })) }
+  const read = async (root: string, slug: string, page: object) => {
+    const { d } = deps(root, { urls: [slug], page })
+    const get = d.fetcher.get
+    d.fetcher.get = async url => { const r = await get(url); return { ...r, html: r.html.replace(/<title>[^<]*/, `<title>${slug === own ? 'Paracheirodon axelrodi' : 'Paracheirodon cf. axelrodi'} (Cardinal Tetra) · Seriously Fish`) } }
+    return runEngine(d, { sources: ['seriouslyfish'] })
+  }
+  const from = async (root: string) => {
+    const e = JSON.parse(await readFile(join(root, 'content/species/paracheirodon-axelrodi/entity.json'), 'utf8')) as { sections: { sourceUrl: string }[] }
+    return [...new Set(e.sections.map(s => s.sourceUrl))]
+  }
+  // The fish's own page first, however short: the look-alike's, longer, is read and left out.
+  const one = await fresh()
+  await read(one, own, species)
+  const r = await read(one, alike, { ...long, viName: 'Cá khác' })
+  expect(r.perSource.seriouslyfish).toMatchObject({ processed: 1, errors: 0 })
+  expect(await from(one)).toEqual([SF + own])
+  expect(JSON.parse(await readFile(join(one, 'content/species/paracheirodon-axelrodi/vi.json'), 'utf8')).name).not.toBe('Cá khác')
+  // The look-alike's first: it is all the source gives, until the fish's own page comes, however short.
+  const two = await fresh()
+  await read(two, alike, long)
+  expect(await from(two)).toEqual([SF + alike])
+  await read(two, own, species)
+  expect(await from(two)).toEqual([SF + own])
+})
+
 test('a usage limit during the style pass stops the run; nothing publishes unpolished', async () => {
   const root = await fresh()
   const { d } = deps(root, { urls: ['paracheirodon-axelrodi'] })

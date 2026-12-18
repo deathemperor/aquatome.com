@@ -173,6 +173,27 @@ function namesAFish(title: string, page: NamedPage): boolean {
   return mine || namesAnother(title, page) || classOf(title, page, false) !== SPECIES
 }
 
+/** An epithet without the ending its genus gives it: "cyanoguttatum" and "cyanoguttatus", "denisoni" and "denisonii". */
+const stem = (epithet: string) => epithet.replace(/(?:us|um|a|is|e|i+)$/, '')
+
+/**
+ * What a source page's own title calls its fish, against the species it is filed under (`sci`), for which of one source's
+ * pages stands for that species (run.ts outranked):
+ * - 0, the fish: its name anywhere in it ("Auchenoglanis sp. Niger (A. biscutatus)"), an old one with the same epithet
+ *   ("Barbus denisonii"), or no Latin name against it.
+ * - 1, another name of its genus ("Ctenopoma breviventrale", which GBIF counts as C. kingsleyae): the fish by our names,
+ *   maybe not by the source's, which may have a page for each.
+ * - 2, a look-alike, not the fish: "cf.", "aff." or "sp." ("Schistura cf. balteata", "Lepidocephalichthys sp. 'LE1'").
+ */
+export function titledAs(title: string, sci: string): 0 | 1 | 2 {
+  const t = flat(title.replace(/„/g, '"'))
+  const { genus, epithet } = pageForm(sci)
+  const words = t.split(' ').map(word)
+  if (words.some((w, i) => !!epithet && stem(w) === stem(epithet) && !/^(?:cf|aff|spp?)$/.test(words[i - 1] ?? ''))) return 0
+  if (classOf(t, { sci }, false) !== SPECIES) return 2
+  return !!epithet && words[0] === genus && /^[a-z]{3,}$/.test(t.split(' ')[1] ?? '') ? 1 : 0
+}
+
 /** A caption in Vietnamese is ours (the album step writes them), not the source's words: its letters only Vietnamese has. */
 const OURS = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i
 
