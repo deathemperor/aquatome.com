@@ -485,7 +485,7 @@ test('one table says which notes stop a save and which are advice; a kept draft 
   expect(ruleNumbers('Rules 4 and 12: x')).toEqual([4, 12])
   expect(ruleNumbers('Rule 7: x')).toEqual([7])
   expect(ruleNumbers('Mopani "hợp Betta"')).toEqual([])
-  expect(Object.entries(RULE_SIDE).filter(([, v]) => v === 'advice').map(([k]) => Number(k))).toEqual([4, 7, 12, 14, 15])
+  expect(Object.entries(RULE_SIDE).filter(([, v]) => v === 'advice').map(([k]) => Number(k))).toEqual([4, 7, 12, 14, 15, 16])
   expect(RULE_SIDE[13]).toBe('stop')
   expect(['Rule 4: x', 'Rules 7 and 12: x', 'Rule 12: x'].map(stops)).toEqual([false, false, false])
   expect(['Rule 1: x', 'Rules 4 and 6: x', 'Rule 11: x', 'An unnumbered note'].map(stops)).toEqual([true, true, true, true])
@@ -1291,4 +1291,70 @@ test('the writer and the rules read the open disease guides, and an entry that p
   expect((r as { notes: string[] }).notes.some(n => n.startsWith('Rule 13: ') && n.includes(toHeld))).toBe(true)
   const vi = JSON.parse(await readFile(join(root, 'content/glossary/lua/vi.json'), 'utf8'))
   expect(vi.body ?? '').not.toContain(toHeld)
+})
+
+// The chief of staff's ruling of 22 Nov 2026, way (b): Đặc hữu stopped twice on "Cá neon Việt Nam", its page's name for
+// Tanichthys micagemmae, which no fact writes. The writer names a fish with a page "page name (scientific name)" at its
+// first mention, code checks the pair against the pages exactly, and every read is told the pairs that hold.
+test('a fish named "page name (scientific name)" first and by its page\'s name after: the reads are told the pair, and a wrong pair stops', async () => {
+  const withNeons = async () => {
+    const root = await site()
+    for (const [id, name, scientificName] of [['tanichthys-micagemmae', 'Cá neon Việt Nam', 'Tanichthys micagemmae'], ['paracheirodon-innesi', 'Cá neon xanh', 'Paracheirodon innesi']] as const) {
+      await mkdir(join(root, 'content/species', id), { recursive: true })
+      await writeFile(join(root, 'content/species', id, 'vi.json'), JSON.stringify({ name, altNames: [] }))
+      await writeFile(join(root, 'content/species', id, 'entity.json'), JSON.stringify({ id, scientificName }))
+    }
+    return root
+  }
+  const endemic: TopicFacts = { ...facts, facts: [...facts.facts, { section: 'what', fact: 'Tanichthys micagemmae is known only from one stream system in Vietnam', source: 0 }] }
+  const body = '<h3>Trong bể của bạn</h3><p>Cá neon Việt Nam (Tanichthys micagemmae) chỉ được biết ở một vùng suối.</p><p>Cá neon Việt Nam cần nước sạch.</p>'
+  // A read that knows only what it is given: the page's name alone is a name no fact gives, unless it is told the pair.
+  const reads = (prompts: string[], misses = 3) => {
+    let all = 0
+    return (prompt: string) => {
+      prompts.push(prompt)
+      const whole = !/\n\nSENTENCE:\n/.test(prompt) && ++all <= misses
+      return verdicts(prompt, t => (/Cá neon Việt Nam(?! \()/.test(t) && (whole || !prompt.includes('Cá neon Việt Nam = Tanichthys micagemmae')) ? 'unsupported: a name no fact gives' : undefined))
+    }
+  }
+  const run = async (root: string, w: { definition: string; altNames: string[]; body: string; related: string[] }, read: (p: string) => unknown, rules: string[] = []) => {
+    const writes: string[] = []
+    const r = await makeGlossaryEntry(root, { research: async () => endemic as never, llm: async ({ prompt }) => {
+      if (prompt.startsWith('GLOSSARY RULES')) { rules.push(prompt); return { notes: [] } as never }
+      if (isCheck(prompt)) return read(prompt) as never
+      writes.push(prompt)
+      return w as never
+    } }, 'lua', { kind: 'aquascaping' })
+    return { r, writes }
+  }
+  const entry = { definition: 'Loài chỉ sống ở một vùng.', altNames: [], body, related: ['tanin'] }
+  // Every whole read is told the pair, so the page's name alone passes and the entry is saved.
+  const told: string[] = []
+  const rules: string[] = []
+  const ok = await run(await withNeons(), entry, reads(told, 0), rules)
+  expect(ok.r).toMatchObject({ id: 'lua', score: 1 })
+  expect(told.length).toBeGreaterThan(0)
+  for (const p of told) expect(p).toContain('PAIRS (')
+  for (const p of told) expect(p).toContain('\nCá neon Việt Nam = Tanichthys micagemmae\n\nSENTENCES:\n')
+  // The writer is told the pair's form and each page's scientific name; the rules read, rule 6's pair and rule 16.
+  expect(ok.writes[0]).toContain('viết tên trang rồi tên khoa học trong ngoặc, đúng từng chữ như dòng đó ghi ("cá neon Việt Nam (Tanichthys micagemmae)")')
+  expect(ok.writes[0]).toContain('--- TRANG CỦA AQUATOME (tên trang | tên khoa học | tên khác) ---\nCá neon Việt Nam | Tanichthys micagemmae')
+  expect(rules[0]).toContain('alone or followed by its scientific name in brackets exactly as its line writes it: don\'t note that pair. Any other name in brackets after it')
+  expect(rules[0]).toContain('16. An animal or plant in PAGES is first named')
+  // A lone stop is read again alone, and those reads are told the pair too: settled, saved.
+  const lone: string[] = []
+  const settled = await run(await withNeons(), entry, reads(lone, 1))
+  expect(settled.r).toMatchObject({ id: 'lua', score: 1 })
+  const alone = lone.filter(p => /\n\nSENTENCE:\n/.test(p))
+  expect(alone).toHaveLength(3)
+  for (const p of alone) expect(p).toContain('\nCá neon Việt Nam = Tanichthys micagemmae\n\nHEADING:\n')
+  // An entry with no pair tells nothing: its page's name alone stops, as it did before the ruling.
+  const bare = await run(await withNeons(), { ...entry, body: '<h3>Trong bể của bạn</h3><p>Cá neon Việt Nam cần nước sạch.</p>' }, reads([], 0))
+  expect(bare.r).toMatchObject({ skipped: 'stopped by 1 note' })
+  // Another page's name on the pair stops in code, however the reads go.
+  const wrong = await run(await withNeons(), { ...entry, body: '<h3>Trong bể của bạn</h3><p>Cá neon xanh (Tanichthys micagemmae) chỉ được biết ở một vùng suối.</p>' }, (p: string) => verdicts(p))
+  expect(wrong.r).toMatchObject({ skipped: 'stopped by 1 note' })
+  expect((wrong.r as { notes: string[] }).notes).toContain('Rule 6: "Cá neon xanh (Tanichthys micagemmae)": the site\'s page for Tanichthys micagemmae is named "Cá neon Việt Nam": write "Cá neon Việt Nam (Tanichthys micagemmae)" at its first mention, then "Cá neon Việt Nam" alone.')
+  // Its rewrite is told why.
+  expect(wrong.writes[1]).toContain('the site\'s page for Tanichthys micagemmae is named "Cá neon Việt Nam"')
 })
