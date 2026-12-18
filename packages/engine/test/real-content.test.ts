@@ -1956,17 +1956,17 @@ test.each([
 // (open it, cut its wires, break the picture tube), and the arowana tank's wall switch.
 test.each([
   { id: 'youtube-9zhkRJllCNg', says: ['Đừng cắt dây bơm: dây đó mang điện lưới 220 V.', 'Rút phích ra và nhờ thợ điện kiểm tra lại phần 220 V rồi hãy dùng tiếp.'], off: ['https://commons.wikimedia.org/wiki/File:M16_cable_gland.jpg', 'https://media.aquatome.com/video/9zhkRJllCNg/at335-hd.webp'], sections: 7 },
-  { id: 'youtube-SAO9fY_5ATA', says: ['Nhờ thợ điện làm phần 220 V của đèn, theo sơ đồ in trên đèn.', 'Rút phích ra và nhờ thợ điện kiểm tra lại phần 220 V rồi hãy dùng tiếp.'], off: ['https://media.aquatome.com/video/SAO9fY_5ATA/at1130-hd.webp'], sections: 9 },
+  { id: 'youtube-SAO9fY_5ATA', says: ['Nhờ thợ điện làm phần 220 V của đèn, theo sơ đồ in trên đèn.', 'Rút phích ra và nhờ thợ điện kiểm tra lại phần 220 V rồi hãy dùng tiếp.', 'đừng để ổ nối dài trong chân đế, ngay dưới bể nước'], off: ['https://media.aquatome.com/video/SAO9fY_5ATA/at1130-hd.webp'], sections: 9 },
   { id: 'youtube-OBvaJ0FgHPI', says: ['Đem vào nhà thì nhờ thợ điện làm phần 220 V, theo sơ đồ in trên đèn.'], off: [], sections: 8 },
-  { id: 'youtube-XtekO7RRRcA', says: ['Nhờ thợ điện làm phần 220 V của bộ châm nước tự động, cả chỗ nối với bơm, theo sơ đồ in trên máy.'], off: [], sections: 6 },
+  { id: 'youtube-XtekO7RRRcA', says: ['Nhờ thợ điện làm phần 220 V của bộ châm nước tự động, theo sơ đồ đi kèm, sao cho timer bật được bơm và bộ này ngắt được bơm khi xô gần cạn.', 'Đừng cắt dây bơm.'], off: [], sections: 6 },
   { id: 'youtube-z3PJqCTO8uQ', says: ['thì nhờ thợ điện đi dây và lắp một công tắc âm tường gần cửa ra vào.'], off: [], sections: 8 },
-  { id: 'youtube-oc5mid3nQLY', says: ['Bóng hình thì để thợ sửa tivi tháo ra và xử lý cho an toàn.'], off: ['https://commons.wikimedia.org/wiki/File:CRT_Television_Screen.jpg', 'https://commons.wikimedia.org/wiki/File:Mini_Star_416_-_cathode_ray_tube_with_deflection_coils-2212.jpg', 'https://media.aquatome.com/video/oc5mid3nQLY/at640-hd.webp', 'https://media.aquatome.com/video/oc5mid3nQLY/at650-hd.webp', 'https://media.aquatome.com/video/oc5mid3nQLY/at660-hd.webp'], sections: 1 },
+  { id: 'youtube-oc5mid3nQLY', says: ['Mở tivi, tháo bóng hình và xử lý cho an toàn là việc của thợ sửa tivi, đừng tự làm.'], off: ['https://commons.wikimedia.org/wiki/File:CRT_Television_Screen.jpg', 'https://commons.wikimedia.org/wiki/File:Mini_Star_416_-_cathode_ray_tube_with_deflection_coils-2212.jpg', 'https://media.aquatome.com/video/oc5mid3nQLY/at640-hd.webp', 'https://media.aquatome.com/video/oc5mid3nQLY/at650-hd.webp', 'https://media.aquatome.com/video/oc5mid3nQLY/at660-hd.webp'], sections: 1 },
 ])('$id has no reader work on mains power or open a television', async ({ id, says, off, sections }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const dir = join(root, 'content/guides', id)
   const t = JSON.parse(await readFile(join(dir, 'vi.json'), 'utf8')) as Translation
   const said = [t.name, t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a]), t.cover].join('\n')
-  expect(said).not.toMatch(/(?<!Đừng )cắt (?:hết |bỏ )?dây (?:bơm(?! theo trang này)|nguồn|nối)|đấu (?:lại|dây|nối)|ốc siết cáp|chấn lưu|đầu dây|hộp đấu nối|nối bơm với|Dự định sắp tới|tấm lưng|xả khí|rạch|búa|gõ|bo mạch/iu)
+  expect(said).not.toMatch(/(?<!Đừng )cắt (?:hết |bỏ )?dây (?:bơm(?! theo trang này)|nguồn|nối)|đấu (?:lại|dây|nối)|ốc siết cáp|chấn lưu|đầu dây|hộp đấu nối|nối bơm với|Dự định sắp tới|tấm lưng|xả khí|rạch|búa|gõ|bo mạch|cắm điện bơm vào timer|ổ nối dài nằm trong|luồn ra ngoài qua/iu)
   for (const x of says) expect(said).toContain(x)
   // The picture tube's guide has no tank standing yet, and the arowana tank's line is about a wall, not the water.
   if (!['youtube-oc5mid3nQLY', 'youtube-z3PJqCTO8uQ'].includes(id)) expect(said).toContain('Trước khi thò tay vào nước, luôn rút phích cắm.')
