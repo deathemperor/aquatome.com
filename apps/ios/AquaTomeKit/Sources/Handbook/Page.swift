@@ -62,6 +62,8 @@ public struct PageDoc: Sendable {
   }
   public let lead: Image?
   public let video: Video?
+  /// The videos of a fish's album, after its photos (docs/design/album-videos.md); empty for a page with none.
+  public let album: [AlbumVideo]
   /// Where its readers' comments and photos are (Readers), by the keys its web page reads them by; nil when it has
   /// neither.
   public let talk: Talk?
@@ -218,6 +220,23 @@ public struct PageDoc: Sendable {
         guard let c = c as? [String: Any], let at = c["at"] as? Int, let t = c["title"] as? String else { return nil }
         return (at, t)
       }
+    }
+  }
+
+  /// A video in a fish's album: `poster`, an approved still of it that shows the fish, stands in its place until it plays.
+  /// `channel`, whose it is, where the site knows.
+  public struct AlbumVideo: Sendable {
+    public let youtubeId: String
+    public let title: String
+    public let channel: String?
+    public let durationSec: Int
+    public let poster: Image
+
+    init?(json v: Any) {
+      guard let o = v as? [String: Any], let id = o["youtubeId"] as? String, let title = o["title"] as? String,
+            let d = o["durationSec"] as? Int, let poster = Image(json: o["poster"]) else { return nil }
+      youtubeId = id; self.title = title; durationSec = d; self.poster = poster
+      channel = o["channel"] as? String
     }
   }
 
@@ -480,6 +499,7 @@ public struct PageDoc: Sendable {
     credit = Run.list(o["credit"]) ?? []
     lead = Image(json: o["lead"])
     video = Video(json: o["video"])
+    album = ((o["album"] as? [String: Any])?["videos"] as? [Any] ?? []).compactMap { AlbumVideo(json: $0) }
     let talk = o["talk"] as? [String: Any]
     let comments = talk?["comments"] as? String, photos = talk?["photos"] as? String
     self.talk = comments == nil && photos == nil ? nil : Talk(comments: comments, photos: photos)
@@ -523,7 +543,7 @@ private func each<T>(_ v: Any?, _ f: (Any) -> T?) -> [T]? {
 extension PageDoc {
   /// Every picture the page shows at first, in order: the video's or the lead photo, then each photo and video still in
   /// the text (in lists too), a gallery's row (not every photo of it: the oscar's has 131), the tank-mates', breeds' and
-  /// videos' pictures. What keeping the page for offline keeps with it.
+  /// videos' pictures, and the album's videos in its row. What keeping the page for offline keeps with it.
   public var pictures: [String] {
     var out: [String] = []
     if let video { out.append(Self.thumbnail(video.youtubeId)) } else if let lead { out.append(lead.src) }
@@ -542,6 +562,8 @@ extension PageDoc {
       }
     }
     walk(blocks)
+    // The album's row: its first video after the gallery's photos, or with no gallery all of them.
+    out += (blocks.contains { $0.t == "gallery" } ? album.prefix(1) : album[...]).map(\.poster.src)
     return out
   }
 

@@ -1,7 +1,7 @@
 import type { Content, Localized, SectionKey, SpeciesEntity } from '@aq/schema'
 import { breedsOf } from './breeds'
 import { companionsOf, matePhoto } from './companions'
-import { APP_GALLERY_MIN, GALLERY_COLUMN, GALLERY_STRIP } from './gallery'
+import { GALLERY_COLUMN, GALLERY_STRIP, inAppAlbum } from './gallery'
 import { albumOf, hasAlbum } from './photo-page'
 import { translator, type Lang } from './i18n'
 import { guideImages, guidesMentioning } from './mentions'
@@ -57,15 +57,17 @@ export async function speciesParts(lang: Lang, c: Content, s: Localized<SpeciesE
   // The app's gallery still links the album's old address (app-page.ts galleryBlock), which forwards to this page; the app
   // doesn't open it, and protocols/page-vectors.json holds it until the protocols next change.
   const galleryPath = `/vi/ca/${s.t.slug}/anh/`
-  // The app shows the strip only from six photos (APP_GALLERY_MIN): under that its copy takes no photo for one, so a
-  // photo the site's short strip shows stays between the app's sections.
-  const strip = (o.app ? gallery.length >= APP_GALLERY_MIN : hasAlbum(gallery)) ? gallery.slice(0, GALLERY_STRIP).map(p => pics.take([p]) ?? null) : []
-  const figures = s.photos.slice(1).filter(p => pics.take([p]))
   // Other languages' pages carry what's written for every reader; Vietnam-only parts (shops, climate, Vietnamese notes) stay on /vi/.
   const vn = lang === 'vi'
+  const videos = vn ? s.videos : s.videos.filter(v => spokenIn(v) !== 'vi')
+  // The album's: those with an approved still (docs/design/album-videos.md).
+  const clips = videos.filter(v => v.poster)
+  // The app shows the strip only from six photos and videos (inAppAlbum): under that its copy takes no photo for one, so a
+  // photo the site's short strip shows stays between the app's sections.
+  const strip = (o.app ? inAppAlbum(gallery.length, clips.length) : hasAlbum(gallery)) ? gallery.slice(0, GALLERY_STRIP).map(p => pics.take([p]) ?? null) : []
+  const figures = s.photos.slice(1).filter(p => pics.take([p]))
   // What to buy (Vietnam's shops: Vietnamese pages only), after the care text, with a chip in the jump row.
   const kit = vn && s.productSlots.length > 0
-  const videos = vn ? s.videos : s.videos.filter(v => spokenIn(v) !== 'vi')
   const breeds = breedsOf(lang, c, s.id)
   const breedPhotos = takeEach(pics, breeds, b => b.photos)
   const more = strip.some(Boolean) ? morePhotos(pics, gallery, strip, GALLERY_COLUMN) : []
@@ -89,7 +91,7 @@ export async function speciesParts(lang: Lang, c: Content, s: Localized<SpeciesE
   // The video guides' cards last, as on the page: two of one channel can carry the same photo.
   const videoGuides = mentioning.filter(g => g.video)
   return {
-    country, firstSource, researched, ...namedCard(c, s), summary, gallery, galleryPath, strip, more, figures, vn, kit, videos, breeds, breedPhotos, mates, showMates, tool, text, jumps,
+    country, firstSource, researched, ...namedCard(c, s), summary, gallery, galleryPath, strip, more, figures, vn, kit, videos, clips, breeds, breedPhotos, mates, showMates, tool, text, jumps,
     guides: mentioning.filter(g => !g.video), videoGuides, videoPhotos: takeEach(pics, videoGuides, g => guideImages(c, g)),
   }
 }

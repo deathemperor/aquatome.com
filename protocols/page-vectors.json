@@ -1,5 +1,5 @@
 {
-  "$comment": "Cases for the app page format (packages/schema/src/app-page.ts, protocols/page.schema.json). html: a page's HTML as shown, and the blocks apps/site/src/lib/page-blocks.ts makes of it (unknown: what it could not convert). shards: which shard of /app/pages/<lang>/<kind>-<n>.json a path is in, for that many shards. docs: whole pages; valid ones are as the site writes them, the others a reader must still show, with the blocks it shows (web: \"open on the web\"). added: whole pages with the blocks and fields added after the first app that reads the format (fish, plant, glossary, video series and equipment pages: gallery, trust, mates, climate, cards, videos; a fish's where and aka; a summary's text (one paragraph, also its only item), mistakes and by; a source list's note; a gallery photo's thumb). Each is valid as the site writes it; older is what an app that predates them shows (web for each block it doesn't know, in its place; the fields it doesn't know left out). The fish, plant, video series and equipment cases are the fixture build's pages (/app/pages/vi/), with their older: apps/site/test/page-vectors.test.ts fails while they differ, and UPDATE_VECTORS=1 pnpm --filter site test rewrites them (edit only their notes here). The glossary case is written by hand. levels: the shards an app index gives (each kind's shard count n and level) and the kinds an app that knows appLevel draws itself (draws, in any order): those whose level is at or below its own; it opens the others' pages on the web.",
+  "$comment": "Cases for the app page format (packages/schema/src/app-page.ts, protocols/page.schema.json). html: a page's HTML as shown, and the blocks apps/site/src/lib/page-blocks.ts makes of it (unknown: what it could not convert). shards: which shard of /app/pages/<lang>/<kind>-<n>.json a path is in, for that many shards. docs: whole pages; valid ones are as the site writes them, the others a reader must still show, with the blocks it shows (web: \"open on the web\"). added: whole pages with the blocks and fields added after the first app that reads the format (fish, plant, glossary, video series and equipment pages: gallery, trust, mates, climate, cards, videos; a fish's where and aka; a summary's text (one paragraph, also its only item), mistakes and by; a source list's note; a gallery photo's thumb; a fish's album, the videos after its gallery's photos). Each is valid as the site writes it; older is what an app that predates them shows (web for each block it doesn't know, in its place; the fields it doesn't know left out). The fish, plant, video series and equipment cases are the fixture build's pages (/app/pages/vi/), with their older: apps/site/test/page-vectors.test.ts fails while they differ, and UPDATE_VECTORS=1 pnpm --filter site test rewrites them (edit only their notes here). The glossary and album cases are written by hand. levels: the shards an app index gives (each kind's shard count n and level) and the kinds an app that knows appLevel draws itself (draws, in any order): those whose level is at or below its own; it opens the others' pages on the web.",
   "html": [
     {
       "note": "paragraphs and a heading with its table-of-contents id; spaces as a browser shows them",
@@ -4031,6 +4031,94 @@
         "h",
         "list",
         "p"
+      ]
+    },
+    {
+      "note": "a fish with too few photos for a gallery and videos with an approved still: its album has those two, the Video part all three; an older app leaves the album out",
+      "doc": {
+        "v": 1,
+        "kind": "fish",
+        "path": "/vi/ca/ca-tre-banjo/",
+        "title": "Cá trê banjo",
+        "sub": "Amaralia hypsiura",
+        "lead": {
+          "src": "https://media.aquatome.com/a/banjo.webp",
+          "w": 1200,
+          "h": 800,
+          "alt": "Cá trê banjo",
+          "credit": {
+            "text": "Ảnh: Tác giả 1",
+            "licence": "CC BY 4.0",
+            "url": "https://example.org/photo/1"
+          }
+        },
+        "album": {
+          "videos": [
+            {
+              "youtubeId": "banjoVid_01",
+              "title": "Cá trê banjo ăn đêm",
+              "durationSec": 333,
+              "channel": "Kênh cá cảnh",
+              "poster": {
+                "src": "https://media.aquatome.com/stills/banjoVid_01.webp",
+                "w": 1280,
+                "h": 720,
+                "box": {
+                  "x": 0.22,
+                  "y": 0.31,
+                  "w": 0.55,
+                  "h": 0.36
+                }
+              }
+            },
+            {
+              "youtubeId": "banjoVid_02",
+              "title": "Cá trê banjo vùi mình trong cát",
+              "durationSec": 38,
+              "poster": {
+                "src": "https://media.aquatome.com/stills/banjoVid_02.webp",
+                "w": 1280,
+                "h": 720
+              }
+            }
+          ]
+        },
+        "blocks": [
+          {
+            "t": "p",
+            "c": [
+              "Cá trê banjo vùi mình trong cát ban ngày."
+            ]
+          },
+          {
+            "t": "videos",
+            "title": "Video",
+            "items": [
+              {
+                "youtubeId": "banjoVid_01",
+                "title": "Cá trê banjo ăn đêm",
+                "durationSec": 333,
+                "lang": "EN"
+              },
+              {
+                "youtubeId": "banjoVid_02",
+                "title": "Cá trê banjo vùi mình trong cát",
+                "durationSec": 38,
+                "lang": "EN"
+              },
+              {
+                "youtubeId": "banjoVid_03",
+                "title": "Bể cá trê banjo",
+                "durationSec": 610,
+                "lang": "EN"
+              }
+            ]
+          }
+        ]
+      },
+      "older": [
+        "p",
+        "web"
       ]
     }
   ],
