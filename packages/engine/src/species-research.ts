@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { judgeQuality, metricPage, PlaceSchema, QUALITY_THRESHOLD, SECTION_ORDER, slugify, SpeciesSchema, speciesDepth, TranslationSchema, type SectionKey, type SpeciesEntity, type Translation, type Video } from '@aq/schema'
+import { judgeQuality, metricPage, nameKey, PlaceSchema, QUALITY_THRESHOLD, SECTION_ORDER, slugify, SpeciesSchema, speciesDepth, TranslationSchema, type SectionKey, type SpeciesEntity, type Translation, type Video } from '@aq/schema'
 import { cleanAltNames } from './alt-names'
 import { CARE_FIELDS, careValue, DIFFICULTY, LIFE_YEARS, type CareField } from './breeds'
 import { appendChangelog } from './changelog'
@@ -178,7 +178,10 @@ export const withNames = (r: Review, text: string, channels: string[]): Review =
 const plain = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
 const read = async <T>(f: string) => JSON.parse(await readFile(f, 'utf8').catch(() => 'null')) as T | null
 
-/** `viName`: a new page's Vietnamese name as the Writing Lead settled it, guarded (`nameFixed`). */
+/**
+ * `viName`: a new page's Vietnamese name as the Writing Lead settled it, guarded (`nameFixed`). A person's word, so the naming
+ * rule doesn't judge it; only a name another fish's page has is refused.
+ */
 export type SpeciesAsk = { name: string; videos?: VideoSource[]; viName?: string }
 export type SpeciesDeps = { research: Llm; llm: Llm; http: (url: string) => Promise<unknown>; now: () => Date; findVideos?: (names: string[]) => Promise<Video[]> }
 
@@ -189,8 +192,9 @@ export type SpeciesDeps = { research: Llm; llm: Llm; http: (url: string) => Prom
  * citing the pages its facts come from, reviewed against them (one rewrite with the notes); a data card of cited
  * figures only, the writer told which no page gives. Its sections are source 'aquatome', with `refs`. Photos only as a
  * page from a source gets them (open licences, screened later by the cycle); a video only when it can be embedded.
- * Never over a page from a licensed source, never a second page for a fish that likely has one (twin-pages.ts), and a new
- * page only under a Vietnamese name that passes the naming rule, whichever way it was asked for. Files: content/species/<id>/{entity,vi}.json.
+ * Never over a page from a licensed source, never a second page for a fish that likely has one (twin-pages.ts), never a name
+ * another fish's page has, and a new page only under a Vietnamese name that passes the naming rule or that a person
+ * settled, whichever way it was asked for. A page that waits leaves the list once it's written. Files: content/species/<id>/{entity,vi}.json.
  */
 export async function makeSpecies(root: string, d: SpeciesDeps, a: SpeciesAsk, o: { researchModel?: string; writeModel?: string; reuse?: boolean } = {}) {
   const content = join(root, 'content')
@@ -203,8 +207,20 @@ export async function makeSpecies(root: string, d: SpeciesDeps, a: SpeciesAsk, o
   if (was?.sections.some(s => s.source !== 'aquatome')) return { id, skipped: `${sci}: a licensed source has its page` }
   const twin = was ? undefined : await twinOf(root, taxon)
   const waits = { name: sci, at: d.now().toISOString().slice(0, 10) }
-  await pageWaits(root, sci, twin ? { ...waits, twin } : null)
-  if (twin) return { id, skipped: `${sci}: likely the fish on species/${twin}; waits for the Writing Lead (twin-pages.ts)` }
+  if (twin) {
+    await pageWaits(root, sci, { ...waits, twin })
+    return { id, skipped: `${sci}: likely the fish on species/${twin}; waits for the Writing Lead (twin-pages.ts)` }
+  }
+  // What the other fish pages have: two under one name can't be told apart (@aq/schema names.test.ts stops a cycle on it).
+  const taken = new Set<string>(), others = new Map<string, string>()
+  for (const kind of ['species', 'breeds']) for (const x of await readdir(join(content, kind)).catch(() => [] as string[])) {
+    if (kind === 'species' && x === id) continue
+    const t = await read<{ slug?: string; name?: string }>(join(content, kind, x, 'vi.json'))
+    if (t?.slug) taken.add(t.slug)
+    if (t?.name) others.set(nameKey(t.name), `${kind}/${x}`)
+  }
+  const settled = was ? undefined : a.viName
+  if (settled && others.has(nameKey(settled))) return { id, skipped: `${sci}: "${settled}" is the name of ${others.get(nameKey(settled))}; the page waits for another` }
   const factsFile = join(root, 'engine-state/species-research', `${id}.json`)
   const kept = o.reuse ? await read<SpeciesFacts>(factsFile) : null
   // A refused site's facts leave before anything reads them or the file keeps them (refused-sources.ts).
@@ -220,8 +236,7 @@ export async function makeSpecies(root: string, d: SpeciesDeps, a: SpeciesAsk, o
   const fold = (s: string) => s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
   const taxonOf = { order: taxon.order, family: taxon.family, genus: taxon.genus ?? sci.split(' ')[0] }
   const foreign = (n: string) => fold(n).includes(fold(sci)) || cited.enNames.some(e => fold(e) === fold(n))
-  const settled = was ? undefined : a.viName
-  const c = was ? cited : { ...cited, viNames: [...(settled ? [settled] : []), ...cited.viNames.filter(n => n !== settled && !foreign(n) && kindWord(n, taxonOf)?.fits === true)] }
+  const c = was ? cited : { ...cited, viNames: [...(settled ? [settled] : []), ...cited.viNames.filter(n => n !== settled && !foreign(n) && !others.has(nameKey(n)) && kindWord(n, taxonOf)?.fits === true)] }
   if (!c.facts.length) return { id, skipped: `${sci}: no cited facts` }
   // No new page under its scientific name: it waits for the Writing Lead to settle one, before the page is written.
   if (!was && !c.viNames.length) {
@@ -278,24 +293,19 @@ export async function makeSpecies(root: string, d: SpeciesDeps, a: SpeciesAsk, o
     ...(was?.range ? { range: was.range } : {}), dataCard, sections, photos, videos, productSlots: was?.productSlots ?? [], updatedAt: today, refs: c.refs,
   })
 
-  // A name only from a Vietnamese page, and none with a keepers' word for another kind of animal (kind-words.ts); else the
+  // A name only from a Vietnamese page, and none with a keepers' word for another kind of animal (kind-words.ts) or that another fish's page has; else the
   // plain scientific form, as a page from a source without one gets (merge.ts). A page already live keeps its name when
   // research offers none that passes first: its name waits for the owner's sheet, and its address never moves. A name that
   // fell back is listed for the Writing Lead.
   const prev = await read<Translation>(join(dir, 'vi.json'))
   const kin = { order: taxon.order, family: taxon.family, genus: entity.genus }
-  const viNames = c.viNames.filter(n => !wrongKind(n, kin))
+  const fails = (n: string) => wrongKind(n, kin) || others.has(nameKey(n))
+  const viNames = c.viNames.filter(n => !fails(n))
   // A live page's own names stay among its other names, whatever the table says: they go to the owner's sheet, not away.
   const had = new Set([...(prev?.altNames ?? []), ...(prev?.name ? [prev.name] : [])])
   const passes = (n: string) => !wrongKind(n, kin) || had.has(n)
-  const firstFails = !!c.viNames[0] && wrongKind(c.viNames[0], kin)
+  const firstFails = !!c.viNames[0] && fails(c.viNames[0])
   const name = prev?.nameFixed ? prev.name : settled || (!firstFails && viNames[0]) || prev?.name || (viNames[0] ?? plainName(sci, kin))
-  const taken = new Set<string>()
-  for (const kind of ['species', 'breeds']) for (const x of await readdir(join(content, kind)).catch(() => [] as string[])) {
-    if (kind === 'species' && x === id) continue
-    const t = await read<{ slug?: string }>(join(content, kind, x, 'vi.json'))
-    if (t?.slug) taken.add(t.slug)
-  }
   const deep = speciesDepth(sections).deep
   const vi: Translation = TranslationSchema.parse(metricPage({
     slug: prev?.slug ?? pickSlug(name, entity.genus, taken), name,
@@ -308,6 +318,7 @@ export async function makeSpecies(root: string, d: SpeciesDeps, a: SpeciesAsk, o
   await mkdir(dir, { recursive: true })
   await writeFile(join(dir, 'entity.json'), `${JSON.stringify(entity, null, 2)}\n`)
   await writeFile(join(dir, 'vi.json'), `${JSON.stringify(vi, null, 2)}\n`)
+  await pageWaits(root, sci, null)
   await logReviews(root, 'species', { id: `species/${id}`, lang: 'vi' }, tries, review, { now: d.now() })
   await appendChangelog(content, [{ date: today, kind: 'species', id, source: 'aquatome', action: was ? 'updated' : 'new' }])
   return { id, slug: vi.slug, name, score: review.score, notes: review.notes, deep, refs: c.refs.length, card: c.card.map(f => f.field), missing: c.missing, photos: photos.length, videos: videos.length }

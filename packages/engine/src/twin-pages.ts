@@ -34,7 +34,7 @@ export type Waiting = { name: string; twin?: string; at: string }
 
 const read = async <T>(file: string, none: T) => JSON.parse(await readFile(file, 'utf8').catch(() => JSON.stringify(none))) as T
 const parts = (name: string) => { const [genus = '', ...rest] = name.trim().split(/\s+/); return { genus, stem: stem(rest.join('-').toLowerCase()) } }
-const stem = (epithet: string) => epithet.replace(/er$/, 'r').replace(/(?:us|um|is|ii|a|e|i)$/, '')
+const stem = (epithet: string) => epithet.replace(/(?:us|um|is|ii|a|e|i)$/, '').replace(/er$/, 'r')
 const different = (a: string, b: string) => DIFFERENT_FISH.some(p => p.includes(a) && p.includes(b))
 
 /** GBIF gives one of our fish a name in each of the two genera, with one epithet. */

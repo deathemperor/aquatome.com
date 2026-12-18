@@ -170,7 +170,7 @@ test('makeSpecies: a new page waits without a Vietnamese name that passes the na
   const llm: Llm = async <T,>(a: { schema: object }) => ('score' in (a.schema as { properties: object }).properties
     ? { score: 0.95, notes: [] }
     : (written++, { sections: [{ key: 'reproduction', html: '<p>Cá đực xây tổ bọt.</p>', facts: ['f2'] }] })) as T
-  const make = (viName?: string) => makeSpecies(r, { research, llm, http: gbif, now: () => new Date('2026-11-15T00:00:00Z') }, { name: 'Nanosphronemus gemma', videos: [video(false)], ...(viName ? { viName } : {}) }, { reuse: true })
+  const make = (viName?: string, deps: Partial<Parameters<typeof makeSpecies>[1]> = {}) => makeSpecies(r, { research: viName ? (async () => { throw new Error('no new research once it is kept') }) as Llm : research, llm, http: gbif, now: () => new Date('2026-11-15T00:00:00Z'), ...deps }, { name: 'Nanosphronemus gemma', videos: [video(false)], ...(viName ? { viName } : {}) }, { reuse: true })
   expect(await make()).toEqual({ id: 'nanosphronemus-gemma', skipped: 'Nanosphronemus gemma: no Vietnamese name that passes the naming rule; the page waits for the Writing Lead' })
   expect(written).toBe(0)
   await expect(readFile(join(r, 'content/species/nanosphronemus-gemma/entity.json'), 'utf8')).rejects.toThrow()
@@ -178,9 +178,41 @@ test('makeSpecies: a new page waits without a Vietnamese name that passes the na
   expect(await waiting()).toEqual({ 'Nanosphronemus gemma': { name: 'Nanosphronemus gemma', at: '2026-11-15' } })
   // The research is kept, so the page costs none again.
   expect(JSON.parse(await readFile(join(r, 'engine-state/species-research/nanosphronemus-gemma.json'), 'utf8')).found).toBe(true)
+  // A settled name that another fish's page has is refused before any model call, and the page goes on waiting.
+  await mkdir(join(r, 'content/species/trichogaster-lalius'), { recursive: true })
+  await writeFile(join(r, 'content/species/trichogaster-lalius/vi.json'), JSON.stringify({ slug: 'ca-sac-gam', name: 'Cá sặc gấm' }))
+  expect(await make('Cá Sặc Gấm')).toEqual({ id: 'nanosphronemus-gemma', skipped: 'Nanosphronemus gemma: "Cá Sặc Gấm" is the name of species/trichogaster-lalius; the page waits for another' })
+  expect(written).toBe(0)
+  const still = { 'Nanosphronemus gemma': { name: 'Nanosphronemus gemma', at: '2026-11-15' } }
+  expect(await waiting()).toEqual(still)
+  // It leaves the list only once its page is written: the writer failing, or Commons resting, leaves it there.
+  await expect(make('Cá sặc ngọc Huế', { llm: (async () => { throw new Error('no answer') }) as Llm })).rejects.toThrow('no answer')
+  await expect(make('Cá sặc ngọc Huế', { http: async u => { if (u.includes('commons.wikimedia.org')) throw new WikimediaRefused('2026-11-15T12:00:00.000Z'); return gbif(u) } })).rejects.toBeInstanceOf(WikimediaRefused)
+  expect(await waiting()).toEqual(still)
   expect(await make('Cá sặc ngọc Huế')).toMatchObject({ slug: 'ca-sac-ngoc-hue', name: 'Cá sặc ngọc Huế' })
   expect(await waiting()).toEqual({})
   expect(JSON.parse(await readFile(join(r, 'content/species/nanosphronemus-gemma/vi.json'), 'utf8'))).toMatchObject({ nameFixed: true, altNames: ['Jewel Gourami'] })
+})
+
+// The read of #1993 (18 Dec 2026): two fish under one name stop a cycle (@aq/schema names.test.ts).
+test("makeSpecies: a name from research that another fish's page has opens no page, and never takes a live page's place for its own", async () => {
+  const llm: Llm = async <T,>(a: { schema: object }) => ('score' in (a.schema as { properties: object }).properties
+    ? { score: 0.95, notes: [] }
+    : { sections: [{ key: 'reproduction', html: '<p>Cá đực xây tổ bọt.</p>', facts: ['f2'] }] }) as T
+  const research: Llm = async <T,>() => ({ ...facts, viNames: [{ name: 'Cá sặc gấm', source: 4 }] }) as T
+  for (const live of [false, true]) {
+    const r = await root(), own = join(r, 'content/species/nanosphronemus-gemma')
+    await mkdir(join(r, 'content/species/trichogaster-lalius'), { recursive: true })
+    await writeFile(join(r, 'content/species/trichogaster-lalius/vi.json'), JSON.stringify({ slug: 'ca-sac-gam', name: 'Cá sặc gấm' }))
+    if (live) {
+      await mkdir(own, { recursive: true })
+      await writeFile(join(own, 'entity.json'), LIVE)
+      await writeFile(join(own, 'vi.json'), JSON.stringify({ slug: 'ca-bai-trau-hue', name: 'Cá bãi trầu Huế', altNames: [], sections: {} }))
+    }
+    const out = await makeSpecies(r, { research, llm, http: gbif, now: () => new Date('2026-12-18T00:00:00Z') }, { name: 'Nanosphronemus gemma' })
+    if (live) expect(out).toMatchObject({ slug: 'ca-bai-trau-hue', name: 'Cá bãi trầu Huế' })
+    else expect(out.skipped).toContain('no Vietnamese name that passes the naming rule')
+  }
 })
 
 test('makeSpecies never opens a second page for a fish that likely has one: no research is asked for, and it waits on the list', async () => {

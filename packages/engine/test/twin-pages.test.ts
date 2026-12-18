@@ -24,6 +24,9 @@ test('a fish on file under another genus GBIF moves our fish to or from, with it
   const root = await site({ 'Tachysurus trilineatus': 'Bagridae', 'Corydoras trilineatus': 'Callichthyidae' }, MOVED)
   expect(await twinOf(root, { canonicalName: 'Pseudobagrus trilineatus', family: 'Bagridae' })).toBe('tachysurus-trilineatus')
   expect(await twinOf(root, { canonicalName: 'Pseudobagrus trilineatum', family: 'Bagridae' })).toBe('tachysurus-trilineatus')
+  // "-er" and "-era" are one word in two genders, as "-us" and "-um" are.
+  const fin = await site({ 'Tachysurus velifer': 'Bagridae' }, MOVED)
+  expect(await twinOf(fin, { canonicalName: 'Pseudobagrus velifera', family: 'Bagridae' })).toBe('tachysurus-velifer')
   // Another epithet, another family, its own page, or a genus GBIF moves none of our fish from: another fish.
   expect(await twinOf(root, { canonicalName: 'Pseudobagrus tokiensis', family: 'Bagridae' })).toBeUndefined()
   expect(await twinOf(root, { canonicalName: 'Pseudobagrus trilineatus', family: 'Siluridae' })).toBeUndefined()
@@ -59,6 +62,7 @@ test('what waits is kept once by its source page and leaves the list when settle
   const { markdown } = await auditPictures(join(root, 'content'), undefined, undefined, { pairs, waiting: await waitingPages(root) })
   expect(markdown).toContain('## One fish, two pages? (1)\n\n- species/pseudobagrus-trilineatus and species/tachysurus-trilineatus\n')
   expect(markdown).toContain(`## No second page opened: its fish likely has one (1)\n\n- Leiocassis trilineatus — likely the fish on species/tachysurus-trilineatus: ${url}\n`)
+  expect((await auditPictures(join(root, 'content'), undefined, undefined, { pairs, waiting: { 'Leiocassis trilineatus': { name: 'Leiocassis trilineatus', twin: 'tachysurus-trilineatus', at: '2026-12-18' } } })).markdown).toContain('species/tachysurus-trilineatus: asked for from research\n')
   expect(markdown).toContain('## New pages that wait for a Vietnamese name (1)\n\n- Elassoma gilberti: `pnpm engine species "Elassoma gilberti" --vi-name "Cá …" --redo`\n')
   await pageWaits(root, url, null)
   await pageWaits(root, 'Elassoma gilberti', null)

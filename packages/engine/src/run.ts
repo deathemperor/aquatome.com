@@ -466,8 +466,11 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
       const existing = await s.read<z.infer<typeof SpeciesSchema>>('species', slugify(taxon.canonicalName))
       // No second page for a fish that likely has one under another name: its source page waits for a person (twin-pages.ts).
       const twin = existing.entity ? undefined : await twinOf(root, taxon, [page.scientificName!, ...page.synonyms])
-      await pageWaits(root, url, twin ? { name: taxon.canonicalName, twin, at: now } : null)
-      if (twin) return null
+      if (twin) {
+        await pageWaits(root, url, { name: taxon.canonicalName, twin, at: now })
+        return null
+      }
+      if (existing.entity) await pageWaits(root, url, null)
       if (outranked(existing.entity?.sections, source, url, page.sections.length, u => titledAs(titleOf({ source, sourceUrl: u }) ?? '', taxon.canonicalName, existing.entity?.lNumber))) return [`species/${slugify(taxon.canonicalName)}`]
       const item = mergeSpecies(existing, page, { source, url, taxon, now, takenSlugs: new Set([...await s.taken('species', existing.vi?.slug), ...await s.taken('breeds')]), takenNames: new Set([...await s.takenNames('species', slugify(taxon.canonicalName)), ...await s.takenNames('breeds')]), quality: combineQuality(existing.vi?.quality, source, score) })
       // A newer read with no text of its own for the fish (a shop's stock list, all of it cut) never takes a page's last text.
@@ -485,6 +488,8 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
       const known = new Set(await s.ids('places'))
       for (const p of ensurePlaces(page.places, known)) await s.write('places', PlaceSchema, p)
       await s.write('species', SpeciesSchema, item)
+      // Off the list once its page is there, not before: a model or Commons that refuses midway leaves it waiting.
+      await pageWaits(root, url, null)
       report.shopText.push(...(item.dropped ?? []).map(d => `species/${item.entity.id}: ${d}`))
       // A source's name that names another kind of animal: the page took its plain scientific form, listed for the Writing Lead.
       if (item.fellBack) await recordKindFallback(root, `species/${item.entity.id}`, { ...item.fellBack, took: item.vi.name, at: now })

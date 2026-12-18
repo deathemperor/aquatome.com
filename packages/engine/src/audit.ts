@@ -34,7 +34,7 @@ ${list('Same Vietnamese name as another page (rename one, set nameFixed)', sameN
 /** Two pages likely about one fish, and the new pages that wait for a person (twin-pages.ts). */
 function peopleSection({ pairs, waiting }: { pairs: [string, string][]; waiting: Record<string, Waiting> }): string {
   const all = Object.entries(waiting)
-  const second = all.filter(([, w]) => w.twin).map(([from, w]) => `- ${w.name} — likely the fish on species/${w.twin}: ${from}`)
+  const second = all.filter(([, w]) => w.twin).map(([from, w]) => `- ${w.name} — likely the fish on species/${w.twin}: ${from === w.name ? 'asked for from research' : from}`)
   const unnamed = all.filter(([, w]) => !w.twin).map(([, w]) => `- ${w.name}: \`pnpm engine species "${w.name}" --vi-name "Cá …" --redo\``)
   return `
 ## One fish, two pages? (${pairs.length})

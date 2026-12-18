@@ -297,8 +297,14 @@ test('a new page whose source gives the fish of a page on file as its synonym op
   expect(await readFile(old, 'utf8')).toBe('{"scientificName":"Hyphessobrycon axelrodus","family":"Characidae","sections":[]}')
   const list = async () => JSON.parse(await readFile(join(root, 'engine-state/_waiting-pages.json'), 'utf8'))
   expect(await list()).toEqual({ [`${SF}paracheirodon-axelrodi`]: { name: 'Paracheirodon axelrodi', twin: 'hyphessobrycon-axelrodus', at: '2026-10-28' } })
-  // Settled (here, the old page is gone) and read again: its page opens and it leaves the list.
+  // Settled (here, the old page is gone) and read again: while the read fails before the page is written, it stays on the
+  // list; then its page opens and it leaves.
   await rm(join(root, 'content/species/hyphessobrycon-axelrodus'), { recursive: true })
+  const waits = await list()
+  const bytes = async () => { throw new WikimediaRefused('2026-10-28T12:00:00.000Z') }, resting = async (u: string) => { if (!u.includes('gbif')) throw new WikimediaRefused('2026-10-28T12:00:00.000Z'); return d.http(u) }
+  await runEngine({ ...d, fetcher: { ...d.fetcher, bytes }, http: resting }, { sources: ['seriouslyfish'], only: /paracheirodon-axelrodi/, force: true })
+  expect(await readdir(join(root, 'content/species'))).toEqual([])
+  expect(await list()).toEqual(waits)
   await runEngine(d, { sources: ['seriouslyfish'], only: /paracheirodon-axelrodi/, force: true })
   expect(await readdir(join(root, 'content/species'))).toEqual(['paracheirodon-axelrodi'])
   expect(await list()).toEqual({})
