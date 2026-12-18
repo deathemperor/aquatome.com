@@ -362,7 +362,20 @@ final class LoveEcologyModel {
   /// tap on the same command keeps its send and a late answer credits nothing.
   @ObservationIgnored private var latest = 0
   /// The line once nothing is moving or going: what it says again when what waits is dropped.
-  @ObservationIgnored private var settled: Line
+  @ObservationIgnored private var settled: Line {
+    didSet {
+      switch settled {
+      case .sent(let t), .last(let t): past = .last(t)
+      case .never, .cut, .problem(.cut): past = settled
+      case .moving, .going, .problem: break
+      }
+    }
+  }
+  /// What the light's row on its tank's page says (LightRow): what this phone last sent whole, or the send that was cut
+  /// since. One under way, or one that never started, leaves it as it was.
+  private(set) var past: Line
+  /// The row was tapped: Đèn scrolls to the card (ScrollsToLamp).
+  var sought = false
   /// The master button's steps are going out: nothing of the card's starts meanwhile.
   @ObservationIgnored private var held = false
   /// Inside `stopOnAir`'s stop: a start's answer told then doesn't send what waits.
@@ -381,6 +394,7 @@ final class LoveEcologyModel {
     let line: Line = kept.last.map { .last($0) } ?? .never
     self.line = line
     settled = line
+    past = line
   }
 
   /// Bật, Tắt, a trial or a swatch: goes at once unless one is on air or just ended.

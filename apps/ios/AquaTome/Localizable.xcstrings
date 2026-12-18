@@ -12101,6 +12101,28 @@
         }
       }
     },
+    "Mở Tài khoản": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Akun"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Akaun"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดบัญชี"
+          }
+        }
+      }
+    },
     "Mở trong tab Đèn": {
       "localizations": {
         "id": {
@@ -21139,6 +21161,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "เข้าสู่ระบบบัญชี aquatome.com เพื่อแสดงความคิดเห็นและส่งภาพ"
+          }
+        }
+      }
+    },
+    "Đăng nhập để dùng đèn này.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk untuk memakai lampu ini."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log masuk untuk menggunakan lampu ini."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เข้าสู่ระบบเพื่อใช้ไฟนี้"
           }
         }
       }

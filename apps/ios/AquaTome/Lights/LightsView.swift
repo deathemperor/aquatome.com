@@ -28,7 +28,7 @@ struct LightsView: View {
           // The master button first, above every light (the owner's account alone).
           MasterCard()
           if weekAquaFirst { WeekAquaEntry().modifier(Panel()) }
-          LoveEcologyCard()
+          LoveEcologyCard().id(ScrollsToLamp.card)
           LightCard()
           if !weekAquaFirst { WeekAquaEntry().modifier(Panel()) }
           LoveEcologyEntry { trying = true }
@@ -46,6 +46,7 @@ struct LightsView: View {
         .padding()
       }
       .id(keptLamps)
+      .modifier(ScrollsToLamp())
       .scrollDisabled(lights.draggingHandle)
       .background(Color(.systemGroupedBackground))
       .modifier(ClearUnderLargeTitle(ground: Color(.systemGroupedBackground)))
@@ -72,6 +73,27 @@ struct LightsView: View {
         Text(verbatim: lights.sentFrames.joined(separator: " | ")).font(.system(size: 1)).opacity(0.01).accessibilityIdentifier("frames")
       }
       #endif
+    }
+  }
+}
+
+/// Đèn asked for from the Love Ecology light's row on its tank's page: scrolled until the top of the light's card is in
+/// view, as the master button and Week Aqua's row can stand above it.
+private struct ScrollsToLamp: ViewModifier {
+  static let card = "lamp-card"
+  @Environment(LoveEcologyModel.self) private var lamp
+
+  func body(content: Content) -> some View {
+    ScrollViewReader { proxy in
+      content.onChange(of: lamp.sought, initial: true) {
+        guard lamp.sought else { return }
+        lamp.sought = false
+        Task {
+          // Once Đèn is laid out: it may never have been opened.
+          try? await Task.sleep(for: .milliseconds(100))
+          withAnimation { proxy.scrollTo(Self.card, anchor: .top) }
+        }
+      }
     }
   }
 }
