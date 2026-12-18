@@ -98,17 +98,21 @@ page that falls back to the full page.
 
 - Rules 1 to 3 hold for their words: no glyph of the name or the text sharp in the strip, the band by position, and the
   name whole at rest. The band covers the strip and the bar's row, with its foot under the row (from 101 pt).
-- **With a photo or a colour at the top** (a fish or plant page, a guide or kit with a photo): the band comes over the
-  photo, so it can be seen coming. It fades in with the scroll. It is clear while the first words under the photo are
-  44 pt or more below the foot's end, and full in the frame they reach it. The bar's icons turn when it is full. Its colour
-  is what the page gives it today: a fish or plant page's top colour while that is under the bar, then the page's ground.
-- **A fish or plant page that shows its photo whole, below the bar:** the band is there from the first point of scroll,
-  in the top colour the photo already stands on. Its foot fades in over the first 16 pt of scroll.
-- **With neither** (the rest): the band and its foot come with the first point of scroll, as in kind 1, and aren't there at
-  rest.
-- Today the pages with a photo bring the band in over 0.2 seconds, and only once their words reach the bar's row, when
-  those words have already crossed the foot's place bare. The rest keep the band and its foot on at rest. At size L that
-  hardly touches the name. At the largest text the foot is about 50 pt deep and wipes the name's top.
+- **Where a photo runs under the bar at rest** (a fish or plant page with a banner, a guide or kit with a photo): the band
+  comes over the photo, so it can be seen coming. It fades in with the scroll. It is clear while the first words under the
+  photo are 44 pt or more below the foot's end, and full in the frame they reach it.
+- **On every other page** nothing but the page's ground or its top colour is under the bar at rest: a photo shown whole
+  below the bar, a fish or plant with no photo, the full page, and the rest. The band is there from the first point of
+  scroll, as in kind 1, and not at rest. The foot comes with it, but for a photo that starts right under the bar: there the
+  foot fades in over the first 16 pt of scroll, so the photo's edge doesn't jump.
+- **The band's colour and the bar's icons** go together, as today. On a fish or plant page the band is the top colour and
+  the icons are white while that colour is under the bar, then both turn: the page's ground, and the icons for it. On a
+  guide or kit with a photo the band is the page's ground, and the icons and the clock turn in the frame it is half there.
+  A keeper can stop mid-fade: white words wouldn't read on a nearly full white band, nor dark ones on a faint one.
+- What is wrong on these pages today: a fish or plant page, and a guide or kit with a photo, bring the band in over 0.2
+  seconds. All of them but a fish or plant page with its photo whole do so only once their words reach the bar's row, when
+  those words have already crossed the foot's place bare. The other pages keep the band and its foot on at rest. At size L
+  that hardly touches the name. At the largest text the foot is about 50 pt deep and wipes the name's top.
 
 ## What doesn't change
 
@@ -123,12 +127,13 @@ page that falls back to the full page.
 The first line names the Xcode and iOS 27.2 on iPhone 13 Pro Max. Then:
 
 - **Screens.** Kind 1: Hôm nay and Khám phá. Kind 2: Tìm, Bể của tôi, Đèn, the Week Aqua light, a group's page, and Tất
-  cả hướng dẫn. Kind 3: a fish's page, a guide with a photo, and a photo grid.
+  cả hướng dẫn. Kind 3: a fish's page, a fish with no photo, a guide with a photo, and a photo grid.
 - **States.** At rest, crossing (a line of the title half in a foot; on kind 2, the title half folded), and scrolled.
 - **Looks.** Light L, Dark L and Light at the largest text for every screen, plus Dark at the largest text for Hôm nay.
   On iOS 26.5 (iPhone 17), Light L for Hôm nay and Đèn.
-- **The clock.** Scrolled, with a dark photo or card under the band, the clock reads on every screen above, in light and
-  dark at L, by the same measure `V2FlowTests` uses on Hôm nay in light.
+- **The clock.** Scrolled, with the darkest thing that screen has under the band, the clock reads on every screen above, in
+  light and dark at L. The measure is the last one in `V2FlowTests`' clock test for Hôm nay, the clock's figures against the
+  band behind them. The check before it expects plain white or black, which a grouped grey or a fish page's colour isn't.
 
 The check that fails without the fix has to see the band while the page moves: **a recording of a flick, read frame by
 frame**, on iPhone 13 Pro Max (27.2) and iPhone 17 (26.5). It is made as AGENTS.md says (`scripts/quiet-recording.py`, with
