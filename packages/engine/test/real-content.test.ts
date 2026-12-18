@@ -666,6 +666,39 @@ const FOLDS: [string, string, string, string][] = [
   ['carnegiella-myersi', 'dimorphism', 'https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/thoracocharax-stellatus-gasteropelecus-maculatus-jumbo-carnegiella-myersi-carnegiella-strigata-2/', 'en-09-characoids-tetra-relationship-thoracocharax-stellatus-gasteropelecus-maculatus-jumbo-carnegiella-myersi-carnegiella-strigata-2.md'],
   ['acanthicus-adonis', 'notes', 'https://www.aquariumglaser.de/en/10-catfishes/10b-catfishes-suckermouths-plecos-and-l-numbers/huge_acanthicus_adonis_arrived__en/', 'en-10-catfishes-10b-catfishes-suckermouths-plecos-and-l-numbers-huge-acanthicus-adonis-arrived-en.md'],
 ]
+// Another fish's source page, filed under a fish (the owner's row on water figures that contradict each other, 10 Nov;
+// the chief of staff, 17 Nov): BW Aquatics' "Betta antuta" sale page on Betta antoni, a fish of another group, and
+// Glaser's page for Hemichromis cf. cristatus 'Benue' on the jewel cichlid. Its parts, card figures, photos and range
+// quote are off the page in every language, and the page is in the engine's list of source pages kept off a species page
+// (engine-state/_variety-pages.json): the engine never files it under a fish again, and the sweep takes it off if it is.
+// [fish, source, the other fish's page, the places only that page gave (the origin pages that no longer list the fish)]
+const WRONG_FISH: [string, string, string, string[]][] = [
+  ['betta-antoni', 'bwaquatics', 'https://bwaquatics.com/products/betta-antuta-high-quality-wild-betta-fish-lb', []],
+  ['hemichromis-bimaculatus', 'glaser', 'https://www.aquariumglaser.de/en/25-perchlike-fishes/25c-perchlike-fishes-3-remaining-cichlids-from-africa/hemichromis_cf_cristatus_benue__en/', ['cameroon', 'benue', 'nigeria']],
+]
+test('no fish page keeps the parts, figures or range of another fish\'s source page', async () => {
+  const root = fileURLToPath(new URL('../../../content', import.meta.url))
+  const kept = JSON.parse(readFileSync(join(root, '../engine-state/_variety-pages.json'), 'utf8')) as Record<string, { species: string }>
+  for (const [fish, source, url, placesOff] of WRONG_FISH) {
+    expect(kept[url]?.species, `${url} in _variety-pages.json`).toBe(fish)
+    const e = JSON.parse(readFileSync(join(root, 'species', fish, 'entity.json'), 'utf8')) as {
+      sections: { source: string; sourceUrl: string }[]; dataCard?: Record<string, { source: string }[]>; photos?: { sourceUrl?: string }[]
+      range?: { native?: { sources: string[]; quotes: { source: string }[] } }; places: string[]
+    }
+    expect(e.places.filter(p => placesOff.includes(p)), fish).toEqual([])
+    // The source gives the page nothing else, so none of its card figures, quotes or parts in any language is this page's.
+    expect(e.sections.filter(s => s.source === source).map(s => s.sourceUrl), fish).toEqual([])
+    expect(Object.entries(e.dataCard ?? {}).filter(([, vs]) => vs.some(v => v.source === source)).map(([f]) => f), fish).toEqual([])
+    expect((e.photos ?? []).filter(p => p.sourceUrl === url), fish).toEqual([])
+    expect([...(e.range?.native?.sources ?? []), ...(e.range?.native?.quotes ?? []).map(q => q.source)].filter(s => s === source), fish).toEqual([])
+    for (const lang of WRITTEN_LANGS) {
+      const f = join(root, 'species', fish, `${lang}.json`)
+      if (!existsSync(f)) continue
+      expect(Object.keys((JSON.parse(readFileSync(f, 'utf8')) as Translation).sections ?? {}).filter(k => k.endsWith(`:${source}`)), `${lang}/${fish}`).toEqual([])
+    }
+  }
+})
+
 test('each seller notice\'s lasting fact is on its fish\'s page as the build shows it, cited to the notice, in its own sentences, and fixed', async () => {
   const root = fileURLToPath(new URL('../../../content', import.meta.url))
   const { species } = await loadAll({ root, lang: 'vi', publicBuild: true })
