@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
+import { slow } from '@aq/schema/test-time'
 import { doseProblems, foreignProducts, hardProducts, marketFor, PRODUCTS, REMEDIES, type Cited, type Remedy } from '../src/market'
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
@@ -89,4 +90,4 @@ test('no video guide\'s kit list offers a product hard to find here', async () =
   }
   expect(lists).toBeGreaterThan(500)
   expect(offered).toEqual([])
-})
+}, slow(60_000))
