@@ -36,12 +36,13 @@ final class GlossaryTermTopFlowTests: XCTestCase {
       // Their words, two lines each, level side by side. iOS sets them 30 points high together (2.3 of the font's own
       // lines); with a space of the body's size between a photo's words and its credit they were 39 (18 Dec).
       let line = UIFont.preferredFont(forTextStyle: .caption2, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)).lineHeight
-      for (p, words) in [(photo, "Nền sỏi và cát dưới đáy một bể trồng cây."), (a, "Nền cát mịn ở tiền cảnh một bể cá."), (b, "Sỏi trải lớp mỏng quanh gốc cây.")] {
+      for (i, (p, words)) in [(photo, "Nền sỏi và cát dưới đáy một bể trồng cây."), (a, "Nền cát mịn ở tiền cảnh một bể cá."),
+                              (b, "Sỏi trải lớp mỏng quanh gốc cây.")].enumerated() {
         let caption = p.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch
         XCTAssertTrue(caption.exists, "no words under a photo")
         // Read once, with their credit: the photo's alt is the same words, as the site sends it, and isn't read as well.
         XCTAssertEqual(p.descendants(matching: .any).matching(NSPredicate(format: "label == %@", words)).count, 0, "'\(words)' read twice")
-        if p != photo { XCTAssertLessThan(caption.frame.height, line * 2.5, "a line of '\(words)' taller than the others") }
+        if i > 0 { XCTAssertLessThan(caption.frame.height, line * 2.5, "a line of '\(words)' taller than the others") }
       }
 
       // Its meaning after the photos, its material's link after the meaning, then the chips.
@@ -93,6 +94,7 @@ final class GlossaryTermTopFlowTests: XCTestCase {
     XCTAssertTrue(search.waitForExistence(timeout: 5), "no search for the rest")
     repeatUntil(search.frame.maxY < app.frame.height * 0.8, times: 12) { drag(app) }
     XCTAssertGreaterThanOrEqual(heightOnPixels(search), 44, "the search answers less than 44 points")
+    XCTAssertGreaterThan(search.frame.width, app.frame.width - 48, "the search's row not across the column")
     search.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
     XCTAssertTrue(webPage(app, "/vi/tim-kiem/?q=Nền bể").waitForExistence(timeout: 15), "the end of the search's row doesn't open it")
   }
@@ -129,7 +131,8 @@ final class GlossaryTermTopFlowTests: XCTestCase {
     let chips = app.buttons.matching(identifier: "term-jump")
     repeatUntil(chips.element(boundBy: 2).exists && chips.element(boundBy: 2).frame.maxY < app.frame.height * 0.85, times: 8) { drag(app) }
     let meaning = text(app, "Lớp vật liệu trải dưới đáy bể"), link = app.descendants(matching: .any)["term-link"].firstMatch
-    XCTAssertGreaterThanOrEqual(link.frame.minY, meaning.frame.maxY + 3, "a link of many lines touches the meaning")
+    XCTAssertGreaterThanOrEqual(link.frame.minY, meaning.frame.maxY + 11, "a link of many lines too close to the meaning")
+    XCTAssertGreaterThanOrEqual(chips.firstMatch.frame.minY, link.frame.maxY + 15, "the chips too close to a link of many lines")
     let page = app.descendants(matching: .any)["native-page"].firstMatch
     for i in 0..<chips.count {
       let c = chips.element(boundBy: i).frame

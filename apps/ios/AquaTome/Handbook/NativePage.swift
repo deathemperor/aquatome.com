@@ -215,8 +215,6 @@ struct NativePage: View {
   private func gap(_ i: Int) -> CGFloat {
     // The sources behind a species' facts, close under them.
     if i > 0, case .more = pieces[i], case .facts = pieces[i - 1] { return 12 }
-    // A term's chips after its link, whose row reaches past its words already.
-    if i > 0, case .jumps = pieces[i], case .link = pieces[i - 1] { return 8 }
     return switch pieces[i] {
     case .photo(_, _, _, _, _, _, _, true), .pages, .readers: 0
     case .text(_, _, .title): i == 0 ? 12 : 20
@@ -225,7 +223,6 @@ struct NativePage: View {
     case .text(_, _, .heading), .gallery, .fold: 40
     case .text(_, _, .subheading), .facts, .more: 24
     case .termPhotos, .jumps: 16
-    case .link: 4
     case .cards(.some, _, _): 20
     default: 12
     }
