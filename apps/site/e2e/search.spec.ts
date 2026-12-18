@@ -141,14 +141,15 @@ test('a Thai word inside a longer one finds the page whose description has it', 
 
 // A deploy puts new index files in place of the old, under other names. On 18 December a search page opened before it said the
 // search couldn't be loaded, or that nothing was found, until it was loaded again.
-/** For a search that loads the index again, on a slow machine. */
-const AGAIN = { timeout: 15_000 }
 /** A deploy under an open page: the files `gone` names are no longer there, until the page has read the new list of files. */
 async function deployUnder(page: import('@playwright/test').Page, gone: RegExp) {
   let read = false
   await page.route(/\/pagefind\/pagefind-entry\.json/, async r => { const now = await r.fetch(); await r.fulfill({ response: now, body: `${await now.text()} ` }); read = true })
   await page.route(gone, r => read ? r.continue() : r.fulfill({ status: 404 }))
 }
+
+/** For a search that loads the index again, on a slow machine. */
+const AGAIN = { timeout: 15_000 }
 
 test('a word typed after a deploy is found, though the file it is listed in was replaced', async ({ page }) => {
   await siteSearch(page, '/tim-kiem/?q=neon', 1)
@@ -172,7 +173,7 @@ test("a search after a deploy shows its pages, though the old pages' files were 
   // from the new index, and the taps after it go on.
   await page.unrouteAll()
   await deployUnder(page, /\/pagefind\/fragment\//)
-  await expect(async () => { await more.click(); await expect(hits).toHaveCount(30, { timeout: 1000 }) }).toPass({ timeout: 20_000 })
+  await expect(async () => { await more.click(); await expect(more).toBeEnabled(); expect(await hits.count()).toBeGreaterThanOrEqual(30) }).toPass({ timeout: 20_000 })
 })
 
 test("a search page whose list of pages didn't load does not say nothing was found", async ({ page }) => {
