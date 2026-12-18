@@ -1,5 +1,5 @@
 import { spawn, spawnSync, unlowered, withSimRunTurn } from './sim-run-turn'
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { setPriority, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,6 +8,9 @@ import { slow } from '@aq/schema/test-time'
 
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url))
 const SIM_RUN = join(ROOT, 'apps/ios/scripts/sim-run.py')
+// sim-run.py as it was on main until 2026-12-19, before a waiting run kept its place: each checkout queues with its own
+// copy, so the two share the queue until every branch has the newer one.
+const OLD_SIM_RUN = join(ROOT, 'packages/engine/test/fixtures/sim-run-before-places/sim-run.py')
 const HOOK = join(ROOT, '.claude/hooks/sim-run-only.sh')
 const NEXT_TURN = join(ROOT, 'scripts/next-turn.py')
 const CHECKS = join(ROOT, 'scripts/checks.sh')
@@ -522,6 +525,98 @@ test("only the chief of staff's thread keeps a turn, and a kept turn lapses with
   expect(existsSync(`${q.dir}/.cache/aquatome/sim.next`)).toBe(true) // the word's, from before
   expect(readFileSync(`${q.dir}/.cache/aquatome/checks.next`, 'utf8')).toContain(String(sleeper.pid))
   sleeper.kill()
+}, slow(30_000))
+
+// A run in q's queue, by either copy of the script. `pause` is how long it stays out of the lock's line when it steps back,
+// in seconds: with a long one, the turn frees while it is out. `says` resolves once it has printed those words.
+function queued(q: ReturnType<typeof keptQueue>, word: string, { copy = SIM_RUN, pause = 0.1, then = '' } = {}) {
+  const p = spawn(copy, ['sh', '-c', `echo ${word} >> ${q.dir}/order; ${then}`], { env: { ...q.env, SIM_RUN_NEXT_PAUSE: String(pause) }, stdio: ['ignore', 'pipe', 'ignore'] })
+  let out = ''
+  p.stdout!.on('data', d => { out += d })
+  return { p, end: new Promise(r => p.on('close', r)), says: (words: string) => until(() => out.includes(words)) }
+}
+const ASKED = 'waiting for the simulator run'
+const BACK = 'steps back'
+const places = (q: ReturnType<typeof keptQueue>) => readdirSync(`${q.dir}/.cache/aquatome/sim.waiting`)
+
+// 2026-12-18: the chief of staff kept turns through the evening, and each one sent every waiting run to the back of the
+// queue. Runs waiting since 19:31 still waited at 01:50, behind runs that had asked hours after them.
+test('once the run a turn was kept for has had it, the waiting runs go in the order they first asked', async () => {
+  const q = keptQueue()
+  await q.up()
+  const first = queued(q, 'first', { pause: 3 })
+  await first.says(ASKED)
+  const second = queued(q, 'second')
+  await second.says(ASKED)
+  q.next('cos', 'kept-run')
+  q.release()
+  await first.says(BACK)
+  const kept = queued(q, 'kept-run', { then: `for i in $(seq 1200); do [ -f ${q.dir}/go-on ] && break; sleep 0.05; done` })
+  await until(() => q.order().length === 1)
+  const third = queued(q, 'third') // it asks while the first is out of the lock's line
+  await third.says(ASKED)
+  writeFileSync(`${q.dir}/go-on`, '')
+  expect(await Promise.all([first, second, third, kept].map(r => r.end))).toEqual([0, 0, 0, 0])
+  expect(q.order()).toEqual(['kept-run', 'first', 'second', 'third'])
+  expect(places(q)).toEqual([])
+}, slow(30_000))
+
+test('a kept turn that lapses unused leaves the waiting runs in the order they first asked, ahead of the run it was for', async () => {
+  const q = keptQueue()
+  await q.up()
+  const first = queued(q, 'first', { pause: 4 })
+  await first.says(ASKED)
+  const second = queued(q, 'second', { pause: 4 })
+  await second.says(ASKED)
+  q.next('cos', 'late-run')
+  q.release()
+  await Promise.all([first.says(BACK), second.says(BACK)])
+  writeFileSync(`${q.dir}/.cache/aquatome/sim.next`, `${Date.now() / 1000 - 1} late-run`) // its minutes are over
+  const late = queued(q, 'late-run') // the lock is free: both the others are out of its line
+  expect(await Promise.all([first, second, late].map(r => r.end))).toEqual([0, 0, 0])
+  expect(q.order()).toEqual(['first', 'second', 'late-run'])
+  expect(places(q)).toEqual([])
+}, slow(30_000))
+
+// An older copy has no place to show, and takes the turn when it reaches the front, as it always did.
+test.each([['the older copy', OLD_SIM_RUN], ['this one', SIM_RUN]])('with both copies in one queue, the kept run goes first (%s), this copy\'s runs keep their order, and all of them run', async (_, copy) => {
+  const q = keptQueue()
+  await q.up()
+  const first = queued(q, 'first', { pause: 3 })
+  await first.says(ASKED)
+  const older = queued(q, 'older', { copy: OLD_SIM_RUN })
+  await older.says(ASKED)
+  const second = queued(q, 'second')
+  await second.says(ASKED)
+  const oldest = queued(q, 'older-still-out', { copy: OLD_SIM_RUN, pause: 3 })
+  await oldest.says(ASKED)
+  q.next('cos', 'kept-run')
+  q.release()
+  await first.says(BACK)
+  const kept = queued(q, 'kept-run', { copy })
+  expect(await Promise.all([first, older, second, oldest, kept].map(r => r.end))).toEqual([0, 0, 0, 0, 0])
+  const order = q.order()
+  expect(order[0]).toBe('kept-run')
+  expect(order.filter(w => w === 'first' || w === 'second')).toEqual(['first', 'second'])
+  expect([...order].sort()).toEqual(['first', 'kept-run', 'older', 'older-still-out', 'second'])
+  expect(places(q)).toEqual([])
+}, slow(30_000))
+
+// A lead's tool ends a wait at its time limit: that run's place mustn't hold up the ones after it.
+test('a run killed while it waits gives its place up', async () => {
+  const q = keptQueue()
+  await q.up()
+  const killed = queued(q, 'killed')
+  await killed.says(ASKED)
+  const next = queued(q, 'next')
+  await next.says(ASKED)
+  expect(places(q).length).toBe(2)
+  killed.p.kill('SIGKILL')
+  await killed.end
+  q.release()
+  expect(await next.end).toBe(0)
+  expect(q.order()).toEqual(['next'])
+  expect(places(q)).toEqual([])
 }, slow(30_000))
 
 // Durable caches can put test homes under /Users. They must never acquire the real Mac's queue.

@@ -8,7 +8,8 @@ runner's jobs on this Mac wait while macOS has taken cores away from work, befor
 simulator's photo and media analysis runs in the background (quiet).
 
 The queue is first come, first served (macOS's flock wakes its waiters in turn). While the chief of staff keeps the next
-turn for another run (scripts/next-turn.py), a run that reaches the front steps back behind it (kept_for).
+turn for another run (scripts/next-turn.py), a run that reaches the front steps back behind it (kept_for), and the runs
+that were waiting keep the order they first asked in (ask, asked_before).
 """
 import fcntl
 import os
@@ -39,6 +40,8 @@ QUIET_PAUSE = float(os.environ.get("SIM_RUN_QUIET_PAUSE", 20))
 # chief of staff writes (scripts/next-turn.py).
 NEXT = os.path.expanduser("~/.cache/aquatome/sim.next")
 NEXT_PAUSE = float(os.environ.get("SIM_RUN_NEXT_PAUSE", 5))
+# A file for each run that waits, named by when it first asked, which the run holds locked until it has its turn.
+WAITING = os.path.expanduser("~/.cache/aquatome/sim.waiting")
 
 
 def capped(argv):
@@ -108,16 +111,16 @@ def quiet():
 
 
 def kept_for(argv):
-    """Whom the next turn is kept for, when it isn't this run (its pid, folder and command); None when it's this one, which
-    takes it, or the turn lapsed, or the pid it named is gone. A copy of scripts/next-turn.py's: this runs from copies of
-    the app's folder. On 2026-11-09 the chief of staff gave the photo grid's flows the next turn, ahead of main's job and a
-    lead's run, and the queue had no way to."""
+    """Whom the next turn is kept for, when it isn't this run (its pid, folder and command), and whether it's kept for this
+    one, which takes it. None and False when nothing is kept: the turn lapsed, or the pid it named is gone. Reads the file as
+    scripts/next-turn.py does, in a copy of its own: this runs from copies of the app's folder. On 2026-11-09 the chief of
+    staff gave the photo grid's flows the next turn, ahead of main's job and a lead's run, and the queue had no way to."""
     try:
         with open(NEXT) as f:
             until, who = f.read().split(maxsplit=1)
         until = float(until)
     except (OSError, ValueError):
-        return None
+        return None, False
     if who.isdigit():
         try:
             os.kill(int(who), 0)
@@ -129,13 +132,44 @@ def kept_for(argv):
         mine = int(who) == os.getpid()
     else:
         gone, mine = False, who in " ".join([os.getcwd()] + argv)
-    if mine or gone or time.time() > until:
+    lapsed = gone or time.time() > until
+    if mine or lapsed:
         try:
             os.unlink(NEXT)
         except OSError:
             pass
-        return None
-    return who
+        return None, not lapsed
+    return who, False
+
+
+def ask():
+    """This run's place among the waiting ones: its file's name and descriptor. The file gets its name once it's locked, so
+    no one takes it for an ended run's."""
+    os.makedirs(WAITING, exist_ok=True)
+    name = f"{time.time_ns()}-{os.getpid()}"
+    unnamed = os.path.join(WAITING, f".{name}")
+    place = os.open(unnamed, os.O_CREAT | os.O_RDWR, 0o644)
+    fcntl.flock(place, fcntl.LOCK_EX)
+    os.rename(unnamed, os.path.join(WAITING, name))
+    return name, place
+
+
+def asked_before(name):
+    """Whether a run that first asked before this one still waits; only the run at the front looks. A run that ended while
+    it waited let go of its file's lock, and its file goes here. A run from a copy of this script without places isn't
+    seen. Until 2026-12-19 a step back was to the end of the queue: with a turn kept, runs from 19:31 waited past 01:50
+    while later ones went."""
+    for other in sorted(n for n in os.listdir(WAITING) if n[0] != "." and n < name):
+        path = os.path.join(WAITING, other)
+        place = os.open(path, os.O_RDWR)
+        try:
+            fcntl.flock(place, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            os.unlink(path)
+        except BlockingIOError:
+            return True
+        finally:
+            os.close(place)
+    return False
 
 
 def main():
@@ -143,7 +177,7 @@ def main():
     if not argv:
         sys.exit(__doc__)
     cool()
-    os.makedirs(os.path.dirname(LOCK), exist_ok=True)
+    name, place = ask()
     lock = os.open(LOCK, os.O_CREAT | os.O_RDWR, 0o644)
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -152,15 +186,24 @@ def main():
         started = time.time()
         fcntl.flock(lock, fcntl.LOCK_EX)
         print(f"sim-run: its turn after {(time.time() - started) / 60:.0f} min", flush=True)
-    stepped = False
-    while who := kept_for(argv):
-        # It goes to the back of the queue, so the run the turn is kept for comes to the front.
-        if not stepped:
-            print(f"sim-run: the chief of staff kept the next turn for {who}: this run steps back until that one has had it", flush=True)
-            stepped = True
+    said = None
+    while True:
+        who, mine = kept_for(argv)
+        if who:
+            why = f"the chief of staff kept the next turn for {who}: this run steps back until that one has had it"
+        elif not mine and asked_before(name):
+            why = "a run that asked before this one still waits: this one steps back"
+        else:
+            break
+        # It goes to the back of the lock's own line, so the run that goes first comes to the front.
+        if why != said:
+            print(f"sim-run: {why}", flush=True)
+            said = why
         fcntl.flock(lock, fcntl.LOCK_UN)
         time.sleep(NEXT_PAUSE)
         fcntl.flock(lock, fcntl.LOCK_EX)
+    os.unlink(os.path.join(WAITING, name))
+    os.close(place)
     os.ftruncate(lock, 0)
     os.pwrite(lock, f"pid {os.getpid()}, from {os.getcwd()}, since {time.strftime('%H:%M')}".encode(), 0)
 
