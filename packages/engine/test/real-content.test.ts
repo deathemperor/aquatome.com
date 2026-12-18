@@ -1413,6 +1413,25 @@ test('the hand fixes to the 17 held video guides hold: each cut line is gone, ea
 // so no run takes them back (test/fixtures/mend-fixes-1120.json).
 test("the Writing Lead's eight sentences of 20 Nov hold on their six guides", () => handFixesHold('mend-fixes-1120.json'))
 
+// 19 Dec 2026 (the chief of staff): the keeper in a guide's video has one name, "người nuôi trong bài" where a text first
+// says who it is, then "người nuôi". Ten guides said it short before it was said in full, or had a second name for the same
+// person; one spoke of earlier episodes the reader never saw (test/fixtures/one-name-1219.json). Each body is guarded.
+test('ten video guides name their keeper in full first, and by one name', () => {
+  handFixesHold('one-name-1219.json')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/one-name-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(10)
+  for (const id of Object.keys(fixture)) {
+    const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/youtube-${id}/vi.json`, import.meta.url)), 'utf8')) as { body: string; summary: string[]; faq: { q: string; a: string }[] }
+    // The summary stands above the text on the page, and the reader check reads it after: each says it in full first, and so do the answers.
+    for (const text of [t.body, t.summary.join('\n'), t.faq.map(f => `${f.q}\n${f.a}`).join('\n')]) {
+      const first = /người nuôi(?: trong bài)?/iu.exec(text)?.[0]
+      if (first) expect(first, id).toMatch(/trong bài$/u)
+      // "Một số người set bể" is some keepers, not this one.
+      expect(text, id).not.toMatch(/(?<!một số )người set bể|người làm hồ|chủ bể/iu)
+    }
+  }
+})
+
 // The morning check of 20 Nov 2026 found four things the night's steps took from guides (the Endlers guide's condition and
 // another's hedge, which the cutter took; the rummynose guide's warning, which the topic check took; the egg scatterers'
 // frame step, which the reader-fit rewrite took). They came back as they stood, then in the Writing Lead's words of the
