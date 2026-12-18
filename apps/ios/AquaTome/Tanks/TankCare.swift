@@ -420,11 +420,12 @@ struct TankCareSection: View {
     }
   }
 
-  /// Drawn at the text's height, tapped over 44 points.
+  /// Drawn at the text's height, tapped over 44 points: the footer takes no tap past its foot, 6 points under its words, so
+  /// the rest is room of its own.
   private func button(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
     Button(action: action) { Text(title).padding(.vertical, 14).frame(minWidth: 44, alignment: .leading).contentShape(.rect) }
       .buttonStyle(.plain).foregroundStyle(.tint)
-      .padding(.vertical, -14)
+      .padding(.top, -14).padding(.bottom, -6)
   }
 }
 

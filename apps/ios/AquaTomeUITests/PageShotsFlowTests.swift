@@ -1167,6 +1167,7 @@ final class PageShotsFlowTests: XCTestCase {
         app.buttons["tank-reminder-save"].tap()
       }
       let line = app.staticTexts["tank-reminder-line"]
+      if size != nil { app.swipeUp() } // under the list, which fills the screen: not drawn until it's scrolled to
       XCTAssertTrue(line.waitForExistence(timeout: 15), "nothing says the notice isn't set (\(says))")
       XCTAssertTrue(app.scrolledDown(to: mode == "refuses" ? app.buttons["tank-reminder-schedule-retry"] : line).exists)
       if size != nil { app.swipeUp() } // the line whole: it's taller than what is left under the list
