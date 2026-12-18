@@ -52,8 +52,8 @@ private func found(_ pattern: String, in code: [(file: String, lines: [Substring
   // pictures, overlapping, not a page's photo).
   #expect(try found(#"V2Photo\(src:(?!.*box:)"#, in: code, except: ["Handbook/PageNavigator.swift"]) == [])
   // PageImage draws a photo at a ratio it's given: a page's photos at their own, YouTube's thumbnail at its 16:9, the
-  // viewer's strip, v1's page head; a term's photos at theirs, an upright one to 4:3 as its web page has it (the site
-  // marks no subject in a term's photo). A list's photo isn't one of them: draw it by V2Photo with its box.
+  // viewer's strip, v1's page head; a term's own photo at its own, its others to no taller than 4:3, the shape its web
+  // page cuts them to (the site marks no subject in a term's photo). A list's photo isn't one of them: draw it by V2Photo with its box.
   let pictures = try found(#"PageImage\(src:"#, in: code).map { $0.prefix { $0 != ":" } }
   #expect(pictures.sorted() == ["Handbook/NativePage.swift", "Handbook/NativePage.swift", "Handbook/PagePlayer.swift",
                                 "Handbook/PhotoGrid.swift", "Handbook/PhotoViewer.swift", "Handbook/TermTop.swift", "V2/WholePage.swift"],

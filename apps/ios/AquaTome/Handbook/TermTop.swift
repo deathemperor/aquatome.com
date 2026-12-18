@@ -40,8 +40,8 @@ extension NativePage {
 }
 
 /// A glossary term's photos (docs/design/glossary.md §1.2): its own across the column, the widest scene of it, with its
-/// words and credit under it; its others two across under that, one across at the accessibility text sizes. Each photo
-/// whole in its frame's width, cut to no taller than 4:3.
+/// words and credit under it; its others two across under that, one across at the accessibility text sizes. Its own
+/// whole whatever its shape, the others cut to no taller than 4:3, the shape the web page cuts them to.
 struct TermPhotos: View {
   let photos: [PageDoc.Term.Pictured]
   @Environment(\.dynamicTypeSize) private var size
@@ -71,7 +71,8 @@ struct TermPhotos: View {
   private func photo(_ p: PageDoc.Term.Pictured, words font: Font, id: String) -> some View {
     VStack(alignment: .leading, spacing: 6) {
       // Words of its own only: the ones under it are read there (the site sends a photo's caption as its alt too).
-      PageImage(src: p.img.src, ratio: max(CGFloat(p.img.w) / CGFloat(p.img.h), 4 / 3), alt: p.img.alt == p.caption ? nil : p.img.alt, corner: 14)
+      let shape = CGFloat(p.img.w) / CGFloat(p.img.h)
+      PageImage(src: p.img.src, ratio: id == "term-photo" ? shape : max(shape, 4 / 3), alt: p.img.alt == p.caption ? nil : p.img.alt, corner: 14)
       // Its words, then whose photo it is, in one line of small print (the credit linking the photo's own page).
       let by = p.img.credit.map { c -> AttributedString in
         var a = credit(c)
