@@ -62,7 +62,7 @@ test('the rule keeps the advice that protects a reader, a breaker against shocks
 })
 
 test('the rule names what counts and says what stands in its place: 220 V, an electrician, the diagram on the unit', () => {
-  for (const word of ['220 V', 'thợ điện', 'sơ đồ in trên máy', 'nối, cắt, tuốt, nối dài hay dời', 'tivi, bộ nguồn, chấn lưu']) expect(MAINS.vi).toContain(word)
+  for (const word of ['220 V', 'thợ điện', 'sơ đồ in trên máy', 'nối, cắt, tuốt, nối dài, thay hay dời', 'tivi, bộ nguồn, chấn lưu']) expect(MAINS.vi).toContain(word)
   for (const rule of [MAINS.en, MAINS.review]) for (const word of ['220 V side by the diagram printed on the unit', 'electrician', 'a television, a power supply, a light\'s ballast']) expect(rule).toContain(word)
 })
 
@@ -72,6 +72,10 @@ test('the rule names the six uses no maker means its device or its cord for, and
     expect(MAINS.vi).toContain(use)
   for (const rule of [MAINS.en, MAINS.review]) for (const use of [/by its own cord/, /opening a device that water got into/, /heater in a home-made pipe/, /lamp's cord only to change/, /whole filter or pump under water when its maker doesn't say/, /pinning, nailing or stapling/])
     expect(rule).toMatch(use)
+  // One step, one order: a cord replaced for any other reason is wiring, with the electrician's line.
+  expect(MAINS.vi).toContain('thay cả sợi dây vì lý do khác là bước đấu điện')
+  expect(MAINS.en).toMatch(/extend, replace or move .* replaced for any other reason is a wiring step/)
+  expect(MAINS.review).toMatch(/extending, replacing or moving a power cord.*\(replaced for any other reason, it is wiring\)/)
   for (const fine of ['thả bơm chìm vào nước', 'treo đèn thả bằng dây của nó', 'bó gọn dây', 'đừng làm một trong sáu việc này thì vẫn viết']) expect(MAINS.vi).toContain(fine)
   for (const rule of [MAINS.en, MAINS.review]) for (const fine of ['submersible pump in water', 'pendant lamp by its cord', 'cable ties or clips', 'not to do one of the']) expect(rule).toContain(fine)
 })
