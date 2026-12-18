@@ -1549,6 +1549,24 @@ test.each([['on record', 'its own address'], ['given now', 'its own address'], [
   } finally { vi.unstubAllEnvs() }
 })
 
+test.each(['its own address', "its source's address"])('an album pass takes off the album copy of a photo a first verdict marked off its page, which passed before at %s', async at => {
+  const source = 'https://live.staticflickr.com/123/456_abc.jpg'
+  const copy = { ...photo('copy'), url: `https://media.aquatome.com/${mirrorPlan(source)!.key}` }
+  const { root, state, file } = await albumFixture([copy])
+  await cp(new URL('../../schema/test/fixtures/store/sources.json', import.meta.url), join(root, 'content/sources.json'))
+  await writeFile(join(state, '_photo-subjects.json'), JSON.stringify({ [at === 'its own address' ? copy.url : source]: { a: { ok: 'yes', typical: true, note: '', logo: false } } }))
+  await writeFile(join(state, '_dead-screen.json'), JSON.stringify({ [copy.url]: { dead: true, note: '' } }))
+  await writeFile(join(state, '_photo-second-look.json'), JSON.stringify({ [copy.url]: { why: 'dead: withheld', step: 'the dead-fish screen', at: '2026-12-18', pages: ['species/a'], off: true } }))
+  await writeFile(join(state, '_photo-rejected.json'), JSON.stringify({ [copy.url]: waitingEntry('dead: withheld') }))
+  const { d } = deps()
+  vi.stubEnv('AQ_PUT_BACK_ENTRIES', join(root, 'private-put-back'))
+  try {
+    expect(await screenDead(root, d.dead, { limit: 0, albums: true })).toMatchObject({ dead: [expect.stringContaining(copy.url)], pendingTakeOffs: 0 })
+    expect(JSON.parse(await readFile(file, 'utf8')).photos).toEqual([])
+    expect((await json(root, 'engine-state/_photo-second-look.json'))[copy.url]).toMatchObject({ off: true, left: [expect.objectContaining({ file: 'content/gallery/a.json', index: 0 })] })
+  } finally { vi.unstubAllEnvs() }
+})
+
 test("the page queue leaves a photo held and passed at its source's address on its page when its copy's look says dead", async () => {
   const source = 'https://live.staticflickr.com/123/456_abc.jpg'
   const copy = { ...photo('copy'), url: `https://media.aquatome.com/${mirrorPlan(source)!.key}` }

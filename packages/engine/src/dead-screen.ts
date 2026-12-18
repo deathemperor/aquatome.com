@@ -113,11 +113,11 @@ export async function screenDead(root: string, d: DeadScreenDeps, o: { limit: nu
   const initialClears = photoClears(initialLooks)
   // A photo that passed the check before and is held as a page's last one stays, on that page and in the albums, until a
   // person answers (last-photo.ts), in the page queue as here. A hold follows the photo from its source's address to our
-  // copy's, so what passed is asked the same way.
+  // copy's, so what passed is asked the same way. One marked off at its first verdict isn't held: it leaves the albums.
   const passedBefore = await readPassedBefore(root)
   const passed = photoVersionAddressSet(passedBefore), passedPhoto = photoAddressSet(passedBefore)
-  const onHold = looks(initialLooks)
-  const keptByHold = (url: string) => (onHold.waiting(url) || onHold.held(url)) && passedPhoto(url)
+  const { held: onHold } = looks(initialLooks)
+  const keptByHold = (url: string) => onHold(url) && passedPhoto(url)
   const lookedBefore = deadLooked({ screen: cache, check, subjects, secondLook: initialLooks })
   // `firstOff`: a page's last photo the hold doesn't keep, its first verdict on a photo that never passed the check (last-photo.ts).
   const report = { sheets: 0, judged: 0, dead: [] as string[], pendingTakeOffs: 0, albumBatches: [] as { id: string; urls: string[] }[], held: [] as string[], firstOff: [] as string[], failed: [] as string[], left: 0, stopped: '' }
