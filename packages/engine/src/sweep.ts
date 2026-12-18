@@ -456,8 +456,9 @@ export async function dropEmailsEverywhere(content: string): Promise<{ files: st
   return { files: changed, emptied }
 }
 
+const PAGE_TEXT = ['title', 'body', 'sections', 'faq', 'summary', 'intro']
 /** A page's Vietnamese text a reader reads, each string through `fn`, never its names, address or sources: whether it changed. */
-async function rewriteText(file: string, fn: (s: string) => string, fields = ['title', 'body', 'sections', 'faq', 'summary', 'intro']): Promise<boolean> {
+async function rewriteText(file: string, fn: (s: string) => string, fields = PAGE_TEXT): Promise<boolean> {
   const raw = await readFile(file, 'utf8').catch(() => null)
   if (!raw) return false
   const t = JSON.parse(raw) as Record<string, unknown>
@@ -469,11 +470,16 @@ async function rewriteText(file: string, fn: (s: string) => string, fields = ['t
   return true
 }
 
-/** The passages a person found that a rule can't tell (names.ts KIND_PASSAGES), written as they should be on their page: the pages changed. */
+/**
+ * The passages a person found that a rule can't tell (names.ts KIND_PASSAGES), written as they should be on their page, a
+ * guide's title, chapters and cover too, and in a fish's summary, shown above its text: the files changed.
+ */
 export async function kindPassages(content: string, rows: readonly KindPassage[] = KIND_PASSAGES): Promise<string[]> {
   const changed: string[] = []
   for (const page of new Set(rows.map(r => r.page))) {
-    if (await rewriteText(join(content, page, 'vi.json'), v => rows.filter(r => r.page === page).reduce((s, r) => s.replaceAll(r.was, r.now), v))) changed.push(page)
+    const [kind, id] = page.split('/'), fix = (v: string) => rows.filter(r => r.page === page).reduce((s, r) => s.replaceAll(r.was, r.now), v)
+    if (await rewriteText(join(content, page, 'vi.json'), fix, kind === 'guides' ? [...PAGE_TEXT, 'name', 'chapters', 'cover'] : PAGE_TEXT)) changed.push(`${page}/vi.json`)
+    if (kind === 'species' && await rewriteText(join(content, 'summaries', `${id}.json`), fix, ['summary', 'mistakes'])) changed.push(`summaries/${id}.json`)
   }
   return changed
 }
@@ -638,9 +644,9 @@ export async function sweep(root: string, o: { llm?: Llm; titles?: number; retit
     changed(`${page}/vi.json`)
     ;(report.text['fish-name'] ??= []).push(`${page}/vi`)
   }
-  for (const page of await kindPassages(content)) {
-    changed(`${page}/vi.json`)
-    ;(report.text['kind-passage'] ??= []).push(`${page}/vi`)
+  for (const f of await kindPassages(content)) {
+    changed(f)
+    ;(report.text['kind-passage'] ??= []).push(f.replace(/\.json$/, ''))
   }
   for (const f of await ownPages(content)) {
     changed(f)

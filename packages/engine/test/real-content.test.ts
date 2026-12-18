@@ -174,8 +174,14 @@ test("the chief of staff's fish and plant names stay, each guarded, the old name
     return FISH_NAMES.some(r => renamings(r).some(({ was }) => old(was).test(words)))
   }
   expect(files.filter(holdsOld)).toEqual([])
-  // The passages a person found read as they said (names.ts KIND_PASSAGES).
-  for (const r of KIND_PASSAGES) expect(readFileSync(join(content, r.page, 'vi.json'), 'utf8').normalize('NFC'), r.page).not.toContain(JSON.stringify(r.was).slice(1, -1))
+  // The passages a person found read as they said (names.ts KIND_PASSAGES), on the page and in a fish's summary above its text.
+  // A row whose page is gone fails here; a fish may have no summary.
+  for (const r of KIND_PASSAGES) {
+    const summary = r.page.replace(/^species\/(.*)$/, 'summaries/$1.json')
+    for (const f of [`${r.page}/vi.json`, ...(summary !== r.page && existsSync(join(content, summary)) ? [summary] : [])]) {
+      expect(readFileSync(join(content, f), 'utf8').normalize('NFC'), f).not.toContain(JSON.stringify(r.was).slice(1, -1))
+    }
+  }
 })
 
 // The naming rule's caption check (the chief of staff, 17 Nov): a caption is also its picture's alt text everywhere on the
