@@ -1,6 +1,6 @@
 # Love Ecology light, for any keeper who owns one
 
-iOS, the Đèn tab. Drawn on 18 December 2026 from the app lead's brief. Nothing is built and nothing has been sent to anyone's light; it stays behind a switch that is off until the owner says yes. Today the light's card (`LoveEcologyCard`, `apps/ios/AquaTome/Lights/LoveEcology.swift`) is the owner's account's alone.
+iOS, the Đèn tab, and the tank's page in the app and on the website (section 8). Drawn on 18 December 2026 from the app lead's brief. Nothing is built and nothing has been sent to anyone's light; it stays behind a switch that is off until the owner says yes. Today the light's card (`LoveEcologyCard`, `apps/ios/AquaTome/Lights/LoveEcology.swift`) is the owner's account's alone.
 
 ![The way through, light: the row on Đèn, before trying, sending, the question, a first no, a second no, and the light kept](img/light-any-keeper.webp)
 
@@ -58,7 +58,7 @@ The owner's card as it is, with the tank's name under the title and **`Quên đ�
 - `Không`: `Bật` and `Tắt` go, and in their place stands `Đèn của bạn chưa nhận lệnh bật tắt của AquaTome. Bật tắt trong ứng dụng Fish lamp.` The colours stay. Forgetting the light and trying it again brings the two buttons back.
 - Sending anything else first takes the question away unanswered; the next `Tắt` asks again. A first `Bật` asks nothing, since a light that is already on would show no change.
 
-**Signed out**, the card goes and so does the row; the light stays on its tank, and the card is back at the next sign-in. The tank's own page doesn't list this light, as today.
+**Signed out**, the card goes and so does the row; the light stays on its tank, and the card is back at the next sign-in. The tank's own page keeps the light's row, which then leads to signing in (section 8).
 
 **The owner's own card doesn't change**: no question, the trial row where it is.
 
@@ -92,11 +92,64 @@ The sheet goes back to the page the try belongs to: step 2, or step 5 once there
 
 ## 7. Parity checklist
 
-The pull request that builds this carries `## Parity` against the three boards, on iPhone 13 Pro Max (iOS 27.2), with the app's fake light, in light and dark at L, and at AX5:
+The pull request that builds this carries `## Parity` against the three boards above and section 8's, on iPhone 13 Pro Max (iOS 27.2), with the app's fake light, in light and dark at L, and at AX5:
 
 - Đèn with the row, under Week Aqua's; with a light kept, the card first and no row.
 - The sheet's steps 2 to 6, and that the circle doesn't move between 3 and 4.
 - Every send's colour differs from the last one that went or may have gone, and steps 2 to 5 name the colour sent: after `Không`, after one and two `gửi lại`, after a cut, after `Thử lại từ đầu`.
 - The card for a keeper who isn't the owner: the tank's name, no `Thử lệnh tự tạo`, `Quên đèn này`; the first `Tắt`'s question and both its answers.
 - Each line of section 4, on step 2 and on step 5.
-- With the switch off, Đèn is as it is today, for the owner and for everyone else.
+- The tank's page: the row beside another light's, its four second lines, where a tap goes signed in and signed out, and `Xóa bể`'s count.
+- With the switch off, Đèn and the tank's page are as they are today, for the owner and for everyone else.
+
+The website's row has its own pull request and its own `## Parity`, against section 8's board at a phone's and a computer's width, in light and dark.
+
+## 8. The tank's page
+
+![The light's row on its tank's page: in the app, its second line in four states, at the largest text, and on the website in light and dark](img/light-any-keeper-tank.webp)
+
+Bể của tôi counts this light (`1 thiết bị`), but the tank it opens has no row for it. This is that row.
+
+### In the app
+
+Part of the same switch as the rest: on, the row shows for every keeper whose tank has the light, the owner too. Off, the page is as it is today.
+
+| | Signed in | Signed out |
+| --- | --- | --- |
+| **Where** | The section `Đèn`, with the tank's other lights, in the order they were saved. A tank whose only light is this one gets the section. | The same |
+| **Icon** | None, since no light's row has one. A chevron at the end, as theirs. | The same |
+| **Title** | `Đèn Love Ecology` | The same |
+| **Second line** | What this phone last sent (below) | `Đăng nhập để dùng đèn này.` |
+| **A tap opens** | Đèn, with the light's card in view | The Tài khoản sheet. Đèn has no card to show then. |
+| **VoiceOver hint** | `Mở trong tab Đèn`, as the other lights' | `Mở Tài khoản` |
+
+**The second line** is in the card's own words, and like the card it never says the light is on, is off or is a colour:
+
+- `Lần cuối máy này gửi: “Cam”, 50% · 20:15`, or `Lần cuối máy này gửi: “Tắt” · hôm qua 20:17`. The card's `Đã gửi “Cam”, 50% lúc 20:15.` reads this way here.
+- `Chưa gửi lệnh nào từ máy này`, when the light was kept on another phone.
+- While the card says a send was cut (`Gửi “Cam”, 50% bị ngắt vì bạn rời ứng dụng.`, or `Không rõ đèn Love Ecology đã nhận lệnh chưa. Bạn xem lại đèn.`), the row says the same. An older send isn't the last one then.
+- Nothing else of the card's line comes here: not a send under way, not Bluetooth off.
+
+**A tap sends nothing and connects to nothing.** The other lights' rows connect to their light; this one has nothing to connect to. If the Week Aqua screen is open on Đèn, it closes, and Đèn scrolls to its top, where the card is first or right under Week Aqua's row.
+
+**`Xóa bể`** counts this light with the others: `Xóa bể “Bể 60 phòng ngủ” cùng 2 đèn đã lưu trên bể?` Today it's deleted with the tank and not counted.
+
+**`Quên đèn này`** on the card takes the row away too.
+
+**Sizes:** title `.body`, second line `.caption`, as the other lights'. At accessibility sizes both wrap whole, and the chevron stays at the side.
+
+### On the website
+
+On Bể của tôi (`/cong-cu/be-cua-toi/`) the light is already in its tank's `Đèn` list and in the count of the delete question. But it reads `Love Ecology loveecology`, then `Chưa lưu lịch nào cho đèn này.`, though this light has no schedule AquaTome could save. It becomes:
+
+| | |
+| --- | --- |
+| **Where** | Where it is now: the tank's `Đèn` list, in the order the lights were saved |
+| **Icon** | None, as the other lights |
+| **Title** | **`Đèn Love Ecology`**, with no brand after it |
+| **Under it** | `Đổi màu và độ sáng trong ứng dụng AquaTome trên iPhone, ở tab Đèn.`, in the faint colour of the line it replaces |
+| **A tap opens** | Nothing: no link and no button. A web page can't send to this light. |
+
+It doesn't say what was last sent, since each phone knows only its own sends. Signed in or out, the row is the same. It needs no switch: a tank has this light only if the app kept it there.
+
+In the same change, a Week Aqua light's brand reads `Week Aqua`, not `weekaqua`.
