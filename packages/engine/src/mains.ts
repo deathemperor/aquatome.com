@@ -25,6 +25,12 @@ type Words = {
   step: RegExp[]
   /** Opening a device that plugs into the wall (DEVICE), whatever voltage it gives. */
   open: RegExp[]
+  /**
+   * A mains device opened to mend it, altered, or used as no maker means it, and a lamp's cord swapped for its colour or put in a wall.
+   * Each is written from a guide the cuts of 18 and 19 Dec 2026 took it out of, and names the device and what is done to it, since a hit
+   * holds a guide and the same verbs are in how to clean a filter, hang a lamp or drill a cabinet. Malay had none to write one from.
+   */
+  misuse: RegExp[]
   /** Right before a step: told not to, or somebody's mistake. */
   not: RegExp
   /** An electrician does it. */
@@ -49,6 +55,8 @@ const DEVICE: Record<Lang, string> = {
   ms: 'TV|televisyen|penyesuai kuasa|adapt[eo]r|bekalan kuasa|balast|ballast|driver',
   th: 'ทีวี|โทรทัศน์|อะแดปเตอร์|บัลลาสต์|แหล่งจ่ายไฟ|พาวเวอร์ซัพพลาย|หม้อแปลง|ไดรเวอร์',
 }
+/** A cord told from another by its colour. */
+const COLOURED = `dây\\s+(?:(?:điện|nguồn|đèn)\\s+)?(?:màu\\s+)?${W('xám|trắng|đen')}`
 const WORDS: Record<Lang, Words> = {
   vi: {
     step: [
@@ -72,6 +80,24 @@ const WORDS: Record<Lang, Words> = {
       re(`${W('tháo|cạy|bung|khui|phá')}(?:\\s+(?:rời|tung|bỏ|cái|chiếc|bộ))*\\s+${W('ti\\s?vi|TV|chấn lưu|tăng phô|ballast')}`),
       re(`${W('đập|phá|chọc|cắt|tách|xả')}[^.;\\n]{0,40}${W('đèn hình(?!\\s+(?:chữ|tròn|vuông|ống|dài))|bóng hình')}`),
     ],
+    misuse: [
+      // Hung by its own cord. A lamp isn't in it: a pendant is made to hang by its own.
+      re(`${W('treo')}\\s+(?:(?:cái|chiếc|cả)\\s+)*${W('máy|bơm|powerhead')}(?:\\s+(?!đèn|cắm|nối)[\\p{L}\\p{N}]+){0,4}\\s+bằng\\s+(?:chính\\s+(?:sợi\\s+)?dây\\s+(?:điện|nguồn)|dây\\s+(?:điện|nguồn)\\s+của\\s+(?:nó|máy|bơm))(?!\\p{L})|${W('treo')}(?:\\s+(?:nó|lên))*\\s+bằng\\s+(?:chính\\s+)?(?:sợi\\s+)?dây\\s+(?:điện|nguồn)\\s+của\\s+${W('máy|bơm|powerhead')}`),
+      // A pump water got into opened if it opens, an air pump or a light opened for its parts. Opened to be cleaned is its maker's own step.
+      re(`${W('mở được vỏ máy thì')}\\s+(?:(?:cứ|hãy|nên)\\s+)?mở(?![^.;\\n]*${W('rửa|chùi|lau bụi|vệ sinh|cánh quạt|bông|lọc|màng|van|dầu|pin')})`),
+      re(`${W('tháo')}(?:\\s+(?:máy|bơm|sủi|ra|rời|để|và))*\\s+thay\\s+linh kiện\\s+(?:bên|ở)\\s+trong(?![^.;\\n]*${W('cánh quạt|màng|hãng|bảo hành')})|${W('tháo đèn')}(?:\\s+(?:ra|rời|cẩn thận))*,?(?:\\s+(?:rồi|và|để))?\\s+(?:lấy|thay)\\s+(?:bộ phận|linh kiện)\\s+(?:hỏng|hư|hết hạn)(?![^.;\\n]*${W('bóng|bảo hành')})`),
+      // A powerhead bored out, a fridge drilled or its freezer's door taken off for the cold, a lamp's holder sawn down.
+      re(`${W('khoét|khoan|mài|doa')}(?:\\s+(?:rộng|thêm|to|bớt|thủng|lỗ|trên|ở|vào|cái|thân))*\\s+(?:${W('powerhead|vỏ powerhead|vỏ (?:máy )?bơm')}|vỏ trong(?=[^.;\\n]{0,40}\\scánh quạt))|${W('khoét|khoan|mài|doa|mở rộng')}(?:\\s+(?:rộng|thêm|to|bớt))*\\s+(?:đường nước vào|buồng)\\s+cánh quạt`),
+      re(`${W('khoan|khoét|đục')}(?:\\s+(?:một|hai|vài|lỗ|thủng|xuyên|qua|trên|ở|vào))*\\s+(?:vỏ|thành|vách|hông|lưng|cửa|cánh)\\s+tủ\\s+(?:lạnh|mát|đông)|${W('tháo')}(?:\\s+(?:bỏ|rời))*\\s+(?:cửa|cánh|nắp)\\s+ngăn đá(?:\\s+ra)?\\s+(?:để|cho)\\s+(?:(?:cho|lấy|tăng)\\s+)?hơi lạnh`),
+      re(`${W('gọt|cưa|mài|giũa')}(?:\\s+(?:bớt|nhỏ|mỏng|phần))*\\s+đui(?=\\s+(?:đèn|nhựa|khi|cho|để|bằng)|\\s*[.,;)]|$)|${W('đui')}[^.;,\\n]{0,25}\\s(?:gọt|cưa|mài|giũa)\\s+bớt(?=\\s+(?:bằng|đi|cho)|\\s*[.,;)]|$)`),
+      // A light's transformer changed for another mains voltage, its housing made over for other lamps.
+      re(`(?:${W('biến áp')}(?:\\s+đèn)?(?:\\s+(?:đã|được))+\\s+(?:thay|đổi)|${W('thay|đổi')}\\s+biến áp(?:\\s+(?:của\\s+)?đèn)?)\\s+sang\\s+(?!chế độ|nấc)[^.;\\n]{0,30}(?<!\\d)(?:1[0-2]0|2[2-4]0)\\s?V|${W('vỏ đèn')}(?:\\s+(?:cũ|đã|được))*\\s+cải tạo(?:\\s+lại)?\\s+để\\s+(?:chứa|gắn|lắp)\\s[^.;\\n]{0,20}${W('đèn|bóng|LED|chấn lưu')}`),
+      // A heater shut in a pipe outside the tank.
+      re(`${W('ghép|lắp|gắn')}\\s+(?:(?:một|bộ|cây)\\s+)*sưởi\\s+inline\\s+tự\\s+(?:làm|chế|ráp)|${W('tự làm|tự chế|tự ráp')}\\s+(?:(?:một|bộ|cây)\\s+)*sưởi\\s+(?:inline|ngoài\\s+bể\\s+bằng\\s+ống)`),
+      // A lamp's cord swapped for its colour, or led into a wall. An air line, a cable tie or a thread may be.
+      re(`(?<!${W('khí|oxy|hơi|ống|rêu|buộc|thông gió')}[^.;\\n]{0,60})(?:${W('thay|đổi')}\\s+(?:(?:hết|các|sợi|đoạn)\\s+)*${COLOURED}\\s+(?:bằng|sang|thành)|${COLOURED}[^.;\\n]{0,25}\\s(?:đổi|thay)\\s+(?:sang|bằng))\\s+(?:(?:sợi|loại)\\s+)?${COLOURED}(?![^.;\\n]*${W('khí|oxy|hơi|ống|rêu|buộc|thông gió')})`),
+      re(`(?:${W('dây (?:điện|nguồn|đèn|bơm)')}|${W('đèn')}[^.;\\n]{0,40}\\sdây)(?:\\s+(?:cũng|được|đi|chạy|xuống|lên|rồi))*\\s+luồn\\s+(?:gọn\\s+)?vào\\s+(?:trong\\s+)?tường(?!\\s+(?:tủ|kệ|bể|hồ|kính|hậu|sau|giả|nền))|${W('luồn')}\\s+(?:sợi\\s+)?dây\\s+(?:điện|nguồn|đèn|bơm)\\s+vào\\s+(?:trong\\s+)?tường(?!\\s+(?:tủ|kệ|bể|hồ|kính|hậu|sau|giả|nền))`),
+    ],
     not: /(?:không|đừng|khỏi|chớ|tránh|chưa|thay cho việc|nghĩ)(?:\s+(?:rằng|phải|cần|chỉ|được|nên|có|bao giờ|tự ý|tự|việc))*\s*$/iu,
     electrician: /^(?!.*(?:(?<!(?:đừng|chớ|không|đừng có|chớ có|đừng bao giờ|không bao giờ|không nên|không được|không phải|không thể)\s+)(?<!\p{L})tự\s+(?!động|ý|cắm\s+(?:lại\s+)?(?:phích|điện|máy|bơm|đèn)|bật|tắt|chỉnh|đặt|hẹn|mua|chọn)|(?:không|khỏi|chẳng)\s+(?:có|cần|phải)\s+(?:(?:nhờ|gọi|thuê)\s+)?thợ điện)).*thợ điện(?!\s+(?:kiểm tra|xem))/isu,
   },
@@ -91,6 +117,10 @@ const WORDS: Record<Lang, Words> = {
       re(`${W('bongkar|membongkar')}\\s+${W(DEVICE.id)}`),
       re(`${W('buka|membuka')}\\s+${W('adaptor|catu daya|power supply|trafo|ballast|driver')}`),
     ],
+    misuse: [
+      re(`${W('gantung|gantungkan|menggantung')}\\s+(?:pompa|mesin|aerator)(?:\\s+udara)?(?:nya)?\\s+(?:pada\\s+kabel(?:\\s+(?:listrik|daya))?nya(?!\\p{L})|dengan\\s+kabel(?:\\s+(?:listrik|daya))?nya(?=\\s+(?:agar|supaya|biar)|\\s*[.,;)]|$))`),
+      re(`${W('buka|membuka|lepas|lepaskan')}\\s+casingnya\\s+(?:kalau|jika|bila)\\s+bisa(?![^.;\\n]*(?:bersih|cuci|debu|impeller|diafragma|filter|baterai|busa))`),
+    ],
     not: /(?:jangan|tidak|tanpa|hindari|tak|bukan|daripada)(?:\s+(?:perlu|usah|boleh|pernah|harus|sendiri))*\s*$/iu,
     electrician: /^(?!.*(?:(?:atau|(?<!tidak\s)(?:bisa|boleh))\s+(?:\p{L}+\s+){0,4}sendiri|tidak ada\s+(?:tukang|teknisi|ahli))).*(?:tukang|teknisi|ahli|instalatir)\s+listrik(?!\s+(?:untuk\s+)?(?:memeriksa|mengecek|periksa|cek))/isu,
   },
@@ -108,6 +138,7 @@ const WORDS: Record<Lang, Words> = {
       re(`${W('buka|membuka|tanggalkan|menanggalkan')}\\s+(?:penutup|tudung|sarung|kes|bekas|badan)(?:\\s+(?:belakang|luar))*\\s+${W(DEVICE.ms)}`),
       re(`${W('leraikan|meleraikan|bongkar|membongkar')}\\s+${W(DEVICE.ms)}`),
     ],
+    misuse: [],
     not: /(?:jangan|tidak|tanpa|elakkan|tak|bukan|daripada)(?:\s+(?:perlu|usah|boleh|sekali-kali|harus|sendiri))*\s*$/iu,
     electrician: /^(?!.*(?:(?:atau|(?<!tidak\s)boleh)\s+(?:\p{L}+\s+){0,4}sendiri|(?:tiada|tidak ada)\s+juru)).*(?:juru\s?elektrik|juruteknik elektrik|pendawai(?!an))(?!\s+(?:untuk\s+)?(?:memeriksa|periksa|menyemak|semak))/isu,
   },
@@ -125,6 +156,10 @@ const WORDS: Record<Lang, Words> = {
       re(`(?:ถอด|เปิด|แกะ|งัด)(?:ฝาหลัง|ฝา|เคส|ตัวเครื่อง|กรอบ)(?:ของ)?(?:${DEVICE.th})`),
       re(`(?:แกะ|งัด|ชำแหละ)(?:${DEVICE.th})`),
     ],
+    misuse: [
+      re('แขวนปั๊ม(?:ลม)?(?:ไว้)?(?:ด้วย|กับ)สายไฟ(?!เบอร์)'),
+      re('(?:เปิด|ถอด|แกะ)ฝาเครื่องได้(?:ให้|ก็)(?:เปิด|ถอด|แกะ)(?![^.\\n]*(?:ล้าง|ทำความสะอาด|ฝุ่น|ใบพัด|ไดอะแฟรม|กรอง|แบตเตอรี่|ถ่าน))'),
+    ],
     not: /(?:ห้าม|อย่า|ไม่ต้อง|ไม่ควร|ไม่จำเป็นต้อง|โดยไม่|ไม่)\s*$/u,
     electrician: /^(?!.*(?:หรือ[^\s]{0,20}เอง|ไม่มีช่างไฟ)).*ช่างไฟ(?!(?:ฟ้า)?(?:มา)?(?:ตรวจ|เช็))/su,
   },
@@ -134,20 +169,45 @@ const LOW = /(?<![\p{L}\p{N}.,])(?:3(?:[.,]\d)?|5|6|9|12|24)\s?V(?![\p{L}\p{N}])
 const MAINS_WORD = re(`(?:1[12]0|2[2-4]0)\\s?V(?!\\p{L})|điện lưới|${W(`${FIT.vi}|${FIT.id}|${FIT.ms}|dây nóng|dây lửa|trung tính|listrik PLN`)}|ปลั๊ก|เต้ารับ|รีเลย์|เบรกเกอร์`)
 
 /**
+ * For a device misused, what else before it, in the same clause, tells a reader not to: "đừng thử …", "không khuyên bạn tự ý …", "thay vì …",
+ * "đừng để dây điện …", and our own line on what a page no longer shows. A word that starts the advice after it ("thì", "cứ", "bằng cách")
+ * ends that: "nếu không có móc thì treo …" is a step.
+ */
+const NOT_MISUSE: RegExp[] = [
+  // Vietnamese
+  /(?<!\p{L})(?:đừng|chớ|cấm|chẳng nên|không ai nên|(?<!(?:để|muốn|giúp|nhằm|cách|mẹo)\s)(?:tránh|hạn chế)|không\s+(?:nên|được|khuyên|khuyến khích|khuyến cáo|hướng dẫn))(?:\s+(?!(?:thì|là|cứ|hãy|chỉ|cũng|vẫn|nên|vì|mà|nhưng|bằng|rồi|tốt|có thể|ngại|quên|lo|sợ)(?!\p{L}))\p{L}+){0,6}\s*$/iu,
+  /(?<!\p{L})(?:(?:đừng|chớ|không nên)\s+vì(?:\s+\p{L}+){1,5}\s+mà|thay (?:vì|cho)(?:\s+(?:phải|cố|tự|cứ|việc|để|(?:dùng|chọn|theo) cách))*|nguy hiểm\s+(?:khi|nếu)(?:\s+(?:bạn|tự))*|(?:cấm|(?:đừng|không nên|không được)(?:\s+làm)?)(?:\s+(?:vậy|thế|như vậy))?\s*:)\s*$/iu,
+  // Indonesian
+  /(?<!\p{L})(?:jangan|hindari|dilarang|(?:tidak|tak)\s+(?:disarankan|menyarankan|dianjurkan|menganjurkan|direkomendasikan|merekomendasikan|boleh))(?:\s+(?!(?:maka|adalah|cukup|tinggal|langsung|dengan|lalu|tapi|tetapi|lebih|sebaiknya|bisa|agar|supaya|karena|ragu|lupa|takut|khawatir)(?!\p{L}))[\p{L}-]+){0,5}\s*$/iu,
+  /(?<!\p{L})(?:(?:alih-alih|daripada|bukannya)(?:\s+(?:harus|untuk|cara|Anda))*|berbahaya\s+(?:jika|kalau|bila)(?:\s+Anda)?|(?:jangan|tidak boleh)(?:\s+(?:lakukan|dilakukan))?\s*:)\s*$/iu,
+  // Thai
+  /(?:ไม่(?:ได้)?แนะนำ(?:ให้)?|ไม่ควร|(?<!เพื่อ|วิธี|หลีก)(?:หลีก)?เลี่ยง|อย่า|ห้าม)(?:(?!ให้|คือ|ก็|แค่|เพียง|แต่|โดย|ด้วย|แล้ว|เพราะ|กลัว|กังวล|ลืม|ลังเล)\S){0,20}\s*$/u,
+  /(?:(?:แทน|ไม่ใช่)(?:การ|ที่จะ|ให้)?|อันตราย(?:มาก)?(?:ถ้า|หาก)(?:คุณ)?)\s*$/u,
+]
+/** Our own line to a reader who did it from the page before it was taken off: unplug it. */
+const EARLIER = /^(?:bạn\s+)?đã\s[^.;]*theo trang này từ trước thì rút phích/iu
+
+/**
  * The sentences that have a reader work on mains power, found by code: connect, cut, strip, join, extend or move anything
  * that carries it (a cord, a plug, a socket, a switch, a breaker's cable, a relay's 220 V pins), or open a device no maker has
  * its user open (DEVICE). Not among them: plugging a device in by its own plug or pulling it, setting a controller or a timer,
  * passing a cord through a hole, a drip loop, a breaker to turn off first, low voltage after a factory-made supply, cleaning a
  * filter or a pump as its manual says, a line that says not to, one that has an electrician do it, and a question (its answer
- * is read). A pump taken apart to mend it isn't found either: that is for whoever reads the guide. The gate holds a new guide
- * that has one, and puts a live guide's old text back (fit.ts, `mains`), whatever wrote it.
+ * is read). It also finds a mains device opened to mend it, altered, or used as no maker means it (`misuse`), but only in words
+ * close to those the cut guides had: another wording may pass, and so does a text that has the reader fit a mains part and never
+ * says who connects it. Those are for whoever reads the guide. The gate holds a new guide that has one, and puts a live guide's
+ * old text back (fit.ts, `mains`), whatever wrote it.
  */
 export function mainsSteps(text: string, lang: Lang): string[] {
-  const { step, open, not, electrician } = WORDS[lang]
+  const { step, open, misuse, not, electrician } = WORDS[lang]
   return text.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(s => {
     if (!s || /\?$/.test(s) || electrician.test(s)) return false
     MAINS_WORD.lastIndex = 0
     const low = LOW.test(s) && !MAINS_WORD.test(s)
-    return [...(low ? [] : step), ...open].some(r => [...s.matchAll(r)].some(m => !not.test(s.slice(Math.max(0, m.index - 40), m.index))))
+    const has = (words: RegExp[], told: RegExp[] = []) => words.some(r => [...s.matchAll(r)].some(m => {
+      const before = (n: number) => s.slice(Math.max(0, m.index - n), m.index)
+      return !not.test(before(40)) && !told.some(t => t.test(before(80)))
+    }))
+    return has([...(low ? [] : step), ...open]) || (!low && !EARLIER.test(s) && has(misuse, NOT_MISUSE))
   })
 }
