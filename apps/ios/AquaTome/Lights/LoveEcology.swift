@@ -93,7 +93,11 @@ final class FakeLampAir: LampAir {
   private(set) var starts = 0
   /// The broadcasts stopped by their holder, the same way.
   private(set) var stops = 0
+  /// `-fake-lamp-wait-gated` with `-test-gates`: Bluetooth isn't ready until the test opens `lamp-bluetooth`, so a flow
+  /// can sign out while the first broadcast waits for Bluetooth without racing a slow runner.
+  private static let bluetoothHeld = ProcessInfo.processInfo.arguments.contains("-fake-lamp-wait-gated")
   private var ready = !ProcessInfo.processInfo.arguments.contains("-fake-lamp-waits")
+    && !(ProcessInfo.processInfo.arguments.contains("-fake-lamp-wait-gated") && !TestGate.isOpen("lamp-bluetooth"))
   private var begun = 0
   /// The start not answered yet, by its number: `handed` once Bluetooth has it.
   private var pending: (n: Int, handed: Bool, done: @MainActor (LampAirError?) -> Void)?
@@ -109,10 +113,12 @@ final class FakeLampAir: LampAir {
     let n = starts
     pending = (n, false, done)
     let late = n == 1 ? Self.number("-fake-lamp-late-first") : nil
+    let held = !ready && Self.bluetoothHeld && !TestGate.isOpen("lamp-bluetooth")
     let wait: Double = ready ? (late ?? 0) : max(Self.number("-fake-lamp-waits") ?? 0, late ?? 0)
-    guard wait > 0 else { return begin(n, allowed) }
+    guard held || wait > 0 else { return begin(n, allowed) }
     Task { @MainActor [weak self] in
-      try? await Task.sleep(for: .seconds(wait))
+      if held { try? await TestGate.wait("lamp-bluetooth", or: .zero) }
+      if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
       self?.ready = true
       self?.begin(n, allowed)
     }
@@ -276,6 +282,9 @@ final class LoveEcologyModel {
   /// `lamp-gap`, so a flow can leave the app while one waits however slow its own taps (on 21 Nov GitHub's Mac took 11 s
   /// between two, past the first's three seconds and the gap).
   private static let gapHeld = ProcessInfo.processInfo.arguments.contains("-lamp-gap-held")
+  /// `-lamp-on-air-held` with `-test-gates` in a debug build: a broadcast stays on air past its `airTime` until the
+  /// test opens `lamp-on-air`, so a language switch can take as long as a slow runner needs without racing `airTime`.
+  private static let airHeld = ProcessInfo.processInfo.arguments.contains("-lamp-on-air-held")
   #endif
 
   /// When the one waiting may go: `due`, or a second from now while `-lamp-gap-held` holds it (debug builds).
@@ -570,6 +579,9 @@ final class LoveEcologyModel {
       // Held to its end whatever the screen does: a broadcast left going would go on until the app left the front.
       self.ending = Task {
         try? await Task.sleep(for: Self.airTime)
+        #if DEBUG
+        if Self.airHeld, !TestGate.isOpen("lamp-on-air") { try? await TestGate.wait("lamp-on-air", or: .zero) }
+        #endif
         guard !Task.isCancelled else { return }
         // Gone whole only if the card held the broadcaster to the end: the master button's lamp step takes it, then waits
         // the gap. Cut short, it may have reached the light.
