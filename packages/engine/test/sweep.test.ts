@@ -859,10 +859,30 @@ test('a passage a person found is written as they said, on its page only, once',
   const guide = await json(root, 'content/guides/g/vi.json')
   await writeFile(join(c, 'guides/g/vi.json'), JSON.stringify({ ...guide, body: `<h3>Bể cá cầu vồng nano</h3>${guide.body}`, sections: { 'references:x': '<p>Bể cá cầu vồng nano</p>' } }, null, 2))
   const rows = [{ page: 'guides/g', was: 'Bể cá cầu vồng nano', now: 'Bể cá mắt xanh' }, { page: 'guides/none', was: 'a', now: 'b' }]
-  expect(await kindPassages(c, rows)).toEqual(['guides/g'])
+  expect(await kindPassages(c, rows)).toEqual(['guides/g/vi.json'])
   const t = await json(root, 'content/guides/g/vi.json')
   expect(t.body).toBe(`<h3>Bể cá mắt xanh</h3>${guide.body}`)
   expect(t.sections).toEqual({ 'references:x': '<p>Bể cá cầu vồng nano</p>' })
+  expect(await kindPassages(c, rows)).toEqual([])
+})
+
+// The read of #2004 (18 Dec 2026): three fish pages were mended under a summary that still had the other fish's name.
+test("a passage a person found is mended in a guide's title, chapters and cover too, and in a fish's summary, never in a fish's own names", async () => {
+  const root = await store()
+  const c = join(root, 'content')
+  await mkdir(join(c, 'guides/g'), { recursive: true })
+  await mkdir(join(c, 'species/f'), { recursive: true })
+  await writeFile(join(c, 'guides/g/vi.json'), JSON.stringify(vi('Bể cho cá mã giáp', {}, { body: '<p>Cá.</p>', chapters: ['Mua cá mã giáp'], cover: 'Bể cá mã giáp' }), null, 2))
+  await writeFile(join(c, 'species/f/vi.json'), JSON.stringify(vi('Một cá mã giáp', { 'notes:x': '<p>Nuôi với cá mã giáp.</p>' }, { altNames: ['cá mã giáp'] }), null, 2))
+  // A guide has no summary there: one under its id is a fish's.
+  await writeFile(join(c, 'summaries/g.json'), JSON.stringify({ id: 'g', summary: 'Nuôi cá mã giáp.', mistakes: [] }, null, 2))
+  await writeFile(join(c, 'summaries/f.json'), JSON.stringify({ id: 'f', summary: 'Hợp cá mã giáp.', mistakes: ['Thả cá mã giáp to.'] }, null, 2))
+  const rows = ['guides/g', 'species/f'].map(page => ({ page, was: 'cá mã giáp', now: 'cá barb Odessa' }))
+  expect(await kindPassages(c, rows)).toEqual(['guides/g/vi.json', 'species/f/vi.json', 'summaries/f.json'])
+  expect(await json(root, 'content/guides/g/vi.json')).toMatchObject({ name: 'Bể cho cá barb Odessa', chapters: ['Mua cá barb Odessa'], cover: 'Bể cá barb Odessa' })
+  expect(await json(root, 'content/species/f/vi.json')).toMatchObject({ name: 'Một cá mã giáp', altNames: ['cá mã giáp'], sections: { 'notes:x': '<p>Nuôi với cá barb Odessa.</p>' } })
+  expect(await json(root, 'content/summaries/f.json')).toMatchObject({ summary: 'Hợp cá barb Odessa.', mistakes: ['Thả cá barb Odessa to.'] })
+  expect(await json(root, 'content/summaries/g.json')).toMatchObject({ summary: 'Nuôi cá mã giáp.' })
   expect(await kindPassages(c, rows)).toEqual([])
 })
 
@@ -874,7 +894,7 @@ test('the 20-gallon guide\'s red neon blue-eye is called by its name, in its sen
   await mkdir(join(c, page), { recursive: true })
   const said = (first: string) => `<p>Một số loài được chuộng nhất là ${first} (P. luminatus), mắt xanh đuôi chẻ hay furcata (P. furcatus), mắt xanh đốm (P. gertrudae), cầu vồng Celebes (Marosatherina ladigesi) và cầu vồng vây sợi (Iriatherina werneri).</p>`
   await writeFile(join(c, page, 'vi.json'), JSON.stringify(vi('5 ý tưởng bể 75 lít', {}, { body: said('cầu vồng neon đỏ') }), null, 2))
-  expect(await kindPassages(c)).toEqual([page])
+  expect(await kindPassages(c)).toEqual([`${page}/vi.json`])
   expect((await json(root, `content/${page}/vi.json`)).body).toBe(said('mắt xanh neon đỏ'))
   expect(await kindPassages(c)).toEqual([])
 })

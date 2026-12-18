@@ -5,9 +5,9 @@ import type { z } from 'zod'
 import { shownCard } from './card-facts'
 import { cardShownIn, CardSchema, CardTextSchema, type Card } from './cards'
 import { PHONE_WIDTH, phoneOf, setsCookies, THUMB_WIDTH } from './thumb'
-import { CREDIT_HOLD_FILE, creditHoldPhotoUrls, DEAD_OWED_FILE, DEAD_SCREEN_FILE, deadLooked, reviewedPhotoVersion, expandWholePhotoRejections, isVersionRejection, photoWaitsFor, ownDeadPhotoUrls, publicPhotoVersion, FACES_FILE, GUIDE_LOOKS_FILE, PHOTO_CHECK_FILE, PHOTO_REJECTED_FILE, PHOTO_SUBJECTS_FILE, SECOND_LOOK_RECORD, UNJUDGED_DEAD_LIMIT, UNREAD_FACES_LIMIT, facePhotoStatus, type CreditHoldPhotos, type PhotoScreenEntry } from './photo-screen'
+import { CREDIT_HOLD_FILE, creditHoldPhotoUrls, DEAD_OWED_FILE, DEAD_SCREEN_FILE, deadLooked, expandWholePhotoRejections, reviewedPhotoVersion, isVersionRejection, photoWaitsFor, ownDeadPhotoUrls, publicPhotoVersion, FACES_FILE, guidePhotoRule, guidePhotoWaits, guideUseKey, GUIDE_LOOKS_FILE, GUIDE_UNJUDGED_LIMIT, PHOTO_CHECK_FILE, PHOTO_REJECTED_FILE, PHOTO_SUBJECTS_FILE, SECOND_LOOK_RECORD, UNJUDGED_DEAD_LIMIT, UNREAD_FACES_LIMIT, facePhotoStatus, type CreditHoldPhotos, type PhotoScreenEntry } from './photo-screen'
 import { photoAddressSet } from './photo-address'
-import { photoRejections } from './own-mark'
+import { photoRejections, retainedOwnMark } from './own-mark'
 import { ownerCropFitsPage } from './owner-crops'
 import { generatedApproved, isOwnerCrop, IMAGE_SWITCHES, MARK_RESIDUE_LIMIT, MARK_RESIDUE_VERSION, realPhotosFirst, validImageJudgmentHashes, type ImageSwitches } from './image-policy'
 import { HAND_BOXES } from './hand-boxes'
@@ -252,10 +252,10 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
   // build of the real content needs the record.
   const deadScreen = screen ? await stateRecord<Record<string, unknown>>(root, DEAD_SCREEN_FILE) : undefined
   if (screen && !deadScreen && opts.photoScreen === 'required') throw new Error(`${join(dirname(root), 'engine-state', DEAD_SCREEN_FILE)}: the dead-fish screen's record is missing, so no photo can be shown as judged for a dead fish`)
-  const secondLook = deadScreen || faces ? await stateRecord<Record<string, { why?: string; off?: boolean; look?: { said?: string } }>>(root, SECOND_LOOK_RECORD) : undefined
+  const guideLooks = screen ? await stateRecord<Record<string, unknown>>(root, GUIDE_LOOKS_FILE) : undefined
+  const secondLook = deadScreen || faces || guideLooks ? await stateRecord<Record<string, { why?: string; off?: boolean; look?: { said?: string } }>>(root, SECOND_LOOK_RECORD) : undefined
   const check = deadScreen ? await stateRecord<Record<string, unknown>>(root, PHOTO_CHECK_FILE) : undefined
   const subjects = deadScreen ? await stateRecord<Record<string, unknown>>(root, PHOTO_SUBJECTS_FILE) : undefined
-  const guideLooks = screen ? await stateRecord<Record<string, unknown>>(root, GUIDE_LOOKS_FILE) : undefined
   const rejectedForDead = screen ? photoRejections(
     await expandWholePhotoRejections(root, await stateRecord<Record<string, string>>(root, PHOTO_REJECTED_FILE) ?? {}, screen), screen, reviewedPhotoVersion(secondLook, check, subjects, deadScreen),
   ) : undefined
@@ -275,15 +275,34 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
       if (retryable > UNJUDGED_DEAD_LIMIT) throw new Error(`${lang}: ${retryable} own photos of species and plant pages that no look has judged for a dead fish (${join(dirname(root), 'engine-state', DEAD_SCREEN_FILE)} and the photo check's records). More than ${UNJUDGED_DEAD_LIMIT} is a lost or damaged record, not a run's new photos: not built, rather than publish the pages without them. A faces step (pnpm engine faces) screens them.`)
     }
   }
+  // And on a guide, its own photo or a video section's stock photo the guides' own look hasn't judged (photo-screen.ts
+  // GUIDE_LOOKS_FILE), as its stills wait for theirs (the chief of staff, 22 Nov 2026: the look first). With no record
+  // beside the root none waits for it; the site's build of the real content needs the record.
+  if (screen && !guideLooks && opts.photoScreen === 'required') throw new Error(`${join(dirname(root), 'engine-state', GUIDE_LOOKS_FILE)}: the guides' own look's record is missing, so no guide photo can be shown as looked at`)
+  const guideWaits = guideLooks ? await guidePhotoWaits(root, guideLooks) : undefined
+  if (guideWaits && opts.photoScreen === 'required') {
+    const retryable = [...new Set([...guideWaits.unlooked, ...guideWaits.pendingSubjects])].filter(url => !rejectedForDead?.(url) && !heldForCredit(url)).length
+    console.log(`${lang}: ${retryable} guide photos and stock photos wait, the guides' own look hasn't judged them (${guideWaits.pendingLegacy.size} more show on an older answer)`)
+    if (retryable > GUIDE_UNJUDGED_LIMIT) throw new Error(`${lang}: ${retryable} guide photos and stock photos the guides' own look hasn't judged (${join(dirname(root), 'engine-state', GUIDE_LOOKS_FILE)}). More than ${GUIDE_UNJUDGED_LIMIT} is a lost or damaged record, not a run's new photos: not built, rather than publish the guides without them. A photos run's guide look (pnpm engine guide-photos) judges them.`)
+  }
+  const retainedMark = photoAddressSet(Object.keys(screen ?? {}).filter(url => retainedOwnMark(url, screen?.[url])))
+  const guideRule = guidePhotoRule(guideLooks, secondLook, retainedMark)
+  const guideShows = (id: string, url: string): boolean => {
+    const subject = guideWaits?.subjects.get(id)
+    return guideRule(url, subject, !!subject && guideWaits!.pendingLegacy.has(guideUseKey(id, subject, url)))
+  }
+  // A photo no guide that has it may show, for what names a picture by address alone (`photoWaits`).
+  const heldOnGuides = new Set(guideWaits?.uses.map(([, url]) => url))
+  for (const [id, url] of guideWaits?.uses ?? []) if (guideShows(id, url)) heldOnGuides.delete(url)
   const waitsForScreen = photoWaitsFor({ watermarks: screen, owed, unread, faces, unjudged, lookedForDead, check, subjects, deadScreen, guideLooks, secondLook, rejected: rejectedForDead })
   const waitsFor = (url: string) => heldForCredit(url) || waitsForScreen(url)
   // Every picture a build takes from content asks this: a page's, an album's, a guide's and its video sections', a
   // card's, an equipment guide's. Each one's addresses (its own, its thumb's, its larger copy's) are kept by the answer,
-  // for what names a picture by address alone (the calendar: `photoWaits`).
+  // for what names a picture by address alone (the calendar: `photoWaits`). `passes`: a guide's own question of it.
   const shown = new Set<string>(), waiting = new Set<string>()
-  const screened = (p: { url: string; thumb?: string; large?: { url: string } }): boolean => {
+  const screened = (p: { url: string; thumb?: string; large?: { url: string } }, passes = true): boolean => {
     if (!screen && !heldForCredit(p.url)) return true
-    const waits = waitsFor(p.url)
+    const waits = !passes || waitsFor(p.url)
     for (const u of [p.url, p.thumb, p.large?.url]) if (u) (waits ? waiting : shown).add(u)
     return !waits
   }
@@ -293,10 +312,9 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
   // ("-800") is always its photo's answer.
   const photoWaits = (asked: string): boolean => {
     const address = asked.replace(new RegExp(`-${PHONE_WIDTH}\\.webp$`), '.webp')
-    if (shown.has(address)) return false
-    if (waiting.has(address)) return true
     const photo = address.replace(new RegExp(`-(?:${THUMB_WIDTH}|large)\\.webp$`), '.webp')
-    return waitsFor(photo)
+    if (shown.has(address) || shown.has(photo)) return false
+    return waiting.has(address) || waiting.has(photo) || waitsFor(photo) || heldOnGuides.has(photo)
   }
   const cleanSections = (xs: Section[]) => xs.filter(s => allowed(s.source))
   // Captions written in Vietnamese (galleries, breed photos) are shown in this language from content/captions/<lang>.json;
@@ -324,7 +342,7 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
    */
   // A public build shows no photo from a host that sets third-party cookies: it waits for `pnpm engine mirror-photos`
   // (2026-10-31: 487 Commons photos put on pages straight from Wikimedia failed best practices on every live page).
-  const cleanPhotos = <P extends Photo>(xs: P[], page = '', scientificName = '', album = false, head = false): P[] => realPhotosFirst(xs.flatMap(p => {
+  const cleanPhotos = <P extends Photo>(xs: P[], page = '', scientificName = '', album = false, head = false, passes: (p: Photo) => boolean = () => true): P[] => realPhotosFirst(xs.flatMap(p => {
     if (isOwnerCrop(p)) {
       const valid=ownerCropFitsPage(p, page, scientificName)
       const veto=p.source && sources[p.source]?.permission?.markRemoval?.allowed===false
@@ -339,7 +357,7 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
     return shown ? [shown] : []
   }).filter(p => {
     if (publicBuild && setsCookies(p.url)) return false
-    if (!screened(p)) return false
+    if (!screened(p, passes(p))) return false
     if (p.generated) return images.publishGenerated && generatedUrls.has(p.url) && generatedApproved(p) && !p.altered?.some(a => a.method === 'mark-removal' || a.method === 'mark-crop')
     if (p.altered?.length) {
       if (!images.publishAltered && !isOwnerCrop(p)) return false
@@ -413,10 +431,20 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
   const plants = (await loadKind(root, 'plants', PlantSchema, lang, leaveOutHeld)).map(rememberGenerated)
     .map(p => cleanQuality({ ...p, sections: cleanSections(p.sections), photos: pagePhotos(p.photos) }))
     .filter(p => p.sections.length > 0)
-  const guides = (await loadKind(root, 'guides', GuideSchema, lang, leaveOutHeld))
-    .filter(g => allowed(g.source))
-    // A video's sections show a photo and stills of their own, and a section's photo can lead the guide or a card.
-    .map(g => ({ ...g, photos: cleanPhotos(g.photos), ...(g.video?.figures ? { video: { ...g.video, figures: g.video.figures.map(f => ({ ...f, moments: f.moments.filter(screened), ...(f.photo ? { photo: screened(f.photo) ? boxed(f.photo) : undefined } : {}) })) } } : {}) }))
+  const guidePages = (await loadKind(root, 'guides', GuideSchema, lang, leaveOutHeld)).filter(g => allowed(g.source))
+  const guides = guidePages.map(g => {
+    const guidePhotos = (xs: Photo[]) => cleanPhotos(xs, '', '', false, false, p => guideShows(g.id, p.url))
+    const photos = guidePhotos(g.photos)
+    if (!g.video?.figures) return { ...g, photos }
+    const figures = g.video.figures.map(f => {
+      const version = f.photo && publicPhotoVersion(f.photo, images, f.photo.source ? sources[f.photo.source]?.permission?.markRemoval : undefined)
+      const photo = version && f.photo && (version.url === f.photo.url
+        ? screened(version, guideShows(g.id, version.url)) ? boxed(version) : undefined
+        : guidePhotos([f.photo])[0])
+      return { ...f, moments: f.moments.filter(m => screened(m)), photo }
+    })
+    return { ...g, photos, video: { ...g.video, figures } }
+  })
 
   const changelogPath = join(root, 'changelog.json')
   const changelog = (await exists(changelogPath) ? await readJson(changelogPath, ChangelogSchema) : []).filter(e => allowed(e.source))
