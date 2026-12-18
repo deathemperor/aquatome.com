@@ -139,6 +139,18 @@ final class GlossaryTermTopFlowTests: XCTestCase {
     }
   }
 
+  /// Sục khí's photo is square: the whole of it across the column, as on its web page, not cut to 4:3.
+  func testATermsUprightPhotoIsWhole() {
+    let app = launch()
+    open(app, "suc khi", "Sục khí")
+    let photo = app.descendants(matching: .any)["term-photo"].firstMatch
+    XCTAssertTrue(photo.waitForExistence(timeout: 8), "no photo")
+    let words = photo.staticTexts.firstMatch
+    XCTAssertTrue(words.exists, "no words under the photo")
+    XCTAssertGreaterThanOrEqual(words.frame.minY - photo.frame.minY, photo.frame.width, "a square photo cut")
+    shot(app, "glossary-square-light")
+  }
+
   /// At the largest text the other photos are one across, each the column's width, and the chips wrap in it.
   func testAtTheLargestTextTheOtherPhotosAreOneAcross() {
     let app = launch("-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
