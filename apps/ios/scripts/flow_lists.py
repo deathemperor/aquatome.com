@@ -109,7 +109,8 @@ HANDBOOK_SHOTS = shots('pages', 'video', 'viewer', 'search', 'tools', 'home', 't
 # Every screen of the handbook: its flows, and those that start from a page (a comment posted, a fish put on a tank).
 HANDBOOK_FLOWS = ['HandbookFlowTests', 'FactsCardFlowTests', 'NativePageFlowTests',
                   'OfflineFlowTests', 'ReadingFlowTests', 'ReaderPostFlowTests', 'TankLifeFlowTests', 'FishIdFlowTests',
-                  'VideoFlowTests', 'ChatFlowTests', 'OnePageFlowTests', 'GlossaryTermTopFlowTests', 'GlossaryKindsFlowTests']
+                  'VideoFlowTests', 'ChatFlowTests', 'OnePageFlowTests', 'GlossaryTermTopFlowTests', 'GlossaryKindsFlowTests',
+                  'GlossaryLowerFlowTests']
 HANDBOOK_SCREENS = HANDBOOK_FLOWS + HANDBOOK_SHOTS
 # The handbook's model and the kit's Handbook: its screens, the tanks tab's parts that read it (the tank-mates check,
 # a tank's fish and plants, its guides), and the tank volume and tank-mates tools, which search and a page's links open
@@ -126,7 +127,7 @@ PAGES = ['NativePageFlowTests', 'FactsCardFlowTests', 'ReaderPostFlowTests', 'Re
          'PhotoGridFlowTests', 'TankLifeFlowTests', 'HandbookFlowTests/testAPageOpensInTheApp',
          'TanksFlowTests/testListsATanksFishAndPlantsAndOpensTheirPages', 'VideoFlowTests',
          'TelemetryFlowTests', 'ChatFlowTests', 'GuideTopFlowTests', 'GlossaryTermTopFlowTests', 'GlossaryKindsFlowTests',
-         'V2FlowTests/testAGuideOpensOnItsPhotoAndNameWhileItsPageIsRead', 'GuideEdgeSwipeFlowTests',
+         'GlossaryLowerFlowTests', 'V2FlowTests/testAGuideOpensOnItsPhotoAndNameWhileItsPageIsRead', 'GuideEdgeSwipeFlowTests',
          'V2FlowTests/testNoPageOffersTheWholePageWhereverItsOpenedFrom'] + shots('pages', 'video', 'viewer', 'home', 'tab-bar')
 # The app's icon picker: its flows, and its shots.
 ICONS = ['AppIconFlowTests'] + shots('icons')

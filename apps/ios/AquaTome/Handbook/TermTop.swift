@@ -5,8 +5,9 @@ extension NativePage {
   /// A glossary term's page from its parts (PageDoc.Term), as the Design Lead's drawing has its top
   /// (docs/design/glossary.md §1, items 1–4): its name, its other names and English name close under it, its photo
   /// before its meaning, its other photos two across, the links after its meaning as rows of their own, then the parts to
-  /// jump to, and its kinds as cards (§1.5, TermKinds). The rest as the page drew it before: its text, the terms to see
-  /// next, the pages that use it and its sources. Each part at the web page's address, where a jump lands.
+  /// jump to, its kinds as cards (§1.5, TermKinds) and its text; last, each in a card of its own, the terms to see next,
+  /// the pages that use it and its sources (§1.7 to §1.9, TermLower.swift). Each part at the web page's address, where a
+  /// jump lands.
   static func termPieces(_ doc: PageDoc, _ term: PageDoc.Term) -> [Piece] {
     var out: [Piece] = [.text(styled(doc.title, .pageTitle), look: .title)]
     if let aka = term.aka { out.append(.text(styled(aka, .subheadline, secondary: true), look: .line)) }
@@ -21,13 +22,10 @@ extension NativePage {
       out.append(.kinds(kinds))
     }
     for b in term.body { add(b, to: &out) }
-    if let related = term.related { out.append(.pages(related.title, related.items.map(\.path))) }
-    if let used = term.used {
-      out.append(.text(styled(used.title, .pageHeading), anchor: used.id, look: .heading))
-      for g in used.groups { out.append(.pages(g.title, g.items.map(\.path))) }
-      if let more = used.more { out.append(.link(more)) }
-    }
-    if let refs = term.refs { add(.refs(title: refs.title, id: refs.id, items: refs.items, note: nil), to: &out) }
+    if let related = term.related, !related.items.isEmpty { out += [.cardHead(related.title, id: related.id), .related(related.items)] }
+    if let used = term.used { out += [.cardHead(used.title, id: used.id), .used(used)] }
+    // How many it has, with five or fewer too, where no row says so.
+    if let refs = term.refs { out += [.cardHead("\(refs.title) · \(refs.items.count)", id: refs.id), .refs(refs)] }
     return out
   }
 }
@@ -89,6 +87,8 @@ struct TermPhotos: View {
 /// search for every page that uses it): the whole row answers a tap, 44 points of it or more.
 struct TermLink: View {
   let link: PageDoc.Term.Link
+  /// The room at its sides in a card, a part of the row that answers.
+  var inset: CGFloat = 0
   @Environment(\.openURL) private var openURL
 
   var body: some View {
@@ -98,6 +98,8 @@ struct TermLink: View {
         .font(.body.weight(.semibold))
         .foregroundStyle(.tint)
         .multilineTextAlignment(.leading)
+        .padding(.horizontal, inset)
+        .padding(.vertical, inset > 0 ? 12 : 0)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(.rect)
     }

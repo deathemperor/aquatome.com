@@ -3,11 +3,12 @@ import Foundation
 import Handbook
 
 /// `-glossary-term`: three terms the site lists, each page with its parts (`term`) as the site writes them
-/// (apps/site/src/lib/app-page.ts `termOf`), for GlossaryTermTopFlowTests and GlossaryKindsFlowTests. Nền bể has all of
-/// its top: other names, its English name, its photo and two others (none of them its kinds', each photo shown once), its
-/// meaning, its material's link, three parts to jump to; and five kinds, three with a photo. Artemia has one other
-/// photo, and two kinds, one with a photo. Amoniac has no photo and no kinds, as a term with no picture and one part of
-/// text has.
+/// (apps/site/src/lib/app-page.ts `termOf`), for GlossaryTermTopFlowTests, GlossaryKindsFlowTests and
+/// GlossaryLowerFlowTests. Nền bể has all of its top: other names, its English name, its photo and two others (none of
+/// them its kinds', each photo shown once), its meaning, its material's link, three parts to jump to; five kinds, three
+/// with a photo; and two terms to see next, pages of three kinds that use it and seven sources, five in view. Artemia has
+/// one other photo, and two kinds, one with a photo. Amoniac has no photo and no kinds, as a term with no picture and one
+/// part of text has, and two sources.
 extension HandbookIndex {
   static let fixtureTerms: [Item] = [
     .init(kind: .glossary, name: "Nền bể", path: "/vi/thuat-ngu/nen-be/"),
@@ -48,15 +49,18 @@ extension HandbookIndex {
       {"id":"nham-thach","name":"Nham thạch, sỏi núi lửa","aka":"lava rock","line":"Đá xốp đầy lỗ cỡ 3–12 mm, nhẹ nhưng vẫn chìm.","text":[{"t":"p","c":["Đá xốp, đầy lỗ cho vi sinh bám."]}]}]},
     "body":[{"t":"h","text":"Trong bể của bạn","id":"trong-be-cua-ban"},{"t":"p","c":["Trải dày 5–8 cm ở phía sau, mỏng dần ra phía trước."]},
      {"t":"p","c":["Rửa sỏi và cát trước khi đổ vào bể; phân nền thì không rửa."]}],
+    "related":{"id":"xem-them","title":"Xem thêm","items":[
+      {"path":"/vi/thuat-ngu/amoniac/","name":"Amoniac","line":"Chất thải của cá và thức ăn thừa phân hủy ra, độc với cá ngay ở nồng độ thấp."},
+      {"path":"/vi/thuat-ngu/artemia/","name":"Artemia","line":"Giáp xác nhỏ sống ở nước mặn, ấp từ trứng làm mồi cho cá bột."}]},
     "used":{"id":"dung-trong","title":"Dùng trong 4 trang","groups":[
       {"title":"Hướng dẫn (1)","items":[{"path":"/vi/huong-dan/nuoi-ca-neon/","name":"Nuôi cá neon trong bể nhỏ","sub":"Hướng dẫn"}]},
-      {"title":"Loài cá (2)","items":[{"path":"/vi/ca/ca-neon/","name":"Cá neon","sub":"Paracheirodon innesi"},{"path":"/vi/ca/ca-dia/","name":"Cá đĩa","sub":"Symphysodon aequifasciatus"}]},
+      {"title":"Loài cá (2)","items":[{"path":"/vi/ca/ca-neon/","name":"Cá neon","sub":"Paracheirodon innesi","img":{"src":"https://media.aquatome.com/a/ca-neon-be.webp","w":1200,"h":800,"alt":"Cá neon trong bể"}},{"path":"/vi/ca/ca-dia/","name":"Cá đĩa","sub":"Symphysodon aequifasciatus"}]},
       {"title":"Cây thủy sinh (1)","items":[{"path":"/vi/cay/rotala-do/","name":"Rotala đỏ","sub":"Rotala rotundifolia"}]}],
      "more":{"text":"Tìm mọi trang nhắc đến Nền bể →","href":"/vi/tim-kiem/?q=N%E1%BB%81n%20b%E1%BB%83"}},
     "refs":{"id":"nguon","title":"Nguồn tham khảo","shown":5,"more":"Xem cả 7 nguồn","items":[
-      {"title":"Nguồn 1","url":"https://example.org/nen/1"},{"title":"Nguồn 2","url":"https://example.org/nen/2"},
+      {"title":"Sáu loại nền thủy sinh thông dụng, ưu nhược điểm mỗi loại và cách chọn","url":"https://www.example.org/nen/1"},{"title":"Nguồn 2","url":"https://example.org/nen/2"},
       {"title":"Nguồn 3","url":"https://example.org/nen/3"},{"title":"Nguồn 4","url":"https://example.org/nen/4"},
-      {"title":"Nguồn 5","url":"https://example.org/nen/5"},{"title":"Nguồn 6","url":"https://example.org/nen/6"},
+      {"title":"Nguồn 5","url":"https://example.org/nen/5"},{"title":"Nguồn 6","url":"https://en.example.org/nen/6"},
       {"title":"Nguồn 7","url":"https://example.org/nen/7"}]}},
    "blocks":[{"t":"p","c":["Tên khác: Đáy bể, lớp nền"]},{"t":"p","c":["Tiếng Anh: ",{"text":"Substrate","b":true}]},
     {"t":"p","c":["Lớp vật liệu trải dưới đáy bể: sỏi, cát hay phân nền, nơi cây bám rễ và vi sinh sống."]},
