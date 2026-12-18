@@ -125,15 +125,16 @@ test('a search of the commonest words answers quickly', async ({ page, errors })
     // Its files come with the first try, and a busy runner slows any one of them: the best of the three after it.
     const ms = await page.evaluate(async q => {
       const form = document.querySelector<HTMLFormElement>('[data-search]')!, input = form.querySelector('input')!, status = document.querySelector('[data-status]')!
-      const says = async (s: string) => { while (!status.textContent!.includes(s)) await new Promise(r => setTimeout(r, 5)) }
       const tries: number[] = []
       for (let i = 0; i < 4; i++) {
         input.value = ''; form.requestSubmit()
         while (status.textContent) await new Promise(r => setTimeout(r, 5))
         const t = performance.now()
         input.value = q; form.requestSubmit()
-        await says(`“${q}”`)
+        // Its answer, of any kind: "… kết quả cho …", or that nothing was found or loaded.
+        while (!/kết quả|Không/.test(status.textContent!)) await new Promise(r => setTimeout(r, 5))
         tries.push(Math.round(performance.now() - t))
+        if (!/^\d/.test(status.textContent!)) throw new Error(`"${q}": ${status.textContent}`)
       }
       return tries
     }, q)
