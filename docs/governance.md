@@ -1227,6 +1227,10 @@ The layers above still check the result.
     HTML or entities left in the text; a paragraph repeated; sentences left in English; Vietnamese on Indonesian and
     Thai pages outside the names the site marks; imperial units with no metric figure beside them; a photo caption
     naming another fish; data card figures out of bounds, or a minimum tank shorter than twice the adult fish.
+    A fish page never gives as a need a tank under twice the adult length its card shows, up to 5% short let stand (the
+    chief of staff, 2026-11-16; `tank-fit.ts`). Seriously Fish's line for every long fish, "needs a tank at least 2 m long",
+    goes where it breaks that, in English and every language (the sweep, each cycle). A source's own size by its sides is
+    listed, and a person writes it again as what one source gives, beside the adult's length, and fixes the part.
     Two Vietnamese words written as one ("que thử đa chỉtiêu": a word that reads as two syllables, loanwords such as
     "nitơ" aside) are listed; once a person confirms one, the sweep's wording fixes write it apart on every page. Found
     in a design lab (2026-11-07): that word in the tank-cycling guide, a translation's typo, and the least killifish's
