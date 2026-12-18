@@ -2150,6 +2150,15 @@ test.each([
   expect(t).toHaveProperty('bodyFixed', true)
 })
 
+// The same day: the one other guide that has a reader drill a tank with water in it carries our note, with the note's two sources.
+test('drilling a tank with water in it: both guides carry our note on the drill, the pump and the heater', async () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const note = async (id: string) => (JSON.parse(await readFile(join(root, 'content/guides', id, 'vi.json'), 'utf8')) as Translation).localNote
+  const [drip, drill] = [await note('youtube-oysXCn_kNCQ'), await note('youtube-5k5NAA0K30I')]
+  expect(drip?.html).toContain('chỉ cắm máy khoan vào ổ có chống giật, rút điện máy bơm và cây sưởi trước khi nước rút xuống tới chúng, và đừng cắm hay rút phích khi tay còn ướt.')
+  expect(drip?.refs).toEqual(drill?.refs)
+})
+
 // Lines the engine's reader called a danger to the animals (a 70% water change the day before leaving, ammonia at 1 mg/L "not a
 // big matter", shrimp in with ammonia unread, a phone charger as a 12 V supply), mended by hand on 18 Dec 2026 in every
 // language that had them. A figure comes from the page's own source or table, or it is out.
