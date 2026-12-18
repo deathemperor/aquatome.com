@@ -86,6 +86,13 @@ test('a photo row\'s thumbnail keeps the whole fish: the crop moved onto it, or 
     const b = (await a.boundingBox())!
     expect(Math.abs(b.width / b.height - 4 / 3), 'a thumbnail out of the row\'s shape').toBeLessThan(0.02)
   }
+  // Under the pointer a cropped photo grows a little; a whole one doesn't, as its frame would cut it, nor does its ground.
+  await page.locator('section.strip').evaluate(s => { for (const i of s.querySelectorAll('img')) i.style.transition = 'none' })
+  await thumb('Breed5').hover()
+  await expect(thumb('Breed5').locator('img')).toHaveCSS('transform', 'matrix(1.04, 0, 0, 1.04, 0, 0)')
+  await thumb('Breed4').hover()
+  await expect(long.first()).toHaveCSS('transform', 'none')
+  await expect(long.last()).toHaveCSS('transform', 'matrix(1.25, 0, 0, 1.25, 0, 0)')
   // The ground is no second picture to the checks of what a page shows.
   for (const photo of ['Breed4', 'Breed5', 'Breed6']) await expect(thumb(photo).locator(PICTURE)).toHaveCount(1)
   expect(errors).toEqual([])
