@@ -344,7 +344,7 @@ final class LightFlowTests: XCTestCase {
     let app = launch("-fake-slower")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     XCTAssertTrue(app.buttons["disconnect"].waitForExistence(timeout: 5), "not connecting")
     XCTAssertEqual(app.buttons["disconnect"].label, "Hủy", "already connected: not a disconnect while reading")
@@ -639,7 +639,7 @@ final class LightFlowTests: XCTestCase {
     let app = launch(indonesian: true)
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     expect(app, "notice", contains: "terhubung") // its status read: Đã kết nối
     tap(app, "write")
@@ -1295,7 +1295,8 @@ final class LightFlowTests: XCTestCase {
   private func connect(_ app: XCUIApplication) {
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    // 5 s is one look on GitHub's Macs, begun before the light came (18 Dec).
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     expect(app, "notice", contains: "Đã kết nối")
   }
