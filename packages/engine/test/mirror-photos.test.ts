@@ -264,13 +264,17 @@ test("a guide keeps its served photo while the stored copy it would move to has 
   const mirror = d.media.urlFor(mirrorPlan(source)!.key)
   const guide = 'guides/aquatome-a/entity.json'
   await mkdir(join(r, 'content/guides/aquatome-a'), { recursive: true })
-  await writeFile(join(r, 'content', guide), JSON.stringify({ id: 'aquatome-a', photos: [photo(source)] }))
+  const figures = { figures: [{ photo: photo(source) }] }
+  await writeFile(join(r, 'content', guide), JSON.stringify({ id: 'aquatome-a', photos: [photo(source)], video: figures }))
   await writeFile(join(r, 'content/gallery/astronotus-ocellatus.json'), JSON.stringify({ photos: [photo(mirror)] }))
   const faces = join(r, 'engine-state/_photo-faces.json')
   await writeFile(faces, JSON.stringify({ [source]: 0 }))
 
   await mirrorPhotos(r, d)
-  expect(JSON.parse(await read(r, guide)).photos).toEqual([photo(source)])
+  const kept = JSON.parse(await read(r, guide))
+  expect(kept.photos).toEqual([photo(source)])
+  // The build asks no face reading of a video section's picture: it moves at once.
+  expect(kept.video.figures[0].photo.url).toBe(mirror)
 
   await writeFile(faces, JSON.stringify({ [source]: 0, [mirror]: 0 }))
   await mirrorPhotos(r, d)

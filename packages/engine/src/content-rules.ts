@@ -885,6 +885,26 @@ export function unwellOff(p: Pick<Page, 'kind' | 'captions' | 'album' | 'own' | 
   const kept = picked || shown.some(u => !bad.has(u)) ? undefined : unwell.find(x => x.url === shown.find(u => bad.has(u)))
   return { off: unwell.filter(x => x !== kept && x !== picked), ...(kept ? { kept } : {}), ...(picked ? { picked } : {}) }
 }
+/**
+ * Water set out for mosquitoes to lay in, as fish food: mosquitoes or their larvae, a container and outdoors in two
+ * sentences running (Thai, which ends no sentence with a mark: in one paragraph), or waiting for mosquitoes to come. Words
+ * side by side, not what they say: a line on fish eating the larvae in an outdoor tub is found too.
+ */
+const MOSQUITO: Record<WrittenLang, { larvae: RegExp; container: RegExp; outside: RegExp; wait: RegExp }> = {
+  vi: { larvae: /lo?ăng quăng|bọ gậy|muỗi/iu, container: /(?<!\p{L})(?:xô|chậu|thùng|thau|lu)(?!\p{L})/iu, outside: /ngoài (?:trời|sân|vườn)/iu, wait: /chờ (?:cho )?muỗi/iu },
+  id: { larvae: /jentik|nyamuk/iu, container: /(?<!\p{L})(?:ember|baskom|bak|tong|wadah)(?!\p{L})/iu, outside: /(?:di|ke) luar|halaman/iu, wait: /(?:tunggu|menunggu)(?: sampai)? nyamuk/iu },
+  ms: { larvae: /jentik|nyamuk/iu, container: /(?<!\p{L})(?:baldi|besen|tong|bekas)(?!\p{L})/iu, outside: /(?:di|ke) luar|halaman/iu, wait: /(?:tunggu|menunggu)(?: sehingga)? nyamuk/iu },
+  th: { larvae: /ลูกน้ำ|ยุง/u, container: /ถัง|กะละมัง|อ่าง/u, outside: /กลางแจ้ง|นอกบ้าน|ข้างนอก/u, wait: /รอ(?:ให้)?ยุง/u },
+}
+export function mosquitoWater(text: string, lang: WrittenLang): string[] {
+  const { larvae, container, outside, wait } = MOSQUITO[lang]
+  return !larvae.test(text) ? [] : text.split('\n').flatMap(line => {
+    const said = line.split(/(?<=[.!?])\s+/u)
+    const i = said.findIndex((x, n) => { const two = `${said[n - 1] ?? ''} ${x}`; return wait.test(x) || [larvae, container, outside].every(r => r.test(two)) })
+    return i < 0 ? [] : [said.slice(Math.max(0, i - 1), i + 1).join(' ')]
+  })
+}
+
 /** An ad video's title as a photo's caption ("video of: African Chop"): its poster, taken from an ad player in a source's article. */
 export const isAdPoster = (caption: string) => /^video of:/i.test(caption.trim())
 
@@ -1065,6 +1085,11 @@ export const RULES: Rule[] = [
     id: 'l-number', title: 'A pleco without its L number in its name',
     about: 'A Loricariidae fish with an L or LDA number on record whose name in a language gives none of them (the owner, 2026-11-11: "Pleco must always include L number on name"). The sweep puts the first on record after the name, written "L46" (l-numbers.ts withLNumber), on every language\'s page, so the cards, lists, search and the app read it too. A fish with no number on record is left as it is.',
     check: p => (p.kind !== 'species' || showsLNumber(p.title, p.family, p.lNumber) ? [] : [`"${p.title}" → "${withLNumber(p.title, p.family, p.lNumber)}"`]),
+  },
+  {
+    id: 'mosquito-water', title: 'Water that may be set out for mosquitoes to breed in',
+    about: 'Mosquitoes or their larvae, a container and outdoors said together: a page never tells a reader to set out water for mosquitoes to lay in, as live food (they carry dengue where our readers live; the chief of staff, 2026-11-20). Four guides did until 2026-12-18. Listed, for a person to read: a line on fish that eat the larvae in an outdoor tub is found too, and is fine.',
+    check: p => [...prose(p).map(f => lines(f.html)), ...p.lines.map(l => l.text)].flatMap(t => mosquitoWater(t, p.lang)).map(s => `"${clip(s, 120)}"`),
   },
   {
     id: 'phrasing', title: 'Words hobbyists rarely write',
