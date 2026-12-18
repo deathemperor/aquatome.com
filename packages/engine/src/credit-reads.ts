@@ -120,9 +120,10 @@ export async function applyCreditReads(root: string, step = 'the credit read'): 
   const sl = looks(await readSecondLook(root))
   const content = join(root, 'content')
   const refusals = new Map(Object.entries(credits).flatMap(([url, credit]) =>
-    credit.kind === 'agency' || credit.kind === 'other' ? [[url, `rejected: ${credit.kind} credit ${credit.line ?? ''}`] as const] : []))
+    (credit.kind === 'agency' || credit.kind === 'other') && sl.open(url) ? [[url, `rejected: ${credit.kind} credit ${credit.line ?? ''}`] as const] : []))
   if (!refusals.size) return { removed: [], held: [] }
-  // A selection of different pixels cannot change the publisher's credit. Include an approved crop of the refused original.
+  // A selection of different pixels cannot change the publisher's credit. Include an approved crop of the refused original,
+  // but not of one a person cleared or is still to look at.
   for await (const photo of photoPlacements(content)) {
     const reason = photo.original?.url && refusals.get(photo.original.url)
     if (reason && !refusals.has(photo.url)) refusals.set(photo.url, reason)

@@ -403,11 +403,8 @@ export function photoWaitsFor(r: PhotoWaitRecords): (url: string) => boolean {
     }
     const waitsForFace = directFaces.has(url) || r.unread?.has(url) || (!Object.hasOwn(r.faces ?? {}, url) && faceWaits(url))
     // A mixed check writes the whole-photo watermark reason. Its independent dead/person result still applies
-    // after a shop-mark waiver, pending an applicable review.
-    const review = r.secondLook?.[url] as LookMark | undefined
-    const clearedRefusal = typeof review?.why === 'string' && /^(?:dead|people): /.test(review.why) &&
-      photoLookAnswer(review)?.said === 'clear'
-    const refusedVersion = refusedByCheck.has(url) && !held(url) && !clearedRefusal
+    // after a shop-mark waiver, until a person clears the photo, whatever reason the check wrote.
+    const refusedVersion = refusedByCheck.has(url) && !held(url) && !cleared(url)
     return directWaits.has(url) || (owesLook(url) && !lookedForDead(url)) || waitsForFace || refusedVersion ||
       deadPhotoOff(url, r.deadScreen, r.secondLook, r.rejected, cleared, held, firstOff)
   }
