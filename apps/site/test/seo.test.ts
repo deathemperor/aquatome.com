@@ -238,6 +238,10 @@ test('markdown for agents: every page has index.md — front matter, headings, f
   const neonMd = readFileSync(join(DIST, 'ca', 'ca-neon-vua', 'index.md'), 'utf8')
   expect(neonMd).toMatch(/^\s*-\s+\*\*Không gian:\*\* /m)
   expect(neonMd).not.toContain('![](http')
+  // Its photo row has thumbnails shown whole on their blurred ground (fish-frames.spec.ts): the photo once, with its words.
+  const laHanMd = readFileSync(join(DIST, 'ca', 'ca-la-han', 'index.md'), 'utf8')
+  expect(laHanMd).toMatch(/!\[[^\]]+\]\(https:[^)]*Breed4\.jpg\)/)
+  expect(laHanMd).not.toContain('![](http')
   expect(neonMd).not.toContain('Xem đủ bảng')
   expect(neonMd).not.toContain('Vì sao?')
   expect(neonMd).toContain('## Nguồn')

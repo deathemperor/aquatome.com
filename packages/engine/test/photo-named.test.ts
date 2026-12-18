@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
-import { CF, GENUS, knownNames, namedAs, namedOn, namedOrder, SPECIES, storedTitles, type Named } from '../src/photo-named'
+import { CF, GENUS, knownNames, namedAs, namedOn, namedOrder, SPECIES, storedTitles, titledAs, type Named } from '../src/photo-named'
 
 // The 30 heads on main whose source's words said "sp.", "spp." or "cf." (the chief of staff's rulings, 2026-11-14): each
 // page's scientific name, the photo's address and its caption, as they were.
@@ -232,3 +232,40 @@ test("the source's own description, kept beside our caption from the album step'
   expect(namedAs({ ...photo, sourceCaption: 'Possibly Pseudoplatystoma fasciatum' }, page)).toBe(GENUS)
 })
 
+test("a source page's title says whether it is about the fish it was filed under, its look-alike, or another name of its genus (18 Dec 2026)", () => {
+  const TITLES: [string, string, 0 | 1 | 2, string?][] = [
+    ['Schistura balteata', 'Schistura balteata (Sumo Loach) · Seriously Fish', 0],
+    ['Schistura balteata', 'Schistura cf. balteata (Sumo Loach II) · Seriously Fish', 2],
+    ['Lepidocephalichthys hasselti', "Lepidocephalichthys sp. 'LE1' (Vietnamese Marbled Hog-faced Loach) · Seriously Fish", 2],
+    ['Satanoperca jurupari', 'Satanoperca sp. aff. jurupari "Tapajos" - Aquarium Glaser GmbH', 2],
+    ['Biotoecus opercularis', 'Biotoecus sp. „Tapajos – New“ - Aquarium Glaser GmbH', 2],
+    ['Crenicichla regani', 'Crenicichla sp. "regani-Orinoco" - Aquarium Glaser GmbH', 2],
+    // GBIF counts it as Ctenopoma kingsleyae; Glaser has a page for each.
+    ['Ctenopoma kingsleyae', 'Ctenopoma breviventrale - Aquarium Glaser GmbH', 1],
+    ['Ctenopoma kingsleyae', 'Ctenopoma kingsleyae - Aquarium Glaser GmbH', 0],
+    // An old name, a slip in it, or no Latin name: the same fish.
+    ['Sahyadria denisonii', 'Barbus denisonii - Aquarium Glaser GmbH', 0],
+    ['Sahyadria denisonii', 'Phantastic wild collected Sahyadria denisionii from Karnataka! - Aquarium Glaser GmbH', 0],
+    ['Epalzeorhynchos frenatus', 'Epalzeorhynchos frenatum (Rainbow Shark) · Seriously Fish', 0],
+    ['Danio choprae', 'Danio choprai - Aquarium Glaser GmbH', 0],
+    ['Formosania lacustre', 'Formosania lacustris (Tasseled-mouth Loach) · Seriously Fish', 0],
+    ['Myloplus schomburgkii', 'Myloplus (formerly: Myleus) schomburgkii - Aquarium Glaser GmbH', 0],
+    ['Apistogramma mendezi', 'Apistogramma paucisquamis and A. mendezi - Aquarium Glaser GmbH', 0],
+    ['Nematobrycon palmeri', 'Emperor tetras in show size arrived - Aquarium Glaser GmbH', 0],
+    // Its name beside a form's, or beside the trade name it had.
+    ['Ancistrus patronus', 'Ancistrus patronus and Ancistrus sp. "Rio Tocantins" - Aquarium Glaser GmbH', 0],
+    ['Auchenoglanis biscutatus', 'Auchenoglanis sp. Niger (A. biscutatus) - Aquarium Glaser GmbH', 0],
+    // A trade name that repeats the epithet isn't the fish's Latin name, and doesn't outweigh the "cf.".
+    ['Hypostomus cochliodon', 'Hypostomus cf. cochliodon (Spotted Cochliodon) · Seriously Fish', 2, 'L50'],
+    // The L number on our record: before a look-alike without it, after a page that gives the species plainly.
+    ['Acanthicus hystrix', 'Acanthicus sp. L155 Furo Maguari - Aquarium Glaser GmbH', 1, 'L155'],
+    ['Acanthicus hystrix', 'Acanthicus sp. L155 Furo Maguari - Aquarium Glaser GmbH', 2, 'L200'],
+    ['Squaliforma emarginata', 'Aphanotorulus sp. L11 - Aquarium Glaser GmbH', 1, 'L11, L35, L108, L116'],
+    ['Baryancistrus beggini', 'L 239, Ancistrinae gen. sp. Blue - Aquarium Glaser GmbH', 1, 'L239'],
+    ['Pseudacanthicus leopardus', 'Pseudacanthicus cf. leopardus: L 114 big and small - Aquarium Glaser GmbH', 1, 'L114'],
+    ['Pseudacanthicus leopardus', 'Pseudacanthicus leopardus LDA7 - Aquarium Glaser GmbH', 0, 'L114'],
+    // No copy of the page is kept: nothing is known against it.
+    ['Nematobrycon palmeri', '', 0],
+  ]
+  for (const [sci, title, is, record] of TITLES) expect(titledAs(title, sci, record), `${title} on ${sci}`).toBe(is)
+})
