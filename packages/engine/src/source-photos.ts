@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import sharp from 'sharp'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { DEAD_SCREEN_FILE, deadScreenPhotoUrls, documentPhotos, FACES_FILE, PHOTO_CHECK_FILE, PHOTO_SCREEN_FILE, PHOTO_SUBJECTS_FILE, photoPlacements, type Photo, type SourceId } from '@aq/schema'
+import { DEAD_SCREEN_FILE, deadScreenPhotoUrls, documentPhotos, FACES_FILE, isVersionRejection, PHOTO_CHECK_FILE, PHOTO_SCREEN_FILE, PHOTO_SUBJECTS_FILE, photoPlacements, type Photo, type SourceId } from '@aq/schema'
 import { parse } from 'node-html-parser'
 import { archiveStops } from './archive'
 import { dropEmails, type PageImage } from './outline'
@@ -78,7 +78,10 @@ export function pickSourcePhotos(images: PageImage[], pageUrl: string, names: st
     // A drawing, plate or stamp the source shows ("Liobagrus kingi: line drawing", "Pieter Bleeker's drawing of…"): not a photo of it.
     if (kind === 'subject' && ARTWORK.test(words(`${file(src)} ${img.alt}`))) continue
     if (kind === 'guide' && img.product) continue // a shop's product tile is an ad, not a picture of what the article says
-    const picked: Picked = { ...img, src, minWidth, ...(!img.width ? { probe: true } : {}), ...(newlyEligible(img) ? { extra: true } : {}) }
+    const renditions = img.renditions?.flatMap(value => {
+      try { return [new URL(value, pageUrl).href] } catch { return [] }
+    })
+    const picked: Picked = { ...img, src, ...(renditions?.length ? { renditions } : {}), minWidth, ...(!img.width ? { probe: true } : {}), ...(newlyEligible(img) ? { extra: true } : {}) }
     const key = dedupeKey(src)
     const caption = img.alt.toLowerCase().trim()
     const altKey = caption ? `${picked.extra ? 'extra' : 'normal'}:${caption}` : ''
@@ -88,7 +91,10 @@ export function pickSourcePhotos(images: PageImage[], pageUrl: string, names: st
       const again = [duplicate, ...(duplicate.alternatives ?? [])].find(a => a.src === src)
       const credit = img.credit ?? img.author
       if (!again) (duplicate.alternatives ??= []).push(picked)
-      else if (credit) (again.credits ??= []).push(credit)
+      else {
+        if (credit) (again.credits ??= []).push(credit)
+        if (picked.renditions?.length) again.renditions = [...new Set([...(again.renditions ?? []), ...picked.renditions])]
+      }
       continue
     }
     if (altKey && !img.page && seenAlt.has(altKey)) continue
@@ -180,12 +186,14 @@ export type Take = 'yes' | 'shown' | 'no'
  */
 export const mayTake = (source: SourceId, sourceName: string, deps: CreditTerms & { media: Pick<Media, 'urlFor'>; blocked?: Record<string, string> }, existing: readonly Parameters<typeof deadScreenPhotoUrls>[0][] = []) => (img: Picked): Take => {
   const copies = [img, ...(img.alternatives ?? [])]
-  const urls = copies.map(i => deps.media.urlFor(photoKey(source, i.src)))
-  if (urls.some(u => deps.blocked?.[u])) return 'no'
+  const at = (src: string) => deps.media.urlFor(photoKey(source, src))
+  const own = copies.map(i => at(i.src)), sizes = copies.flatMap(i => (i.renditions ?? []).map(at))
+  // What a look said of one size (dead, people, waiting) is that size's alone: the one we'd take gets its own look.
+  if (own.some(u => deps.blocked?.[u]) || sizes.some(u => deps.blocked?.[u] && !isVersionRejection(deps.blocked[u]))) return 'no'
   const cover = copies.flatMap(i => [i.credit ?? i.author, ...(i.credits ?? [])]).map(c => creditCover(c, sourceName, deps))
   if (cover.includes('never')) return 'no'
   if (!cover.includes('not yet')) return 'yes'
-  return existing.some(p => deadScreenPhotoUrls(p).some(url => urls.includes(url))) ? 'shown' : 'no'
+  return existing.some(p => deadScreenPhotoUrls(p).some(url => own.includes(url) || sizes.includes(url))) ? 'shown' : 'no'
 }
 
 /** A stored photo and the source heading it sat under (guide-sections.ts turns that into the guide's own heading). */
@@ -279,12 +287,13 @@ export async function storeSourcePhotos(
   const line = (img: Picked) => img.author ?? pictureCredit(img.credit, sourceName, deps)
   const take = mayTake(source, sourceName, deps, existing)
   const existingByUrl = new Map(existing.flatMap(p => deadScreenPhotoUrls(p).map(url => [url, p] as const)))
-  const shows = (img: Picked) => existingByUrl.has(deps.media.urlFor(keyFor(img.src)))
+  /** A picture under the addresses the page shows it by, of all its sizes. */
+  const asShown = (img: Picked) => [img.src, ...(img.renditions ?? [])].filter(src => existingByUrl.has(deps.media.urlFor(keyFor(src)))).map(src => ({ ...img, src }))
   // A photo held back is known before any request: none is made for it, nor for a copy the page doesn't show of one it
   // keeps only as it shows it.
   const groups = picked.map(first => {
     const t = take(first), images = [first, ...(first.alternatives ?? [])]
-    return { images: t === 'shown' ? images.filter(shows) : images, done: t === 'no', shown: t === 'shown' }
+    return { images: t === 'shown' ? images.flatMap(asShown) : images, done: t === 'no', shown: t === 'shown' }
   })
   // All normal requests finish first. Fallbacks and newly eligible photos share the extra turn and its budget.
   for (const extraTurn of [false, true]) for (const group of groups) {
