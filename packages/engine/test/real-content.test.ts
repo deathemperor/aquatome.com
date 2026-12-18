@@ -1894,6 +1894,34 @@ test('new fish are quarantined at least four weeks, in every language of the gui
   expect(research.facts.some(f => f.fact.includes('20–40 L'))).toBe(false)
 })
 
+// The chief of staff, 18 Dec 2026: a stranger isn't taught to wire 220 V beside a tank. Two guides did it step by step: the
+// automatic top-off (relay pins named by their place, under photos of a car's 12 V relays, then a first run with the joints
+// bare) and the heater controller (one grey wire was the earth in one line and live in another). Their steps, tests and photos
+// are off, and their power limit, which no source gave. What stays says what the thing does and its parts, and leaves the
+// 220 V side to an electrician, by the diagram on the unit. A person's, so no writer brings the steps back from the film.
+test.each([
+  { id: 'youtube-VdIT8peLndI', unit: 'relay', off: ['4_pin_and_5_pin_-12v_and_24v.jpg', 'Socket_for_automotive_relays.jpg', 'Cross_section_of_a_reed_relay.png'] },
+  { id: 'youtube-OCqPnXpxHTU', unit: 'máy', off: ['USB_power_outlet_with_light_switch,_wiring_visible.jpg', 'Receptacle_tester_demonstration.jpg'] },
+])('$id gives no mains wiring, in words or photos, and leaves the 220 V side to an electrician', async ({ id, unit, off }) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const dir = join(root, 'content/guides', id)
+  const t = JSON.parse(await readFile(join(dir, 'vi.json'), 'utf8')) as Translation
+  const said = [t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a]), t.cover].join('\n')
+  expect(said).not.toMatch(/đấu (?:dây|nối|vào|xong|đúng|sợi)|đấu chung|sợi (?:xám|đen|trắng|nóng|nguội|cắt)|dây (?:nóng|nguội|mát)|\bchân (?:số )?\d|tuốt|băng keo điện|nối dây|cọc|dây nhảy/)
+  expect(said).toContain(`Nhờ thợ điện làm phần 220 V, theo sơ đồ in trên ${unit}.`)
+  expect(said).toContain('Trước khi thò tay vào nước, luôn rút phích cắm.')
+  expect(said).toContain('Rút phích ra và nhờ thợ điện kiểm tra lại phần 220 V rồi hãy dùng tiếp.')
+  expect([t.bodyFixed, t.faqFixed, t.nameFixed]).toEqual([true, true, true])
+  const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>
+  const entity = await readFile(join(dir, 'entity.json'), 'utf8')
+  // Vietnamese is the only language either has, as every guide from a source: one written later is read for these too.
+  for (const f of await readdir(dir)) expect(f === 'entity.json' ? '' : await readFile(join(dir, f), 'utf8'), f).not.toMatch(/\b(?:COM|NO|NC)\b|\d\s?W\b|USD|eBay/)
+  for (const file of off.map(f => `https://commons.wikimedia.org/wiki/File:${f}`)) {
+    expect(entity).not.toContain(file)
+    expect(list[file]?.guides).toEqual([id])
+  }
+})
+
 // The chief of staff, 16 Nov 2026: no email address in any file under content/, in any field, a page's text or a video's
 // title or a photo's credit. The repository is public, and an address belongs to a person. No list of allowed addresses: a
 // list would print them here. A failure names the file and the field, never the address (a key with one is named by its

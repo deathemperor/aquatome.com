@@ -590,7 +590,11 @@ export async function videoGuides(deps: VideoDeps, opts: { playlists?: string[];
         const entity = GuideSchema.parse({
           id, kind: d.kind, source: 'youtube', sourceUrl: watch(vid), html: '', photos: [], updatedAt: now,
           mentions: [...new Set([...(prev.entity?.mentions ?? []), ...await resolveTaxa(contentRoot, taxa ?? [])])],
-          video: { youtubeId: vid, title: m.title, channel: m.channel, channelUrl: m.channelUrl, durationSec: m.durationSec, ...(m.publishedAt ? { publishedAt: m.publishedAt } : {}), chapters: m.chapters, ...(series ? { series: { id: series.id, position } } : {}), thumb: m.thumb, ...(lang !== 'en' ? { lang } : {}), ...(ownTranscript || (unknown && !captions) ? { transcribed: true } : {}), ...(taxa ? { taxa } : {}), ...(gear ? { gear } : {}) },
+          video: { youtubeId: vid, title: m.title, channel: m.channel, channelUrl: m.channelUrl, durationSec: m.durationSec, ...(m.publishedAt ? { publishedAt: m.publishedAt } : {}), chapters: m.chapters, ...(series ? { series: { id: series.id, position } } : {}), thumb: m.thumb, ...(lang !== 'en' ? { lang } : {}), ...(ownTranscript || (unknown && !captions) ? { transcribed: true } : {}), ...(taxa ? { taxa } : {}), ...(gear ? { gear } : {}),
+            // A body fixed by hand keeps its sections' photos and stills too. Picked again, the wiring photos taken off two
+            // guides could come back as others of their kind, or as the film's own frames (the chief of staff, 18 Dec 2026).
+            ...(prev.vi?.bodyFixed && prev.entity?.video?.figures ? { figures: prev.entity.video.figures } : {}),
+          },
       })
       // A title a person picked (nameFixed: the owner's "Duplicated", 2026-11-11) stays through a new version.
       const name = prev.vi?.nameFixed ? prev.vi.name : unescapePlain(d.viTitle).trim()
