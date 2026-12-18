@@ -2022,6 +2022,31 @@ test.each([
   if (file.startsWith('aquatome-')) expect(await readFile(join(root, 'engine-state/topics', `${file.split('/')[0]}.json`), 'utf8')).not.toMatch(/open the case|test it for|hang it by/u)
 })
 
+// 18 Dec 2026 (the chief of staff, after the fresh reader of the build guides): a mains heater run enclosed in a pipe, outside
+// the water its maker has it sit in, is safe only while a pump runs, so neither guide tells how to build one, shows the build
+// or lists its parts. A hanging lamp's bulb holder was sawn and sanded, and a light strip's cord lengthened to hang it.
+test.each([
+  { file: 'youtube-1pUtynNgoYc', says: ['Trang này không hướng dẫn tự làm sưởi ngoài bể. Cây sưởi thì dùng đúng như hãng chỉ dẫn.', 'kể cả clip trên trang này, thì cũng đừng làm theo', 'Rút phích cây sưởi ra, đừng dùng bộ đó nữa.'], never: /khoan|luồn|dán|keo|co nối|cút|nút bịt|<li>|<h3>|\d/iu, heater: true },
+  { file: 'youtube-AdOl8K9Ri4Q', says: ['cũng không hướng dẫn ghép sưởi vào lọc. Cây sưởi thì dùng đúng như hãng chỉ dẫn.', 'kể cả clip trên trang này, thì cũng đừng làm theo', 'Rút phích cây sưởi ra, đừng dùng phần sưởi đó nữa.', '<h3>Nước chạy trong bộ lọc theo thứ tự nào</h3>'], never: /ống sưởi|buồng sưởi|đoạn sưởi|lắp sưởi|gắn sưởi|khoan|luồn|keo|nút bịt/iu, heater: true },
+  { file: 'youtube--kWRT3X_uPE', says: ['đừng cưa hay gọt đui đèn'], never: /cưa nhỏ|gọt đui khi cần|(?<!đừng )cưa |mài đui/u },
+  { file: 'youtube-A-FCn_K1X5g', says: ['Buộc thêm dây treo để nó lơ lửng phía trên'], never: /Nối thêm dây/u },
+])('$file has no reader enclose a mains heater or alter a lamp', async ({ file, says, never, heater }) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const t = JSON.parse(await readFile(join(root, 'content/guides', file, 'vi.json'), 'utf8')) as Translation
+  const said = [t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a])].join('\n')
+  for (const x of says) expect(said).toContain(x)
+  expect(said).not.toMatch(never)
+  expect(t.bodyFixed).toBe(true)
+  if (!heater) return
+  expect(t.summary?.join('\n')).toContain('Cây sưởi thì dùng đúng như hãng chỉ dẫn.')
+  expect([t.nameFixed, t.faqFixed]).toEqual([true, true])
+  // No still of the film on the page, and each one listed so the picture step leaves it off
+  const e = JSON.parse(await readFile(join(root, 'content/guides', file, 'entity.json'), 'utf8')) as GuideEntity
+  expect((e.video?.figures ?? []).flatMap(f => f.moments ?? [])).toEqual([])
+  const off = Object.values(JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[]; seconds?: number[] }>)
+  expect(off.filter(o => o.guides?.includes(file)).length).toBeGreaterThanOrEqual(5)
+})
+
 // The chief of staff, 16 Nov 2026: no email address in any file under content/, in any field, a page's text or a video's
 // title or a photo's credit. The repository is public, and an address belongs to a person. No list of allowed addresses: a
 // list would print them here. A failure names the file and the field, never the address (a key with one is named by its
