@@ -672,18 +672,30 @@ const FOLDS: [string, string, string, string][] = [
 // quotes are off the page in every language, with what was read off them (a "predator" mark and a "big mouth" on a shy
 // 5 cm betta), and each is in the engine's list of source pages kept off a species page (engine-state/_variety-pages.json):
 // the engine never files it under a fish again, and the sweep takes it off if it is.
+// Four more pages had it worse (found 18 Dec): a source's page on a look-alike ("cf.", "sp.") had replaced that same
+// source's own page on the fish, which came back word for word from this repository's history (`back`). And two showed a
+// look-alike beside their own fish: Herichthys carpintis on the Texas cichlid, the catfish C142 on Corydoras kanei.
 // Only these pages are refused: a page of the same shop's that is about the fish is welcome.
-// [fish, source, the other fish's pages, the places only those gave (the origin pages that no longer list the fish)]
-const BW = 'https://bwaquatics.com/products/'
-const WRONG_FISH: [string, string, string[], string[]][] = [
-  ['betta-antoni', 'bwaquatics', [`${BW}betta-antuta-high-quality-wild-betta-fish-lb`, `${BW}betta-antuta-long-buang-f1`, `${BW}betta-antuta-ts`, `${BW}copy-of-betta-antuta-lb-grade-b`], []],
-  ['hemichromis-bimaculatus', 'glaser', ['https://www.aquariumglaser.de/en/25-perchlike-fishes/25c-perchlike-fishes-3-remaining-cichlids-from-africa/hemichromis_cf_cristatus_benue__en/'], ['cameroon', 'benue', 'nigeria']],
+// `urls`: the other fish's pages. `places`: what only those gave (the origin pages that no longer list the fish), while
+// the page has no source but `own`. `back`: the source's own page on the fish is on it again. `name`: the other fish's
+// name, which the Vietnamese page had taken.
+const BW = 'https://bwaquatics.com/products/', GL = 'https://www.aquariumglaser.de/en/', SF = 'https://www.seriouslyfish.com/species/'
+const WRONG_FISH: { fish: string; source: string; urls: string[]; places?: string[]; own?: string[]; back?: true; name?: string }[] = [
+  { fish: 'betta-antoni', source: 'bwaquatics', urls: [`${BW}betta-antuta-high-quality-wild-betta-fish-lb`, `${BW}betta-antuta-long-buang-f1`, `${BW}betta-antuta-ts`, `${BW}copy-of-betta-antuta-lb-grade-b`] },
+  { fish: 'hemichromis-bimaculatus', source: 'glaser', urls: [`${GL}25-perchlike-fishes/25c-perchlike-fishes-3-remaining-cichlids-from-africa/hemichromis_cf_cristatus_benue__en/`], places: ['cameroon', 'benue', 'nigeria'], own: [`${SF}hemichromis-bimaculatus`] },
+  { fish: 'lepidocephalichthys-hasselti', source: 'seriouslyfish', urls: [`${SF}lepidocephalichthys-sp-le1`], places: ['da-nang'], own: [`${SF}lepidocephalichthys-hasselti`], back: true, name: 'Cá chạch lợn Việt Nam' },
+  { fish: 'microrasbora-rubescens', source: 'seriouslyfish', urls: [`${SF}microrasbora-cf-rubescens`], places: ['salween'], own: [`${SF}microrasbora-rubescens`, `${GL}fisharchive/microrasbora-rubescens-2/`], back: true, name: 'Cá rasbora lửa đỏ' },
+  { fish: 'schistura-balteata', source: 'seriouslyfish', urls: [`${SF}schistura-cf-balteata`], places: ['ataran'], own: [`${SF}schistura-balteata`], back: true, name: 'Cá sumo II' },
+  { fish: 'schistura-balteata', source: 'glaser', urls: [`${GL}07-carp-like-fishes-1-loaches/schistura-cf-balteata-4/`] },
+  { fish: 'ctenopoma-kingsleyae', source: 'glaser', urls: [`${GL}25-perchlike-fishes/ctenopoma-breviventrale-2/`], back: true },
+  { fish: 'herichthys-cyanoguttatus', source: 'glaser', urls: [`${GL}25-perchlike-fishes/herichthys-carpinte-2/`, `${GL}25-perchlike-fishes/25e-perchlike-fishes-5-remaining-cichlids-from-south-and-central-america/pearl_cichlids_german_bred_ones_available__en/`] },
+  { fish: 'corydoras-kanei', source: 'glaser', urls: [`${GL}10-catfishes/10a-catfishes-corydoras-co/corydoras_cf_kanei_c142_en/`], places: ['tapajos'], own: [`${SF}hoplisoma-kanei`] },
 ]
 test('no fish page keeps the parts, figures or range of another fish\'s source page', async () => {
   const root = fileURLToPath(new URL('../../../content', import.meta.url))
   const json = <T>(f: string) => JSON.parse(readFileSync(join(root, f), 'utf8')) as T
   const kept = json<Record<string, { species: string; at: string }>>('../engine-state/_variety-pages.json')
-  for (const [fish, source, urls, placesOff] of WRONG_FISH) {
+  for (const { fish, source, urls, places = [], own = [], back, name } of WRONG_FISH) {
     for (const url of urls) expect(kept[url]?.species, `${url} in _variety-pages.json`).toBe(fish)
     const e = json<{
       sections: { source: string; sourceUrl: string }[]; dataCard?: Record<string, { source: string }[]>; photos?: { sourceUrl?: string }[]
@@ -695,9 +707,11 @@ test('no fish page keeps the parts, figures or range of another fish\'s source p
     // dueFields), where the last read is older than the day they came off.
     const traits = json<{ rules?: object; generatedAt: string }>(`traits/${fish}.json`)
     if (traits.generatedAt.slice(0, 10) < kept[urls[0]!]!.at) expect(traits.rules, `traits/${fish}`).toEqual({})
+    if (name) expect(json<Translation>(`species/${fish}/vi.json`).name, fish).not.toBe(name)
+    if (back) expect(e.sections.filter(s => s.source === source).length, `${fish}: ${source}'s own page`).toBeGreaterThan(0)
     // A figure, a quote, a language's part and a place name only their source: the wrong page's while the source gives the
-    // fish no page of its own, the places while no other source than Seriously Fish gives it one.
-    if (e.sections.every(s => s.source === 'seriouslyfish')) expect(e.places.filter(p => placesOff.includes(p)), fish).toEqual([])
+    // fish no page of its own, the places while no new page joins its own.
+    if (e.sections.every(s => own.includes(s.sourceUrl))) expect(e.places.filter(p => places.includes(p)), fish).toEqual([])
     if (e.sections.some(s => s.source === source)) continue
     expect(Object.entries(e.dataCard ?? {}).filter(([, vs]) => vs.some(v => v.source === source)).map(([f]) => f), fish).toEqual([])
     expect([...(e.range?.native?.sources ?? []), ...(e.range?.native?.quotes ?? []).map(q => q.source)].filter(s => s === source), fish).toEqual([])
