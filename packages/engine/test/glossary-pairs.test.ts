@@ -137,3 +137,17 @@ test('another page\'s longer name is no mention of the shorter one, and a pair i
   expect(pairCheck(entry('<h3>Cá betta (Betta splendens)</h3><p>Cá betta (Betta splendens) sống ở ruộng lúa.</p>'), bettas).notes).toEqual([])
   expect(pairCheck(entry('<p>(Betta splendens) sống ở ruộng lúa.</p>'), [{ name: '(Cá xiêm)', scientific: 'Betta splendens' }])).toEqual({ notes: [], pairs: [] })
 })
+
+// The fix-only read of #1958 (18 Dec 2026).
+test('a name after "/" or a dash is read as one after a space: a right pair passes, a wrong one stops', () => {
+  for (const b of ['Người nuôi thả cá trâm/cá neon xanh (Paracheirodon innesi) theo đàn.', 'Một loài nhỏ—cá neon xanh (Paracheirodon innesi)—sống thành đàn.', 'Hai loài: "cá neon xanh (Paracheirodon innesi)".']) expect(pairCheck(entry(`<p>${b}</p>`), PAGES), b).toEqual({ notes: [], pairs: ['Cá neon xanh = Paracheirodon innesi'] })
+  expect(stops('<p>Người nuôi thả cá trâm/cá neon xanh (Neon tetra).</p>')).toBe(1)
+  expect(stops('<p>Người nuôi trồng bèo/cây Vallisneria (Vallisneria) cho mát.</p>')).toBe(1)
+  // "xcá neon xanh" holds no page's name as whole words.
+  expect(stops('<p>Từ xcá neon xanh (Neon tetra) là lỗi gõ.</p>')).toBe(0)
+})
+
+test('a cut genus before a cultivar in a bracket is read whole, and stops', () => {
+  expect(stops('<p>Cây Monte Carlo (M. "Monte Carlo") bò sát nền.</p>')).toBe(1)
+  expect(stops('<p>Bucephalandra lá tròn (B. Round Leaf) mọc chậm.</p>')).toBe(1)
+})

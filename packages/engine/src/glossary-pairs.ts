@@ -50,13 +50,16 @@ const endsWith = (text: string, name: string) => {
 /** A name as whole words anywhere in a text, its first letter in either case. */
 const nameIn = (text: string, name: string) => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(?:${escape(name[0]!.toLowerCase())}|${escape(name[0]!.toUpperCase())})${escape(name.slice(1))}(?![\\p{L}\\p{M}\\p{N}])`, 'u').test(text)
 /**
- * A bracket written as a scientific or an English name is: a capitalised word or a genus's initial, then a lower-case word, a
+ * A bracket written as a scientific or an English name is: a genus's initial, or a capitalised word and a lower-case word, a
  * cultivar's quote, "×" ("Paracheirodon innesi", "P. innesi", "Micranthemum 'Monte Carlo'", "Neon tetra"). Not a gloss in
- * Vietnamese ("con non"), a place ("Rio Negro") or a reading ("pH 6"): the rules read judges what this leaves.
+ * Vietnamese ("con non"), a place ("Rio Negro") or a reading ("pH 6"): the rules read judges what this leaves, two capitalised
+ * words ("Neon Tetra", written as a place is) among it.
  */
-const NAME_LIKE = /^[A-Z][A-Za-z-]*\.?\s+(?:['"‘’“”×]|[a-z]+\.?(?![\p{L}\p{N}]))/u
-/** The last few words before a bracket, to quote. */
-const lead = (text: string) => text.trimEnd().split(/\s+/).slice(-6).join(' ')
+const NAME_LIKE = /^[A-Z]\.\s|^[A-Z][A-Za-z-]*\.?\s+(?:['"‘’“”×]|[a-z]+\.?(?![\p{L}\p{N}]))/u
+/** The entry's words in a note, their own quotation marks written \", so what the note quotes reads back whole (`quotes`). */
+const quoted = (text: string) => `"${text.replace(/["“”]/g, '\\$&')}"`
+/** A bracket and the last few words before it, quoted. */
+const lead = (before: string, inside: string) => quoted(`${before.trimEnd().split(/\s+/).slice(-6).join(' ')} (${inside})`)
 
 export type PairCheck = {
   /** Notes for the rewrite: a pair that isn't the page's name and its scientific name exactly stops (rule 6); a mention before its pair, a pair written again and one a page's name makes needless are advice (rule 16). */
@@ -86,11 +89,13 @@ export function pairCheck(e: { definition: string; body: string }, pages: Specie
     const k = ownName(p).toLowerCase()
     byName.set(k, [...(byName.get(k) ?? []), p])
   }
-  // The pages whose name a text ends with, in any case, the longest name only ("Cây Vallisneria", not "Vallisneria").
+  // The pages whose name a text ends with, in any case, as whole words (as endsWith: after a space, "/" or a dash), the
+  // longest name only ("Cây Vallisneria", not "Vallisneria").
+  const longestName = Math.max(0, ...[...byName.keys()].map(k => k.length))
   const named = (before: string): SpeciesPage[] => {
-    const words = before.trimEnd().split(/\s+/)
-    for (let n = Math.min(words.length, 10); n >= 1; n--) {
-      const ps = byName.get(words.slice(-n).join(' ').replace(/^[^\p{L}\p{N}]+/u, '').toLowerCase())
+    const t = before.trimEnd().toLowerCase()
+    for (let i = Math.max(0, t.length - longestName); i < t.length; i++) {
+      const ps = /[\p{L}\p{M}\p{N}]$/u.test(t.slice(0, i)) ? undefined : byName.get(t.slice(i))
       if (ps) return ps
     }
     return []
@@ -109,7 +114,7 @@ export function pairCheck(e: { definition: string; body: string }, pages: Specie
           // A page that stores a genus alone: the genus after a group's words is the group's, not that page's.
           if (!inside.includes(' ') && !longest.length) continue
           const n = ownName(exact[0]!)
-          notes.push(`Rule 6: "${lead(before)} (${inside})": the site's page for ${inside} is named "${n}": ${latinNamed(exact[0]!) ? `write "${n}", with no brackets: the name holds its scientific name` : `write "${n} (${inside})" at its first mention, then "${n}" alone`}.`)
+          notes.push(`Rule 6: ${lead(before, inside)}: the site's page for ${inside} is named "${n}": ${latinNamed(exact[0]!) ? `write "${n}", with no brackets: the name holds its scientific name` : `write "${n} (${inside})" at its first mention, then "${n}" alone`}.`)
           continue
         }
         // A heading takes no pair, so one there is no first mention.
@@ -124,7 +129,7 @@ export function pairCheck(e: { definition: string; body: string }, pages: Specie
       if (!p || latinNamed(p) || longest.some(q => q.name.toLowerCase().startsWith(`${ownName(q)} (${inside})`.toLowerCase()))) continue
       // Two names in one bracket are no pair: the rules read's.
       if (/,|\svà\s/u.test(inside)) continue
-      if (NAME_LIKE.test(inside) || inside.toLowerCase() === p.scientific.toLowerCase()) notes.push(`Rule 6: "${lead(before)} (${inside})": the page "${ownName(p)}" stores its scientific name as "${p.scientific}": write "${ownName(p)} (${p.scientific})", the scientific name exactly as the page stores it.`)
+      if (NAME_LIKE.test(inside) || inside.toLowerCase() === p.scientific.toLowerCase()) notes.push(`Rule 6: ${lead(before, inside)}: the page "${ownName(p)}" stores its scientific name as "${p.scientific}": write "${ownName(p)} (${p.scientific})", the scientific name exactly as the page stores it.`)
     }
   })
   for (const [p, f] of first) {
@@ -136,7 +141,7 @@ export function pairCheck(e: { definition: string; body: string }, pages: Specie
     // In a sentence before it, or earlier in its own (the pair's own name taken off the end).
     const own = f.text.slice(0, f.offset).trimEnd().slice(0, -n.length)
     const earlier = list.slice(0, f.at).find(s => !s.head && !pass(s.text) && mentions(s.text))?.text ?? (mentions(own) ? f.text : undefined)
-    if (earlier) notes.push(`Rule 16: "${n}" stands in "${earlier}" before "${n} (${p.scientific})": write the pair at its first mention outside headings, and "${n}" alone after it.`)
+    if (earlier) notes.push(`Rule 16: "${n}" stands in ${quoted(earlier)} before "${n} (${p.scientific})": write the pair at its first mention outside headings, and "${n}" alone after it.`)
   }
   const pairs = [...first.keys()].filter(p => bySci.get(p.scientific)!.length === 1 && byName.get(ownName(p).toLowerCase())!.length === 1).map(p => `${ownName(p)} = ${p.scientific}`)
   return { notes, pairs }
