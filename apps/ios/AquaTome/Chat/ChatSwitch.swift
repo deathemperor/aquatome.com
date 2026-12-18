@@ -27,6 +27,8 @@ final class ChatSwitch {
   @ObservationIgnored private let switcher: Switcher
   @ObservationIgnored private let command: DeviceCommand
   @ObservationIgnored private let holds: @MainActor @Sendable () -> Bool
+  /// Whether the app went to the background since the command was confirmed.
+  @ObservationIgnored private var left = false
 
   /// Nil when the reader's own records don't hold it: no card then.
   init?(_ offer: Chat.Offer, switcher: Switcher, account: AccountModel) {
@@ -50,10 +52,15 @@ final class ChatSwitch {
     guard step == .offered else { return }
     guard holds() else { return step = .gone }
     step = .sending
+    let leaving = NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+      MainActor.assumeIsolated { self?.left = true }
+    }
+    defer { NotificationCenter.default.removeObserver(leaving) }
     if !command.isLamp { await switcher.plugs.refresh() }
     let (result, mayHaveSent) = await switcher.send(command, holds: holds)
     switch result {
-    case .done: step = command.isLamp ? .sent : .done
+    // iOS stops a broadcast as the app goes to the background: the lamp may not have heard it whole.
+    case .done: step = !command.isLamp ? .done : left ? .noAnswer : .sent
     case .failed where mayHaveSent: step = .noAnswer
     case .failed(let why): step = holds() ? .notSent(why) : .gone
     }

@@ -1301,10 +1301,11 @@ final class ChatFlowTests: XCTestCase {
     XCTAssertEqual(fanIsOn(app), "1", "the fan the chat said it switched is off")
   }
 
-  /// A CO2 plug that never confirms, and a lamp's command cut as it began: either may have arrived, and neither is called
-  /// done nor offered again.
+  /// A CO2 plug that never confirms, a lamp's command cut as it began, and one the app was left during (iOS stops the
+  /// broadcast then): each may have arrived, and none is called done nor offered again.
   func testASwitchNotKnownToHaveArrivedSaysSo() {
-    let app = switchChat([offer("co2", 2, "switch_2", on: false), offer("lamp", 4, on: true)], "-fake-lamp-cuts", "1")
+    let app = switchChat([offer("co2", 2, "switch_2", on: false), offer("lamp", 4, on: true), offer("lamp", 4, on: false)],
+                         "-fake-lamp-cuts", "1", "-lamp-command", "30")
     let confirm = app.buttons["chat-switch-confirm"], line = app.staticTexts.matching(identifier: "chat-switch-line")
     askForSwitch(app, 1)
     XCTAssertTrue(card(app, says: "Tắt CO₂?"), "no card")
@@ -1324,6 +1325,16 @@ final class ChatFlowTests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Bể 60 phòng ngủ · Đèn Love Ecology"].exists, "it doesn't say which lamp")
     XCTAssertFalse(confirm.exists, "a second send is offered")
     attachShot(app, "chat-switch-lamp-unknown-light")
+
+    askForSwitch(app, 3)
+    XCTAssertTrue(card(app, says: "Tắt đèn bể?"), "no card")
+    reveal(app, confirm)
+    confirm.tap()
+    XCTAssertTrue(soon(confirm.label == "Đang gửi…", timeout: 5), "it doesn't say it's being sent")
+    XCUIDevice.shared.press(.home)
+    XCTAssertTrue(soon([.runningBackground, .runningBackgroundSuspended].contains(app.state), timeout: 30), "still in front")
+    app.activate()
+    XCTAssertTrue(card(app, says: "Chưa rõ đèn đã nhận lệnh chưa", timeout: 60), "left while it was sent, and the card doesn't say it isn't known")
     let open = app.buttons.matching(identifier: "chat-switch-open")
     reveal(app, open.element(boundBy: open.count - 1))
     open.element(boundBy: open.count - 1).tap()
@@ -1333,7 +1344,7 @@ final class ChatFlowTests: XCTestCase {
   /// The lamp hears one broadcast at a time: two of the chat's confirmed together and a colour tapped on Đèn meanwhile
   /// each go whole, in turn. Side by side, one's end cut the next short, and all three were called sent.
   func testTheLampsCommandsGoOneAtATime() {
-    let app = switchChat([offer("lamp", 4, on: false), offer("lamp", 4, on: true)], "-lamp-on-air", "10")
+    let app = switchChat([offer("lamp", 4, on: false), offer("lamp", 4, on: true)], "-lamp-command", "10")
     askForSwitch(app, 1)
     askForSwitch(app, 2)
     XCTAssertTrue(card(app, says: "Bật đèn bể?"), "no card")
