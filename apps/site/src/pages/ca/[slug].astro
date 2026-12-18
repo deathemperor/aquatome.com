@@ -15,6 +15,7 @@ import KeyFacts from '../../components/KeyFacts.astro'
 import Companions from '../../components/Companions.astro'
 import JumpChips from '../../components/JumpChips.astro'
 import { speciesParts } from '../../lib/species-page'
+import { sectionParts } from '../../lib/section-parts'
 import GuideLinks from '../../components/GuideLinks.astro'
 import RedirectNote from '../../components/RedirectNote.astro'
 import BackToTop from '../../components/BackToTop.astro'
@@ -22,6 +23,7 @@ import VideoGuideGrid from '../../components/VideoGuideGrid.astro'
 import GalleryStrip from '../../components/GalleryStrip.astro'
 import BreedList from '../../components/BreedList.astro'
 import { getContent } from '../../lib/content'
+import { lastChanged, pageDateFiles } from '../../lib/page-dates'
 import { creditsFor, VIDEO_CARDS } from '../../lib/credits'
 import { shareImage } from '../../lib/gallery'
 import { matePhoto } from '../../lib/companions'
@@ -43,12 +45,23 @@ const c = await getContent(lang)
 // The fish list's name at the head of the trail: a crab's, a shrimp's or a snail's page isn't under "Loài cá" (the owner,
 // 15 Nov: the fiddler crab's page).
 const list = t(isFish(s) ? 'Loài cá' : 'Loài')
+// What the page shows, chosen in page order (lib/species-page.ts, which the app's copy reads too).
+const { country, firstSource, researched, card, sources, summary, gallery, strip, more, figures, vn, kit, videos, breeds, breedPhotos, mates, showMates, tool, text, jumps, guides, videoGuides, videoPhotos } = await speciesParts(lang, c, s)
+const section = sectionParts(lang, c, {
+  sections: text.sections, t: text.t, self: `species:${s.id}`,
+  selfNames: [s.scientificName, s.t.name, ...s.t.altNames],
+  figures: figures.map(photo => ({ photo })), card: s.dataCard,
+  range: { id: s.id, name: s.t.name, range: s.range }, refs: s.refs,
+}, { figuresAfterCare: true })
+const description = speciesDescription(lang, s.t.name, s.scientificName, s.dataCard, isFish(s))
 const jsonld = [
   articleLd(Astro.site!, lang, Astro.url.pathname, {
     headline: s.t.name,
     alternativeHeadline: sciBeside(s.t.name, s.scientificName) ? s.scientificName : undefined,
-    datePublished: firstPublished(c.changelog, lang, 'species', s.id), dateModified: s.updatedAt, image: shareImage(s.photos),
+    description,
+    datePublished: firstPublished(c.changelog, lang, 'species', s.id), dateModified: lastChanged(c.pageDates, pageDateFiles('species', s.id, lang)), image: shareImage(s.photos),
     about: taxonLd(s.scientificName, s.t.name, s.t.altNames),
+    citation: section.refs.map(r => r.url),
   }),
   breadcrumbLd(Astro.site!, lang, [
     ['/vi/ca/', list],
@@ -56,20 +69,18 @@ const jsonld = [
     [Astro.url.pathname, s.t.name],
   ]),
 ]
-// What the page shows, chosen in page order (lib/species-page.ts, which the app's copy reads too).
-const { country, firstSource, researched, card, sources, summary, gallery, strip, more, figures, vn, kit, videos, breeds, breedPhotos, mates, showMates, tool, text, jumps, guides, videoGuides, videoPhotos } = await speciesParts(lang, c, s)
 // The shop's tank row says the minimum tank the data card gives.
 const tank = resolveDataCard(s.dataCard.tankCm ?? [], 'tankCm')?.value
 const alternates = await alternatesOf('species', s.id)
 ---
-<Base title={speciesTitle(lang, s.t.name, s.scientificName)} description={speciesDescription(lang, s.t.name, s.scientificName, s.dataCard, isFish(s))} image={shareImage(s.photos)} noindex={!s.t.quality.indexable} jsonld={jsonld} alternates={alternates} credits={creditsFor([...figures, ...strip, ...more, ...breedPhotos, ...(showMates ? [...mates.good, ...mates.avoid].map(m => matePhoto(m.s)) : []), ...videoPhotos.slice(0, VIDEO_CARDS)].map(p => p ?? undefined))}>
+<Base title={speciesTitle(lang, s.t.name, s.scientificName)} description={description} image={shareImage(s.photos)} noindex={!s.t.quality.indexable} jsonld={jsonld} alternates={alternates} credits={creditsFor([...figures, ...strip, ...more, ...breedPhotos, ...(showMates ? [...mates.good, ...mates.avoid].map(m => matePhoto(m.s)) : []), ...videoPhotos.slice(0, VIDEO_CARDS)].map(p => p ?? undefined))}>
   <Nav slot="header" />
   <nav class="wrap crumb" aria-label={t('Đường dẫn')}>
     <a href="/vi/ca/">{list}</a> / <a href={taxonHref(s, 2)}>{s.family}</a> / <a href={taxonHref(s, 3)} class="sci">{s.genus}</a>
   </nav>
   {/* Answer first, in reading order (a screen reader's too): the name and the four facts a reader decides by, the full
-      card folded under them on a phone, the summary, the photo and a row of the gallery's thumbnails; then the care
-      text. A computer shows the photo column beside them, the card open. */}
+      card folded under them on a phone, the photo and a row of the gallery's thumbnails (on a phone's first screen: the
+      Design Lead, 17 Nov), the summary; then the care text. A computer shows the photo column beside them, the card open. */}
   <header class:list={['wrap top', s.photos.length === 0 && 'bare']}>
     <div class="id">
       <p class="where">{s.family}{country && <>, <a href={`/vi/nguon-goc/${country.parent}/${country.id}/`}>{country.t.name}</a></>}</p>
@@ -92,18 +103,18 @@ const alternates = await alternatesOf('species', s.id)
         ? <p class="srcline">{t('AquaTome tổng hợp từ')} <a href="#nguon">{t('{n} nguồn', { n: researched })}</a> {t('rồi tự viết')}.</p>
         : <p class="srcline">{t('Dịch và tổng hợp từ {sources}. Cập nhật {date}.', { sources: [...new Set(s.sections.map(x => c.sources[x.source]?.name ?? x.source))].join(', '), date: s.updatedAt })}</p>)}
     </div>
-    {vn && summary && <QuickSummary summary={summary} inside />}
     {s.photos.length > 0 && (
       <div class="side">
         <div class="photo" id="anh"><PhotoGallery photos={s.photos} alt={nameAndSci(s.t.name, s.scientificName)} fish phone /></div>
         {gallery.length > 0 && <GalleryStrip photos={gallery} shown={strip} more={more} name={s.t.name} column />}
       </div>
     )}
+    {vn && summary && <QuickSummary summary={summary} inside />}
   </header>
   <JumpChips items={jumps} />
 
   {/* The quick facts and buying advice fold on a phone so the first care question is within three screens. */}
-  <Sections sections={text.sections} t={text.t} self={`species:${s.id}`} selfNames={[s.scientificName, s.t.name, ...s.t.altNames]} figures={figures.map(photo => ({ photo }))} figuresAfterCare card={s.dataCard} range={{ id: s.id, name: s.t.name, range: s.range }} refs={s.refs} fold={['quickFacts', 'beforeYouBuy']}>
+  <Sections parts={section} fold={['quickFacts', 'beforeYouBuy']}>
     {vn && <VnClimate slot="waterConditions" card={s.dataCard} />}
     {showMates ? <Companions slot="behaviour" {...mates} tool={tool} /> : <p slot="behaviour" class="srcline mates-tool"><a href={tool}>{t('Kiểm tra nuôi chung với loài khác →')}</a></p>}
   </Sections>
@@ -125,7 +136,7 @@ const alternates = await alternatesOf('species', s.id)
   .crumb { font-size: 0.85rem; color: var(--c-ink-faint); padding-top: var(--space-4); }
   .crumb a { color: var(--c-ink-soft); }
   /* Computer: the photo column on the left (the photo, then the gallery's thumbnails), name, card and summary on the right.
-     Phone: one column in reading order: name and key facts, the card folded, the summary, the photo and its thumbnails. */
+     Phone: one column in reading order: name and key facts, the card folded, the photo and its thumbnails, the summary. */
   .top { display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: auto auto 1fr; grid-template-areas: 'photo id' 'photo facts' 'photo qs'; column-gap: var(--space-6); padding-block: var(--space-4) var(--space-6); align-items: start; }
   .top.bare { grid-template-columns: minmax(0, 40rem); grid-template-areas: 'id' 'facts' 'qs'; }
   .id { grid-area: id; }
@@ -172,14 +183,16 @@ const alternates = await alternatesOf('species', s.id)
   @media (max-width: 860px) {
     /* minmax(0, …): nothing in the column (a long word, the summary's list) can widen it past the screen. */
     .top { grid-template-columns: minmax(0, 1fr); }
-    .top { grid-template-rows: none; grid-template-areas: 'id' 'facts' 'qs' 'photo' 'strip'; }
+    .top { grid-template-rows: none; grid-template-areas: 'id' 'facts' 'photo' 'strip' 'qs'; }
     .side { display: contents; }
     .side > :global(.strip) { grid-area: strip; }
     .facts { margin-top: 0; }
     .full[open] > summary { margin-bottom: var(--space-2); }
     /* The sources' line goes with the card: shown when it is. */
     .facts:has(> .full:not([open])) > .srcline { display: none; }
-    .top > :global(.qs) { margin-top: var(--space-3); }
-    .photo { margin-top: var(--space-5); }
+    /* The gaps follow the order: the card's row to the photo as it was to the summary, the photo to the summary as it was
+       the other way round. */
+    .photo { margin-top: var(--space-3); }
+    .top > :global(.qs) { margin-top: var(--space-5); }
   }
 </style>

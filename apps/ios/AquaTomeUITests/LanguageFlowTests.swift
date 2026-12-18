@@ -26,11 +26,13 @@ final class LanguageFlowTests: XCTestCase {
   /// then Tiếng Việt again. None comes back on any tab (v2 hands Hôm nay's open post to Khám phá when it goes, but not for
   /// a language). Đèn's stack is the lights' own, above the redraw: it stayed open (Codex, 21 Nov).
   func testAPickedLanguageShowsAtOnceOnV2() {
-    let app = launch(.v2, "-plan", "-today", "2026-11-13")
+    let app = launch(.v2, "-plan", "-today", "2026-11-15", "-seed-tanks", "litres")
     let card = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(card.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     card.tap()
-    XCTAssertTrue(app.buttons["v2-close-post"].firstMatch.waitForExistence(timeout: 5), "Hôm nay's post didn't open")
+    XCTAssertTrue(app.descendants(matching: .any)["v2-species"].waitForExistence(timeout: 5), "Hôm nay's post didn't open")
+    XCTAssertTrue(app.pageBack.waitForExistence(timeout: 5), "the post has no close button")
+    app.toTanksFromAPost()
     app.openTab("Khám phá")
     let neon = fish(app, Self.vi.fish)
     XCTAssertTrue(neon.waitForExistence(timeout: 10), "no Cá neon on Khám phá")
@@ -45,12 +47,12 @@ final class LanguageFlowTests: XCTestCase {
     app.openTab("ไฟ")
     XCTAssertFalse(app.buttons["wa-scan"].waitForExistence(timeout: 3), "Week Aqua's screen is still open on Đèn")
     app.openTab("วันนี้")
-    XCTAssertFalse(app.buttons["v2-close-post"].firstMatch.exists, "Hôm nay's post is still open")
+    XCTAssertTrue(card.waitForExistence(timeout: 5), "Hôm nay's post is still open")
+    XCTAssertFalse(app.pageBack.exists, "Hôm nay isn't at its first screen")
     app.openTab("สำรวจ")
     XCTAssertTrue(fish(app, Self.th.fish).waitForExistence(timeout: 10), "Khám phá's fish aren't in Thai")
     XCTAssertFalse(fish(app, Self.vi.fish).exists, "a Vietnamese name on Khám phá in Thai")
     XCTAssertFalse(app.buttons["v2-add"].exists, "the page opened before is still there")
-    XCTAssertFalse(app.buttons["v2-close-post"].firstMatch.exists, "Hôm nay's post moved to Khám phá")
     XCTAssertFalse(app.pageBack.exists, "Khám phá isn't at its first screen")
 
     pick(app, "Tiếng Việt", Self.vi, tab: "Khám phá")
@@ -236,32 +238,34 @@ final class LanguageFlowTests: XCTestCase {
     XCTAssertEqual(element(app, "notice").label, today, "not today's colour's notice after the switch")
   }
 
-  /// The Love Ecology light's colour on air (40 s here, `-lamp-on-air`) as a language is picked: the card after the switch
-  /// is the same, its sends kept, and red ends at its time, as without the switch. As the card's own, its model was drawn
-  /// again with the tabs: the new one knew nothing of red (its sends empty), though the old one still ended it (Codex,
-  /// 21 Nov: the stops alone held without the fix).
+  /// The Love Ecology light's colour on air (held past `airTime` by `-lamp-on-air-held` + `-test-gates` until the test
+  /// opens `lamp-on-air`) as a language is picked: the card after the switch is the same, its sends kept, and red ends
+  /// once the gate opens, however slow the switch. As the card's own, its model was drawn again with the tabs: the new
+  /// one knew nothing of red (its sends empty), though the old one still ended it (Codex, 21 Nov: the stops alone held
+  /// without the fix).
   func testTheLampsColourOnAirEndsAtItsTimeAcrossASwitch() {
-    let onAir: TimeInterval = 40
-    let app = launch(.v2, "-fake-accounts", "on", "-reset-fake-server", "-fake-owner", "ui-apple", "-lamp-on-air", "\(Int(onAir))")
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch(.v2, "-fake-accounts", "on", "-reset-fake-server", "-fake-owner", "ui-apple",
+                     "-lamp-on-air-held", "-test-gates", gates.path)
     app.openAccount()
     app.signInWithStandInApple()
     app.openTab("Đèn")
     tap(app, "lamp-red")
-    let red = Date()
-    XCTAssertTrue(waitFor { self.element(app, "lamp-starts").label == "1" }, "red never went on air")
+    XCTAssertTrue(waitFor(timeout: 30) { self.element(app, "lamp-starts").label == "1" }, "red never went on air")
     app.openAccount()
     pickInSheet(app, "ภาษาไทย")
-    XCTAssertTrue(app.navigationBars[Self.th.sheet].waitForExistence(timeout: 5), "the sheet isn't in Thai")
-    let picked = Date().timeIntervalSince(red)
-    XCTAssertLessThan(picked, onAir, "Thai picked \(Int(picked)) s after red went on air, past its \(Int(onAir)) s: this proves nothing")
+    XCTAssertTrue(app.navigationBars[Self.th.sheet].waitForExistence(timeout: 15), "the sheet isn't in Thai")
     app.closeAccount()
     // The card's own record of what it sent, by model: a new card's is empty.
-    let sends = element(app, "lamp-sent").label
+    let sent = element(app, "lamp-sent")
+    XCTAssertTrue(sent.waitForExistence(timeout: 15), "lamp-sent missing after closing Account")
+    let sends = sent.label
     XCTAssertTrue(sends.hasPrefix("red@"), "the card after the switch isn't the one that sent red: its sends read \"\(sends)\"")
     XCTAssertEqual(element(app, "lamp-stops").label, "0", "red stopped at the switch, before its time")
-    // Past red's time on air: stopped once, then.
-    _ = XCTWaiter.wait(for: [XCTestExpectation(description: "red's time passes")], timeout: max(0, onAir + 5 - Date().timeIntervalSince(red)))
-    XCTAssertEqual(element(app, "lamp-stops").label, "1", "red still on air past its time, after the switch")
+    // Open the on-air gate: red ends once, then.
+    gates.open("lamp-on-air")
+    XCTAssertTrue(waitFor(timeout: 30) { self.element(app, "lamp-stops").label == "1" }, "red still on air past its time, after the switch")
   }
 
   /// The sheet and a tab's first screen in each language at the largest text, Thai and Malay among them: shots kept with
@@ -317,9 +321,11 @@ final class LanguageFlowTests: XCTestCase {
   }
 
   /// "Ngôn ngữ" set from its menu in the open sheet: the item whose name starts so ("Theo máy" has the phone's language
-  /// under it).
+  /// under it). The row is scrolled clear of the sheet's foot first, not only until it reads as hittable: at the largest
+  /// text, after Malay, one swipe left it at 812.7 under a list that ends at 812, hittable to XCUITest, so the tap landed
+  /// at 843 below the list and no menu opened (main's nightly run, 22 Nov).
   private func pickInSheet(_ app: XCUIApplication, _ name: String) {
-    tap(app, "language")
+    scrolledTo(app, "language").tap()
     let item = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
     XCTAssertTrue(item.waitForExistence(timeout: 5), "no \(name) in the menu")
     item.tap()
@@ -397,13 +403,13 @@ final class LanguageFlowTests: XCTestCase {
     tank.tap()
   }
 
-  private func waitFor(_ done: @escaping () -> Bool) -> Bool {
-    let until = Date().addingTimeInterval(10)
+  private func waitFor(timeout: TimeInterval = 10, _ done: @escaping () -> Bool) -> Bool {
+    let until = Date().addingTimeInterval(timeout)
     while Date() < until {
       if done() { return true }
       RunLoop.current.run(until: Date().addingTimeInterval(0.25))
     }
-    return false
+    return done()
   }
 
   private func shot(_ name: String) {

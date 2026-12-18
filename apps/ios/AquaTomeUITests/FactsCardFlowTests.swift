@@ -59,10 +59,11 @@ final class FactsCardFlowTests: XCTestCase {
   }
 
   /// A lifespan of one figure (min = max), in months: one number, written as the site writes it ("3,5 năm"). Here over
-  /// its web page (the fixed pages have none of its own), as a row.
+  /// its web page, with the fixture advertising native documents only for guides.
   func testALifespanOfOneFigureShowsOneNumber() {
-    let app = launch()
+    let app = launch(more: "-pages-count", "1")
     open(app, "Ca ngua van")
+    XCTAssertTrue(app.descendants(matching: .any)["page"].waitForExistence(timeout: 5), "not the web page")
     let row = app.descendants(matching: .any)["facts-card"]
     XCTAssertTrue(row.waitForExistence(timeout: 5), "no facts row")
     let facts = row.descendants(matching: .any).matching(identifier: "fact").allElementsBoundByIndex.map { $0.label }

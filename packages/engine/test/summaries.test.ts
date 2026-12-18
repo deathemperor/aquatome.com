@@ -85,6 +85,22 @@ test('reference lists (years, page numbers) are not the page saying a number', a
   expect(checkNumbers(draft('Mô tả năm 2005, cá đàn hiền lành.'), cardOf(neon), pageText(neon))).toEqual(['the number "2005" is in neither the page text nor the data card'])
 })
 
+test('a part another source speaks for (content/one-voice.json) is not read as the page: its figures are the ones the page stopped giving', async () => {
+  const root = await content()
+  const at = (await loadAll({ root, lang: 'vi', publicBuild: false })).species.find(s => new Set(s.sections.filter(x => x.key === 'waterConditions').map(x => x.source)).size > 1)!
+  const [one, other] = at.sections.filter(x => x.key === 'waterConditions').map(x => x.source)
+  const file = join(root, 'species', at.id, 'vi.json')
+  const vi = JSON.parse(await readFile(file, 'utf8'))
+  vi.sections[`waterConditions:${other}`] = '<p>Nhiệt độ: 11–13 °C</p>'
+  await writeFile(file, JSON.stringify(vi, null, 2))
+  const read = async () => (await loadAll({ root, lang: 'vi', publicBuild: false })).species.find(s => s.id === at.id)!
+  expect(profile(await read())).toContain('11–13')
+  await writeFile(join(root, 'one-voice.json'), JSON.stringify({ [at.id]: { waterConditions: one } }))
+  const s = await read()
+  expect(profile(s)).not.toContain('11–13')
+  expect(pageText(s)).not.toContain('11–13')
+})
+
 test('the prompt shows the card as the page does, Vietnamese decimals', () => {
   expect(cardBlock(card)).toContain('- pH: 4,6–6,2')
   expect(cardBlock(card)).toContain('- Kích thước trưởng thành: 3,5 cm')

@@ -9,6 +9,7 @@ import UIKit
 struct AccountView: View {
   @Environment(AccountModel.self) private var account
   @Environment(AppLanguageNow.self) private var language
+  @Environment(HandbookModel.self) private var handbook
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
@@ -37,6 +38,10 @@ struct AccountView: View {
         ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() }.accessibilityIdentifier("account-done") }
       }
       .ownerDashboard()
+      .navigationDestination(for: HandbookIndex.Item.self) { item in
+        PageView(item: item, url: handbook.url(item))
+      }
+      .navigationDestination(for: ChatRoute.self) { ChatView(route: $0) }
       // Not reached at launch (no network then): asked again each time the sheet opens.
       .task { if account.state == .unknown { await account.refresh() } }
       .onAppear { account.sheetOpened() }
@@ -90,9 +95,7 @@ struct Tile: View {
 /// which opens their shelf on the Tìm tab, where pages open.
 private struct AppSection: View {
   @Environment(HandbookModel.self) private var handbook
-  @Environment(AccountModel.self) private var account
   @Environment(\.openScreen) private var openScreen
-  @AppStorage(TabBarGlass.key) private var tabBarGlass = true
 
   /// "Ngôn ngữ" as kept.
   @State private var language = AppLanguage.stored
@@ -105,13 +108,6 @@ private struct AppSection: View {
       .accessibilityIdentifier("app-icon-row")
       AppearanceRow()
       LanguageRow(choice: $language)
-      // The owner's trial (TabBarGlass): their words alone, so not in the strings file.
-      if #available(iOS 26, *), account.owner.isOwner == true, account.user != nil {
-        Toggle(isOn: $tabBarGlass) {
-          Label { Text(verbatim: "Thanh tab kiểu App Store (thử)") } icon: { Tile(symbol: "dock.rectangle", color: .indigo) }
-        }
-        .accessibilityIdentifier("tab-bar-glass-switch")
-      }
       let kept = handbook.keptItems.count
       if kept > 0 {
         Button { openScreen(.kept) } label: {

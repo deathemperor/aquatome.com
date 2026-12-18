@@ -81,6 +81,9 @@ export function pageCredits(images: PageImage[], page: string, source: SourceId,
     const key = dedupeKey(src), p = pictures.get(key) ?? { srcs: [], credits: [] }
     pictures.set(key, p)
     p.srcs.push(src)
+    for (const rendition of img.renditions ?? []) {
+      try { p.srcs.push(new URL(rendition, page).href) } catch { continue }
+    }
     const credit = img.credit ?? img.author
     if (credit) p.credits.push(credit)
   }
@@ -89,7 +92,11 @@ export function pageCredits(images: PageImage[], page: string, source: SourceId,
     const lines = p.credits.map(c => ({ c: c.trim(), k: creditReadKind(c, sourceName, terms) })).sort((a, b) => RANK[b.k] - RANK[a.k])
     const top = lines[0]
     const record: PhotoCredit = { page, kind: top?.k ?? 'none', ...(top && top.k !== 'none' ? { line: sha(top.c) } : {}), at }
-    for (const src of p.srcs) out[media.urlFor(photoKey(source, src))] = record
+    for (const src of p.srcs) {
+      const address = media.urlFor(photoKey(source, src))
+      const prior = out[address]
+      if (!prior || RANK[record.kind] >= RANK[prior.kind]) out[address] = record
+    }
   }
   return out
 }
@@ -113,9 +120,10 @@ export async function applyCreditReads(root: string, step = 'the credit read'): 
   const sl = looks(await readSecondLook(root))
   const content = join(root, 'content')
   const refusals = new Map(Object.entries(credits).flatMap(([url, credit]) =>
-    credit.kind === 'agency' || credit.kind === 'other' ? [[url, `rejected: ${credit.kind} credit ${credit.line ?? ''}`] as const] : []))
+    (credit.kind === 'agency' || credit.kind === 'other') && !sl.clearedPhoto(url) ? [[url, `rejected: ${credit.kind} credit ${credit.line ?? ''}`] as const] : []))
   if (!refusals.size) return { removed: [], held: [] }
-  // A selection of different pixels cannot change the publisher's credit. Include an approved crop of the refused original.
+  // A selection of different pixels cannot change the publisher's credit. Include an approved crop of the refused original,
+  // but not of one a person cleared.
   for await (const photo of photoPlacements(content)) {
     const reason = photo.original?.url && refusals.get(photo.original.url)
     if (reason && !refusals.has(photo.url)) refusals.set(photo.url, reason)

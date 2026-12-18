@@ -124,6 +124,8 @@ export const NOT_ITS: Readonly<Record<string, readonly { name: string; of: strin
   // The chief of staff, 17 Nov: BW Aquatics' "Betta Antuta" sale pages, filed under Betta antoni, are a fish of the
   // unimaculata group (Seriously Fish puts antoni in the akarensis group, with a page of its own for Betta sp. 'Antuta').
   'Betta antoni': of("Betta sp. 'Antuta' (no page)", 'Betta Antuta LB', 'Betta antuta'),
+  // 18 Dec: Glaser's page for H. cf. cristatus 'Benue', filed under the jewel cichlid, says "all red cichlids" of the group.
+  'Hemichromis bimaculatus': of("Hemichromis cf. cristatus 'Benue' (no page)", 'Red cichlid'),
 }
 
 /**

@@ -84,9 +84,11 @@ export async function mirrorPhotos(root: string, d: MirrorDeps, o: { limit?: num
     }
   }
   const rejected = caches.get(join(root, 'engine-state', '_photo-rejected.json'))
+  const faces = caches.get(join(root, 'engine-state', '_photo-faces.json'))
   let photoWaits: ReturnType<typeof readPhotoWaits> | undefined
   for (const [file, { raw, data }] of docs) {
     const own = ['species', 'plants'].some(kind => file.startsWith(join(root, 'content', kind) + '/'))
+    const guidePhotos = file.startsWith(join(root, 'content/guides') + '/') ? (data as { photos?: Photo[] }).photos ?? [] : []
     let changed = false
     for (const p of photosIn(data)) {
       const plan = mirrorPlan(p.url)
@@ -126,7 +128,10 @@ export async function mirrorPhotos(root: string, d: MirrorDeps, o: { limit?: num
         const refusals = [rejected?.[p.url], rejected?.[stored.url]]
         if (refusals.some(reason => typeof reason === 'string' && isVersionRejection(reason))) continue
         const waits = await (photoWaits ??= readPhotoWaits(root))
-        if (!waits(p.url) && waits(stored.url, own)) continue
+        // The build hides a guide's own photo with no face reading, and a fish's or a plant's with no dead look either.
+        // The faces step doesn't read a copy only an album shows, so the source stays until something else has it read.
+        const unread = guidePhotos.includes(p) && !!faces && !Object.hasOwn(faces, stored.url)
+        if (!waits(p.url) && (unread || waits(stored.url, own))) continue
       }
       moved.push([p.url, stored.url])
       Object.assign(p, { url: stored.url, thumb: stored.thumb, width: stored.width, height: stored.height })

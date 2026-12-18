@@ -39,7 +39,7 @@ final class TankVolumeFlowTests: XCTestCase {
     let heater = app.links["Cần sưởi bao nhiêu W cho bể này →"]
     show(app, heater)
     heater.tap()
-    XCTAssertTrue(app.webViews.staticTexts["/vi/cong-cu/?l=60&w=30&h=36"].waitForExistence(timeout: 15), "not the heater calculator for this box")
+    XCTAssertTrue(app.webViews.staticTexts["/vi/cong-cu/?l=60&w=30&h=36#suoi"].waitForExistence(timeout: 15), "not the heater calculator for this box")
   }
 
   func testAShapesLitresAreTheSites() {
@@ -265,9 +265,11 @@ final class TankVolumeFlowTests: XCTestCase {
 private extension XCUIElement {
   /// Its number replaced: picked whole by a double tap, as where a tap leaves the cursor varies, then typed over.
   func clearAndType(_ text: String) {
-    tap()
+    // LabeledContent's field spans the row, but the value or prompt is at its trailing edge.
+    let valuePoint = coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: -8, dy: 0))
+    valuePoint.tap()
     if let old = value as? String, !old.isEmpty, old != placeholderValue {
-      doubleTap()
+      valuePoint.doubleTap()
       typeText(XCUIKeyboardKey.delete.rawValue)
     }
     typeText(text)

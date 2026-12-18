@@ -111,6 +111,11 @@ export async function screenDead(root: string, d: DeadScreenDeps, o: { limit: nu
     : reviewed
   const isListed = photoRejections(await expandWholePhotoRejections(content, photoRejected, watermarkCache), watermarkCache, separateVersion)
   const initialClears = photoClears(initialLooks)
+  // A photo that passed the check before and is held as a page's last one stays, on that page and in the albums, until a
+  // person answers (last-photo.ts). The page queue keeps it by the same rule.
+  const passedCheck = photoVersionAddressSet(o.albums ? await readPassedBefore(root) : [])
+  const onHold = looks(initialLooks)
+  const keptByHold = (url: string) => (onHold.waiting(url) || onHold.held(url)) && passedCheck(url)
   const lookedBefore = deadLooked({ screen: cache, check, subjects, secondLook: initialLooks })
   // `firstOff`: a page's last photo the hold doesn't keep, its first verdict on a photo that never passed the check (last-photo.ts).
   const report = { sheets: 0, judged: 0, dead: [] as string[], pendingTakeOffs: 0, albumBatches: [] as { id: string; urls: string[] }[], held: [] as string[], firstOff: [] as string[], failed: [] as string[], left: 0, stopped: '' }
@@ -119,6 +124,7 @@ export async function screenDead(root: string, d: DeadScreenDeps, o: { limit: nu
   const receipts: Record<string, TakeOffReceipt> = o.albums ? await albumReceipts(root) : {}
   const applied = new Map<string, string>()
   const deferred = new Set<string>()
+  const defer = (url: string) => { if (!deferred.has(url)) { deferred.add(url); report.pendingTakeOffs++ } }
   const reportDead = (url: string, note: string) => {
     const line = `${url}: ${note}`
     if (o.albums) applied.set(url, line)
@@ -160,10 +166,8 @@ export async function screenDead(root: string, d: DeadScreenDeps, o: { limit: nu
       const record = review?.[1]
       const waiting = entry?.startsWith('waiting:')
       const cached = !cleared(url) && (pendingReceipt(url) || (completedDeadVerdict(cache[url]) ? cache[url]?.dead : !hasOwnAlbumDecision(url) && cachedDead(url)))
-      if (waiting && !cleared(url) && !agreement && !record && cached && !deferred.has(url)) {
-        deferred.add(url)
-        report.pendingTakeOffs++
-      }
+      if (waiting && !cleared(url) && !agreement && !record && cached) defer(url)
+      if (cached && !entry && !agreement && keptByHold(url)) { defer(url); return undefined }
       if (entry?.startsWith('dead:') || (waiting && record && !cleared(url) && ((record.off && record.why.startsWith('dead:')) || cached)) ||
           (!entry && cached) || agreement || (pendingReceipt(url) && !waiting && !cleared(url))) {
         return { key: url, url, files: [], rejection: entry, agreement }
@@ -311,11 +315,11 @@ export async function screenDead(root: string, d: DeadScreenDeps, o: { limit: nu
   // a second look (last-photo.ts); one the second look cleared stays too.
   const secondLook = initialLooks
   // A hold on another reason doesn't keep a photo that never passed from this, its first verdict (photo-check.ts spared).
-  const passed = photoVersionAddressSet(!o.albums && off.some(x => !x.video) ? await readPassedBefore(root) : [])
-  const sl = looks(secondLook, passed)
+  const passed = o.albums ? passedCheck : photoVersionAddressSet(off.some(x => !x.video) ? await readPassedBefore(root) : [])
+  const sl = looks(secondLook, o.albums ? undefined : passed)
   const clearedAlbum = photoClears(secondLook)
   const going = new Set(off.filter(x => !x.video && (o.albums
-    ? !!x.agreement || x.rejection?.startsWith('dead:') || !clearedAlbum(x.url)
+    ? !!x.agreement || x.rejection?.startsWith('dead:') || (!clearedAlbum(x.url) && !keptByHold(x.url))
     : !sl.clearedPhoto(x.url) && !sl.pendingOff(x.url) && (sl.open(x.url) || ((sl.waiting(x.url) || sl.held(x.url)) && !passed(x.url))))).map(x => x.url))
   // Photos already listed never-again leave every page anyway (the sweep), so they count as going.
   const last = new Map<string, string[]>()
@@ -392,13 +396,13 @@ export async function screenDead(root: string, d: DeadScreenDeps, o: { limit: nu
     const note = cache[it.key]?.note ?? (it.rejection ? compactRejection(it.rejection) : '')
     const why = it.agreement?.[1] ?? it.rejection ?? `dead: ${note} (the dead-fish screen)`
     if (!it.video && (!going.has(it.url) || heldByAddress(it.url))) {
+      if (o.albums && keptByHold(it.url)) defer(it.url)
       if (held.has(it.url)) { holding.set(it.url, { why, pages: held.get(it.url)! }); report.held.push(`${it.key}: ${held.get(it.url)!.join(', ')}`) }
       continue
     }
     const reviewUrl = it.agreement || it.rejection?.startsWith('dead:') ? undefined : albumHold(it.url)
     if (reviewUrl && !canCapture) {
-      report.pendingTakeOffs++
-      deferred.add(it.url)
+      defer(it.url)
       report.failed.push(`${it.key}: take-off waits for its recovery capture`)
       continue
     }

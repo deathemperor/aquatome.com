@@ -24,7 +24,7 @@ const first = ch.guides.slice(0, PAGE)
 const covers = takeEach(pagePictures(c), ch.guides.length > PAGE ? first : ch.guides, g => guideImages(c, g))
 const base = `/vi/video/kenh/${ch.slug}/`
 ---
-<Browse title={t('Video của {name}', { name: ch.name })} heading={t('Video của {name}', { name: ch.name })} crumbs={[['/vi/video/', t('Video')]]}
+<Browse title={t('Video của {name}', { name: ch.name })} heading={t('Video của {name}', { name: ch.name })} crumbs={[['/vi/video/', t('Video')]]} structuredBreadcrumb
   intro={t('Bài hướng dẫn AquaTome viết từ video của kênh {name}, kèm video gốc.', { name: ch.name })}
   noindex={!ch.guides.some(g => g.t.quality.indexable)} credits={creditsFor(covers.map(p => p ?? undefined))} creditsLater={ch.guides.length > PAGE}>
   <p class="meta"><a href={ch.url} rel="noopener">{t('Kênh {name} trên YouTube', { name: ch.name })}</a></p>

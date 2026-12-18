@@ -107,6 +107,16 @@ const NUM = String.raw`(\d+(?:[.,]\d+)?)`
 const TO = String.raw`\s*(?:–|—|-|−|~|to|đến|tới|sampai|hingga|ถึง)\s*`
 const DEG = String.raw`\s*(?:°\s*C|℃|độ\s*C|องศาเซลเซียส)`
 const GH = String.raw`\s*°?\s*d?GH\b`
+/** From "pH" to its figure, in one statement: never past a sentence's end or the name of another figure ("pH trung tính, độ cứng 6–8"). The word alone, not the start of "phải" or "phù hợp". */
+const PH = String.raw`(?<!\p{Script=Latin})pH(?!\p{Script=Latin})(?:(?!cứng|hardness|kekerasan|kesadahan|กระด้าง|[GK]H(?!\p{L})|nhiệt|temp|suhu|อุณหภูมิ)[^0-9.;]){0,25}?`
+/** A limit on one side is no figure of its own ("pH dưới 8", "pH above 7"). */
+const LIMIT = String.raw`(?<!(?:dưới|trên|quá|tối đa|tối thiểu|below|above|under|over|than|up to|at least|bawah|atas|dari|maksimal|minimal|กว่า|เกิน)\s*)`
+/**
+ * A pH has no unit, so a figure with one ("6–8 dGH", "8 °C") is another figure's; nor is it cut short of its own digits. A
+ * "GH" or "KH" with its own figure after it is the next line's name ("pH 4,0–6,0 GH ≤ 3 °d"), and one that a letter follows
+ * is a word's start ("pH 6–8 không").
+ */
+const NO_UNIT = String.raw`(?![.,]?\d)(?!\s*(?:°|℃|độ\s*C(?!\p{L})|d?[GK]H(?!\p{L})(?![^0-9.,;()]{0,15}\d)|dH(?!\p{L})|ppm|[µμ]S|cm\b|mm\b|%))`
 /** "×" between a tank's sides ("60 × 30 cm", "60x30 cm"), and not after one: the 30 there is no length of its own. */
 const BY = String.raw`\s*(?:×|\*|x(?=\s*\d))`
 const NOT_SIDE = String.raw`(?<!(?:×|\*|\dx|\d\sx)\s*)(?<![\d.,])`
@@ -122,7 +132,7 @@ export function states(html: string, field: DataCardField, value: Figure): boole
   const hasPair = (re: RegExp) => pairs(t, re).some(([a, b]) => same(a, lo) && same(b, hi))
   switch (field) {
     case 'tempC': return hasPair(new RegExp(`${NUM}(?:${DEG})?${TO}${NUM}${DEG}`, 'gi')) || (lo === hi && hasPair(new RegExp(`${NUM}${DEG}`, 'gi')))
-    case 'ph': return hasPair(new RegExp(String.raw`pH[^0-9]{0,25}?${NUM}${TO}${NUM}`, 'gi'))
+    case 'ph': return hasPair(new RegExp(`${PH}${NUM}${TO}${NUM}${NO_UNIT}`, 'giu')) || (lo === hi && hasPair(new RegExp(`${PH}${LIMIT}${NUM}${NO_UNIT}(?!${TO}\\d)`, 'giu')))
     case 'gh': return hasPair(new RegExp(`${NUM}${TO}${NUM}${GH}`, 'gi'))
       || (lo === 0 && pairs(t, new RegExp(String.raw`(?:tối đa|up to|maksimal|ไม่เกิน)\s*${NUM}${GH}`, 'gi')).some(([a]) => same(a, hi)))
     // A length in cm that isn't the second or third side of a tank's "60 × 30 × 30 cm"; a tank is also its first side.

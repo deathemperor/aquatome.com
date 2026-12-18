@@ -59,6 +59,10 @@ export function photoReason(v:Record<string,any>):string {
   for(const k of ['person','logo','mark','brand','poor','unwell'] as const)if(v[k]===true)parts.push(k)
   return parts.join('; ')
 }
+/** The guide subjects a look answered for: names of kinds (guide-subject.ts), each with its answer in `other`. No free text. */
+export const validAnsweredSubjects = (v: Record<string, any>): boolean => Array.isArray(v.answeredSubjects) &&
+  v.answeredSubjects.every(subject => typeof subject === 'string' && /^[a-z]+(?: [a-z]+)*$/.test(subject) && typeof v.other?.[subject] === 'boolean')
+
 export function compactVerdict<T extends Record<string,any>>(v:T):T & {note:string;noteHash:string;hints:PhotoHints} {
   const out:Record<string,unknown>={}
   for(const k of ['ok','typical','young','person','logo','guide','file','mark','brand','poor','unwell','q','other','dead','frames'])if(Object.hasOwn(v,k)){
@@ -70,10 +74,7 @@ export function compactVerdict<T extends Record<string,any>>(v:T):T & {note:stri
     out[k]=x
   }
   if (v.answeredSubjects !== undefined) {
-    if (!Array.isArray(v.answeredSubjects) || v.answeredSubjects.some(subject =>
-      typeof subject !== 'string' || !/^[a-z]+(?: [a-z]+)*$/.test(subject) ||
-      !v.other || typeof v.other[subject] !== 'boolean',
-    )) throw new Error('invalid guide subject answer record')
+    if (!validAnsweredSubjects(v)) throw new Error('invalid guide subject answer record')
     const subjects = [...new Set(v.answeredSubjects)]
     if (subjects.length) out.answeredSubjects = subjects
   }

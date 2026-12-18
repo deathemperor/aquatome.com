@@ -1029,8 +1029,9 @@ export async function checkPagePhotos(root: string, d: PhotoCheckDeps, o: { limi
   const canCapture = !!entriesDir()
   const recoverableEdit = (url: string) => {
     const at = waitingAt(url)
+    // A waiting entry no record stands behind has nothing to put back: its photo comes off (last-photo.ts mendWaiting).
+    if (!at || !secondLook[at]) return true
     const entry = rejectedAt(url)
-    if (!at) return !entry?.[1].startsWith('waiting:')
     return canCapture && sl.off(at) && (!entry || entry[1] === waitingEntry(secondLook[at]!.why))
   }
   for (const file of new Set([...shown.map(x => x.file), ...linkedFiles])) {
@@ -1051,7 +1052,7 @@ export async function checkPagePhotos(root: string, d: PhotoCheckDeps, o: { limi
       ...[data.hero, ...(data.types ?? []).map(t => t.photo), ...(data.kinds ?? []).map(k => k.photo),
         ...(file.startsWith(join(content, 'glossary') + '/') ? data.photos ?? [] : [])].flatMap(p => p ? deadScreenPhotoUrls(p as ContentPhoto) : []),
     ])
-    const canRemove = (url: string) => recoverableEdit(url) && !(nested(url) && (waitingAt(url) || capture(url)))
+    const canRemove = (url: string) => recoverableEdit(url) && !(nested(url) && (secondLook[waitingAt(url) ?? ''] || capture(url)))
     if (held.has(file)) {
       // A held page keeps what passed before; a first verdict comes off it all the same.
       const removed: string[] = []

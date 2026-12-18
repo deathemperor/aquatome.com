@@ -806,7 +806,7 @@ test('a fresh addition after a published removal keeps its new entry', async () 
   expect((await json(r, A)).photos).toEqual([added])
 })
 
-test('the subject sweep preserves a same-cycle copy while its waiting mark is missing', async () => {
+test('a same-cycle copy whose waiting entry has no record comes off in the sweep', async () => {
   const { r } = await runRepo()
   const u = url('a-dead')
   await page(r, 'aaa', ['a-dead', 'b-live'])
@@ -814,7 +814,7 @@ test('the subject sweep preserves a same-cycle copy while its waiting mark is mi
   await writeFile(join(r, 'engine-state/_photo-subjects.json'), JSON.stringify({ [u]: { aaa: { ok: 'dead', logo: false } } }))
 
   await sweep(r, { history: gitHistory(r) })
-  expect(await photosOf(r, 'aaa')).toEqual(['a-dead', 'b-live'])
+  expect(await photosOf(r, 'aaa')).toEqual(['b-live'])
 })
 
 test('gallery cleanup leaves a same-cycle album copy while a valid clear is waiting for sweep', async () => {
@@ -1262,7 +1262,7 @@ test.each([false, true])('a published hotlink settlement preserves a newer mirro
   expect((await json(r, A)).photos).toEqual([saved, neighbor])
 })
 
-test('a waiting rejection with a missing mark leaves its album entry available for recovery', async () => {
+test('an album entry whose waiting entry has no record comes off, with nothing kept to put back', async () => {
   const r = await store({}, { aaa: ['a-dead'] })
   const u = url('a-dead')
   await writeFile(join(r, 'engine-state/_photo-rejected.json'), JSON.stringify({ [u]: waitingEntry(why) }))
@@ -1271,7 +1271,7 @@ test('a waiting rejection with a missing mark leaves its album entry available f
   await galleries(r, { get: unused, http: unused, look: unused, faces: unused, sleep: unused, now: () => new Date() },
     { sheets: 0, only: 'missing' })
 
-  expect(await albumOf(r, 'aaa')).toEqual(['a-dead'])
+  expect(await albumOf(r, 'aaa')).toEqual([])
   expect(await keptOf(u)).toBeNull()
 })
 

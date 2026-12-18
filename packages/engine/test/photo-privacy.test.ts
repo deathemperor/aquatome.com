@@ -94,6 +94,12 @@ test('guide and ordinary species writers never persist a model explanation or ec
  expect(await readFile(join(r,'docs/review/photo-subjects.md'),'utf8')).not.toContain(trip)
 })
 
+test("a guide look's subject answers are kinds it answered for, never words of its own",()=>{
+ const v=compactVerdict({person:false,mark:false,brand:false,note:'',other:{'java fern':false},answeredSubjects:['java fern']})
+ expect(photoPrivacyViolations('_photo-guides.json',{u:v})).toEqual([])
+ for(const answeredSubjects of [[trip],['a fish on a board'],['java fern','Platy'],'java fern'])
+  expect(photoPrivacyViolations('_photo-guides.json',{u:{...v,answeredSubjects}}).length).toBeGreaterThan(0)
+})
 test('every persistence shape and the generated review keep controlled reasons rather than arbitrary extra fields',async()=>{
  const r=await root(),v={ok:'other',typical:false,person:false,logo:true,note:trip,what:trip,secretExtraction:trip}
  for(const name of ['_photo-check.json','_photo-guides.json','_dead-screen.json']){await writePhotoState(join(r,'engine-state',name),{x:v});expect(await readFile(join(r,'engine-state',name),'utf8')).not.toContain(trip)}

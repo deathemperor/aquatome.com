@@ -9,6 +9,7 @@ import sharp from 'sharp'
 import { expect, test } from 'vitest'
 import { LlmError } from '../src/claude'
 import { guideSubject, screenGuidePhotos, type GuidePhotoDeps, type GuidePhotoVerdict } from '../src/guide-photos'
+import { assertPhotoPrivacy } from '../src/photo-privacy'
 import { videoStills, type StillDeps } from '../src/video-stills'
 import { pruneGuideLegacyUses } from '../src/photo-visibility'
 
@@ -341,6 +342,8 @@ test('a missing guide subject answer leaves that question queued', async () => {
   expect(seen.map(s => s.photos)).toEqual([['shared'], ['shared']])
   expect((await json(root, 'engine-state/_photo-guides.json'))[url('shared')])
     .toMatchObject({ other: { platy: false }, answeredSubjects: ['platy'] })
+  // What the look writes, the check before a publish lets through.
+  await assertPhotoPrivacy(root)
 })
 
 test.each([false, true])('a legacy implicit answer stays queued until it is explicitly answered (basic look incomplete: %s)', async incomplete => {

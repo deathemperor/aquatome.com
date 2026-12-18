@@ -278,6 +278,30 @@ test("a guide's Commons photo moves too, keeping the section it illustrates", as
   expect(g.photos[0]).toMatchObject({ url: `https://media.aquatome.com/${mirrorPlan(G)!.key}`, section: { vi: 'Màu' } })
 })
 
+test("a guide keeps its served photo while the stored copy it would move to has no face reading, and moves once it has one", async () => {
+  const r = await root()
+  const source = 'https://live.staticflickr.com/8518/8600709463_7a79b898cf_b.jpg'
+  const { d } = deps()
+  const mirror = d.media.urlFor(mirrorPlan(source)!.key)
+  const guide = 'guides/aquatome-a/entity.json'
+  await mkdir(join(r, 'content/guides/aquatome-a'), { recursive: true })
+  const figures = { figures: [{ photo: photo(source) }] }
+  await writeFile(join(r, 'content', guide), JSON.stringify({ id: 'aquatome-a', photos: [photo(source)], video: figures }))
+  await writeFile(join(r, 'content/gallery/astronotus-ocellatus.json'), JSON.stringify({ photos: [photo(mirror)] }))
+  const faces = join(r, 'engine-state/_photo-faces.json')
+  await writeFile(faces, JSON.stringify({ [source]: 0 }))
+
+  await mirrorPhotos(r, d)
+  const kept = JSON.parse(await read(r, guide))
+  expect(kept.photos).toEqual([photo(source)])
+  // The build asks no face reading of a video section's picture: it moves at once.
+  expect(kept.video.figures[0].photo.url).toBe(mirror)
+
+  await writeFile(faces, JSON.stringify({ [source]: 0, [mirror]: 0 }))
+  await mirrorPhotos(r, d)
+  expect(JSON.parse(await read(r, guide)).photos[0].url).toBe(mirror)
+})
+
 test('a photo off at its first verdict, waiting for its second look, is not copied: its waiting entry and its record keep one address', async () => {
   const r = await root()
   const why = 'dead: withheld [sha256:' + 'a'.repeat(64) + ']'
