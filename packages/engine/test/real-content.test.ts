@@ -2593,6 +2593,59 @@ test.each(SECOND_READER)('second reader: %s no longer has the line it found wron
   expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).not.toMatch(gone)
   expect(t.body).toContain(kept)
 })
+// Faults the engine had recorded on open guides that were already kept as a person's text (`bodyFixed`), so no engine step would
+// have mended them: a price in dollars, a converted inch or gallon, "the tank in the video", a shop or a forum readers here don't
+// have, a photo the page doesn't show (19 Dec 2026). Each row: what is gone, and what the guide says now.
+const RECORDED: [id: string, gone: string[], kept: string][] = [
+  ['aquariumbreeder-bloodworms-profile-life-cycle-and-culture-guide', ['Không cần nhiều, nền dày 2,5 cm là đủ.', 'phía trên nền có một lớp nước trong dày 2,5 – 5 cm'], 'nền dày 2–3 cm là đủ'],
+  ['aquariumbreeder-top-7-nano-aquarium-plants', ['Đầu lá tròn, trông giống cỏ biển.'], 'Lá dài và hẹp, đầu lá tròn, suốt đời'],
+  ['aquariumcoop-blogs-aquarium-aquarium-air-pump', ['bạn dùng lọc bọt biển Aquarium Co-Op có kèm ống chụp khí (air collar)', 'Máy sục khí Aquarium Co-Op đứng đầu danh sách vì có sẵn pin dự phòng', 'Trong hàng chục mẫu máy sục khí đã thử qua nhiều năm, có hai mẫu nổi'], 'Bạn cắt dây dẫn khí ở một chỗ giữa lọc bọt biển và máy sục khí, rồi gắn van một chiều vào giữa.'],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', ['Một cửa hàng cá ở Singapore ghi: bể đặt trong phòng không máy lạnh có', 'Một cửa hàng cá ở Singapore khuyên: phòng có máy lạnh lúc bật lúc tắt'], 'Bể đặt trong phòng không máy lạnh có thể vượt 32°C'],
+  ['aquatome-may-sui-oxy-cong-dung-co-ton-dien-khong-su-co-vao-nuoc-va-cach-tao-oxy-khi-khong', ['Đa số cửa hàng thú cưng tốt đều có bán'], 'Muốn đo oxy thì bạn tìm bộ test oxy hòa tan ở cửa hàng cá cảnh.'],
+  ['loachesonline-articles-my-clown-loach-aquarium', ['Ở góc sau bên trái, bạn có thể thấy hai máy sưởi', 'Đây là bể vào tối hôm set xong.', 'tặng vài bể nhỏ cho các thành viên khác của Loaches Online'], 'mang chúng tới một cửa hàng cá cảnh, cá trông'],
+  ['loachesonline-articles-water-movement-in-the-loach-aquarium', ['Cập nhật lần cuối ngày 26/07/2008, lúc 06:44.', 'Bài Oxygen In The Aquarium đã giải thích lý do sinh lý', 'Bài ra đời vì trên Loach Forum cứ lặp đi lặp lại những câu hỏi về'], 'Những loài cá này cần nhiều oxy hòa tan.'],
+  ['sprucepets-common-fish-names-beginning-with-s-1378555', ['cá sống dễ chịu hơn hẳn khi có ít nhất khoảng 7,5 lít nước'], 'cá sống dễ chịu hơn hẳn khi có ít nhất khoảng 8 lít nước'],
+  ['youtube--kWRT3X_uPE', ['Bản rẻ nhất chỉ tốn khoảng 7 đô một đèn.', 'Bản rẻ nhất tốn khoảng 7 đô cho mỗi đèn, chưa tính sơn.', 'chậu nhựa khoảng 3 đô, bộ dây đui khoảng 3 đô, bóng CFL nhỏ khoảng 1'], 'Cách làm này dùng cho bể cỡ nào cũng được, chỉ cần đổi cỡ chao.'],
+  ['youtube-1weSZQGGs2k', ['Chiếc bát thủy tinh trong bài, sau khi vá lại lỗ khoan ở đáy, chứa', 'Cây bắt đầu sống thủy canh, sau đó rễ mới xuống tới lớp phân nền dưới'], 'Cỡ bát để tham khảo:'],
+  ['youtube-2SNoSUs_m-I', ['Tổng chi phí khoảng 1 USD, làm mất vài phút, không cần hàn.', 'Một phao điện loại nhỏ, giá khoảng 1 USD.', 'Phao điện có giá khoảng 1 USD'], 'Tốn rất ít tiền, làm mất vài phút, không cần hàn.'],
+  ['youtube-4rLFh3Q_FEA', ['Dây nối thường có các cỡ khoảng 2,5 cm, 7,5 cm và có thể có loại 12,5', 'Mẫu đèn này dùng bốn màu, mỗi màu 10 bóng, tổng cộng 40 bóng', 'dù cá trong phòng nuôi lại có vẻ rất thích màu này'], 'Một cách phối là dùng bốn màu, mỗi màu 10 bóng, tổng cộng 40 bóng:'],
+  ['youtube-60mDGZRh4NE', ['giá khoảng 2 USD một viên, tổng cộng chừng 48–50 USD', 'mỗi viên chừng 2 USD, tổng cộng khoảng 48–50 USD', 'Bể trong bài có thể tích khoảng 2.000 lít.'], 'Chân bể cần 24 viên.'],
+  ['youtube-6MVlcgTchtE', ['Ở bể trong bài, cây cạn phía trên còn có ánh sáng tự nhiên hắt vào từ', 'Lượng cây nhiều thì khoảng cách giữa các lần thay nước giãn ra đáng'], 'Đặt bể gần cửa thì cây cạn phía trên có thêm ánh sáng tự nhiên, còn cây dưới nước vẫn phải nhờ đèn.'],
+  ['youtube-91QJpa6IAbU', ['Bể ở đây cỡ 100 x 40 x 50 cm', 'Bắt hết tép (ở đây là tép cherry)', 'Lũa dùng ở đây là lũa Ancient Juniper'], 'Với bể cỡ 100 x 40 x 50 cm, việc dọn bể và dựng lại phần đá lũa làm xong được trong một ngày.'],
+  ['youtube-9zhkRJllCNg', ['Bể mẫu là một bể Exo Terra kích thước 30 x 30 x 45 cm.', 'Ở bể mẫu, phần lớn phông nền ướt tốt nhưng phía bên phải còn hơi'], 'Danh sách dưới đây tính cho bể terrarium cỡ 30 x 30 x 45 cm, chiếu bằng một bóng LED 60 W gắn trên giá kẹp.'],
+  ['youtube-A-FCn_K1X5g', ['Dán rêu bằng keo lên đá và cành để lấp khe.', 'Với một con rùa con thì bể thấp như vậy vẫn đủ rộng.'], 'Bể thấp vẫn đủ rộng cho một con rùa con.'],
+  ['youtube-ERomxf3YVHs', ['Lọc nhỏ trong bài có các khóa gạt nằm trên đường ống'], 'Có lọc thùng gắn khóa gạt ngay trên đường ống.'],
+  ['youtube-GAac09m7CVA', ['Nền của bể trong bài là hỗn hợp nhiều loại phân nền lấy từ một bể vừa', 'Bể trong bài được chuyển đến chỗ đặt cố định trước, rồi mới châm nước', 'Ở bể trong bài, phần dưới nước được để đơn giản'], 'Có thể trộn nhiều loại phân nền, kể cả phân nền lấy lại từ bể cũ.'],
+  ['youtube-K2U29-mR8a0', ['Loại này giá rẻ, khoảng 7,5 USD', 'Toàn bộ phần đèn tốn khoảng 30 USD.', '(tương đương 2 W mỗi 3,8 lít)'], 'Bể làm bằng mica dày khoảng 19 mm.'],
+  ['youtube-OBvaJ0FgHPI', ['Tránh loại lũa giống lũa chìm còn mới.', 'Thả 5–10 con tép Amano là dọn được tảo silic và rêu tóc.'], 'Tránh dùng lũa còn mới.'],
+  ['youtube-SAO9fY_5ATA', ['Khe hở nên rộng chừng 2,5–5 cm và phải chạy đều trên cả bốn vách.', 'mũi phay ăn xuống khoảng 3,8 cm tính từ mép tấm', 'Khoét khe hở rộng khoảng 2,5–5 cm chạy quanh cả bốn vách'], 'Khe hở nên rộng chừng 3–5 cm và'],
+  ['youtube-XX61L_oweGg', ['Trong mẫu này, mặt ván cách sàn khoảng 203 cm.', '46 cm'], 'Khi có cả dãy bể đặt dọc theo tường, một cách'],
+  ['youtube-XtekO7RRRcA', ['Tùy mỗi lần cài chạy bao lâu một lượt, việc còn lại chỉ là đổ đầy xô'], 'Việc còn lại chỉ là đổ đầy xô nước mới khi nó cạn.'],
+  ['youtube-YCRZbn1Wbrg', ['Tránh loại không mùi (unscented) hoặc loại chống bắn (low splash)', 'Nếu nước đang trên khoảng 24,5°C, chỉ cần hạ xuống khoảng 24°C hoặc'], 'Nếu bể có máy làm lạnh (chiller) mà nước đang trên khoảng 24,5°C, chỉ cần hạ xuống'],
+  ['youtube-cJLZq603RAY', ['nên dùng bể từ khoảng 115 lít trở lên', 'Bể khoảng 110–150 lít là lựa chọn tốt nếu bạn có điều kiện.'], 'bể khoảng 80 lít vẫn có thể nuôi được'],
+  ['youtube-eskNUAK22GY', ['ghi trên hộp là dùng cho bể tới 227 lít', 'mua giảm giá được 20 USD', 'Toàn bộ thiết bị ở đây đều tự bỏ tiền mua. Lý do là sau hơn 10 năm'], 'Dưới đây là từng món thiết bị cho một bể cube khoảng 120 lít:'],
+  ['youtube-fc2vp6Hvo2I', ['dùng làm khay đỡ nước ở dưới'], 'dùng làm khay đỡ, đặt ở phía dưới'],
+  ['youtube-hTqxIrD_Vho', ['Lót một tấm lót tự cân bằng (self-leveling mat) vào khay để kính'], 'Lót một tấm thảm lót bể (self-leveling mat) vào khay'],
+  ['youtube-m72wqXnyMsM', ['lấy một sợi đồ thủ công dài cuộn lại luồn qua chà'], 'thì lấy một sợi kẽm nhung dài (loại làm đồ thủ công), cuộn lại rồi luồn qua ống mà chà.'],
+  ['youtube-o9X1DEWskHE', ['Máy dùng ở đây có công suất 300 lít/giờ.', 'Lần chạy thử đầu thì lọc vẫn chạy tốt nhưng hơi rỉ nước ở chỗ đầu', 'Bể cube 10 lít này dự định chạy không CO2.'], 'không bắt buộc, có thể bỏ qua.'],
+  ['youtube-oysXCn_kNCQ', ['Có thể mua bộ tưới nhỏ giọt giá rẻ, khoảng 15–20 USD', 'Nên dùng loại 20–25 psi (khoảng 1,4–1,7 bar)', 'nếu nhà bạn phải tốn tiền đun nước nóng, chẳng hạn đun bằng dầu'], 'Nên dùng loại khoảng 1,4–1,7 bar (trên nhãn có thể ghi 20–25 psi).'],
+  ['youtube-swFoi1J7YTk', ['Bể trong ví dụ có thể tích khoảng 1.400 lít.', 'dài khoảng 183 cm, cao khoảng 61 cm', 'mua lại một bể kính cũ khoảng 490 lít'], 'Bài này bắt đầu khi thân bể đã đóng xong và phủ một lớp sơn epoxy chống thấm.'],
+  ['youtube-z3PJqCTO8uQ', ['Giá dưới đây tính bằng đô Canada, làm tròn đến 5 đô.', 'giá trung bình đã khoảng 5.000 đô, chưa tính thuế và vận chuyển', 'Cả hệ thống tự làm tốn khoảng 3.000 đô Canada'], 'Bể dài 240 cm, cao 64 cm, rộng 90 cm, chứa khoảng 1.400 lít nước.'],
+  ['youtube-zHy4CtmnzeA', ['Tổng chiều dài chừng 1,8 m', 'tấm gỗ có khoan lỗ 3,8 cm', 'Một chai khoảng 75 lít, hai chai tới khoảng 150–190 lít'], 'Tổng chiều dài chừng 2 m, tùy'],
+]
+test.each(RECORDED)('recorded faults: %s no longer has the lines the engine marked', async (id, gone, kept) => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t.bodyFixed).toBe(true)
+  const text = [t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')
+  for (const line of gone) expect(text).not.toContain(line)
+  expect(text).toContain(kept)
+})
+test('recorded faults: questions mended by hand carry their mark, and the warning on Cyclops stands after its list', async () => {
+  const read = async (id: string) => JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
+  for (const id of ['youtube-2SNoSUs_m-I', 'youtube-60mDGZRh4NE', 'youtube-YCRZbn1Wbrg', 'youtube-cJLZq603RAY', 'youtube-eskNUAK22GY', 'youtube-o9X1DEWskHE']) expect((await read(id)).faqFixed, id).toBe(true)
+  expect((await read('aquariumbreeder-cyclops-profile-and-culture-guide')).body).toContain('</ul><p><strong>Cảnh báo.</strong> Cyclops là loài săn mồi.')
+})
+
 test('second reader: an answer mended by hand carries its mark, and a photo its section\'s new heading', async () => {
   const read = async <T>(file: string) => JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${file}`, import.meta.url)), 'utf8')) as T
   for (const id of ['youtube-HwD_FoRC2Ig', 'youtube-KhxHJd5O7_4', 'youtube-qJAUu-YLvjQ', 'youtube-swFoi1J7YTk', 'youtube-zHy4CtmnzeA']) expect((await read<Translation>(`${id}/vi.json`)).faqFixed, id).toBe(true)
