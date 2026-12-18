@@ -26,11 +26,14 @@ export const searchIndex = async (make: typeof createIndex = createIndex) => ok(
 /**
  * The built site's pages into an index, and how many. Thai's go in as `tha`, Thai's other code: Pagefind cuts the text of a
  * page in `th` by its own word list, and takes the words of one in `tha` as they stand.
+ * Not a list's later pages (/nhom/catfish/trang/15/, in a folder named by its number): all they hold is the names of pages
+ * that are in the index themselves. On 19 December nine of the first ten results for "ikan hias" (pet fish) were such pages.
  */
 export async function addPages(index: PagefindIndex, dist: string): Promise<number> {
-  const others = (await readdir(dist, { withFileTypes: true })).filter(d => d.isDirectory() && d.name !== 'th' && !d.name.startsWith('.')).map(d => `${d.name}/**/*.html`)
+  const others = (await readdir(dist, { withFileTypes: true })).filter(d => d.isDirectory() && d.name !== 'th' && !d.name.startsWith('.')).flatMap(d => [`${d.name}/*.html`, `${d.name}/**/*[!0-9]*/*.html`])
   let { page_count } = ok(await index.addDirectory({ path: dist, glob: `{${['*.html', ...others].join(',')}}` }))
   for await (const sourcePath of glob('th/**/*.html', { cwd: dist })) {
+    if (/\/\d+\/[^/]*$/.test(sourcePath)) continue
     const html = await readFile(join(dist, sourcePath), 'utf8')
     const { file } = ok(await index.addHTMLFile({ sourcePath, content: cutThai(html).replace(/(<html\b[^>]*\blang=")th"/, '$1tha"') }))
     if (file.url) page_count++
