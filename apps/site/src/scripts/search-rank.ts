@@ -17,7 +17,7 @@ const wordsOf = (s: string) => s.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).fil
  * The parts of a page's names that stand by themselves: one name, or what stands between two marks in a title. "Trồng dương
  * xỉ Java: đèn, nhiệt độ, pH" isn't named "độ pH".
  */
-const partsOf = (names: string) => names.split(/[,;:.!?()–—]/).map(wordsOf)
+const partsOf = (names: string) => names.split(/[,;:!?()–—]/).map(wordsOf)
 
 /**
  * Pagefind's results with the pages named exactly what was searched for first: by their title or one of their other

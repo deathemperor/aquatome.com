@@ -70,13 +70,15 @@ test('the words are in one name, and one part of it: a list of topics after a co
   // 2026-12-18, "độ pH": the guide to pH stays before one to a fern whose title goes "nhiệt độ, pH".
   const ph = [doc('ph', 'pH, GH, KH trong bể cá là gì: cách đo, chỉnh và xử lý pH tụt'), doc('duong-xi', 'Trồng dương xỉ Java cho người mới: đèn, nhiệt độ, pH và cách bám lũa')]
   expect(urls(namedFirst('độ ph', ph))).toEqual(['ph', 'duong-xi'])
+  // A full stop is part of a name.
+  expect(urls(namedFirst('betta sanggau', [doc('a', 'Cá betta đỏ'), doc('b', "Betta sp. 'Sanggau'")]))).toEqual(['b', 'a'])
   expect(urls(namedFirst('cá neon', [doc('a', 'Tép neon'), doc('b', 'Blue dream', 'Tép xanh, Neon shrimp, Cá tép')]))).toEqual(['a', 'b'])
 })
 
 test('a word typed with its tone is held by that word, wherever the tone is written; one typed without, by any', () => {
   const ds = [doc('loc', 'Cá lóc bông'), doc('loc-ca', 'Lọc cho bể cá'), doc('thuy', 'Đèn bể thủy sinh')]
   expect(urls(namedFirst('lọc cá', ds))).toEqual(['loc-ca', 'loc', 'thuy'])
-  expect(urls(namedFirst('loc ca', ds))).toEqual(['loc', 'loc-ca', 'thuy'])
+  expect(urls(namedFirst('loc ca', [...ds].reverse()))).toEqual(['loc-ca', 'loc', 'thuy'])
   expect(urls(namedFirst('đèn thuỷ sinh', ds))).toEqual(['thuy', 'loc', 'loc-ca'])
 })
 
