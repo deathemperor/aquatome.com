@@ -2640,7 +2640,7 @@ const CONTRADICTIONS: [id: string, gone: string[], kept: string][] = [
   ['youtube-r9rJ8JljJC0', ['các sọc đậm chạy dọc thân,', 'Một con mua về lúc còn nhỏ, nuôi hai năm trong bể khoảng 150 lít, mới đạt', 'Nếu nhà bạn luôn giữ ở mức này thì cá vẫn sống được khi không có sưởi.'], 'các sọc đậm chạy ngang thân,'],
   ['youtube-rHLy_nO3sgY', ['Bạn cài timer bật đúng khoảng đó rồi tắt, mỗi ngày một lần.', 'bán riêng, mua đủ bộ thì hết khoảng 200 USD. Tự làm theo cách dưới đây chỉ tốn', 'Hộp này giá chừng 2,5 USD.', '200 giây</td>'], 'Timer chỉ hẹn được theo từng phút thì cài số phút tròn gần nhất, rồi chỉnh lại van cho đủ 400 giọt trong'],
   ['youtube-yTK42TWeN0M', ['Cặn nằm ngay dưới miệng chai cũng bị hút lên theo dòng nước.', 'Nếu đã có máy sủi thì cả bộ chỉ tốn chưa tới 1–2 USD.'], 'Cặn nằm ngay dưới đáy chai (chỗ vừa cắt) cũng bị hút lên theo dòng nước.'],
-  ['youtube-jHg4Dx3rPSo', ['hoàn toàn không gây hại cho cá', 'thiết bị không gây hại cho cá', 'Khớp nối 5 cm', 'USD</td>', 'Đèn lồng cắm trại', 'Theo một ý kiến cá nhân'], 'Nó cũng chưa đủ để nói dùng lâu thì cá vẫn an toàn.'],
+  ['youtube-jHg4Dx3rPSo', ['hoàn toàn không gây hại cho cá', 'thiết bị không gây hại cho cá', 'Khớp nối 5 cm', 'USD</td>', 'Đèn lồng cắm trại', 'Theo một ý kiến cá nhân', 'và nó chạy được', 'Người làm'], 'Nó cũng chưa đủ để nói dùng lâu thì cá vẫn an toàn.'],
 ]
 test.each(CONTRADICTIONS)('contradictions: %s no longer says both', async (id, gone, kept) => {
   const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
@@ -2709,7 +2709,7 @@ test('recorded faults: questions mended by hand carry their mark, and the warnin
 // figure is the guide's own other one or our table's, or it came out. Each guide is kept (`bodyFixed`), so its other recorded
 // faults went with it. Each row: what is gone, and what the guide says now.
 const FIGURES: [id: string, gone: string[], kept: string][] = [
-  ['2hraquarist-blogs-algae-control-prevent-algae-growth', ['nên chiếu tối thiểu 5-6 giờ', '(mũi tên', 'trong ảnh', 'lúc chụp', 'Bể Iwagumi phía trên', 'Cây lấy nitơ và phốt phát'], 'Bể mới muốn hạn chế kích tảo thì chỉ nên chiếu 5-6 giờ.'],
+  ['2hraquarist-blogs-algae-control-prevent-algae-growth', ['nên chiếu tối thiểu 5-6 giờ', '(mũi tên', 'trong ảnh', 'lúc chụp', 'Bể Iwagumi phía trên', 'Cây lấy nitơ và phốt phát', 'chỉ sạch tảo khi được chăm rất kỹ', 'phủ kín cây, chạy 200'], 'Bể mới muốn hạn chế kích tảo thì chỉ nên chiếu 5-6 giờ.'],
   ['loachesonline-articles-fishes-of-the-genus-botia-in-the-indian-region-part-2', ['B. dario có 6 đôi râu', 'B. dario có mắt nhỏ hơn', 'nhưng có lẽ là cá trưởng thành', 'nằm gọn trong khoảng', 'lần trong chiều dài mõm ở'], 'Ông nói B. dario có 6 râu, còn C. geto có 8.'],
   ['loachesonline-articles-sewellia-lineolata-natural-habitat-and-how-they-get-to-our-aquariums', ['với các cỡ từ 4 đến 10', 'Cà Mau', 'Vẫn con cá đó, đặt cạnh một bao thuốc lá'], '110 loại cá khác, mỗi loại có từ 4 đến 10 cỡ.'],
   ['sprucepets-gourami-species-1381077', ['Kích thước trưởng thành: 40 cm', 'Nhiệt độ: 18 – 24 °C'], '<li>Kích thước trưởng thành: 30 cm</li>'],
