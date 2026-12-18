@@ -691,3 +691,46 @@ private func answer(_ name: String) throws -> (Data, Int) {
   whole.take(done(#","opening":"Mình đang tra.""#))
   #expect(whole.opening == "Mình đang tra." && whole.whole)
 }
+
+// MARK: A switch the answer offers
+
+@Test func aQuestionSaysTheScreenCanConfirmASwitchOnlyWhenItCan() {
+  func header(_ offers: Bool) -> String? {
+    Chat.ask("?", conversation: UUID(), lang: "vi", start: nil, key: UUID(), site: site, token: "t", version: "1", ownCopy: nil, offers: offers)
+      .value(forHTTPHeaderField: "X-AquaTome-Equipment")
+  }
+  #expect(header(true) == "1" && header(false) == nil)
+  #expect(Chat.ask("?", conversation: UUID(), lang: "vi", start: nil, key: UUID(), site: site, token: "t", version: "1", ownCopy: nil)
+    .value(forHTTPHeaderField: "X-AquaTome-Equipment") == nil)
+}
+
+@Test func anOfferIsTheLiveAnswersAloneAndExactlyTheContracts() throws {
+  let tank = "00000000-0000-4000-8000-000000000005", plug = "00000000-0000-4000-8000-000000000040"
+  func done(_ equipment: String?) -> String {
+    #"{"conversation":"00000000-0000-4000-8000-0000000000aa","n":1,"text":"Được.","blocks":[],"suggestions":[],"covered":true,"model":"m""#
+      + (equipment.map { #","equipment":\#($0)"# } ?? "") + "}"
+  }
+  func offer(_ equipment: String) -> Chat.Offer? { Chat.takeOffer(from: done(equipment)).offer }
+  let fan = #"{"tank":"\#(tank)","role":"fan","command":{"device":"\#(plug)","outlet":"switch_3","on":false}}"#
+  let (o, kept) = Chat.takeOffer(from: done(fan))
+  #expect(o == Chat.Offer(tank: tank, role: .fan, device: plug, outlet: "switch_3", on: false))
+  // What is kept is the same answer without it, so it can't come back from the phone.
+  #expect(!kept.contains("equipment") && !kept.contains(plug) && Chat.takeOffer(from: kept).offer == nil)
+  guard case .done(let t)? = Chat.event(ServerEvent(name: "done", data: kept)) else { Issue.record("the kept answer isn't read"); return }
+  #expect(t.text == "Được." && t.n == 1)
+  #expect(Chat.takeOffer(from: done(nil)) == (nil, done(nil)))
+
+  #expect(offer(#"{"tank":"\#(tank)","role":"lamp","command":{"device":"\#(plug)","on":true}}"#)?.on == true)
+  #expect(offer(#"{"tank":"\#(tank)","role":"co2","command":{"device":"\#(plug)","outlet":"switch_2","on":false}}"#)?.role == .co2)
+  for wrong in [
+    // CO2 on; an outlet on the lamp, none on a plug's; a colour; a role or a field of a newer contract; not a boolean.
+    #"{"tank":"\#(tank)","role":"co2","command":{"device":"\#(plug)","outlet":"switch_2","on":true}}"#,
+    #"{"tank":"\#(tank)","role":"lamp","command":{"device":"\#(plug)","outlet":"switch_1","on":false}}"#,
+    #"{"tank":"\#(tank)","role":"fan","command":{"device":"\#(plug)","on":false}}"#,
+    #"{"tank":"\#(tank)","role":"lamp","command":{"device":"\#(plug)","on":true,"colour":"red"}}"#,
+    #"{"tank":"\#(tank)","role":"heater","command":{"device":"\#(plug)","outlet":"switch_4","on":false}}"#,
+    #"{"tank":"\#(tank)","role":"fan","minutes":30,"command":{"device":"\#(plug)","outlet":"switch_3","on":false}}"#,
+    #"{"tank":"\#(tank)","role":"fan","command":{"device":"\#(plug)","outlet":"switch_3","on":0}}"#,
+    #"{"tank":"bể 60","role":"fan","command":{"device":"\#(plug)","outlet":"switch_3","on":false}}"#, "[]", "null",
+  ] { #expect(offer(wrong) == nil, "\(wrong)") }
+}

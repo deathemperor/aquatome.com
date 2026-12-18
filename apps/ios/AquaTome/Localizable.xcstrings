@@ -23914,6 +23914,688 @@
           }
         }
       }
+    },
+    "Đã hủy": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dibatalkan"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dibatalkan"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยกเลิกแล้ว"
+          }
+        }
+      }
+    },
+    "Xem thiết bị": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lihat perangkat"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lihat peranti"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดูอุปกรณ์"
+          }
+        }
+      }
+    },
+    "Bật quạt làm mát?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyalakan kipas pendingin?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidupkan kipas penyejuk?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดพัดลมระบายความร้อนไหม"
+          }
+        }
+      }
+    },
+    "Tắt quạt làm mát?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matikan kipas pendingin?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matikan kipas penyejuk?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดพัดลมระบายความร้อนไหม"
+          }
+        }
+      }
+    },
+    "Bật đèn bể?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyalakan lampu akuarium?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidupkan lampu tangki?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดไฟตู้ไหม"
+          }
+        }
+      }
+    },
+    "Tắt đèn bể?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matikan lampu akuarium?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matikan lampu tangki?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดไฟตู้ไหม"
+          }
+        }
+      }
+    },
+    "Tắt CO₂?": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matikan CO₂?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matikan CO₂?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิด CO₂ ไหม"
+          }
+        }
+      }
+    },
+    "Đã tắt CO₂": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CO₂ sudah dimatikan"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CO₂ sudah dimatikan"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิด CO₂ แล้ว"
+          }
+        }
+      }
+    },
+    "Đã bật quạt": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kipas sudah dinyalakan"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kipas sudah dihidupkan"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดพัดลมแล้ว"
+          }
+        }
+      }
+    },
+    "Đã tắt quạt": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kipas sudah dimatikan"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kipas sudah dimatikan"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดพัดลมแล้ว"
+          }
+        }
+      }
+    },
+    "Đã gửi lệnh bật đèn. Kiểm tra đèn tại bể.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perintah menyalakan lampu sudah dikirim. Periksa lampu di akuarium."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arahan menghidupkan lampu sudah dihantar. Periksa lampu di tangki."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่งคำสั่งเปิดไฟแล้ว ดูไฟที่ตู้"
+          }
+        }
+      }
+    },
+    "Đã gửi lệnh tắt đèn. Kiểm tra đèn tại bể.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perintah mematikan lampu sudah dikirim. Periksa lampu di akuarium."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arahan mematikan lampu sudah dihantar. Periksa lampu di tangki."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่งคำสั่งปิดไฟแล้ว ดูไฟที่ตู้"
+          }
+        }
+      }
+    },
+    "Quạt không phản hồi": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kipas tidak merespons"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kipas tidak memberi respons"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พัดลมไม่ตอบสนอง"
+          }
+        }
+      }
+    },
+    "Chưa rõ đèn đã nhận lệnh chưa": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum jelas apakah lampu sudah menerima perintah"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum pasti sama ada lampu sudah menerima arahan"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่แน่ใจว่าไฟได้รับคำสั่งหรือยัง"
+          }
+        }
+      }
+    },
+    "Thiết bị không phản hồi": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat tidak merespons"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peranti tidak memberi respons"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อุปกรณ์ไม่ตอบสนอง"
+          }
+        }
+      }
+    },
+    "Chưa gửi được lệnh": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perintah belum terkirim"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arahan belum dapat dihantar"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังส่งคำสั่งไม่ได้"
+          }
+        }
+      }
+    },
+    "Không còn điều khiển được thiết bị này từ đây.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat ini tidak bisa lagi dikendalikan dari sini."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peranti ini tidak lagi boleh dikawal dari sini."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ควบคุมอุปกรณ์นี้จากที่นี่ไม่ได้แล้ว"
+          }
+        }
+      }
+    },
+    "Quạt chỉ bật khi bạn xác nhận.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kipas hanya menyala setelah Anda konfirmasi."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kipas hanya dihidupkan selepas anda sahkan."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พัดลมจะเปิดเมื่อคุณยืนยันเท่านั้น"
+          }
+        }
+      }
+    },
+    "Quạt chỉ tắt khi bạn xác nhận.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kipas hanya mati setelah Anda konfirmasi."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kipas hanya dimatikan selepas anda sahkan."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พัดลมจะปิดเมื่อคุณยืนยันเท่านั้น"
+          }
+        }
+      }
+    },
+    "Đèn chỉ bật khi bạn xác nhận.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampu hanya menyala setelah Anda konfirmasi."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampu hanya dihidupkan selepas anda sahkan."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟจะเปิดเมื่อคุณยืนยันเท่านั้น"
+          }
+        }
+      }
+    },
+    "Đèn chỉ tắt khi bạn xác nhận.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampu hanya mati setelah Anda konfirmasi."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampu hanya dimatikan selepas anda sahkan."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟจะปิดเมื่อคุณยืนยันเท่านั้น"
+          }
+        }
+      }
+    },
+    "CO₂ chỉ tắt khi bạn xác nhận.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CO₂ hanya mati setelah Anda konfirmasi."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CO₂ hanya dimatikan selepas anda sahkan."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CO₂ จะปิดเมื่อคุณยืนยันเท่านั้น"
+          }
+        }
+      }
+    },
+    "Chưa xác nhận quạt đã bật. Kiểm tra quạt tại bể trước khi thử lại.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum terkonfirmasi bahwa kipas sudah menyala. Periksa kipas di akuarium sebelum mencoba lagi."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum disahkan bahawa kipas sudah hidup. Periksa kipas di tangki sebelum mencuba lagi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ยืนยันว่าพัดลมเปิดแล้ว ดูพัดลมที่ตู้ก่อนลองอีกครั้ง"
+          }
+        }
+      }
+    },
+    "Chưa xác nhận quạt đã tắt. Kiểm tra quạt tại bể trước khi thử lại.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum terkonfirmasi bahwa kipas sudah mati. Periksa kipas di akuarium sebelum mencoba lagi."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum disahkan bahawa kipas sudah mati. Periksa kipas di tangki sebelum mencuba lagi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ยืนยันว่าพัดลมปิดแล้ว ดูพัดลมที่ตู้ก่อนลองอีกครั้ง"
+          }
+        }
+      }
+    },
+    "Kiểm tra đèn tại bể trước khi thử lại.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periksa lampu di akuarium sebelum mencoba lagi."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periksa lampu di tangki sebelum mencuba lagi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดูไฟที่ตู้ก่อนลองอีกครั้ง"
+          }
+        }
+      }
+    },
+    "Chưa xác nhận CO₂ đã tắt. Kiểm tra CO₂ tại bể trước khi thử lại.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum terkonfirmasi bahwa CO₂ sudah mati. Periksa CO₂ di akuarium sebelum mencoba lagi."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum disahkan bahawa CO₂ sudah mati. Periksa CO₂ di tangki sebelum mencuba lagi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ยืนยันว่า CO₂ ปิดแล้ว ดู CO₂ ที่ตู้ก่อนลองอีกครั้ง"
+          }
+        }
+      }
+    },
+    "CO₂ có thể vẫn đang mở. Kiểm tra CO₂ tại bể.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CO₂ mungkin masih mengalir. Periksa CO₂ di akuarium."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CO₂ mungkin masih mengalir. Periksa CO₂ di tangki."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CO₂ อาจยังเปิดอยู่ ดู CO₂ ที่ตู้"
+          }
+        }
+      }
+    },
+    "Bật quạt": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyalakan kipas"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidupkan kipas"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดพัดลม"
+          }
+        }
+      }
+    },
+    "Tắt quạt": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matikan kipas"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matikan kipas"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดพัดลม"
+          }
+        }
+      }
+    },
+    "Bật đèn": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyalakan lampu"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidupkan lampu"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดไฟ"
+          }
+        }
+      }
+    },
+    "Tắt CO₂": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matikan CO₂"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matikan CO₂"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิด CO₂"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

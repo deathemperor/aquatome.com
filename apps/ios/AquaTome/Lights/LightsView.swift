@@ -68,9 +68,10 @@ struct LightsView: View {
 struct InkOnMint: ViewModifier {
   @Environment(\.colorScheme) private var scheme
   @Environment(\.isEnabled) private var enabled
+  static let ink = Color(red: 0, green: 0x24 / 255, blue: 0x1B / 255)
 
   func body(content: Content) -> some View {
-    if scheme == .dark, enabled { content.foregroundStyle(Color(red: 0, green: 0x24 / 255, blue: 0x1B / 255)) } else { content }
+    if scheme == .dark, enabled { content.foregroundStyle(Self.ink) } else { content }
   }
 }
 

@@ -186,6 +186,20 @@ public enum Chat {
     public let opening: String?
   }
 
+  /// One switch of a saved tank's device that an answer offers (the contract's `EquipmentProposal`). Nothing goes to the
+  /// device until the reader confirms it on the phone, which checks it again by its own records.
+  public struct Offer: Sendable, Hashable {
+    public enum Role: String, Sendable { case lamp, fan, co2 }
+    /// The saved tank's id.
+    public let tank: String
+    public let role: Role
+    /// The device record's id.
+    public let device: String
+    /// A plug's outlet; nil for the lamp.
+    public let outlet: String?
+    public let on: Bool
+  }
+
   /// A stream's event, by its name.
   public enum Event: Sendable {
     /// The wait's first line: one plain sentence saying what the chat is looking up, at most once, before the first step.
@@ -226,12 +240,14 @@ public enum Chat {
   }
 
   /// POST /api/chat as the account, asking for the stream: one question in `conversation`, `start` with its first only.
+  /// `offers`: this screen can confirm a switch, so the answer may offer one (`takeOffer`).
   /// `key` is the question's: the same again for a retry of it (back from the background mid-answer), which gets its
   /// turn, counted once.
   public static func ask(_ question: String, conversation: UUID, lang: String, start: Start?, key: UUID, site: URL, token: String,
-                         version: String, ownCopy: String?) -> URLRequest {
+                         version: String, ownCopy: String?, offers: Bool = false) -> URLRequest {
     var r = status(site: site, version: version, ownCopy: ownCopy)
     r.httpMethod = "POST"
+    if offers { r.setValue("1", forHTTPHeaderField: "X-AquaTome-Equipment") }
     // A limit on the time between bytes, not on the turn: the Worker pings every 10 s, and the model ends a turn at
     // `turnSeconds`. Above it, so the turn's limit is what ends one; not URLRequest's own 60, so a test can tell it set.
     r.timeoutInterval = 65
@@ -286,6 +302,26 @@ public enum Chat {
     case "error": return .error(o?["error"] as? String ?? "failed")
     default: return nil
     }
+  }
+
+  /// The switch a live `done` offers, and the same `done` without it, to keep: an offer is the live turn's alone, so one
+  /// kept on the phone or asked for again has none. Read strictly, unlike the rest of an answer: anything but exactly the
+  /// contract's is no offer.
+  public static func takeOffer(from done: String) -> (offer: Offer?, kept: String) {
+    guard var turn = object(Data(done.utf8)), let raw = turn.removeValue(forKey: "equipment"),
+          let kept = try? JSONSerialization.data(withJSONObject: turn, options: [.sortedKeys]) else { return (nil, done) }
+    return ((raw as? [String: Any]).flatMap(offer), String(decoding: kept, as: UTF8.self))
+  }
+
+  private static func offer(_ o: [String: Any]) -> Offer? {
+    guard Set(o.keys) == ["tank", "role", "command"], let tank = o["tank"] as? String, UUID(uuidString: tank) != nil,
+          let role = (o["role"] as? String).flatMap(Offer.Role.init), let c = o["command"] as? [String: Any],
+          Set(c.keys) == (role == .lamp ? ["device", "on"] : ["device", "outlet", "on"]), let device = c["device"] as? String,
+          // `true`, not 1: JSONSerialization gives both as a number.
+          let on = c["on"] as? NSNumber, CFGetTypeID(on) == CFBooleanGetTypeID(), !(role == .co2 && on.boolValue) else { return nil }
+    let outlet = c["outlet"] as? String
+    guard role == .lamp || outlet != nil else { return nil }
+    return Offer(tank: tank, role: role, device: device, outlet: outlet, on: on.boolValue)
   }
 
   private static func object(_ data: Data) -> [String: Any]? { (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] }

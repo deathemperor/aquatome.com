@@ -143,6 +143,8 @@ let masterCardList = #"""
 - send · `let allowed: @MainActor @Sendable () -> Bool = { [unowned self] in self.withdrawal(` · Asked right before each command leaves (Tuya's request, each recording): the same reasons as when it was sent (`withdrawal`: the owner still signed in, the role still allowing it, the device still on a tank); no, and it doesn't leave.
 - send · `await set(c, allowed: allowed, withdrawn:` · Sends it, checked again right before each command leaves.
 - setByButton · `await send(c, still: still).result` · The lamp's, by the button.
+- send · `guard holds() else { return (.failed(words(.role, c)), false) }` · The chat's, not the card's: the reader's account or records no longer hold the offer: nothing sent. The chat's card has words of its own for it (ChatSwitch).
+- send · `await set(c, allowed: holds, withdrawn: { holds() ? nil : .role })` · The chat's one command, `holds` asked again as each of it leaves.
 - withdrawal · `return .signedOut` · Why it would be withdrawn now.
 - withdrawal · `return .role` · The same, or the device no longer on a tank (`gone`): its role can't be read.
 - words · `case .signedOut: MasterModel.signedOut` · "Chưa gửi…": only where nothing of it went (above, and CommandEnd).

@@ -14,7 +14,7 @@ struct AquaTomeApp: App {
   @State private var master: MasterModel
   @State private var telemetry: TelemetryModel
   /// Whether the chat is on (its entries), and the conversation kept.
-  @State private var chat = ChatStore()
+  @State private var chat: ChatStore
   /// The Love Ecology light's card's sends (LoveEcologyCard), here above the tabs a language picked draws again (`.id`):
   /// as the card's own, drawn again with them, a new card knew nothing of the send on air or what it had sent (the old
   /// one still ended it at its time, Codex, 21 Nov). Made in `init`, after the tests' reset: made before it, it kept the
@@ -91,7 +91,9 @@ struct AquaTomeApp: App {
     }
     let plugs = AquaTomeApp.plugs()
     _plugs = State(initialValue: plugs)
-    let master = MasterModel(switcher: Switcher(tanks: tanks, plugs: plugs))
+    let switcher = Switcher(tanks: tanks, plugs: plugs)
+    _chat = State(initialValue: ChatStore(switcher: switcher))
+    let master = MasterModel(switcher: switcher)
     // The master button is the owner's: a press stops sending once the owner signs out (MasterCard shows it to them alone).
     master.owner = { account.user == nil ? false : account.owner.isOwner }
     _master = State(initialValue: master)

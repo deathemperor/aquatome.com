@@ -483,3 +483,41 @@ func whenItEnds() throws {
   #expect(!run.isRunning && !run.isDue(at: m0.addingTimeInterval(9000)))
   #expect(try JSONDecoder().decode(MasterRun.self, from: JSONEncoder().encode(run)) == run)
 }
+
+@Test("A switch the chat offers goes only while the reader's records hold it: that tank, that role, one record, no light's outlet, never CO2 on")
+func theChatsOffer() throws {
+  var s = try store()
+  let plug = s.liveDevices[0], tank = plug.tankId
+  func may(_ outlet: String?, on: Bool, _ role: String, device: String? = nil, tank other: String? = nil, lamp: Bool = true, in store: TankStore? = nil) -> Bool {
+    DeviceCommand(device: device ?? plug.id, outlet: outlet, on: on).mayGo(for: role, on: other ?? tank, in: store ?? s, lamp: lamp)
+  }
+  #expect(may("switch_3", on: false, "fan") && may("switch_3", on: true, "fan") && may("switch_2", on: false, "co2"))
+  // Never CO2 on, whatever the offer calls it; nor an outlet the chat may not switch, though the button may.
+  #expect(!may("switch_2", on: true, "co2") && !may("switch_2", on: true, "fan") && !may("switch_2", on: false, "fan"))
+  #expect(!may("switch_1", on: false, "light") && !may("switch_1", on: false, "fan") && !may("switch_4", on: false, "heater") && !may("switch_5", on: false, "fan"))
+  // Another tank than the device's, or one that's gone.
+  let second = try s.addTank(name: "Bể 90", now: m0)
+  #expect(!may("switch_3", on: false, "fan", tank: second.id) && !may("switch_3", on: false, "fan", tank: "00000000-0000-4000-8000-0000000000ff"))
+  // Its role changed since the offer.
+  var changed = s
+  try changed.updateDevice(plug.id, now: m0) { d in var o = d.outlets; o[2].role = "filter"; d.outlets = o }
+  #expect(!may("switch_3", on: false, "fan", in: changed))
+  // The strip saved twice: which record speaks for it isn't known.
+  var twice = s
+  try twice.addPlug(tankId: tank, brand: "tuya", remoteId: "fake-strip-1", name: "Ổ cắm bể 60", outlets: [("switch_3", nil)], now: m0)
+  #expect(!may("switch_3", on: false, "fan", in: twice))
+  // The outlet a light is plugged into, whatever its role says.
+  var powers = s
+  let light = try powers.addDevice(tankId: tank, kind: "light", brand: "chihiros", now: m0)
+  try powers.updateDevice(light.id, now: m0) { $0.powerOutlet = PowerOutlet(plugId: plug.id, code: "switch_3") }
+  #expect(!may("switch_3", on: false, "fan", in: powers) && may("switch_2", on: false, "co2", in: powers))
+  // The lamp: on its own tank, where the app offers it, and with no colour or outlet.
+  let lamp = try s.keepLoveEcology(tankName: "Bể của tôi", now: m0), other = lamp.tankId == tank ? second.id : tank
+  #expect(may(nil, on: false, "lamp", device: lamp.id, tank: lamp.tankId) && may(nil, on: true, "lamp", device: lamp.id, tank: lamp.tankId))
+  #expect(!may(nil, on: false, "lamp", device: lamp.id, tank: lamp.tankId, lamp: false) && !may(nil, on: false, "lamp", device: lamp.id, tank: other))
+  #expect(!may(nil, on: false, "fan", device: lamp.id, tank: lamp.tankId) && !may(nil, on: false, "fan"))
+  #expect(!DeviceCommand(device: lamp.id, on: true, colour: "red").mayGo(for: "lamp", on: lamp.tankId, in: s, lamp: true))
+  // Deleted.
+  try s.deleteDevice(plug.id, now: m0)
+  #expect(!may("switch_3", on: false, "fan"))
+}

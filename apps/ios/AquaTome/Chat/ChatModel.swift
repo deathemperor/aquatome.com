@@ -71,6 +71,10 @@ final class ChatStore {
   @ObservationIgnored private var current: ChatModel?
   /// Asked again when the reader signs in or out (follow).
   @ObservationIgnored private var following = false
+  /// What sends a switch an answer offers, once the reader confirms it (ChatSwitch).
+  @ObservationIgnored let switcher: Switcher
+
+  init(switcher: Switcher) { self.switcher = switcher }
 
   /// Whether chat is on, asked as the account when signed in: it may be on for some accounts alone (the owner's, at
   /// first), so it's asked again when the reader signs in or out.
@@ -147,6 +151,8 @@ final class ChatModel {
     var last: String?
     /// "Báo sai" under its answer, once it's done with: true, reported; false, refused for good.
     var reported: Bool?
+    /// The switch its answer offers: this turn's as it came, so a thread read back from the phone has none.
+    var offered: ChatSwitch?
   }
 
   /// What sending a report came to.
@@ -367,7 +373,7 @@ final class ChatModel {
     let lang = AppLanguageNow.code
     let ask = { (token: String) in
       Chat.ask(item.question, conversation: c.id, lang: lang, start: first ? self.route.start : nil, key: item.key, site: self.site,
-               token: token, version: Self.version, ownCopy: Self.ownCopy)
+               token: token, version: Self.version, ownCopy: Self.ownCopy, offers: self.route.start.from == .tank)
     }
     var admitted = false
     do {
@@ -411,7 +417,12 @@ final class ChatModel {
     case .done(let t):
       thread[i].outcome = .answered
       Self.hadAnswer = true
-      thread[i].last = data
+      let (offer, kept) = Chat.takeOffer(from: data)
+      thread[i].last = kept
+      // Not an answer fetched again with its question's key: what it offered was for then.
+      if let offer, !thread[i].resumed, offer.tank == route.start.tank, let switcher = store?.switcher {
+        thread[i].offered = ChatSwitch(offer, switcher: switcher, account: account)
+      }
       // A turn numbered 1 over earlier turns: the Worker no longer held them.
       if conversation?.answered(n: t.n) == true, i > 0 { thread[i].anew = true }
       keep()

@@ -307,6 +307,7 @@ private struct ChatThread: View {
             if let u = URL(string: path, relativeTo: handbook.site)?.absoluteURL { open(u) }
           }
         }
+        if let offered = a.offered { ChatSwitchCard(offered: offered) }
         if model.reportable(a) { ReportControl(reported: a.reported) { await model.report(a.id, reason: $0) } }
         if last, !t.suggestions.isEmpty {
           Chips(items: t.suggestions, dim: model.offline || model.stop != nil) { model.send($0) }
