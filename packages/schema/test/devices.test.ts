@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
-import { CHIHIROS_LINES, chihirosLine, controlOf, modelWords, PLUG_FAMILIES } from '../src/devices'
+import { CHIHIROS_LINES, chihirosLine, controlOf, LIGHT_MAKERS, modelWords, PLUG_FAMILIES } from '../src/devices'
+import { KNOWN } from '../src/tanks'
 
 test('a model\'s words: II and 2 alike, joined or apart, a size in cm as its number', () => {
   expect(modelWords('WRGB II')).toEqual(modelWords('wrgb2'))
@@ -32,6 +33,11 @@ test('what the code doesn\'t drive is not controlled: other Chihiros lines, Week
   expect(controlOf('Fluval', 'Plant 3.0')).toBeUndefined()
   expect(controlOf('Tuya', 'Smart Life power strip')).toMatchObject({ kind: 'plug', family: 'tuya' })
   expect(controlOf('Smart Life', 'WiFi strip')).toMatchObject({ kind: 'plug', family: 'tuya' })
+})
+
+test('every maker a saved device can have is a light maker with its written name, or one of the plug makers', () => {
+  expect(KNOWN.brand.filter(b => !LIGHT_MAKERS[b])).toEqual(['tuya', 'ewelink'])
+  expect(Object.keys(LIGHT_MAKERS).filter(b => !(KNOWN.brand as readonly string[]).includes(b))).toEqual([])
 })
 
 // Read, never changed: a maker the app gains or loses shows here first, and every product page follows the list.
