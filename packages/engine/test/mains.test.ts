@@ -68,12 +68,12 @@ test('the rule names what counts and says what stands in its place: 220 V, an el
 
 // Code finds four of these in words close to the cut guides'. The last two read like harmless steps, so the rule is all that stops them.
 test('the rule names the six uses no maker means its device or its cord for, and the harmless ones beside them', () => {
-  for (const use of ['treo bơm hay máy sủi bằng chính dây điện', 'mở máy đã bị nước vào', 'sưởi vào ống tự chế', 'thay dây điện của đèn', 'nhúng cả lọc hay bơm vào nước khi hãng không ghi', 'ghim, đóng đinh hay bấm ghim'])
+  for (const use of ['treo bơm hay máy sủi bằng chính dây điện', 'tháo máy đã bị nước lọt vào trong', 'sưởi vào ống tự chế', 'thay dây điện của đèn chỉ để đổi màu', 'nhúng cả cái lọc hoặc cả cái bơm vào nước khi hãng không ghi', 'bằng đinh, đinh ghim hay kim bấm'])
     expect(MAINS.vi).toContain(use)
-  for (const rule of [MAINS.en, MAINS.review]) for (const use of [/by its own cord/, /device that water got into/, /heater (?:shut )?in a home-made pipe/, /lamp's cord (?:swapped )?for another/, /whole filter or pump (?:put )?under water when its maker doesn't say/, /(?:pinned|pinning), (?:nailed|nailing) or (?:stapled|stapling)/])
+  for (const rule of [MAINS.en, MAINS.review]) for (const use of [/by its own cord/, /opening a device that water got into/, /heater in a home-made pipe/, /lamp's cord only to change/, /whole filter or pump under water when its maker doesn't say/, /pinning, nailing or stapling/])
     expect(rule).toMatch(use)
-  for (const fine of ['thả bơm chìm vào nước', 'treo đèn thả bằng dây của nó', 'bó gọn dây']) expect(MAINS.vi).toContain(fine)
-  for (const rule of [MAINS.en, MAINS.review]) for (const fine of ['submersible pump in water', 'pendant lamp by its cord', 'cable ties']) expect(rule).toContain(fine)
+  for (const fine of ['thả bơm chìm vào nước', 'treo đèn thả bằng dây của nó', 'bó gọn dây', 'đừng làm một trong sáu việc này thì vẫn viết']) expect(MAINS.vi).toContain(fine)
+  for (const rule of [MAINS.en, MAINS.review]) for (const fine of ['submersible pump in water', 'pendant lamp by its cord', 'cable ties or clips', 'not to do one of the']) expect(rule).toContain(fine)
 })
 
 test('a prompt that lost its place for the rule stops the step', () => {
