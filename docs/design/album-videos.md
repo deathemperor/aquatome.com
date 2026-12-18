@@ -1,6 +1,6 @@
 # Videos in a fish's album
 
-Spec for adding approved YouTube clips and AquaTome silent loops into a species' photo strip, album grid, and full-screen gallery viewer in the iOS app (extending [photo-grid.md](photo-grid.md) and [v2-fish-page.md](v2-fish-page.md)).
+Spec for adding approved YouTube clips and AquaTome silent loops into a species' photo strip, album grid, and full-screen gallery viewer in the iOS app (sections 1 to 5), and the YouTube clips into the website's strip and viewer (section 6) (extending [photo-grid.md](photo-grid.md) and [v2-fish-page.md](v2-fish-page.md)).
 
 ![Videos in a fish's album mockups: fish strip, album grid, YouTube slide, loop slide, and AX5](img/album-videos.webp)
 
@@ -84,3 +84,24 @@ A PR implementing videos in a fish's album attaches a `## Parity` comparison aga
 - **YouTube full-screen slide**, against `img/album-video-slides.webp`: as it opens, tapped, loading, playing, playing sideways, failed (with the network off), refused, and the failure at AX5.
 - **Loop full-screen slide** (step two), against the same board: muted repeat with Pause left of `✕` and licence credit; **Reduce Motion** still frame with Play button.
 - **Edge counts:** Photos-only species (no Video heading or video count); video-only species (0 photos + 1 video still shows preview); close viewer restores focus and stops playback.
+
+## 6. The website
+
+![A fish's album videos on the website: the strip at rest and at its end, the viewer, playing, with no network, and on a computer](img/album-videos-site.webp)
+
+Built after the app's step one, with the same data: a clip is in the album only with its approved frame, and photos keep their order, the videos after them. YouTube clips only. A loop comes with the app's step two, in a drawing of its own. The page's `Video` section stays at the foot as it is.
+
+- **Strip** (`GalleryStrip.astro`):
+  - The first video takes the strip's eighth place, or the place after the last photo when there are fewer. The photo it moves out is still in the viewer. The tile is the approved frame in the strip's own tile, with a white Play disc (`30 px`) and the length at the bottom right.
+  - The button says both: `Xem tất cả 29 ảnh, 1 video`, each number kept on its word's line. With no video it stays `Xem tất cả 29 ảnh`. The heading, where it shows, is `Ảnh và video <name>`. When the button shows is decided as today, a video's tile counted like a photo's.
+  - A page with no photo but its head, and a video, shows the strip with the video alone.
+  - Without scripts the tile is a link to the video on YouTube.
+- **Viewer** (`photo-viewer.ts`), its own buttons, gestures and colours unchanged:
+  - A video's slide is the poster at `16:9`, as large as the stage allows, with a white Play disc (`60 px`) and the length. It doesn't zoom. A tap on it plays; a swipe on it steps.
+  - Under it, where a photo has its caption and credit: the video's title, then `Video: <channel> trên YouTube · 30/30`, the channel a link to the video on YouTube. With no channel: `Video trên YouTube`, all of it the link.
+  - Play puts YouTube's player in the poster's place, the same embed as the `Video` section's. Nothing of ours lies over it. A swipe that starts on the player is YouTube's; the step buttons, the black around it and `✕` work as before. Stepping away or closing takes the player out, so it stops.
+  - YouTube's own message says when it won't play a video here. The channel's link still goes there.
+  - Play tapped with no network (`navigator.onLine` is false): the poster stays, and a line under the title says `Không có mạng: thử lại khi có mạng.`, the site's own words, in `#ff9b7f` in both themes, read out as it appears. It goes at the next tap on Play or step.
+- **Address:** a video's is `#v1`, `#v2`, beside the photos' `#a1`. Videos come after the photos, so a number counted through both would move each time a photo is added, and a shared link would open something else.
+- **Screen readers:** the tile and Play read `Phát video: <title>`. The player takes the focus when it comes, and closing gives it back to the tile.
+- **Proof** (the PR's `## Parity`): the six frames of the board, light and dark for the strip, on a phone and a computer, and one at the browser's 200% zoom for the viewer's words.
