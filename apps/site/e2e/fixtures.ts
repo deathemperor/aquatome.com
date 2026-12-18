@@ -109,6 +109,7 @@ export const overItsGround = (img: Locator) => img.evaluate(i => {
   i.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
   const r = i.getBoundingClientRect(), frame = i.parentElement!
   const layers = document.elementsFromPoint(r.x + r.width / 2, r.y + r.height / 2)
-  const [photo, ground, plate] = [i, frame.querySelector('.ground')!, frame].map(e => layers.indexOf(e)) as [number, number, number]
-  return photo >= 0 && photo < ground && ground < plate
+  // Hit in the order they're painted, but a frame before what its own stacking holds behind its content: so against its <li>.
+  const [photo, ground, outside] = [i, frame.querySelector('.ground')!, frame.parentElement!].map(e => layers.indexOf(e)) as [number, number, number]
+  return photo >= 0 && photo < ground && ground < outside
 })
