@@ -91,6 +91,18 @@ test('a rewrite from the kept research keeps a body fixed by hand', async () => 
   expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ body: '<p>người sửa</p>', bodyFixed: true })
 })
 
+test('a rewrite from the kept research keeps an FAQ fixed by hand, and its mark', async () => {
+  const root = await site()
+  const llm: Llm = async ({ prompt }) => (prompt.startsWith('Below are FACTS') ? { score: 0.92, notes: [] } : { name: 'Cá bị lồi mắt', summary: ['Mắt cá lồi ra.'], body: '<p>viết lại</p>', faq: [{ q: 'Hỏi?', a: 'Máy trả lời.' }] }) as never
+  const topic = { topic: 'Cá bị lồi mắt (popeye)', kind: 'disease' } as const
+  await makeTopic(root, { research: async () => facts as never, llm }, topic, { now: () => new Date('2026-10-31T00:00:00Z') })
+  const file = join(root, 'content/guides/aquatome-ca-bi-loi-mat-popeye/vi.json')
+  const faq = [{ q: 'Hỏi?', a: 'Người sửa.' }]
+  await writeFile(file, JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), faq, faqFixed: true }))
+  await makeTopic(root, { research: async () => { throw new Error('not asked') }, llm }, topic, { reuse: true })
+  expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ body: '<p>viết lại</p>', faq, faqFixed: true })
+})
+
 // The chief of staff, 14 Nov 2026: research is denied a marketplace's pages and the hosts the engine reads only at its own
 // pace, but its answer can still cite one it found through search. Such a citation goes, and a fact resting on it alone.
 test("a guide never cites a page research may not read: a marketplace's, the magazine read for ideas, the Archive's, a shop that refused us, a site refused as a source", async () => {
