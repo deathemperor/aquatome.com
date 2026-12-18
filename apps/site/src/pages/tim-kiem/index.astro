@@ -56,7 +56,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     let pagefind: Promise<Search> | undefined
     // The list of the index's files, as it is now and as it was when the index was loaded. A deploy puts new files in place
     // of the old, under other names, and Pagefind goes on asking for those it knew.
-    const files = () => fetch('/pagefind/pagefind-entry.json', { cache: 'no-cache' }).then(r => r.ok ? r.text() : Promise.reject(new Error(`${r.status}`)))
+    const files = () => fetch(`/pagefind/pagefind-entry.json?ts=${Date.now()}`).then(r => r.ok ? r.text() : Promise.reject(new Error(`${r.status}`)))
     let known: Promise<string | undefined> | undefined
     const load = () => (pagefind ??= (known = files().catch(() => undefined), import(/* @vite-ignore */ src)).then(async (pf: Search) => { await pf.options({ excerptLength: 24, ranking, exactDiacritics: false }); return pf }))
     const replaced = async () => { try { return await files() !== await known } catch { return false } }

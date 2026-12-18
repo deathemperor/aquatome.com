@@ -141,6 +141,8 @@ test('a Thai word inside a longer one finds the page whose description has it', 
 
 // A deploy puts new index files in place of the old, under other names. On 18 December a search page opened before it said the
 // search couldn't be loaded, or that nothing was found, until it was loaded again.
+/** For a search that loads the index again, on a slow machine. */
+const AGAIN = { timeout: 15_000 }
 /** A deploy under an open page: the files `gone` names are no longer there, until the page has read the new list of files. */
 async function deployUnder(page: import('@playwright/test').Page, gone: RegExp) {
   let read = false
@@ -153,21 +155,24 @@ test('a word typed after a deploy is found, though the file it is listed in was 
   await deployUnder(page, /\/pagefind\/index\//)
   // In another file than "neon" is: in the test content, the second of two.
   await page.locator('[data-search] input').fill('xanh')
-  await expect(page.locator('[data-status]')).toHaveText(/^\d+ kết quả cho “xanh”$/)
+  await expect(page.locator('[data-status]')).toHaveText(/^\d+ kết quả cho “xanh”$/, AGAIN)
   await expect(page.locator('[data-hits] li')).toHaveCount(10)
 })
 
-test("a search after a deploy shows its pages, though the old pages' files were replaced, and so does the next ten", async ({ page }) => {
+test("a search after a deploy shows its pages, though the old pages' files were replaced, and so do more results", async ({ page }) => {
   await siteSearch(page, '/tim-kiem/?q=neon', 1)
   await deployUnder(page, /\/pagefind\/fragment\//)
-  const hits = page.locator('[data-hits] li')
+  const hits = page.locator('[data-hits] li'), more = page.locator('[data-more]')
   await page.locator('[data-search] input').fill('nước')
-  await expect(page.locator('[data-status]')).toHaveText(/^\d+ kết quả cho “nước”$/)
+  await expect(page.locator('[data-status]')).toHaveText(/^\d+ kết quả cho “nước”$/, AGAIN)
   await expect(hits).toHaveCount(10)
-  // A second deploy, before the next ten: the first tap starts the list again, the second goes on.
+  await more.click()
+  await expect(hits).toHaveCount(20)
+  // A second deploy. The page has read its best 20 results by then, and not the next: the tap for them starts the list again
+  // from the new index, and the taps after it go on.
   await page.unrouteAll()
   await deployUnder(page, /\/pagefind\/fragment\//)
-  await expect(async () => { await page.locator('[data-more]').click(); await expect(hits).toHaveCount(20, { timeout: 2000 }) }).toPass()
+  await expect(async () => { await more.click(); await expect(hits).toHaveCount(30, { timeout: 1000 }) }).toPass({ timeout: 20_000 })
 })
 
 test("a search page whose list of pages didn't load does not say nothing was found", async ({ page }) => {
