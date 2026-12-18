@@ -657,9 +657,10 @@ The layers above still check the result.
   must come from a cited web page, in its words, inside the card's bounds, or it is left out, and the writer is told
   which figures no page gives, so the page says they aren't published rather than guessing (`citeResearch`; the schema
   refuses an AquaTome figure that names no page). A Vietnamese name only from a Vietnamese page, and a new page only under
-  one that passes the naming rule, whichever way it was asked for: with none it waits for the Writing Lead, who settles it
-  (`--vi-name`, a person's word the rule doesn't judge). No page takes a name another fish's page has. Nor does it open when its fish likely has a page under another name (`twin-pages.ts`, which holds a
-  source's new page too). The audit (`docs/review/content-audit.md`) lists what waits. A video joins the page's
+  one that passes the naming rule or that a person settled, whichever way it was asked for: with none it waits for the
+  Writing Lead, who settles it (`--vi-name`, a person's word the rule doesn't judge). No page takes a name another fish's
+  page has. Nor does it open when its fish likely has a page under another name (`twin-pages.ts`, which holds a source's
+  new page too). The audit (`docs/review/content-audit.md`) lists what waits. A video joins the page's
   videos only when YouTube lets it be embedded; otherwise it is cited alone. Never over a page from a licensed source.
   A new species is usually thin, so out of search until it isn't.
 - **Species-profile videos** (`pnpm engine species-videos`, each video cycle, `SPECIES_VIDEOS_LIMIT` a run,

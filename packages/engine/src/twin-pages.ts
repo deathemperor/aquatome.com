@@ -75,6 +75,9 @@ export async function twinsOnFile(root: string): Promise<[string, string][]> {
 
 export const waitingPages = (root: string) => read<Record<string, Waiting>>(join(root, WAITING_PAGES), {})
 
+/** A page is on file: what asked for it leaves the list, by its source page's address and by each name research had it under. */
+export async function pageOpened(root: string, ...keys: string[]) { for (const key of keys) await pageWaits(root, key, null) }
+
 /** Puts a new page on the list (by its source page's address, or its name where it comes from research); with null, takes it off. */
 export async function pageWaits(root: string, key: string, page: Waiting | null) {
   const all = await waitingPages(root)

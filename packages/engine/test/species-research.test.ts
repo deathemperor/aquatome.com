@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { SpeciesSchema } from '@aq/schema'
@@ -183,6 +183,11 @@ test('makeSpecies: a new page waits without a Vietnamese name that passes the na
   await writeFile(join(r, 'content/species/trichogaster-lalius/vi.json'), JSON.stringify({ slug: 'ca-sac-gam', name: 'Cá sặc gấm' }))
   expect(await make('Cá Sặc Gấm')).toEqual({ id: 'nanosphronemus-gemma', skipped: 'Nanosphronemus gemma: "Cá Sặc Gấm" is the name of species/trichogaster-lalius; the page waits for another' })
   expect(written).toBe(0)
+  // With no research kept either: refused before the research is asked for, not after.
+  const factsFile = join(r, 'engine-state/species-research/nanosphronemus-gemma.json'), keptFacts = await readFile(factsFile, 'utf8')
+  await rm(factsFile)
+  expect((await make('Cá Sặc Gấm')).skipped).toContain('is the name of species/trichogaster-lalius')
+  await writeFile(factsFile, keptFacts)
   const still = { 'Nanosphronemus gemma': { name: 'Nanosphronemus gemma', at: '2026-11-15' } }
   expect(await waiting()).toEqual(still)
   // It leaves the list only once its page is written: the writer failing, or Commons resting, leaves it there.
@@ -192,6 +197,31 @@ test('makeSpecies: a new page waits without a Vietnamese name that passes the na
   expect(await make('Cá sặc ngọc Huế')).toMatchObject({ slug: 'ca-sac-ngoc-hue', name: 'Cá sặc ngọc Huế' })
   expect(await waiting()).toEqual({})
   expect(JSON.parse(await readFile(join(r, 'content/species/nanosphronemus-gemma/vi.json'), 'utf8'))).toMatchObject({ nameFixed: true, altNames: ['Jewel Gourami'] })
+})
+
+test("makeSpecies: a settled name is a person's word, so it opens the page even where the naming rule would leave it out", async () => {
+  const r = await root()
+  const llm: Llm = async <T,>(a: { schema: object }) => ('score' in (a.schema as { properties: object }).properties
+    ? { score: 0.95, notes: [] }
+    : { sections: [{ key: 'reproduction', html: '<p>Cá đực xây tổ bọt.</p>', facts: ['f2'] }] }) as T
+  const make = (viName?: string) => makeSpecies(r, { research: (async () => ({ ...facts, viNames: [{ name: 'Sặc ngọc Huế', source: 4 }] })) as Llm, llm, http: gbif, now: () => new Date('2026-12-18T00:00:00Z') }, { name: 'Nanosphronemus gemma', ...(viName ? { viName } : {}) })
+  expect((await make()).skipped).toContain('no Vietnamese name that passes the naming rule')
+  expect(await make('Sặc ngọc Huế')).toMatchObject({ name: 'Sặc ngọc Huế' })
+})
+
+// The second read of #1993: an entry stayed on the list for good once its page was there by another way.
+test('makeSpecies: with its page on file, a fish leaves the waiting list by its name and by the one it was asked for under, whoever wrote the page', async () => {
+  const r = await root(), own = join(r, 'content/species/corydoras-arcuatus')
+  await mkdir(own, { recursive: true })
+  await writeFile(join(own, 'entity.json'), JSON.stringify({ scientificName: 'Corydoras arcuatus', sections: [{ key: 'notes', source: 'fishbase' }] }))
+  const list = join(r, 'engine-state/_waiting-pages.json'), other = { 'Elassoma gilberti': { name: 'Elassoma gilberti', at: '2026-12-18' } }
+  await mkdir(join(r, 'engine-state'), { recursive: true })
+  await writeFile(list, JSON.stringify({ ...other, 'Brochis arcuatus': { name: 'Brochis arcuatus', twin: 'corydoras-arcuatus', at: '2026-12-18' }, 'Corydoras arcuatus': { name: 'Corydoras arcuatus', at: '2026-12-18' } }))
+  const never = (async () => { throw new Error('no model call') }) as Llm
+  const http = async (u: string) => (u.includes('/species/match') ? { canonicalName: 'Corydoras arcuatus', rank: 'SPECIES', status: 'ACCEPTED', matchType: 'EXACT', order: 'Siluriformes', family: 'Callichthyidae', genus: 'Corydoras', species: 'Corydoras arcuatus' } : {})
+  // Settled in gbif.ts MISMATCHED: the name asked for is this species.
+  expect((await makeSpecies(r, { research: never, llm: never, http, now: () => new Date('2026-12-18T00:00:00Z') }, { name: 'Brochis arcuatus' })).skipped).toBe('Corydoras arcuatus: a licensed source has its page')
+  expect(JSON.parse(await readFile(list, 'utf8'))).toEqual(other)
 })
 
 // The read of #1993 (18 Dec 2026): two fish under one name stop a cycle (@aq/schema names.test.ts).
