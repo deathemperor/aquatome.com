@@ -126,17 +126,17 @@ Part of the same switch as the rest: on, the row shows for every keeper whose ta
 **The second line** is in the card's own words, and like the card it never says the light is on, is off or is a colour:
 
 - `Lần cuối máy này gửi: “Cam”, 50% · 20:15`, or `Lần cuối máy này gửi: “Tắt” · hôm qua 20:17`. The card's `Đã gửi “Cam”, 50% lúc 20:15.` reads this way here.
-- `Chưa gửi lệnh nào từ máy này`, when the light was kept on another phone.
-- While the card says a send was cut (`Gửi “Cam”, 50% bị ngắt vì bạn rời ứng dụng.`, or `Không rõ đèn Love Ecology đã nhận lệnh chưa. Bạn xem lại đèn.`), the row says the same. An older send isn't the last one then.
-- Nothing else of the card's line comes here: not a send under way, not Bluetooth off.
+- `Chưa gửi lệnh nào từ máy này`, when this phone has sent the light nothing, as when it was kept on another phone.
+- While the card says a send was cut (`Gửi “Cam”, 50% bị ngắt vì bạn rời ứng dụng.`, or `Không rõ đèn Love Ecology đã nhận lệnh chưa. Bạn xem lại đèn.`), the row says the same, in the row's grey and without the card's warning icon. An older send isn't the last one then.
+- Nothing else of the card's line comes here. While a send is under way, or after one that didn't start (Bluetooth off, not allowed, missing, or failed), the row keeps the line it had: the last sent, the cut one or `Chưa gửi lệnh nào từ máy này`.
 
-**A tap sends nothing and connects to nothing.** The other lights' rows connect to their light; this one has nothing to connect to. If the Week Aqua screen is open on Đèn, it closes, and Đèn scrolls to its top, where the card is first or right under Week Aqua's row.
+**A tap sends nothing and connects to nothing.** The other lights' rows connect to their light; this one has nothing to connect to. If the Week Aqua screen is open on Đèn, it closes. Đèn then scrolls until the top of the card is in view, at every text size: the owner's master button and Week Aqua's row can stand above it.
 
 **`Xóa bể`** counts this light with the others: `Xóa bể “Bể 60 phòng ngủ” cùng 2 đèn đã lưu trên bể?` Today it's deleted with the tank and not counted.
 
 **`Quên đèn này`** on the card takes the row away too.
 
-**Sizes:** title `.body`, second line `.caption`, as the other lights'. At accessibility sizes both wrap whole, and the chevron stays at the side.
+**Sizes:** title `.body`, second line `.caption`, as the other lights'. At accessibility sizes both wrap whole, and the chevron stays at the side. At the largest, iOS draws a caption at 43 pt beside the title's 53, so the two look close, as the board shows.
 
 ### On the website
 
