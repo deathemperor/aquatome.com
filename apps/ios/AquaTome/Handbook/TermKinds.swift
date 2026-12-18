@@ -264,6 +264,7 @@ struct KindSheet: View {
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
     .background(.background)
+    .overlay(alignment: .top) { Divider() }
   }
 
   private func step(_ to: Int, back: Bool) -> some View {
@@ -276,10 +277,10 @@ struct KindSheet: View {
       Text(verbatim: back ? "←\u{A0}\(name)" : "\(name)\u{A0}→")
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(.tint)
-        .multilineTextAlignment(back ? .leading : .trailing)
+        .multilineTextAlignment(.center)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity, alignment: back ? .leading : .trailing)
+        .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
         .background(.fill.tertiary, in: .rect(cornerRadius: 14))
         .contentShape(.rect)
     }
