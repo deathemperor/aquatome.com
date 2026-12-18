@@ -675,6 +675,17 @@ test("the writer and the reviewer's fix are told the check's source and elsewher
   expect(prompts[1]).toContain(rules)
 })
 
+test("the reviewer's fix is told the draft's words keepers rarely write, with the reviewer's notes", async () => {
+  const draft = { relevant: true, kind: 'care', viTitle: 'T', summary: ['Nhiều khả năng cá đực.'], body: '<p>Cá khỏe, dù vậy hay nhảy.</p>', faq: [{ q: 'Nuôi đàn?', a: 'Có.' }], chapters: [] }
+  const prompts: string[] = []
+  const llm = (async (a: { prompt: string }) => { prompts.push(a.prompt); return draft }) as never
+  await fixDraft(llm, 'transcript', draft as never, ['a note'])
+  await fixDraft(llm, 'transcript', { ...draft, summary: ['Cá đực.'], body: '<p>Cá khỏe.</p>' } as never, ['a note'])
+  const notes = prompts.map(p => p.slice(p.indexOf('Ghi chú của người duyệt:')).split('\n').slice(1))
+  expect(notes[0]).toEqual(['- a note', expect.stringMatching(/"nhiều khả năng".*"dù vậy"/)])
+  expect(notes[1]).toEqual(['- a note'])
+})
+
 // The reader's find (#1677): the writer's lines are cut when a prompt is made, so a heading renamed in fit.md stops the
 // writer and its fix with the error, never loading the engine or the mend (its own prompt, video-mend.ts).
 test('a renamed check heading stops the writer and its fix, never the engine loading or the mend', async () => {

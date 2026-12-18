@@ -118,7 +118,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/07-carp-like-fishes-1-loaches/paracanthocobitis-rubidipinnis-2/",
-      "html": "<p>The species is best kept at room temperature (18-22°C) except for breeding.</p>"
+      "html": "<p>The species is best kept in cool water (18-22°C) except for breeding.</p>",
+      "fixed": true
     },
     {
       "key": "equipment",

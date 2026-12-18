@@ -2060,6 +2060,34 @@ test('treatment guides: the ich video guide has a title that promises no dose, a
   expect(t).toMatchObject({ name: 'Trị bệnh đốm trắng (Ich) cho cá: nhận biết đúng bệnh và lúc nào thuốc có tác dụng', nameFixed: true, slug: 'tri-benh-dom-trang-ich-cho-ca-nhan-biet-dung-va-lich-dung' })
 })
 
+// Fish, shrimp and crayfish of cool water told, for a European house, to do without a heater or to live at "room temperature
+// (18-22 °C)". A room here is far warmer: the degrees stay, the house goes, in English and every language (18 Dec 2026). A
+// guppy's heater, the same fault the other way round ("few homes are warm enough"), goes with them.
+const COOL_HOUSE: Record<string, string[]> = {
+  'beforeYouBuy:seriouslyfish': ['species/aphyocharax-anisitsi', 'species/danio-jaintianensis'],
+  'equipment:aquariumbreeder': ['species/cambarus-bartonii'],
+  'equipment:sprucepets': ['species/poecilia-reticulata'],
+  'maintenance:glaser': ['species/ataeniobius-toweri', 'species/austrolebias-nigripinnis', 'species/channa-asiatica', 'species/rhodeus-amarus'],
+  'notes:seriouslyfish': ['species/aphyocharax-anisitsi', 'species/corydoras-nattereri'],
+  'quickFacts:glaser': ['species/sinibotia-robusta'],
+  'waterConditions:aquariumbreeder': ['plants/dracaena-sanderiana', 'species/cambarellus-puer', 'species/procambarus-cubensis'],
+  'waterConditions:aquariumcoop': ['species/danio-margaritatus', 'species/tanichthys-albonubes'],
+  'waterConditions:glaser': ['species/acanthocobitis-rubidipinnis', 'species/caridina-mariae', 'species/corydoras-semiaquilus', 'species/dario-hysginon', 'species/devario-auropurpureus', 'species/devario-maetaengensis', 'species/indostomus-paradoxus', 'species/nemacheilus-corica', 'species/oreichthys-crenuchoides'],
+  'waterConditions:seriouslyfish': ['species/badis-assamensis', 'species/badis-blosyrus', 'species/badis-corycaeus', 'species/badis-ferrarisi', 'species/badis-kyar', 'species/badis-pyema', 'species/badis-ruber', 'species/ctenops-nobilis', 'species/danio-jaintianensis', 'species/dario-dayingensis', 'species/dario-hysginon', 'species/dario-tigris', 'species/devario-acuticephala', 'species/oryzias-latipes', 'species/tanichthys-albonubes'],
+}
+const HOUSE = /room temperature|well-insulated|unheated|unnecessary to heat|not normally need heating|As a general rule, you need a heater|Phần lớn trường hợp cần một cây sưởi|Secara umum(?:nya)?, (?:heater|pemanas) diperlukan|โดยทั่วไปต้องใช้ฮีตเตอร์|without (?:artificial )?heating|heater in home|no heater|unplug the heating|few homes|outside of spring|nhiệt độ phòng|cách nhiệt|không (?:cần |bật |có )?(?:máy )?sưởi|rút sưởi|ngoài mùa xuân|suhu (?:ruang|kamar|bilik)|tanpa (?:pemanas|heater)|insulasi|bertebat|sedikit rumah|banyak rumah yang|musim semi|อุณหภูมิห้อง|ไม่(?:ต้อง)?ใช้ฮีตเตอร์|ไม่มีฮีตเตอร์|เก็บความร้อน|บ้านไม่มาก|ฤดูใบไม้ผลิ/
+test.each(Object.entries(COOL_HOUSE).flatMap(([part, ids]) => ids.map(id => [id, part] as const)))('%s: its %s speaks of the water, not of a cool house', (id, part) => {
+  const dir = fileURLToPath(new URL(`../../../content/${id}/`, import.meta.url)), [key, source] = part.split(':')
+  const en = (JSON.parse(readFileSync(join(dir, 'entity.json'), 'utf8')) as { sections: { key: string; source: string; html: string; fixed?: boolean }[] }).sections.find(s => s.key === key && s.source === source)!
+  expect(en.fixed).toBe(true)
+  expect(en.html).not.toMatch(HOUSE)
+  for (const lang of WRITTEN_LANGS.filter(l => existsSync(join(dir, `${l}.json`)))) {
+    const html = (JSON.parse(readFileSync(join(dir, `${lang}.json`), 'utf8')) as { sections: Record<string, string> }).sections[part]
+    if (html) expect(html, lang).not.toMatch(HOUSE)
+  }
+})
+
+
 // Open guides where the engine's second reader found a figure that can't be right, two lines that contradict each other, or a
 // line broken off, mended from the guide's own source or its own table, or the figure taken out (18 Dec 2026). Each is kept (`bodyFixed`), so the other
 // faults recorded on the same guide went with it.
