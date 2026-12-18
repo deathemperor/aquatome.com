@@ -12,7 +12,7 @@ import { altKey, NOT_ITS } from '../src/alt-names'
 import { GROUP_ORDERS, GROUPS, MISMATCHED } from '../src/gbif'
 import { productOf } from '../src/fit'
 import { guideText, hardProducts } from '../src/market'
-import { loadPages } from '../src/pages'
+import { fixedParts, loadPages } from '../src/pages'
 import { ENGLISH_PLACE_WORD, kindTwice } from '../src/place-names'
 import { roundPage } from '../src/round'
 import { snapshotName } from '../src/snapshot'
@@ -877,7 +877,7 @@ const HALVES_BACK: Record<string, { gone: string[]; said: string[] }> = {
   },
   'aquariumcoop-blogs-aquarium-7-colorful-fish-for-10-gallon-aquarium': {
     gone: ['Nếu nước máy nhà bạn mềm, hãy dùng san hô vụn, Wonder Shell hoặc Seachem Equilibrium để tăng khoáng cho bể.'],
-    said: ['Nếu nước máy nhà bạn mềm, hãy dùng san hô vụn để tăng khoáng cho bể.'],
+    said: ['Nếu nước máy nhà bạn mềm, hãy dùng san hô vụn hoặc bổ sung khoáng để tăng khoáng cho bể.'],
   },
   'aquariumcoop-blogs-aquarium-how-to-get-started-with-aquarium-plants': {
     gone: ['Đừng lo – dưới đây là bốn mẹo đã được kiểm chứng của Aquarium Co-Op để bắt đầu với những cây thủy sinh đầu tiên!', 'Cách dễ nhất để biết loài cá nào thân thiện với cây là tìm hiểu trên mạng hoặc hỏi những người trong nhóm Facebook của Aquarium Co-Op.', 'Với người mới, Aquarium Co-Op khuyên nên mua mỗi loại cây bạn thích một cây.'],
@@ -893,15 +893,11 @@ const HALVES_BACK: Record<string, { gone: string[]; said: string[] }> = {
   },
   'aquariumcoop-blogs-aquarium-plant-nutrient-deficiencies': {
     gone: ['Nếu tình trạng vẫn còn trong khi nitrat và photphat đều dư dả, bạn dùng thêm Easy Potassium để bổ sung kali, châm song song với Easy Green.', 'Chẳng hạn, Easy Green gần như không làm thay đổi độ cứng hay lượng canxi trong nước.', 'Còn khi châm thêm Easy Green hoặc viên nhét nền Easy Root Tabs, cây có thêm cả chất đa lượng lẫn vi lượng, và đều ở đúng tỉ lệ.', 'Easy Green là phân nước tổng hợp chứa đủ các chất thiết yếu mà cây thủy sinh cần để phát triển, nên bạn không phải tự đong đếm từng loại chất bổ sung.'],
-    said: ['Nếu tình trạng vẫn còn trong khi nitrat và photphat đều dư dả, bạn bổ sung thêm kali.', 'Còn khi châm thêm phân nước tổng hợp hoặc viên phân nhét nền, cây có thêm cả chất đa lượng lẫn vi lượng.'],
-  },
-  'aquariumcoop-blogs-aquarium-planted-aquarium-substrate': {
-    gone: ['Viên phân nhét nền Easy Root Tabs làm từ đất mặt giàu dinh dưỡng và đất sét, dùng để nuôi những cây ăn rễ mạnh.', 'Bạn chỉ cần cho chúng ăn đủ bằng một loại phân tổng hợp như Easy Green.'],
-    said: ['Viên phân nhét nền dùng để nuôi những cây ăn rễ mạnh.', 'Bạn chỉ cần cho chúng ăn đủ bằng một loại phân tổng hợp.'],
+    said: ['Nếu tình trạng vẫn còn trong khi nitrat và photphat đều dư dả, bạn dùng thêm phân kali riêng, châm song song với phân tổng hợp.', 'Còn khi châm thêm phân nước tổng hợp, hoặc nhét thêm viên phân nền có đủ đa lượng và vi lượng, cây có thêm cả hai nhóm chất này.'],
   },
   'aquariumcoop-blogs-aquarium-plants-for-african-cichlids': {
     gone: ['Bạn châm phân nước tổng hợp Easy Green vào bể, cây mẹ sẽ bắt đầu đi ngó và ra cây con nối nhau thành chuỗi trên nền.'],
-    said: ['Bạn châm phân nước tổng hợp vào bể, cây mẹ sẽ bắt đầu đi ngó và ra cây con nối nhau thành chuỗi trên nền.'],
+    said: ['Bạn châm phân nước tổng hợp vào bể, cây mẹ thường sẽ bắt đầu đi ngó và ra cây con nối nhau thành chuỗi trên nền.'],
   },
   'aquariumcoop-blogs-aquarium-platy-care-guide': {
     gone: ['Nếu nước máy chỗ bạn quá mềm, bạn có thể bù khoáng bằng Seachem Equilibrium hoặc Wonder Shell.'],
@@ -915,35 +911,63 @@ test.each(Object.entries(HALVES_BACK))('foreign products: %s has each care fact 
   for (const x of said) expect(t.body).toContain(x)
 })
 
-// A body a person fixed is never written again (bodyFixed), so a product readers here can't easily buy left in one stays
-// for good: no Vietnamese page a person fixed names one the market table calls hard to find (the owner's complaint, 7 Nov
-// 2026: "The mention of US med is so irrelevant here"). The how-to-start and nutrient guides fixed above still named Easy
-// Green on 18 Dec 2026.
-test('foreign products: no Vietnamese page a person fixed names a product hard to find here', () => {
+// A text a person fixed is never written again (bodyFixed; a section's `fixed`), so a product readers here can't easily buy
+// left in one stays for good: no Vietnamese text a person fixed names one the market table calls hard to find, or one the
+// shop whose articles these were sells under its own name (the owner's complaint, 7 Nov 2026: "The mention of US med is so
+// irrelevant here"). The how-to-start and nutrient guides still named Easy Green on 18 Dec 2026, and the live-food, molly
+// and nano guides the shop's own foods.
+const SHOPS_OWN = /Easy (?:Plant LED|Planter|Shrimp|Potassium|Iron|Fry)/
+test('foreign products: no Vietnamese text a person fixed names a product hard to find here', async () => {
   const content = fileURLToPath(new URL('../../../content', import.meta.url))
-  const named = ['guides', 'species', 'plants', 'breeds', 'glossary', 'materials'].flatMap(kind => readdirSync(join(content, kind)).flatMap(id => {
+  const named: string[] = []
+  let texts = 0
+  for (const kind of ['guides', 'species', 'plants', 'breeds', 'glossary', 'materials']) for (const id of readdirSync(join(content, kind))) {
     const file = join(content, kind, id, 'vi.json')
-    if (!existsSync(file)) return []
-    const t = JSON.parse(readFileSync(file, 'utf8')) as Parameters<typeof guideText>[0] & { bodyFixed?: boolean }
-    return t.bodyFixed ? hardProducts('vi', guideText(t)).map(p => `${kind}/${id}: ${p.name}`) : []
-  }))
+    if (!existsSync(file)) continue
+    const t = JSON.parse(readFileSync(file, 'utf8')) as Parameters<typeof guideText>[0] & { bodyFixed?: boolean; definition?: string; sections?: Record<string, string> }
+    const sections = Object.entries(t.sections ?? {}).map(([key, text]) => [`sections.${key}`, text] as const)
+    const fixed = await fixedParts(join(content, kind, id))
+    const parts: (readonly [string, string])[] = t.bodyFixed ? [['text', guideText(t)], ['definition', t.definition ?? ''], ...sections] : sections.filter(([field]) => fixed.has(field))
+    for (const [field, text] of parts) {
+      texts++
+      named.push(...[...hardProducts('vi', text).map(p => p.name), ...text.match(SHOPS_OWN) ?? []].map(p => `${kind}/${id} ${field}: ${p}`))
+    }
+  }
+  expect(texts).toBeGreaterThan(150)
   expect(named).toEqual([])
 })
 
 // The chief of staff, 20 Nov 2026: a page never tells a reader to set out water for mosquitoes to breed in, as fish food
-// (mosquitoes carry dengue where our readers live). The live-food guide's bucket and the loach almanac's were cut by hand
-// on 18 Dec 2026, their bodies a person's; any page, in any language, that waits for mosquitoes to lay fails here.
+// (mosquitoes carry dengue where our readers live). Four guides did on 18 Dec 2026: the live-food guide, the loach almanac,
+// the egg-scatterer guide and the outdoor-tub video. In any language, two sentences running that speak of mosquitoes or
+// their larvae, a bucket and outdoors are that advice, and so is waiting for mosquitoes to come.
+const MOSQUITO: Partial<Record<string, { larvae: RegExp; bucket: RegExp; outside: RegExp; wait: RegExp }>> = {
+  vi: { larvae: /lo?ăng quăng|bọ gậy|muỗi/iu, bucket: /(?<!\p{L})(?:xô|chậu|thùng|thau)(?!\p{L})/iu, outside: /ngoài (?:trời|sân|vườn)/iu, wait: /chờ (?:cho )?muỗi/iu },
+  id: { larvae: /jentik|nyamuk/iu, bucket: /(?<!\p{L})(?:ember|baskom)(?!\p{L})/iu, outside: /di luar|halaman/iu, wait: /(?:tunggu|menunggu)(?: sampai)? nyamuk/iu },
+  ms: { larvae: /jentik|nyamuk/iu, bucket: /(?<!\p{L})(?:baldi|besen)(?!\p{L})/iu, outside: /di luar|halaman/iu, wait: /(?:tunggu|menunggu)(?: sehingga)? nyamuk/iu },
+  th: { larvae: /ลูกน้ำ|ยุง/u, bucket: /ถัง|กะละมัง/u, outside: /กลางแจ้ง|นอกบ้าน|ข้างนอก/u, wait: /รอ(?:ให้)?ยุง/u },
+}
+const breedsMosquitoes = (lang: string, text: string) => {
+  const m = MOSQUITO[lang]
+  if (!m || !m.larvae.test(text)) return false
+  const said = text.replace(/<\/(?:p|li|h[1-6]|td)>/g, '\n').replace(/<[^>]+>/g, '').split('\n').map(p => p.split(/(?<=[.!?])\s+/u))
+  return m.wait.test(text) || said.some(p => p.some((x, i) => { const two = `${p[i - 1] ?? ''} ${x}`; return m.larvae.test(two) && m.bucket.test(two) && m.outside.test(two) }))
+}
 test('no page tells a reader to breed mosquitoes', () => {
   const content = fileURLToPath(new URL('../../../content', import.meta.url))
-  const wait = /chờ (?:cho )?muỗi|(?:tunggu|menunggu)(?: sampai)? nyamuk|รอ(?:ให้)?ยุง/iu
+  for (const said of [
+    'bạn đặt một xô khoảng 20 lít nước đã khử clo ở ngoài trời và chờ muỗi đến đẻ trứng.',
+    '<p>Vào mùa hè, gần như ngày nào bạn cũng có thể vớt được lăng quăng (ấu trùng muỗi) từ bất kỳ vũng nước tù nào. Thường chỉ cần để một cái xô cũ đầy nước ngoài trời.</p>',
+    'và cả lăng quăng (để một xô nước nhỏ ngoài trời vào mùa ấm là có).',
+    'Đặt riêng một xô nước 20 lít không cá ngoài trời rồi vớt lăng quăng cho cá trong bể ăn cũng là một cách.',
+  ]) expect(breedsMosquitoes('vi', said), said).toBe(true)
   const found = ['guides', 'species', 'plants', 'breeds', 'glossary', 'materials'].flatMap(kind => readdirSync(join(content, kind)).flatMap(id =>
-    readdirSync(join(content, kind, id)).filter(f => f.endsWith('.json') && f !== 'entity.json' && wait.test(readFileSync(join(content, kind, id, f), 'utf8'))).map(f => `${kind}/${id}/${f}`)))
+    readdirSync(join(content, kind, id)).filter(f => {
+      if (!(f.slice(0, -5) in MOSQUITO)) return false
+      const t = JSON.parse(readFileSync(join(content, kind, id, f), 'utf8')) as { body?: string; definition?: string; summary?: string[]; sections?: Record<string, string>; faq?: { q: string; a: string }[] }
+      return breedsMosquitoes(f.slice(0, -5), [t.body, t.definition, ...t.summary ?? [], ...Object.values(t.sections ?? {}), ...(t.faq ?? []).map(q => q.a)].join('\n'))
+    }).map(f => `${kind}/${id}/${f}`)))
   expect(found).toEqual([])
-  for (const id of ['aquariumcoop-blogs-aquarium-live-fish-foods', 'loachesonline-care-the-loach-almanac']) {
-    const t = JSON.parse(readFileSync(join(content, 'guides', id, 'vi.json'), 'utf8')) as { body: string; bodyFixed?: boolean }
-    expect(t.bodyFixed, id).toBe(true)
-    expect(t.body, id).not.toMatch(/xô[^.]*ngoài trời/u)
-  }
 })
 
 test('the tap-water fixes hold: Seachem Prime named at its dose, our note on water for lucky bamboo beside its source\'s, our chloramine note, artemia salt in grams', () => {
