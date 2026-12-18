@@ -429,14 +429,16 @@ test('redo leaves a body fixed by hand its score, its place in search and its ho
   const root = await mkdtemp(join(tmpdir(), 'yt-'))
   await videoGuides(deps(root).d, { playlists: ['PL1'] })
   const file = join(root, 'content/guides/youtube-a1/vi.json')
-  const quality = { score: 0.75, indexable: true, bySource: { youtube: 0.75 } }
+  const quality = { score: 0.75, indexable: true, bySource: { youtube: 0.75 } }, faq = [{ q: 'Cũ?', a: 'Cũ.' }]
   const redo = async (bodyFixed: boolean, scores: number[], was: object) => {
-    await writeFile(file, JSON.stringify({ ...(await read(root, 'content/guides/youtube-a1/vi.json')), quality: was, bodyFixed }))
+    await writeFile(file, JSON.stringify({ ...(await read(root, 'content/guides/youtube-a1/vi.json')), quality: was, bodyFixed, faq }))
     await recheck(root, 'a1', 0.55, ['Leaves out a step'], undefined, [0.55, 0.55, 0.6])
     await videoGuides(later(root, { videos: { a1: {} }, scores }).d, { playlists: ['PL1'], redo: true })
     return (await read(root, 'content/guides/youtube-a1/vi.json')).quality
   }
   expect(await redo(true, [0.6, 0.6], quality)).toEqual(quality)
+  // The questions of a draft that didn't pass stay off it too.
+  expect((await read(root, 'content/guides/youtube-a1/vi.json')).faq).toEqual(faq)
   expect(await redo(true, [0.9], { ...quality, chat: false })).toEqual({ ...quality, chat: false })
   expect(await redo(false, [0.6, 0.6], quality)).toEqual({ score: 0.6, indexable: false, bySource: { youtube: 0.6 } })
 })

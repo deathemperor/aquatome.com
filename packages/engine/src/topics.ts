@@ -10,7 +10,7 @@ import { isMarketplace } from './marketplaces'
 import { lastKept, logReviews } from './review-log'
 import { TARGETS, type TargetLang } from './localize'
 import { pickSlug } from './merge'
-import { plainParts, sanitizeHtml, unescapePlain } from './sanitize'
+import { keptParts, plainParts, sanitizeHtml, unescapePlain } from './sanitize'
 import { readForumState, topicLeads } from './forum'
 import { lethalFigures, NAMES_TREATMENT } from './fit'
 import { steadyRead } from './quality'
@@ -632,9 +632,8 @@ export async function makeTopic(root: string, d: { research: Llm; llm: Llm }, a:
   const prevVi = JSON.parse(await readFile(join(dir, 'vi.json'), 'utf8').catch(() => 'null')) as Translation | null
   const vi = TranslationSchema.parse(metricPage({
     slug, name, altNames: [], sections: {}, body: prevVi?.bodyFixed ? prevVi.body : sanitizeHtml(w.body), ...plainParts(w.summary, w.faq),
-    // A body fixed by hand keeps its summary, the body in short, and its score: the new draft's is of a text thrown away (as youtube.ts).
-    ...(prevVi?.bodyFixed && prevVi.summary?.length ? { summary: prevVi.summary } : {}),
-    ...(prevVi?.faqFixed ? { faq: prevVi.faq } : {}),
+    // A body fixed by hand keeps its score: the new draft's is of a text thrown away (as youtube.ts).
+    ...keptParts(prevVi, review.score >= QUALITY_THRESHOLD),
     quality: prevVi?.bodyFixed && prevVi.quality ? prevVi.quality : { score: review.score, indexable: review.score >= QUALITY_THRESHOLD },
     ...(prevVi?.localNote ? { localNote: prevVi.localNote } : {}),
     ...(prevVi?.bodyFixed ? { bodyFixed: true } : {}),
@@ -721,8 +720,7 @@ export async function localizeTopic(root: string, llm: Llm, id: string, lang: Ta
     const parts = plainParts(w.summary, w.faq)
     const t = TranslationSchema.parse(metricPage({
       slug, name, altNames: [], sections: {}, body: prev?.bodyFixed ? prev.body : sanitizeHtml(w.body), ...parts,
-      ...(prev?.bodyFixed && prev.summary?.length ? { summary: prev.summary } : {}),
-      ...(prev?.faqFixed ? { faq: prev.faq } : {}),
+      ...keptParts(prev, review.score >= QUALITY_THRESHOLD),
       refs, quality: prev?.bodyFixed && prev.quality ? prev.quality : { score: review.score, indexable: review.score >= QUALITY_THRESHOLD },
       ...(prev?.bodyFixed ? { bodyFixed: true } : {}),
       ...(prev?.faqFixed ? { faqFixed: true } : {}),
