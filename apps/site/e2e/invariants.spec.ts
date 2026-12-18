@@ -59,6 +59,9 @@ for (const path of pages) {
     const badImgs = await page.$$eval('img[src]', imgs => imgs.filter(i => !i.getAttribute('width') || !i.getAttribute('height') || !i.hasAttribute('alt')).map(i => i.outerHTML.slice(0, 120)))
     expect(badImgs, 'img without width/height/alt').toEqual([])
 
+    // A photo row's thumbnail that shows its photo whole (GalleryStrip.astro) isn't cut to its frame.
+    for (const thumb of await page.locator('section.strip img.whole').all()) expect(await shownWhole(thumb), 'a whole thumbnail is cut').toBe(true)
+
     // A head marked to show whole (`headFit: "contain"`) is never cut to the page's frame (head-fit.spec.ts), nor one the
     // fish's box shows whole at this screen's frame (PhotoGallery.astro: 4:3, a species page's 16:9 on a phone), nor a
     // whole fish tile (SpeciesCard.astro, fish-frames.spec.ts).
