@@ -316,7 +316,9 @@ final class PageShotsFlowTests: XCTestCase {
     XCTAssertTrue(row.waitForExistence(timeout: 5))
     snap("tank-unknown-substrate")
     XCTAssertTrue(row.label.contains("64,8 lít · akadama"), row.label)
-    XCTAssertNotEqual(row.value as? String, "akadama", "the visible fact already reads the substrate")
+    // VoiceOver reads the label, then the value: the name is in them once.
+    let spoken = [row.label, row.value as? String ?? ""].joined(separator: " | ")
+    XCTAssertEqual(spoken.components(separatedBy: "akadama").count - 1, 1, spoken)
   }
 
   private func hasSandBand(_ image: UIImage) -> Bool {
