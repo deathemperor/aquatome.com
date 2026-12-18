@@ -139,6 +139,54 @@ test('a Thai word inside a longer one finds the page whose description has it', 
   expect(errors).toEqual([])
 })
 
+// A deploy puts new index files in place of the old, under other names. On 18 December a search page opened before it said the
+// search couldn't be loaded, or that nothing was found, until it was loaded again.
+/** A deploy under an open page: the files `gone` names are no longer there, until the page has read the new list of files. */
+async function deployUnder(page: import('@playwright/test').Page, gone: RegExp) {
+  let read = false
+  await page.route(/\/pagefind\/pagefind-entry\.json/, async r => { const now = await r.fetch(); await r.fulfill({ response: now, body: `${await now.text()} ` }); read = true })
+  await page.route(gone, r => read ? r.continue() : r.fulfill({ status: 404 }))
+}
+
+/** For a search that loads the index again, on a slow machine. */
+const AGAIN = { timeout: 15_000 }
+
+test('a word typed after a deploy is found, though the file it is listed in was replaced', async ({ page }) => {
+  await siteSearch(page, '/tim-kiem/?q=neon', 1)
+  await deployUnder(page, /\/pagefind\/index\//)
+  // In another file than "neon" is: in the test content, the second of two.
+  await page.locator('[data-search] input').fill('xanh')
+  await expect(page.locator('[data-status]')).toHaveText(/^\d+ kết quả cho “xanh”$/, AGAIN)
+  await expect(page.locator('[data-hits] li')).toHaveCount(10)
+})
+
+test("a search after a deploy shows its pages, though the old pages' files were replaced, and so do more results", async ({ page }) => {
+  test.slow() // the index is loaded three times
+  await siteSearch(page, '/tim-kiem/?q=neon', 1)
+  await deployUnder(page, /\/pagefind\/fragment\//)
+  const hits = page.locator('[data-hits] li'), more = page.locator('[data-more]')
+  await page.locator('[data-search] input').fill('nước')
+  await expect(page.locator('[data-status]')).toHaveText(/^\d+ kết quả cho “nước”$/, AGAIN)
+  await expect(hits).toHaveCount(10, AGAIN)
+  await more.click()
+  await expect(hits).toHaveCount(20, AGAIN)
+  // A second deploy. The page has read its best 20 results by then, and not the next: the tap for them starts the list again
+  // from the new index, and the taps after it go on.
+  await page.unrouteAll()
+  await deployUnder(page, /\/pagefind\/fragment\//)
+  await expect(async () => {
+    if (await hits.count() <= 20) await more.click()
+    await expect(more).toBeEnabled(AGAIN)
+    expect(await hits.count()).toBeGreaterThan(20)
+  }).toPass({ timeout: 40_000 })
+})
+
+test("a search page whose list of pages didn't load does not say nothing was found", async ({ page }) => {
+  let first = true
+  await page.route(/\/pagefind\/[^/]+\.pf_meta$/, r => { const was = first; first = false; return was ? r.fulfill({ status: 404 }) : r.continue() })
+  expect((await siteSearch(page, '/tim-kiem/?q=neon', 1)).length).toBeGreaterThan(0)
+})
+
 // The commonest words took seconds at every search, files loaded or not (test/search-speed.test.ts has the cause): on
 // 18 December "thức ăn cho cá" 3 to 5 s on a Mac. The test content is too small to show it; the live site isn't. On
 // GitHub's runner, the real pages, a first try: 3.9 to 5.1 s before, 0.7 to 1.1 s after.
