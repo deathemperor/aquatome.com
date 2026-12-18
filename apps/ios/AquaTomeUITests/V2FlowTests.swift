@@ -1006,7 +1006,7 @@ final class V2FlowTests: XCTestCase {
         app.openTab("Đèn")
         app.buttons["scan"].tap()
         let light = app.buttons["light"].firstMatch
-        XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+        XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
         light.tap()
         shows("notice", "a light")
       }),

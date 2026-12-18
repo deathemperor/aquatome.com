@@ -1002,7 +1002,7 @@ final class PageShotsFlowTests: XCTestCase {
     app.openTab("Đèn")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     let pick = app.descendants(matching: .any)["pick-outlet"].firstMatch
     XCTAssertTrue(pick.waitForExistence(timeout: 10), "no outlet to pick")

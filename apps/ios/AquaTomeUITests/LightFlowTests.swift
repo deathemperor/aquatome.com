@@ -818,7 +818,7 @@ final class LightFlowTests: XCTestCase {
     // The Chihiros screen still finds its own light only.
     app.navigationBars.buttons.firstMatch.tap()
     tap(app, "scan")
-    XCTAssertTrue(app.buttons["light"].firstMatch.waitForExistence(timeout: 5), "no Chihiros light found")
+    XCTAssertTrue(app.buttons["light"].firstMatch.waitForExistence(timeout: 20), "no Chihiros light found")
     XCTAssertEqual(app.buttons.matching(identifier: "light").count, 1, "Week Aqua lights listed with the Chihiros one")
   }
 

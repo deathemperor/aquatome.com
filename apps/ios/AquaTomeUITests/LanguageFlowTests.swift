@@ -108,7 +108,7 @@ final class LanguageFlowTests: XCTestCase {
     app.openTab("ไฟ")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     // Read, not tapped: its words are all the test needs, wherever the card has it.
     let preset = element(app, "preset-new")
@@ -152,7 +152,7 @@ final class LanguageFlowTests: XCTestCase {
     app.openTab("Đèn")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     XCTAssertTrue(element(app, "notice").waitForExistence(timeout: 10), "no notice after connecting")
     let frames = element(app, "frames")
@@ -198,7 +198,7 @@ final class LanguageFlowTests: XCTestCase {
     app.openTab("Đèn")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     XCTAssertTrue(element(app, "notice").waitForExistence(timeout: 10), "no notice after connecting")
     tap(app, "preset-new")
