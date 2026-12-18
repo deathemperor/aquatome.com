@@ -17,7 +17,12 @@ const html = readFileSync(new URL('./fixtures/pages/seriouslyfish-cardinal.html'
 
 test('outline images carry sizes; srcset picks the largest candidate', () => {
   const imgs = htmlToOutline('<main><img src="/s.jpg" srcset="/s.jpg 300w, /l.jpg 1200w" alt="A"><img src="/x.jpg" width="640" height="480"></main>').images
-  expect(imgs).toEqual([{ src: '/l.jpg', alt: 'A', width: 1200 }, { src: '/x.jpg', alt: '', displayWidth: 640, displayHeight: 480 }])
+  expect(imgs).toEqual([{ src: '/l.jpg', alt: 'A', width: 1200, renditions: ['/s.jpg'] }, { src: '/x.jpg', alt: '', displayWidth: 640, displayHeight: 480 }])
+})
+
+test('a srcset address may hold commas, and its entries may come with no space between', () => {
+  const imgs = htmlToOutline('<main><img src="/w_300,h_200/a.jpg" srcset="/w_300,h_200/a.jpg 300w,/w_1200,h_800/a.jpg 1200w, /w_600,h_400/a.jpg 600w" alt="A"></main>').images
+  expect(imgs).toEqual([{ src: '/w_1200,h_800/a.jpg', alt: 'A', width: 1200, renditions: ['/w_300,h_200/a.jpg', '/w_600,h_400/a.jpg'] }])
 })
 
 test('picks the best source photos from a real page', () => {
@@ -262,7 +267,7 @@ test('a dead filename duplicate cannot hide a working address; a retrieved dupli
 
 test('the plain src is retained when the layout width exceeds every srcset width', () => {
   const images = htmlToOutline('<main><img src="/a.jpg" srcset="/small.jpg 300w, /full.jpg 850w" width="1200" height="800"></main>').images
-  expect(images).toEqual([{ src: '/a.jpg', alt: '', displayWidth: 1200, displayHeight: 800 }])
+  expect(images).toEqual([{ src: '/a.jpg', alt: '', displayWidth: 1200, displayHeight: 800, renditions: ['/small.jpg', '/full.jpg'] }])
 })
 
 test('newly eligible layout sizes and fallback addresses share at most four extra downloads, including on guides', async () => {
@@ -553,6 +558,20 @@ test('a photo the page shows under a credit we take no more keeps its place when
   const out = await storeSourcePhotos('glaser', 'Aquarium Glaser', 'https://x.test/p', picked, deps, [shown], 4)
   expect(out.map(p => p.url)).toContain(shown.url)
   expect(fetched).toEqual([1, 2, 3].map(n => `https://x.test/f${n}.jpg`))
+})
+
+test('a shown photo keeps its place when its source page now offers it larger', async () => {
+  const deps = { media: { urlFor: (k: string) => `https://media.test/${k}`, put: async () => { throw new Error('stored') } }, bytes: async () => { throw new Error('requested') } }
+  const [img] = htmlToOutline('<main><img src="/fish.jpg" srcset="/fish.jpg 800w, /fish-full.jpg 1600w" alt="Example fish"></main>').images
+  const shown = { url: `https://media.test/${photoKey('glaser', 'https://x.test/fish.jpg')}`, width: 800, height: 600, licence: 'x', author: 'Example Aquatics / Aquarium Glaser', sourceUrl: 'https://x.test/p' }
+  const picked = pickSourcePhotos([{ ...img!, credit: 'Example Aquatics' }], 'https://x.test/p', ['Example fish'], 4, 'subject', undefined, mayTake('glaser', 'Aquarium Glaser', deps, [shown]))
+  expect(await storeSourcePhotos('glaser', 'Aquarium Glaser', 'https://x.test/p', picked, deps, [shown], 4)).toEqual([shown])
+})
+
+test.each([['dead: x', 'yes'], ['people: x', 'yes'], ['waiting: x', 'yes'], ['watermark: x', 'no'], ['rejected: agency credit', 'no']])('a smaller size refused as "%s": the larger one is taken? %s', (why, take) => {
+  const media = { urlFor: (k: string) => `https://media.test/${k}` }
+  const blocked = { [media.urlFor(photoKey('glaser', 'https://x.test/fish.jpg'))]: why }
+  expect(mayTake('glaser', 'Aquarium Glaser', { media, blocked })({ src: 'https://x.test/fish-full.jpg', alt: '', renditions: ['https://x.test/fish.jpg'] })).toBe(take)
 })
 
 test('a shown photo the page lays out small keeps its place too, and its rank among the photos', async () => {
