@@ -1,107 +1,194 @@
 # Videos in a fish's album
 
-Spec for adding approved YouTube clips and AquaTome silent loops into a species' photo strip, album grid, and full-screen gallery viewer in the iOS app (sections 1 to 5), and the YouTube clips into the website's strip and viewer (section 6) (extending [photo-grid.md](photo-grid.md) and [v2-fish-page.md](v2-fish-page.md)).
+A fish's album shows its videos after its photos: in the app (sections 1 to 5) and on the website (section 6). Step one is
+YouTube clips, played only when tapped. Step two is AquaTome's own silent loops. It adds to [photo-grid.md](photo-grid.md)
+and [v2-fish-page.md](v2-fish-page.md): what isn't said here stays as it is there.
 
-![Videos in a fish's album mockups: fish strip, album grid, YouTube slide, loop slide, and AX5](img/album-videos.webp)
+![A fish's page and its photo grid with videos: the count on the photo, the row at the video and at its end, a fish with fewer than six in all, the grid's title, one video, four videos in dark, and the largest text](img/album-videos.webp)
 
-## 1. Eligibility, framing, and data contract
+## 1. Which videos, and the data
 
-- **Order and sources:** Keep the species' existing album photos in their current order, followed by eligible **YouTube clips** showing that fish (`entity.json` `videos`) and eligible **AquaTome loops** (`content/curation.json` `loops`). YouTube is the only external video source for this release.
-- **Data contract gap to wire in `schemas.ts` / `PageDoc` / `AppIndex`:**
-  - `SpeciesSchema.videos` (`packages/schema/src/schemas.ts`) and `PageDoc`'s `videos` block (`packages/schema/src/app-page.ts`, `apps/site/src/lib/app-page.ts`) currently emit `{ youtubeId, title, durationSec, lang }`. To qualify for the album strip and grid, extend them with optional **`poster`** (`url`, `width`, `height`, `box?` for `PhotoFrame`) and **`channel?`**. A YouTube clip is album-eligible **only** when `poster` is present.
-  - AquaTome loops (`LoopSchema` in `packages/schema/src/curation.ts`) carry `{ src, h264?, poster, w, h, seconds, author, title?, licence, licenceUrl, source, frame? }` and are already emitted on `AppIndex.items[].loop` (`apps/site/src/lib/app-index.ts`); expose them on the species' album media list (via `AppIndex.items[].loop` or an optional `PageDoc` field keeping existing `PageDoc.blocks` backward-compatible).
-  - In `apps/site/src/lib/species-page.ts` and `apps/site/src/lib/app-page.ts`, count eligible album videos and loops alongside `p.gallery.length` against **`APP_GALLERY_MIN = 6`** (`apps/site/src/lib/gallery.ts`, distinct from web's `GALLERY_MIN = 1`), and emit the strip/media payload even when `p.gallery.length == 0` if ≥ 1 eligible video or loop exists.
-- **Poster rule (strict):**
-  - A YouTube clip **must** carry an approved extracted frame showing the fish — **never** the uploader's thumbnail (thumbnails carry overlaid text, faces, or hands).
-  - An AquaTome loop uses its own `poster` image (`https://media.aquatome.com/loops/<slug>.webp`).
-  - Frame the whole fish in every strip tile and grid tile using the existing `PhotoFrame` clearance rules.
-  - A video without an eligible approved frame stays out of the album strip and grid (it remains only in the page's existing Video section).
-- **Reader photos stay separate:** Reader-submitted photos (`Ảnh bạn đọc`) remain in their own section beneath the species' own media and are never mixed into the species photo or video counts.
+- **A YouTube clip is in the album only with an approved frame**: a still of the video itself that shows the fish, never the
+  uploader's thumbnail, which often has words, faces or hands on it. A clip without one stays in the page's `Video` section
+  alone. That section stays as it is, with every video.
+- **Which clips, in what order:** those the page's `Video` section has in that language (`videos`, `species-page.ts`), in its
+  order, less the ones with no frame.
+- **The data to add:**
+  - In the species file, each video gets an optional `poster` (`url`, `width`, `height` and, where the fish is known, its
+    `box`) and an optional `channel` (`SpeciesSchema.videos`, `packages/schema/src/schemas.ts`).
+  - In the page the app reads (`PageDoc`), one optional field beside `blocks`: `album: { videos: [{ youtubeId, title,
+    durationSec, channel?, poster }] }`, `poster` written as any other picture there. Older builds ignore a field they don't
+    know.
+- **Photos and videos together count toward the six** an album page needs in the app (`APP_GALLERY_MIN`). So the site sends
+  the `gallery` block when there is at least one photo and six in all.
+- **Readers' photos** stay a part of their own, never in either count.
 
-## 2. Fish page photo strip (`PhotoRow`)
+## 2. The fish's page
 
-- **Preview slot placement:** Keep v2's existing 1.6:1 horizontal preview strip (`Species.swift` `PhotoRow`, sitting headless on the hero colour band with its single trailing **`Xem tất cả`** tile — no duplicate top-right link), total preview cap (`PhotoRow.shown`), and photo order. Give the **last preview slot** directly before **`Xem tất cả`** to the **first eligible video**. If the strip was already full of photos, the displaced last preview photo moves into the album grid alongside the other photos.
-- **Marks and credit:**
-  - **YouTube clip tile:** Translucent centred play mark (`play.fill` in `36 pt` dark circle) + bottom-right duration pill (`5:33`, `.monospacedDigit()`). Channel name sits in secondary caption text underneath the poster (`Aquarium Co-op · YouTube`).
-  - **AquaTome loop tile:** Repeat badge (`repeat` symbol + `Loop`) in the corner — no fake duration counter — with author/licence credit underneath (`Andrea Janitzki · CC BY 3.0`).
-- **Separate counts and 6-item threshold:**
-  - Display photo and video counts separately in the hero media pill and the **`Xem tất cả`** tile: e.g. `9 ảnh · 2 video` (never a blurred total like `11 ảnh`).
-  - Count **both** eligible photos and eligible videos toward the 6-item app grid threshold (**`APP_GALLERY_MIN = 6`** in `apps/site/src/lib/gallery.ts`). For example, **5 photos + 1 eligible video** reaches 6 items and opens the full album grid.
-- **Empty and video-only states:**
-  - **Photos + 0 eligible videos:** Show the existing photo-only strip and grid verbatim; omit the `Video` section heading and omit any video count (`9 ảnh`).
-  - **0 photos + ≥1 eligible video:** Show a video-only preview strip (e.g. `1 video`) so keepers can still watch the clip or loop from the top of the species page.
-  - **0 photos + 0 eligible videos:** Show no album strip at all.
+Where `Species.swift` draws it. A page drawn by `NativePage.swift` keeps its photos alone in step one: its row, its counts and
+the grid and viewer it opens have no videos.
 
-## 3. Album grid (`PhotoGrid`)
+**Six or more in all, with at least one photo** (frames 1 to 3):
 
-- **Section order:**
-  1. **Species photos (`Ảnh <Tên loài>`):** Existing aspect-preserving row layout from [photo-grid.md](photo-grid.md).
-  2. **`Video` section:** Placed **below** the species' photos and **above** `Ảnh bạn đọc`, showing all eligible videos in source order.
-     - YouTube clips render at **`16:9`** with the play mark, duration pill, video title (up to 2 lines at L, unwrapped at AX5), and channel credit below.
-     - AquaTome loops render at their **source aspect ratio** (e.g. `1:1` square) with the repeat mark and author + licence credit below.
-     - At standard sizes (L), tiles sit cleanly in a mixed row or 2-across layout respecting their aspect ratios. At accessibility sizes (AX5), every video item stacks **1 column wide** with enlarged play/repeat marks and full unwrapped title and credit.
-  3. **Reader photos (`Ảnh bạn đọc`):** Existing reader photo section below `Video`, unchanged.
-- **Navigation title:** Shows separate counts (`9 ảnh · 2 video`) when videos are present, or photo count alone (`9 ảnh`) when none are eligible.
+- The first video takes the row's last place before the `Xem tất cả` tile. The row holds six (`PhotoRow.shown`): five photos
+  and the video, or fewer photos and the video. The photo it moves out, and the other videos, are in the grid.
+- The tile is the photos' own: 1.6:1, the frame by the same rule (`V2Photo`, the fish whole), with a `36 pt` dark disc and a
+  white `play.fill` in its middle and the length at the bottom right. Where a photo has its credit: `Aquarium Co-op ·
+  YouTube`, or `YouTube` with no channel. The length and that line grow to `xxLarge` at most, as a credit
+  there does. A tap opens the viewer on that video.
+- The counts say both, each where the photos' count is today:
+  - on the main photo, or on the credit's line under a photo shown whole: `28 ảnh · 1 video`;
+  - on the last tile, and spoken by VoiceOver for the photo: `Xem tất cả 28 ảnh, 1 video`.
+- `Ảnh` in Mục lục keeps its own count of photos, and opens the grid as today.
 
-## 4. Full-screen gallery viewer (`GalleryViewer`)
+**Fewer than six in all, or no photo** (frame 4). This is most fish: of the 1,432 with a video, 1,180 have fewer than six
+photos in their album.
 
-Tapping any photo or video in either the fish strip or the album grid opens that exact item in the existing full-screen `GalleryViewer`.
+- The row holds the videos alone, all of them, in the same tiles. The photos stay where they are today, between the page's
+  sections.
+- No `Xem tất cả` tile, no grid, no count on the main photo.
 
-![A video's slide in the viewer: as it opens, tapped, loading, playing, failed, refused, at AX5, a loop, and the phone turned](img/album-video-slides.webp)
+**No video:** nothing changes, nor does any count.
 
-**This board replaces frames 3 and 4 of the first one.** They drew a clock, `✕` at the top left and the counter at the top. The viewer has none of that, as the owner chose on 11 Nov (`PhotoViewer.swift`): black in light and dark, no clock, `✕` at the top right, and the counter and the strip only after a tap. A video's slide keeps it so.
+## 3. The photo grid (`PhotoGrid`)
 
-- **YouTube clip slide (step one), as it opens:**
-  - The approved `16:9` poster, the screen's full width and centred in its height, with a centred **Play** (`58 pt` dark circle) and the duration. A poster that isn't on the phone and can't be fetched leaves its place in the app's own dark fill, Play still on it.
-  - Under it, always: the video's title (up to 2 lines at L, whole at AX sizes), `Aquarium Co-op · YouTube` (the channel; with no channel, `YouTube`), and the pill **`Xem trên YouTube ↗`**. They stand on the black, over no picture, so they need no tap, and the photos' credit line at the foot isn't shown on this slide.
-  - A tap on the black shows and hides the counter (`10/11 · 9 ảnh · 2 video`) and the strip at the foot, as on a photo. In the strip a video's thumbnail is its poster with a small play mark. There is no pinch or double-tap zoom on a poster.
-- **Play tapped:**
-  - Play and the duration go; the poster stays with a large white spinner, and YouTube's player takes its exact place only once it says it's playing (`PagePlayer.playing`), so YouTube's own thumbnail never shows.
-  - **While it plays:** nothing of ours lies over the player. `✕`, the title, the channel and `Xem trên YouTube ↗` stay where they were; pause, time and captions are YouTube's own controls.
-  - A drag that starts on the player is the player's (its time bar), so it neither turns the page nor pulls the viewer down. The black around it does both.
-  - When it has played to its end, the poster and Play come back. Play starts it again.
-  - No `Toàn màn hình` here: the viewer already is. **Turned sideways**, the player is the largest `16:9` that fits inside the safe area with `✕` and its margins (`68 pt` on each side) clear of it. The words and the YouTube link give way to it, and while it plays a tap brings nothing over it. Not playing, a tap shows them over the foot on the photos' dark fade.
-- **It didn't come, or there's no network** (`PagePlayer.failed`; one state, since the player can't tell them apart): the poster and Play again, and under the poster, above the title, the page player's own sentence in `Color.warning`: **`Không mở được video. Kiểm tra mạng rồi thử lại.`** Play tries again, and `Xem trên YouTube ↗` still works. Sideways, the sentence shows over the foot with the other words, without a tap.
-- **YouTube won't play it in an app** (`PagePlayer.refused`): under the poster, in the secondary colour, **`Video này chỉ xem được trên YouTube.`** The disc turns from Play to `arrow.up.right`, as a tap now leaves the app, and `Xem trên YouTube ↗` turns solid white. Both open the video there.
-- **One player at a time:** the viewer has a `PagePlayer` of its own, and a video playing in the page under it pauses as the viewer opens.
-- **AX1–AX5:** the poster moves up to just under `✕`, and the poster and its words scroll together, with the counter and the strip last in the same scroll, always shown. Nothing lies over the words. Pulling down closes the viewer only from the scroll's top.
-- **AquaTome loop slide (step two):**
-  - Plays **muted on repeat** automatically while its slide is the active slide, with a **Pause** button (`pause.fill`) just **left of Close (`✕`)** at the top right, the same circle, `8 pt` apart (swapping to **Play** when paused). No badge over the picture.
-  - Below the frame, show the full Creative Commons attribution required by `LoopSchema` (`packages/schema/src/curation.ts`, `docs/curation.md`): **`loop.title`** (when present), **`loop.author`**, clickable licence text linked to **`loop.licenceUrl`** (e.g. `CC BY 3.0 ↗`), `"Cắt từ video gốc"` (noting the cut/loop modification required by CC BY / BY-SA), and clickable **`Nguồn ↗`** linked to **`loop.source`**.
-  - **Reduce Motion enabled:** Do **not** autoplay. Open paused on the loop's poster still with a centred **Play** button; tapping Play starts muted repeat, and tapping Pause stops it.
-- **Gestures, stop rules, and accessibility:**
-  - Photo slides keep all existing pinch-to-zoom, double-tap, and swipe gestures unchanged.
-  - Leaving a video or loop slide (swiping to an adjacent slide) or closing the viewer **immediately stops playback** and frees the player.
-  - Closing the viewer restores accessibility focus to the exact strip or grid tile that opened it.
-  - **VoiceOver:** Every video tile announces item kind (`Video YouTube` or `Video lặp`), title/channel or author, and duration when known (e.g. *"Video YouTube, Cardinal Tetras: What I Learned, Aquarium Co-op, 5 phút 33 giây"*). In the viewer, Play reads `Phát video: <title>`, the spinner `Đang tải video` (new), the pill `Xem trên YouTube: <title>` as a link, and a video's thumbnail in the strip `Video 10 trên 11` (new). The failure and refused sentences are announced as they appear, and VoiceOver stays on the disc.
+- **The title** at the top says both, `28 ảnh · 1 video`, in the same serif, and so does the bar once it's scrolled away. The
+  line under it and the photos' rows are today's.
+- **`Video`** comes under the last row of photos and above `Ảnh bạn đọc`, with the same heading and the same space above it as
+  that part has.
+  - The pictures are 16:9, corners `12 pt`, 16 from the screen's edges, with the disc and the length as in the row. Under each,
+    its title (semibold, up to 2 lines) and its channel as in the row.
+  - One video takes the full width. Two or more stand in two columns, `12 pt` between them and `20 pt` between rows. From
+    600 pt wide there are as many columns as fit at 200 pt or more.
+  - At the accessibility sizes: one column, and the title whole.
+- `Ảnh bạn đọc` and its line stay as they are: the line counts photos, and stays true.
 
-## 5. Parity checklist and required pictures
+## 4. The viewer (`GalleryViewer`)
 
-A PR implementing videos in a fish's album attaches a `## Parity` comparison against `img/album-videos.webp` (its frames 1, 2 and 5) and `img/album-video-slides.webp` on **iPhone 13 Pro Max** (iOS 27.2) and **iPhone 17** (iOS 26.5):
+Opened from the row or the grid, it holds the photos and then the videos, and opens on the one tapped. From a row of videos
+alone, it holds those videos.
 
-- **Mixed fish strip (5 photos + 1 video, and 9 photos + 2 videos):** Video in last preview slot before `Xem tất cả`, play/repeat mark, duration, credit under poster, separate counts (`N ảnh · M video`) — Light L, Dark L.
-- **Album grid:** Fish photos first, `Video` section (16:9 YouTube + source-ratio loop) below fish photos and above `Ảnh bạn đọc` — Light L, Dark L, Light AX5 (1-column Video stack).
-- **YouTube full-screen slide**, against `img/album-video-slides.webp`: as it opens, tapped, loading, playing, playing sideways, failed (with the network off), refused, and the failure at AX5.
-- **Loop full-screen slide** (step two), against the same board: muted repeat with Pause left of `✕` and licence credit; **Reduce Motion** still frame with Play button.
-- **Edge counts:** Photos-only species (no Video heading or video count); video-only species (0 photos + 1 video still shows preview); close viewer restores focus and stops playback.
+![A video's slide in the viewer: as it opens, tapped, loading, playing, failed, refused, at the largest text, a loop, and the phone turned, playing and failed](img/album-video-slides.webp)
+
+The viewer is the owner's of 11 Nov: black in light and dark, no clock, `✕` at the top right, the words only after a tap. A
+video's slide keeps it so.
+
+- **As it opens** (frame 1):
+  - The frame at 16:9, the screen's full width, with **Play** (`58 pt` dark disc) in its middle and the length. If it can't be
+    fetched, its place is the app's own dark fill, with Play still on it.
+  - Under it, always: the title (up to 2 lines, whole at the accessibility sizes), `Aquarium Co-op · YouTube`, and the pill
+    **`Xem trên YouTube ↗`**. They stand on the black, over no picture, so they need no tap. The photos' credit line isn't
+    shown on this slide.
+  - No pinch or double tap on it.
+- **The counter and the strip** (frame 2) show and hide with a tap on the black, as on a photo.
+  - With a video in the album, every slide's counter reads `29/29 · 28 ảnh · 1 video`, a photo's too. It takes the place of the
+    gallery's note there, whose `28 ảnh` wouldn't match the `29`. The note itself doesn't change: the grid's line is made from
+    it, and each photo still has its own credit and licence above the counter. With no video, the counter is today's.
+  - Videos alone: `1/4 · 4 video`. One video alone has no counter and no strip.
+  - In the strip a video is its frame with a small play mark.
+- **Nothing covers the words.** The counter and the strip have their own place at the foot, kept free whether they show or
+  not, so a tap moves nothing.
+  - The frame is in the middle of the screen while its words end above that place.
+  - When they'd reach into it (larger text, a smaller phone, a square loop), the frame moves up by what's missing, at most to
+    just under `✕`.
+  - When that isn't enough, and always at the accessibility sizes (frame 7), the frame and the words scroll together, with the
+    counter and the strip last in the same scroll, always shown. Pulling down then closes the viewer only from the scroll's
+    top.
+- **Play tapped** (frames 3 and 4):
+  - Play and the length go. The frame stays with a large white spinner, and YouTube's player takes its exact place only once it
+    says it's playing (`PagePlayer.playing`), so YouTube's own thumbnail never shows.
+  - Nothing of ours lies over the player. `✕`, the title, the channel and the pill stay where they were. Pause, time and
+    captions are YouTube's own controls.
+  - A drag that starts on the player is the player's (its time bar). The black around it turns the page and closes, as ever.
+  - At the video's end the frame and Play come back, and Play starts it again.
+  - No `Toàn màn hình` here: the viewer already is.
+- **It didn't come, or there's no network** (frame 5; `PagePlayer.failed`, one state, as the player can't tell them apart): the
+  frame and Play again, and between the frame and the title the page player's own sentence in `Color.warning`: **`Không mở được
+  video. Kiểm tra mạng rồi thử lại.`** Play tries again, and the pill still works.
+- **YouTube won't play it in an app** (frame 6; `PagePlayer.refused`): in the same place, in the secondary colour, **`Video này
+  chỉ xem được trên YouTube.`** The disc turns from Play to `arrow.up.right`, as a tap now leaves the app, and the pill turns
+  solid white. Both open the video there.
+- **The phone turned** (frames 9 and 10):
+  - The frame, or the player, is the largest 16:9 that fits the safe area with `68 pt` clear at each side. In that margin, at the
+    top left, a round button like `✕` with `arrow.up.right` opens the video on YouTube.
+  - The title, the channel, the pill, the counter and the strip aren't there, and a tap on the black does nothing. Turned back,
+    they are.
+  - The failed or refused sentence shows without a tap, at the frame's foot on the photos' dark fade, no larger than `xxxLarge`.
+- **One player at a time:** the viewer has a `PagePlayer` of its own. The page pauses the one playing in it as the viewer opens.
+  It has to do it itself: the viewer's cover is clear, so the page under it isn't told it's gone (`VideoSlot.onDisappear`).
+- **Leaving the slide or closing the viewer** stops the video at once and lets the player go.
+- **VoiceOver:**
+  - A tile in the row or the grid reads `Video YouTube, <title>, <channel>, 5 phút 33 giây`.
+  - Play reads `Phát video: <title>`. Once refused, the disc leaves the app, so it reads `Xem trên YouTube: <title>` as a link,
+    as do the pill and the turned phone's button. The spinner reads `Đang tải video`, and a video in the strip `Video 29 trên
+    29`.
+  - The failed and refused sentences are read out as they appear, and VoiceOver stays on the disc.
+  - Closed, VoiceOver is on the item the viewer closed on: in the grid, which scrolls to a video too (`closing`), and in the row
+    when the row has it. Otherwise it's on what opened the viewer.
+
+**A loop's slide, step two** (frame 8):
+
+- It plays muted on repeat while its slide is the one shown, with **Pause** (`pause.fill`, then Play) just left of `✕`, the same
+  disc, `8 pt` apart. No mark over the picture. With Reduce Motion on, it opens paused on its poster with Play in the middle.
+- Under it: the title, the author, then `CC BY 3.0 ↗ · Cắt từ video gốc · Nguồn ↗`, the licence linked to `licenceUrl` and the
+  source to `source` (`LoopSchema`, `packages/schema/src/curation.ts`). Its licence asks for all of it.
+- VoiceOver: `Dừng video: <title>` and `Phát video: <title>`, with the fish's name for a loop that has no title. Its tiles read
+  `Video lặp, <title>, <author>`.
+- In the row and the grid it keeps the videos' places, with a `repeat` mark and no length. In the grid it keeps its own shape,
+  its author and licence under it. Step two draws those tiles and the phone turned before it's built.
+
+## 5. What the app's PR shows
+
+`## Parity`, beside the two boards above, on iPhone 13 Pro Max (iOS 27.2) and iPhone 17 (iOS 26.5):
+
+- **The page:** frames 1 to 4 in Light L, and frames 2 and 4 at the largest text.
+- **The grid:** frames 5 and 6 in Light L, frame 7 in Dark L, frame 8.
+- **The viewer:** frames 1 to 7, 9 and 10, the failure with the network off.
+- **Counts:** a fish with no video is as it is today on all three screens. A fish with one to five photos and six in all has the
+  row, the last tile and the grid.
 
 ## 6. The website
 
-![A fish's album videos on the website: the strip at rest and at its end, the viewer, playing, with no network, and on a computer](img/album-videos-site.webp)
+![A fish's album videos on the website: the strip at rest and at its end, the viewer, playing, with no network, the viewer on a computer, and the strip on a computer](img/album-videos-site.webp)
 
-Built after the app's step one, with the same data: a clip is in the album only with its approved frame, and photos keep their order, the videos after them. YouTube clips only. A loop comes with the app's step two, in a drawing of its own. The page's `Video` section stays at the foot as it is.
+Built after the app's step one, with the same data: a clip is in the album only with its approved frame, and the videos come
+after the photos. YouTube clips only. A loop comes with the app's step two, in a drawing of its own. The page's `Video`
+section stays at the foot as it is.
 
 - **Strip** (`GalleryStrip.astro`):
-  - The first video takes the strip's eighth place, or the place after the last photo when there are fewer. The photo it moves out is still in the viewer. The tile is the approved frame in the strip's own tile, with a white Play disc (`30 px`) and the length at the bottom right.
-  - The button says both: `Xem tất cả 29 ảnh, 1 video`, each number kept on its word's line. With no video it stays `Xem tất cả 29 ảnh`. The heading, where it shows, is `Ảnh và video <name>`. When the button shows is decided as today, a video's tile counted like a photo's.
-  - A page with no photo but its head, and a video, shows the strip with the video alone.
+  - The first video is the strip's eighth tile, or the one after its last photo when fewer than eight show. Only where eight
+    photos show does it move one out. The tile is framed as the strip's photos are, with a white Play disc (`30 px`) and the
+    length at the bottom right. Other videos have no tile.
+  - On a tall computer screen it's the eighth tile too (frame 7), not the last: past the column's last whole row it would be
+    clipped. The photo it moved out comes right after it, first of the photos that follow.
+  - The button says both: `Xem tất cả 28 ảnh, 1 video`, each number kept on its word's line. In the phone's button that is four
+    lines at most in the four languages, which its height holds (measured 18 Dec, with 145 photos and 4 videos). The heading is
+    `Ảnh và video <name>`.
+  - The button shows as today: unless the strip shows everything. A video with no tile counts as not shown.
+  - **An album with no photo** still has its strip, whether the page has a main photo or not: the first video's tile, the
+    heading `Video <name>`, and with two videos or more the button `Xem tất cả 4 video`, which opens `#v1`. The main photo isn't
+    in the album, and stays out of the viewer.
+  - The jump row's `Ảnh 28` still counts the photos and opens the first. With no photo in the album there's no such chip.
   - Without scripts the tile is a link to the video on YouTube.
 - **Viewer** (`photo-viewer.ts`), its own buttons, gestures and colours unchanged:
-  - A video's slide is the poster at `16:9`, as large as the stage allows, with a white Play disc (`60 px`) and the length. It doesn't zoom. A tap on it plays; a swipe on it steps.
-  - Under it, where a photo has its caption and credit: the video's title, then `Video: <channel> trên YouTube · 30/30`, the channel a link to the video on YouTube. With no channel: `Video trên YouTube`, all of it the link.
-  - Play puts YouTube's player in the poster's place, the same embed as the `Video` section's. Nothing of ours lies over it. A swipe that starts on the player is YouTube's; the step buttons, the black around it and `✕` work as before. Stepping away or closing takes the player out, so it stops.
+  - A video's slide is the frame at 16:9, as large as the stage allows, with a white Play disc (`60 px`) and the length. It
+    doesn't zoom. A tap on it plays; a swipe on it steps.
+  - Under it, where a photo has its caption and credit: the video's title, then `Video: <channel> trên YouTube · 29/29`, the
+    channel a link to the video on YouTube. With no channel: `Video trên YouTube`, all of it the link.
+  - Play puts YouTube's player in the frame's place, the same embed as the `Video` section's. Nothing of ours lies over it. A
+    swipe that starts on the player is YouTube's; the step buttons, the black around it and `✕` work as before. Stepping away
+    or closing takes the player out, so it stops.
   - YouTube's own message says when it won't play a video here. The channel's link still goes there.
-  - Play tapped with no network (`navigator.onLine` is false): the poster stays, and a line under the title says `Không có mạng: thử lại khi có mạng.`, the site's own words, in `#ff9b7f` in both themes, read out as it appears. It goes at the next tap on Play or step.
-- **Address:** a video's is `#v1`, `#v2`, beside the photos' `#a1`. Videos come after the photos, so a number counted through both would move each time a photo is added, and a shared link would open something else.
-- **Screen readers:** the tile and Play read `Phát video: <title>`. The player takes the focus when it comes, and closing gives it back to the tile.
-- **Proof** (the PR's `## Parity`): the six frames of the board, light and dark for the strip, on a phone and a computer, and one at the browser's 200% zoom for the viewer's words.
+  - Play tapped with no network (`navigator.onLine` is false): the frame stays, and a line under the title says `Không có mạng:
+    thử lại khi có mạng.`, the site's own words, in `#ff9b7f` in both themes, read out at each such tap. It goes when the player
+    comes, at a step, and when the viewer closes.
+- **Address:** a video's is `#v1`, `#v2`, beside the photos' `#a1`. Videos come after the photos, so a number counted through
+  both would move each time a photo is added, and a shared link would open something else. A tap before the album's script has
+  run (the strip's inline script) goes to the tile's own address too, so a video's tile opens the video.
+- **Keyboard and screen readers:**
+  - The tile and Play read `Phát video: <title>`.
+  - When the player comes, the focus goes to the slide, named by the video's title, and the next Tab enters the player. It isn't
+    put inside the player: from in there `Esc` is YouTube's and wouldn't close the viewer.
+  - Closed on a video, the focus goes to its tile, or to the first video's tile for one that has none.
+- **Proof** (the PR's `## Parity`): the seven frames of the board, frames 1, 2 and 7 in dark too, one at the browser's 200% zoom
+  for the viewer's words, and an album with no photo.
