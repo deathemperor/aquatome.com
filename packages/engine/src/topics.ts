@@ -630,9 +630,11 @@ export async function makeTopic(root: string, d: { research: Llm; llm: Llm }, a:
   const prevVi = JSON.parse(await readFile(join(dir, 'vi.json'), 'utf8').catch(() => 'null')) as Translation | null
   const vi = TranslationSchema.parse(metricPage({
     slug, name, altNames: [], sections: {}, body: prevVi?.bodyFixed ? prevVi.body : sanitizeHtml(w.body), ...plainParts(w.summary, w.faq),
+    ...(prevVi?.faqFixed ? { faq: prevVi.faq } : {}),
     quality: { score: review.score, indexable: review.score >= QUALITY_THRESHOLD },
     ...(prevVi?.localNote ? { localNote: prevVi.localNote } : {}),
     ...(prevVi?.bodyFixed ? { bodyFixed: true } : {}),
+    ...(prevVi?.faqFixed ? { faqFixed: true } : {}),
   }, 'vi'))
   await mkdir(dir, { recursive: true })
   await writeFile(join(dir, 'entity.json'), `${JSON.stringify(entity, null, 2)}\n`)

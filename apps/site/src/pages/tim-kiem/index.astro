@@ -26,6 +26,8 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     import { ct } from '../../scripts/ct'
     import { NAMED_WINDOW, namedFirst } from '../../scripts/search-rank'
     import { keepMarked, markedQueries } from '../../scripts/search-marks'
+    import { covered } from '../../scripts/search-covered'
+    import { uncutThai } from '../../scripts/thai-words'
 
     // Pagefind's browser API (built into /pagefind/ after `astro build`), the parts used here.
     type Doc = { url: string; excerpt: string; content: string; locations: number[]; meta: Record<string, string | undefined> }
@@ -33,6 +35,10 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     type Search = { options: (o: object) => Promise<void>; search: (q: string) => Promise<{ results: Hit[] }> }
 
     const PAGE = 10
+    // The index holds Thai cut into words (thai-words.ts), as the steps below compare it. What is shown, and a name compared
+    // whole with the words typed, is as the page has it.
+    const asWritten = (d: Doc): Doc => document.documentElement.lang !== 'th' ? d
+      : { ...d, excerpt: uncutThai(d.excerpt), meta: Object.fromEntries(Object.entries(d.meta).map(([k, v]) => [k, v && uncutThai(v)])) }
     const form = document.querySelector<HTMLFormElement>('[data-search]')!
     const input = form.querySelector('input')!
     const clear = form.querySelector<HTMLButtonElement>('.clear')!
@@ -74,22 +80,6 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
 
     const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
     const words = (s: string) => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
-    /**
-     * How much of a query word the known words spell out, left to right (0 to 1). Pagefind answers a word it has never
-     * seen with the shorter words it starts with: "xyzzyq" finds the "X.-Y." of an author's initials or the "xy" of
-     * "ô-xy", which spell out a third of it. A word that starts a known one ("neo" for "neon") counts in full.
-     */
-    function covered(term: string, known: string[]): number {
-      let i = 0
-      while (i < term.length) {
-        const rest = term.slice(i)
-        if (known.some(w => w.startsWith(rest))) return 1
-        const step = Math.max(0, ...known.filter(w => rest.startsWith(w)).map(w => w.length))
-        if (!step) break
-        i += step
-      }
-      return i / term.length
-    }
     // A query word was found when the words matched spell out more than half of it ("renangnya" → "renang"), or one of
     // them, four letters or more, sits inside it: a stem under a prefix ("pergantian" → "ganti"). A fragment ("xy" of
     // "xyzzyq") is neither.
@@ -107,20 +97,20 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     }
 
     function item(d: Doc, terms: string[]): HTMLLIElement {
-      const li = document.createElement('li')
-      if (d.meta.image) {
+      const li = document.createElement('li'), { excerpt, meta } = asWritten(d)
+      if (meta.image) {
         const img = document.createElement('img')
-        img.src = d.meta.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 160; img.height = 120
+        img.src = meta.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 160; img.height = 120
         li.append(img)
       }
       const body = document.createElement('div')
       const a = document.createElement('a')
-      a.href = d.url; a.textContent = d.meta.title ?? d.url
+      a.href = d.url; a.textContent = meta.title ?? d.url
       const p = document.createElement('p')
       // A page about what was searched for (its title or other names say so) shows its own summary; a page that only
       // mentions it shows where, with the words marked.
-      if (d.meta.description && spells(terms, metaWords(d))) p.textContent = d.meta.description
-      else p.innerHTML = d.excerpt // Pagefind's excerpt: the page's text, HTML-escaped, with <mark> around the matches
+      if (meta.description && spells(terms, metaWords(d))) p.textContent = meta.description
+      else p.innerHTML = excerpt // Pagefind's excerpt: the page's text, HTML-escaped, with <mark> around the matches
       body.append(a, p)
       li.append(body)
       return li
@@ -165,7 +155,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
         if (me !== run) return
         // Each result's data read once; of the best ones, the pages named what was searched for go first (namedFirst).
         const once: Hit[] = results.map(h => { let p: Promise<Doc> | undefined; return { ...h, data: () => (p ??= h.data()) } })
-        const best = await Promise.all(once.slice(0, NAMED_WINDOW).map(async h => ({ h, meta: (await h.data()).meta })))
+        const best = await Promise.all(once.slice(0, NAMED_WINDOW).map(async h => ({ h, meta: asWritten(await h.data()).meta })))
         if (me !== run) return
         hits = [...namedFirst(q, best).map(x => x.h), ...once.slice(NAMED_WINDOW)]
         terms = words(q)

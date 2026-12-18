@@ -224,7 +224,8 @@
       "key": "quickFacts",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/25-perchlike-fishes/elassoma-evergladei-4/",
-      "html": "<p>The Pygmy Sunfish, Elassoma evergladei, is a classic dwarf fish and has been maintained and bred for many generations of aquarists. The species is best housed in a small species aquarium that does not require heating.</p>"
+      "html": "<p>The Pygmy Sunfish, Elassoma evergladei, is a classic dwarf fish and has been maintained and bred for many generations of aquarists. The species is best housed in a small species aquarium.</p>",
+      "fixed": true
     },
     {
       "key": "distribution",

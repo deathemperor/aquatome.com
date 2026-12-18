@@ -425,7 +425,7 @@ export const TranslationSchema = z.object({
   nameCheck: z.object({ ok: z.boolean(), score: z.number(), at: z.string(), why: z.string().optional() }).optional(),
   /** Owner-fixed text: the engine never replaces this guide's body, or a material page's text (nameFixed's kin, for a fix made by hand). */
   bodyFixed: z.boolean().optional(),
-  /** Owner-fixed questions, set with bodyFixed on a video guide: written again, it keeps this FAQ (its other writers leave a video guide with a fixed body alone; a topic guide's and a translated guide's writers don't read this mark). */
+  /** Owner-fixed questions, set with bodyFixed on a video guide: written again, it keeps this FAQ, as a topic guide does in each language (a video guide's other writers leave one with a fixed body alone; a translated guide's writer doesn't read this mark). */
   faqFixed: z.boolean().optional(),
   /**
    * A note for this language's readers (what is sold here, a cheaper local way), labelled "Ở Việt Nam…" and kept apart from

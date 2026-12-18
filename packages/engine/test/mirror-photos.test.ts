@@ -286,20 +286,67 @@ test("a guide keeps its served photo while the stored copy it would move to has 
   const guide = 'guides/aquatome-a/entity.json'
   await mkdir(join(r, 'content/guides/aquatome-a'), { recursive: true })
   const figures = { figures: [{ photo: photo(source) }] }
-  await writeFile(join(r, 'content', guide), JSON.stringify({ id: 'aquatome-a', photos: [photo(source)], video: figures }))
   await writeFile(join(r, 'content/gallery/astronotus-ocellatus.json'), JSON.stringify({ photos: [photo(mirror)] }))
   const faces = join(r, 'engine-state/_photo-faces.json')
   await writeFile(faces, JSON.stringify({ [source]: 0 }))
 
-  await mirrorPhotos(r, d)
-  const kept = JSON.parse(await read(r, guide))
-  expect(kept.photos).toEqual([photo(source)])
-  // The build asks no face reading of a video section's picture: it moves at once.
-  expect(kept.video.figures[0].photo.url).toBe(mirror)
+  // Also while the photo waits for the guides' own look: a guide's own photo with no face reading waits in albums too,
+  // so moving it there would take the stored copy off the fish's album.
+  for (const looks of [undefined, {}]) {
+    if (looks) await writeFile(join(r, 'engine-state/_photo-guides.json'), JSON.stringify(looks))
+    await writeFile(join(r, 'content', guide), JSON.stringify({ id: 'aquatome-a', photos: [photo(source)], video: figures }))
+    await mirrorPhotos(r, d)
+    const kept = JSON.parse(await read(r, guide))
+    expect(kept.photos, JSON.stringify(looks ?? 'no record')).toEqual([photo(source)])
+    // The build asks no face reading of a video section's picture: it moves at once.
+    expect(kept.video.figures[0].photo.url).toBe(mirror)
+  }
 
   await writeFile(faces, JSON.stringify({ [source]: 0, [mirror]: 0 }))
   await mirrorPhotos(r, d)
   expect(JSON.parse(await read(r, guide)).photos[0].url).toBe(mirror)
+})
+
+test("a guide keeps its served photos while the stored copy hasn't passed the guides' own look for its kind, and they move once it has", async () => {
+  const r = await root()
+  const source = 'https://live.staticflickr.com/8518/8600709463_7a79b898cf_b.jpg'
+  const { d } = deps()
+  const mirror = d.media.urlFor(mirrorPlan(source)!.key)
+  const guide = 'guides/aquatome-a/entity.json'
+  await mkdir(join(r, 'content/guides/aquatome-a'), { recursive: true })
+  await writeFile(join(r, 'content', guide), JSON.stringify({ id: 'aquatome-a', kind: 'care', photos: [photo(source)], video: { figures: [{ photo: photo(source) }] } }))
+  await writeFile(join(r, 'content/guides/aquatome-a/vi.json'), JSON.stringify({ name: 'Hướng dẫn nuôi cá platy' }))
+  await writeFile(join(r, 'content/gallery/astronotus-ocellatus.json'), JSON.stringify({ photos: [photo(mirror)] }))
+  await writeFile(join(r, 'engine-state/_photo-faces.json'), JSON.stringify({ [source]: 0, [mirror]: 0 }))
+  const passed = { person: false, mark: false, brand: false, other: { platy: false }, answeredSubjects: ['platy'] }
+  const places = async () => { const g = JSON.parse(await read(r, guide)); return [g.photos[0].url, g.video.figures[0].photo.url] }
+
+  for (const atMirror of [undefined, { person: false, mark: false, brand: false }, { ...passed, other: { platy: true } }, { ...passed, person: true }]) {
+    await writeFile(join(r, 'engine-state/_photo-guides.json'), JSON.stringify({ [source]: passed, ...(atMirror ? { [mirror]: atMirror } : {}) }))
+    await mirrorPhotos(r, d)
+    expect(await places(), JSON.stringify(atMirror ?? 'none')).toEqual([source, source])
+  }
+  await writeFile(join(r, 'engine-state/_photo-guides.json'), JSON.stringify({ [source]: passed, [mirror]: passed }))
+  await mirrorPhotos(r, d)
+  expect(await places()).toEqual([mirror, mirror])
+})
+
+test.each(["the copy has a person's clear", "the guide doesn't show the source either"])("a guide's photo moves to its stored copy as the site's rule has it: %s", async why => {
+  const r = await root()
+  const source = 'https://live.staticflickr.com/8518/8600709463_7a79b898cf_b.jpg'
+  const { d } = deps()
+  const mirror = d.media.urlFor(mirrorPlan(source)!.key)
+  await mkdir(join(r, 'content/guides/aquatome-a'), { recursive: true })
+  await writeFile(join(r, 'content/guides/aquatome-a/entity.json'), JSON.stringify({ id: 'aquatome-a', kind: 'care', photos: [photo(source)] }))
+  await writeFile(join(r, 'content/guides/aquatome-a/vi.json'), JSON.stringify({ name: 'Hướng dẫn nuôi cá platy' }))
+  await writeFile(join(r, 'content/gallery/astronotus-ocellatus.json'), JSON.stringify({ photos: [photo(mirror)] }))
+  await writeFile(join(r, 'engine-state/_photo-faces.json'), JSON.stringify({ [source]: 0, [mirror]: 0 }))
+  const basic = { person: false, mark: false, brand: false }, passed = { ...basic, other: { platy: false }, answeredSubjects: ['platy'] }
+  const cleared = why.includes('clear')
+  await writeFile(join(r, 'engine-state/_photo-guides.json'), JSON.stringify(cleared ? { [source]: passed, [mirror]: { ...passed, mark: true } } : { [source]: basic, [mirror]: basic }))
+  if (cleared) await writeFile(join(r, 'engine-state/_photo-second-look.json'), JSON.stringify({ [mirror]: { why: 'watermark: withheld', step: 'the guide photo check', at: '2026-12-18', pages: ['guides/aquatome-a'], look: { said: 'clear', by: 'a person', on: '2026-12-18' } } }))
+  await mirrorPhotos(r, d)
+  expect(JSON.parse(await read(r, 'guides/aquatome-a/entity.json')).photos[0].url).toBe(mirror)
 })
 
 test('a photo off at its first verdict, waiting for its second look, is not copied: its waiting entry and its record keep one address', async () => {
