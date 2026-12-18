@@ -123,7 +123,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/mimagoniates_barberi_en/",
-      "html": "<p>They are kept best at room temperature without an additional heater; however, they also accept water temperatures up to 26°C without feeling uncomfortable.</p>"
+      "html": "<p>They are kept best in cool water without an additional heater; however, they also accept water temperatures up to 26°C without feeling uncomfortable.</p>",
+      "fixed": true
     },
     {
       "key": "behaviour",

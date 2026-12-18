@@ -1863,6 +1863,35 @@ test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice w
   for (const x of said) expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).toContain(x)
 })
 
+// The second half of that scan: the English text behind every open fish page, and the Indonesian, Thai and Malay guides. An
+// iodine bath for corals at "15 ppt", many times any coral dip, is mixed as its bottle says; a fish that wants cool water isn't
+// sent to "room temperature" with no figure beside it, a German room's 18 to 22 °C; and the Indonesian hot-weather guide gives
+// the degrees its source means ("the high 80s or low 90s °F"), as the Vietnamese one does.
+test.each([
+  ['clavularia-viridis', 'notes:aquariumbreeder', /(?:iodine|iốt|iodin|ไอโอดีน)[^.]{0,12}\(?15 ?ppt/],
+  ['fimbriaphyllia-divisa', 'notes:aquariumbreeder', /(?:iodine dip|iốt) \(15 ?ppt/],
+  ...([['pethia-erythromycter', 'maintenance'], ['corydoras-longipinnis', 'waterConditions'], ['pseudobagrus-trilineatus', 'maintenance'], ['pseudolaguvia-muricata', 'maintenance'],
+    ['heterandria-formosa', 'waterConditions'], ['mimagoniates-barberi', 'waterConditions'], ['devario-annandalei', 'maintenance']] as const)
+    .map(([id, key]) => [id, `${key}:glaser`, /room temperature|nhiệt độ phòng|suhu ruang|อุณหภูมิห้อง/] as const),
+])('%s: its part %s no longer gives advice that hurts here, in English and each language', (id, part, gone) => {
+  const dir = fileURLToPath(new URL(`../../../content/species/${id}/`, import.meta.url)), [key, source] = part.split(':')
+  const en = (JSON.parse(readFileSync(join(dir, 'entity.json'), 'utf8')) as { sections: { key: string; source: string; html: string; fixed?: boolean }[] }).sections.find(s => s.key === key && s.source === source)!
+  expect(en.fixed).toBe(true)
+  expect(en.html).not.toMatch(gone)
+  for (const lang of WRITTEN_LANGS.filter(l => existsSync(join(dir, `${l}.json`)))) {
+    const html = (JSON.parse(readFileSync(join(dir, `${lang}.json`), 'utf8')) as { sections: Record<string, string> }).sections[part]
+    if (html) expect(html, lang).not.toMatch(gone)
+  }
+})
+test('the Indonesian hot-weather guide gives the degrees its source means, as the Vietnamese one does', () => {
+  const read = (lang: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua/${lang}.json`, import.meta.url)), 'utf8')) as Translation
+  const id = read('id')
+  expect(id.bodyFixed).toBe(true)
+  expect(id.body).not.toMatch(/32–37 °C|bagian (?:atas|bawah)/)
+  expect(id.body).toMatch(/tahan di suhu sekitar 31–33 °C selama sehari atau lebih/)
+  expect(read('vi').body).toMatch(/khoảng 31 °C đến khoảng 33 °C trong một ngày hoặc lâu hơn/)
+})
+
 // Guides that tied an American medicine to its dose (Ich-X, Maracyn). A product cut from a dose leaves a dose of nothing, so
 // these went by hand (the chief of staff, 18 Dec 2026): the source's text keeps what it says of the disease, the antibiotic
 // and the salt, and loses what was true of that medicine alone: its dose, its days, "safe with shrimp". What's sold here is
