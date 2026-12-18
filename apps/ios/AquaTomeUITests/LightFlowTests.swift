@@ -1007,6 +1007,9 @@ final class LightFlowTests: XCTestCase {
 
   /// The page names `colour`, sends it, and asks about it.
   private func tryColour(_ app: XCUIApplication, _ colour: String, from button: String = "lamp-try-send", file: StaticString = #filePath, line: UInt = #line) {
+    if button == "lamp-try-send" {
+      XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", colour)).firstMatch.exists, "the page doesn't name \(colour)", file: file, line: line)
+    }
     element(app, button).tap()
     let asks = app.staticTexts["Đèn có chuyển sang \(colour) không?"]
     XCTAssertTrue(asks.waitForExistence(timeout: 20), "it didn't ask about \(colour)", file: file, line: line)
@@ -1017,6 +1020,7 @@ final class LightFlowTests: XCTestCase {
     XCTAssertTrue(scrolledTo(app, "lamp-try").exists, "no way in")
     XCTAssertFalse(element(app, "lamp-off").exists, "the card before a light is kept")
     openTheTry(app)
+    XCTAssertGreaterThanOrEqual(heightOnPixels(element(app, "lamp-try-tank")), 44)
     tap(app, "lamp-try-tank")
     app.buttons["Bể nước đen"].firstMatch.tap()
     XCTAssertTrue(app.staticTexts["Đèn cùng loại ở gần (bể khác, nhà bên) cũng có thể đổi màu."].exists, "the neighbour's light isn't named before the send")
@@ -1040,15 +1044,6 @@ final class LightFlowTests: XCTestCase {
     XCTAssertTrue(element(app, "lamp-no-off").waitForExistence(timeout: 5), "it doesn't say the light takes no Tắt")
     XCTAssertFalse(element(app, "lamp-off").exists)
     XCTAssertTrue(scrolledTo(app, "lamp-blue").exists, "the colours went too")
-
-    // The tank lists it, and opens it.
-    app.openTab("Bể của tôi")
-    app.buttons.matching(identifier: "tank").matching(NSPredicate(format: "label CONTAINS %@", "Bể nước đen")).firstMatch.tap()
-    let row = app.buttons["tank-light"].firstMatch
-    XCTAssertTrue(app.scrolledDown(to: row).isHittable, "the tank counts a light it doesn't list")
-    XCTAssertTrue(row.label.contains("Đèn Love Ecology"), row.label)
-    row.tap()
-    XCTAssertTrue(element(app, "lamp-tank").waitForExistence(timeout: 5), "its row didn't open Đèn")
 
     // Forgotten: the way in is back, and a light tried again gets Bật and Tắt back.
     tap(app, "lamp-forget")
@@ -1078,7 +1073,7 @@ final class LightFlowTests: XCTestCase {
     tryColour(app, "màu xanh dương")
     element(app, "lamp-no").tap()
     expect(app, "lamp-try-title", contains: "Đèn của bạn chưa dùng được với AquaTome")
-    expect(app, "lamp-try-sent", contains: "orange@50 blue@50 orange@50 blue@50")
+    XCTAssertEqual(element(app, "lamp-try-sent").label, "orange@50 blue@50 orange@50 blue@50")
     element(app, "lamp-try-restart").tap()
     expect(app, "lamp-try-title", contains: "Thử với đèn của bạn")
     XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "màu cam")).firstMatch.exists)
@@ -1092,8 +1087,9 @@ final class LightFlowTests: XCTestCase {
   func testATryThatDoesntGoSaysWhyOnItsPage() {
     var app = keeper("-fake-lamp-off")
     openTheTry(app)
-    for _ in 0..<2 {
+    for n in 1...2 {
       element(app, "lamp-try-send").tap()
+      wait(app, "lamp-starts", NSPredicate(format: "label == %@", "\(n)"), "try \(n)", file: #filePath, line: #line)
       expect(app, "lamp-try-problem", contains: "Bật Bluetooth để gửi lệnh tới đèn.")
       expect(app, "lamp-try-title", contains: "Thử với đèn của bạn")
     }

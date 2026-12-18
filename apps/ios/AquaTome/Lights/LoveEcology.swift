@@ -243,8 +243,9 @@ final class LoveEcologyModel {
     var byte0: UInt8?
     /// The last swatch that went out, or may have: a try takes another colour (LampTry).
     var out: String?
-    /// What a keeper said of the first Tắt sent to their light ("Đèn có tắt không?"); nil until they have.
-    var offWorks: Bool?
+    /// What a keeper said of the first Tắt sent to their light ("Đèn có tắt không?"), by the light's record: one forgotten
+    /// and tried again is asked anew.
+    var offWorks: [String: Bool] = [:]
 
     init() {}
 
@@ -257,7 +258,7 @@ final class LoveEcologyModel {
       level = min(max(try c.decodeIfPresent(Int.self, forKey: .level) ?? 100, 1), 100)
       byte0 = try c.decodeIfPresent(UInt8.self, forKey: .byte0)
       out = try c.decodeIfPresent(String.self, forKey: .out)
-      offWorks = try c.decodeIfPresent(Bool.self, forKey: .offWorks)
+      offWorks = try c.decodeIfPresent([String: Bool].self, forKey: .offWorks) ?? [:]
     }
   }
 
@@ -399,10 +400,10 @@ final class LoveEcologyModel {
   @ObservationIgnored private var attemptEnded: (@MainActor (Line) -> Void)?
 
   /// "Đèn có tắt không?": a colour a light took doesn't prove it takes Tắt, so the first that went whole is asked about.
-  var asksOff: Bool { if case .sent(let s) = line { s.send.choice == .recording("off") && kept.offWorks == nil } else { false } }
-  func answerOff(_ works: Bool) { kept.offWorks = works }
-  /// A light just kept, whatever was said of one before it.
-  func keptAnew() { kept.offWorks = nil }
+  func asksOff(of light: Device) -> Bool {
+    if case .sent(let s) = line { s.send.choice == .recording("off") && kept.offWorks[light.id] == nil } else { false }
+  }
+  func answerOff(_ works: Bool, of light: Device) { kept.offWorks[light.id] = works }
 
   /// The slider moved: the card's colour at the new level, sent once the finger pauses or lifts.
   func slide(to level: Int) {
@@ -874,16 +875,16 @@ struct LoveEcologyCard: View {
         }
         Text("Đứng gần đèn, giữ ứng dụng mở khi gửi. Đèn không báo lại, nên AquaTome chỉ biết những gì máy này đã gửi. Hẹn giờ vẫn đặt trong ứng dụng Fish lamp.")
           .font(.subheadline).foregroundStyle(.secondary)
-        if theirs != nil, lamp.kept.offWorks == false {
+        if let d = theirs, lamp.kept.offWorks[d.id] == false {
           Text("Đèn của bạn chưa nhận lệnh bật tắt của AquaTome. Bật tắt trong ứng dụng Fish lamp.")
             .font(.subheadline).foregroundStyle(.secondary).accessibilityIdentifier("lamp-no-off")
-        } else if theirs != nil {
+        } else if let d = theirs {
           // One over the other where a longer language's words don't fit side by side.
           ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) { onAndOff }
             VStack(spacing: 8) { onAndOff }
           }
-          if lamp.asksOff, case .sent(let s) = lamp.line { askOff(s.at) }
+          if lamp.asksOff(of: d), case .sent(let s) = lamp.line { askOff(s.at, of: d) }
         } else {
           HStack(spacing: 12) { onAndOff }
         }
@@ -916,10 +917,11 @@ struct LoveEcologyCard: View {
         } onLift: { lamp.lift() }
         .disabled(master.sending)
         LampLine(lamp: lamp)
-        if let d = theirs {
+        if theirs != nil {
           Button("Quên đèn này") {
             lamp.stop()
-            lights.forget(d)
+            // Two phones that each kept it before they synced left two records of the one light.
+            for d in tanks.store.liveDevices where d.isLoveEcology { lights.forget(d) }
           }
           .font(.caption).buttonStyle(.borderless).tint(.secondary)
           .frame(minHeight: 44).contentShape(Rectangle())
@@ -962,7 +964,7 @@ struct LoveEcologyCard: View {
         switch lamp.line {
         case .never, .moving: break
         default:
-          let asks = theirs != nil && lamp.asksOff ? " " + String(localized: "Đèn có tắt không?", bundle: .app) : ""
+          let asks = theirs.map(lamp.asksOff) == true ? " " + String(localized: "Đèn có tắt không?", bundle: .app) : ""
           AccessibilityNotification.Announcement(lamp.words + asks).post()
         }
       }
@@ -993,13 +995,13 @@ struct LoveEcologyCard: View {
   }
 
   /// Once: on and off are the owner's recordings, and a colour a light took says nothing of them.
-  private func askOff(_ at: Date) -> some View {
+  private func askOff(_ at: Date, of light: Device) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       Divider()
       Text("Đèn có tắt không?").font(.headline).accessibilityIdentifier("lamp-asks-off")
       Text("Đã gửi “Tắt” lúc \(LoveEcologyModel.clock(at)). Hỏi một lần, vì chưa rõ đèn của bạn có nhận lệnh này không.")
         .font(.footnote).foregroundStyle(.secondary)
-      YesOrNo(yes: { lamp.answerOff(true) }, no: { lamp.answerOff(false) })
+      YesOrNo(yes: { lamp.answerOff(true, of: light) }, no: { lamp.answerOff(false, of: light) })
     }
   }
 

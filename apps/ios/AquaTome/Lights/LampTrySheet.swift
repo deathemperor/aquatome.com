@@ -122,6 +122,7 @@ struct LampTrySheet: View {
   }
 
   private func send() {
+    guard attempt.step != .sending else { return }
     attempt.send()
     problem = nil
     lamp.attempt(attempt.colour) { line in
@@ -217,7 +218,6 @@ struct LampTrySheet: View {
 
   private func keep() {
     guard let d = tanks.keepLoveEcology(on: picked?.id) else { return unsaved = true }
-    lamp.keptAnew()
     kept(d)
     dismiss()
   }
@@ -299,9 +299,10 @@ struct LampTrySheet: View {
             Text(verbatim: t.name).multilineTextAlignment(large ? .leading : .trailing)
             Image(systemName: "chevron.up.chevron.down").font(.footnote).accessibilityHidden(true)
           }
-          .frame(minHeight: 44).contentShape(Rectangle())
-          .padding(.vertical, -11)
+          .padding(.vertical, 11).contentShape(Rectangle())
         }
+        // Drawn at the text's height, tapped over 44 points.
+        .padding(.vertical, -11)
         .tint(.secondary)
         .accessibilityIdentifier("lamp-try-tank")
       }
