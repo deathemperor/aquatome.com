@@ -102,6 +102,8 @@ struct TermLink: View {
         .font(.body.weight(.semibold))
         .foregroundStyle(.tint)
         .multilineTextAlignment(.leading)
+        // One line stands clear in its 44 points; a taller one keeps its own room.
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(.rect)
     }

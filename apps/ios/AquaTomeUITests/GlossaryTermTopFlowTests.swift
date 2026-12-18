@@ -36,12 +36,12 @@ final class GlossaryTermTopFlowTests: XCTestCase {
       // Their words, two lines each, level side by side. iOS sets them 30 points high together (2.3 of the font's own
       // lines); with a space of the body's size between a photo's words and its credit they were 39 (18 Dec).
       let line = UIFont.preferredFont(forTextStyle: .caption2, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)).lineHeight
-      for (p, words) in [(a, "Nền cát mịn ở tiền cảnh một bể cá."), (b, "Sỏi trải lớp mỏng quanh gốc cây.")] {
+      for (p, words) in [(photo, "Nền sỏi và cát dưới đáy một bể trồng cây."), (a, "Nền cát mịn ở tiền cảnh một bể cá."), (b, "Sỏi trải lớp mỏng quanh gốc cây.")] {
         let caption = p.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch
-        XCTAssertTrue(caption.exists, "no words under an other photo")
+        XCTAssertTrue(caption.exists, "no words under a photo")
         // Read once, with their credit: the photo's alt is the same words, as the site sends it, and isn't read as well.
         XCTAssertEqual(p.descendants(matching: .any).matching(NSPredicate(format: "label == %@", words)).count, 0, "'\(words)' read twice")
-        XCTAssertLessThan(caption.frame.height, line * 2.5, "a line of '\(words)' taller than the others")
+        if p != photo { XCTAssertLessThan(caption.frame.height, line * 2.5, "a line of '\(words)' taller than the others") }
       }
 
       // Its meaning after the photos, its material's link after the meaning, then the chips.
@@ -77,20 +77,24 @@ final class GlossaryTermTopFlowTests: XCTestCase {
     }
   }
 
-  /// A term's links are rows: the search for every page that uses it, and its material's page, which opens from the end of
-  /// its row, past its words.
+  /// A term's links are rows: its material's page opens from one, and the search for every page that uses it from the end
+  /// of its row, well past its words on any phone.
   func testATermsLinksAreRows() {
     let app = launch()
     open(app, "nen be", "Nền bể")
-    let material = app.descendants(matching: .any).matching(identifier: "term-link")
-      .matching(NSPredicate(format: "label BEGINSWITH %@", "Xem trang Nền")).firstMatch
-    let search = app.descendants(matching: .any).matching(identifier: "term-link")
-      .matching(NSPredicate(format: "label BEGINSWITH %@", "Tìm mọi trang nhắc đến Nền bể")).firstMatch
-    XCTAssertTrue(search.waitForExistence(timeout: 8), "no search for the rest")
-    XCTAssertGreaterThan(search.frame.height, 43.9, "the search answers less than 44 points")
-    repeatUntil(material.exists && material.frame.maxY < app.frame.height * 0.7, times: 4) { drag(app) }
-    material.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
-    XCTAssertTrue(app.webViews.staticTexts["/vi/vat-lieu/nen/"].firstMatch.waitForExistence(timeout: 15), "the end of the row doesn't open the page")
+    let links = app.descendants(matching: .any).matching(identifier: "term-link")
+    let material = links.matching(NSPredicate(format: "label BEGINSWITH %@", "Xem trang Nền")).firstMatch
+    let search = links.matching(NSPredicate(format: "label BEGINSWITH %@", "Tìm mọi trang nhắc đến Nền bể")).firstMatch
+    XCTAssertTrue(material.waitForExistence(timeout: 8), "no material link")
+    repeatUntil(material.frame.maxY < app.frame.height * 0.8, times: 4) { drag(app) }
+    material.tap()
+    XCTAssertTrue(webPage(app, "/vi/vat-lieu/nen/").waitForExistence(timeout: 15), "the material's page doesn't open")
+    app.leavePage()
+    XCTAssertTrue(search.waitForExistence(timeout: 5), "no search for the rest")
+    repeatUntil(search.frame.maxY < app.frame.height * 0.8, times: 12) { drag(app) }
+    XCTAssertGreaterThanOrEqual(heightOnPixels(search), 44, "the search answers less than 44 points")
+    search.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+    XCTAssertTrue(webPage(app, "/vi/tim-kiem/?q=Nền bể").waitForExistence(timeout: 15), "the end of the search's row doesn't open it")
   }
 
   /// Amoniac, with no photo and one part: from its English name to its meaning, no photo box, no chips.
@@ -123,7 +127,9 @@ final class GlossaryTermTopFlowTests: XCTestCase {
     XCTAssertGreaterThan(b.frame.minY, a.frame.maxY - 1, "the other photos side by side at the largest text")
     XCTAssertEqual(a.frame.width, photo.frame.width, accuracy: 2, "an other photo not the column's width")
     let chips = app.buttons.matching(identifier: "term-jump")
-    repeatUntil(chips.element(boundBy: 2).exists && chips.element(boundBy: 2).isHittable, times: 8) { drag(app) }
+    repeatUntil(chips.element(boundBy: 2).exists && chips.element(boundBy: 2).frame.maxY < app.frame.height * 0.85, times: 8) { drag(app) }
+    let meaning = text(app, "Lớp vật liệu trải dưới đáy bể"), link = app.descendants(matching: .any)["term-link"].firstMatch
+    XCTAssertGreaterThanOrEqual(link.frame.minY, meaning.frame.maxY + 3, "a link of many lines touches the meaning")
     let page = app.descendants(matching: .any)["native-page"].firstMatch
     for i in 0..<chips.count {
       let c = chips.element(boundBy: i).frame
@@ -153,6 +159,11 @@ final class GlossaryTermTopFlowTests: XCTestCase {
     XCTAssertTrue(row.waitForExistence(timeout: 5), "no \(name)")
     row.tap()
     XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 8), "\(name) not drawn by the app")
+  }
+
+  /// The stand-in of a page of the site's opened in the app (WebPage.standIn: its address).
+  private func webPage(_ app: XCUIApplication, _ address: String) -> XCUIElement {
+    app.webViews.staticTexts[address].firstMatch
   }
 
   private func text(_ app: XCUIApplication, _ s: String) -> XCUIElement {

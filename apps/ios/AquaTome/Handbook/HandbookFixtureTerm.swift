@@ -26,7 +26,7 @@ extension HandbookIndex {
   {"/vi/thuat-ngu/nen-be/":{"v":1,"kind":"glossary","path":"/vi/thuat-ngu/nen-be/","title":"Nền bể",
    "term":{"aka":"Tên khác: Đáy bể, lớp nền","en":["Tiếng Anh: ",{"text":"Substrate","b":true}],
     "photos":[
-     {"img":{"src":"https://media.aquatome.com/a/nen-be.webp","w":1200,"h":800,"alt":"Nền sỏi và cát dưới đáy một bể trồng cây","credit":{"text":"Ảnh: Tác giả 7","licence":"CC BY 4.0","url":"https://example.org/photo/nen-be"}},"caption":"Nền sỏi và cát dưới đáy một bể trồng cây."},
+     {"img":{"src":"https://media.aquatome.com/a/nen-be.webp","w":1200,"h":800,"alt":"Nền sỏi và cát dưới đáy một bể trồng cây.","credit":{"text":"Ảnh: Tác giả 7","licence":"CC BY 4.0","url":"https://example.org/photo/nen-be"}},"caption":"Nền sỏi và cát dưới đáy một bể trồng cây."},
      {"img":{"src":"https://media.aquatome.com/a/nen-cat.webp","w":960,"h":720,"alt":"Nền cát mịn ở tiền cảnh một bể cá.","credit":{"text":"Ảnh: Tác giả 8","licence":"CC BY-SA 4.0","url":"https://example.org/photo/nen-cat"}},"caption":"Nền cát mịn ở tiền cảnh một bể cá."},
      {"img":{"src":"https://media.aquatome.com/a/nen-soi.webp","w":800,"h":800,"alt":"Sỏi trải lớp mỏng quanh gốc cây.","credit":{"text":"Ảnh: Tác giả 9","licence":"CC BY 4.0","url":"https://example.org/photo/nen-soi"}},"caption":"Sỏi trải lớp mỏng quanh gốc cây."}],
     "definition":["Lớp vật liệu trải dưới đáy bể: sỏi, cát hay phân nền, nơi cây bám rễ và vi sinh sống."],
