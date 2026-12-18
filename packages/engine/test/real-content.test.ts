@@ -2138,6 +2138,25 @@ test.each([
   expect(off.filter(o => o.guides?.includes(file)).length).toBeGreaterThanOrEqual(3)
 })
 
+// 19 Dec 2026 (the chief of staff): the held guides are read too, before a cycle can open one. Seven had the reader wire a lamp: three swapped
+// a floodlight's mains cord for a black one, three lengthened a cord or joined it in a box, one fitted a lamp's cord and plug. Out, with an
+// electrician in its place; the three whose swap was for looks are silent without it, so theirs is the line for a silent text.
+test.each([
+  ['youtube-M9PjxgM38FM', `<p><strong>Hai đèn pha chiếu sáng cho cây trong bể.</strong> ${MAINS_LINE}</p>`, /dây (?:đen|xám)|đi lại dây/iu],
+  ['youtube-mccSmIuItEY', `<p><strong>Đèn pha chiếu sáng cho cây trong bể.</strong> ${MAINS_LINE}</p>`, /dây (?:đen|xám)/iu],
+  ['youtube-HlXrfMjRcQI', `<p><strong>Đèn pha chiếu sáng cho cây trong bể.</strong> ${MAINS_LINE}</p>`, /thay dây|dây điện (?:đen|xám)|giá và dây đen/iu],
+  ['youtube-L8tiOsI7dyk', `<p><strong>Đèn pha chạy điện 220 V:</strong> ${MAINS_DONE}</p>`, /hộp nối|cầu chì|nối dây/iu],
+  ['youtube-MCLyq24fzNM', `vốn dùng để gắn tường. N${MAINS_DONE.slice(1)}</li>`, /hộp nối|cầu chì|nối dài|đấu điện/iu],
+  ['youtube-8qCMy4BnnDI', `đèn thủy sinh làm sẵn. N${MAINS_DONE.slice(1)}</p>`, /hộp nối|phích cắm chống nước|đi dây điện/iu],
+  ['youtube-a_eNAJHUHpw', `Đèn gắn lên mép bể bằng kẹp. N${MAINS_DONE.slice(1)}`, /nối dây|khoan vài lỗ/iu],
+])('%s, a held guide, has no reader wire its lamp', async (file, says, never) => {
+  const t = JSON.parse(await readFile(join(fileURLToPath(new URL('../../../', import.meta.url)), 'content/guides', file, 'vi.json'), 'utf8')) as Translation
+  const said = [t.name, t.cover ?? '', t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a])].join('\n')
+  expect(said).toContain(says)
+  expect(said).not.toMatch(never)
+  expect(t).toHaveProperty('bodyFixed', true)
+})
+
 // 19 Dec 2026 (the chief of staff): no guide sends a reader to build a mains heater into a pipe, hangs a mist maker by its own cord,
 // pins a floodlight's cord to wood or opens a weak air pump to change its parts, and the guide that opens an old smoke alarm is for one on a
 // battery.
