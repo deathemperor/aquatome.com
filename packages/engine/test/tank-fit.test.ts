@@ -38,6 +38,7 @@ test('a tank twice the adult or within 5% of it stays, and so does a length that
   const line = '<li>Độ khó: 6/8 (khó), vì cần bể dài ít nhất 2 m</li>'
   for (const adult of [60, 100, 105]) expect(cutTankLine(line, 'vi', adult)).toBe(line)
   expect(cutTankLine(line, 'vi', 106)).not.toBe(line)
+  for (const [lang, html] of [['vi', '<p>Cá rất to. Lúc còn nhỏ, cá cần bể dài ít nhất 1 m.</p>'], ['en', '<p>A juvenile needs a tank at least 1 m long.</p>']] as const) expect(cutTankLine(html, lang, 250)).toBe(html)
   for (const html of ['<p>Cá dài ít nhất 2 m.</p>', '<p>Bể dài 3 m, cá dài tới 2 m.</p>', '<p>Cần bể dài ít nhất 6 m.</p>']) expect(cutTankLine(html, 'vi', 250)).toBe(html)
 })
 

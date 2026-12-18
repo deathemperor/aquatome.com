@@ -45,6 +45,11 @@ const LINE: Record<WrittenLang | 'en', { rated: string; why: string; need: strin
 const LINE_RE = Object.fromEntries(Object.entries(LINE).map(([lang, { rated, why, need }]) =>
   [lang, new RegExp(`${lang === 'th' ? '' : '(?<!\\p{L})'}(?:${rated} ?)?(?:${why})?${need.replace('LENGTH', LENGTH)}`, 'giu')])) as Record<WrittenLang | 'en', RegExp>
 const cm = (n: string, unit: string) => Number(n.replace(',', '.')) * (/^(?:cm|ซม)/.test(unit) ? 1 : 100)
+/** A tank for young fish is no adult's need: both rules leave the sentence be. */
+const YOUNG: Record<WrittenLang | 'en', RegExp> = {
+  en: /juvenile|young|sub-?adult|immature/i, vi: /chưa trưởng thành|còn nhỏ|cá (?:con|non)(?!\p{L})/iu, id: /belum dewasa|anakan|juvenil/iu,
+  ms: /belum dewasa|anak ikan|juvenil/iu, th: /ยังไม่โต|ปลาเล็ก|วัยอ่อน/u,
+}
 const BLOCK = /<(li|p)(?:\s[^>]*)?>[\s\S]*?<\/\1>/g
 
 /**
@@ -53,7 +58,8 @@ const BLOCK = /<(li|p)(?:\s[^>]*)?>[\s\S]*?<\/\1>/g
  */
 export const cutTankLine = (html: string, lang: WrittenLang | 'en', adult: number) => {
   const out = html.replace(BLOCK, block => {
-    const cut = block.replace(LINE_RE[lang], (said, n: string, unit: string) => (tooShort(cm(n, unit), adult) ? '\u0000' : said))
+    const cut = block.replace(LINE_RE[lang], (said, n: string, unit: string, at: number) =>
+      (tooShort(cm(n, unit), adult) && !YOUNG[lang].test(block.slice(0, at).split(/[.!?;>]/).at(-1)!) ? '\u0000' : said))
     if (cut === block) return block
     const left = cut.replace(/[\s,;–—-]*\u0000/g, '').replace(/\s*\(\s*\)/g, '').replace(/([.!?])\s*\.(?!\.)/g, '$1')
     const text = left.replace(/<[^>]+>/g, '').trim()
@@ -64,12 +70,12 @@ export const cutTankLine = (html: string, lang: WrittenLang | 'en', adult: numbe
 
 const NUMBER = '(\\d+(?:[.,]\\d+)?)'
 const SIZES = new RegExp(`${NUMBER}\\s*[×x]\\s*${NUMBER}(?:\\s*[×x]\\s*${NUMBER})?\\s*(?:cm|ซม)`, 'giu')
-/** Per language: a tank; a least size; a need; a line for young fish. */
-const NEED: Record<WrittenLang, { tank: RegExp; least: RegExp; must: RegExp; young: RegExp }> = {
-  vi: { tank: /(?<!\p{L})(?:bể|đáy)(?!\p{L})/iu, least: /ít nhất|tối thiểu|nhỏ nhất/iu, must: /(?<!\p{L})(?:cần|phải)(?!\p{L})/iu, young: /chưa trưởng thành|còn nhỏ|cá (?:con|non)(?!\p{L})/iu },
-  id: { tank: /akuarium/iu, least: /minim|setidaknya/iu, must: /butuh/iu, young: /belum dewasa|anakan|juvenil/iu },
-  ms: { tank: /tangki|akuarium/iu, least: /minimum|sekurang-kurangnya/iu, must: /[pm]erlu/iu, young: /belum dewasa|anak ikan|juvenil/iu },
-  th: { tank: /ตู้/u, least: /ขั้นต่ำ|อย่างน้อย/u, must: /ต้อง/u, young: /ยังไม่โต|ปลาเล็ก|วัยอ่อน/u },
+/** Per language: a tank; a least size; a need. */
+const NEED: Record<WrittenLang, { tank: RegExp; least: RegExp; must: RegExp }> = {
+  vi: { tank: /(?<!\p{L})(?:bể|đáy)(?!\p{L})/iu, least: /ít nhất|tối thiểu|nhỏ nhất/iu, must: /(?<!\p{L})(?:cần|phải)(?!\p{L})/iu },
+  id: { tank: /akuarium/iu, least: /minim|setidaknya/iu, must: /butuh/iu },
+  ms: { tank: /tangki|akuarium/iu, least: /minimum|sekurang-kurangnya/iu, must: /[pm]erlu/iu },
+  th: { tank: /ตู้/u, least: /ขั้นต่ำ|อย่างน้อย/u, must: /ต้อง/u },
 }
 /**
  * The sentences that give a source's own tank size ("Bể 180 × 60 × 60 cm là mức tối thiểu") as what the fish needs, where
@@ -78,9 +84,9 @@ const NEED: Record<WrittenLang, { tank: RegExp; least: RegExp; must: RegExp; you
  * fixes the part (schemas.ts Section.fixed).
  */
 export function shortTanks(html: string, lang: WrittenLang, adult: number): string[] {
-  const { tank, least, must, young } = NEED[lang]
+  const { tank, least, must } = NEED[lang]
   const beside = new RegExp(`(?<![\\d.,])${adult} ?(?:cm|ซม)`, 'u')
   return (html.match(BLOCK) ?? []).flatMap(b => b.replace(/<[^>]+>/g, '').split(/(?<=[.!?])\s+(?=[\p{Lu}\d])/u)).filter(s =>
-    tank.test(s) && (least.test(s) || (must.test(s) && !beside.test(s))) && !young.test(s)
+    tank.test(s) && (least.test(s) || (must.test(s) && !beside.test(s))) && !YOUNG[lang].test(s)
     && [...s.matchAll(SIZES)].some(m => tooShort(Math.max(...m.slice(1, 4).filter(Boolean).map(n => Number(n!.replace(',', '.')))), adult)))
 }
