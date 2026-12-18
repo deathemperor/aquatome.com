@@ -423,6 +423,11 @@ test('album, a phone: closed on a thumb under a bar at the screen\'s top, focus 
     const v = ul.getBoundingClientRect()
     return Number([...ul.querySelectorAll<HTMLElement>('li a[data-i]')].find(a => a.getBoundingClientRect().right <= v.right + 1)!.dataset.i)
   })
+  // On a phone the page opens on its photo (#1955), and its text stands between the row and the chip: more than a screen
+  // on most live pages, so the tap fell under the screen's edge (18 December). A screen tall enough for both.
+  const apart = await page.evaluate(() => document.querySelector('nav.jump a[href="#a1"]')!.getBoundingClientRect().bottom - document.querySelector('section.strip.column ul')!.getBoundingClientRect().bottom)
+  const screen = page.viewportSize()!
+  await page.setViewportSize({ ...screen, height: Math.max(screen.height, Math.ceil(apart) + 100) })
   // A bar 50 px high at the screen's top, over the row's foot, 30 px of it on the screen.
   await page.evaluate(() => {
     const bar = document.createElement('div')
