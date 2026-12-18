@@ -14,19 +14,9 @@ struct GuideCover: View {
       let height = geometry.size.height
       ZStack {
         tone
-        Canvas { context, size in
-          let stroke = ink.opacity(scheme == .dark ? 0.075 : 0.11)
-          for ring in cloth.rings {
-            let centre = CGPoint(x: size.width * ring.x, y: size.height * ring.y)
-            let reach = hypot(max(centre.x, size.width - centre.x), max(centre.y, size.height - centre.y))
-            let spacing = max(4, reach * ring.spacing)
-            var path = Path()
-            for radius in stride(from: spacing, through: reach + 1, by: spacing) {
-              path.addEllipse(in: CGRect(x: centre.x - radius, y: centre.y - radius, width: radius * 2, height: radius * 2))
-            }
-            context.stroke(path, with: .color(stroke), lineWidth: 1)
-          }
-        }
+        // Shapes, not a Canvas: a Canvas keeps its picture of each cover in memory, 0.7 MB over the home's guide cards
+        // (PerformanceTests, on one Mac, 18 Dec).
+        ForEach(cloth.rings, id: \.self) { Rings(ring: $0).stroke(ink.opacity(scheme == .dark ? 0.075 : 0.11), lineWidth: 1) }
         if showsMark {
           if height >= 64 {
             let diameter = min(92, max(44, height * 0.52))
@@ -40,8 +30,25 @@ struct GuideCover: View {
         }
       }
     }
+    .clipped()
     .allowsHitTesting(false)
     .accessibilityHidden(true)
+  }
+}
+
+/// A set of rings about its centre, each a step out from the last until they pass the farthest corner.
+private struct Rings: Shape {
+  let ring: GuideCoverCloth.Ring
+
+  func path(in rect: CGRect) -> Path {
+    let centre = CGPoint(x: rect.width * ring.x, y: rect.height * ring.y)
+    let reach = hypot(max(centre.x, rect.width - centre.x), max(centre.y, rect.height - centre.y))
+    let spacing = max(4, reach * ring.spacing)
+    var path = Path()
+    for radius in stride(from: spacing, through: reach + 1, by: spacing) {
+      path.addEllipse(in: CGRect(x: centre.x - radius, y: centre.y - radius, width: radius * 2, height: radius * 2))
+    }
+    return path
   }
 }
 
