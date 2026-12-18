@@ -15,6 +15,7 @@ screenshots (light, dark, the largest text) are checked against these before the
 - [Tank setup share picture](setup-share-card.md) (web)
 - [The chat screen](chat.md) (iOS)
 - [Equipment confirmation card in Chat](chat-equipment-confirm.md) (iOS)
+- [The Love Ecology light, for any keeper who owns one](light-any-keeper.md) (iOS)
 - [v2's fish page](v2-fish-page.md) (iOS)
 - [The big title behind the clock](titles.md) (iOS)
 
