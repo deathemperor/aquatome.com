@@ -45,8 +45,9 @@ Render sections in this exact order, omitting any optional section cleanly when 
    - Ends with a full-width action row **`Tìm mọi trang nhắc đến <Term> →`** opening site/handbook search pre-filtered for the term.
 9. **Sources (`Nguồn tham khảo`):**
    - Show the **first 5** references inline; fold any remaining references behind **`Xem cả <total> nguồn`** (matching web's localized fold label in `thuat-ngu/[slug].astro:161`, expanding in place on tap).
-   - **Rows:** one grouped card (`14 pt` corners, as `Xem thêm` and `Dùng trong`). Each row is the number, the source's title in the link colour (wrapping, never truncated) and the site's name beneath in secondary text with `↗`; the whole row (`≥ 44 pt`) opens the source.
-   - **The fold row** is the card's last row, full width, with a trailing chevron down. Opening it puts the rest under that row, numbered on from 6, and turns the chevron up; a second tap folds them again, and nothing above it moves. VoiceOver says the row is collapsed or expanded. With 5 sources or fewer there's no fold row.
+   - **Heading (iOS):** the total always sits in the heading, `NGUỒN THAM KHẢO · 24`, with 5 sources or fewer too.
+   - **Rows (iOS):** one grouped card (`14 pt` corners, as `Xem thêm` and `Dùng trong`). Each row is the number, the source's title in the link colour (wrapping, never truncated) and beneath it, in secondary text, the address's host without a leading `www.` and `↗` (`aquariumcoop.com ↗`, `en.wikipedia.org ↗`); the whole row (`≥ 44 pt`) opens the source.
+   - **The fold row (iOS)** is the card's last row, full width, `Xem cả 24 nguồn` with a trailing chevron down. Opening it keeps the row and its label where they are, turns the chevron up and puts the rest under it, numbered on from 6; a second tap folds them again, and nothing above the row moves. (The web page hides its fold line once opened.) VoiceOver adds `Đã thu gọn` or `Đã mở rộng`, as a fish page's folds do. With 5 sources or fewer there's no fold row.
 
 ## 2. Opened Kind sheet (iOS) / Large kind view (web)
 
@@ -58,9 +59,9 @@ Tapping any photo card **or** word card in `Các loại …` opens the large kin
 - **Title and complete text:** Large bold kind name (`Phân nền`), optional `Tiếng Anh: …` / `Tên khác: …`, and the kind's **complete** prose text (never truncated; scrollable inside the sheet).
 - **Named previous / next steppers:** Anchored at the bottom of the sheet with full `≥ 44 pt` tap targets:
   - **3 or more kinds:** Show both `← <Previous kind>` and `<Next kind> →`, wrapping cyclically from first to last and last to first.
-  - **Exactly 2 kinds:** Show only the **other** kind once on its corresponding side (do not repeat the same kind on both left and right buttons): from the first, the second on the right; from the second, the first on the left. The other half stays empty.
+  - **Exactly 2 kinds:** Show only the **other** kind once on its corresponding side (do not repeat the same kind on both left and right buttons): from the first, the second on the right; from the second, the first on the left. At the standard sizes it is half the bar wide and the other half stays empty; a long name wraps to two lines in it. At the accessibility sizes (AX1–AX5) it takes the full width, with its arrow on its own side.
   - **1 kind:** Omit the stepper bar.
-  - **AX5:** Stack steppers vertically if the two kind names do not fit comfortably side by side without truncation: the previous kind above the next, each full width, its arrow on its own side, its name whole. The kind's text scrolls above them, so they never cover it.
+  - **Accessibility sizes (AX1–AX5):** always stack the steppers, short names too: the previous kind above the next, each full width, its arrow on its own side, its name whole. At the standard sizes they stay side by side, each half the bar, and a long name wraps to two lines. The kind's text scrolls above them, so they never cover it.
 - **Dismissal & focus:** Tapping `✕` or swiping down closes the sheet and restores VoiceOver focus to the card that opened it.
 
 ## 3. Data and Accessibility requirements
@@ -71,7 +72,7 @@ Tapping any photo card **or** word card in `Các loại …` opens the large kin
 
 ## 4. Parity checklist and required pictures
 
-A PR implementing the iOS glossary term page attaches a `## Parity` side-by-side against `img/glossary.webp` on **iPhone 13 Pro Max** (iOS 27.2) and **iPhone 17** (iOS 26.5):
+A PR implementing the iOS glossary term page attaches a `## Parity` side-by-side against `img/glossary.webp` and `img/glossary-more.webp` (where the two differ, as on Nền bể's kinds count and sources, the second holds) on **iPhone 13 Pro Max** (iOS 27.2) and **iPhone 17** (iOS 26.5):
 
 - **Rich term with kinds (`Nền bể` or `Lũa`):** Top with picture before meaning, caption/credit, definition, jump chips, 2-across `Các loại` photo cards + word cards, `Xem thêm` with definitions, `Dùng trong` grouped by kind, folded `Nguồn tham khảo` — Light L, Dark L.
 - **Opened Kind sheet:** Whole uncropped photo + caption/credit, full text, `i / n` counter, named prev/next steppers (and verify 2-kind single-side rule + photo-less kind sheet) — Light L, Dark L.
