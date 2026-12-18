@@ -80,6 +80,12 @@ test('a word typed with its tone is held by that word, wherever the tone is writ
   expect(urls(namedFirst('đèn thuỷ sinh', ds))).toEqual(['thuy', 'loc', 'loc-ca'])
 })
 
+// 2026-12-18, "ไม้น้ำ" (aquatic plants): split at its spaces, only the list's later pages hold the word by itself.
+test('Thai is written without spaces between words, so a search in it keeps the order it had', () => {
+  const ds = [doc('nano', 'วิธีจัดตู้ไม้น้ำขนาดเล็ก (ตู้นาโน): ขั้นตอนเซ็ตตู้'), doc('trang-6', 'ไม้น้ำ หน้า 6'), doc('cay', 'ไม้น้ำ')]
+  expect(urls(namedFirst('ไม้น้ำ', ds))).toEqual(['cay', 'nano', 'trang-6'])
+})
+
 test('no page with that name, or a blank query: Pagefind\'s order unchanged', () => {
   const ds = [doc('a', 'Tép blue dream'), doc('b', 'Tép quạt')]
   expect(urls(namedFirst('tép', ds))).toEqual(['a', 'b'])

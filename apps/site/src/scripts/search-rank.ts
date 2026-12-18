@@ -26,14 +26,15 @@ const partsOf = (names: string) => names.split(/[,;:.!?()–—]/).map(wordsOf)
  * ("neon": the neon goby by 35.41 to 35.32 over the neon tetra, whose other names include "Cá neon").
  *
  * Next, the pages whose name holds every word typed, whole. Pagefind also counts a word that only begins with the one
- * typed, and "Cách trồng cây cho ly… hậu cảnh" came first for "cá cảnh" (18 December).
+ * typed, and "Cách trồng cây cho ly… hậu cảnh" came first for "cá cảnh" (18 December). Not in Thai, whose words have no
+ * spaces between them to tell them by.
  */
 export function namedFirst<T extends { meta: Record<string, string | undefined> }>(query: string, docs: T[]): T[] {
   const q = nameKey(query), typed = wordsOf(query)
   if (!q) return docs
   const rank = ({ meta: { title = '', aka = '' } }: T) =>
     [title, ...aka.split(',')].some(n => nameKey(n) === q) ? 0
-    : partsOf(`${title},${aka}`).some(part => typed.every(t => part.some(w => same(t, w)))) ? 1
+    : !/[\u0E00-\u0E7F]/.test(query) && partsOf(`${title},${aka}`).some(part => typed.every(t => part.some(w => same(t, w)))) ? 1
     : 2
   return [0, 1, 2].flatMap(r => docs.filter(d => rank(d) === r))
 }
