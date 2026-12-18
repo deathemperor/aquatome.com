@@ -1020,8 +1020,11 @@ final class LightFlowTests: XCTestCase {
     XCTAssertTrue(scrolledTo(app, "lamp-try").exists, "no way in")
     XCTAssertFalse(element(app, "lamp-off").exists, "the card before a light is kept")
     openTheTry(app)
-    XCTAssertGreaterThanOrEqual(heightOnPixels(element(app, "lamp-try-tank")), 44)
-    tap(app, "lamp-try-tank")
+    let tank = element(app, "lamp-try-tank")
+    XCTAssertGreaterThanOrEqual(heightOnPixels(tank), 44)
+    // At its edge, over the word: the area takes taps, not only its frame.
+    tank.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 3)).tap()
+    XCTAssertTrue(app.buttons["Bể nước đen"].firstMatch.waitForExistence(timeout: 5), "a tap at its edge opens nothing")
     app.buttons["Bể nước đen"].firstMatch.tap()
     XCTAssertTrue(app.staticTexts["Đèn cùng loại ở gần (bể khác, nhà bên) cũng có thể đổi màu."].exists, "the neighbour's light isn't named before the send")
     tryColour(app, "màu cam")
