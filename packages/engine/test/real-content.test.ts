@@ -2186,6 +2186,14 @@ test.each([
   ['youtube-oysXCn_kNCQ', 'Bộ tự bù nước bật bơm khi thùng đầy.'],
   ['youtube-91QJpa6IAbU', 'Cảm biến ngắt điện máy lọc RO khi nước chạm tới.'],
   ['youtube-YCRZbn1Wbrg', 'Cảm biến mực nước bật bơm khi nước trong xô dâng lên.'],
+  // Seven the engine's checks hold off the site, each with a lamp: read on 19 Dec.
+  ['youtube-37GntJo93ec', 'Hai đèn pha LED chiếu sáng cho bể.'],
+  ['youtube-Pc-uoB80jyk', 'Chao đèn thả chiếu sáng cho chậu.'],
+  ['youtube-WGrLKaTbst4', 'Đèn spot chiếu sáng cho bể.'],
+  ['youtube-XfF2QNpEFPE', 'Đèn rọi chiếu sáng cho tủ.'],
+  ['youtube-cfBKt5dc_IQ', 'Đèn thủy ngân tạo vùng sưởi và cung cấp tia UV trên phần đất cạn.'],
+  ['youtube-tWu-EMSl6vU', 'Đèn pha LED chiếu sáng cho bể.'],
+  ['youtube-mB3je2t-Bo8', 'Hai đèn LED pha chiếu sáng cho bể lớn.'],
 ])('%s says who wires its mains part', async (file, does) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const t = JSON.parse(await readFile(join(root, 'content/guides', file, 'vi.json'), 'utf8')) as Translation
@@ -2194,10 +2202,13 @@ test.each([
 })
 
 // The same day: every guide that has a reader put an electric drill to wet glass carries our note on the socket and on wet hands, with the
-// note's two sources. Two of them drill a tank with water in it, and theirs says to unplug the pump and the heater too.
+// note's two sources. Two of them drill a tank with water in it, and theirs says to unplug the pump and the heater too. The last 13 of the
+// short ones are held off the site: eleven drill wet glass, Pc-uoB80jyk wet clay pots, fXiFGMTtUyk a hose in a full tank.
 test.each([
   ...['aquariumcoop-blogs-aquarium-how-to-drill-glass-aquariums', 'youtube-1weSZQGGs2k', 'youtube-6MVlcgTchtE', 'youtube-C4W86NMP3CU',
-    'youtube-GAac09m7CVA', 'youtube-hTqxIrD_Vho', 'youtube-heAjxXHmrF8'].map(id => [id, false] as const),
+    'youtube-GAac09m7CVA', 'youtube-hTqxIrD_Vho', 'youtube-heAjxXHmrF8', 'youtube-3OYP0CMIcf0', 'youtube-C1nL0JhS3oo', 'youtube-N3uNPHmKkjc',
+    'youtube-NnedKiWs71U', 'youtube-PGgJNhjbXNg', 'youtube-Pc-uoB80jyk', 'youtube-UUEH_Ewta2U', 'youtube-UkkP80wMn_s', 'youtube-ahKKqSGy0Mw',
+    'youtube-eVTVg6NeTjM', 'youtube-lM3-zxjaako', 'youtube-nhYS0j1dtbM', 'youtube-fXiFGMTtUyk'].map(id => [id, false] as const),
   ['youtube-oysXCn_kNCQ', true], ['youtube-5k5NAA0K30I', true],
 ] as const)('%s carries our note on an electric drill by water (water in the tank: %s)', async (id, full) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
