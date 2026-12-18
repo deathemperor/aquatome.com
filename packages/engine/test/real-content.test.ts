@@ -1996,10 +1996,12 @@ test('the Indonesian hot-weather guide gives the degrees its source means, as th
 const PERSON = [
   ['youtube--Rj-jBl65Mc', 'vi', /bệnh viện không làm được gì/, 'Bị đâm thì đi khám ngay, dù vết đâm trông nhẹ hay nặng.'],
   ['youtube-Pfm2p0p8KFM', 'vi', /có người sợ bình nổ|dập lửa/, 'CO2 rò ra phòng kín có thể làm người trong phòng bị ngạt'],
+  ['youtube-Pfm2p0p8KFM', 'vi', /vẫn để trong nhà đun nấu/, 'Không khóa được thì ra khỏi phòng ngay'],
+  ['youtube-Pfm2p0p8KFM', 'vi', /<li>Mở van tổng\. Lúc này/, 'Vặn đóng núm tinh chỉnh rồi mới mở van tổng.'],
   ['aquariumbreeder-all-about-power-outage-in-shrimp-and-fish-tanks', 'vi', /khí thải chứa carbon/, 'tuyệt đối không chạy máy trong nhà'],
   ['aquariumcoop-blogs-aquarium-power-outage', 'vi', /propane|bếp củi/, 'Đừng đốt than, củi hay gas trong phòng kín'],
   ['aquariumcoop-blogs-aquarium-power-outage', 'vi', /tầng hầm/, 'Chỉ chạy máy phát ngoài nhà'],
-  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'vi', /mượn máy phát điện\.</, 'Máy phát chỉ được chạy ngoài nhà, vì khí thải có khí CO'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'vi', /mượn máy phát điện\.(?! Máy phát chỉ)/, 'Máy phát chỉ được chạy ngoài nhà, vì khí thải có khí CO'],
   ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'id', /pinjam genset\.</, 'Jalankan genset hanya di luar rumah: asapnya mengandung gas CO'],
   ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'ms', /pinjam generator</, 'Jalankan generator di luar rumah sahaja: asapnya mengandungi gas CO'],
   ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'th', /ยืมเครื่องปั่นไฟ</, 'เครื่องปั่นไฟต้องเดินเครื่องนอกบ้านเท่านั้น เพราะไอเสียมีก๊าซ CO'],
@@ -2007,6 +2009,11 @@ const PERSON = [
   ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'id', /panaskan air di kompor gas/, 'Jangan memakai air mendidih'],
   ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'ms', /panaskan air di dapur gas/, 'Jangan guna air mendidih'],
   ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'th', /ต้มน้ำด้วยเตาแก๊ส/, 'อย่าใช้น้ำเดือด'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'vi', /cho nước nóng vào chai/, 'Muốn làm ấm thì rót nước ấm, đừng rót nước sôi'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'vi', /Máy phát điện hoặc|lọc đáy/, 'Máy phát điện (chỉ chạy ngoài nhà) hoặc'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'id', /Genset atau|undergravel/, 'Genset (hanya di luar rumah) atau'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'ms', /Generator atau|undergravel/, 'Generator (di luar rumah sahaja) atau'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'th', /เครื่องปั่นไฟหรือ|กรองใต้พื้น/, 'อาจใช้เครื่องปั่นไฟที่ตั้งไว้นอกบ้าน'],
   ['aquatome-su-co-may-bom-nuoc-keu-to-giat-cuc-nong-yeu-nhiem-dien-chay', 'vi', /GFCI|bằng máy phát nếu có\./, 'Máy phát chỉ được chạy ngoài nhà, vì khí thải có khí CO'],
 ] as const
 test.each(PERSON)('a line that could hurt a person: %s in %s no longer says %s', async (id, lang, gone, kept) => {
@@ -2018,10 +2025,12 @@ test.each(PERSON)('a line that could hurt a person: %s in %s no longer says %s',
 
 // An answer stands alone in search and in the chat, so it carries the warning itself.
 test.each([
-  ['youtube--Rj-jBl65Mc', 'Bị gai cá đuối đâm vào tay', /^Đi khám ngay/],
-  ['aquatome-su-co-may-bom-nuoc-keu-to-giat-cuc-nong-yeu-nhiem-dien-chay', 'Mất điện lâu', /máy phát phải đặt ngoài nhà/],
-] as const)('the answer carries its warning, and stays a person\'s: %s, %s', async (id, question, says) => {
-  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
+  ['youtube--Rj-jBl65Mc', 'vi', 'Bị gai cá đuối đâm vào tay', /^Đi khám ngay/],
+  ['aquatome-su-co-may-bom-nuoc-keu-to-giat-cuc-nong-yeu-nhiem-dien-chay', 'vi', 'Mất điện lâu', /máy phát phải đặt ngoài nhà/],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'id', 'Bolehkah pemanas', /berisi air hangat, bukan air mendidih/],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'th', 'เทน้ำร้อนลงตู้', /ให้ใส่น้ำอุ่น ไม่ใช่น้ำเดือด/],
+] as const)('the answer carries its warning, and stays a person\'s: %s in %s, %s', async (id, lang, question, says) => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/${lang}.json`, import.meta.url)), 'utf8')) as Translation
   expect(t.faqFixed).toBe(true)
   expect(t.faq?.find(f => f.q.startsWith(question))?.a).toMatch(says)
 })
@@ -2043,7 +2052,8 @@ test.each([
   const run = facts.filter(f => /generator/i.test(f.fact))
   expect(run.length).toBeGreaterThan(0)
   for (const f of run) expect(f.fact).toMatch(/outdoors only/)
-  for (const f of facts) expect(f.fact).not.toMatch(/heat water on a gas hob/)
+  for (const f of facts.filter(f => /gas hob/.test(f.fact))) expect(f.fact).toMatch(/never to the boil/)
+  expect(facts.filter(f => /undergravel/.test(f.fact))).toEqual([])
 })
 
 // Guides that tied an American medicine to its dose (Ich-X, Maracyn). A product cut from a dose leaves a dose of nothing, so
