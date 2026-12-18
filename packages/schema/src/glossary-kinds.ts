@@ -8,9 +8,10 @@ const KINDS = /^Các (?:loại|dạng)\b(?!\s+(?:lỗi|sai))/i
  * A term's kinds as its entry writes them: each item of the lists under its first "Các loại …" or "Các dạng …" heading, up
  * to the next heading of any level, by the name before its colon, bracket, comma or dash ("<strong>Lũa đỗ quyên</strong>
  * (spider wood): …" is "Lũa đỗ quyên"; an item naming two woods, "Lũa hải sơn tùng, lũa ngọc linh sam: …", is the
- * first's). A list inside an item is that item's, not more kinds. `id`: the name slugged, the key a kind's own photo is
- * filed under (GlossarySchema `kinds`). The owner, 15 Nov 2026, of the glossary: "what does each look like?"; the chief of
- * staff: where a term names kinds, each kind has its own picture beside its name.
+ * first's). A list inside an item is that item's, not more kinds, and a list of facts is none (kindsSection). `id`: the
+ * name slugged, the key a kind's own photo is filed under (GlossarySchema `kinds`). The owner, 15 Nov 2026, of the
+ * glossary: "what does each look like?"; the chief of staff: where a term names kinds, each kind has its own picture
+ * beside its name.
  */
 export function glossaryKinds(body: string): { id: string; name: string }[] {
   return kindsSection(body)?.items.map(({ id, name }) => ({ id, name })) ?? []
@@ -40,10 +41,10 @@ export function kindsSection(body: string): { heading: string; intro: string; it
       if (!(li instanceof HTMLElement) || li.rawTagName?.toLowerCase() !== 'li') continue
       // The item's own words, before any list inside it; entities decoded.
       const own = li.childNodes.filter(n => !(n instanceof HTMLElement && /^(ul|ol)$/i.test(n.rawTagName ?? ''))).map(n => n.text).join('')
-      const name = own.split(/:|\s\(|,|\s[–-]\s/)[0]!.trim()
+      const parts = itemParts(li.innerHTML)
+      const name = (parts?.label ?? own).split(/:|\s\(|,|\s[–-]\s/)[0]!.trim()
       const id = slugify(name)
       if (!id || items.some(k => k.id === id)) continue
-      const parts = itemParts(li.innerHTML)
       if (parts) named++
       items.push({ id, name, ...(parts ?? { label: name, html: upFirst(li.innerHTML.trim()) }) })
     }

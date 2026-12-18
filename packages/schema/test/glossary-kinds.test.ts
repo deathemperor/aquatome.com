@@ -28,7 +28,7 @@ test('a list inside a kind\'s item, a list of mistakes and what comes after the 
     .toEqual([{ id: 'lua-a', name: 'Lũa A' }, { id: 'lua-b', name: 'Lũa B' }])
   expect(glossaryKinds('<h3>Các loại lỗi hay gặp</h3><ul><li>Ngâm thiếu: x</li></ul>')).toEqual([])
   expect(glossaryKinds('<h3>Các loại lũa</h3><ul><li>Lũa đỏ &amp; đen: x</li><li>Lũa&nbsp;sừng: y</li></ul>'))
-    .toEqual([{ id: 'lua-do-den', name: 'Lũa đỏ & đen' }, { id: 'lua-sung', name: 'Lũa\u00a0sừng' }])
+    .toEqual([{ id: 'lua-do-den', name: 'Lũa đỏ & đen' }, { id: 'lua-sung', name: 'Lũa sừng' }])
 })
 
 test('a term keeps one photo a kind, filed by the kind\'s id', () => {
@@ -76,7 +76,11 @@ test('a list of facts under a kinds heading is text, not kinds; a name that ends
     + '<li>Cá vàng chứa nhiều thiaminase. Chất này có thể chặn thiamin (vitamin B1).</li><li>Blackworm chìm xuống đáy.</li></ul><h3>Nên làm gì</h3><p>Rửa sạch.</p>'
   expect(kindsSection(facts)).toBeNull()
   expect(glossaryKinds(facts)).toEqual([])
-  // One item without a name of its own doesn't take the cards from a list of kinds.
+  // Half the items with a name of their own are enough, so one without doesn't take the cards from a list of kinds.
+  const list = (...items: string[]) => glossaryKinds(`<h3>Các loại mồi</h3><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`).map(k => k.id)
+  expect(list('<strong>Bo bo</strong>: nhỏ.', 'Tim bò cũng có bán.')).toEqual(['bo-bo', 'tim-bo-cung-co-ban'])
+  expect(list('<strong>Bo bo</strong>: nhỏ.', 'Tim bò cũng có bán.', 'Rửa sạch.')).toEqual([])
+  expect(list('<strong>Bo bo</strong>. Một tiệm ghi: nhỏ.')).toEqual(['bo-bo'])
   const kinds = '<h3>Các loại mồi</h3><ul><li><strong>Artemia đông lạnh</strong> (Brine shrimp). Tiệm ghi: dài khoảng 1 cm.</li><li><strong>Bo bo</strong>: nhỏ.</li><li>Tim bò cũng có bán.</li></ul>'
   expect(kindsSection(kinds)!.items).toEqual([
     { id: 'artemia-dong-lanh', name: 'Artemia đông lạnh', label: 'Artemia đông lạnh', aka: 'Brine shrimp', html: 'Tiệm ghi: dài khoảng 1 cm.' },
