@@ -905,6 +905,29 @@ test('a Seriously Fish quick-facts line that gives its count of measures takes t
   expect((await sweep(root)).files).toEqual([])
 })
 
+test('a line saying the fish needs a tank under twice its card\'s adult goes, in English and every language; a longer one stays', async () => {
+  const root = await store()
+  await sweep(root)
+  const at = 'content/species/corydoras-sterbai'
+  const e = await json(root, `${at}/entity.json`)
+  const quick = { key: 'quickFacts', source: 'seriouslyfish', sourceUrl: 'https://www.seriouslyfish.com/x', html: '<ul><li>Max size: 130 cm</li><li>Difficulty: 6 of 8 (difficult), because it needs a tank at least 2 m long</li></ul>' }
+  const t = await json(root, `${at}/vi.json`)
+  const put = async (cm: number) => {
+    await writeFile(join(root, `${at}/entity.json`), `${JSON.stringify({ ...e, dataCard: { sizeCm: [{ source: 'seriouslyfish', value: cm }] }, sections: [...e.sections, quick] }, null, 2)}\n`)
+    await writeFile(join(root, `${at}/vi.json`), `${JSON.stringify({ ...t, sections: { ...t.sections, 'quickFacts:seriouslyfish': '<ul><li>Kích thước: 130 cm</li><li>Cần bể dài ít nhất 2 m</li></ul>' } }, null, 2)}\n`)
+    await writeFile(join(root, `${at}/id.json`), `${JSON.stringify(vi('Corydoras sterbai', { 'quickFacts:seriouslyfish': '<ul><li>Ukuran: 130 cm</li><li>Tingkat kesulitan: 6 dari 8 (sulit, karena butuh akuarium dengan panjang minimal 2 m)</li></ul>' }), null, 2)}\n`)
+  }
+  await put(100)
+  expect((await sweep(root)).text['tank-line']).toBeUndefined()
+  await put(130)
+  const r = await sweep(root)
+  expect(r.text['tank-line']).toEqual(['species/corydoras-sterbai/en', 'species/corydoras-sterbai/vi', 'species/corydoras-sterbai/id'])
+  expect((await json(root, `${at}/entity.json`)).sections.at(-1).html).toBe('<ul><li>Max size: 130 cm</li><li>Difficulty: 6 of 8 (difficult)</li></ul>')
+  expect((await json(root, `${at}/vi.json`)).sections['quickFacts:seriouslyfish']).toBe('<ul><li>Kích thước: 130 cm</li></ul>')
+  expect((await json(root, `${at}/id.json`)).sections['quickFacts:seriouslyfish']).toBe('<ul><li>Ukuran: 130 cm</li><li>Tingkat kesulitan: 6 dari 8 (sulit)</li></ul>')
+  expect((await sweep(root)).files).toEqual([])
+})
+
 // 2026-11-07, a design lab: Cá neon vua's summary said 23–27 °C beside a card of 23–29 °C. It was checked against the card
 // when it was written, and the card's rule for sources that disagree changed after; its page didn't.
 test('an approved summary stating a figure its card no longer shows waits to be written again; one that agrees stays', async () => {

@@ -279,7 +279,8 @@
       "key": "aquariumSize",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/protopterus-dolloi",
-      "html": "<p>Standard length: 130 cm SL. Aquarium base: 180 × 75 cm. Volume: ~1013 litres.</p><p>Although a large aquarium is obviously required for an adult fish, the fish are not terribly active, so you can probably get away with keeping one in a tank of around 180 × 75 × 75 cm (~1013 litres). This is an absolute minimum, however. Fully grown specimens have been seen kept in smaller tanks, but really the fish should have room to move around.</p>"
+      "html": "<p>Standard length: 130 cm SL. Aquarium base: 180 × 75 cm. Volume: ~1013 litres.</p><p>A large aquarium is obviously required for an adult fish. The fish are not terribly active, so one source gives a tank of around 180 × 75 × 75 cm (~1013 litres) for one, but an adult reaches 130 cm. Fully grown specimens have been seen kept in smaller tanks, but really the fish should have room to move around.</p>",
+      "fixed": true
     },
     {
       "key": "maintenance",

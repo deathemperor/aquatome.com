@@ -11,6 +11,7 @@ import { dropEmptyBlocks, fishThaiLai, tidyHeadings, tidyHtml, unescapePlain, un
 import { LANG_NAME, pageUrl, type Page, type PageKind } from './pages'
 import { FISH_NAMES, renamings, SWAPPED } from './names'
 import { PHRASES, phraseSlips } from './phrases'
+import { adultCm, cutTankLine, shortTanks } from './tank-fit'
 import { unfitCommons } from './photos'
 
 /**
@@ -959,7 +960,7 @@ export const RATCHETED: Readonly<Record<string, readonly PageKind[]>> = {
   name: NAMED_KINDS,
   wording: SWEPT_KINDS,
   caption: ['species', 'plants'], unwell: ['species', 'breeds'], card: ['species', 'breeds'], imperial: METRIC_KINDS as readonly PageKind[],
-  'sf-count': ['species'], 'l-number': ['species'],
+  'sf-count': ['species'], 'tank-line': ['species'], 'l-number': ['species'],
 }
 /** The findings the real-content test holds at zero. */
 export const ratcheted = (findings: Finding[]) => findings.filter(f => RATCHETED[f.rule]?.includes(f.page.kind))
@@ -1163,6 +1164,22 @@ export const RULES: Rule[] = [
       const score = p.card.find(c => c.field === 'difficulty' && c.source === 'seriouslyfish')?.value
       const f = p.fields.find(x => x.field === 'sections.quickFacts:seriouslyfish')
       return typeof score === 'number' && f && sfScoreFixed(f.html, p.lang, score) !== f.html ? [`the line's count against the card's ${score}/8`] : []
+    },
+  },
+  {
+    id: 'tank-line', title: 'A tank under twice the adult fish given as what it needs',
+    about: 'A fish page\'s line saying the fish needs a tank at least so long ("khó, vì cần bể dài ít nhất 2 m", a line Seriously Fish gives a 1.2 m fish and a 3 m one alike) when that is under twice the adult length its card shows; up to 5% short is let stand. The sweep cuts the line, in English and every language, and leaves the rating before it.',
+    check: p => {
+      const adult = p.kind === 'species' ? adultCm(p.card) : undefined
+      return adult === undefined ? [] : p.fields.filter(f => cutTankLine(f.html, p.lang, adult) !== f.html).map(f => `${f.field.replace('sections.', '')}: for a fish of ${adult} cm`)
+    },
+  },
+  {
+    id: 'tank-size', title: 'A source\'s own tank size, under twice the adult fish, given as what it needs',
+    about: 'A fish page\'s sentence giving a tank by its sides ("Bể tối thiểu 180 × 60 × 60 cm") as a need, when the longest is more than 5% under twice the adult length its card shows; a line for young fish is left out. Listed, not mended: a person writes the sentence again as what one source gives, beside the adult\'s length, and fixes the part.',
+    check: p => {
+      const adult = p.kind === 'species' ? adultCm(p.card) : undefined
+      return adult === undefined ? [] : p.fields.flatMap(f => shortTanks(f.html, p.lang, adult)).map(s => `for a fish of ${adult} cm: "${clip(s, 120)}"`)
     },
   },
 ]
