@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures'
+import { LIVE } from './pages'
 
 // The fish list's search (/ca/?q=…). The bug this guards: a search opened on 33 unfiltered breed cards, its
 // results five phone screens below (2026-10-31).
@@ -68,6 +69,25 @@ test('site search excerpts carry no alias lists, redirect notes or lightbox butt
       expect(h.text, `excerpt of ${h.href}`).not.toMatch(/Chuyển hướng từ|[‹›×]/)
     }
   }
+})
+
+// Marks were let go in every search: "lọc" (a filter) listed the snakeheads ("cá lóc") first and "rồng" (arowana) the
+// algae ("rong"), on 18 December, as the app did until #1313. A word typed with its tone finds only pages with it written
+// so; without marks, all of them. (Fixture: "trứng", eggs, against China's page, "Trung Quốc".)
+test('a word typed with its marks finds the pages written so; typed without, every page', async ({ page, errors }) => {
+  const word = LIVE ? 'lọc' : 'trứng'
+  const total = async () => Number((await page.locator('[data-status]').textContent())!.match(/\d+/)![0])
+  const hits = await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent(word)}`, 1)
+  expect(hits.length).toBeGreaterThan(0)
+  const marked = await total()
+  for (const h of hits) {
+    const html = await (await page.request.get(h.href)).text()
+    const main = html.slice(html.indexOf('<main'), html.lastIndexOf('</main>')).normalize('NFC').toLowerCase()
+    expect(main, `${h.href} has "${word}" as typed`).toMatch(new RegExp(`(?<![\\p{L}\\p{M}])${word}`, 'u'))
+  }
+  await siteSearch(page, `/tim-kiem/?q=${fold(word)}`, 1)
+  expect(await total(), `pages with "${fold(word)}" in any marks`).toBeGreaterThan(marked)
+  expect(errors).toEqual([])
 })
 
 test('a site search by scientific name finds the species first', async ({ page }) => {
