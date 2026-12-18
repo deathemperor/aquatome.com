@@ -119,8 +119,9 @@ export async function recheckLocalized(root: string, llm: Llm, lang: TargetLang,
       if (page.held || was === undefined || was >= QUALITY_THRESHOLD) continue
       if (page.quality?.reason && page.quality.reason !== 'score') { report.skipped.push(`${id}: its score carries a reason ("${page.quality.reason}"), left as it is`); continue }
       const e = JSON.parse(await readFile(join(dir, id, 'entity.json'), 'utf8')) as { sections: Section[] }
-      // The reviewer's numbering: every translatable part with text, in the page's order (localize.ts `review`).
-      const parts = e.sections.filter(s => s.html.trim() && translatable(s.source)).map(s => ({ id: `${s.key}:${s.source}`, en: s.html }))
+      // The reviewer's numbering: every translatable part with text, in the page's order (localize.ts `review`). An older
+      // read's part (schemas.ts Section.was) is one only where this language still has its text.
+      const parts = e.sections.filter(s => s.html.trim() && translatable(s.source) && (!s.was || page.sections[`${s.key}:${s.source}`]?.trim())).map(s => ({ id: `${s.key}:${s.source}`, en: s.html }))
       if (parts.some(p => !page.sections[p.id]?.trim())) { report.skipped.push(`${id}: a part of the English is not on the page`); continue }
       const hash = sourceTextHash(parts.map(p => ({ id: p.id, en: p.en, vi: page.sections[p.id]! })))
       const before = tried[id]?.hash === hash ? tried[id]! : undefined

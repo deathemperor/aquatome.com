@@ -44,7 +44,7 @@ push() {
         replan_merged "$clash"
         main_holds "$run" || [ $? = 1 ] || { keep_lost_push "$PART" "main's holds couldn't be compared" "$run"; return 1; }
         before_sweep=$(git rev-parse HEAD) || return 1
-        sweep_merged || { keep_lost_push "$PART" "the merge sweep failed" "$run"; return 1; }
+        AQ_PHOTO_PRE_REBASE="$run" sweep_merged || { keep_lost_push "$PART" "the merge sweep failed" "$run"; return 1; }
         main_holds "$run" "$before_sweep" sweep || [ $? = 1 ] || { keep_lost_push "$PART" "the swept holds couldn't be compared" "$run"; return 1; }
         verify_cycle || { keep_unpublished "$PART"; log "build/tests failed after that merge, not publishing"; return 1; }
       else
@@ -265,6 +265,9 @@ if part pages sf photos; then
   # nothing waits on a box. 400 a run: the albums were boxed by 12 Nov (2,000 a run until then, the chief of staff,
   # 2026-11-12), and a run now boxes only the photos new since the last.
   if part photos; then pnpm engine photo-boxes --limit "${PHOTO_BOXES_LIMIT:-400}" || log "photo-boxes: failed (new photos carry no box: drawn as today)"; fi
+  # A phone's copy of each fish page's head photo (phone-photos.ts), each photo once: 400 a run, about 1,500 to make at
+  # first. The photos part alone, for the same reason; nothing waits on a copy.
+  if part photos; then pnpm engine phone-photos --limit "${PHONE_PHOTOS_LIMIT:-400}" || log "phone-photos: failed (a phone gets the full photo, as today)"; fi
   # Card thumbs for photos stored before thumbs existed; a failure only means full-size photos on cards.
   pnpm engine thumbs || log "thumbs: some failed (cards fall back to full photos)"
   # Wikimedia photos credited before Commons' placeholder authors were tidied on import: "RuthJM", not its sentence.
@@ -433,7 +436,9 @@ fi
 # comments and related posts cut, empty headings, repeated paragraphs and labels out of order fixed, photos of another
 # fish or a map taken off their page, card figures out of bounds hidden, titles promising a count their text lacks
 # rewritten (reviewer-gated) or their number dropped.
-pnpm engine sweep || log "sweep: failed"
+# No rebase came before this one (AQ_PHOTO_PRE_REBASE, sweep_merged): git's own note of the last is another run's.
+SWEEP_FAILED=
+AQ_PHOTO_PRE_REBASE= pnpm engine sweep || { SWEEP_FAILED=1; log "sweep: failed, so nothing is published"; }
 # A held video guide whose read names only sentences that go whole (the source talking, a foreign shop, a price, a
 # product; advice for a reader elsewhere waits for the mend) has them cut by code with no model, twelve guides a run, each cut sentence kept in
 # engine-state/_video-cut.json for the sentence-only mend to write the true ones back. A guide a cut could break, or one a
@@ -491,8 +496,11 @@ if [ -z "$(git status --porcelain -- content sources apps/site/src/i18n)" ]; the
   # Only the engine's own records changed (pages tried, photo verdicts, pages kept as they were): keep them, or the next
   # cycle redoes that work. The site doesn't read them, so no build and no deploy.
   if [ -n "$(git status --porcelain -- engine-state docs/review)" ]; then
-    git add engine-state docs/review && git commit -q -m "engine: $PART records $(date -u +%F)" && push || exit 1
+    git add engine-state docs/review && git commit -q -m "engine: $PART records $(date -u +%F)" || exit 1
+    if [ -n "$SWEEP_FAILED" ]; then keep_lost_push "$PART" "the sweep failed"; exit 1; fi
+    push || exit 1
   fi
+  [ -z "$SWEEP_FAILED" ] || exit 1
   # Pages hidden or unhidden on the dashboard since the last deploy still need a build to leave (or rejoin) the lists.
   HIDDEN_JSON="$(curl -sf -H "authorization: Bearer $(cat "$HOME/.config/aquatome/ab-dash-token")" https://aquatome.com/_ab/hidden.json || true)"
   HIDDEN_NOW="$(printf '%s' "$HIDDEN_JSON" | shasum | cut -c1-40)"
@@ -504,13 +512,14 @@ if [ -z "$(git status --porcelain -- content sources apps/site/src/i18n)" ]; the
 fi
 git add content sources engine-state docs/review apps/site/src/i18n
 git commit -q -m "content: engine $PART $(date -u +%F)"
+if [ -n "$SWEEP_FAILED" ]; then keep_lost_push "$PART" "the sweep failed"; exit 1; fi
 # Checked on top of main as it is now (catch_up), not as it was when the cycle started hours ago: the suite must pass
 # (verify_cycle; deploy.yml builds the real site before it goes live). A commit that fails twice is held, unpublished,
 # unless its tests only ran out of time: then it's kept, and the next cycle publishes it first (keep_unpublished).
 ran=$(git rev-parse HEAD)
 catch_up || { keep_lost_push "$PART" "main's holds couldn't be compared" "$ran"; exit 1; }
 before_sweep=$(git rev-parse HEAD) || exit 1
-sweep_merged || { keep_lost_push "$PART" "the merge sweep failed" "$ran"; exit 1; }
+AQ_PHOTO_PRE_REBASE="$PRE_SWEEP_HEAD" sweep_merged || { keep_lost_push "$PART" "the merge sweep failed" "$ran"; exit 1; }
 main_holds "$ran" "$before_sweep" sweep || [ $? = 1 ] || { keep_lost_push "$PART" "the swept holds couldn't be compared" "$ran"; exit 1; }
 if ! verify_cycle; then
   keep_unpublished "$PART"

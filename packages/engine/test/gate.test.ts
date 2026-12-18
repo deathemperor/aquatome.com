@@ -166,6 +166,52 @@ test.each(['deleting', 'renaming'])('the gate reads a section exposed by %s the 
   expect((await readJson(root, `${dir}/vi.json`)).held?.checks).toEqual([])
 })
 
+test('a page names the texts it leaves off, where a heading is given to another source', async () => {
+  const root = await repo(), dir = 'content/species/paracheirodon-innesi'
+  const part = (source: string) => ({ key: 'waterConditions', source, sourceUrl: 'https://example.org/1', html: '<p>Water.</p>' })
+  await edit(root, 'content/sources.json', x => { x.glaser = { ...x.youtube as object, ...x.glaser as object, publish: true, permission: (x.youtube as { permission: string }).permission } })
+  await edit(root, `${dir}/entity.json`, e => { e.sections = [part('glaser'), part('youtube')] })
+  await edit(root, `${dir}/vi.json`, t => { t.sections = { 'waterConditions:glaser': '<p>Nước mềm.</p>', 'waterConditions:youtube': '<p>Nước cứng.</p>' } })
+  const off = async () => (await loadPages(join(root, 'content'), ['vi'])).find(x => x.id === 'paracheirodon-innesi')!.offPage
+  expect(await off()).toBeUndefined()
+  await writeFile(join(root, 'content/one-voice.json'), JSON.stringify({ 'paracheirodon-innesi': { waterConditions: 'glaser' } }))
+  expect(await off()).toEqual(['sections.waterConditions:youtube'])
+  // Nor is a source's text that may not be published.
+  await edit(root, 'content/sources.json', x => { x.glaser = { ...x.glaser as object, publish: false } })
+  expect(await off()).toEqual(['sections.waterConditions:glaser'])
+})
+
+// Hemigrammus rubrostriatus, 17 Nov 2026: its source read again, the new Vietnamese refused ("Lô cá này nhập từ Venezuela"),
+// the old one put back under parts the page no longer had. It answered with no text for a month.
+test('a page whose new read is refused still shows its old text, and shows the new one alone once it passes', async () => {
+  const root = await repo()
+  const dir = 'content/species/paracheirodon-innesi'
+  const part = (key: string, html: string) => ({ key, source: 'youtube', sourceUrl: 'https://example.org/1', html })
+  await edit(root, `${dir}/entity.json`, e => { e.sections = [part('notes', '<p>A bright spot at the tail tells it from others.</p>')] })
+  await edit(root, `${dir}/vi.json`, t => { t.sections = { 'notes:youtube': '<p>Đốm sáng ở gốc đuôi giúp nhận ra cá.</p>' } })
+  save(root, 'the old read')
+  const shown = async () => {
+    const p = (await loadPages(join(root, 'content'), ['vi'])).find(x => x.id === 'paracheirodon-innesi')!
+    const { sections } = await readJson(root, `${dir}/entity.json`) as { sections: { key: string; source: string }[] }
+    return p.fields.filter(f => sections.some(s => f.field === `sections.${s.key}:${s.source}`)).map(f => f.html)
+  }
+  const reread = async (vi: string) => {
+    await edit(root, `${dir}/entity.json`, e => { e.sections = [part('quickFacts', '<p>Easy to keep.</p>'), part('waterConditions', '<p>Any tap water will do.</p>')] })
+    await edit(root, `${dir}/vi.json`, t => { t.sections = { 'quickFacts:youtube': `<p>${vi}</p>`, 'waterConditions:youtube': '<p>Nước máy nào cũng được.</p>' } })
+  }
+  await reread('Cá dễ nuôi, mua ở Petco.')
+  const r = await gate(root, { llm: reader(), now })
+  expect(r.report.revert).toHaveLength(1)
+  expect(r.report.oldParts).toEqual(['species/paracheirodon-innesi'])
+  expect(await shown()).toEqual(['<p>Đốm sáng ở gốc đuôi giúp nhận ra cá.</p>'])
+  save(root, 'the cycle')
+  // Read again, and this time it passes: the new text alone, and nothing of the old read left in the file.
+  await reread('Cá dễ nuôi.')
+  expect((await gate(root, { llm: reader(), now })).report.pass).toHaveLength(1)
+  expect(await shown()).toEqual(['<p>Cá dễ nuôi.</p>', '<p>Nước máy nào cũng được.</p>'])
+  expect((await readJson(root, `${dir}/entity.json`) as { sections: object[] }).sections).toHaveLength(2)
+})
+
 test('a concurrent translation cannot inherit a finding from hidden text', async () => {
   const root = await repo()
   const dir = 'content/plants/cryptocoryne-wendtii'

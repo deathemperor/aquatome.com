@@ -91,10 +91,24 @@
   },
   "sections": [
     {
+      "key": "quickFacts",
+      "source": "glaser",
+      "sourceUrl": "https://www.aquariumglaser.de/en/25-perchlike-fishes/25d-perchlike-fishes-4-south-american-dwarf-cichlids/biotoecus_dicentrarchus_en/",
+      "html": "<p>A rare dwarf cichlid from Venezuela. The male attains a maximum length of about 6 cm, the female about 4-5 cm. The fish are sandbottom dwellers.</p>",
+      "was": true
+    },
+    {
       "key": "maintenance",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/25-perchlike-fishes/biotoecus-dicentrarchus-2/",
       "html": "<p>For care a bottom of fine sand is the most important, in addition warmth (26-30°C), humic substances (from dead leaves, alder cones, peat, etc.) and if possible no or only extremely peaceful company, because Biotoecus are stress sensitive. If you also provide good water care and create low-germ conditions, you will have a lot of fun with the animals.</p>"
+    },
+    {
+      "key": "reproduction",
+      "source": "glaser",
+      "sourceUrl": "https://www.aquariumglaser.de/en/25-perchlike-fishes/25d-perchlike-fishes-4-south-american-dwarf-cichlids/biotoecus_dicentrarchus_en/",
+      "html": "<p>For breeding the male builds a large sandhill where the pair is spawning.</p>",
+      "was": true
     },
     {
       "key": "notes",

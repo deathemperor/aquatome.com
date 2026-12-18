@@ -150,7 +150,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/25-perchlike-fishes/25f-perchlike-fishes-6-gobies/rhinogobius-zhoui-2/",
-      "html": "<p>Due to the subtropical region the fish come from, keep them in unheated aquaria (16-22°C). The water should be clean and have some current.</p>"
+      "html": "<p>Due to the subtropical region the fish come from, keep them in cool water (16-22°C). The water should be clean and have some current.</p>",
+      "fixed": true
     },
     {
       "key": "waterConditions",

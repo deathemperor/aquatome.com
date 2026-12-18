@@ -150,7 +150,8 @@
       "key": "waterConditions",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/badis-blosyrus",
-      "html": "<ul><li>Temperature: 15–25°C (59–77°F)</li><li>pH: 6.0–7.5</li><li>Hardness: 3–10 dGH</li></ul><p>Temperature: This species is subject to seasonal temperature fluctuations in nature and is comfortable between 15–25°C (59–77°F) with even greater extremes being tolerated for short periods. In many countries/well-insulated homes it can therefore be maintained without artificial heating year-round. Temperatures towards the upper end of this range are known to stimulate spawning activity, meaning a heater will be required if you want to breed the fish outside of spring and summer months. Set it to around 20–24°C (68–75°F) for long-term care and breeding.</p><p>pH: Does best in slightly acidic to neutral water with a value of 6.0–7.5.</p><p>Hardness: 3–10 dGH</p>"
+      "html": "<ul><li>Temperature: 15–25°C (59–77°F)</li><li>pH: 6.0–7.5</li><li>Hardness: 3–10 dGH</li></ul><p>Temperature: This species is subject to seasonal temperature fluctuations in nature and is comfortable between 15–25°C (59–77°F) with even greater extremes being tolerated for short periods. Temperatures towards the upper end of this range are known to stimulate spawning activity, meaning a heater will be required if you want to breed the fish while the water is cool. Set it to around 20–24°C (68–75°F) for long-term care and breeding.</p><p>pH: Does best in slightly acidic to neutral water with a value of 6.0–7.5.</p><p>Hardness: 3–10 dGH</p>",
+      "fixed": true
     },
     {
       "key": "diet",

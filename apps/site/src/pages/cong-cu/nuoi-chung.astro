@@ -39,7 +39,7 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
       </form>
       <div id="st-out" aria-live="polite"></div>
     </section>
-    <CopyLink />
+    <CopyLink shareImage />
     <SaveToTank />
   </div>
 </Browse>
@@ -51,7 +51,7 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
   import { cpath, ct } from '../../scripts/ct'
   import { sciBeside } from '../../lib/sci'
   import { initSaveToTank, withSpecies } from '../../scripts/save-to-tank'
-  import { initCopyLink, tankMatesSearch } from '../../scripts/tool-share'
+  import { initCopyLink, initShareImage, tankMatesSearch } from '../../scripts/tool-share'
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
   // The species come as their own file (lib/list-data.ts mateList), after the page shows: the list is filled in once it's here.
@@ -270,6 +270,19 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
     return [l, w, h].every(x => x > 0 && x <= 1000) ? { l, w, h } : undefined
   }
   const share = initCopyLink()
+  initShareImage(share, async () => {
+    if (!chosen.length) return null
+    const v = $<HTMLFormElement>('vol-form')
+    const snapshot = {
+      species: chosen.map(item => ({ item, count: count(item) })),
+      tank: { l: num(v, 'l'), w: num(v, 'w'), h: num(v, 'h'), flow: num(v, 'flow') },
+      lang: document.documentElement.lang || 'vi',
+      pathname: location.pathname,
+      ct,
+    }
+    const { exportTankMatesCard } = await import('../../scripts/setup-share-card')
+    return exportTankMatesCard(snapshot)
+  })
   const save = initSaveToTank({
     name: () => { const d = size(); return d ? ct('Bể {l} × {w} × {h}', { l: fmt(d.l), w: fmt(d.w), h: fmt(d.h) }) : ct('Bể mới') },
     fields: kept => {

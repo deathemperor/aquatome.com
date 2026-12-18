@@ -222,7 +222,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/fisharchive/corydoras-semiaquilus-2/",
-      "html": "<p>Even if hardness and pH value are generally of secondary importance for the fish, it has been clearly shown in practice that soft and slightly acidic water usually results in considerably less bacterial development. These Corydoras are very sensitive to a high bacterial load. As they live in relatively cool streams in the wild, a water temperature of 26°C should not be exceeded permanently if possible. Keeping them at room temperature (18-22°C) at least some of the time seems to have a very positive effect on their health.</p>"
+      "html": "<p>Even if hardness and pH value are generally of secondary importance for the fish, it has been clearly shown in practice that soft and slightly acidic water usually results in considerably less bacterial development. These Corydoras are very sensitive to a high bacterial load. As they live in relatively cool streams in the wild, a water temperature of 26°C should not be exceeded permanently if possible. Keeping them in cool water (18-22°C) at least some of the time seems to have a very positive effect on their health.</p>",
+      "fixed": true
     },
     {
       "key": "waterConditions",

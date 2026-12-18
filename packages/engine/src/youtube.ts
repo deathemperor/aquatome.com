@@ -23,7 +23,7 @@ import { setHold } from './video-hold'
 import { readVideoRejected, readVideoGenerated } from './videos'
 import { byRank } from './video-order'
 import { seconds, videoTitle } from './videos'
-import { VI_STYLE as STYLE } from './phrases'
+import { VI_STYLE as STYLE, wordNotes } from './phrases'
 import { checklistLines } from './fit'
 
 /** YouTube is rate-limiting or bot-checking this machine: stop everything and try again next cycle; no video is at fault. */
@@ -364,11 +364,12 @@ export async function editDraft(llm: Llm, d: Draft, model?: string): Promise<Dra
 
 /**
  * The reviewer's notes applied to the draft they are about, checked against the transcript: what the video doesn't say goes,
- * nothing new comes in. A fresh draft fixed the old notes and brought new inventions. null: the edit came back broken.
+ * nothing new comes in. A fresh draft fixed the old notes and brought new inventions. The draft's own words keepers rarely
+ * write are in the notes too (phrases.ts wordNotes). null: the edit came back broken.
  */
 export async function fixDraft(llm: Llm, transcript: string, d: Draft, notes: string[], o: WriteOpts & { lang?: string } = {}): Promise<Draft | null> {
   const own = o.lang === 'vi' ? ['Video bằng tiếng Việt: không chép lại câu nói trong bản ghi; chỗ nào sửa thì viết bằng lời của bạn.'] : []
-  const e = await llm<Draft>({ system: SYSTEM, prompt: [FIX, checkRules(), ...(o.style ? [STYLE] : []), ...own, `Bản ghi:\n${transcript.slice(0, 120_000)}`, `Bài cần sửa (JSON):\n${JSON.stringify(d)}`, `Ghi chú của người duyệt:\n${notes.map(n => `- ${n}`).join('\n')}`].join('\n\n'), schema: DRAFT_SCHEMA, model: o.model })
+  const e = await llm<Draft>({ system: SYSTEM, prompt: [FIX, checkRules(), ...(o.style ? [STYLE] : []), ...own, `Bản ghi:\n${transcript.slice(0, 120_000)}`, `Bài cần sửa (JSON):\n${JSON.stringify(d)}`, `Ghi chú của người duyệt:\n${[...notes, ...wordNotes([d.viTitle, ...d.summary, d.body, ...d.faq.flatMap(f => [f.q, f.a])].join('\n'))].map(n => `- ${n}`).join('\n')}`].join('\n\n'), schema: DRAFT_SCHEMA, model: o.model })
   if (!e.relevant || !usable(e)) return null
   return { ...e, kind: d.kind, relevant: d.relevant, chapters: e.chapters.length === d.chapters.length ? e.chapters : d.chapters }
 }
@@ -589,7 +590,11 @@ export async function videoGuides(deps: VideoDeps, opts: { playlists?: string[];
         const entity = GuideSchema.parse({
           id, kind: d.kind, source: 'youtube', sourceUrl: watch(vid), html: '', photos: [], updatedAt: now,
           mentions: [...new Set([...(prev.entity?.mentions ?? []), ...await resolveTaxa(contentRoot, taxa ?? [])])],
-          video: { youtubeId: vid, title: m.title, channel: m.channel, channelUrl: m.channelUrl, durationSec: m.durationSec, ...(m.publishedAt ? { publishedAt: m.publishedAt } : {}), chapters: m.chapters, ...(series ? { series: { id: series.id, position } } : {}), thumb: m.thumb, ...(lang !== 'en' ? { lang } : {}), ...(ownTranscript || (unknown && !captions) ? { transcribed: true } : {}), ...(taxa ? { taxa } : {}), ...(gear ? { gear } : {}) },
+          video: { youtubeId: vid, title: m.title, channel: m.channel, channelUrl: m.channelUrl, durationSec: m.durationSec, ...(m.publishedAt ? { publishedAt: m.publishedAt } : {}), chapters: m.chapters, ...(series ? { series: { id: series.id, position } } : {}), thumb: m.thumb, ...(lang !== 'en' ? { lang } : {}), ...(ownTranscript || (unknown && !captions) ? { transcribed: true } : {}), ...(taxa ? { taxa } : {}), ...(gear ? { gear } : {}),
+            // A body fixed by hand keeps its sections' photos and stills too. Picked again, the wiring photos taken off two
+            // guides could come back as others of their kind, or as the film's own frames (the chief of staff, 18 Dec 2026).
+            ...(prev.vi?.bodyFixed && prev.entity?.video?.figures ? { figures: prev.entity.video.figures } : {}),
+          },
       })
       // A title a person picked (nameFixed: the owner's "Duplicated", 2026-11-11) stays through a new version.
       const name = prev.vi?.nameFixed ? prev.vi.name : unescapePlain(d.viTitle).trim()
@@ -601,7 +606,9 @@ export async function videoGuides(deps: VideoDeps, opts: { playlists?: string[];
         body: prev.vi?.bodyFixed ? prev.vi.body : sanitizeHtml(d.body), ...plainParts(prev.vi?.bodyFixed && prev.vi.summary?.length ? prev.vi.summary : d.summary, prev.vi?.faqFixed ? prev.vi.faq ?? [] : d.faq),
         ...(m.chapters.length && d.chapters.length === m.chapters.length ? { chapters: d.chapters.map(c => c.trim()) } : {}),
         // A guide held out of the chat (video-hold.ts) stays held while its new version is under the bar.
-        quality: { score, indexable: score >= QUALITY_THRESHOLD, bySource: { youtube: score }, ...(held && score < QUALITY_THRESHOLD ? { chat: false as const } : {}) },
+        // The score is the new draft's. A body fixed by hand stays, so its guide keeps its own: a draft that is thrown away
+        // could take the guide out of search (the chief of staff, 18 Dec 2026), or let one held out of the chat back in.
+        quality: prev.vi?.bodyFixed && prev.vi.quality ? prev.vi.quality : { score, indexable: score >= QUALITY_THRESHOLD, bySource: { youtube: score }, ...(held && score < QUALITY_THRESHOLD ? { chat: false as const } : {}) },
         ...(prev.vi?.cover ? { cover: prev.vi.cover } : {}),
         // A note for local readers isn't the video's: a new version of the guide keeps it.
         ...(prev.vi?.localNote ? { localNote: prev.vi.localNote } : {}),
@@ -612,7 +619,7 @@ export async function videoGuides(deps: VideoDeps, opts: { playlists?: string[];
       await mkdir(dir, { recursive: true })
       await writeJson(join(dir, 'entity.json'), entity)
       await writeJson(join(dir, 'vi.json'), vi)
-      if (held && score >= QUALITY_THRESHOLD) await setHold(contentRoot, id, false) // its other languages too
+      if (held && score >= QUALITY_THRESHOLD && !prev.vi?.bodyFixed) await setHold(contentRoot, id, false) // its other languages too
       await inTurn(() => appendChangelog(contentRoot, [{ date: now, kind: 'guide', id, source: 'youtube', action: prev.entity ? 'updated' : 'new' }]))
       await logReviews(root, 'video-guide', { id: `guides/${id}`, lang: 'vi' }, tries, kept, { now: deps.now() })
       await set(vid, { status: 'processed', entityIds: [id] })

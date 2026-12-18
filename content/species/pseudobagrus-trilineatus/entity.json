@@ -79,7 +79,8 @@
       "key": "maintenance",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/10-catfishes/10e-catfishes-from-asia/pseudobagrus_trilineatus_en/",
-      "html": "<p>It is best to keep these fish at room temperature. Provide a separate hiding place for each individual.</p>"
+      "html": "<p>It is best to keep these fish in cool water. Provide a separate hiding place for each individual.</p>",
+      "fixed": true
     },
     {
       "key": "diet",

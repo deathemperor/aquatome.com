@@ -9,6 +9,7 @@ import { LlmError, type Llm } from './claude'
 import { doseGroups, FIT_KINDS, FIT_LABEL_VI, fitFindings, fitReport, productOf, publicationLines, publicationReview, fitKey, fitOrder, fitSource, fitText, readFit, type FitCheck, type FitEntry, type FitFinding, type FitState } from './fit'
 import fitFront from './fit-front.json'
 import { PRODUCTS } from './market'
+import { keepOldParts } from './old-parts'
 import { loadCards, loadPages, pageUrl, publicationPage, type Page } from './pages'
 import { norm } from './reader'
 import { REVIEW_KINDS, reviewFile, unkeep, type Store } from './review-log'
@@ -28,6 +29,8 @@ import { restoreUnreadRecords } from './writer-records'
  * - a page it can't read (the accounts out, over its limit) stays as readers have it: a live page keeps its committed text,
  *   the text the cycle wrote is kept with the others (engine-state/put-back/), and the writers' records of it go back to
  *   what is committed, so they do the page again; a new one waits, held. The run still publishes; only a crash in the gate stops it.
+ * An old text a page is left with shows under the old parts' English, which stays on the page for it (old-parts.ts), so no
+ * page loses its text to a new read of its source.
  * "Passed before" counts the old text's saved read, a check whose every fault is quoted from a sentence the old text has
  * word for word, and, when the new text still looks worse, a fresh read of the old one: a model reading the same text twice
  * doesn't always find the same things, and a page isn't put back for that. So taking a sentence out isn't put back for a
@@ -247,7 +250,7 @@ async function setHeld(root: string, file: string, held: Held | undefined) {
   await writeFile(path, `${JSON.stringify(held ? { ...t, held } : t, null, 2)}\n`)
 }
 
-export type GateReport = { pass: string[]; hold: string[]; release: string[]; revert: string[]; /** Mended, then decided on like any other page (among `pass`, usually), with the checks it was mended for. */ mended: string[]; /** A mend refused, the page as it was, and why (video-mend.ts). */ refused: string[]; unread: string[]; failed: string[]; reads: number; stopped?: string }
+export type GateReport = { pass: string[]; hold: string[]; release: string[]; revert: string[]; /** Mended, then decided on like any other page (among `pass`, usually), with the checks it was mended for. */ mended: string[]; /** A mend refused, the page as it was, and why (video-mend.ts). */ refused: string[]; unread: string[]; failed: string[]; /** Pages whose English parts of an older read came back or went, `kind/id` (old-parts.ts). */ oldParts?: string[]; reads: number; stopped?: string }
 
 /**
  * `mend`: what fixes a sentence instead of the whole text going back (cli.ts: the video guides', video-mend.ts); `mends`:
@@ -544,6 +547,8 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
     })
     if (unreadPages.length) await restoreUnreadRecords(root, unreadPages)
   }
+  // An old text, put back here or left by a translation under its bar, needs its old parts' English on the page to show.
+  report.oldParts = await keepOldParts(root, edited)
   for (const f of pending) if (!held.has(f)) { const h = { checks: [], at: day }; await setHeld(root, f, h); held.set(f, h) }
   for (const [f, checks] of holdAfter) { const h = { checks, at: day }; await setHeld(root, f, h); held.set(f, h); report.hold.push(`${byFile.get(f)!.path} (${checks.join(', ')})`) }
   // Harm in any language, from the texts the run ends with, holds the page in each: one that passed, or that would have

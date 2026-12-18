@@ -176,8 +176,11 @@
     },
     {
       "section": "steps",
-      "fact": "For bettas, siphon out about 10-20% of the water and replace it with treated water at least once a week.",
-      "source": 3
+      "fact": "For bettas, siphon out about 10-20% of the water and replace it with treated water at least once a week. With no filter, ammonia and nitrite build up, so test for them and change water as soon as either shows.",
+      "source": 3,
+      "also": [
+        1
+      ]
     },
     {
       "section": "steps",
@@ -276,7 +279,7 @@
     },
     {
       "section": "vietnam",
-      "fact": "During power cuts, an inverter or generator can run the filter; inverters run on batteries and are usually cheaper in the long run.",
+      "fact": "During power cuts, an inverter or generator can run the filter; inverters run on batteries and are usually cheaper in the long run. Run a generator outdoors only: its exhaust carries carbon monoxide, which has no colour or smell and is very poisonous.",
       "source": 1
     },
     {

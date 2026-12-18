@@ -12,14 +12,14 @@ const script = (name: string) => readFileSync(join(ROOT, 'scripts', name), 'utf8
 // The sf and pages runs of 2026-11-07: main's new card figures met their summaries at the merge, past the cycle's only sweep.
 test('a cycle sweeps again after each merge with main, before the tests', () => {
   const cycle = script('engine-cycle.sh')
-  expect(cycle).toMatch(/\ncatch_up \|\| \{ keep_lost_push [^\n]*; exit 1; \}\nbefore_sweep=\$\(git rev-parse HEAD\) [^\n]*\nsweep_merged [^\n]*\nmain_holds "\$ran" "\$before_sweep" sweep [^\n]*\nif ! verify_cycle/)
+  expect(cycle).toMatch(/\ncatch_up \|\| \{ keep_lost_push [^\n]*; exit 1; \}\nbefore_sweep=\$\(git rev-parse HEAD\) [^\n]*\nAQ_PHOTO_PRE_REBASE="\$PRE_SWEEP_HEAD" sweep_merged [^\n]*\nmain_holds "\$ran" "\$before_sweep" sweep [^\n]*\nif ! verify_cycle/)
   // catch_up's clean pull brings main's holds first (main_holds), as push() does, before that sweep and those checks.
   // A comparison of holds that failed undoes that pull (main_holds), and the run keeps its commit and stops.
   expect(script('cycle-checks.sh')).toMatch(/if net git pull -q --rebase; then main_holds "\$run" \|\| \[ \$\? = 1 \] \|\| return 1; return 0; fi/)
-  expect(cycle).toMatch(/rebase -X theirs; then\n\s*replan_merged "\$clash"\n\s*main_holds "\$run" \|\| \[ \$\? = 1 \] \|\| \{ keep_lost_push "\$PART" [^\n]*; return 1; \}\n\s*before_sweep=\$\(git rev-parse HEAD\) [^\n]*\n\s*sweep_merged [^\n]*\n\s*main_holds "\$run" "\$before_sweep" sweep [^\n]*\n\s*verify_cycle/)
-  expect(script('video-cycle.sh')).toMatch(/rebase -X theirs; then\n\s*main_holds "\$run" \|\| \[ \$\? = 1 \] \|\| \{ keep_lost_push videos [^\n]*; exit 1; \}\n\s*before_sweep=\$\(git rev-parse HEAD\) [^\n]*\n\s*sweep_merged [^\n]*\n\s*main_holds "\$run" "\$before_sweep" sweep [^\n]*\n\s*verify_cycle/)
+  expect(cycle).toMatch(/rebase -X theirs; then\n\s*replan_merged "\$clash"\n\s*main_holds "\$run" \|\| \[ \$\? = 1 \] \|\| \{ keep_lost_push "\$PART" [^\n]*; return 1; \}\n\s*before_sweep=\$\(git rev-parse HEAD\) [^\n]*\n\s*AQ_PHOTO_PRE_REBASE="\$run" sweep_merged [^\n]*\n\s*main_holds "\$run" "\$before_sweep" sweep [^\n]*\n\s*verify_cycle/)
+  expect(script('video-cycle.sh')).toMatch(/rebase -X theirs; then\n\s*main_holds "\$run" \|\| \[ \$\? = 1 \] \|\| \{ keep_lost_push videos [^\n]*; exit 1; \}\n\s*before_sweep=\$\(git rev-parse HEAD\) [^\n]*\n\s*AQ_PHOTO_PRE_REBASE="\$run" sweep_merged [^\n]*\n\s*main_holds "\$run" "\$before_sweep" sweep [^\n]*\n\s*verify_cycle/)
   expect(script('video-recheck.sh')).toContain('source scripts/video-recheck-publish.sh')
-  expect(script('cycle-checks.sh')).toMatch(/reconcile_video_recheck\(\)[\s\S]*install_video_recheck_engine[\s\S]*main_holds "\$batch" "\$upstream"[\s\S]*sweep_merged strict/)
+  expect(script('cycle-checks.sh')).toMatch(/reconcile_video_recheck\(\)[\s\S]*install_video_recheck_engine[\s\S]*main_holds "\$batch" "\$upstream"[\s\S]*AQ_PHOTO_PRE_REBASE="\$batch" sweep_merged strict/)
   expect(script('video-recheck-publish.sh')).toMatch(/reconcile_video_recheck fresh "\$batch" "\$refreshed" "\$pulled" "\$calendar" "\$batch_base"[\s\S]*verify_cycle "\$candidate" \|\| verification_failed=\$\?/)
 })
 
@@ -51,8 +51,8 @@ test("a clean pull that brings main's commits in is swept before the push, and t
   // again only if the sweep changed more than the pages' dates or the migration failed, as a run's own push does, on that
   // one sweep.
   const kept = script('cycle-checks.sh').match(/^push_kept\(\) \{\n[\s\S]*?^\}/m)?.[0] ?? ''
-  expect(kept).toMatch(/if \[ "\$refreshed" != "\$main" \] && \[ -z "\$check" \]; then\n\s*head=\$\(git rev-parse HEAD\)\n\s*sweep_merged \|\| .*return 1; }\n\s*swept=1\n\s*swept_clean "\$head" "\$main" "\$refreshed" \|\| check=1/)
-  const sweep = kept.search(/if \[ -n "\$check" \] && \[ -z "\$swept" \]; then\n\s*sweep_merged/)
+  expect(kept).toMatch(/if \[ "\$refreshed" != "\$main" \] && \[ -z "\$check" \]; then\n\s*head=\$\(git rev-parse HEAD\)\n\s*AQ_PHOTO_PRE_REBASE="\$run" sweep_merged \|\| .*return 1; }\n\s*swept=1\n\s*swept_clean "\$head" "\$main" "\$refreshed" \|\| check=1/)
+  const sweep = kept.search(/if \[ -n "\$check" \] && \[ -z "\$swept" \]; then\n\s*AQ_PHOTO_PRE_REBASE="\$run" sweep_merged/)
   const review = kept.indexOf('main_holds "$run" "$refreshed" recovery')
   expect(sweep).toBeGreaterThanOrEqual(0)
   expect(review).toBeGreaterThan(sweep)
@@ -222,4 +222,47 @@ test.each([
   expect(sh(run, repo)).toBe(trace)
   const remoteFiles = sh('git --git-dir=origin.git ls-tree -r --name-only main').split('\n')
   expect(remoteFiles.includes('content/video.json')).toBe(!fails)
+})
+
+// Each try's sweep is told the commit that try's pull rebased, so it can tell a photo this run put back from one main has
+// taken off since (last-photo.ts). When a sweep stops, that commit is what's kept: the last one a finished sweep made.
+test.each([
+  ['engine-cycle.sh', false], ['engine-cycle.sh', true], ['video-cycle.sh', false],
+] as const)('%s tells each sweep the commit its pull rebased, and keeps that commit when the sweep stops (from its catch-up: %s)', (file, whole) => {
+  const code = script(file)
+  const push = file === 'engine-cycle.sh'
+    ? code.match(/\npush\(\) \{\n[\s\S]*?\n\}/)?.[0]
+    : `push() ( ${code.match(/\nfor _ in 1 2 3; do\n[\s\S]*?\ndone/)?.[0]}\n)`
+  const end = code.match(/\nran=\$\(git rev-parse HEAD\)\n[\s\S]*$/)?.[0]
+  expect(push).toContain('AQ_PHOTO_PRE_REBASE')
+  if (whole) expect(end).toBeDefined()
+  const out = execSync(`
+    source '${join(ROOT, 'scripts/cycle-checks.sh')}'
+    ${push}
+    attempt=0 PART=photos SWEEP_FAILED=
+    log() { :; }
+    sleep() { :; }
+    git() {
+      case "$1 $2" in
+        'merge-base HEAD'|'rev-parse @{u}') echo "main-$attempt" ;;
+        'rev-parse HEAD') echo "run-$attempt" ;;
+        'pull -q') attempt=$((attempt+1)) ;;
+        'push -q') return 1 ;;
+      esac
+    }
+    net() { "$@"; }
+    pnpm() {
+      [ "$2" = sweep ] || return 0
+      echo "sweep $AQ_PHOTO_PRE_REBASE"
+      [ "$attempt" -lt ${whole ? 3 : 2} ]
+    }
+    main_holds() { :; }
+    swept_clean() { :; }
+    verify_cycle() { :; }
+    keep_lost_push() { echo "kept $3"; }
+    (${whole ? end : '\npush'}
+    ) || echo "stopped"
+  `, { shell: '/bin/bash', encoding: 'utf8' })
+  const last = whole ? 2 : 1
+  expect(out.trim().split('\n')).toEqual([...Array.from({ length: last + 1 }, (_, n) => `sweep run-${n}`), `kept run-${last}`, 'stopped'])
 })

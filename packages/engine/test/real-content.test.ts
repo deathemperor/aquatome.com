@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
-import { GALLERY_POST, LANGS, loadAll, mayPublish, RETIRED_GUIDES, resolveDataCard, retiredTo, slugify, tankKeywordFits, WRITTEN_LANGS, type Translation } from '@aq/schema'
+import { GALLERY_POST, LANGS, loadAll, mayPublish, RETIRED_GUIDES, resolveDataCard, retiredTo, slugify, tankKeywordFits, WRITTEN_LANGS, type GuideEntity, type SpeciesEntity, type Translation } from '@aq/schema'
 import { checkPages, countMismatch, hasEmail, isLink, isMediaFile, mayHoldEmail, photoCaptions, RATCHETED, ratcheted, refCredits, RULES, SWEPT_KINDS, thanksLines } from '../src/content-rules'
 import { englishOf } from '../src/english'
 import { tilapiaUnnamed } from '../src/kind-words'
@@ -11,7 +11,8 @@ import { droppedName, FISH_NAMES, KIND_PASSAGES, oldNames, renamings } from '../
 import { altKey, NOT_ITS } from '../src/alt-names'
 import { GROUP_ORDERS, GROUPS, MISMATCHED } from '../src/gbif'
 import { productOf } from '../src/fit'
-import { loadPages } from '../src/pages'
+import { guideText, hardProducts, PRODUCTS, REMEDIES } from '../src/market'
+import { fixedParts, loadPages } from '../src/pages'
 import { ENGLISH_PLACE_WORD, kindTwice } from '../src/place-names'
 import { roundPage } from '../src/round'
 import { snapshotName } from '../src/snapshot'
@@ -134,6 +135,15 @@ const KEPT_ADDRESS: Record<string, string> = {
   'trichopsis-pumila': 'ca-sac-lun-trichopsis',
   'trichopodus-leerii': 'ca-sac-ngoc-trai',
   'symphysodon-aequifasciatus': 'ca-dia',
+  // Their pages had the name and the address before the row, which only carries the name into the other pages (18 Dec 2026).
+  'chromobotia-macracanthus': 'ca-heo-he',
+  'ambastaia-sidthimunki': 'ca-heo-lun',
+  'sewellia-lineolata': 'ca-ty-ba-buom-ho',
+  'balantiocheilos-melanopterus': 'ca-hoa-tien',
+  'apteronotus-albifrons': 'ca-long-ga',
+  'danio-margaritatus': 'ca-thien-ha',
+  'tanichthys-albonubes': 'ca-kim-to',
+  'nymphaea-zenkeri': 'sen-tiger',
 }
 test("the chief of staff's fish and plant names stay, each guarded, the old name kept for search or dropped, the address as it was or forwarding", () => {
   const content = fileURLToPath(new URL('../../../content', import.meta.url))
@@ -164,8 +174,14 @@ test("the chief of staff's fish and plant names stay, each guarded, the old name
     return FISH_NAMES.some(r => renamings(r).some(({ was }) => old(was).test(words)))
   }
   expect(files.filter(holdsOld)).toEqual([])
-  // The passages a person found read as they said (names.ts KIND_PASSAGES).
-  for (const r of KIND_PASSAGES) expect(readFileSync(join(content, r.page, 'vi.json'), 'utf8').normalize('NFC'), r.page).not.toContain(r.was)
+  // The passages a person found read as they said (names.ts KIND_PASSAGES), on the page and in a fish's summary above its text.
+  // A row whose page is gone fails here; a fish may have no summary.
+  for (const r of KIND_PASSAGES) {
+    const summary = r.page.replace(/^species\/(.*)$/, 'summaries/$1.json')
+    for (const f of [`${r.page}/vi.json`, ...(summary !== r.page && existsSync(join(content, summary)) ? [summary] : [])]) {
+      expect(readFileSync(join(content, f), 'utf8').normalize('NFC'), f).not.toContain(JSON.stringify(r.was).slice(1, -1))
+    }
+  }
 })
 
 // The naming rule's caption check (the chief of staff, 17 Nov): a caption is also its picture's alt text everywhere on the
@@ -666,6 +682,106 @@ const FOLDS: [string, string, string, string][] = [
   ['carnegiella-myersi', 'dimorphism', 'https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/thoracocharax-stellatus-gasteropelecus-maculatus-jumbo-carnegiella-myersi-carnegiella-strigata-2/', 'en-09-characoids-tetra-relationship-thoracocharax-stellatus-gasteropelecus-maculatus-jumbo-carnegiella-myersi-carnegiella-strigata-2.md'],
   ['acanthicus-adonis', 'notes', 'https://www.aquariumglaser.de/en/10-catfishes/10b-catfishes-suckermouths-plecos-and-l-numbers/huge_acanthicus_adonis_arrived__en/', 'en-10-catfishes-10b-catfishes-suckermouths-plecos-and-l-numbers-huge-acanthicus-adonis-arrived-en.md'],
 ]
+// Another fish's source page, filed under a fish (the owner's row on water figures that contradict each other, 10 Nov;
+// the chief of staff, 17 Nov): BW Aquatics' four "Betta antuta" sale pages on Betta antoni, a fish of another group, and
+// Glaser's page for Hemichromis cf. cristatus 'Benue' on the jewel cichlid. Their parts, card figures, photos and range
+// quotes are off the page in every language, with what was read off them (a "predator" mark and a "big mouth" on a shy
+// 5 cm betta), and each is in the engine's list of source pages kept off a species page (engine-state/_variety-pages.json):
+// the engine never files it under a fish again, and the sweep takes it off if it is.
+// Four more pages had it worse (found 18 Dec): a source's page on a look-alike ("cf.", "sp.") had replaced that same
+// source's own page on the fish, which came back word for word from this repository's history (`back`). And two showed a
+// look-alike beside their own fish: Herichthys carpintis on the Texas cichlid, the catfish C142 on Corydoras kanei.
+// Only these pages are refused: a page of the same shop's that is about the fish is welcome.
+// `urls`: the other fish's pages. `places`: what only those gave (the origin pages that no longer list the fish), while
+// the page has no source but `own`. `back`: the source's own page on the fish is on it again. `name`: the other fish's
+// name, which the Vietnamese page had taken.
+const BW = 'https://bwaquatics.com/products/', GL = 'https://www.aquariumglaser.de/en/', SF = 'https://www.seriouslyfish.com/species/'
+const WRONG_FISH: { fish: string; source: string; urls: string[]; places?: string[]; own?: string[]; back?: true; name?: string }[] = [
+  { fish: 'betta-antoni', source: 'bwaquatics', urls: [`${BW}betta-antuta-high-quality-wild-betta-fish-lb`, `${BW}betta-antuta-long-buang-f1`, `${BW}betta-antuta-ts`, `${BW}copy-of-betta-antuta-lb-grade-b`] },
+  { fish: 'hemichromis-bimaculatus', source: 'glaser', urls: [`${GL}25-perchlike-fishes/25c-perchlike-fishes-3-remaining-cichlids-from-africa/hemichromis_cf_cristatus_benue__en/`], places: ['cameroon', 'benue', 'nigeria'], own: [`${SF}hemichromis-bimaculatus`] },
+  { fish: 'lepidocephalichthys-hasselti', source: 'seriouslyfish', urls: [`${SF}lepidocephalichthys-sp-le1`], places: ['da-nang'], own: [`${SF}lepidocephalichthys-hasselti`], back: true, name: 'Cá chạch lợn Việt Nam' },
+  { fish: 'microrasbora-rubescens', source: 'seriouslyfish', urls: [`${SF}microrasbora-cf-rubescens`], places: ['salween'], own: [`${SF}microrasbora-rubescens`, `${GL}fisharchive/microrasbora-rubescens-2/`], back: true, name: 'Cá rasbora lửa đỏ' },
+  { fish: 'schistura-balteata', source: 'seriouslyfish', urls: [`${SF}schistura-cf-balteata`], places: ['ataran'], own: [`${SF}schistura-balteata`], back: true, name: 'Cá sumo II' },
+  { fish: 'schistura-balteata', source: 'glaser', urls: [`${GL}07-carp-like-fishes-1-loaches/schistura-cf-balteata-4/`] },
+  { fish: 'ctenopoma-kingsleyae', source: 'glaser', urls: [`${GL}25-perchlike-fishes/ctenopoma-breviventrale-2/`], back: true },
+  { fish: 'herichthys-cyanoguttatus', source: 'glaser', urls: [`${GL}25-perchlike-fishes/herichthys-carpinte-2/`, `${GL}25-perchlike-fishes/25e-perchlike-fishes-5-remaining-cichlids-from-south-and-central-america/pearl_cichlids_german_bred_ones_available__en/`] },
+  { fish: 'corydoras-kanei', source: 'glaser', urls: [`${GL}10-catfishes/10a-catfishes-corydoras-co/corydoras_cf_kanei_c142_en/`], places: ['tapajos'], own: [`${SF}hoplisoma-kanei`] },
+]
+test('no fish page keeps the parts, figures or range of another fish\'s source page', async () => {
+  const root = fileURLToPath(new URL('../../../content', import.meta.url))
+  const json = <T>(f: string) => JSON.parse(readFileSync(join(root, f), 'utf8')) as T
+  const kept = json<Record<string, { species: string; at: string }>>('../engine-state/_variety-pages.json')
+  for (const { fish, source, urls, places = [], own = [], back, name } of WRONG_FISH) {
+    for (const url of urls) expect(kept[url]?.species, `${url} in _variety-pages.json`).toBe(fish)
+    const e = json<{
+      sections: { source: string; sourceUrl: string }[]; dataCard?: Record<string, { source: string }[]>; photos?: { sourceUrl?: string }[]
+      range?: { native?: { sources: string[]; quotes: { source: string }[] } }; places: string[]
+    }>(`species/${fish}/entity.json`)
+    expect(e.sections.filter(s => urls.includes(s.sourceUrl)), fish).toEqual([])
+    expect((e.photos ?? []).filter(p => urls.includes(p.sourceUrl ?? '')), fish).toEqual([])
+    // What was read while those pages were on it is read again from what is left: the traits by their rules (traits.ts
+    // dueFields), where the last read is older than the day they came off.
+    const traits = json<{ rules?: object; generatedAt: string }>(`traits/${fish}.json`)
+    if (traits.generatedAt.slice(0, 10) < kept[urls[0]!]!.at) expect(traits.rules, `traits/${fish}`).toEqual({})
+    if (name) expect(json<Translation>(`species/${fish}/vi.json`).name, fish).not.toBe(name)
+    if (back) expect(e.sections.filter(s => s.source === source).length, `${fish}: ${source}'s own page`).toBeGreaterThan(0)
+    // A figure, a quote, a language's part and a place name only their source: the wrong page's while the source gives the
+    // fish no page of its own, the places while no new page joins its own.
+    if (e.sections.every(s => own.includes(s.sourceUrl))) expect(e.places.filter(p => places.includes(p)), fish).toEqual([])
+    if (e.sections.some(s => s.source === source)) continue
+    expect(Object.entries(e.dataCard ?? {}).filter(([, vs]) => vs.some(v => v.source === source)).map(([f]) => f), fish).toEqual([])
+    expect([...(e.range?.native?.sources ?? []), ...(e.range?.native?.quotes ?? []).map(q => q.source)].filter(s => s === source), fish).toEqual([])
+    for (const lang of WRITTEN_LANGS) {
+      if (!existsSync(join(root, 'species', fish, `${lang}.json`))) continue
+      expect(Object.keys(json<Translation>(`species/${fish}/${lang}.json`).sections ?? {}).filter(k => k.endsWith(`:${source}`)), `${lang}/${fish}`).toEqual([])
+    }
+  }
+  // The sumo loach's page had a video of its look-alike (Schistura cf. balteata): on the list that keeps a video off every page.
+  expect(json<Record<string, string>>('../engine-state/_video-rejected.json').iCTismmiPfg).toMatch(/^another fish/)
+  expect(json<{ videos?: { youtubeId: string }[] }>('species/schistura-balteata/entity.json').videos?.map(v => v.youtubeId)).not.toContain('iCTismmiPfg')
+  // Betta antoni's summary said "khá hung dữ, miệng to", the antuta page's words: Seriously Fish's fish is easily scared.
+  expect(json<{ summary: string }>('summaries/betta-antoni.json').summary).not.toMatch(/miệng (?:to|rộng)/)
+})
+
+// Reading a source again had given these pages new English parts while a language kept its old text, which then matched none
+// of them: nothing to read, or a 404 (the Writing Lead, 18 Dec 2026; old-parts.ts). Their old parts are back from our history.
+test('the three fish whose text sat hidden behind a newer read of their source show text in each language they have', () => {
+  const dir = fileURLToPath(new URL('../../../content/species', import.meta.url))
+  for (const fish of ['biotoecus-dicentrarchus', 'apistogramma-gephyra', 'hemigrammus-rubrostriatus']) {
+    if (!existsSync(join(dir, fish, 'entity.json'))) continue // joined to another page since
+    const e = JSON.parse(readFileSync(join(dir, fish, 'entity.json'), 'utf8')) as SpeciesEntity
+    for (const lang of WRITTEN_LANGS) {
+      if (!existsSync(join(dir, fish, `${lang}.json`))) continue
+      const t = JSON.parse(readFileSync(join(dir, fish, `${lang}.json`), 'utf8')) as Translation
+      expect(e.sections.filter(s => s.html.trim() && t.sections[`${s.key}:${s.source}`]?.trim()).length, `${lang}/${fish}`).toBeGreaterThan(0)
+    }
+  }
+})
+
+// Puntius puntio's whole page was Glaser's on the lipstick barb (sold as "Barbus cf. puntio" until 2008), which has its own
+// page, pethia-erythromycter. Off it came, and with no part at all the site would drop the page, which only the owner may
+// do: one short part of AquaTome's own stands there, what GBIF holds and no word on keeping it (the chief of staff, 18 Dec).
+test('Puntius puntio says nothing read off the lipstick barb\'s page, and stays a page', async () => {
+  const root = fileURLToPath(new URL('../../../content', import.meta.url))
+  const json = <T>(f: string) => JSON.parse(readFileSync(join(root, f), 'utf8')) as T
+  const lipstick = `${GL}08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/barbus_erythromycter_lipstick_barb_en/`
+  expect(json<Record<string, { species: string }>>('../engine-state/_variety-pages.json')[lipstick]?.species).toBe('puntius-puntio')
+  const e = json<SpeciesEntity>('species/puntius-puntio/entity.json')
+  expect(e.sections.filter(s => s.sourceUrl === lipstick)).toEqual([])
+  expect(e.photos.filter(p => p.sourceUrl === lipstick)).toEqual([])
+  expect(Object.values(e.dataCard).flat().filter(v => v.source === 'glaser' && !e.sections.some(s => s.source === 'glaser'))).toEqual([])
+  expect(e.sections.find(s => s.source === 'aquatome' && s.key === 'quickFacts')?.fixed ?? e.sections.some(s => s.source !== 'aquatome'), 'our part is fixed until another source writes about the fish').toBe(true)
+  for (const lang of WRITTEN_LANGS) {
+    if (!existsSync(join(root, 'species/puntius-puntio', `${lang}.json`))) continue
+    const t = json<Translation>(`species/puntius-puntio/${lang}.json`)
+    expect(t.altNames.filter(n => /lipstick|môi son|ria mép/i.test(n)), lang).toEqual([])
+    expect(Object.keys(t.sections).filter(k => !e.sections.some(s => `${s.key}:${s.source}` === k)), lang).toEqual([])
+  }
+  if (existsSync(join(root, 'summaries/puntius-puntio.json'))) expect(json<{ summary: string }>('summaries/puntius-puntio.json').summary).not.toMatch(/ria mép|2008|barb lùn/)
+  const { species } = await loadAll({ root, lang: 'vi', publicBuild: true })
+  expect(species.map(s => s.id)).toContain('puntius-puntio')
+}, slow(300_000))
+
 test('each seller notice\'s lasting fact is on its fish\'s page as the build shows it, cited to the notice, in its own sentences, and fixed', async () => {
   const root = fileURLToPath(new URL('../../../content', import.meta.url))
   const { species } = await loadAll({ root, lang: 'vi', publicBuild: true })
@@ -865,6 +981,164 @@ test.each(Object.entries(PLACE_KEPT))('advice for elsewhere: %s keeps each figur
   for (const x of said) expect(t.body).toContain(x)
 })
 
+// The chief of staff, 17 Nov 2026: code's cut of a sentence naming a foreign product takes the care fact in it too (the
+// 16:55 run's first cuts), so its general half goes back by hand the same day, in the sentence's place, and the body is a
+// person's (bodyFixed), so no rewrite takes it out or brings the product back. Put back on 18 Dec 2026 (the hand fix of
+// 17 Nov had never reached main); the salt and the livebearer-breeding guides had theirs back from a later rewrite.
+const HALVES_BACK: Record<string, { gone: string[]; said: string[] }> = {
+  'aquariumcoop-blogs-aquarium-30-gallon-oddball-fish': {
+    gone: ['Nếu nước nhà bạn có GH thấp, nhớ bổ sung khoáng, ví dụ Wonder Shell và Seachem Equilibrium.'],
+    said: ['Nếu nước nhà bạn có GH thấp, nhớ bổ sung khoáng.'],
+  },
+  'aquariumcoop-blogs-aquarium-7-colorful-fish-for-10-gallon-aquarium': {
+    gone: ['Nếu nước máy nhà bạn mềm, hãy dùng san hô vụn, Wonder Shell hoặc Seachem Equilibrium để tăng khoáng cho bể.'],
+    said: ['Nếu nước máy nhà bạn mềm, hãy dùng san hô vụn hoặc bổ sung khoáng để tăng khoáng cho bể.'],
+  },
+  'aquariumcoop-blogs-aquarium-how-to-get-started-with-aquarium-plants': {
+    gone: ['Đừng lo – dưới đây là bốn mẹo đã được kiểm chứng của Aquarium Co-Op để bắt đầu với những cây thủy sinh đầu tiên!', 'Cách dễ nhất để biết loài cá nào thân thiện với cây là tìm hiểu trên mạng hoặc hỏi những người trong nhóm Facebook của Aquarium Co-Op.', 'Với người mới, Aquarium Co-Op khuyên nên mua mỗi loại cây bạn thích một cây.'],
+    said: ['Đừng lo – dưới đây là bốn mẹo để bắt đầu với những cây thủy sinh đầu tiên!', 'Cách dễ nhất để biết loài cá nào thân thiện với cây là tìm hiểu trên mạng.', 'Với người mới, nên mua mỗi loại cây bạn thích một cây.'],
+  },
+  'aquariumcoop-blogs-aquarium-molly-fish-care': {
+    gone: ['Ở nơi nước máy mềm, bạn nên bổ sung Wonder Shells hoặc Seachem Equilibrium để tăng lượng canxi, magiê và các khoáng có lợi khác trong bể.'],
+    said: ['Ở nơi nước máy mềm, bạn nên bổ sung khoáng để tăng lượng canxi, magiê và các khoáng có lợi khác trong bể.'],
+  },
+  'aquariumcoop-blogs-aquarium-nano-fish': {
+    gone: ['Nếu nước nhà bạn mềm thì có thể bổ sung Wonder Shells hoặc Seachem Equilibrium.'],
+    said: ['Nếu nước nhà bạn mềm thì có thể bổ sung khoáng.'],
+  },
+  'aquariumcoop-blogs-aquarium-plant-nutrient-deficiencies': {
+    gone: ['Nếu tình trạng vẫn còn trong khi nitrat và photphat đều dư dả, bạn dùng thêm Easy Potassium để bổ sung kali, châm song song với Easy Green.', 'Chẳng hạn, Easy Green gần như không làm thay đổi độ cứng hay lượng canxi trong nước.', 'Còn khi châm thêm Easy Green hoặc viên nhét nền Easy Root Tabs, cây có thêm cả chất đa lượng lẫn vi lượng, và đều ở đúng tỉ lệ.', 'Easy Green là phân nước tổng hợp chứa đủ các chất thiết yếu mà cây thủy sinh cần để phát triển, nên bạn không phải tự đong đếm từng loại chất bổ sung.'],
+    said: ['Nếu tình trạng vẫn còn trong khi nitrat và photphat đều dư dả, bạn dùng thêm phân kali riêng, châm song song với phân tổng hợp.', 'Còn khi châm thêm phân nước tổng hợp, hoặc nhét thêm viên phân nền có đủ đa lượng và vi lượng, cây có thêm cả hai nhóm chất này.'],
+  },
+  'aquariumcoop-blogs-aquarium-plants-for-african-cichlids': {
+    gone: ['Bạn châm phân nước tổng hợp Easy Green vào bể, cây mẹ sẽ bắt đầu đi ngó và ra cây con nối nhau thành chuỗi trên nền.'],
+    said: ['Bạn châm phân nước tổng hợp vào bể, cây mẹ thường sẽ bắt đầu đi ngó và ra cây con nối nhau thành chuỗi trên nền.'],
+  },
+  'aquariumcoop-blogs-aquarium-platy-care-guide': {
+    gone: ['Nếu nước máy chỗ bạn quá mềm, bạn có thể bù khoáng bằng Seachem Equilibrium hoặc Wonder Shell.'],
+    said: ['Nếu nước máy chỗ bạn quá mềm, bạn có thể bù khoáng.'],
+  },
+}
+test.each(Object.entries(HALVES_BACK))('foreign products: %s has each care fact back without the product, and stays a person\'s', (id, { gone, said }) => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as { body: string; bodyFixed?: boolean }
+  expect(t.bodyFixed).toBe(true)
+  for (const g of gone) expect(t.body).not.toContain(g)
+  for (const x of said) expect(t.body).toContain(x)
+})
+
+// A text a person fixed is never written again (bodyFixed, faqFixed; a section's `fixed`), so a product readers here can't easily buy
+// left in one stays for good: no Vietnamese text a person fixed names one the market table calls hard to find, or one the
+// shop whose articles these were sells under its own name (the owner's complaint, 7 Nov 2026: "The mention of US med is so
+// irrelevant here"). The how-to-start and nutrient guides still named Easy Green on 18 Dec 2026, and the live-food, molly
+// and nano guides the shop's own foods.
+const SHOPS_OWN = /\bEasy (?:Plant LED|Planter|Shrimp|Potassium|Iron|Fry|Flow|Carbon)\b/i
+test('foreign products: no Vietnamese text a person fixed names a product hard to find here', async () => {
+  const content = fileURLToPath(new URL('../../../content', import.meta.url))
+  const named: string[] = []
+  let texts = 0
+  for (const kind of ['guides', 'species', 'plants', 'breeds', 'glossary', 'materials']) for (const id of readdirSync(join(content, kind))) {
+    const file = join(content, kind, id, 'vi.json')
+    if (!existsSync(file)) continue
+    const t = JSON.parse(readFileSync(file, 'utf8')) as Parameters<typeof guideText>[0] & { bodyFixed?: boolean; faqFixed?: boolean; definition?: string; sections?: Record<string, string> }
+    const sections = Object.entries(t.sections ?? {}).map(([key, text]) => [`sections.${key}`, text] as const)
+    const fixed = await fixedParts(join(content, kind, id))
+    // A questions' list no one fixed can still be written again with the product: the reader-fit read finds it there.
+    const parts = [
+      ...(t.bodyFixed ? [['body', [t.body, ...t.summary ?? [], t.definition].join(' ')] as const, ...sections] : sections.filter(([field]) => fixed.has(field))),
+      ...(t.faqFixed ? [['faq', (t.faq ?? []).map(f => `${f.q} ${f.a}`).join(' ')] as const] : []),
+    ].map(([field, html]) => [field, guideText({ body: html })] as const)
+    for (const [field, text] of parts) {
+      texts++
+      named.push(...[...hardProducts('vi', text).map(p => p.name), ...text.match(SHOPS_OWN) ?? []].map(p => `${kind}/${id} ${field}: ${p}`))
+    }
+  }
+  expect(texts).toBeGreaterThan(150)
+  expect(named).toEqual([])
+})
+
+// Harmful lines mended by hand on 18 Dec 2026, the first four on open pages, the rest on held ones: freshwater fish offered
+// as company for sea animals, salinities the source typed as "%" where it means "‰", ten times too much, a bleach dip with no
+// word on its strength, and a cool-water crayfish left at room temperature. Each part is a person's, in every language.
+// Every other page is read by the `salinity-percent` content rule, which lists a line and stops nothing.
+test.each([
+  ['species/lysmata-wurdemanni', 'behaviour', /tetra/i],
+  ['species/neopetrolisthes-maculatus', 'reproduction', /3[45][.,]0\s*%/],
+  ['species/halocaridina-rubra', 'waterConditions', /(?:–|đến) ?50%\s*[.;]/],
+  ['species/procambarus-clarkii', 'maintenance', /15\s*%/],
+  ['species/cardisoma-armatum', 'maintenance', /5–10\s*%/],
+  ['species/cardisoma-armatum', 'reproduction', /\d\s*%/],
+  ['species/parasesarma-bidens', 'reproduction', /[23][05]\s*%/],
+  ['species/parasesarma-bidens', 'notes', /neon/i],
+  ['species/clibanarius-tricolor', 'notes', /tetra|guppies|mollies|molly|bảy màu/i],
+  ['species/rhynchocinetes-durbanensis', 'behaviour', /tetra|เตตร้า/i],
+  ['species/cambarellus-shufeldtii', 'waterConditions', /room temperature|nhiệt độ phòng|suhu ruangan|อุณหภูมิห้อง/],
+  ['plants/limnobium-laevigatum', 'behaviour', /clownfish|cá hề|ikan badut|การ์ตูน/],
+  ['plants/hemianthus-micranthemoides', 'beforeYouBuy', /in a bleach solution|thuốc tẩy để|larutan pemutih untuk|larutan peluntur untuk|ฟอกขาวเจือจางเพื่อ/],
+] as const)('%s no longer gives advice that kills, in English and each language', (id, key, gone) => {
+  const dir = fileURLToPath(new URL(`../../../content/${id}/`, import.meta.url))
+  const part = (JSON.parse(readFileSync(join(dir, 'entity.json'), 'utf8')) as { sections: { key: string; source: string; html: string; fixed?: boolean }[] }).sections.find(s => s.key === key && s.source === 'aquariumbreeder')!
+  expect(part.fixed).toBe(true)
+  expect(part.html).not.toMatch(gone)
+  for (const lang of WRITTEN_LANGS.filter(l => existsSync(join(dir, `${l}.json`))))
+    expect((JSON.parse(readFileSync(join(dir, `${lang}.json`), 'utf8')) as { sections: Record<string, string> }).sections[`${key}:aquariumbreeder`], lang).not.toMatch(gone)
+})
+
+// The harmful lines the engine's reader recorded on held guides, mended by hand on 18 Dec 2026: what a reader would have been
+// told to do, and what the page says now. No figure in a mend is ours: where the source's was wrong, the page says in words
+// what to do or check. The quarantine guide is with the other treatment guides (TREATED below).
+test.each([
+  ['aquariumbreeder-7-things-every-shrimp-keeper-must-have', /không sợ quá liều/, /vẫn nên châm đúng liều ghi trên nhãn/],
+  ['aquariumbreeder-ammonia-in-shrimp-tanks', /nhớ tắt lọc/, /giữ trong một xô nước bể có sục khí/],
+  ['aquariumbreeder-asterina-starfish-friend-or-foe', /cắt một cánh|mọc lại cánh/, /Diệt xong, không còn sao biển cho nó ăn thì nên trả tép harlequin/],
+  ['aquariumbreeder-dragonfly-and-damselfly-nymphs-aliens-in-a-shrimp-tank', /cách của một người nuôi tép\. Thay 50% nước/, /Chỉ nên làm khi đã chuyển hết tép và cá sang bể khác/],
+  ['aquariumbreeder-how-to-care-for-ricordea-coral', /15 ppt/, /dung dịch iodine dành cho san hô, pha đúng như hướng dẫn trên chai/],
+  ['aquariumbreeder-how-to-clean-and-disinfect-used-aquariums-and-accessories', /thuốc tẩy, giấm, hoặc cả hai/, /Tuyệt đối không pha thuốc tẩy với giấm/],
+  ['aquariumbreeder-how-to-remove-snails-from-a-shrimp-tank', /thay 30–50% nước|Thuốc này không hại tép/, /thay gần hết nước, vì oxy già còn sót có thể làm bỏng mang/],
+  ['aquariumbreeder-rotifers-profile-and-culture-guide', /muối Epsom, muối biển|ít nhất 53 micron/, /Muối Epsom không thay được/],
+  ['aquariumbreeder-top-5-substrates-for-planted-aquariums', /không phải lo amoniac vọt lên/, /phải đo amoniac và chờ bể chạy xong chu trình nitơ/],
+  ['aquariumcoop-blogs-aquarium-fish-parasites', /kể cả khi nhãn ghi không dùng/, /Nhãn ghi không dùng cho loài nào thì đừng dùng cho loài đó/],
+  ['aquariumcoop-blogs-aquarium-how-to-treat-ich-on-freshwater-fish', /kể cả khi nhãn ghi không dùng/, /Nhãn ghi không dùng cho loài nào thì đừng dùng cho loài đó/],
+  ['youtube-2AKSK5DHDUw', /cả hai bể\."|một lần như liều thường/, /Bể đang có cá hay tép thì châm theo đúng liều ghi trên nhãn/],
+  ['youtube-8DffJuK_nqI', /thì cũng không sao|"a": ?"Không cần\./, /nên bể đang ở pH 8 thì đừng thả loài này vào/],
+  ['youtube-cPBLU4VMwWU', /thả hai ba con|vài con neon|một hai con cá thần tiên/, /Cá betta, neon vua xanh và cá thần tiên đều cần bể lớn hơn/],
+  ['youtube-EReEvfJgglY', /để lái dòng\.<\/p>(?!<p>Xi măng mới)/, /trước khi thả cá, ngâm và xả vách qua nhiều lượt nước rồi đo pH/],
+  ['youtube-jmOoiLzV0Z8', /bay hơi hết nên an toàn/, /axit gặp thuốc tẩy sinh ra khí clo rất độc/],
+  ['youtube-S-FR9u--jVs', /không cần mua (?:thêm chất|hóa chất) khử clo|Không cần\. Bạn chỉ cần/, /clo bay đi, nhưng cloramin thì không/],
+  ['youtube-TwJC13KPcYM', /khử sau khi thay|Sau khi thay xong, khử clo/, /Khử clo cho nước mới trước khi bơm vào bể/],
+  ['youtube-wBmmyQRjsE0', /đặt lũa lên sàn/, /đặt lũa vào chậu lớn có sẵn một lớp nước của bể/],
+  ['youtube-YVHk7_7S7vM', /không cần thuần nước/, /Cá mua về phải thuần nước rồi mới thả/],
+] as const)('%s no longer gives the harmful line its reader recorded', (id, gone, says) => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t.bodyFixed).toBe(true)
+  expect(JSON.stringify([t.body, t.summary, t.faq])).not.toMatch(gone)
+  expect(t.body).toMatch(says)
+})
+
+test('our notes on three held guides: the chocolate gourami\'s water and the mini tank\'s fish by Seriously Fish\'s figures, new cement by its pH', () => {
+  const note = (id: string) => (JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation).localNote!
+  const gourami = note('youtube-8DffJuK_nqI'), mini = note('youtube-cPBLU4VMwWU')
+  for (const figure of ['4,0–6,5', '0–3 dGH', '10 dGH']) expect(gourami.html).toContain(figure)
+  expect(gourami.refs.map(r => r.url)).toEqual(['https://www.seriouslyfish.com/species/sphaerichthys-osphromenoides'])
+  expect(mini.html).toContain('45 × 30 cm')
+  expect(mini.refs.map(r => r.url)).toEqual(['https://www.seriouslyfish.com/species/betta-splendens', 'https://www.seriouslyfish.com/species/paracheirodon-simulans'])
+  expect(note('youtube-EReEvfJgglY').html).toMatch(/Đo pH rồi mới thả cá.*href="\/vi\/huong-dan\/ho-xi-mang-moi\/"/)
+})
+
+// The chief of staff, 20 Nov 2026: a page never tells a reader to set out water for mosquitoes to breed in, as fish food.
+// These four did until 18 Dec 2026, each cut by hand; three bodies are a person's, and the outdoor-tub video's waits for a
+// rewrite of its other faults, which works from this text. Every other page is read by the `mosquito-water` content rule,
+// which lists one and stops nothing: it finds words side by side, and an innocent line must not stop a cycle.
+test.each([
+  ['aquariumcoop-blogs-aquarium-live-fish-foods', 'chờ muỗi đến đẻ trứng', true],
+  ['loachesonline-care-the-loach-almanac', 'chờ muỗi mẹ làm nốt phần việc của nó', true],
+  ['aquariumcoop-blogs-aquarium-how-to-breed-egg-scatterers', 'để một xô nước nhỏ ngoài trời vào mùa ấm là có', true],
+  ['youtube-SEnv3QWLIMw', 'Đặt riêng một xô nước 20 lít không cá ngoài trời rồi vớt lăng quăng', false],
+] as const)('%s doesn\'t tell a reader to breed mosquitoes', (id, gone, fixed) => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as { body: string; bodyFixed?: boolean }
+  expect(t.body).not.toContain(gone)
+  if (fixed) expect(t.bodyFixed).toBe(true)
+})
+
 test('the tap-water fixes hold: Seachem Prime named at its dose, our note on water for lucky bamboo beside its source\'s, our chloramine note, artemia salt in grams', () => {
   const root = fileURLToPath(new URL('../../../content', import.meta.url))
   const read = <T>(path: string) => JSON.parse(readFileSync(join(root, path), 'utf8')) as T
@@ -940,6 +1214,37 @@ test('the tap-water fixes hold: Seachem Prime named at its dose, our note on wat
     expect(g.bodyFixed, lang).toBe(true)
     expect(JSON.stringify([g.body, g.summary, g.faq]), lang).not.toMatch(said)
   }
+})
+
+// A scan of every open page for advice that hurts (18 Dec 2026): what no recorded finding had caught, or a finding nothing
+// had acted on. Each mend is a person's: the guide's body marked bodyFixed, a fish's part marked fixed, or a note of ours
+// (localNote), which every writer carries over.
+test.each([
+  ['aquariumbreeder-how-to-remove-black-beard-algae', /mà phải châm quá liều/, /Châm theo đúng liều ghi trên nhãn\..*Bể đang có cá hay tép thì đừng làm theo/],
+  ['aquariumbreeder-how-to-remove-staghorn-algae-in-aquariums', /châm quá liều thật mạnh/, /Châm theo đúng liều ghi trên nhãn\..*Bể đang có cá hay tép thì đừng làm theo/],
+  ['aquariumcoop-blogs-aquarium-hydra', /an toàn với ốc|Safe-Guard/, /fenbendazole/],
+  ['aquatome-cach-tang-cuong-he-mien-dich-va-phong-benh-cho-ca-canh-vitamin-toi-muoi', /giúp cá tiết thêm nhớt\. Nếu không/, /0,5–10 phút ở mức 30 g\/L \(tức 3%\), tùy loài/],
+  ['aquatome-nuoi-ca-koi-trong-be-kinh-va-ho-nho-the-tich-loc-thuc-an-va-mat-do', /muối 3–5 g cho 1\.000 L|Elbagin/, /Nếu dùng muối thì xem liều trong bài/],
+  ['youtube-awWblosRzrQ', /cho nước ra màu\.|nước sôi rồi đổ/, /Khi nước đã nguội bằng nước bể/],
+] as const)('%s no longer gives the advice that hurts', (id, gone, says) => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t.bodyFixed).toBe(true)
+  expect(JSON.stringify([t.body, t.summary, t.faq])).not.toMatch(gone)
+  expect(t.body).toMatch(says)
+})
+
+test('our notes stand on two guides: snails come out before fenbendazole, a drill sprayed with water goes in a socket that cuts out', () => {
+  const read = (id: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
+  expect(read('aquariumcoop-blogs-aquarium-hydra').localNote?.html).toMatch(/bắt hết ốc ra trước khi dùng fenbendazole/)
+  expect(read('youtube-5k5NAA0K30I').localNote?.html).toMatch(/ổ có chống giật.*đừng cắm hay rút phích khi tay còn ướt/)
+})
+
+// "Room temperature" in a German shop is 18 to 22 °C; a room here is far warmer.
+test.each([['epiplatys-chevalieri', 'maintenance', ['vi', 'id', 'th']], ['xiphophorus-milleri', 'waterConditions', ['vi']]] as const)('%s wants cool water, not "room temperature"', (id, key, langs) => {
+  const read = <T>(file: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/species/${id}/${file}.json`, import.meta.url)), 'utf8')) as T
+  const en = read<{ sections: { key: string; source: string; html: string; fixed?: boolean }[] }>('entity').sections.find(x => x.key === key && x.source === 'glaser')!
+  expect(en.fixed).toBe(true)
+  for (const html of [en.html, ...langs.map(l => read<{ sections: Record<string, string> }>(l).sections[`${key}:glaser`]!)]) expect(html).not.toMatch(/room temperature|nhiệt độ phòng|suhu ruangan|อุณหภูมิห้อง/)
 })
 
 // The site lead, 15 Nov 2026, at the chief of staff's word: the rewrites of 14 and 15 Nov cut flagged sentences, and a
@@ -1595,6 +1900,128 @@ test('new fish are quarantined at least four weeks, in every language of the gui
   expect(research.facts.some(f => f.fact.includes('20–40 L'))).toBe(false)
 })
 
+// The chief of staff, 18 Dec 2026: a stranger isn't taught to wire 220 V beside a tank. Two guides did it step by step: the
+// automatic top-off (relay pins named by their place, under photos of a car's 12 V relays, then a first run with the joints
+// bare) and the heater controller (one grey wire was the earth in one line and live in another). Their steps, tests and photos
+// are off, and their power limit, which no source gave. What stays says what the thing does and its parts, and leaves the
+// 220 V side to an electrician, by the diagram on the unit. A person's, so no writer brings the steps back from the film.
+test.each([
+  { id: 'youtube-VdIT8peLndI', unit: 'relay', off: ['4_pin_and_5_pin_-12v_and_24v.jpg', 'Socket_for_automotive_relays.jpg', 'Cross_section_of_a_reed_relay.png'] },
+  { id: 'youtube-OCqPnXpxHTU', unit: 'máy', off: ['USB_power_outlet_with_light_switch,_wiring_visible.jpg', 'Receptacle_tester_demonstration.jpg'] },
+])('$id gives no mains wiring, in words or photos, and leaves the 220 V side to an electrician', async ({ id, unit, off }) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const dir = join(root, 'content/guides', id)
+  const t = JSON.parse(await readFile(join(dir, 'vi.json'), 'utf8')) as Translation
+  const said = [t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a]), t.cover].join('\n')
+  expect(said).not.toMatch(/đấu (?:dây|nối|vào|xong|đúng|sợi)|đấu chung|sợi (?:xám|đen|trắng|nóng|nguội|cắt)|dây (?:nóng|nguội|mát)|\bchân (?:số )?\d|tuốt|băng keo điện|nối dây|cọc|dây nhảy/)
+  expect(said).toContain(`Nhờ thợ điện làm phần 220 V, theo sơ đồ in trên ${unit}.`)
+  expect(said).toContain('Trước khi thò tay vào nước, luôn rút phích cắm.')
+  expect(said).toContain('Rút phích ra và nhờ thợ điện kiểm tra lại phần 220 V rồi hãy dùng tiếp.')
+  expect([t.bodyFixed, t.faqFixed, t.nameFixed]).toEqual([true, true, true])
+  const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>
+  const entity = await readFile(join(dir, 'entity.json'), 'utf8')
+  // Vietnamese is the only language either has, as every guide from a source: one written later is read for these too.
+  for (const f of await readdir(dir)) expect(f === 'entity.json' ? '' : await readFile(join(dir, f), 'utf8'), f).not.toMatch(/\b(?:COM|NO|NC)\b|\d\s?W\b|USD|eBay/)
+  for (const file of off.map(f => `https://commons.wikimedia.org/wiki/File:${f}`)) {
+    expect(entity).not.toContain(file)
+    expect(list[file]?.guides).toEqual([id])
+  }
+})
+
+// The same day, the other two open guides that had a reader work on mains power: a flood light over a tank (cut an extension
+// cord, strip it, join it to the light) and a tank set into a wall (move a wall socket and its cable). Right or not, no
+// mains wiring of ours is on the site. The rest of each guide stays.
+test.each([
+  { id: 'youtube-LU_y6OK2qK0', says: 'Nhờ thợ điện làm phần 220 V, theo sơ đồ in trên đèn.', off: 'https://media.aquatome.com/video/LU_y6OK2qK0/at315-hd.webp' },
+  { id: 'youtube-9TtB817u8eE', says: 'Có dây điện hay ổ cắm nằm trong chỗ định cắt thì nhờ thợ điện dời, xong rồi mới cắt tường.', off: 'https://commons.wikimedia.org/wiki/File:Wall_almost_finished_to_hold_electric_wires.jpg' },
+])('$id leaves mains power to an electrician, and keeps the rest of its build', async ({ id, says, off }) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const dir = join(root, 'content/guides', id)
+  const t = JSON.parse(await readFile(join(dir, 'vi.json'), 'utf8')) as Translation
+  const said = [t.name, t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a]), t.cover].join('\n')
+  expect(said).not.toMatch(/đấu (?:dây|nối|điện|vào|thêm)|cắt (?:bỏ )?(?:đầu ổ cắm|phích|dây nối dài|một sợi dây nối dài)|tuốt|lõi dây|co nhiệt|tháo mặt ổ cắm|nhổ ghim|rồi (?:mới )?dời (?:dây|ổ cắm)|luồn dây điện|USD/i)
+  expect(said).toContain(says)
+  expect(said).toContain('Trước khi thò tay vào nước, luôn rút phích cắm.')
+  if (id === 'youtube-9TtB817u8eE') expect(t.body).toContain('Ngắt cầu dao phần tường đó trước khi gỡ hay cắt thạch cao.')
+  expect((t.body ?? '').match(/<h3>/g)?.length).toBeGreaterThanOrEqual(7)
+  expect([t.bodyFixed, t.faqFixed, t.nameFixed]).toEqual([true, true, true])
+  expect(await readFile(join(dir, 'entity.json'), 'utf8')).not.toContain(off)
+  const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>
+  expect(list[off]?.guides).toEqual([id])
+})
+
+// The wall's breaker goes off before any plasterboard comes off, wherever the page says to look inside; and a breaker against
+// shocks is an electrician's to fit, in each language of the pump's guide.
+test('the wall tank turns the breaker off before plasterboard comes off, and an electrician fits the pump guide\'s breaker', () => {
+  const guide = (id: string, lang: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/${lang}.json`, import.meta.url)), 'utf8')) as Translation
+  const wall = guide('youtube-9TtB817u8eE', 'vi')
+  const looks = [wall.body, ...wall.summary ?? []].join('\n').match(/[^.<>\n]*gỡ (?:một mảng |tấm )?thạch cao ra xem/g) ?? []
+  expect(looks).toHaveLength(3)
+  for (const l of looks) expect(l).toMatch(/ngắt cầu dao .*rồi gỡ|ngắt cầu dao rồi gỡ/)
+  for (const [lang, says] of [['vi', 'Việc lắp thì để thợ điện làm.'], ['id', 'Pemasangannya serahkan ke teknisi listrik.'], ['th', 'ให้ช่างไฟเป็นคนติดตั้ง']] as const) {
+    const t = guide('aquatome-su-co-may-bom-nuoc-keu-to-giat-cuc-nong-yeu-nhiem-dien-chay', lang)
+    expect(t.bodyFixed).toBe(true)
+    expect(t.body).toContain(says)
+    expect(t.body).not.toContain('GFCI')
+  }
+})
+
+// The same evening, five more that a word search had missed, and one sentence of a sixth: the moss terrarium (cut the pump's
+// cord, wire its plug back on), the coffee-table tank (an old light out of its housing, its wires put back "as they were"), the
+// tank under a flood light, the two-bucket water change (a kit that switches the pump), the tank made of an old television
+// (open it, cut its wires, break the picture tube), and the arowana tank's wall switch.
+test.each([
+  { id: 'youtube-9zhkRJllCNg', says: ['Đừng cắt dây bơm: dây đó mang điện lưới 220 V.', 'Rút phích ra và nhờ thợ điện kiểm tra lại phần 220 V rồi hãy dùng tiếp.'], off: ['https://commons.wikimedia.org/wiki/File:M16_cable_gland.jpg', 'https://media.aquatome.com/video/9zhkRJllCNg/at335-hd.webp'], sections: 7 },
+  { id: 'youtube-SAO9fY_5ATA', says: ['Nhờ thợ điện làm phần 220 V của đèn, theo sơ đồ in trên đèn.', 'Rút phích ra và nhờ thợ điện kiểm tra lại phần 220 V rồi hãy dùng tiếp.', 'đừng để ổ nối dài trong chân đế, ngay dưới bể nước'], off: ['https://media.aquatome.com/video/SAO9fY_5ATA/at1130-hd.webp'], sections: 9 },
+  { id: 'youtube-OBvaJ0FgHPI', says: ['Đem vào nhà thì nhờ thợ điện làm phần 220 V, theo sơ đồ in trên đèn.'], off: [], sections: 8 },
+  { id: 'youtube-XtekO7RRRcA', says: ['Nhờ thợ điện làm phần 220 V của bộ châm nước tự động, theo sơ đồ đi kèm, sao cho timer bật được bơm và bộ này ngắt được bơm khi xô gần cạn.', 'Đừng cắt dây bơm.'], off: [], sections: 6 },
+  { id: 'youtube-z3PJqCTO8uQ', says: ['thì nhờ thợ điện đi dây và lắp một công tắc âm tường gần cửa ra vào.'], off: [], sections: 8 },
+  { id: 'youtube-oc5mid3nQLY', says: ['Mở tivi, tháo bóng hình và xử lý cho an toàn là việc của thợ sửa tivi, đừng tự làm.'], off: ['https://commons.wikimedia.org/wiki/File:CRT_Television_Screen.jpg', 'https://commons.wikimedia.org/wiki/File:Mini_Star_416_-_cathode_ray_tube_with_deflection_coils-2212.jpg', 'https://media.aquatome.com/video/oc5mid3nQLY/at640-hd.webp', 'https://media.aquatome.com/video/oc5mid3nQLY/at650-hd.webp', 'https://media.aquatome.com/video/oc5mid3nQLY/at660-hd.webp'], sections: 1 },
+])('$id has no reader work on mains power or open a television', async ({ id, says, off, sections }) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const dir = join(root, 'content/guides', id)
+  const t = JSON.parse(await readFile(join(dir, 'vi.json'), 'utf8')) as Translation
+  const said = [t.name, t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a]), t.cover].join('\n')
+  expect(said).not.toMatch(/(?<!Đừng )cắt (?:hết |bỏ )?dây (?:bơm(?! theo trang này)|nguồn|nối)|đấu (?:lại|dây|nối)|ốc siết cáp|chấn lưu|đầu dây|hộp đấu nối|nối bơm với|Dự định sắp tới|tấm lưng|xả khí|rạch|búa|gõ|bo mạch|cắm điện bơm vào timer|ổ nối dài nằm trong|luồn ra ngoài qua/iu)
+  for (const x of says) expect(said).toContain(x)
+  // The picture tube's guide has no tank standing yet, and the arowana tank's line is about a wall, not the water.
+  if (!['youtube-oc5mid3nQLY', 'youtube-z3PJqCTO8uQ'].includes(id)) expect(said).toContain('Trước khi thò tay vào nước, luôn rút phích cắm.')
+  if (id !== 'youtube-z3PJqCTO8uQ') expect(said).toContain('Hình hay clip nào làm khác, kể cả clip trên trang này, thì cũng đừng làm theo.')
+  expect((t.body ?? '').match(/<h3>/g)?.length).toBeGreaterThanOrEqual(sections)
+  expect([t.bodyFixed, t.faqFixed, t.nameFixed]).toEqual([true, true, true])
+  const entity = await readFile(join(dir, 'entity.json'), 'utf8')
+  const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>
+  for (const x of off) { expect(entity).not.toContain(x); expect(list[x]?.guides).toContain(id) }
+  // A picture under a heading the text no longer has goes to the end of the page: here every one left has its heading.
+  if (id === 'youtube-9zhkRJllCNg' || id === 'youtube-oc5mid3nQLY') for (const f of (JSON.parse(entity) as { video: { figures: { heading: string }[] } }).video.figures) expect(t.body).toContain(`<h3>${f.heading}</h3>`)
+})
+
+// Then a reader went through the build guides whole, not by words (its first 144 texts). A pump water got into was opened, dried
+// and plugged in to try, and hung by its own cord; a UV light was taken apart only switched off; a keeper's light had its
+// transformer changed and its burnt housing refitted; powerheads were bored out round the impeller, under water. An LED
+// light's supply only lacked "unplug first".
+test.each([
+  { file: 'aquatome-may-sui-oxy-cong-dung-co-ton-dien-khong-su-co-vao-nuoc-va-cach-tao-oxy-khi-khong/vi', says: ['Đừng mở vỏ máy, cũng đừng cắm điện chạy thử.', 'Thay máy mới, hoặc nhờ thợ điện kiểm tra rồi mới dùng lại.', 'thì ngắt cầu dao trước rồi mới rút phích', 'Ổ cắm hay dây điện cũng ướt thì ngắt cầu dao trước.'], never: /vỏ máy thì mở|(?<!tự )làm khô máy|chạy thử vài phút|bằng chính dây điện/u, faq: true },
+  { file: 'aquatome-may-sui-oxy-cong-dung-co-ton-dien-khong-su-co-vao-nuoc-va-cach-tao-oxy-khi-khong/id', says: ['Jangan membuka casingnya, dan jangan mencolokkannya lagi untuk mencoba.', 'minta tukang listrik memeriksanya dulu', 'matikan MCB dulu, baru cabut steker'], never: /buka casingnya kalau|keringkan (?:di|1)|coba nyalakan|gantung pompa/iu, faq: true },
+  { file: 'aquatome-may-sui-oxy-cong-dung-co-ton-dien-khong-su-co-vao-nuoc-va-cach-tao-oxy-khi-khong/th', says: ['อย่าเปิดฝาเครื่อง และอย่าเสียบปลั๊กเพื่อลองเครื่อง', 'หรือให้ช่างไฟตรวจก่อนนำกลับมาใช้', 'ให้สับเบรกเกอร์ลงก่อนแล้วค่อยถอดปลั๊ก'], never: /ถ้าเปิดฝาเครื่องได้|ผึ่งไว้ใน|ผึ่งในที่|ลองเปิด|แขวนปั๊ม/u, faq: true },
+  { file: 'aquariumcoop-blogs-aquarium-aquarium-air-pump/vi', says: ['Lót một chiếc khăn nhỏ'], never: /bằng chính dây điện/u },
+  { file: 'aquariumbreeder-uv-sterilizer-in-aquarium/vi', says: ['phải tắt đèn và rút phích', 'rút phích đèn và máy bơm', 'Bộ phận khác hỏng thì nhờ thợ sửa, đừng tháo thêm gì.'], never: /Bộ phận nào hỏng thì tháo đèn/u },
+  { file: 'loachesonline-articles-my-clown-loach-aquarium/vi', says: ['Việc đi dây và lắp bảng công tắc như vậy thì nhờ thợ điện làm.', 'Dùng lại vỏ lọc như vậy thì đừng cắm điện cho nó.'], never: /Biến áp|chấn lưu|Vỏ đèn/u },
+  { file: 'loachesonline-articles-water-movement-in-the-loach-aquarium/vi', says: ['Đừng khoét, mài hay nới phần nhựa nào của powerhead để tăng dòng.', 'rút phích ra và đừng dùng máy đó nữa', 'đầu nối ống tháo rời được, không phải thân máy'], never: /cách hơi lạ|khoét rộng|mũi khoét|bo tròn|gỡ tấm|sửa được theo cách tương tự|chứng minh làm máy chạy mạnh/iu },
+  { file: 'youtube-4rLFh3Q_FEA/vi', says: ['Rút phích driver khỏi ổ điện, rồi dùng tua vít 4 cạnh', 'lúc driver đã rút phích'], never: /<li>Dùng tua vít|để mở driver/u, faq: true },
+])('$file has no reader open a wet or live mains device', async ({ file, says, never, faq }) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const t = JSON.parse(await readFile(join(root, 'content/guides', `${file}.json`), 'utf8')) as Translation
+  const said = [t.name, t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a])].join('\n')
+  for (const x of says) expect(said).toContain(x)
+  expect(said).not.toMatch(never)
+  expect(t.bodyFixed).toBe(true)
+  if (faq) expect(t.faqFixed).toBe(true)
+  // The saved facts a later language is written from
+  if (file.startsWith('aquatome-')) for (const part of [t.body, t.summary?.join('\n'), t.faq?.map(f => f.a).join('\n')]) expect(part).toMatch(/ngắt cầu dao trước|matikan MCB dulu|สับเบรกเกอร์ลงก่อน/u)
+  if (file.startsWith('aquatome-')) expect(await readFile(join(root, 'engine-state/topics', `${file.split('/')[0]}.json`), 'utf8')).not.toMatch(/open the case|test it for|hang it by/u)
+})
+
 // The chief of staff, 16 Nov 2026: no email address in any file under content/, in any field, a page's text or a video's
 // title or a photo's credit. The repository is public, and an address belongs to a person. No list of allowed addresses: a
 // list would print them here. A failure names the file and the field, never the address (a key with one is named by its
@@ -1639,3 +2066,402 @@ test('no page lists a refused site\'s page in any language, and no kept research
   // 17 Nov 2026, and it stays none, so a refused site's facts can't come back through one unseen (the chief of staff).
   expect(proxied).toEqual([])
 }, slow(120_000))
+
+// Lines the engine's reader called a danger to the animals (a 70% water change the day before leaving, ammonia at 1 mg/L "not a
+// big matter", shrimp in with ammonia unread, a phone charger as a 12 V supply), mended by hand on 18 Dec 2026 in every
+// language that had them. A figure comes from the page's own source or table, or it is out.
+const RISKY: [id: string, lang: string, gone: RegExp | null, kept: string][] = [
+  ['aquatome-ngo-doc-amoni-va-nitrit-trong-be-ca-dau-hieu-va-cach-cuu-ca', 'vi', /chưa phải chuyện lớn/, 'TAN 1,0 có đáng lo hay không còn tùy pH và nhiệt độ.'],
+  ['aquatome-ngo-doc-amoni-va-nitrit-trong-be-ca-dau-hieu-va-cach-cuu-ca', 'id', /bukan masalah besar/, 'Apakah TAN 1,0 berbahaya tergantung pH dan suhu.'],
+  ['aquatome-ngo-doc-amoni-va-nitrit-trong-be-ca-dau-hieu-va-cach-cuu-ca', 'th', /ไม่ใช่เรื่องน่ากังวลมากนัก/, 'TAN 1.0 อันตรายแค่ไหนขึ้นอยู่กับค่า pH และอุณหภูมิ'],
+  ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', 'vi', /bạn đo amoniac hoặc|quart/, 'bạn đo nitrit và amoniac, rồi tìm bệnh ở mang'],
+  ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', 'id', /uji amonia atau|quart|Kapur tohor terhidrasi/, 'uji nitrit dan amonia, lalu periksa'],
+  ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', 'ms', /uji ammonia atau|kuart/, 'uji nitrit dan ammonia, kemudian periksa'],
+  ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', 'th', /วัดแอมโมเนียหรือ|ควอร์ต/, 'ให้วัดไนไตรต์และแอมโมเนีย แล้วตรวจหาโรคเหงือก'],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'vi', /Cá bột chỉ nên nhịn tối đa|Tối đa 1–2 ngày/, 'Riêng cá bột và cá con: nhịn quá 24 giờ đã là ca cấp cứu.'],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'id', /maksimal 1–2 hari|Batas 1–2 hari/, 'Khusus burayak dan ikan muda: tidak makan lebih dari 24 jam sudah termasuk darurat.'],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'ms', /1–2 hari paling lama/, 'Bagi anak ikan dan ikan juvenil, tidak makan lebih daripada 24 jam sudah dianggap kecemasan.'],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'th', /ไม่เกิน 1–2 วัน/, 'สำหรับลูกปลาและปลาวัยรุ่น ถ้าไม่กินเกิน 24 ชั่วโมงถือว่าฉุกเฉินแล้ว'],
+  ['aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao', 'vi', /70% nước/, 'sát ngày đi bạn đừng thay nhiều nước'],
+  ['aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao', 'id', /70% air/, 'jangan mengganti banyak air tepat sebelum berangkat'],
+  ['aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao', 'th', /70%/, 'อย่าเปลี่ยนน้ำปริมาณมากก่อนออกเดินทางทันที'],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'vi', /10% nhiệt độ|để dùng khi mất điện</, 'chờ một đến hai giờ rồi mới thêm tiếp, và nhìn nhiệt kế'],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'id', /10% setiap satu sampai dua jam/, 'beri jeda satu sampai dua jam sebelum menambah lagi'],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'th', /10% ทุก 1–2 ชั่วโมง/, 'เว้น 1–2 ชั่วโมงก่อนเติมครั้งต่อไป และดูเทอร์โมมิเตอร์'],
+  ['aquatome-nuoi-ca-trong-binh-chau-khong-loc-khong-sui-oxy-loai-nao-song-duoc-va-cach-cham', 'vi', /Chưa có thêm thông tin/, 'bạn đo amoniac và nitrit, thấy có là thay nước ngay'],
+  ['aquatome-nuoi-ca-trong-binh-chau-khong-loc-khong-sui-oxy-loai-nao-song-duoc-va-cach-cham', 'id', null, 'tes amonia dan nitrit, dan begitu terdeteksi, langsung ganti air'],
+  ['aquatome-nuoi-ca-trong-binh-chau-khong-loc-khong-sui-oxy-loai-nao-song-duoc-va-cach-cham', 'th', null, 'ให้วัดแอมโมเนียและไนไตรต์ พบเมื่อไรให้เปลี่ยนน้ำทันที'],
+  ['aquatome-oc-hai-trong-be-thuy-sinh-nhan-biet-va-cach-loai-bo', 'vi', /180 ml|quart|kosher/, 'pha không đặc hơn 1 phần thuốc tẩy với 19 phần nước.'],
+  ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', 'vi', /10–15% mỗi ngày|mỗi đợt 3–4 tiếng/, 'miễn là tổng số giờ không đổi'],
+  ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', 'id', /10–15% setiap hari/, 'Kadar silika bisa ditanyakan ke PDAM.'],
+  ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', 'th', /10–15% ทุกวัน/, 'ปลา กุ้ง และหอยส่วนใหญ่ไม่กินตะไคร่เขากวาง'],
+  ['aquatome-cho-ca-an-so-lan-luong-loai-thuc-an', 'vi', /Khi nước trên 28 °C thì trao đổi chất của cá chậm lại/, 'Với cá koi và cá vàng nuôi hồ ngoài trời, nhà sản xuất cho biết'],
+  ['aquatome-chon-va-trong-cay-thuy-sinh-cho-nguoi-moi', 'vi', /nước có ga làm chết động vật/, 'rửa cây thật kỹ trước khi trồng'],
+  ['aquariumbreeder-cyclops-profile-and-culture-guide', 'vi', /men, bột mì hoặc yến mạch|trứng bám vào nền/, 'Cho Cyclops ăn tảo lục hoặc bột tảo spirulina'],
+  ['aquariumbreeder-dry-start-method', 'vi', /8 – 12 bọt/, 'xem drop checker để chắc là CO2 đã về đúng mức'],
+  ['aquariumbreeder-how-to-remove-green-dust-algae-in-aquariums', 'vi', /0,8 g\/L|không vượt quá 0,07|theo mức nitrat 7/, 'đừng châm quá liều ghi trên chai'],
+  ['aquariumbreeder-how-to-set-up-a-brackish-water-aquarium', 'vi', /nhiều amoniac và nitrat|máy thổi luồng/, 'nước bể sẽ có nhiều amoniac và nitrit'],
+  ['aquariumbreeder-how-to-setup-an-easy-quarantine-tank', 'vi', /\(1:15\)/, '15 cốc nước với 1 cốc thuốc tẩy'],
+  ['aquariumbreeder-what-is-the-difference-between-crab-crayfish-lobster-and-dwarf-shrimp', 'vi', /kẹp tay thì không sao/, 'Kẹp ngón tay bạn là một chuyện'],
+  ['aquariumcoop-blogs-aquarium-top-10-pufferfish', 'vi', /Ấn Độ\) – Dichotomyctere|bộ ba thuốc|đô la/, 'Carinotetraodon travancoricus'],
+  ['youtube-_2gxiDRFPqU', 'vi', /không bao giờ chạm 30 cm|chỉ dâng thêm vài cm/, 'để nước không chạm miệng sump'],
+  ['youtube-_ByGYB5GtLo', 'vi', /cục sạc điện thoại cũ|USD/, 'Sạc điện thoại thường không phải loại 12 V.'],
+  ['youtube-cnQq4fywDzE', 'vi', /khi cá con ra đời thì cả cá cha/, 'khi cá con bắt đầu tự bơi thì cả cá cha lẫn cá mẹ đều đã ở bể khác'],
+  ['youtube-ZtRNkpEKYrE', 'vi', /thả vài con tép nhỏ vào trước|30 euro|Trong trường hợp này|khúc lũa này/, 'thì cũng phải chờ test nước xong'],
+  ['youtube-uiMAIK1diUs', 'vi', /30–40% nước|Ốc ăn chất thải/, 'Mấy tuần đầu thay nước lớn mỗi ngày'],
+  ['youtube-eVpPzjUQo-4', 'vi', /2 watt|kèm video/, 'Cách này không thật sự chính xác'],
+  ['youtube-mGmIvhtIM9k', 'vi', /chỉ nuôi được vài con|9–10 cm/, 'cũng chỉ đủ cho một con'],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'vi', /dạng không ion hóa vượt 1 mg|3,8 lít/, 'Amoniac càng độc khi pH càng cao và nước càng ấm'],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'id', /tak terionisasi melebihi 1 mg|3,8 liter/, 'makin beracun saat pH dan suhu air naik'],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', 'th', /ไม่แตกตัวเกิน 1 mg|3\.8 ลิตร/, 'แอมโมเนียยิ่งเป็นพิษเมื่อค่า pH และอุณหภูมิน้ำสูงขึ้น'],
+  ['aquariumcoop-blogs-aquarium-top-10-pufferfish', 'vi', /\b(?:115|455|75) ?(?:–\d+ )?lít|455–680/, 'cần ít nhất 450–700 lít nước'],
+  ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', 'id', /masing-masing 3–4 jam/, 'asalkan total jamnya tetap sama'],
+  ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', 'th', /ช่วงละ 3–4 ชั่วโมง/, 'ขอให้รวมชั่วโมงต่อวันเท่าเดิม'],
+  ['aquatome-nuoi-ca-trong-binh-chau-khong-loc-khong-sui-oxy-loai-nao-song-duoc-va-cach-cham', 'th', /38 ลิตร/, 'ฮีตเตอร์สำหรับตู้ 40 ลิตร'],
+  ['aquariumbreeder-how-to-setup-an-easy-quarantine-tank', 'vi', null, 'vừa qua một đợt bệnh nặng thì nên vứt luôn vật liệu lọc'],
+  ['youtube-_ByGYB5GtLo', 'vi', null, 'Rút adapter khỏi ổ điện trước khi cắt hay nối dây'],
+  ['youtube-mGmIvhtIM9k', 'vi', /<td>Cá chạch<\/td>|<strong>Cá chạch<\/strong>|Chạch hề/, 'Cá chạch loại nhỏ'],
+  ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', 'vi', /amoniac tự do trên 1 mg/, 'Test thấy có amoniac là thay nước ngay, đừng chờ lên tới con số nào.'],
+  ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', 'id', /tak terionisasi[^<\n]*1 mg|di atas 1 mg/, 'jangan tunggu sampai angka tertentu. Begitu terdeteksi, langsung ganti air.'],
+  ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', 'th', /ไม่แตกตัวเกิน 1/, 'ถ้าวัดเจอแอมโมเนียให้เปลี่ยนน้ำทันที'],
+  ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', 'ms', /tidak terion melebihi 1/, 'Jika ujian menunjukkan ammonia, tukar air dengan segera'],
+  ['youtube-Pfm2p0p8KFM', 'vi', /giọt mỗi giây/, 'Cá ngoi lên mặt nước đớp khí là CO2 đã quá nhiều: khóa CO2 lại ngay và sục khí cho bể.'],
+  ['aquariumcoop-blogs-aquarium-clown-loach', 'vi', null, 'Máy phát chỉ được chạy ngoài nhà, vì khí thải có khí CO rất độc.'],
+]
+test.each(RISKY)('a risky line: %s in %s', async (id, lang, gone, kept) => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/${lang}.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t.bodyFixed).toBe(true)
+  if (gone) expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).not.toMatch(gone)
+  expect(t.body?.replace(/<[^>]+>/g, '')).toContain(kept)
+})
+// A language written later is written from the facts saved for its guide.
+test.each([
+  ['aquatome-ngo-doc-amoni-va-nitrit-trong-be-ca-dau-hieu-va-cach-cuu-ca', /not a major concern/],
+  ['aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao', /about 70% of the water/],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', /change of about 10%/],
+  ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', /test for ammonia or/],
+  ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', /10-15% daily/],
+  ['aquatome-oc-hai-trong-be-thuy-sinh-nhan-biet-va-cach-loai-bo', /just over ¾ cup/],
+  ['aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua', /goes above 1 mg/],
+  ['aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly', /un-ionized ammonia above 1 mg/],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', /fry 1-2 days maximum/],
+  ['aquatome-chon-va-trong-cay-thuy-sinh-cho-nguoi-moi', /carbonated-water dips/],
+  ['aquatome-cho-ca-an-so-lan-luong-loai-thuc-an', /"Hikari says fish are most active/],
+  ['aquatome-reu-hai-trong-be-thuy-sinh-nhan-biet-tung-loai-reu-va-cach-diet', /periods of 3-4 hours/],
+  ['aquatome-nuoi-ca-trong-binh-chau-khong-loc-khong-sui-oxy-loai-nao-song-duoc-va-cach-cham', /treated water at least once a week\."/],
+] as const)('the saved facts of %s no longer hold its risky line', async (id, gone) => {
+  expect(await readFile(fileURLToPath(new URL(`../../../engine-state/topics/${id}.json`, import.meta.url)), 'utf8')).not.toMatch(gone)
+})
+test.each(['vi', 'id', 'ms', 'th'])('the fasting answers are a person\'s in %s, and the sudden-death fact names both its sources', async lang => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  expect((JSON.parse(await readFile(join(root, `content/guides/aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly/${lang}.json`), 'utf8')) as Translation).faqFixed).toBe(true)
+  const facts = (JSON.parse(await readFile(join(root, 'engine-state/topics/aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao.json'), 'utf8')) as { facts: { fact: string; source: number; also?: number[] }[] }).facts
+  expect(facts.find(f => f.fact.includes('test for nitrite and ammonia'))).toMatchObject({ source: 11, also: [0] })
+})
+test('the answer on killing snails with alum says a bucket of its own and a rinse; the fan guide shows no opened adapter', async () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const plants = JSON.parse(await readFile(join(root, 'content/guides/aquatome-chon-va-trong-cay-thuy-sinh-cho-nguoi-moi/vi.json'), 'utf8')) as Translation
+  const alum = plants.faq?.find(f => f.a.includes('phèn chua'))?.a
+  expect(alum).toContain('ngâm cây trong xô riêng')
+  expect(alum).toContain('rửa cây thật kỹ trước khi trồng')
+  expect(plants.faqFixed).toBe(true)
+  const off = 'https://commons.wikimedia.org/wiki/File:Steckernetzteil.JPG'
+  expect(await readFile(join(root, 'content/guides/youtube-_ByGYB5GtLo/entity.json'), 'utf8')).not.toContain(off)
+  expect((JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>)[off]?.guides).toEqual(['youtube-_ByGYB5GtLo'])
+})
+
+// The owner, 7 Nov 2026: "The mention of US med is so irrelevant here." Twelve live guides named a product the market
+// table calls hard to find here (Easy Green, Easy Carbo, Wonder Shell) only in passing, beside advice that stands without
+// it. Each sentence keeps its advice with the product gone, or the one shops here sell beside it (Seachem Excel, Seachem
+// Equilibrium), by hand on 18 Dec 2026, and the body and its FAQ are a person's (bodyFixed, faqFixed), so no
+// writer brings the product back. The source's own products in the same bodies went too (Easy Planter, Easy Fry, Easy
+// Shrimp and Snail Shells): a fixed body is never written again.
+const PRODUCTS_OUT: Record<string, { gone: string[]; said: string[] }> = {
+  'aquariumcoop-blogs-aquarium-angelfish-care-guide': { gone: ['Easy Green', 'Easy Fry'], said: ['vài lần châm phân nước tổng hợp là sống khỏe', 'Hikari First Bites hoặc Fluval Bug Bites'] },
+  'aquariumcoop-blogs-aquarium-daphnia-culturing-how-to-raise-daphnia': { gone: ['Wonder Shell'], said: ['Bổ sung khoáng cho nước cứng hơn và có thêm chất điện giải cũng giúp Daphnia rất nhiều.'] },
+  'aquariumcoop-blogs-aquarium-easy-aquarium-plants': { gone: ['Easy Green'], said: ['Bacopa không cần châm CO2 nhưng rất thích phân nước.'] },
+  'aquariumcoop-blogs-aquarium-nerite-snail-care': { gone: ['Wonder Shell', 'Easy Shrimp'], said: ['bổ sung khoáng, chẳng hạn Seachem Equilibrium', 'Thức ăn dành cho tép và ốc, loại có thêm canxi'] },
+  'aquariumcoop-blogs-aquarium-ph-gh-kh': { gone: ['Wonder Shell'], said: ['dùng khoáng bổ sung như Seachem Equilibrium'] },
+  'aquariumcoop-blogs-aquarium-top-10-betta-fish-plants-for-your-aquarium': { gone: ['Easy Green', 'Easy Planter'], said: ['một loại phân nước tổng hợp đầy đủ.', 'châm thêm phân nước tổng hợp', 'vật trang trí rỗng giả đá'] },
+  'aquariumbreeder-how-to-remove-red-algae-in-aquariums': { gone: ['Easy Carbo'], said: ['Flourish Excel là một biến thể (đồng phân) của glutaraldehyde'] },
+  'youtube-2cQKwuP8G8I': { gone: ['Easy Carbo'], said: ['carbon nước như Seachem Excel.', 'carbon nước như Seachem Excel thẳng lên chỗ rêu'] },
+  'youtube-5uUPuLt0j2s': { gone: ['Easy Carbo'], said: ['<strong>Châm carbon nước</strong> như Seachem Excel.'] },
+  'youtube-9w1aF7SgDsk': { gone: ['Easy Green', 'H2O Plants'], said: ['loại tất cả trong một dễ dùng'] },
+  'youtube-I_KBOUM1RXM': { gone: ['Easy Carbo'], said: ['giống hệt Seachem Excel.'] },
+  'youtube-YXhZnSTaUW0': { gone: ['EasyCarbo', 'Easy Life'], said: ['như Masterline Carbo hay Seachem Excel.'] },
+}
+test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice without the product, and stays a person\'s', (id, { gone, said }) => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation & { bodyFixed?: boolean; faqFixed?: boolean }
+  expect(t.bodyFixed).toBe(true)
+  if (t.faq?.length) expect(t.faqFixed).toBe(true)
+  const text = guideText(t)
+  expect(hardProducts('vi', text).map(p => p.name)).toEqual([])
+  for (const g of gone) expect(text).not.toContain(g)
+  for (const x of said) expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).toContain(x)
+})
+
+// The second half of that scan: the English text behind every open fish page, and the Indonesian, Thai and Malay guides. An
+// iodine bath for corals at "15 ppt", many times any coral dip, is mixed as its bottle says; a fish that wants cool water isn't
+// sent to "room temperature" with no figure beside it, a German room's 18 to 22 °C; and the Indonesian hot-weather guide gives
+// the degrees its source means ("the high 80s or low 90s °F"), as the Vietnamese one does.
+test.each([
+  ['clavularia-viridis', 'notes:aquariumbreeder', /(?:iodine|iốt|iodin|ไอโอดีน)[^.]{0,12}\(?15 ?ppt/],
+  ['fimbriaphyllia-divisa', 'notes:aquariumbreeder', /(?:iodine dip|iốt) \(15 ?ppt/],
+  ['corydoras-longipinnis', 'equipment:glaser', /garden ponds during summertime|Nhà nào có ao ngoài vườn/],
+  ...([['pethia-erythromycter', 'maintenance'], ['corydoras-longipinnis', 'waterConditions'], ['pseudobagrus-trilineatus', 'maintenance'], ['pseudolaguvia-muricata', 'maintenance'],
+    ['heterandria-formosa', 'waterConditions'], ['mimagoniates-barberi', 'waterConditions'], ['devario-annandalei', 'maintenance']] as const)
+    .map(([id, key]) => [id, `${key}:glaser`, /room temperature|nhiệt độ phòng|suhu ruang|อุณหภูมิห้อง/] as const),
+] as const)('%s: its part %s no longer gives advice that hurts here, in English and each language', (id, part, gone) => {
+  const dir = fileURLToPath(new URL(`../../../content/species/${id}/`, import.meta.url)), [key, source] = part.split(':')
+  const en = (JSON.parse(readFileSync(join(dir, 'entity.json'), 'utf8')) as { sections: { key: string; source: string; html: string; fixed?: boolean }[] }).sections.find(s => s.key === key && s.source === source)!
+  expect(en.fixed).toBe(true)
+  expect(en.html).not.toMatch(gone)
+  for (const lang of WRITTEN_LANGS.filter(l => existsSync(join(dir, `${l}.json`)))) {
+    const html = (JSON.parse(readFileSync(join(dir, `${lang}.json`), 'utf8')) as { sections: Record<string, string> }).sections[part]
+    if (html) expect(html, lang).not.toMatch(gone)
+  }
+})
+test('the Indonesian hot-weather guide gives the degrees its source means, as the Vietnamese one does', () => {
+  const read = (lang: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/aquatome-cham-soc-ca-canh-mua-he-va-mua-dong-mua-mua/${lang}.json`, import.meta.url)), 'utf8')) as Translation
+  const id = read('id')
+  expect(id.bodyFixed).toBe(true)
+  expect(id.body).not.toMatch(/32–37 °C|bagian (?:atas|bawah)|12–14 °C/)
+  expect(id.body).toMatch(/tahan di suhu sekitar 31–33 °C selama sehari atau lebih/)
+  expect(read('vi').body).toMatch(/khoảng 31 °C đến khoảng 33 °C trong một ngày hoặc lâu hơn/)
+})
+
+// Lines that could hurt a person (the chief of staff, 18 Dec 2026): a hospital that "can do nothing" for a stingray's sting, a
+// generator and a wood stove with no word on their fumes, boiling water poured into a plastic bottle, a CO2 cylinder's danger
+// waved away. The line is gone from the text, its summary and its answers.
+const PERSON = [
+  ['youtube--Rj-jBl65Mc', 'vi', /bệnh viện không làm được gì/, 'Bị đâm thì đi khám ngay, dù vết đâm trông nhẹ hay nặng.'],
+  ['youtube-Pfm2p0p8KFM', 'vi', /có người sợ bình nổ|dập lửa/, 'CO2 rò ra phòng kín có thể làm người trong phòng bị ngạt'],
+  ['youtube-Pfm2p0p8KFM', 'vi', /vẫn để trong nhà đun nấu/, 'Không khóa được thì ra khỏi phòng ngay'],
+  ['youtube-Pfm2p0p8KFM', 'vi', /<li>Mở van tổng\. Lúc này/, 'Vặn đóng núm tinh chỉnh rồi mới mở van tổng.'],
+  ['aquariumbreeder-all-about-power-outage-in-shrimp-and-fish-tanks', 'vi', /khí thải chứa carbon/, 'tuyệt đối không chạy máy trong nhà'],
+  ['aquariumcoop-blogs-aquarium-power-outage', 'vi', /propane|bếp củi/, 'Đừng đốt than, củi hay gas trong phòng kín'],
+  ['aquariumcoop-blogs-aquarium-power-outage', 'vi', /tầng hầm/, 'Chỉ chạy máy phát ngoài nhà'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'vi', /mượn máy phát điện\.(?! Máy phát chỉ)/, 'Máy phát chỉ được chạy ngoài nhà, vì khí thải có khí CO'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'id', /pinjam genset\.</, 'Jalankan genset hanya di luar rumah: asapnya mengandung gas CO'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'ms', /pinjam generator</, 'Jalankan generator di luar rumah sahaja: asapnya mengandungi gas CO'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'th', /ยืมเครื่องปั่นไฟ</, 'เครื่องปั่นไฟต้องเดินเครื่องนอกบ้านเท่านั้น เพราะไอเสียมีก๊าซ CO'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'vi', /đun nước bằng bếp ga/, 'Đừng rót nước sôi, vì chai nhựa sẽ mềm ra'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'id', /panaskan air di kompor gas/, 'Jangan memakai air mendidih'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'ms', /panaskan air di dapur gas/, 'Jangan guna air mendidih'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'th', /ต้มน้ำด้วยเตาแก๊ส/, 'อย่าใช้น้ำเดือด'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'vi', /cho nước nóng vào chai/, 'Muốn làm ấm thì rót nước ấm, đừng rót nước sôi'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'vi', /Máy phát điện hoặc|lọc đáy/, 'Máy phát điện (chỉ chạy ngoài nhà) hoặc'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'id', /Genset atau|undergravel/, 'Genset (hanya di luar rumah) atau'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'ms', /Generator atau|undergravel/, 'Generator (di luar rumah sahaja) atau'],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'th', /เครื่องปั่นไฟหรือ|กรองใต้พื้น/, 'อาจใช้เครื่องปั่นไฟที่ตั้งไว้นอกบ้าน'],
+  ['aquatome-su-co-may-bom-nuoc-keu-to-giat-cuc-nong-yeu-nhiem-dien-chay', 'vi', /GFCI|bằng máy phát nếu có\./, 'Máy phát chỉ được chạy ngoài nhà, vì khí thải có khí CO'],
+] as const
+test.each(PERSON)('a line that could hurt a person: %s in %s no longer says %s', async (id, lang, gone, kept) => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/${lang}.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t.bodyFixed).toBe(true)
+  expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).not.toMatch(gone)
+  expect(t.body?.replace(/<[^>]+>/g, '')).toContain(kept)
+})
+
+// An answer stands alone in search and in the chat, so it carries the warning itself.
+test.each([
+  ['youtube--Rj-jBl65Mc', 'vi', 'Bị gai cá đuối đâm vào tay', /^Đi khám ngay/],
+  ['aquatome-su-co-may-bom-nuoc-keu-to-giat-cuc-nong-yeu-nhiem-dien-chay', 'vi', 'Mất điện lâu', /máy phát phải đặt ngoài nhà/],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'id', 'Bolehkah pemanas', /berisi air hangat, bukan air mendidih/],
+  ['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'th', 'เทน้ำร้อนลงตู้', /ให้ใส่น้ำอุ่น ไม่ใช่น้ำเดือด/],
+] as const)('the answer carries its warning, and stays a person\'s: %s in %s, %s', async (id, lang, question, says) => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/${lang}.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t.faqFixed).toBe(true)
+  expect(t.faq?.find(f => f.q.startsWith(question))?.a).toMatch(says)
+})
+
+test('a stung reader\'s summary says to see a doctor, and a fire extinguisher isn\'t called an aquarium\'s cylinder', async () => {
+  const read = async <T>(file: string) => JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${file}`, import.meta.url)), 'utf8')) as T
+  expect((await read<Translation>('youtube--Rj-jBl65Mc/vi.json')).summary?.join('\n')).toContain('đi khám ngay')
+  const figures = (await read<GuideEntity>('youtube-Pfm2p0p8KFM/entity.json')).video?.figures ?? []
+  const captions = figures.map(f => f.photo?.caption ?? '').filter(c => c.includes('chữa cháy'))
+  expect(captions.length).toBe(1)
+  for (const c of captions) expect(c).toContain('Đây không phải bình cho bể thủy sinh')
+})
+
+// A language written later, or a redo, is written from the facts saved for the guide.
+test.each([
+  'aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao', 'aquatome-su-co-may-bom-nuoc-keu-to-giat-cuc-nong-yeu-nhiem-dien-chay',
+])('the saved facts of %s run a generator outdoors only', async id => {
+  const { facts } = JSON.parse(await readFile(fileURLToPath(new URL(`../../../engine-state/topics/${id}.json`, import.meta.url)), 'utf8')) as { facts: { fact: string }[] }
+  const run = facts.filter(f => /generator/i.test(f.fact))
+  expect(run.length).toBeGreaterThan(0)
+  for (const f of run) expect(f.fact).toMatch(/outdoors only/)
+  for (const f of facts.filter(f => /gas hob/.test(f.fact))) expect(f.fact).toMatch(/never to the boil/)
+  expect(facts.filter(f => /undergravel/.test(f.fact))).toEqual([])
+})
+
+// Guides that tied an American medicine to its dose (Ich-X, Maracyn). A product cut from a dose leaves a dose of nothing, so
+// these went by hand (the chief of staff, 18 Dec 2026): the source's text keeps what it says of the disease, the antibiotic
+// and the salt, and loses what was true of that medicine alone: its dose, its days, "safe with shrimp". What's sold here is
+// our labelled note, its words and sources the market table's. The note gives no figure: salt's and the pharmacy peroxide's
+// doses come from an article, not a label, and belong with their steps, on the guide the note links to.
+const TREATED: Record<string, { remedy: 'salt' | 'peroxide'; more: string; gone: string[]; said: string[] }> = {
+  'aquariumcoop-blogs-aquarium-fish-fungus': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['38 lít', '24 giờ', '5 ngày', 'trọn một tuần', 'malachite'],
+    said: ['những bệnh này phải trị bằng kháng sinh', 'dùng đủ liệu trình, kể cả khi triệu chứng có vẻ đã hết', '1 muỗng canh muối cho mỗi 11 lít nước', 'Tuyệt đối không được cho chúng tiếp xúc với muối'] },
+  'aquariumcoop-blogs-aquarium-aquarium-algae': { remedy: 'peroxide', more: 'tao-lam-vi-khuan-lam-cyanobacteria-dac-diem-va-cach-loai-bo',
+    gone: ['40 lít', 'một gói', 'thêm một đợt'],
+    said: ['gỡ tay càng nhiều BGA càng tốt, thay nước kèm hút nền, rồi trị bể bằng kháng sinh erythromycin.'] },
+  'youtube-RSG9M7lgzG8': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['38 lít', '24 giờ', '5 ngày', 'ngâm 7 ngày'],
+    said: ['làm theo hướng dẫn trên hộp thuốc', 'Dùng đủ liệu trình mới diệt hẳn được', 'Không an toàn với cây thủy sinh', 'cực kỳ nhạy với muối'] },
+  'youtube-wICf_0o6ys4': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['38 lít', 'không cho ăn', 'không cho cá ăn', 'Sau 7 ngày', 'không theo hướng dẫn', 'an toàn với cá'],
+    said: ['Vì vậy bạn phải xử lý cả hai', 'Gỡ hết vật liệu lọc hóa học', 'giữ nước đủ oxy', 'nó không an toàn với cây thủy sinh, ốc và một số loài khác'] },
+  'aquariumcoop-blogs-aquarium-quarantine-tank': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['40 lít', '7 ngày', 'không cho cá ăn', '3,8 lít', 'an toàn cho cá không vảy', 'bộ ba thuốc'],
+    said: ['Đừng tự cho cá nhịn ăn cả tuần, nhất là cá bột và cá yếu', 'muối không an toàn cho cây thủy sinh, ốc và một số loài cá'] },
+  'youtube-EO2WPrekSF8': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['38 lít', '76 lít', '5 ml', 'đủ liều', 'nửa liều', '5 ngày', 'ngày thứ', 'trị phòng', 'thay khoảng 1/3'],
+    said: ['Đây là lý do không nên ngưng thuốc ngay khi cá vừa hết đốm', '<td>Cá da trơn, chạch</td><td>Không dùng</td>'] },
+}
+test.each(Object.entries(TREATED))('treatment guides: %s gives no American medicine or its dose, and our note names what is sold here with its cautions', (id, { remedy, more, gone, said }) => {
+  const read = (file: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/${file}`, import.meta.url)), 'utf8'))
+  const t = read('vi.json') as Translation
+  expect(t.bodyFixed).toBe(true)
+  if (t.faq?.length) expect(t.faqFixed).toBe(true)
+  const html = t.localNote!.html, note = html.replace(/<[^>]+>/g, '')
+  // A video's pictures sit under its headings by their exact words, with captions of their own.
+  const video = id.startsWith('youtube-') ? (read('entity.json') as GuideEntity).video : undefined
+  const captions = (video?.figures ?? []).flatMap(f => [f.photo?.caption, ...f.moments.map(m => m.caption)])
+  for (const f of video?.figures ?? []) expect(t.body).toContain(`<h3>${f.heading}</h3>`)
+  expect(hardProducts('vi', [guideText(t), note, ...captions].join(' ')).map(p => p.name)).toEqual([])
+  for (const g of gone) expect(guideText(t), g).not.toContain(g)
+  for (const x of said) expect(t.body).toContain(x)
+  // Ours stays out of the source's text, and the note neither speaks for the source nor explains what's missing.
+  expect(t.body).not.toMatch(/theo nhãn|shop trong nước|Maracyn/iu)
+  expect(html.startsWith(`<p><strong>${AQUATOME_NOTE}</strong> `)).toBe(true)
+  expect(note.replace(AQUATOME_NOTE, '')).not.toMatch(/video|bài gốc|ở mỹ|ở việt nam|không bán|khó mua/iu)
+  // No figure: the one number is the peroxide's strength.
+  expect(note.replaceAll('3%', '')).not.toMatch(/\d/)
+  expect(html).toContain(`<a href="/vi/huong-dan/${more}/">`)
+  const r = REMEDIES.vi!.find(x => x.id === remedy)!
+  // An antibiotic's only label a reader is likely to meet here may be a person's.
+  if (/erythromycin/u.test(t.body!)) expect(note).toMatch(/thuốc dành cho cá.*đừng lấy thuốc của người rồi tự tính liều/u)
+  if (remedy === 'salt') {
+    expect(note).toContain(r.risks!)
+    expect(note).toMatch(/không vảy.*tép/u)
+    expect(note).toContain('Đừng dùng muối ăn, muối pha cho bể cá biển hay muối Epsom.')
+  } else {
+    expect(note).toContain('Chỉ dùng loại 3%')
+    expect(note).toContain('oxy già có thể làm bỏng mang')
+    for (const x of ['Rêu cảnh, hẹ nước (Vallisneria) và Bucep có thể bị nhũn lá', 'Chưa sửa nguyên nhân thì tảo lam vẫn có thể quay lại']) { expect(r.risks).toContain(x); expect(note).toContain(x) }
+    expect(note).toMatch(/hại cả cá và tép/u)
+  }
+  // Its sources: where the remedy comes from and who sells it, by the table, then the page on mixing medicines.
+  const urls = t.localNote!.refs.map(x => x.url)
+  // The salt guide's source has the figures and the overdose, the ich article the catfish and loaches.
+  for (const x of [...r.refs.slice(0, 2), ...r.lead.refs]) expect(urls).toContain(x.url)
+  const known = [...r.refs, ...r.lead.refs, ...r.uses.flatMap(u => u.refs ?? []), ...PRODUCTS.map(p => p.ingredient.ref)].map(x => x.url)
+  expect(urls.filter(u => !known.includes(u) && u !== 'https://www.aquariumcoop.com/blogs/aquarium/how-to-treat-sick-aquarium-fish')).toEqual([])
+})
+test('treatment guides: the ich video guide has a title that promises no dose, and keeps its address', () => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL('../../../content/guides/youtube-EO2WPrekSF8/vi.json', import.meta.url)), 'utf8')) as Translation
+  expect(t).toMatchObject({ name: 'Trị bệnh đốm trắng (Ich) cho cá: nhận biết đúng bệnh và lúc nào thuốc có tác dụng', nameFixed: true, slug: 'tri-benh-dom-trang-ich-cho-ca-nhan-biet-dung-va-lich-dung' })
+})
+
+// Fish, shrimp and crayfish of cool water told, for a European house, to do without a heater or to live at "room temperature
+// (18-22 °C)". A room here is far warmer: the degrees stay, the house goes, in English and every language (18 Dec 2026). A
+// guppy's heater, the same fault the other way round ("few homes are warm enough"), goes with them.
+const COOL_HOUSE: Record<string, string[]> = {
+  'beforeYouBuy:seriouslyfish': ['species/aphyocharax-anisitsi', 'species/danio-jaintianensis'],
+  'equipment:aquariumbreeder': ['species/cambarellus-diminutus', 'species/cambarus-bartonii'],
+  'equipment:sprucepets': ['species/poecilia-reticulata'],
+  'maintenance:glaser': ['species/ataeniobius-toweri', 'species/austrolebias-nigripinnis', 'species/channa-asiatica', 'species/chapalichthys-pardalis', 'species/hypostomus-ancistroides', 'species/rhodeus-amarus', 'species/sinobdella-sinensis', 'species/skiffia-multipunctata'],
+  'notes:seriouslyfish': ['species/aphyocharax-anisitsi', 'species/corydoras-nattereri'],
+  'quickFacts:glaser': ['species/cobitis-macrostigma', 'species/elassoma-evergladei', 'species/sinibotia-robusta'],
+  'reproduction:glaser': ['species/geophagus-brasiliensis'],
+  'waterConditions:aquariumbreeder': ['plants/dracaena-sanderiana', 'species/cambarellus-puer', 'species/cambarellus-texanus', 'species/procambarus-cubensis'],
+  'waterConditions:aquariumcoop': ['species/danio-margaritatus', 'species/tanichthys-albonubes'],
+  'waterConditions:glaser': ['species/acanthocobitis-rubidipinnis', 'species/badis-badis', 'species/botia-dario', 'species/caridina-mariae', 'species/corydoras-semiaquilus', 'species/dario-hysginon', 'species/devario-auropurpureus', 'species/devario-maetaengensis', 'species/gambusia-vittata', 'species/geophagus-brasiliensis', 'species/hypostomus-luteus', 'species/indostomus-paradoxus', 'species/nemacheilus-corica', 'species/oreichthys-crenuchoides', 'species/rhinogobius-zhoui', 'species/schistura-savona', 'species/yunnanilus-brevis'],
+  'waterConditions:seriouslyfish': ['species/badis-assamensis', 'species/badis-blosyrus', 'species/badis-corycaeus', 'species/badis-ferrarisi', 'species/badis-kyar', 'species/badis-pyema', 'species/badis-ruber', 'species/ctenops-nobilis', 'species/danio-jaintianensis', 'species/dario-dayingensis', 'species/dario-hysginon', 'species/dario-tigris', 'species/devario-acuticephala', 'species/oryzias-latipes', 'species/tanichthys-albonubes'],
+}
+const HOUSE = /[Rr]oom temperature|raised? (?:the temperature )?to 2\d|nâng nhiệt lên 2\d|well-insulated|unheated|unnecessary to heat|not normally need heating|As a general rule, you need a heater|Phần lớn trường hợp cần một cây sưởi|Secara umum(?:nya)?, (?:heater|pemanas) diperlukan|โดยทั่วไปต้องใช้ฮีตเตอร์|without (?:artificial )?heating|heater in home|no heater|unplug the heating|not require (?:a heater|(?:additional (?:aquarium )?)?heating)|not need additional heating|additional heating\.|extra aquarium heater|heater unnecessary|\(in living rooms\)|few homes|outside of spring|nhiệt độ phòng|cách nhiệt|không (?:cần |bật |có )?(?:máy )?sưởi|rút sưởi|không cần (?:thêm|dùng|lắp thêm) sưởi|không (?:dùng )?sưởi|ngoài mùa xuân|suhu (?:ruang|kamar|bilik)|tanpa (?:pemanas|heater)|tidak (?:membutuhkan|memerlukan|butuh) (?:heater|pemanas)|insulasi|bertebat|sedikit rumah|banyak rumah yang|musim semi|อุณหภูมิห้อง|ไม่(?:ต้อง)?ใช้ฮีตเตอร์|ไม่มีฮีตเตอร์|ไม่(?:จำเป็น)?ต้องใช้ฮีตเตอร์|ฮีตเตอร์: ไม่จำเป็นต้องใช้|เก็บความร้อน|บ้านไม่มาก|ฤดูใบไม้ผลิ/
+test.each(Object.entries(COOL_HOUSE).flatMap(([part, ids]) => ids.map(id => [id, part] as const)))('%s: its %s speaks of the water, not of a cool house', (id, part) => {
+  const dir = fileURLToPath(new URL(`../../../content/${id}/`, import.meta.url)), [key, source] = part.split(':')
+  const en = (JSON.parse(readFileSync(join(dir, 'entity.json'), 'utf8')) as { sections: { key: string; source: string; html: string; fixed?: boolean }[] }).sections.find(s => s.key === key && s.source === source)!
+  expect(en.fixed).toBe(true)
+  expect(en.html).not.toMatch(HOUSE)
+  for (const lang of WRITTEN_LANGS.filter(l => existsSync(join(dir, `${l}.json`)))) {
+    const html = (JSON.parse(readFileSync(join(dir, `${lang}.json`), 'utf8')) as { sections: Record<string, string> }).sections[part]
+    if (html) expect(html, lang).not.toMatch(HOUSE)
+  }
+})
+// The polka-dot goodeid's only words on temperature: the Vietnamese page had lost the sentence, and said just that it's easy.
+test('Chapalichthys pardalis: every language says cool water, hardly ever above 20 °C in the wild', () => {
+  const dir = fileURLToPath(new URL('../../../content/species/chapalichthys-pardalis/', import.meta.url))
+  for (const lang of WRITTEN_LANGS.filter(l => existsSync(join(dir, `${l}.json`)))) {
+    const html = (JSON.parse(readFileSync(join(dir, `${lang}.json`), 'utf8')) as { sections: Record<string, string> }).sections['maintenance:glaser']
+    if (html) expect(html, lang).toMatch(/20 ?°C/)
+  }
+})
+
+
+// Open guides where the engine's second reader found a figure that can't be right, two lines that contradict each other, or a
+// line broken off, mended from the guide's own source or its own table, or the figure taken out (18 Dec 2026). Each is kept (`bodyFixed`), so the other
+// faults recorded on the same guide went with it.
+const SECOND_READER: [id: string, gone: RegExp, kept: string][] = [
+  ['aquariumbreeder-how-to-set-up-a-caridina-shrimp-tank', /không còn nitrat|Cần thứ tự|dễ dung thứ/, 'nghĩa là amoniac và nitrit trong bể đã về 0'],
+  ['aquariumbreeder-how-to-set-up-a-crayfish-tank', /không được có nitrat|7,0 hoặc 8,0/, 'lúc này amoniac và nitrit phải về 0'],
+  ['aquariumbreeder-how-to-care-for-hammer-corals', /nước ngọt \(15 ?ppt\)|đẹp, lớn nhanh|turkey/, 'pha theo hướng dẫn trên chai'],
+  ['aquariumbreeder-light-co2-and-nutrients-why-aquarium-plants-struggle-to-grow', /1:10|\(GH\) thì chứa|một sơ đồ|Bước 5: Kiểm tra|Đọc thêm/, 'Bạn cần đo và theo dõi nitrat (NO3) và photpho (P)'],
+  ['sprucepets-common-fish-names-beginning-with-s-1378555', /từ 75 lít trở lên|đực chung với cái thì không sao/, 'nó cần bể rất rộng'],
+  ['aquariumbreeder-bloodworms-profile-life-cycle-and-culture-guide', /pH: 0 –|oxy càng nhiều càng tốt|giao tử/, 'pH: không quá 8,0'],
+  ['aquariumbreeder-blackworms-profile-and-culture-guide', /Trùng huyết làm giống|tầng hầm|turkey/, 'Giun đen sống làm giống ban đầu'],
+  ['aquariumbreeder-how-temperature-affects-sex-ration-of-red-cherry-shrimp', /đực\/cái giảm|51 – 50|rụng hết trứng|<h3>Vùng đỏ/, 'nhiệt độ càng tăng thì đàn con càng nghiêng về tép đực'],
+  ['aquariumbreeder-how-to-culture-daphnia-in-aquariums', /nuôi thêm con gì khác|vì vớt nhiều quá/, 'chỉ dùng cục chặn nặng của lọc mút và ống đẩy nước'],
+  ['aquariumbreeder-top-7-nano-aquarium-plants', /nhiệt độ nước 22 – 25°C|tiền cảnh và hậu cảnh là hợp|không chịu được bị vùi rễ/, 'hợp nhất là 18 – 22°C, và chỉ chịu được tới 25°C'],
+  ['aquariumbreeder-tank-lids-necessary-or-optional-pros-and-cons', /ngay cả khi…|Aquarium Breeder|emersed/, 'giữ được dáng vẻ ban đầu.'],
+  ['seriouslyfish-articles-cycling-an-aquarium', /độc hơn ở pH thấp|diễn đàn|Knowledge Base|chúng tôi/, 'pH càng cao thì phần amoniac độc'],
+  ['youtube-HwD_FoRC2Ig', /3 ngày|chờ thêm vài ngày/, 'khi đo thấy amoniac và nitrit đều về 0'],
+  ['youtube-cJLZq603RAY', /tách con đực khỏi các con cái/, 'nên vớt con cái ra để nó khỏi bị thương'],
+  ['youtube-c_ZRJG6WbLE', /50–70 con|bể 80 lít còn nhỏ/, 'Đàn càng đông thì bể phải càng rộng'],
+  ['youtube-nSfYE7PXUmY', /<td>28–29 °C<\/td>|ngày thứ 5 thì có thể thả/, 'hãy chờ đến khi đo thấy amoniac và nitrit đều về 0 rồi mới thả'],
+  ['youtube-swFoi1J7YTk', /úp (?:mặt|bể)|foot|đem trả lại/, 'đặt bể nằm ngửa, mặt trước hướng lên'],
+  ['youtube-KhxHJd5O7_4', /thành ba đoạn|170 lít|hai ngón tay|Chạm tay/, 'vì một tấm không đủ dài cho cả ba đoạn'],
+  ['youtube-qJAUu-YLvjQ', /phi 69|lỗ khoảng 2 cm|USD|quả sủi/i, 'lỗ phải nhỏ hơn hẳn đường kính ống'],
+  ['youtube-zHy4CtmnzeA', /1\/8 thìa cà phê nước|khoảng 6 mm trên|38 lít|USD|dưới khoảng 150 lít/, 'Một ít nước ấm (trên 38°C) để hòa men'],
+  ['youtube-lnOzt5QoSzY', /vặn ốp vào|trong video|theo sơ đồ hàn/, 'Bài này không kèm sơ đồ màu.'],
+]
+test.each(SECOND_READER)('second reader: %s no longer has the line it found wrong', async (id, gone, kept) => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t.bodyFixed).toBe(true)
+  expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).not.toMatch(gone)
+  expect(t.body).toContain(kept)
+})
+test('second reader: an answer mended by hand carries its mark, and a photo its section\'s new heading', async () => {
+  const read = async <T>(file: string) => JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${file}`, import.meta.url)), 'utf8')) as T
+  for (const id of ['youtube-HwD_FoRC2Ig', 'youtube-KhxHJd5O7_4', 'youtube-qJAUu-YLvjQ', 'youtube-swFoi1J7YTk', 'youtube-zHy4CtmnzeA']) expect((await read<Translation>(`${id}/vi.json`)).faqFixed, id).toBe(true)
+  const airlift = await read<GuideEntity>('youtube-qJAUu-YLvjQ/entity.json'), lift = await read<Translation>('youtube-qJAUu-YLvjQ/vi.json')
+  for (const f of airlift.video?.figures ?? []) expect(lift.body).toContain(`<h3>${f.heading}</h3>`)
+  const cycling = await read<GuideEntity>('seriouslyfish-articles-cycling-an-aquarium/entity.json'), cycle = await read<Translation>('seriouslyfish-articles-cycling-an-aquarium/vi.json')
+  expect(cycling.photos.some(p => p.section)).toBe(true)
+  for (const p of cycling.photos) if (p.section) expect(cycle.body).toContain(`<h3>${p.section.vi}</h3>`)
+})
+// The soda lifts KH by less than the "2–3 dKH" its source says (5 g in 100 litres is under 2), and the tank that must never go
+// under 2 dKH isn't the Caridina or discus tank that the guide's own table keeps there.
+test.each([
+  ['vi', /nâng KH thêm khoảng/, /Cho xong thì đo lại KH/, 'Ngoại lệ là tép Caridina và cá dĩa'],
+  ['id', /menaikkan KH sekitar/, /ukur lagi KH-nya/, 'Pengecualiannya udang Caridina dan discus'],
+  ['th', /เพิ่ม KH ได้ราว/, /วัด KH ซ้ำ/, 'ยกเว้นกุ้ง Caridina และปลาปอมปาดัวร์'],
+] as const)('the pH, GH and KH guide in %s promises no rise for its soda, and lets a soft-water tank be', async (lang, rise, again, except) => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/aquatome-ph-gh-kh-trong-be-ca-la-gi-do-va-chinh-the-nao/${lang}.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t).toMatchObject({ bodyFixed: true, faqFixed: true })
+  for (const text of [t.body, JSON.stringify(t.faq)]) {
+    expect(text).not.toMatch(rise)
+    expect(text).toMatch(again)
+  }
+  expect(t.body).toContain(except)
+})
+// Its Malay copy is still to be written, from the facts saved for it.
+test('the pH, GH and KH guide\'s saved facts promise no rise either, and let a soft-water tank be', async () => {
+  const facts = await readFile(fileURLToPath(new URL('../../../engine-state/topics/aquatome-ph-gh-kh-trong-be-ca-la-gi-do-va-chinh-the-nao.json', import.meta.url)), 'utf8')
+  expect(facts).not.toMatch(/raises KH by/)
+  expect(facts).toContain('Outside discus tanks and Caridina tanks on active substrate, do not let KH fall to 2 dKH or below')
+})

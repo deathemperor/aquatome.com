@@ -498,7 +498,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/25-perchlike-fishes/badis-badis-2/",
-      "html": "<p>Badis badis are undemanding as far as water values are concerned. They can be maintained well at room temperature, i.e. without additional heating. The temperature may lie in the range between 18 and 30°C, the fish are very adaptable in this respect. However, they live much longer at lower and fluctuating temperatures.</p>"
+      "html": "<p>Badis badis are undemanding as far as water values are concerned. The temperature may lie in the range between 18 and 30°C, the fish are very adaptable in this respect. However, they live much longer at lower and fluctuating temperatures.</p>",
+      "fixed": true
     },
     {
       "key": "diet",
