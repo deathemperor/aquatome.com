@@ -151,15 +151,17 @@ final class ScrollEndFlowTests: XCTestCase {
 
   func testAFlickNeverOutrunsAFishPagesBand() {
     let (app, log) = launchLoggingBands()
-    app.openTab("Khám phá")
-    let neon = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cá neon")).firstMatch
-    XCTAssertTrue(neon.waitForExistence(timeout: 10), "no Cá neon on Khám phá")
-    neon.tap()
-    let name = app.descendants(matching: .any)["v2-species"].staticTexts["Cá neon"].firstMatch
-    XCTAssertTrue(name.waitForExistence(timeout: 10), "the fish's page didn't open")
+    let name = openNeon(app)
     // Its photo runs under the bar: the band is all there once its first words, the photo's credit above the name, reach the
     // band's foot, so before the name does.
     bandKeepsUp(app, log, past: name.frame.minY - app.navigationBars.firstMatch.frame.maxY - 16, "a fish's page")
+  }
+
+  func testAFlickNeverOutrunsTheBandOfAFishWithNoPhoto() {
+    let (app, log) = launchLoggingBands(["-no-photo"])
+    _ = openNeon(app)
+    // Only its colour is under the bar: the band from the first point of scroll.
+    bandKeepsUp(app, log, past: 1, "a fish with no photo")
   }
 
   // iOS's big titles: the bar's band is there once iOS has folded the title, not 44 to 72 points of scroll later. Week Aqua
@@ -194,6 +196,17 @@ final class ScrollEndFlowTests: XCTestCase {
                            "-reset-fake-server", "-v2", "YES", "-log-bands", log.path] + more
     app.launch()
     return (app, log)
+  }
+
+  /// Cá neon's page, from Khám phá: its name.
+  private func openNeon(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+    app.openTab("Khám phá")
+    let neon = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cá neon")).firstMatch
+    XCTAssertTrue(neon.waitForExistence(timeout: 10), "no Cá neon on Khám phá", file: file, line: line)
+    neon.tap()
+    let name = app.descendants(matching: .any)["v2-species"].staticTexts["Cá neon"].firstMatch
+    XCTAssertTrue(name.waitForExistence(timeout: 10), "the fish's page didn't open", file: file, line: line)
+    return name
   }
 
   /// Flicked from its top, the page has its whole band and foot drawn in every frame in which it has scrolled more than `past`
