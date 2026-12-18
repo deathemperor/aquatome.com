@@ -9,6 +9,7 @@ screenshots (light, dark, the largest text) are checked against these before the
 - [App dashboard: Scoreboard, Fish ID, Content and engine](dashboard-details.md) (iOS)
 - [The photo grid](photo-grid.md) (iOS and web)
 - [Videos in a fish's album](album-videos.md) (iOS)
+- [Video posters: "Tất cả video" and a series' page](video-posters.md) (iOS)
 - [Hôm nay's new cards](today-cards.md) (iOS)
 - [The glossary term page](glossary.md) (iOS and web)
 - [Tank setup share picture](setup-share-card.md) (web)
