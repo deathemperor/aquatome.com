@@ -22,7 +22,13 @@ struct AquaTomeApp: App {
   @State private var loveEcology: LoveEcologyModel
   @State private var tab = Tab.handbook
   /// v2's tab in front (V2Root), kept here so a language picked while the app runs leaves it in front.
-  @State private var v2Tab = V2Tab.today
+  @State private var v2Tab: V2Tab = {
+    #if DEBUG
+    // UI tests (`-on-search`): open on the search tab, for a flow that starts from the handbook's list.
+    if ProcessInfo.processInfo.arguments.contains("-on-search") { return .search }
+    #endif
+    return .today
+  }()
   /// The language shown (AppLanguageNow): picked in the Tài khoản sheet, at once.
   @State private var language = AppLanguageNow.shared
   @State private var tanksPath = NavigationPath()
@@ -57,9 +63,6 @@ struct AquaTomeApp: App {
       WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {}
       try? FileManager.default.removeItem(at: TelemetryModel.file)
       try? FileManager.default.removeItem(at: ChatModel.file)
-    }
-    if ProcessInfo.processInfo.arguments.contains("-seed-old-look-preference") {
-      UserDefaults.standard.set(false, forKey: "v2")
     }
     TanksModel.prepareForTests(ProcessInfo.processInfo.arguments)
     // `-drop-kept-account`: the account kept on the phone is gone (unreadable after an update) while its token stays.

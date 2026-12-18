@@ -88,7 +88,7 @@ final class NativePageFlowTests: XCTestCase {
     reveal(app, tool)
     tool.tap()
     XCTAssertTrue(app.buttons["add-first"].waitForExistence(timeout: 5), "not the tanks tab")
-    app.openTab("Tìm")
+    app.openTab("Tìm kiếm")
     XCTAssertTrue(app.navigationBars["Nuôi cá neon trong bể nhỏ"].waitForExistence(timeout: 5), "the tool's web page was pushed on the Tìm tab")
   }
 
@@ -598,7 +598,7 @@ final class NativePageFlowTests: XCTestCase {
   private func launch(_ more: String...) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook"] + more
-    app.launchForFlow(.old)
+    app.launchForFlow(.search)
     return app
   }
 

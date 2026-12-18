@@ -100,7 +100,7 @@ final class VideoFlowTests: XCTestCase {
     XCTAssertTrue(app.webViews.staticTexts["play"].waitForExistence(timeout: 15), "not playing")
     app.openTab("Bể của tôi")
     wait(1)
-    app.openTab("Tìm")
+    app.openTab("Tìm kiếm")
     XCTAssertTrue(asked(app, "paused").waitForExistence(timeout: 5), "the video played on behind another tab")
   }
 
@@ -136,7 +136,7 @@ final class VideoFlowTests: XCTestCase {
     // Long enough for a player left to have come and started (5 s, then 2 s).
     wait(8)
     expectPlayers(app, "made 1 alive 0", "a player left to start off the screen")
-    app.openTab("Tìm")
+    app.openTab("Tìm kiếm")
     XCTAssertTrue(play.waitForExistence(timeout: 5), "no thumbnail to play again")
     XCTAssertEqual(app.webViews.count, 0, "a player in the page")
   }
@@ -258,7 +258,7 @@ final class VideoFlowTests: XCTestCase {
   private func launch(_ more: [String] = []) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-count-players"] + more
-    app.launchForFlow(.old)
+    app.launchForFlow(.search)
     return app
   }
 

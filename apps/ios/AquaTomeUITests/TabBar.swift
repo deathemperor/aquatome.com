@@ -24,6 +24,8 @@ extension XCUIApplication {
   func openTab(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
     closeAccount()
     let tab = tabBars.buttons[name]
+    // On iOS 26 the search tab folds the others into one button, which brings them back.
+    if !tab.waitForExistence(timeout: 5), tabBars.buttons.count > 0 { tabBars.buttons.firstMatch.tap() }
     XCTAssertTrue(tab.waitForExistence(timeout: 5), "no tab \(name)", file: file, line: line)
     tab.tap()
   }

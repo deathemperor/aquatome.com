@@ -69,7 +69,7 @@ struct HandbookView: View {
       .navigationTitle("Tìm")
       .profileButton()
       .navigationDestination(for: HandbookIndex.Item.self) { item in
-        if item.kind == .fish || item.kind == .plant { SpeciesPage(item: item) } else { PageView(item: item, url: handbook.url(item)) }
+        if item.kind == .fish || item.kind == .plant, !Self.fullPages { SpeciesPage(item: item) } else { PageView(item: item, url: handbook.url(item)) }
       }
       .navigationDestination(for: FullPage.self) { PageView(item: $0.item, url: handbook.url($0.item), at: $0.at) }
       .navigationDestination(for: Browse.self) { BrowseView(browse: $0) }
@@ -93,6 +93,18 @@ struct HandbookView: View {
       .refreshable { await handbook.load() }
     }
   }
+}
+
+private extension HandbookView {
+  /// UI tests (`-full-pages`): a fish or a plant opened here opens its full page (`FullPage`), which a reader reaches from a
+  /// part the fish's page can't draw.
+  static let fullPages: Bool = {
+    #if DEBUG
+    ProcessInfo.processInfo.arguments.contains("-full-pages")
+    #else
+    false
+    #endif
+  }()
 }
 
 /// Tìm opens with its title big at the left, as the other tabs (Design's spec-titles.md, 12 Nov). 27.2 shows the search
