@@ -2,7 +2,7 @@ import XCTest
 
 /// Screenshots of the handbook's pages, from top to bottom, for a pull request's before and after (docs/governance.md):
 /// kept with the run (`shot-…`), and put in the `ios-page-shots` artifact by apps/ios/scripts/shots.py. A fish, a plant,
-/// a guide, a video series and a kind of kit, in light, the fish and the kit in dark too, the fish's top at a large text
+/// a guide, a glossary term (light and dark), a video series and a kind of kit, in light, the fish and the kit in dark too, the fish's top at a large text
 /// size, and a guide's video playing in its page (the stand-in player); the fish-ID screen with its guesses, light and
 /// dark; the chat, empty, waiting and answered with one of each kind of block, light, dark and at the largest text; photos
 /// as stand-ins (`-fixed-pictures`). Also the Tài khoản sheet with the ways to sign in, in light and in
@@ -27,6 +27,8 @@ final class PageShotsFlowTests: XCTestCase {
   func testAFishInLargeText() { shoot("fish-large", "ca neon", "Cá neon", large: true, screens: 3) }
   func testAPlant() { shoot("plant-light", "rotala", "Rotala đỏ") }
   func testAGuide() { shoot("guide-light", "nuoi ca neon", "Nuôi cá neon trong bể nhỏ") }
+  func testAGlossaryTerm() { shoot("glossary-light", "dem ph", "Đệm pH", more: ["-glossary-related"]) }
+  func testAGlossaryTermInTheDark() { shoot("glossary-dark", "dem ph", "Đệm pH", dark: true, more: ["-glossary-related"]) }
   func testAVideoSeries() { shoot("series-light", "reu hai tu a", "Rêu hại từ A đến Z") }
   func testASearch() { shootSearch("search-light", more: ["-familiar", "5"]) }
   func testASearchInTheDark() { shootSearch("search-dark", dark: true, more: ["-familiar", "5"]) }
@@ -102,6 +104,7 @@ final class PageShotsFlowTests: XCTestCase {
   func testAnOwnersSection() { shootOwner("owner-section-light", section: "Calls and keys") }
   func testAnOwnersSectionInTheDark() { shootOwner("owner-section-dark", section: "Calls and keys", dark: true) }
   func testAnOwnersSectionInTheLargestText() { shootOwner("owner-section-largest", section: "Calls and keys", size: largest) }
+  func testTheOwnersReaders() { shootOwner("owner-readers-light", section: "Readers") }
   func testTheOwnersComments() { shootOwner("owner-comments-light", section: "Comments", shows: "owner-comment-filter") }
   func testTheOwnersCommentsInTheDark() { shootOwner("owner-comments-dark", section: "Comments", shows: "owner-comment-filter", dark: true) }
   func testTheOwnersCommentsInTheLargestText() { shootOwner("owner-comments-largest", section: "Comments", shows: "owner-comment-filter", size: largest) }
@@ -874,13 +877,19 @@ final class PageShotsFlowTests: XCTestCase {
       XCTAssertTrue(app.switches["owner-email"].waitForExistence(timeout: 10), "the bell's sheet didn't open")
     }
     let isOverview = section == nil && !bell && !needs
+    let isReaders = section == "Readers"
+    var reachedReadersCounting = false
     let overviewScroll = app.scrollViews["owner-overview-scroll"].firstMatch
     let onScreen: (() -> Bool)? = isOverview ? {
       overviewScroll.waitForExistence(timeout: 3) || app.buttons["owner-card-cost"].exists
         || app.buttons.matching(identifier: "owner-page").firstMatch.exists
-    } : needs ? { app.buttons["owner-need"].firstMatch.exists } : nil
+    } : needs ? { app.buttons["owner-need"].firstMatch.exists } : isReaders ? {
+      guard app.state == .runningForeground, app.navigationBars["Readers"].exists else { return false }
+      reachedReadersCounting = reachedReadersCounting || app.staticTexts["owner-readers-counting"].isHittable
+      return true
+    } : nil
     capture(app, name, dark: dark, large: size != nil || bell, screens: screens ?? (bell ? 1 : size != nil ? 30 : 16),
-            x: 0.025, staysOn: onScreen, swipe: isOverview || needs) {
+            x: 0.025, staysOn: onScreen, swipe: isOverview || needs || isReaders) {
       if isOverview && size == nil && fitCards {
         let cost = app.buttons["owner-card-cost"]
         let window = app.windows.firstMatch.frame
@@ -892,6 +901,7 @@ final class PageShotsFlowTests: XCTestCase {
       let last = app.buttons.matching(identifier: "owner-page").allElementsBoundByIndex.last
       XCTAssertEqual(last?.isHittable, true, "\(name) didn't reach the last page row")
     }
+    if isReaders { XCTAssertTrue(reachedReadersCounting, "\(name) didn't reach How it's counted") }
   }
 
   private func checkNeedsTitlesAtTheLargestText(_ app: XCUIApplication) {

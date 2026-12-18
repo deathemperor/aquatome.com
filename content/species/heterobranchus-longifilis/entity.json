@@ -703,7 +703,8 @@
       "key": "aquariumSize",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/heterobranchus-longifilis",
-      "html": "<p>Standard length: 150 cm SL. Aquarium base: 180 × 60 cm.</p><p>180 × 60 × 60 cm, about 650 litres, is the absolute minimum. Although the maximum recorded size is unlikely to be attained this fish will still grow very large in the aquarium and it may outgrow the tank suggested here so be prepared to upgrade if necessary.</p>"
+      "html": "<p>Standard length: 150 cm SL. Aquarium base: 180 × 60 cm.</p><p>One source gives 180 × 60 × 60 cm, about 650 litres, for this fish, recorded at up to 150 cm. Although the maximum recorded size is unlikely to be attained this fish will still grow very large in the aquarium and it may outgrow that tank, so be prepared to upgrade if necessary.</p>",
+      "fixed": true
     },
     {
       "key": "maintenance",

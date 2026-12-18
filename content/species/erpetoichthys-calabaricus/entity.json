@@ -229,7 +229,8 @@
       "key": "aquariumSize",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/erpetoichthys-calabaricus",
-      "html": "<p>Standard length: 90 cm SL.</p><p>Aquarium base: 150 × 60 cm. Volume: ~540 litres.</p><p>150 × 60 × 60 cm, ~540 litres, for an adult specimen.</p>"
+      "html": "<p>Standard length: 90 cm SL.</p><p>Aquarium base: 150 × 60 cm. Volume: ~540 litres.</p><p>One source gives a tank of 150 × 60 × 60 cm, ~540 litres, for an adult specimen, which reaches 90 cm.</p>",
+      "fixed": true
     },
     {
       "key": "maintenance",

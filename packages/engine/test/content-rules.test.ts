@@ -1046,3 +1046,86 @@ test('the count of measures is found only on a Seriously Fish line whose card ha
   expect(rule.check(page({ kind: 'species', fields: [{ field: 'sections.quickFacts:glaser', html: '<li>Độ khó: 7/8 (khó)</li>' }], card: [{ field: 'difficulty', source: 'seriouslyfish', value: 6 }] }), ctx)).toEqual([])
   expect(ratcheted([{ rule: 'sf-count', page: page({ kind: 'species' }), detail: 'x' }])).toHaveLength(1)
 })
+
+test('a tank under twice the adult the card shows is found in a fish page\'s text: the stock line held at zero, a size by its sides listed', () => {
+  const ctx: Ctx = { genera: new Set(), species: new Set() }
+  const at = (id: string, o: Partial<Page>) => RULES.find(r => r.id === id)!.check(page({ kind: 'species', card: [{ field: 'sizeCm', source: 'seriouslyfish', value: 130 }], ...o }), ctx)
+  const line = [{ field: 'sections.quickFacts:seriouslyfish', html: '<li>Độ khó: 6/8 (khó), vì cần bể dài ít nhất 2 m</li>' }]
+  const sides = [{ field: 'sections.aquariumSize:seriouslyfish', html: '<p>Bể tối thiểu 180 × 60 × 60 cm.</p>' }]
+  expect(at('tank-line', { fields: line })).toEqual(['quickFacts:seriouslyfish: for a fish of 130 cm'])
+  expect(at('tank-size', { fields: sides })).toEqual(['for a fish of 130 cm: "Bể tối thiểu 180 × 60 × 60 cm."'])
+  // Each rule finds its own, on fish pages whose card gives a length that the tank falls short of.
+  for (const [id, fields, other] of [['tank-line', line, sides], ['tank-size', sides, line]] as const) {
+    expect(at(id, { fields: [...other] }), id).toEqual([])
+    expect(at(id, { fields: [...fields], card: [{ field: 'sizeCm', source: 'seriouslyfish', value: 80 }] }), id).toEqual([])
+    expect(at(id, { fields: [...fields], card: [] }), id).toEqual([])
+    expect(at(id, { fields: [...fields], kind: 'breeds' }), id).toEqual([])
+  }
+  expect(ratcheted(['tank-line', 'tank-size'].map(rule => ({ rule, page: page({ kind: 'species' }), detail: 'x' }))).map(f => f.rule)).toEqual(['tank-line'])
+})
+
+test('a water\'s salinity in percent, several times the sea\'s, is listed, in each language; a share of seawater, a water change or a real percentage is not', () => {
+  const f = (lang: Page['lang'], html: string) => found(page({ lang, fields: [{ field: 'sections.reproduction:aquariumbreeder', html }] }), 'salinity-percent').length
+  // The pages' own lines, whose source typed "%" for "‰" (18 Dec 2026).
+  for (const html of [
+    '<li>Nhiệt độ nước giữ ở 29,0–29,5°C, độ mặn 34,0–35,0%.</li>',
+    '<p>Trong phòng thí nghiệm, tép chịu được độ mặn từ 0 đến 50%.</p>',
+    '<li>Tôm hùm đất đỏ trưởng thành sống được ở độ mặn dưới 15%.</li>',
+    '<p>Có thể dùng nước ngọt hoặc nước lợ (khoảng 5–10%).</p>',
+    '<p>Người ta thả ấu trùng vào tám mức độ mặn (0, 5, 10, 15, 20, 25, 30 và 35%).</p>',
+  ]) expect(f('vi', html), html).toBe(1)
+  expect(f('id', '<li>Suhu air dan salinitas dijaga pada 29,0–29,5 °C dan 34,0–35,0%.</li>')).toBe(1)
+  expect(f('ms', '<p>Kemasinan air dikekalkan pada 34.0–35.0%.</p>')).toBe(1)
+  expect(f('th', '<li>รักษาอุณหภูมิน้ำและความเค็มไว้ที่ 29.0–29.5 °C และ 34.0–35.0%</li>')).toBe(1)
+  for (const html of [
+    '<p>Nên pha thêm muối biển để đạt độ mặn khoảng 10–20% nước biển.</p>',
+    '<p>Ở độ mặn 8 ppt (khoảng 25% nước biển) tôm ngừng lớn.</p>',
+    '<p>Ốc không chết con nào khi độ mặn bị hạ gần 50%.</p>',
+    '<p>Cá sống trong nước có độ mặn 14,4% (nước biển trung bình khoảng 3,5%).</p>',
+    '<p>Tinh trùng sống tốt nhất ở độ mặn 0,9%.</p>',
+    '<p>Giữ độ mặn ổn định. Mỗi tuần thay 20% nước.</p>',
+    '<p>Có vi sinh vật chịu được độ mặn cao hơn, nên muối không phải lúc nào cũng trị dứt 100%.</p>',
+    '<ul><li>Loại nước: nước ngọt/nước lợ</li><li>Độ ẩm: 70–90%</li></ul>',
+  ]) expect(f('vi', html), html).toBe(0)
+  expect(f('id', '<p>Tambahkan garam laut sampai salinitas 10–20 % dari air laut.</p>')).toBe(0)
+  expect(f('th', '<p>เติมเกลือทะเลให้มีความเค็มประมาณ 10-20 % ของน้ำทะเล</p>')).toBe(0)
+})
+
+test('water set out for mosquitoes to lay in is listed, in each language; larvae as food, and a tub with no mosquitoes, are not', () => {
+  const f = (lang: Page['lang'], html: string) => found(page({ lang, fields: [{ field: 'body', html }] }), 'mosquito-water').length
+  // The four guides' own lines, cut on 18 Dec 2026.
+  for (const html of [
+    '<p>Bạn đặt một xô khoảng 20 lít nước đã khử clo ở ngoài trời và chờ muỗi đến đẻ trứng.</p>',
+    '<p>Gần như ngày nào bạn cũng có thể vớt được lăng quăng (ấu trùng muỗi) từ bất kỳ vũng nước tù nào. Thường chỉ cần để một cái xô cũ đầy nước ngoài trời.</p>',
+    '<p>Nên cho ăn giun đen, và cả lăng quăng (để một xô nước nhỏ ngoài trời vào mùa ấm là có).</p>',
+    '<p>Đặt riêng một xô nước 20 lít không cá ngoài trời rồi vớt lăng quăng cho cá trong bể ăn cũng là một cách.</p>',
+  ]) expect(f('vi', html), html).toBe(1)
+  expect(f('id', '<p>Taruh ember berisi air di luar, lalu ambil jentik nyamuknya.</p>')).toBe(1)
+  expect(f('ms', '<p>Letak baldi berisi air di luar rumah dan tunggu nyamuk bertelur.</p>')).toBe(1)
+  expect(f('th', '<p>วางถังน้ำไว้กลางแจ้ง แล้วรอให้ยุงมาวางไข่</p>')).toBe(1)
+  for (const html of [
+    '<p>Cá ăn giun đen, lăng quăng và artemia.</p>',
+    '<p>Daphnia nuôi được ngoài trời trong một bể dư hoặc một cái xô. Bạn nên đậy kín.</p>',
+    '<p>Đặt xô nước ngoài trời cho bay clo.</p><p>Cá bảy màu ăn lăng quăng.</p>',
+  ]) expect(f('vi', html), html).toBe(0)
+})
+
+test('a part whose water reaches well past the card\'s is listed with both figures, and never holds a cycle', () => {
+  const rule = RULES.find(r => r.id === 'water-off-card')!, ctx: Ctx = { genera: new Set(), species: new Set() }
+  const card: Page['card'] = [{ field: 'tempC', source: 'seriouslyfish', value: { min: 18, max: 24 } }, { field: 'tempC', source: 'glaser', value: { min: 18, max: 28 } }, { field: 'ph', source: 'seriouslyfish', value: { min: 6, max: 7 } }, { field: 'ph', source: 'glaser', value: 7.5 }]
+  const at = (html: string, o: Partial<Page> = {}) => rule.check(page({ kind: 'species', card, fields: [{ field: 'sections.waterConditions:glaser', html }], ...o }), ctx)
+  expect(at('<p>Nhiệt độ 18–28 °C, pH 7,5.</p>')).toEqual(['waterConditions:glaser: °C 18–28, the card 18–24', 'waterConditions:glaser: pH 7.5, the card 6–7'])
+  // The card's own source, a page of another kind, a part that states no figure, and the quick facts, which drop the line.
+  expect(at('<p>Nhiệt độ 18–24 °C.</p>', { fields: [{ field: 'sections.waterConditions:seriouslyfish', html: '<p>Nhiệt độ 18–24 °C.</p>' }] })).toEqual([])
+  expect(at('<p>Nhiệt độ 18–28 °C.</p>', { kind: 'breeds' })).toEqual([])
+  expect(at('<p>Nước ấm.</p>')).toEqual([])
+  expect(at('<p>Nhiệt độ 18–28 °C.</p>', { offPage: ['sections.waterConditions:glaser'] })).toEqual([])
+  expect(at('', { fields: [{ field: 'sections.quickFacts:glaser', html: '<li>Nhiệt độ: 18–28 °C</li>' }] })).toEqual([])
+  // Inside the card's, or a degree past it: the sources only round differently.
+  const near = (value: { min: number; max: number }) => at(`<p>Nhiệt độ ${value.min}–${value.max} °C.</p>`, { card: [card[0]!, { field: 'tempC', source: 'glaser', value }] })
+  expect([near({ min: 20, max: 22 }), near({ min: 17, max: 25 })]).toEqual([[], []])
+  // Two degrees past an end, or clear of the card's altogether, as the page's note has it.
+  expect(near({ min: 20, max: 26 })).toEqual(['waterConditions:glaser: °C 20–26, the card 18–24'])
+  expect(near({ min: 25.5, max: 25.5 })).toEqual(['waterConditions:glaser: °C 25.5–25.5, the card 18–24'])
+  expect(ratcheted([{ rule: 'water-off-card', page: page({ kind: 'species' }), detail: 'x' }])).toEqual([])
+})

@@ -297,6 +297,8 @@ Debug builds, so they don't see it.
 
 The handbook flows check mixed searches in Tìm. Each kind shows up to three matches, with videos counted separately from written guides. “Xem tất cả” selects that kind and returns to its chip and first result, including long lists at the largest text size. A kind’s full list still loads a page at a time.
 
+The glossary flows verify that related terms in `Xem thêm` show their published meanings (wrapping up to two lines at standard sizes and unwrapped at accessibility sizes, omitting generic labels when a definition is absent) and push their native pages.
+
 `ios.yml` runs the UI flows in two tiers:
 
 The guide-top flows cover a guide's category cover on Hôm nay, Khám phá, lists, and read-next rows, and its title and single page menu when it has no lead photo.

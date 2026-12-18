@@ -71,6 +71,8 @@ export function toMarkdown(html: string): string | null {
     const v = el.getAttribute(a)
     if (v && !/^(mailto:|data:)/.test(v)) el.setAttribute(a, new URL(v, base).href)
   }
+  // The blurred ground under a thumbnail shown whole: the same photo again, hidden from readers (GalleryStrip.astro).
+  for (const img of main.querySelectorAll('img[aria-hidden="true"]')) img.remove()
   // Decorative thumbnails inside text links add empty `![](...)` noise; image-only links (galleries) stay untouched.
   for (const img of main.querySelectorAll('a img[alt=""]')) {
     if (img.closest('a')?.text.trim()) img.remove()

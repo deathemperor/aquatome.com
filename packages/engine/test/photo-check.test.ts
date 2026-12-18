@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, open, readFile, writeFile, type FileHandle } from 'node
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
-import { expect, test, vi } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
 import { LlmError } from '../src/claude'
 import { SpeciesSchema } from '@aq/schema'
 import { rankGallery } from '../src/gallery'
@@ -26,6 +26,8 @@ const name = (u: string) => u.split('/').pop()!.replace('.webp', '')
 type Page = { kind?: 'species' | 'plants' | 'breeds'; id: string; sci?: string; vi?: object; photos?: string[]; gallery?: string[]; extra?: object }
 async function root(pages: Page[], guides: Record<string, object> = {}) {
   const r = await mkdtemp(join(tmpdir(), 'aq-pc-'))
+  vi.stubEnv('AQ_PUT_BACK_ENTRIES', join(r, 'private-put-back'))
+  onTestFinished(() => { vi.unstubAllEnvs() })
   await mkdir(join(r, 'engine-state'))
   await mkdir(join(r, 'docs/review'), { recursive: true })
   await mkdir(join(r, 'content/gallery'), { recursive: true })
@@ -169,8 +171,12 @@ test('the kind record names only a photo this run put on the list, keeps what it
     return look(...a)
   }
   atVerdicts.hook = async () => {
+    // A subject verdict can release the public dead-fish gate. Its page edit and durable rejection precede it.
+    expect((await json(r, 'content/species/aaa-fish/entity.json')).photos.map((p: { url: string }) => p.url)).toEqual([url('a-1')])
+    const saved = await json(r, 'engine-state/_photo-rejected.json')
+    expect(saved[url('named')]).toBeDefined()
     beforeVerdicts = await open(kindsFile, 'r')
-    await writeFile(listFile, JSON.stringify({ ...(await json(r, 'engine-state/_photo-rejected.json')), [url('late')]: 'people: a person in it', [url('elsewhere')]: 'watermark: a logo' }))
+    await writeFile(listFile, JSON.stringify({ ...saved, [url('late')]: 'people: a person in it', [url('elsewhere')]: 'watermark: a logo' }))
   }
   try {
     await checkPagePhotos(r, d, { limit: 10, today: '2026-11-20' })

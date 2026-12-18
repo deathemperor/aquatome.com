@@ -16,7 +16,7 @@ import { ABOUT } from './planting'
 import { lastKept, logReviews, type Review } from './review-log'
 import { sanitizeHtml } from './sanitize'
 import type { VideoMeta } from './youtube'
-import { VI_STYLE as STYLE } from './phrases'
+import { VI_STYLE as STYLE, wordNotes } from './phrases'
 import { TANK_RULE, withTanks } from './round'
 import { WikimediaRefused } from './wikimedia-rest'
 import { withoutRefused } from './refused-sources'
@@ -154,13 +154,16 @@ const REVIEW_SCHEMA = { type: 'object', required: ['score', 'notes'], properties
 const GROUNDED = `Below are FACTS gathered about a fish species (facts; figures, its data card; missing, the card's figures no source gives) and a Vietnamese PAGE written from them. Score 0–1 how well the PAGE sticks to the FACTS: 1.0 = every claim, number, place, name and recommendation is supported by the facts (saying a "missing" figure is not published is supported); 0.75 = small unsupported generalities; below 0.75 = an invented number, place, name, care advice or claim, care carried over from related species, or a fact turned around. A figure converted to metric is that figure (${TANK_RULE.en}).
 notes: up to 10 unsupported or wrong claims (in English), quoting the phrase. Empty if none.`
 
-/** Write, review, and write once more with the reviewer's notes when the page is under the bar or has any: the better-reviewed one is kept. */
-export async function reviewed<W>(write: (notes?: string[]) => Promise<W>, check: (w: W) => Promise<Review>, before?: string[]) {
+/**
+ * Write, review, and write once more with the reviewer's notes, and the draft's own slips (phrases.ts wordNotes), when the page
+ * is under the bar or has any: the better-reviewed one is kept.
+ */
+export async function reviewed<W extends { sections: { html: string }[] }>(write: (notes?: string[]) => Promise<W>, check: (w: W) => Promise<Review>, before?: string[]) {
   let w = await write(before)
   let review = await check(w)
   const tries = [review]
   if (review.score < QUALITY_THRESHOLD || review.notes.length) {
-    const again = await write(review.notes)
+    const again = await write([...review.notes, ...wordNotes(w.sections.map(s => s.html).join('\n'))])
     const r = await check(again)
     tries.push(r)
     if (r.score > review.score) { w = again; review = r }

@@ -2403,12 +2403,12 @@ test('the engine cycle and both video jobs keep unpublished work wherever they g
 // every run's tests failed on them. Here `pnpm` stands in for the migration (`engine photo-privacy --write`: "legacy"
 // becomes "migrated" in engine-state, or it fails) and for the sweep, each call noted in order with the checks, which fail
 // while an old record is left, as the privacy test does.
-function migrating(c: ReturnType<typeof clone>, fails = false) {
+function migrating(c: ReturnType<typeof clone>, fails = false, sweepFails = false) {
   c.sh(`cat > "$HOME/bin/pnpm" <<'EOF'
 #!/bin/sh
 case "$2" in
   photo-privacy) echo migrate >> "$HOME/order"; ${fails ? 'exit 1' : `perl -pi -e 's/legacy/migrated/g' engine-state/*.json`} ;;
-  sweep) echo sweep >> "$HOME/order" ;;
+  sweep) echo sweep >> "$HOME/order"; ${sweepFails ? 'exit 1' : ':'} ;;
 esac
 exit 0
 EOF`)
@@ -2482,6 +2482,77 @@ test('a migration that fails publishes nothing, and the work is kept for the nex
   expect(c.onMain('content/b.json')).toBe('photos')
   expect(c.onMain('engine-state/_photo-watermarks.json')).toBe('migrated')
   expect(c.branches()).toEqual([])
+}, slow(60_000))
+
+// The sweep can stop halfway, with a photo off one page and a cleared one not yet back on another (last-photo.ts): what it
+// wrote goes nowhere, and the run's own commit waits for a sweep that finishes. The scripts' own lines run here.
+const brokenSweep = 'pnpm() { [ "$2" = sweep ] || { command pnpm "$@"; return; }; echo half > content/half.json; return 1; }'
+const notedSweep = 'pnpm() { [ "$2" != sweep ] || echo "${AQ_PHOTO_PRE_REBASE-unset}" > "$HOME/rebased-from"; command pnpm "$@"; }'
+const enginePush = script('engine-cycle.sh').match(/\npush\(\) \{\n[\s\S]*?\n\}/)![0]
+
+test("a merge sweep that stops halfway publishes nothing: the run's own commit is kept, and the next run sweeps and publishes it", () => {
+  const c = clone()
+  migrating(c)
+  c.sh(work)
+  const before = c.sh('git rev-parse HEAD')
+  c.elsewhere('content/c.json', 'sf')
+  const log = c.cycle(`${privacy}; ${brokenSweep}; ${enginePush}; PART=photos; push || echo "NOT PUBLISHED"`)
+  expect(log).toContain('LOG sweep: failed, so nothing is published')
+  expect(log).toContain('NOT PUBLISHED')
+  expect(c.onMain('content/b.json')).toBe('')
+  const [kept] = c.branches()
+  expect(kept).toMatch(/^kept\/photos\//)
+  expect(c.sh(`git rev-parse ${kept}`)).toBe(before)
+
+  c.sh('git fetch -q origin && git reset -q --hard origin/main && git clean -fdq content')
+  expect(c.cycle(`${privacy}; ${notedSweep}; publish_kept photos`)).toContain('LOG published kept/photos/')
+  expect(c.sh('cat "$HOME/rebased-from"')).toBe(before)
+  expect(c.onMain('content/b.json')).toBe('photos')
+  expect(c.onMain('content/half.json')).toBe('')
+  expect(c.branches()).toEqual([])
+}, slow(60_000))
+
+// Held work is dropped after HELD_DAYS, and this work has failed no test: it stays kept, as work its photo records held
+// back does, and each run that leaves it ends as a failed one.
+test('kept work whose sweep never finishes stays kept as it was, however many runs try, and each run reports it', () => {
+  const c = clone()
+  migrating(c)
+  c.sh(work)
+  const before = c.sh('git rev-parse HEAD')
+  c.sh('git branch kept/photos/20261218T000000 && git reset -q --hard origin/main')
+  c.elsewhere('site-code.mjs', 'updated code')
+  for (let run = 0; run < 4; run++) {
+    const log = c.cycle(`${privacy}; ${brokenSweep}; publish_kept photos; echo "FAULT \${FAULT:-}"`)
+    expect(log).toContain("FAULT kept/photos/20261218T000000 isn't published: the sweep did not finish and commit, and it stays kept")
+    expect(c.branches()).toEqual(['kept/photos/20261218T000000'])
+    expect(c.sh('git rev-parse kept/photos/20261218T000000')).toBe(before)
+    expect(c.onMain('content/b.json')).toBe('')
+    c.sh('git clean -fdq content')
+  }
+  expect(c.cycle(`${privacy}; publish_kept photos; echo "FAULT \${FAULT:-}"`)).toContain('LOG published kept/photos/')
+  expect(c.onMain('content/b.json')).toBe('photos')
+}, slow(60_000))
+
+test.each([
+  ['the content', 'engine-cycle.sh', /^if \[ -n "\$SWEEP_FAILED" \].*$/m, work],
+  ['the records', 'engine-cycle.sh', /^ {2}if \[ -n "\$\(git status --porcelain -- engine-state docs\/review\)" \][\s\S]*?^ {2}\[ -z "\$SWEEP_FAILED" \] \|\| exit 1$/m, 'mkdir -p engine-state docs/review && echo tried > engine-state/b.json && touch docs/review/a.md'],
+  ["a video run's", 'video-cycle.sh', /^if \[ -n "\$SWEEP_FAILED" \].*$/m, work],
+] as const)("%s of a run whose first sweep stops halfway are kept, not published", (_, file, guard, change) => {
+  const c = clone()
+  migrating(c)
+  c.sh(change)
+  const first = /^SWEEP_FAILED=\nAQ_PHOTO_PRE_REBASE= pnpm engine sweep .*$/m.exec(script(file))?.[0]
+  const stop = guard.exec(script(file))?.[0]
+  expect(first).toBeDefined()
+  expect(stop).toBeDefined()
+  const run = (sweep: string) => c.cycle(`${privacy}; ${sweep}; push() { git push -q origin HEAD:main; }; code=0; (PART=photos; ${first}\n${stop}\npush) || code=$?; echo "code=$code"`)
+  const log = run(brokenSweep)
+  expect(log).toContain('LOG sweep: failed, so nothing is published')
+  expect(log).toContain('LOG the sweep failed: this run\'s work is kept on kept/')
+  expect(log).toContain('code=1')
+  expect(c.onMain('content/b.json') + c.onMain('engine-state/b.json')).toBe('')
+  expect(c.branches()).toHaveLength(1)
+  expect(c.branches()[0]).toMatch(/^kept\/(photos|videos)\//)
 }, slow(60_000))
 
 // engine-cycle.sh's finish, on its own: a fault the run went on past fails the run when it ends, and on the Mac goes to

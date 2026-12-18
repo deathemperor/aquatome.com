@@ -204,13 +204,15 @@
       "key": "waterConditions",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/dario-hysginon",
-      "html": "<ul><li>Temperature: 20–24°C</li><li>pH: 6.5–7.5</li><li>Hardness: 1–5 dGH</li></ul><p>Temperature: It is subject to seasonal temperature fluctuations in nature and is comfortable within the range 15–25°C with even greater extremes being tolerated for short periods. In many countries/well-insulated homes it can therefore be maintained without artificial heating year-round.</p><p>Higher temperatures are known to stimulate spawning activity meaning a heater will be required if you want to breed the fish outside of spring and summer months though. Set it to around 20–24°C for long-term care and breeding.</p><p>pH: Prefers neutral to alkaline water with a value between 6.5–7.5.</p><p>Hardness: The water in northern Myanmar is typically soft despite the relatively high pH so aim for somewhere within the range 1–5 dGH.</p>"
+      "html": "<ul><li>Temperature: 20–24°C</li><li>pH: 6.5–7.5</li><li>Hardness: 1–5 dGH</li></ul><p>Temperature: It is subject to seasonal temperature fluctuations in nature and is comfortable within the range 15–25°C with even greater extremes being tolerated for short periods.</p><p>Higher temperatures are known to stimulate spawning activity meaning a heater will be required if you want to breed the fish while the water is cool. Set it to around 20–24°C for long-term care and breeding.</p><p>pH: Prefers neutral to alkaline water with a value between 6.5–7.5.</p><p>Hardness: The water in northern Myanmar is typically soft despite the relatively high pH so aim for somewhere within the range 1–5 dGH.</p>",
+      "fixed": true
     },
     {
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/25-perchlike-fishes/25a-perchlike-fishes-1-labyrinth-fishes/dario_hysginon_2__en/",
-      "html": "<p>These tiny jewels can be kept in an unheated aquarium (if the tank is placed in a living room); temperatures in the range of 16–25°C are best.</p>"
+      "html": "<p>For these tiny jewels, temperatures in the range of 16–25°C are best.</p>",
+      "fixed": true
     },
     {
       "key": "diet",
