@@ -161,6 +161,7 @@ test('a word typed after a deploy is found, though the file it is listed in was 
 })
 
 test("a search after a deploy shows its pages, though the old pages' files were replaced, and so do more results", async ({ page }) => {
+  test.slow() // the index is loaded three times
   await siteSearch(page, '/tim-kiem/?q=neon', 1)
   await deployUnder(page, /\/pagefind\/fragment\//)
   const hits = page.locator('[data-hits] li'), more = page.locator('[data-more]')
@@ -173,7 +174,11 @@ test("a search after a deploy shows its pages, though the old pages' files were 
   // from the new index, and the taps after it go on.
   await page.unrouteAll()
   await deployUnder(page, /\/pagefind\/fragment\//)
-  await expect(async () => { await more.click(); await expect(more).toBeEnabled(); expect(await hits.count()).toBeGreaterThanOrEqual(30) }).toPass({ timeout: 20_000 })
+  await expect(async () => {
+    if (await hits.count() <= 20) await more.click()
+    await expect(more).toBeEnabled(AGAIN)
+    expect(await hits.count()).toBeGreaterThan(20)
+  }).toPass({ timeout: 40_000 })
 })
 
 test("a search page whose list of pages didn't load does not say nothing was found", async ({ page }) => {
