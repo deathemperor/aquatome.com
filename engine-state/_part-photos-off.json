@@ -388,6 +388,12 @@
       "youtube-rWaSv_jw6Rs"
     ]
   },
+  "https://commons.wikimedia.org/wiki/File:Steckernetzteil.JPG": {
+    "why": "an opened mains adapter, on a guide that joins a 12 V fan to a shut one (18 Dec)",
+    "guides": [
+      "youtube-_ByGYB5GtLo"
+    ]
+  },
   "https://commons.wikimedia.org/wiki/File:Staurgyne_repens-1-veda_aquarium-bengaluru-India.jpg": {
     "why": "doesn't show what its part says (Curation's ceiling-light look, the chief of staff's rulings, 21 Nov)",
     "guides": [
@@ -712,10 +718,19 @@
       "youtube-OCqPnXpxHTU"
     ]
   },
-  "https://commons.wikimedia.org/wiki/File:Steckernetzteil.JPG": {
-    "why": "an opened mains adapter, on a guide that joins a 12 V fan to a shut one (18 Dec)",
+  "https://media.aquatome.com/video/LU_y6OK2qK0/at315-hd.webp": {
+    "why": "a light's bare mains cord, on a guide whose wiring steps were taken off (18 Dec)",
     "guides": [
-      "youtube-_ByGYB5GtLo"
+      "youtube-LU_y6OK2qK0"
+    ],
+    "seconds": [
+      315
+    ]
+  },
+  "https://commons.wikimedia.org/wiki/File:Wall_almost_finished_to_hold_electric_wires.jpg": {
+    "why": "a wall's bare cables, on a guide whose step of moving them was taken off (18 Dec)",
+    "guides": [
+      "youtube-9TtB817u8eE"
     ]
   }
 }

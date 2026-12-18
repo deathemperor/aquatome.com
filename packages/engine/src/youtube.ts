@@ -606,7 +606,9 @@ export async function videoGuides(deps: VideoDeps, opts: { playlists?: string[];
         body: prev.vi?.bodyFixed ? prev.vi.body : sanitizeHtml(d.body), ...plainParts(prev.vi?.bodyFixed && prev.vi.summary?.length ? prev.vi.summary : d.summary, prev.vi?.faqFixed ? prev.vi.faq ?? [] : d.faq),
         ...(m.chapters.length && d.chapters.length === m.chapters.length ? { chapters: d.chapters.map(c => c.trim()) } : {}),
         // A guide held out of the chat (video-hold.ts) stays held while its new version is under the bar.
-        quality: { score, indexable: score >= QUALITY_THRESHOLD, bySource: { youtube: score }, ...(held && score < QUALITY_THRESHOLD ? { chat: false as const } : {}) },
+        // The score is the new draft's. A body fixed by hand stays, so its guide keeps its own: a draft that is thrown away
+        // could take the guide out of search (the chief of staff, 18 Dec 2026), or let one held out of the chat back in.
+        quality: prev.vi?.bodyFixed && prev.vi.quality ? prev.vi.quality : { score, indexable: score >= QUALITY_THRESHOLD, bySource: { youtube: score }, ...(held && score < QUALITY_THRESHOLD ? { chat: false as const } : {}) },
         ...(prev.vi?.cover ? { cover: prev.vi.cover } : {}),
         // A note for local readers isn't the video's: a new version of the guide keeps it.
         ...(prev.vi?.localNote ? { localNote: prev.vi.localNote } : {}),
@@ -617,7 +619,7 @@ export async function videoGuides(deps: VideoDeps, opts: { playlists?: string[];
       await mkdir(dir, { recursive: true })
       await writeJson(join(dir, 'entity.json'), entity)
       await writeJson(join(dir, 'vi.json'), vi)
-      if (held && score >= QUALITY_THRESHOLD) await setHold(contentRoot, id, false) // its other languages too
+      if (held && score >= QUALITY_THRESHOLD && !prev.vi?.bodyFixed) await setHold(contentRoot, id, false) // its other languages too
       await inTurn(() => appendChangelog(contentRoot, [{ date: now, kind: 'guide', id, source: 'youtube', action: prev.entity ? 'updated' : 'new' }]))
       await logReviews(root, 'video-guide', { id: `guides/${id}`, lang: 'vi' }, tries, kept, { now: deps.now() })
       await set(vid, { status: 'processed', entityIds: [id] })

@@ -174,8 +174,14 @@ test("the chief of staff's fish and plant names stay, each guarded, the old name
     return FISH_NAMES.some(r => renamings(r).some(({ was }) => old(was).test(words)))
   }
   expect(files.filter(holdsOld)).toEqual([])
-  // The passages a person found read as they said (names.ts KIND_PASSAGES).
-  for (const r of KIND_PASSAGES) expect(readFileSync(join(content, r.page, 'vi.json'), 'utf8').normalize('NFC'), r.page).not.toContain(JSON.stringify(r.was).slice(1, -1))
+  // The passages a person found read as they said (names.ts KIND_PASSAGES), on the page and in a fish's summary above its text.
+  // A row whose page is gone fails here; a fish may have no summary.
+  for (const r of KIND_PASSAGES) {
+    const summary = r.page.replace(/^species\/(.*)$/, 'summaries/$1.json')
+    for (const f of [`${r.page}/vi.json`, ...(summary !== r.page && existsSync(join(content, summary)) ? [summary] : [])]) {
+      expect(readFileSync(join(content, f), 'utf8').normalize('NFC'), f).not.toContain(JSON.stringify(r.was).slice(1, -1))
+    }
+  }
 })
 
 // The naming rule's caption check (the chief of staff, 17 Nov): a caption is also its picture's alt text everywhere on the
@@ -1920,6 +1926,28 @@ test.each([
     expect(entity).not.toContain(file)
     expect(list[file]?.guides).toEqual([id])
   }
+})
+
+// The same day, the other two open guides that had a reader work on mains power: a flood light over a tank (cut an extension
+// cord, strip it, join it to the light) and a tank set into a wall (move a wall socket and its cable). Right or not, no
+// mains wiring of ours is on the site. The rest of each guide stays.
+test.each([
+  { id: 'youtube-LU_y6OK2qK0', says: 'Nhờ thợ điện làm phần 220 V, theo sơ đồ in trên đèn.', off: 'https://media.aquatome.com/video/LU_y6OK2qK0/at315-hd.webp' },
+  { id: 'youtube-9TtB817u8eE', says: 'Có dây điện hay ổ cắm nằm trong chỗ định cắt thì nhờ thợ điện dời, xong rồi mới cắt tường.', off: 'https://commons.wikimedia.org/wiki/File:Wall_almost_finished_to_hold_electric_wires.jpg' },
+])('$id leaves mains power to an electrician, and keeps the rest of its build', async ({ id, says, off }) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const dir = join(root, 'content/guides', id)
+  const t = JSON.parse(await readFile(join(dir, 'vi.json'), 'utf8')) as Translation
+  const said = [t.name, t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a]), t.cover].join('\n')
+  expect(said).not.toMatch(/đấu (?:dây|nối|điện|vào|thêm)|cắt (?:bỏ )?(?:đầu ổ cắm|phích|dây nối dài|một sợi dây nối dài)|tuốt|lõi dây|co nhiệt|tháo mặt ổ cắm|nhổ ghim|rồi (?:mới )?dời (?:dây|ổ cắm)|luồn dây điện|USD/i)
+  expect(said).toContain(says)
+  expect(said).toContain('Trước khi thò tay vào nước, luôn rút phích cắm.')
+  if (id === 'youtube-9TtB817u8eE') expect(t.body).toContain('Ngắt cầu dao phần tường đó trước khi gỡ hay cắt thạch cao.')
+  expect((t.body ?? '').match(/<h3>/g)?.length).toBeGreaterThanOrEqual(7)
+  expect([t.bodyFixed, t.faqFixed, t.nameFixed]).toEqual([true, true, true])
+  expect(await readFile(join(dir, 'entity.json'), 'utf8')).not.toContain(off)
+  const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>
+  expect(list[off]?.guides).toEqual([id])
 })
 
 // The chief of staff, 16 Nov 2026: no email address in any file under content/, in any field, a page's text or a video's
