@@ -329,6 +329,17 @@ describe('plants, guides, glossary, equipment, discovery', () => {
     const aka = page('/cay/ray-nana/').dom.querySelector('h1')!.getAttribute('data-aka')!.split(', ')
     expect(aka.slice(0, 2)).toEqual(['Anubias barteri var. nana', 'Anubias nana'])
   })
+  // "độ pH", typed, opened on a guide to keeping bettas. (scripts/search-rank.ts reads a page's names from its `aka`.)
+  test('every term page gives the search the names it shows: its other names, its English one, its Latin one', () => {
+    const terms = readdirSync(join(DIST, 'thuat-ngu'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => page(`/thuat-ngu/${d.name}/`).dom)
+    expect(terms.length).toBeGreaterThan(1)
+    for (const dom of terms) {
+      const en = dom.querySelector('main p.en')!, name = dom.querySelector('h1')!.text.trim()
+      const shown = [...en.querySelectorAll('span').map(s => s.text), ...(dom.querySelector('main p.aka')?.text.replace(/^.*?: /, '').split(', ') ?? [])]
+      expect(en.getAttribute('data-pagefind-meta')).toBe('aka[data-aka]')
+      for (const n of shown) if (n !== name) expect(`, ${en.getAttribute('data-aka')},`, `${name}: ${n}`).toContain(`, ${n},`)
+    }
+  })
   test('guide page credits its source and links glossary terms', () => {
     const { html, dom } = page('/huong-dan/setup-be-thuy-sinh-dau-tien/')
     expect(html).toContain('2Hr Aquarist')
