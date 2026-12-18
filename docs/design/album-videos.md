@@ -45,29 +45,42 @@ Spec for adding approved YouTube clips and AquaTome silent loops into a species'
 
 ## 4. Full-screen gallery viewer (`GalleryViewer`)
 
-Tapping any photo or video in either the fish strip or the album grid opens that exact item in the existing full-screen `GalleryViewer` (dark canvas `#000000`, slide counter `i / n`, top-leading circular close button `✕`).
+Tapping any photo or video in either the fish strip or the album grid opens that exact item in the existing full-screen `GalleryViewer`.
 
-- **YouTube clip slide:**
-  - Opens on the approved `16:9` poster frame with a prominent centred **Play** button (`58 pt` dark glass circle), duration pill, video title, channel name, and a pill action button **`Xem trên YouTube ↗`**.
-  - Tapping **Play** starts the embedded `PagePlayer` directly inside that slide.
-  - **Playback failure:** Keep the poster visible, show an inline plain message (`"Không mở được video này."`), and keep **`Xem trên YouTube ↗`** active so the keeper can still watch it externally.
-  - **Offline:** Show the cached/saved poster; if the keeper taps Play while offline, keep the poster and display an unavailable-offline message without crashing or showing a blank WebView.
-- **AquaTome loop slide:**
-  - Plays **muted on repeat** automatically while its slide is the active slide, with a **Pause** button (`pause.fill`) placed **beside Close (`✕`)** in the top bar (swapping to **Play** when paused).
+![A video's slide in the viewer: as it opens, tapped, loading, playing, failed, refused, at AX5, a loop, and the phone turned](img/album-video-slides.webp)
+
+**This board replaces frames 3 and 4 of the first one.** They drew a clock, `✕` at the top left and the counter at the top. The viewer has none of that, as the owner chose on 11 Nov (`PhotoViewer.swift`): black in light and dark, no clock, `✕` at the top right, and the counter and the strip only after a tap. A video's slide keeps it so.
+
+- **YouTube clip slide (step one), as it opens:**
+  - The approved `16:9` poster, the screen's full width and centred in its height, with a centred **Play** (`58 pt` dark circle) and the duration. A poster that isn't on the phone and can't be fetched leaves its place in the app's own dark fill, Play still on it.
+  - Under it, always: the video's title (up to 2 lines at L, whole at AX sizes), `Aquarium Co-op · YouTube` (the channel; with no channel, `YouTube`), and the pill **`Xem trên YouTube ↗`**. They stand on the black, over no picture, so they need no tap, and the photos' credit line at the foot isn't shown on this slide.
+  - A tap on the black shows and hides the counter (`10/11 · 9 ảnh · 2 video`) and the strip at the foot, as on a photo. In the strip a video's thumbnail is its poster with a small play mark. There is no pinch or double-tap zoom on a poster.
+- **Play tapped:**
+  - Play and the duration go; the poster stays with a large white spinner, and YouTube's player takes its exact place only once it says it's playing (`PagePlayer.playing`), so YouTube's own thumbnail never shows.
+  - **While it plays:** nothing of ours lies over the player. `✕`, the title, the channel and `Xem trên YouTube ↗` stay where they were; pause, time and captions are YouTube's own controls.
+  - A drag that starts on the player is the player's (its time bar), so it neither turns the page nor pulls the viewer down. The black around it does both.
+  - When it has played to its end, the poster and Play come back. Play starts it again.
+  - No `Toàn màn hình` here: the viewer already is. **Turned sideways**, the player is the largest `16:9` that fits inside the safe area with `✕` and its margins (`68 pt` on each side) clear of it. The words and the YouTube link give way to it, and while it plays a tap brings nothing over it. Not playing, a tap shows them over the foot on the photos' dark fade.
+- **It didn't come, or there's no network** (`PagePlayer.failed`; one state, since the player can't tell them apart): the poster and Play again, and under the poster, above the title, the page player's own sentence in `Color.warning`: **`Không mở được video. Kiểm tra mạng rồi thử lại.`** Play tries again, and `Xem trên YouTube ↗` still works. Sideways, the sentence shows over the foot with the other words, without a tap.
+- **YouTube won't play it in an app** (`PagePlayer.refused`): under the poster, in the secondary colour, **`Video này chỉ xem được trên YouTube.`** The disc turns from Play to `arrow.up.right`, as a tap now leaves the app, and `Xem trên YouTube ↗` turns solid white. Both open the video there.
+- **One player at a time:** the viewer has a `PagePlayer` of its own, and a video playing in the page under it pauses as the viewer opens.
+- **AX1–AX5:** the poster moves up to just under `✕`, and the poster and its words scroll together, with the counter and the strip last in the same scroll, always shown. Nothing lies over the words. Pulling down closes the viewer only from the scroll's top.
+- **AquaTome loop slide (step two):**
+  - Plays **muted on repeat** automatically while its slide is the active slide, with a **Pause** button (`pause.fill`) just **left of Close (`✕`)** at the top right, the same circle, `8 pt` apart (swapping to **Play** when paused). No badge over the picture.
   - Below the frame, show the full Creative Commons attribution required by `LoopSchema` (`packages/schema/src/curation.ts`, `docs/curation.md`): **`loop.title`** (when present), **`loop.author`**, clickable licence text linked to **`loop.licenceUrl`** (e.g. `CC BY 3.0 ↗`), `"Cắt từ video gốc"` (noting the cut/loop modification required by CC BY / BY-SA), and clickable **`Nguồn ↗`** linked to **`loop.source`**.
   - **Reduce Motion enabled:** Do **not** autoplay. Open paused on the loop's poster still with a centred **Play** button; tapping Play starts muted repeat, and tapping Pause stops it.
 - **Gestures, stop rules, and accessibility:**
   - Photo slides keep all existing pinch-to-zoom, double-tap, and swipe gestures unchanged.
   - Leaving a video or loop slide (swiping to an adjacent slide) or closing the viewer **immediately stops playback** and frees the player.
   - Closing the viewer restores accessibility focus to the exact strip or grid tile that opened it.
-  - **VoiceOver:** Every video tile announces item kind (`Video YouTube` or `Video lặp`), title/channel or author, and duration when known (e.g. *"Video YouTube, Cardinal Tetras: What I Learned, Aquarium Co-op, 5 phút 33 giây"*).
+  - **VoiceOver:** Every video tile announces item kind (`Video YouTube` or `Video lặp`), title/channel or author, and duration when known (e.g. *"Video YouTube, Cardinal Tetras: What I Learned, Aquarium Co-op, 5 phút 33 giây"*). In the viewer, Play reads `Phát video: <title>`, the spinner `Đang tải video` (new), the pill `Xem trên YouTube: <title>` as a link, and a video's thumbnail in the strip `Video 10 trên 11` (new). The failure and refused sentences are announced as they appear, and VoiceOver stays on the disc.
 
 ## 5. Parity checklist and required pictures
 
-A PR implementing videos in a fish's album attaches a `## Parity` comparison against `img/album-videos.webp` on **iPhone 13 Pro Max** (iOS 27.2) and **iPhone 17** (iOS 26.5):
+A PR implementing videos in a fish's album attaches a `## Parity` comparison against `img/album-videos.webp` (its frames 1, 2 and 5) and `img/album-video-slides.webp` on **iPhone 13 Pro Max** (iOS 27.2) and **iPhone 17** (iOS 26.5):
 
 - **Mixed fish strip (5 photos + 1 video, and 9 photos + 2 videos):** Video in last preview slot before `Xem tất cả`, play/repeat mark, duration, credit under poster, separate counts (`N ảnh · M video`) — Light L, Dark L.
 - **Album grid:** Fish photos first, `Video` section (16:9 YouTube + source-ratio loop) below fish photos and above `Ảnh bạn đọc` — Light L, Dark L, Light AX5 (1-column Video stack).
-- **YouTube full-screen slide:** Poster + Play + title/channel + `Xem trên YouTube`; active embedded playback; error / offline fallback keeping poster.
-- **Loop full-screen slide:** Muted repeat with Pause beside `✕` and licence credit; **Reduce Motion** still frame with Play button.
+- **YouTube full-screen slide**, against `img/album-video-slides.webp`: as it opens, tapped, loading, playing, playing sideways, failed (with the network off), refused, and the failure at AX5.
+- **Loop full-screen slide** (step two), against the same board: muted repeat with Pause left of `✕` and licence credit; **Reduce Motion** still frame with Play button.
 - **Edge counts:** Photos-only species (no Video heading or video count); video-only species (0 photos + 1 video still shows preview); close viewer restores focus and stops playback.
