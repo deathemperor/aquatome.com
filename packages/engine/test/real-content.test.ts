@@ -633,7 +633,13 @@ test('no guide on the site has a step on mains power, in any language', async ()
   const content = fileURLToPath(new URL('../../../content', import.meta.url))
   const pages = (await loadPages(content, LANGS)).filter(p => p.kind === 'guides')
   const held = (p: { id: string; lang: string }) => !!(JSON.parse(readFileSync(join(content, 'guides', p.id, `${p.lang}.json`), 'utf8')) as { held?: unknown }).held
-  const open = pages.filter(p => !held(p))
+  // A guide held off the site may have one, but for those mended by hand on 19 Dec, whose own words must not be taken for a step.
+  const mended = new Set([
+    'M9PjxgM38FM', 'mccSmIuItEY', 'HlXrfMjRcQI', 'L8tiOsI7dyk', 'MCLyq24fzNM', '8qCMy4BnnDI', 'a_eNAJHUHpw', '37GntJo93ec', 'Pc-uoB80jyk',
+    'WGrLKaTbst4', 'XfF2QNpEFPE', 'cfBKt5dc_IQ', 'tWu-EMSl6vU', 'mB3je2t-Bo8', '3OYP0CMIcf0', 'C1nL0JhS3oo', 'N3uNPHmKkjc', 'NnedKiWs71U',
+    'PGgJNhjbXNg', 'UUEH_Ewta2U', 'UkkP80wMn_s', 'ahKKqSGy0Mw', 'eVTVg6NeTjM', 'lM3-zxjaako', 'nhYS0j1dtbM', 'fXiFGMTtUyk',
+  ].map(id => `youtube-${id}`))
+  const open = pages.filter(p => !held(p) || mended.has(p.id))
   for (const lang of LANGS) expect(open.some(p => p.lang === lang), lang).toBe(true)
   // How to clean a filter and its impeller is the maker's manual's, and stays on the site.
   for (const lang of ['vi', 'id', 'th']) expect(open.some(p => p.lang === lang && p.id === 'aquatome-ve-sinh-loc-be-ca-dung-cach-de-khong-mat-vi-sinh'), lang).toBe(true)

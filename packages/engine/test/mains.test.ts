@@ -241,3 +241,71 @@ test.each([
 ] as const)('not a step on mains power, in %s: %s', (lang, line) => {
   expect(mainsSteps(line, lang)).toEqual([])
 })
+
+// What the first finder missed on the guides cut on 18 and 19 Dec 2026: a mains device opened to mend it, altered, or used as no maker
+// means it, and a lamp's cord swapped, pinned or run into a wall. Each guide's own sentence, as it stood before its cut.
+test.each([
+  ['aquariumbreeder-uv-sterilizer-in-aquarium', 'vi', 'Bộ phận nào hỏng thì tháo đèn ra cẩn thận, lấy bộ phận hỏng hoặc hết hạn ra thay.'],
+  ['aquariumcoop-blogs-aquarium-aquarium-air-pump', 'vi', 'Nếu máy không nặng lắm, bạn có thể treo máy lên bằng chính dây điện để máy không chạm hay rung vào vật gì.'],
+  ['our air-pump guide', 'vi', 'Mở được vỏ máy thì mở ra.'],
+  ['our air-pump guide', 'vi', 'Treo máy bằng chính dây điện của nó.'],
+  ['our air-pump guide', 'id', 'Buka casingnya kalau bisa.'],
+  ['our air-pump guide', 'id', 'Untuk meredamnya, beri alas peredam, letakkan pompa di permukaan yang kokoh, gantung pompa pada kabelnya, atau bersihkan batu aerasi yang tersumbat.'],
+  ['our air-pump guide', 'th', 'เทน้ำออก ถ้าเปิดฝาเครื่องได้ให้เปิดด้วย'],
+  ['our air-pump guide', 'th', 'แขวนปั๊มไว้ด้วยสายไฟ หรือล้างหัวทรายที่อุดตัน'],
+  ['loachesonline-articles-my-clown-loach-aquarium', 'vi', 'Biến áp đã được thay sang loại dùng cho điện 110V.'],
+  ['loachesonline-articles-my-clown-loach-aquarium', 'vi', 'Vỏ đèn được cải tạo lại để chứa một dây đèn LED xanh kiểu đèn cây thông Noel.'],
+  ['loachesonline-articles-water-movement-in-the-loach-aquarium', 'vi', 'Tiếp theo, anh gỡ tấm điều chỉnh lưu lượng và khoét rộng lỗ trên vỏ trong để nước đi thẳng vào cánh quạt.'],
+  ['youtube-M9PjxgM38FM', 'vi', 'Dây xám nhìn lộ, đổi sang dây đen thì đèn và giá hòa vào nền tối phía sau, hy vọng là sẽ khó thấy.'],
+  ['youtube-mccSmIuItEY', 'vi', 'Thay dây xám bằng dây đen và dán băng keo dọc khung cho gọn.'],
+  ['youtube-HlXrfMjRcQI', 'vi', 'Thay dây điện xám bằng dây đen và cho dây chạy gọn dọc theo khung.'],
+  ['youtube-XX61L_oweGg', 'vi', 'Đèn được buộc chặt vào giá, dây đi xuống luồn vào tường, và bể bên dưới hoàn toàn thoáng.'],
+  ['youtube-hN27R9bp18M', 'vi', 'Ngâm cả lọc vào một xô nước, hoặc nhúng thẳng vào bể.'],
+  ['youtube-n5s8Cu59-NM', 'vi', 'Máy khoan và mũi khoan dẹt (spade bit) để khoan lỗ cho ống đi qua vỏ tủ.'],
+  ['youtube-n5s8Cu59-NM', 'vi', 'Tháo cửa ngăn đá ra để hơi lạnh lưu thông khắp tủ.'],
+  ['youtube--kWRT3X_uPE', 'vi', 'Đui thường bằng nhựa nên gọt bớt bằng cưa hoặc giấy nhám khá dễ.'],
+  ['youtube-1pUtynNgoYc', 'vi', 'Tự làm sưởi ngoài bể bằng ống PVC: bản gắn lọc và bản treo thành'],
+  ['youtube-AdOl8K9Ri4Q', 'vi', 'Một sưởi inline tự chế.'],
+  ['youtube-eskNUAK22GY', 'vi', 'Nếu không đủ tiền mua Hydor thì vẫn có thể tự làm sưởi inline.'],
+  ['youtube-hFkdex-4ASk', 'vi', 'Máy sủi yếu thì có người khuyên tháo ra thay linh kiện bên trong.'],
+  ['youtube-nzNkqajWZ3s', 'vi', 'Nên giấu nó vào khoang sau bể, cho máy chìm trong nước và treo bằng chính dây điện của máy.'],
+  ['youtube-m72wqXnyMsM', 'vi', 'Bắt đèn vào tay ngang, dán hoặc ghim dây dọc theo khung cho gọn.'],
+] as const)('the old text of %s is found, in %s: %s', (_id, lang, line) => {
+  expect(mainsSteps(line, lang)).toEqual([line])
+})
+
+test.each([
+  // Our own words on the guides that were cut: the electrician line's two forms, a battery's, a drill's, and those to an earlier reader.
+  ['vi', 'Chỗ nào phải đấu điện 220 V thì nhờ thợ điện làm.'],
+  ['vi', 'Đèn trên giá chạy điện 220 V: nhờ thợ điện làm phần 220 V theo sơ đồ in trên máy, và rút phích trước khi thò tay vào nước.'],
+  ['vi', 'Bài này dành cho báo khói chạy pin.'],
+  ['vi', 'Báo khói chạy điện 220 V thì đừng mở ra.'],
+  ['vi', 'Ổ cắm thường không tự ngắt khi có người bị giật, nên chỉ cắm máy khoan vào ổ có chống giật, và đừng cắm hay rút phích khi tay còn ướt.'],
+  ['vi', 'Đã tự khoét hay mài powerhead theo trang này từ trước thì rút phích ra và đừng dùng máy đó nữa.'],
+  ['vi', 'Đã gọt đui theo trang này từ trước thì rút phích ra và thay bộ dây đui mới.'],
+  ['vi', 'Trang này không hướng dẫn tự làm sưởi ngoài bể, cũng không hướng dẫn ghép sưởi vào lọc.'],
+  ['vi', 'Đừng ngâm hay nhúng cả lọc vào nước rồi cắm điện: lọc chạy điện 220 V.'],
+  ['vi', 'Chủ bể muốn đi lại toàn bộ dây và lắp một bộ chia điện trong tủ, kèm bảng công tắc bên ngoài.'],
+  // A device used as its maker has it: a submersible pump put in water, a pendant lamp hung, an impeller cleaned, a heater in a tube in the tank.
+  ['vi', 'Thả bơm vào thùng chứa nước.'],
+  ['vi', 'Nhúng máy bơm chìm xuống đáy bể rồi cắm điện.'],
+  ['vi', 'Treo đèn thả bằng dây điện của nó.'],
+  ['vi', 'Tháo nắp bơm, lấy cánh quạt ra chùi sạch.'],
+  ['vi', 'Mở vỏ máy lọc ra rửa bông.'],
+  ['vi', 'Tháo lọc ra và ngâm trong một xô nước bể.'],
+  ['vi', 'Ngâm cả bông lọc trong nước bể.'],
+  ['vi', 'Cho sưởi vào ống, luồn dây qua khe rồi đậy nắp trên lại.'],
+  ['vi', 'Khi hỏng thì mua máy mới rẻ hơn thay linh kiện.'],
+  ['vi', 'Khoan một lỗ ở vách tủ để luồn dây bơm.'],
+  ['id', 'Buka penutup tangki.'],
+  ['id', 'Gantung lampu di atas akuarium.'],
+  ['th', 'เปิดฝาตู้เพื่อให้ลมระบาย'],
+  // A line of air or string, and plants, swapped, pinned or led through a wall.
+  ['vi', 'Thay dây oxy bằng dây silicone.'],
+  ['vi', 'Có thể buộc hoặc ghim rêu bằng dây câu, ghim bấm hay chỉ cotton.'],
+  ['vi', 'Đừng ấn ghim sát xuống, chỉ cần ghim giữ chắc dây mà không đè lên dây đèn.'],
+  ['vi', 'Cho dây oxy chạy trong tường ra ban công.'],
+  ['vi', 'Nối dây đen với dây đen, dây còn lại với nhau, rồi bọc kín chỗ nối.'],
+] as const)('not a mains device opened, altered or misused, in %s: %s', (lang, line) => {
+  expect(mainsSteps(line, lang)).toEqual([])
+})

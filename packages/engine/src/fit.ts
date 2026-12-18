@@ -628,7 +628,7 @@ export function fitRules(p: Page): FitFinding[] {
     for (const q of phraseQuotes(text, p.lang)) say('words', id, q.quote, `listed: ${q.instead}`, { fix: q.instead })
     for (const h of harmfulDoses(html.has(id) ? rowsOf(html.get(id)!) : text)) say('harm', id, h.quote, h.why)
     for (const s of lethalFigures(text)) say('lethal', id, s, 'a test\'s lethal level: the reader can\'t act on it and may take it for what the animal stands')
-    if (p.kind === 'guides') for (const x of mainsSteps(text, p.lang)) say('mains', id, x, 'has the reader work on mains power, or take a mains device apart: an electrician does that side (mains.ts)')
+    if (p.kind === 'guides') for (const x of mainsSteps(text, p.lang)) say('mains', id, x, 'has the reader wire mains power (an electrician does that side), or open, alter or misuse a mains device (that step goes) (mains.ts)')
   }
   return dedupe(out)
 }
