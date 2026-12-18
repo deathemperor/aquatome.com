@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, shownWhole, test } from './fixtures'
+import { expect, overItsGround, shownWhole, test } from './fixtures'
 import { LIVE } from './pages'
 
 // Where a fish's frame would cut the fish (its box: image-geometry.ts subjectFrame), the crop moves onto it, or the photo
@@ -72,6 +72,7 @@ test('a photo row\'s thumbnail keeps the whole fish: the crop moved onto it, or 
   const long = thumb('Breed4').locator('img')
   await expect(long).toHaveCount(2)
   expect(await shownWhole(long.first()), 'the fish is cut').toBe(true)
+  expect(await overItsGround(long.first()), 'the photo over its blurred ground, the ground over the frame').toBe(true)
   await expect(long.last()).toHaveAttribute('aria-hidden', 'true')
   expect(await long.last().evaluate(i => getComputedStyle(i).filter)).toContain('blur')
   // 2:1, the fish at its left: the crop moves there.
@@ -81,7 +82,7 @@ test('a photo row\'s thumbnail keeps the whole fish: the crop moved onto it, or 
   expect(await shownWhole(thumb('Breed6').locator('img')), 'the fish is cut').toBe(true)
   // One with no box: centred, as before. The row stays even.
   expect(await style(thumb('Breed2').locator('img'))).toMatchObject({ fit: 'cover', pos: '50% 50%' })
-  for (const a of await page.locator('section.strip li a').all()) {
+  for (const a of await page.locator('section.strip li a:visible').all()) {
     const b = (await a.boundingBox())!
     expect(Math.abs(b.width / b.height - 4 / 3), 'a thumbnail out of the row\'s shape').toBeLessThan(0.02)
   }

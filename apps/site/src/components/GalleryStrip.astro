@@ -75,6 +75,7 @@ const data = albumJson({ name, ai: t('Ảnh do AI tạo'), altered: t('Ảnh đ�
   img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
   li a:hover img { transform: scale(1.04); }
   .whole { object-fit: contain; }
+  li a:hover .whole { transform: none; } /* enlarged, the frame would cut it */
   /* Under the photo, and past the thumb's edges, where the blur fades to the plate. Less blurred than the card's
      (SpeciesCard.astro), for a thumb this small: more needs more enlarging, and the strips take the fish's colour in
      place of the photo's edge (the Design Lead, 18 Dec). */

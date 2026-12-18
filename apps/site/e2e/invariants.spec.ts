@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { APIRequestContext } from '@playwright/test'
 import { DIST, LIVE, recheckPages, samplePages, sourcePages } from './pages'
-import { VIETNAMESE, VIETNAMESE_ALLOWED, columnSpill, expect, photosMissing, shownWhole, sideways, test } from './fixtures'
+import { VIETNAMESE, VIETNAMESE_ALLOWED, columnSpill, expect, overItsGround, photosMissing, shownWhole, sideways, test } from './fixtures'
 import { checkPage, loadFacts } from '../scripts/page-check'
 import { isViPage } from '../worker/paths'
 import { prefixedLang } from '@aq/schema/langs'
@@ -59,8 +59,11 @@ for (const path of pages) {
     const badImgs = await page.$$eval('img[src]', imgs => imgs.filter(i => !i.getAttribute('width') || !i.getAttribute('height') || !i.hasAttribute('alt')).map(i => i.outerHTML.slice(0, 120)))
     expect(badImgs, 'img without width/height/alt').toEqual([])
 
-    // A photo row's thumbnail that shows its photo whole (GalleryStrip.astro) isn't cut to its frame.
+    // A photo row's thumbnail that shows its photo whole (GalleryStrip.astro) isn't cut to its frame, nor its photo hidden
+    // by the blurred ground, nor the ground by the frame. (Which photos show whole: fish-frames.spec.ts.)
     for (const thumb of await page.locator('section.strip img.whole').all()) expect(await shownWhole(thumb), 'a whole thumbnail is cut').toBe(true)
+    const grounded = page.locator('section.strip li:not(.more) img.whole:has(+ .ground)')
+    if (await grounded.count()) expect(await overItsGround(grounded.first()), 'a whole thumbnail: the photo over its blurred ground, the ground over the frame').toBe(true)
 
     // A head marked to show whole (`headFit: "contain"`) is never cut to the page's frame (head-fit.spec.ts), nor one the
     // fish's box shows whole at this screen's frame (PhotoGallery.astro: 4:3, a species page's 16:9 on a phone), nor a
