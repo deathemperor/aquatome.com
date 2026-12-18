@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
-import { FAILED_IN_A_ROW, phonePhotos } from '../src/phone-photos'
+import { phonePhotos, REFUSED_IN_A_ROW } from '../src/phone-photos'
 
 const ours = (name: string) => `https://media.aquatome.com/processed/${name}.webp`
 const repaired = [{ method: 'mark-removal' as const, date: '2026-12-01', originalHash: 'a'.repeat(64) }]
@@ -50,14 +50,18 @@ test('a photo that fails is not recorded and is tried again; a store asked too o
   expect(await phonePhotos(heads, record, store(), { limit: 10 })).toEqual({ made: 3, left: 0, failed: [] })
 })
 
-test('a run cut short keeps what it made; one where every photo fails ends early', async () => {
+test('a run cut short keeps what it made; one where the store refuses every copy ends early', async () => {
   const record = await recordFile(), heads = Array.from({ length: 50 }, (_, i) => ({ url: ours(`p${i}`), width: 1200 }))
   const d = store(), kept: string[][] = []
   await phonePhotos(heads, record, { ...d, get: async u => { kept.push(Object.keys(await read(record).catch(() => ({})))); return d.get(u) } }, { limit: 3 })
   expect(kept).toEqual([[], [ours('p0')], [ours('p0'), ours('p1')]])
   const no = store(Object.fromEntries(heads.map(h => [h.url, 'R2 upload 403: no'])))
-  expect(await phonePhotos(heads, await recordFile(), no, { limit: 50 })).toMatchObject({ made: 0, left: 50 - FAILED_IN_A_ROW })
-  expect(no.asked).toHaveLength(FAILED_IN_A_ROW)
+  expect(await phonePhotos(heads, await recordFile(), no, { limit: 50 })).toMatchObject({ made: 0, left: 50 - REFUSED_IN_A_ROW })
+  expect(no.asked).toHaveLength(REFUSED_IN_A_ROW)
+  // Photos that can't be read, first in line every run, never keep the rest from theirs; nor do copies refused here and there.
+  const some = store(Object.fromEntries(heads.filter((_, i) => i % 2).map(h => [h.url, 'R2 upload 400: no'])))
+  const unread = { ...some, get: async (u: string) => { if (heads.findIndex(h => h.url === u) < 25) throw new Error('HTTP 404'); return some.get(u) } }
+  expect(await phonePhotos(heads, await recordFile(), unread, { limit: 50 })).toMatchObject({ made: 12, left: 0 })
 })
 
 // Three parts of a cycle run the photo steps side by side: in each, every copy would be made three times over.

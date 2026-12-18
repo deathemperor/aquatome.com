@@ -1,5 +1,6 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { PHONE_WIDTH, phoneOf, type Photo } from '@aq/schema'
+import { writeRecord } from './localize'
 
 /** `putPhone`: stores a photo's copy at this key (media.ts), and says how wide it came out. */
 export type PhoneDeps = { get: (url: string) => Promise<Uint8Array>; putPhone: (key: string, bytes: Uint8Array) => Promise<number> }
@@ -10,8 +11,8 @@ export type PhoneDeps = { get: (url: string) => Promise<Uint8Array>; putPhone: (
  */
 const wantsCopy = (p: Pick<Photo, 'url' | 'width' | 'altered'>) => !!phoneOf(p.url) && (p.width > PHONE_WIDTH || !!p.altered?.length)
 
-/** Failures one after another that say the store or the key is at fault, not a photo (400 a run, several runs a day). */
-export const FAILED_IN_A_ROW = 20
+/** Copies the store turned down one after another: it or its key is at fault, not a photo (400 a run, several runs a day). */
+export const REFUSED_IN_A_ROW = 20
 
 /**
  * A phone's copy, at most 800 px across, of each fish page's head photo (`heads`, as the site's loader shows them: a
@@ -19,24 +20,26 @@ export const FAILED_IN_A_ROW = 20
  * `recordFile` (engine-state/_photo-phone.json, the copy's width; the loader adds the copy to the photo as `phone`),
  * as soon as its copy is stored: no page names a copy that isn't there, and a run cut short keeps what it made. `limit`
  * photos a run. One that fails isn't recorded and is tried again next run. A store that says it's asked too often (429),
- * or FAILED_IN_A_ROW, ends the run there.
+ * or turns down REFUSED_IN_A_ROW, ends the run there; photos that can't be read never do.
  */
 export async function phonePhotos(heads: Pick<Photo, 'url' | 'width' | 'altered'>[], recordFile: string, d: PhoneDeps, o: { limit: number }): Promise<{ made: number; left: number; failed: string[] }> {
   const record: Record<string, number> = JSON.parse(await readFile(recordFile, 'utf8').catch(() => '{}'))
   const todo = [...new Set(heads.filter(wantsCopy).map(p => p.url))].filter(u => !(u in record))
-  const save = () => writeFile(recordFile, `${JSON.stringify(Object.fromEntries(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))), null, 2)}\n`)
+  const save = () => writeRecord(recordFile, `${JSON.stringify(Object.fromEntries(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))), null, 2)}\n`)
   const failed: string[] = []
-  let made = 0, inARow = 0
+  let made = 0, refused = 0
   for (const url of todo.slice(0, Math.max(0, o.limit))) {
     try {
-      record[url] = await d.putPhone(new URL(phoneOf(url)!).pathname.slice(1), await d.get(url))
+      const bytes = await d.get(url)
+      refused++ // until it's stored
+      record[url] = await d.putPhone(new URL(phoneOf(url)!).pathname.slice(1), bytes)
+      refused = 0
       await save()
       made++
-      inARow = 0
     } catch (err) {
       const why = (err as Error).message
       failed.push(`${url}: ${why.slice(0, 120)}`)
-      if (/\b429\b/.test(why) || ++inARow === FAILED_IN_A_ROW) break
+      if (/\b429\b/.test(why) || refused === REFUSED_IN_A_ROW) break
     }
   }
   return { made, left: todo.length - made - failed.length, failed }
