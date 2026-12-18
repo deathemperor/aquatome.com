@@ -2211,12 +2211,13 @@ const COOL_HOUSE: Record<string, string[]> = {
   'maintenance:glaser': ['species/ataeniobius-toweri', 'species/austrolebias-nigripinnis', 'species/channa-asiatica', 'species/chapalichthys-pardalis', 'species/hypostomus-ancistroides', 'species/rhodeus-amarus', 'species/sinobdella-sinensis', 'species/skiffia-multipunctata'],
   'notes:seriouslyfish': ['species/aphyocharax-anisitsi', 'species/corydoras-nattereri'],
   'quickFacts:glaser': ['species/cobitis-macrostigma', 'species/elassoma-evergladei', 'species/sinibotia-robusta'],
+  'reproduction:glaser': ['species/geophagus-brasiliensis'],
   'waterConditions:aquariumbreeder': ['plants/dracaena-sanderiana', 'species/cambarellus-puer', 'species/cambarellus-texanus', 'species/procambarus-cubensis'],
   'waterConditions:aquariumcoop': ['species/danio-margaritatus', 'species/tanichthys-albonubes'],
   'waterConditions:glaser': ['species/acanthocobitis-rubidipinnis', 'species/badis-badis', 'species/botia-dario', 'species/caridina-mariae', 'species/corydoras-semiaquilus', 'species/dario-hysginon', 'species/devario-auropurpureus', 'species/devario-maetaengensis', 'species/gambusia-vittata', 'species/geophagus-brasiliensis', 'species/hypostomus-luteus', 'species/indostomus-paradoxus', 'species/nemacheilus-corica', 'species/oreichthys-crenuchoides', 'species/rhinogobius-zhoui', 'species/schistura-savona', 'species/yunnanilus-brevis'],
   'waterConditions:seriouslyfish': ['species/badis-assamensis', 'species/badis-blosyrus', 'species/badis-corycaeus', 'species/badis-ferrarisi', 'species/badis-kyar', 'species/badis-pyema', 'species/badis-ruber', 'species/ctenops-nobilis', 'species/danio-jaintianensis', 'species/dario-dayingensis', 'species/dario-hysginon', 'species/dario-tigris', 'species/devario-acuticephala', 'species/oryzias-latipes', 'species/tanichthys-albonubes'],
 }
-const HOUSE = /[Rr]oom temperature|well-insulated|unheated|unnecessary to heat|not normally need heating|As a general rule, you need a heater|Phần lớn trường hợp cần một cây sưởi|Secara umum(?:nya)?, (?:heater|pemanas) diperlukan|โดยทั่วไปต้องใช้ฮีตเตอร์|without (?:artificial )?heating|heater in home|no heater|unplug the heating|not require (?:a heater|heating|additional)|not need additional heating|additional heating\.|extra aquarium heater|heater unnecessary|\(in living rooms\)|few homes|outside of spring|nhiệt độ phòng|cách nhiệt|không (?:cần |bật |có )?(?:máy )?sưởi|rút sưởi|không cần (?:thêm|dùng|lắp thêm) sưởi|không (?:dùng )?sưởi|ngoài mùa xuân|suhu (?:ruang|kamar|bilik)|tanpa (?:pemanas|heater)|tidak (?:membutuhkan|memerlukan|butuh) (?:heater|pemanas)|insulasi|bertebat|sedikit rumah|banyak rumah yang|musim semi|อุณหภูมิห้อง|ไม่(?:ต้อง)?ใช้ฮีตเตอร์|ไม่มีฮีตเตอร์|ไม่(?:จำเป็น)?ต้องใช้ฮีตเตอร์|ไม่จำเป็นต้องใช้|เก็บความร้อน|บ้านไม่มาก|ฤดูใบไม้ผลิ/
+const HOUSE = /[Rr]oom temperature|raised? (?:the temperature )?to 2\d|nâng nhiệt lên 2\d|well-insulated|unheated|unnecessary to heat|not normally need heating|As a general rule, you need a heater|Phần lớn trường hợp cần một cây sưởi|Secara umum(?:nya)?, (?:heater|pemanas) diperlukan|โดยทั่วไปต้องใช้ฮีตเตอร์|without (?:artificial )?heating|heater in home|no heater|unplug the heating|not require (?:a heater|(?:additional (?:aquarium )?)?heating)|not need additional heating|additional heating\.|extra aquarium heater|heater unnecessary|\(in living rooms\)|few homes|outside of spring|nhiệt độ phòng|cách nhiệt|không (?:cần |bật |có )?(?:máy )?sưởi|rút sưởi|không cần (?:thêm|dùng|lắp thêm) sưởi|không (?:dùng )?sưởi|ngoài mùa xuân|suhu (?:ruang|kamar|bilik)|tanpa (?:pemanas|heater)|tidak (?:membutuhkan|memerlukan|butuh) (?:heater|pemanas)|insulasi|bertebat|sedikit rumah|banyak rumah yang|musim semi|อุณหภูมิห้อง|ไม่(?:ต้อง)?ใช้ฮีตเตอร์|ไม่มีฮีตเตอร์|ไม่(?:จำเป็น)?ต้องใช้ฮีตเตอร์|ฮีตเตอร์: ไม่จำเป็นต้องใช้|เก็บความร้อน|บ้านไม่มาก|ฤดูใบไม้ผลิ/
 test.each(Object.entries(COOL_HOUSE).flatMap(([part, ids]) => ids.map(id => [id, part] as const)))('%s: its %s speaks of the water, not of a cool house', (id, part) => {
   const dir = fileURLToPath(new URL(`../../../content/${id}/`, import.meta.url)), [key, source] = part.split(':')
   const en = (JSON.parse(readFileSync(join(dir, 'entity.json'), 'utf8')) as { sections: { key: string; source: string; html: string; fixed?: boolean }[] }).sections.find(s => s.key === key && s.source === source)!
@@ -2225,6 +2226,14 @@ test.each(Object.entries(COOL_HOUSE).flatMap(([part, ids]) => ids.map(id => [id,
   for (const lang of WRITTEN_LANGS.filter(l => existsSync(join(dir, `${l}.json`)))) {
     const html = (JSON.parse(readFileSync(join(dir, `${lang}.json`), 'utf8')) as { sections: Record<string, string> }).sections[part]
     if (html) expect(html, lang).not.toMatch(HOUSE)
+  }
+})
+// The polka-dot goodeid's only words on temperature: the Vietnamese page had lost the sentence, and said just that it's easy.
+test('Chapalichthys pardalis: every language says cool water, hardly ever above 20 °C in the wild', () => {
+  const dir = fileURLToPath(new URL('../../../content/species/chapalichthys-pardalis/', import.meta.url))
+  for (const lang of WRITTEN_LANGS.filter(l => existsSync(join(dir, `${l}.json`)))) {
+    const html = (JSON.parse(readFileSync(join(dir, `${lang}.json`), 'utf8')) as { sections: Record<string, string> }).sections['maintenance:glaser']
+    if (html) expect(html, lang).toMatch(/20 ?°C/)
   }
 })
 
