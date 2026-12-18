@@ -79,6 +79,12 @@ test('"trùn chỉ đỏ" is written "trùng huyết", "nửa tá" "6 con", "th�
   expect(viWording('<li>dễ mắc bệnh thủng lỗ đầu,</li>')).toBe('<li>dễ mắc bệnh lủng đầu,</li>')
   expect(viWording('dễ mắc bệnh lủng lỗ đầu. Lủng lỗ đầu là')).toBe('dễ mắc bệnh lủng đầu. Lủng đầu là')
   // A heading's number leaves the words after it at the heading's start; a count doesn't.
+  // Under the other worm's name alone, where the words beside it say the bloodworm (18 Dec 2026).
+  expect(viWording('cỡ nhỏ như trùn chỉ huyết, Artemia')).toBe('cỡ nhỏ như trùng huyết, Artemia')
+  expect(viWording('<li><strong>Trùn chỉ (bloodworm)</strong> đông lạnh</li>')).toContain('rùng huyết (bloodworm)')
+  expect(viWording('Daphnia và ấu trùng muỗi chironomid (trùn chỉ), dù')).toBe('Daphnia và ấu trùng muỗi chironomid (trùng huyết), dù')
+  expect(viWording('ấu trùng muỗi lắc (trùng chỉ/bloodworm)')).toBe('ấu trùng muỗi lắc (trùng huyết/bloodworm)')
+  for (const s of ['trùn chỉ (Tubifex), trùng huyết', 'trùng huyết (bloodworm), trùn chỉ', 'bọ gậy, ấu trùng muỗi, trùn chỉ', 'trùng chỉ (không phải bloodworm)']) expect(viWording(s)).toBe(s)
   expect(viWording('<h3>#1 trùn chỉ đỏ đông lạnh</h3>')).toBe('<h3>#1 Trùng huyết đông lạnh</h3>')
   expect(viWording('<li>2) trùn chỉ đỏ</li>')).toBe('<li>2) Trùng huyết</li>')
   expect(viWording('<p>5 trùn chỉ đỏ là đủ</p>')).toBe('<p>5 trùng huyết là đủ</p>')

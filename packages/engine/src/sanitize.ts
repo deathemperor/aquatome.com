@@ -78,6 +78,9 @@ export const unescapePlain = (s: string) => {
  *   "trùn chỉ đỏ" on the site was read in its sentence: each is the bloodworm, a midge larva, as the site already says
  *   "trùng huyết" 1,079 times ("trùn chỉ" alone is Tubifex, another worm, and stays). A sentence that already gave both
  *   ("trùn chỉ đỏ/trùn huyết", "trùn chỉ đỏ, hay trùng huyết") keeps one.
+ * - "trùn chỉ huyết", "trùn chỉ (bloodworm)", "ấu trùng chironomid (trùn chỉ)": the bloodworm again, under the other worm's
+ *   name (the Writing Lead, 2026-12-18, with "trùn chỉ" among the glossary term Trùng chỉ's names: on 18 pages, each read
+ *   beside its source). The two are different food, and Tubifex is the one the site says to rinse for days.
  * No capture groups in `find`: viWording reads the match's offset as the replacer's second argument.
  */
 const THAI_LAI = (qualifier: string) => new RegExp(`(?<!\\p{L})[Cc]á thài lài ${qualifier}(?!\\p{L})`, 'gu')
@@ -108,6 +111,9 @@ const WORDING: { find: RegExp; use: string }[] = [
   { find: /(?<!\p{L})[Tt]rùn(?:g)? chỉ đỏ(?:\s*\/\s*|,\s*hay\s+)tr(?:ùng|ùn) huyết(?!\p{L})/gu, use: 'trùng huyết' },
   { find: /(?<!\p{L})[Tt]rùn(?:g)? chỉ đỏ \(tr(?:ùng|ùn) huyết, (?=tức )/gu, use: 'trùng huyết (' },
   { find: /(?<!\p{L})[Tt]rùn(?:g)? chỉ đỏ(?!\p{L})/gu, use: 'trùng huyết' },
+  { find: /(?<!\p{L})[Tt]rùng? chỉ huyết(?!\p{L})/gu, use: 'trùng huyết' },
+  { find: /(?<!\p{L})[Tt]rùng? chỉ(?= ?\(bloodworms?\))/gu, use: 'trùng huyết' },
+  { find: /(?<=(?:chironomid|ấu trùng muỗi(?: (?:lắc|vằn))?) \()[Tt]rùng? chỉ(?=\)|\s*\/\s*bloodworm)/gu, use: 'trùng huyết' },
   { find: /(?<!\p{L})[Nn]ửa tá(?: con(?!\p{L})|(?=\s*(?:[.,;:!?)]|$)))/gu, use: '6 con' },
   { find: /(?<!\p{L})(?:[Tt]hủng|[Ll]ủng) lỗ đầu(?!\p{L})/gu, use: 'lủng đầu' },
 ]
