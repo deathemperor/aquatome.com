@@ -89,5 +89,7 @@ test("a draft's listed words and tics are one note for its writer, and a clean d
   const [note, ...more] = wordNotes('<p>Cá khỏe, dù <em>vậy</em> hay nhảy.</p><p>Nhiều khả năng cá đực.</p><p>Muốn nuôi đàn nên bạn nên mua 6 con.</p>')
   expect(more).toEqual([])
   for (const w of ['"dù vậy"', '"nhiều khả năng"', '"nên bạn nên"']) expect(note).toContain(w)
+  // "bạn nên" comes with an example that has a figure: the note says whose it isn't.
+  expect(wordNotes('<p>Bạn nên thay nước.</p>')[0]).toMatch(/số và ví dụ ở đó không phải của bài này, đừng chép.*30%/)
   expect(wordNotes('<p>Cá khỏe nhưng hay nhảy.</p>')).toEqual([])
 })
