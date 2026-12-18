@@ -352,6 +352,8 @@ private struct GuideCard: View {
               LinearGradient(colors: words == nil ? Self.rust : Self.plum, startPoint: .topLeading, endPoint: .bottomTrailing)
             }
           }
+          // All of it answers a tap: a cover takes none, so beside the words there was nothing to tap in the dark.
+          .contentShape(.rect)
         }
       }
       .animation(.easeInOut(duration: 0.4), value: colour)

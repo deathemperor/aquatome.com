@@ -31,7 +31,7 @@ struct GuideCover: View {
       }
     }
     .clipped()
-    // The rings run past the frame: clipped, they still made the card they stand in the whole screen's size for VoiceOver
+    // The rings run past the frame: clipped, they still widened the card around them to the screen's size, for VoiceOver
     // and XCUITest.
     .contentShape(.rect)
     .allowsHitTesting(false)

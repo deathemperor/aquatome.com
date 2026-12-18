@@ -237,6 +237,18 @@ final class GuideTopFlowTests: XCTestCase {
     XCTAssertEqual(bar.buttons.element(boundBy: 0).identifier, "BackButton", "the bar's first button isn't iOS's back")
   }
 
+  /// A photo-less guide's card on Hôm nay in the dark: its own size, not the screen's, and a tap beside its words opens it.
+  func testAPhotolessGuidesCardAnswersATapBesideItsWords() {
+    let app = launch("-plan", "-today", "2026-11-14", "-appearance", "dark")
+    app.launchForFlow()
+    let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: card).isHittable, "no photo-less Hôm nay guide")
+    XCTAssertLessThan(card.frame.width, app.frame.width - 30, "the card as wide as the screen")
+    XCTAssertLessThan(card.frame.height, app.frame.height * 0.5, "the card as tall as the screen")
+    card.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.1)).tap()
+    XCTAssertTrue(app.descendants(matching: .any)["native-page"].firstMatch.waitForExistence(timeout: 8), "a tap beside its words opened nothing")
+  }
+
   func testTheGuideCoverInContextInLight() {
     captureGuideCovers("light")
   }
