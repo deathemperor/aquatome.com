@@ -2068,13 +2068,14 @@ test('no page lists a refused site\'s page in any language, and no kept research
 }, slow(120_000))
 
 // 18 Dec 2026 (the chief of staff, after more of the fresh reader's batches): a chiller made by drilling a mini fridge, a
-// lamp's cord run into the wall, and a hang-on filter dunked whole then plugged in are gone. Two builds that never said a
-// word about their device's 220 V side (a pump shut in a food box, floodlights in a box on the tank) have the electrician line.
+// lamp's cord run into the wall, and a hang-on filter dunked whole then plugged in are gone. Three builds that never said
+// a word about their device's 220 V side (a pump in a food box, twice, and floodlights in a box) have the electrician line.
 const MAINS_LINE = 'nhờ thợ điện làm phần 220 V theo sơ đồ in trên máy, và rút phích trước khi thò tay vào nước.'
 test.each([
   { file: 'youtube-n5s8Cu59-NM', says: ['Trang này không hướng dẫn tự làm chiller từ tủ lạnh.', 'đừng tự khoan vỏ hay tháo bộ phận của nó', 'Rút phích tủ ra, đừng dùng tủ đó nữa.', '<h3>Nối chiller vào bể</h3>'], never: /mũi khoan|khoan lỗ|luồn ống|tháo cửa|ngăn đá|ống tưới|keo bọt|tủ lạnh mini/iu, fixed: ['nameFixed', 'bodyFixed', 'faqFixed'] },
   { file: 'youtube-fc2vp6Hvo2I', says: [MAINS_LINE], never: null, fixed: ['bodyFixed'] },
   { file: 'youtube-K2U29-mR8a0', says: [MAINS_LINE], never: null, fixed: ['bodyFixed'] },
+  { file: 'youtube-o9X1DEWskHE', says: [`Máy chạy điện 220 V thì</strong> ${MAINS_LINE}`], never: null, fixed: ['bodyFixed'] },
   { file: 'youtube-XX61L_oweGg', says: [MAINS_LINE, 'Rút phích đèn ra và nhờ thợ điện xem lại.'], never: /luồn vào tường|đi (?:gọn )?vào tường/iu, fixed: ['bodyFixed', 'faqFixed'] },
   { file: 'youtube-hN27R9bp18M', says: ['Đừng ngâm hay nhúng cả lọc vào nước rồi cắm điện', 'nhờ thợ điện kiểm tra trước'], never: /nhúng thẳng vào bể|vào một xô nước|ngâm lọc|thì ngâm vào nước/iu, fixed: ['bodyFixed', 'faqFixed'] },
 ])('$file has no reader drill a fridge, run a cord into a wall or plug in a soaked filter', async ({ file, says, never, fixed }) => {
