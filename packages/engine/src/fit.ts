@@ -7,6 +7,7 @@ import { LANGS, retiredTo, type Lang } from '@aq/schema'
 import { parse } from 'node-html-parser'
 import { LlmError, type Llm } from './claude'
 import { blocks } from './content-rules'
+import { mainsSteps } from './mains'
 import { mentions, PRODUCTS } from './market'
 import { LANG_NAME, publicationPage, type Page, type PageKind } from './pages'
 import { PHRASES, phraseQuotes } from './phrases'
@@ -24,7 +25,7 @@ import { SOURCES } from './sources'
  * (prompts/fit.md). A model's finding counts only with a quote that is on the page. Whether a product is sold in a market
  * is never the model's call: it names the products, and the market table (market.ts) says.
  */
-export const FIT_CHECKS = ['product', 'shop', 'price', 'dose', 'source', 'units', 'words', 'elsewhere', 'kit', 'harm', 'card', 'dose-purpose', 'dose-conflict', 'dose-caution', 'lethal'] as const
+export const FIT_CHECKS = ['product', 'shop', 'price', 'dose', 'source', 'units', 'words', 'elsewhere', 'kit', 'harm', 'card', 'dose-purpose', 'dose-conflict', 'dose-caution', 'lethal', 'mains'] as const
 export type FitCheck = (typeof FIT_CHECKS)[number]
 /** What each check came from, so a new complaint about one page has a place to go: a check run over all of them. */
 export const FIT_TITLE: Record<FitCheck, string> = {
@@ -43,6 +44,7 @@ export const FIT_TITLE: Record<FitCheck, string> = {
   'dose-conflict': 'The same treatment, for the same thing, dosed differently on another page',
   'dose-caution': 'A dose without the caution its source gives for shrimp or other sensitive animals',
   lethal: 'A test\'s lethal level (LC50, LD50), which a reader can\'t act on and may take for what an animal stands',
+  mains: 'A step that has the reader work on mains power, or take a mains device apart',
 }
 /** The same, as the owner's daily report shows them. */
 export const FIT_LABEL_VI: Record<FitCheck, string> = {
@@ -61,6 +63,7 @@ export const FIT_LABEL_VI: Record<FitCheck, string> = {
   'dose-conflict': 'Cùng một cách trị mà trang này liều khác trang kia',
   'dose-caution': 'Liều thiếu lời dặn cho tép và con vật nhạy',
   lethal: 'Mức gây chết trong thí nghiệm (LC50, LD50), người đọc dễ hiểu nhầm là mức con vật chịu được',
+  mains: 'Bước để người đọc tự đấu điện 220 V hay tháo máy cắm điện',
 }
 export type FitFinding = { check: FitCheck; part: string; quote: string; why: string; product?: string; fix?: string; by: 'rule' | 'model' }
 /** A dose as a page states it. A figure in here is on the page: keepDoses drops one whose figures aren't in its quote. */
@@ -625,6 +628,7 @@ export function fitRules(p: Page): FitFinding[] {
     for (const q of phraseQuotes(text, p.lang)) say('words', id, q.quote, `listed: ${q.instead}`, { fix: q.instead })
     for (const h of harmfulDoses(html.has(id) ? rowsOf(html.get(id)!) : text)) say('harm', id, h.quote, h.why)
     for (const s of lethalFigures(text)) say('lethal', id, s, 'a test\'s lethal level: the reader can\'t act on it and may take it for what the animal stands')
+    if (p.kind === 'guides') for (const x of mainsSteps(text, p.lang)) say('mains', id, x, 'has the reader work on mains power, or take a mains device apart: an electrician does that side (mains.ts)')
   }
   return dedupe(out)
 }
@@ -632,7 +636,7 @@ export function fitRules(p: Page): FitFinding[] {
 const dedupe = (xs: FitFinding[]) => [...new Map(xs.map(f => [`${f.check}|${norm(f.quote)}`, f])).values()]
 
 /** What the program works out itself, from the table and from `doses`, never the model's word. */
-const WORKED_OUT: readonly FitCheck[] = ['product', 'dose-purpose', 'dose-conflict', 'dose-caution', 'lethal']
+const WORKED_OUT: readonly FitCheck[] = ['product', 'dose-purpose', 'dose-conflict', 'dose-caution', 'lethal', 'mains']
 const MODEL_CHECKS = FIT_CHECKS.filter(c => !WORKED_OUT.includes(c))
 const SCHEMA = {
   type: 'object', additionalProperties: false, required: ['findings', 'products', 'doses'],

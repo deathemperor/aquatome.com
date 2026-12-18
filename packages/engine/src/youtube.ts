@@ -13,8 +13,9 @@ import { LlmError, type Llm } from './claude'
 import { pickSlug } from './merge'
 import { gate } from './quality'
 import { lastKept, logReviews, readReviews, reviewKey } from './review-log'
+import { withMains } from './mains'
 import { roundPage, withTanks } from './round'
-import { plainParts, sanitizeHtml, unescapePlain } from './sanitize'
+import { keptParts, plainParts, sanitizeHtml, unescapePlain } from './sanitize'
 import { loadState, saveState, type UrlState } from './state'
 import type { Finder } from './video-discovery'
 import type { Storyboard, Stream, VideoFrames } from './video-images'
@@ -56,10 +57,10 @@ const base = (l?: string | null) => (l ?? '').toLowerCase().split(/[-_]/)[0] || 
 
 const KINDS = ['setup', 'care', 'breeding', 'disease', 'aquascaping', 'plantCare', 'discovery'] as const
 export type Draft = { relevant: boolean; kind: GuideEntity['kind']; viTitle: string; summary: string[]; body: string; faq: { q: string; a: string }[]; chapters: string[] }
-const WRITE = withTanks(readFileSync(new URL('./prompts/video-guide.md', import.meta.url), 'utf8'))
-const REVIEW = withTanks(readFileSync(new URL('./prompts/video-review.md', import.meta.url), 'utf8'))
+const WRITE = withMains(withTanks(readFileSync(new URL('./prompts/video-guide.md', import.meta.url), 'utf8')))
+const REVIEW = withMains(withTanks(readFileSync(new URL('./prompts/video-review.md', import.meta.url), 'utf8')))
 const EDIT = readFileSync(new URL('./prompts/video-edit.md', import.meta.url), 'utf8')
-const FIX = readFileSync(new URL('./prompts/video-fix.md', import.meta.url), 'utf8')
+const FIX = withMains(readFileSync(new URL('./prompts/video-fix.md', import.meta.url), 'utf8'))
 const str = { type: 'string' }
 const DRAFT_SCHEMA = {
   type: 'object', required: ['relevant', 'kind', 'viTitle', 'summary', 'body', 'faq', 'chapters'],
@@ -604,8 +605,7 @@ export async function videoGuides(deps: VideoDeps, opts: { playlists?: string[];
       // volume only a gallon conversion gives ("bể 38 lít") and puts the new text back for it.
       const vi = TranslationSchema.parse(roundPage(metricPage({
         slug: prev.vi?.slug ?? pickSlug(name, 'video', await guideSlugs(contentRoot)), name, altNames: [], sections: {},
-        // A body fixed by hand keeps its summary, the body in short; questions fixed by hand keep theirs.
-        body: prev.vi?.bodyFixed ? prev.vi.body : sanitizeHtml(d.body), ...plainParts(prev.vi?.bodyFixed && prev.vi.summary?.length ? prev.vi.summary : d.summary, prev.vi?.faqFixed ? prev.vi.faq ?? [] : d.faq),
+        body: prev.vi?.bodyFixed ? prev.vi.body : sanitizeHtml(d.body), ...plainParts(d.summary, d.faq), ...keptParts(prev.vi, score >= QUALITY_THRESHOLD),
         ...(m.chapters.length && d.chapters.length === m.chapters.length ? { chapters: d.chapters.map(c => c.trim()) } : {}),
         // A guide held out of the chat (video-hold.ts) stays held while its new version is under the bar.
         // The score is the new draft's. A body fixed by hand stays, so its guide keeps its own: a draft that is thrown away

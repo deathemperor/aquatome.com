@@ -10,7 +10,8 @@ import { tilapiaUnnamed } from '../src/kind-words'
 import { droppedName, FISH_NAMES, KIND_PASSAGES, oldNames, renamings } from '../src/names'
 import { altKey, NOT_ITS } from '../src/alt-names'
 import { GROUP_ORDERS, GROUPS, MISMATCHED } from '../src/gbif'
-import { productOf } from '../src/fit'
+import { fitText, productOf } from '../src/fit'
+import { mainsSteps } from '../src/mains'
 import { guideText, hardProducts, PRODUCTS, REMEDIES } from '../src/market'
 import { fixedParts, loadPages } from '../src/pages'
 import { ENGLISH_PLACE_WORD, kindTwice } from '../src/place-names'
@@ -624,6 +625,19 @@ test('no two guides in a language share a title, and none is only a name', async
   const { findings, errors } = checkPages(guides, RULES.filter(r => r.id === 'guide-title'))
   expect(errors).toEqual([])
   expect(findings.map(f => `${f.page.lang}/${f.page.id}: ${f.detail}`)).toEqual([])
+}, slow(300_000))
+
+// The chief of staff, 18 Dec 2026: no guide of ours has a reader work on mains power, or open a mains device. Ten did, and were
+// cut by hand. The gate holds a new one (fit.ts, `mains`) and puts a live one's old text back, so only a hand edit is red here.
+test('no guide on the site has a step on mains power, in any language', async () => {
+  const content = fileURLToPath(new URL('../../../content', import.meta.url))
+  const pages = (await loadPages(content, LANGS)).filter(p => p.kind === 'guides')
+  const held = (p: { id: string; lang: string }) => !!(JSON.parse(readFileSync(join(content, 'guides', p.id, `${p.lang}.json`), 'utf8')) as { held?: unknown }).held
+  const open = pages.filter(p => !held(p))
+  for (const lang of LANGS) expect(open.some(p => p.lang === lang), lang).toBe(true)
+  // How to clean a filter and its impeller is the maker's manual's, and stays on the site.
+  for (const lang of ['vi', 'id', 'th']) expect(open.some(p => p.lang === lang && p.id === 'aquatome-ve-sinh-loc-be-ca-dung-cach-de-khong-mat-vi-sinh'), lang).toBe(true)
+  expect(open.flatMap(p => fitText(p).parts.flatMap(x => mainsSteps(x.text, p.lang)).map(s => `${p.lang}/${p.kind}/${p.id}: ${s}`))).toEqual([])
 }, slow(300_000))
 
 // Curation & Media, 2026-11-15: "Một loài cá rô phi lùn hoàn toàn mới" for "A brand-new dwarf cichlid". "Cá rô phi" is a

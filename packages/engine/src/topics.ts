@@ -10,11 +10,12 @@ import { isMarketplace } from './marketplaces'
 import { lastKept, logReviews } from './review-log'
 import { TARGETS, type TargetLang } from './localize'
 import { pickSlug } from './merge'
-import { plainParts, sanitizeHtml, unescapePlain } from './sanitize'
+import { keptParts, plainParts, sanitizeHtml, unescapePlain } from './sanitize'
 import { readForumState, topicLeads } from './forum'
 import { lethalFigures, NAMES_TREATMENT } from './fit'
 import { steadyRead } from './quality'
 import { VI_STYLE as STYLE } from './phrases'
+import { MAINS, withMains } from './mains'
 import { TANK_RULE, withTanks } from './round'
 import { foreignSeasons, rendered } from './seasons'
 import { withoutRefused } from './refused-sources'
@@ -48,8 +49,8 @@ const NAMED_AS: Record<SourceKind, string> = {
   news: 'a news report', reference: 'a reference site', forum: 'a forum post', farm: 'a fish-farming guide', other: 'a source',
 }
 const NAMED_LIST = KINDS.map(k => `${k}: ${NAMED_AS[k]}`).join('; ')
-const WRITE = withTanks(readFileSync(new URL('./prompts/topic.md', import.meta.url), 'utf8'))
-const INTL = readFileSync(new URL('./prompts/topic-intl.md', import.meta.url), 'utf8').replace('{{SOURCE_KINDS}}', NAMED_LIST)
+const WRITE = withMains(withTanks(readFileSync(new URL('./prompts/topic.md', import.meta.url), 'utf8')))
+const INTL = withMains(readFileSync(new URL('./prompts/topic-intl.md', import.meta.url), 'utf8')).replace('{{SOURCE_KINDS}}', NAMED_LIST)
 
 const SECTIONS = ['what', 'signs', 'causes', 'firstAid', 'treatment', 'steps', 'prevention', 'mistakes', 'vietnam', 'myths', 'other'] as const
 /** What research found about one fishkeeping topic: facts in the researcher's own words, each with its source's index. */
@@ -372,6 +373,7 @@ const INTL_SCHEMA = { ...WRITE_SCHEMA, required: [...WRITE_SCHEMA.required, 'slu
 const GROUNDED = `Below are FACTS gathered about a fishkeeping topic and a Vietnamese GUIDE written from them. Score 0–1 how well the GUIDE sticks to the FACTS: 1.0 = every claim, dose, number, product and recommendation is supported by the facts; 0.75 = small unsupported generalities; below 0.75 = an invented dose, number, medicine, cause or claim, or a fact turned around. A fact's figure converted to metric (°F → °C, inches → cm, gallons → litres, sensibly rounded; ${TANK_RULE.en}) is that fact's figure.
 Each fact's source is a number, and the facts' sources list gives each number's kind. A page names a source as its kind (${NAMED_LIST}); naming one as another kind (a society called a guide, a shop called a vet, a forum post called a study) is a wrong claim.
 By the label: the writer's rules make it dose every medicine, product or salt the facts give no dose for by its label or its maker's directions ("theo nhãn", "sesuai label", "ikut label", "ตามฉลาก"). That counts as supported, whether or not the facts mention a label: score it as a supported line, and it is never one of the notes.
+${MAINS.review}
 notes: up to 10 unsupported or wrong claims (in English), quoting the phrase. Empty if none.`
 
 /**
@@ -486,7 +488,7 @@ function localFacts(researched: TopicFacts, entity: GuideEntity) {
 /**
  * A guide on the site checked against its facts again as it is, nothing rewritten (review-backfill.ts), after the
  * checker's prompt changed. It reads the facts its writer had, and the check's score is the guide's, so a guide the old
- * prompt marked down is indexed once it passes.
+ * prompt marked down is indexed once it passes. A body a person fixed can say what its facts don't, so its score never falls.
  */
 export async function recheckTopic(root: string, llm: Llm, id: string, lang: 'vi' | TargetLang): Promise<Grounded> {
   const dir = join(root, 'content/guides', id)
@@ -500,7 +502,7 @@ export async function recheckTopic(root: string, llm: Llm, id: string, lang: 'vi
   const cited = entity.refs && new Set(entity.refs.map(r => r.url))
   const { facts, sources } = lang !== 'vi' ? localFacts(researched, entity) : viFacts(cited ? { ...researched, sources: researched.sources.map(x => (cited.has(x.url) ? x : { ...x, url: '' })) } : researched)
   const r = await checkGuide(llm, lang === 'vi' ? 'Vietnamese' : TARGETS[lang].lang, { topic: vi.name, kind: entity.kind, sources, facts }, { name: t.name, summary: t.summary ?? [], body: t.body ?? '', faq: t.faq ?? [] })
-  await writeFile(join(dir, `${lang}.json`), `${JSON.stringify({ ...t, quality: { ...t.quality, score: r.score, indexable: r.score >= QUALITY_THRESHOLD } }, null, 2)}\n`)
+  await writeFile(join(dir, `${lang}.json`), `${JSON.stringify({ ...t, quality: t.bodyFixed && r.score < (t.quality?.score ?? 0) ? t.quality : { ...t.quality, score: r.score, indexable: r.score >= QUALITY_THRESHOLD } }, null, 2)}\n`)
   return r
 }
 
@@ -581,7 +583,7 @@ export async function makeTopic(root: string, d: { research: Llm; llm: Llm }, a:
   const forWriter = { topic: a.topic, kind: a.kind, sources, facts }
   const write = (notes?: string[]) => llm<Written>({
     system: 'You write Vietnamese aquarium guides from facts. Reply only with JSON.', model: o.writeModel ?? 'opus', schema: WRITE_SCHEMA,
-    prompt: `${WRITE}\n\n${STYLE}${notes?.length ? `\n\nBản trước có chỗ vượt quá dữ kiện. Sửa theo các ghi chú sau, chỉ viết điều dữ kiện có:\n${notes.map(n => `- ${n}`).join('\n')}` : ''}\n\n--- DỮ KIỆN ---\n${JSON.stringify(forWriter, null, 1)}`,
+    prompt: `${WRITE}\n\n${STYLE}${notes?.length ? `\n\nBản trước có chỗ vượt quá dữ kiện. Sửa theo các ghi chú sau, chỉ viết điều dữ kiện có (và hai câu về điện lưới, đúng chỗ quy tắc cho):\n${notes.map(n => `- ${n}`).join('\n')}` : ''}\n\n--- DỮ KIỆN ---\n${JSON.stringify(forWriter, null, 1)}`,
   })
   const check = (x: Written) => checkGuide(llm, 'Vietnamese', forWriter, x)
   // A redo starts from what the last review of the guide on the site found, as the rewrite below does.
@@ -630,8 +632,9 @@ export async function makeTopic(root: string, d: { research: Llm; llm: Llm }, a:
   const prevVi = JSON.parse(await readFile(join(dir, 'vi.json'), 'utf8').catch(() => 'null')) as Translation | null
   const vi = TranslationSchema.parse(metricPage({
     slug, name, altNames: [], sections: {}, body: prevVi?.bodyFixed ? prevVi.body : sanitizeHtml(w.body), ...plainParts(w.summary, w.faq),
-    ...(prevVi?.faqFixed ? { faq: prevVi.faq } : {}),
-    quality: { score: review.score, indexable: review.score >= QUALITY_THRESHOLD },
+    // A body fixed by hand keeps its score: the new draft's is of a text thrown away (as youtube.ts).
+    ...keptParts(prevVi, review.score >= QUALITY_THRESHOLD),
+    quality: prevVi?.bodyFixed && prevVi.quality ? prevVi.quality : { score: review.score, indexable: review.score >= QUALITY_THRESHOLD },
     ...(prevVi?.localNote ? { localNote: prevVi.localNote } : {}),
     ...(prevVi?.bodyFixed ? { bodyFixed: true } : {}),
     ...(prevVi?.faqFixed ? { faqFixed: true } : {}),
@@ -660,7 +663,7 @@ export async function localizeTopic(root: string, llm: Llm, id: string, lang: Ta
     if (!facts.length) return { id, skipped: 'no facts' }
     const forWriter = { topic: vi.name, kind: entity.kind, sources, facts }
     const T = TARGETS[lang]
-    const prompt = (notes?: string[]) => `${INTL.replaceAll('{{LANG}}', T.lang).replaceAll('{{COUNTRY}}', T.country).replace('{{STYLE}}', T.style)}${notes?.length ? `\n\nThe previous version went beyond the facts. Fix these, writing only what the facts say:\n${notes.map(n => `- ${n}`).join('\n')}` : ''}\n\n--- FACTS (topic given in Vietnamese) ---\n${JSON.stringify(forWriter, null, 1)}`
+    const prompt = (notes?: string[]) => `${INTL.replaceAll('{{LANG}}', T.lang).replaceAll('{{COUNTRY}}', T.country).replace('{{STYLE}}', T.style)}${notes?.length ? `\n\nThe previous version went beyond the facts. Fix these, writing only what the facts say (and the two lines on mains power, where the rule has them):\n${notes.map(n => `- ${n}`).join('\n')}` : ''}\n\n--- FACTS (topic given in Vietnamese) ---\n${JSON.stringify(forWriter, null, 1)}`
     const write = (notes?: string[]) => llm<Written & { slug: string }>({ system: `You write ${T.lang} aquarium guides from facts. Reply only with JSON.`, model: o.model ?? 'opus', schema: INTL_SCHEMA, prompt: prompt(notes) })
     const check = (x: Written) => checkGuide(llm, T.lang, forWriter, x)
     // A redo starts from what the last review of the guide on the site found.
@@ -683,7 +686,7 @@ export async function localizeTopic(root: string, llm: Llm, id: string, lang: Ta
     // of them kept (Astra's read).
     const prev = JSON.parse(await readFile(file, 'utf8').catch(() => 'null')) as Translation | null
     const said = (x: Written) => {
-      const text = savedText({ ...x, ...(prev?.bodyFixed ? { body: '' } : {}), ...(prev?.faqFixed ? { faq: [] } : {}) })
+      const text = savedText({ ...x, ...(prev?.bodyFixed ? { body: '', ...(prev.summary?.length ? { summary: [] } : {}) } : {}), ...(prev?.faqFixed ? { faq: [] } : {}) })
       return { seasons: foreignSeasons(text, lang), numbers: sourceNumbers(text) }
     }
     const found = said(w)
@@ -717,8 +720,8 @@ export async function localizeTopic(root: string, llm: Llm, id: string, lang: Ta
     const parts = plainParts(w.summary, w.faq)
     const t = TranslationSchema.parse(metricPage({
       slug, name, altNames: [], sections: {}, body: prev?.bodyFixed ? prev.body : sanitizeHtml(w.body), ...parts,
-      ...(prev?.faqFixed ? { faq: prev.faq } : {}),
-      refs, quality: { score: review.score, indexable: review.score >= QUALITY_THRESHOLD },
+      ...keptParts(prev, review.score >= QUALITY_THRESHOLD),
+      refs, quality: prev?.bodyFixed && prev.quality ? prev.quality : { score: review.score, indexable: review.score >= QUALITY_THRESHOLD },
       ...(prev?.bodyFixed ? { bodyFixed: true } : {}),
       ...(prev?.faqFixed ? { faqFixed: true } : {}),
     }, lang))

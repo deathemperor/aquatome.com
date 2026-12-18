@@ -8,6 +8,7 @@ import { hedged, hedgesLost, text } from './hedges'
 import { marketFor, type ProblemId } from './market'
 import type { Page } from './pages'
 import { VI_STYLE } from './phrases'
+import { MAINS, withMains } from './mains'
 import { givesDose, GALLON, US_TANKS, withTanks } from './round'
 import { plainParts, sanitizeHtml, unescapePlain } from './sanitize'
 
@@ -18,7 +19,7 @@ import { plainParts, sanitizeHtml, unescapePlain } from './sanitize'
  * (fit.ts) and says nothing more surely than its facts (hedgesLost), one more try with their notes, or it isn't kept.
  */
 const FACTS = readFileSync(new URL('./prompts/guide-facts.md', import.meta.url), 'utf8')
-const WRITE = withTanks(readFileSync(new URL('./prompts/guide-write.md', import.meta.url), 'utf8'))
+const WRITE = withMains(withTanks(readFileSync(new URL('./prompts/guide-write.md', import.meta.url), 'utf8')))
 const PROBLEM_IDS = ['ich', 'fungus', 'finRot', 'quarantine', 'cyanobacteria', 'parasites'] as const
 const SECTIONS = ['what', 'signs', 'causes', 'firstAid', 'treatment', 'steps', 'prevention', 'mistakes', 'myths', 'other'] as const
 
@@ -42,7 +43,7 @@ const WRITE_SCHEMA = {
   type: 'object', additionalProperties: false, required: ['name', 'summary', 'body', 'faq'],
   properties: { name: { type: 'string' }, summary: { type: 'array', items: { type: 'string' } }, body: { type: 'string' }, faq: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['q', 'a'], properties: { q: { type: 'string' }, a: { type: 'string' } } } } },
 }
-const GROUNDED = `Below are FACTS and a MARKET table, and a Vietnamese GUIDE written from them. Score 0–1 how well the GUIDE sticks to them: 1.0 = every claim, dose, number, product and piece of advice is supported; lower it for each one that isn't, or that says more than they do ("often used" as "every tank needs"; a schedule, dose or safety claim FACTS give for named products, written for any medicine of that kind), most of all a dose or a safety claim. Converting units and writing in the writer's own words is fine, and so is leaving a fact out, unless it's a warning the reader needs. notes: up to 10 unsupported or wrong claims, or warnings left out, in English, quoting the phrase. List nothing that is supported, and nothing that would merely make the guide more useful. Empty if none. hedges: go through every line of HEDGED FACTS, the facts a program found a word of how often or how sure in. For each whose word means that (may, might, often, usually, sometimes, a lot of times, likely, probably; can or could only where it means may, as in "bacteria can follow", not where it means is able to, as in "the medicine can only kill adults"), give the fact copied exactly, with one pair for each GUIDE sentence that says that fact (in the summary, a section's first lines, the body or the questions), each copied exactly, or one pair with "" if the guide leaves the fact out. unsafe: the numbers (0 for the first) of your notes a reader could harm fish, shrimp, snails or plants by following: a dose, a medicine, a mix of medicines or a schedule FACTS and MARKET don't give for it. [] if none. Reply only with JSON.`
+const GROUNDED = `Below are FACTS and a MARKET table, and a Vietnamese GUIDE written from them. Score 0–1 how well the GUIDE sticks to them: 1.0 = every claim, dose, number, product and piece of advice is supported; lower it for each one that isn't, or that says more than they do ("often used" as "every tank needs"; a schedule, dose or safety claim FACTS give for named products, written for any medicine of that kind), most of all a dose or a safety claim. Converting units and writing in the writer's own words is fine, and so is leaving a fact out, unless it's a warning the reader needs. ${MAINS.review} notes: up to 10 unsupported or wrong claims, or warnings left out, in English, quoting the phrase. List nothing that is supported, and nothing that would merely make the guide more useful. Empty if none. hedges: go through every line of HEDGED FACTS, the facts a program found a word of how often or how sure in. For each whose word means that (may, might, often, usually, sometimes, a lot of times, likely, probably; can or could only where it means may, as in "bacteria can follow", not where it means is able to, as in "the medicine can only kill adults"), give the fact copied exactly, with one pair for each GUIDE sentence that says that fact (in the summary, a section's first lines, the body or the questions), each copied exactly, or one pair with "" if the guide leaves the fact out. unsafe: the numbers (0 for the first) of your notes a reader could harm fish, shrimp, snails or plants by following: a dose, a medicine, a mix of medicines or a schedule FACTS and MARKET don't give for it. [] if none. Reply only with JSON.`
 const REVIEW_SCHEMA = {
   type: 'object', additionalProperties: false, required: ['score', 'notes', 'hedges', 'unsafe'],
   properties: {
@@ -108,7 +109,7 @@ export async function writeForReader(d: { llm: Llm }, id: string, source: string
   const input = `--- DỮ KIỆN ---\n${JSON.stringify({ topic: facts.topic, facts: facts.facts, products: forWriter(facts.products) }, null, 1)}\n\n--- THỊ TRƯỜNG ---\n${market}`
   const write = (notes: string[] = [], draft?: Written) => d.llm<Written>({
     system: 'Bạn viết bài hướng dẫn cá cảnh bằng tiếng Việt. Reply only with JSON.', model: o.writeModel ?? 'opus', schema: WRITE_SCHEMA,
-    prompt: [WRITE, VI_STYLE, ...(o.voice ? [`Giọng của bài này:\n${o.voice}`] : []), ...(o.name ? [`Tiêu đề bài đã chốt: "${o.name}". Giữ đúng tiêu đề này, và trong bài gọi thứ tiêu đề nói tới bằng đúng tên trong đó.`] : []), ...(draft ? [`Bản nháp dưới đây bị trả lại vì các lý do sau. Sửa đúng những chỗ đó, bỏ điều dữ kiện không có, giữ nguyên mọi câu khác:\n${notes.map(n => `- ${n}`).join('\n')}\n\n--- BẢN NHÁP ---\n${JSON.stringify(draft)}`] : []), input].join('\n\n'),
+    prompt: [WRITE, VI_STYLE, ...(o.voice ? [`Giọng của bài này:\n${o.voice}`] : []), ...(o.name ? [`Tiêu đề bài đã chốt: "${o.name}". Giữ đúng tiêu đề này, và trong bài gọi thứ tiêu đề nói tới bằng đúng tên trong đó.`] : []), ...(draft ? [`Bản nháp dưới đây bị trả lại vì các lý do sau. Sửa đúng những chỗ đó, bỏ điều dữ kiện không có (trừ hai câu về điện lưới, ở đúng chỗ quy tắc cho), giữ nguyên mọi câu khác:\n${notes.map(n => `- ${n}`).join('\n')}\n\n--- BẢN NHÁP ---\n${JSON.stringify(draft)}`] : []), input].join('\n\n'),
   })
   // The facts that hedge, listed by the code: a reviewer asked to find them itself missed some ("can", "a lot of times").
   const hedgedFacts = facts.facts.map(f => f.fact).filter(hedged).map(f => `- ${f}`).join('\n')

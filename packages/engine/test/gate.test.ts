@@ -4,6 +4,7 @@ import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
+import { loadAll } from '@aq/schema'
 import { LlmError, type Llm } from '../src/claude'
 import { fitKey, fitReport, fitText, type FitFinding, type FitState } from '../src/fit'
 import { changedFiles, fitPct, fitSummary, gate, gateCall, gateChecks, gateFitReport, HELD_BY_HAND, heldMendsOf, MEND_AGAIN_DAYS, putBackFile, wrongChecks } from '../src/gate'
@@ -721,6 +722,45 @@ test('a new guide that comes in two languages, one harmful, is held in both, whi
   await gate(root, { llm: reader(), now })
   expect((await readJson(root, 'content/guides/new-two/vi.json')).held).toEqual({ checks: ['harm'], at: '2026-11-09' })
   expect((await readJson(root, 'content/guides/new-two/th.json')).held).toMatchObject({ checks: ['harm'] })
+})
+
+// The chief of staff, 18 Dec 2026: a guide that still has a step on mains power after its second try is held, not only kept out
+// of search, and the hold takes no live page. Found by code (mains.ts) in the text each language has.
+test('a new guide with a step on mains power is held, in its own language alone', async () => {
+  const root = await repo()
+  const dir = 'content/guides/youtube-r53ZQW0m8VM'
+  await cp(join(root, dir), join(root, 'content/guides/new-wire'), { recursive: true })
+  await edit(root, 'content/guides/new-wire/entity.json', e => { e.id = 'new-wire' })
+  await edit(root, 'content/guides/new-wire/vi.json', t => { t.slug = 'new-wire'; t.body = '<p>Cắt dây nguồn rồi đấu dây vào phích cắm mới.</p>'; t.quality = { score: 0.6, indexable: false } })
+  await writeFile(join(root, 'content/guides/new-wire/th.json'), JSON.stringify({ ...(await readJson(root, 'content/guides/new-wire/vi.json')), body: '<p>ปลาชอบน้ำสะอาด</p>' }))
+  await gate(root, { llm: reader(), now })
+  expect((await readJson(root, 'content/guides/new-wire/vi.json')).held).toEqual({ checks: ['mains'], at: '2026-11-09' })
+  expect((await readJson(root, 'content/guides/new-wire/th.json')).held).toBeUndefined()
+  // Held is not built: the site's build asks the loader to leave it out.
+  const built = async () => (await loadAll({ root: join(root, 'content'), lang: 'vi', publicBuild: true, leaveOutHeld: true, photoScreen: false })).guides.some(g => g.id === 'new-wire')
+  expect(await built()).toBe(false)
+  // A new text without the step lets it out.
+  await edit(root, 'content/guides/new-wire/vi.json', t => { t.body = '<p>Nhờ thợ điện làm phần 220 V theo sơ đồ in trên máy.</p>' })
+  await gate(root, { llm: reader(), now })
+  expect((await readJson(root, 'content/guides/new-wire/vi.json')).held).toBeUndefined()
+  expect(await built()).toBe(true)
+})
+
+test('a live guide whose new text brings a step on mains power gets its old text back, and one left as it was is never taken off', async () => {
+  const root = await repo()
+  const was = await readJson(root, GUIDE)
+  await edit(root, GUIDE, t => { t.body = '<p>Cắt dây nguồn rồi đấu dây vào phích cắm mới.</p>' })
+  const { report } = await gate(root, { llm: reader(), now })
+  expect(await readJson(root, GUIDE)).toEqual(was)
+  expect(report.revert).toHaveLength(1)
+  expect(report.hold).toEqual([])
+  // A step already on a live page, which no cycle changed: the gate leaves the page up (real-content.test.ts has none).
+  await edit(root, GUIDE, t => { t.body = '<p>Cắt dây nguồn rồi đấu dây vào phích cắm mới.</p>' })
+  git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'live')
+  const page = (await loadPages(join(root, 'content'), ['vi'])).find(p => p.id === 'youtube-r53ZQW0m8VM')!
+  await writeFile(join(root, 'engine-state/_fit.json'), JSON.stringify({ [fitKey(page)]: { at: '2026-11-09', hash: fitText(page).hash, model: 'opus', checklist: 3, findings: [], products: [] } }))
+  await gate(root, { llm: reader(), now })
+  expect((await readJson(root, GUIDE)).held).toBeUndefined()
 })
 
 test('a dose the rules call harmful holds a page with no read, in every language; a text put back is held for its own, not for the one it replaced', async () => {
