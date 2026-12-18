@@ -1100,7 +1100,11 @@ The layers above still check the result.
   its source gives only as a volume (its "75 gallons (about 284 litres)" once made Cá đĩa's card say 284 cm; The Spruce
   Pets' "10 gallons (about 38 litres)" became 40 cm on 19 cards), when the engine reads a page and again at every build
   (`tankIsVolume`). Where sources disagree, every page shows the range they all accept; a lifespan, no care target,
-  the widest (Seriously Fish's when it gives one).
+  the widest (Seriously Fish's when it gives one). A part that states its source's own water figure is followed by what the
+  top of the page gives (`section-parts.ts farFromCard`) where the two don't overlap (more than 1 °C or 0.3 pH apart), or
+  overlap and the part's reaches 2 °C or 0.5 pH past either end of the card's. A narrower range inside the card's is advice
+  and says nothing. The source's own figure is the one its data card holds: another told in passing (a winter low, what the
+  fish survives for a while) isn't measured.
 - **A guide's title says what it is about, and no two share one.** The owner's "Duplicated" (2026-11-11): the app's
   list of guides showed four rows reading "Dou Mok". 2Hr Aquarist's tank pages were titled with the aquascaper's name
   alone (27 pages), and two videos from one channel had one title. The `guide-title` content rule finds a guide whose
