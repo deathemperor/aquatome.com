@@ -2134,6 +2134,22 @@ test.each([
   expect(off.filter(o => o.guides?.includes(file)).length).toBeGreaterThanOrEqual(3)
 })
 
+// 19 Dec 2026 (the chief of staff): no guide sends a reader to build a mains heater into a pipe, hangs a mist maker by its own cord or
+// pins a floodlight's cord to wood, and the guide that opens an old smoke alarm is for one on a battery.
+test.each([
+  ['youtube-eskNUAK22GY', null, /tự làm sưởi inline/iu],
+  ['youtube-nzNkqajWZ3s', 'cho máy chìm trong nước.', /treo bằng (?:chính )?dây điện/iu],
+  ['youtube-m72wqXnyMsM', 'dán dây dọc theo khung', /ghim dây/iu],
+  ['youtube-2SNoSUs_m-I', 'Bài này dành cho báo khói chạy pin. Báo khói chạy điện 220 V thì đừng mở ra.</strong></p><h3>Các bước làm</h3>', null],
+])('%s keeps a person\'s hands off mains power', async (file, says, never) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const t = JSON.parse(await readFile(join(root, 'content/guides', file, 'vi.json'), 'utf8')) as Translation
+  const said = [t.name, t.cover ?? '', t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a])].join('\n')
+  if (says) expect(said).toContain(says)
+  if (never) expect(said).not.toMatch(never)
+  expect(t).toHaveProperty('bodyFixed', true)
+})
+
 // Lines the engine's reader called a danger to the animals (a 70% water change the day before leaving, ammonia at 1 mg/L "not a
 // big matter", shrimp in with ammonia unread, a phone charger as a 12 V supply), mended by hand on 18 Dec 2026 in every
 // language that had them. A figure comes from the page's own source or table, or it is out.
