@@ -100,6 +100,15 @@ test('a word typed with its marks finds the pages written so; typed without, eve
   expect(errors).toEqual([])
 })
 
+// Where only some words have their tone, the marks were let go to rank: "cá sống chung" (fish that live together) had river
+// fish ("sông") in its first ten on 19 December. (Test content: "đèn cho cây", lights for plants, opened on how to feed them.)
+test('a search with marks has a page about the words as typed among its first', async ({ page, errors }) => {
+  const [q, word, first] = LIVE ? ['cá sống chung', 'chung', 3] as const : ['đèn cho cây', 'đèn', 1] as const
+  const titles = (await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent(q)}`, 1)).slice(0, first).map(h => h.title.normalize('NFC').toLowerCase())
+  expect(titles.filter(t => t.split(/[^\p{L}]+/u).includes(word)), `of the first for "${q}": ${titles.join(' | ')}`).not.toEqual([])
+  expect(errors).toEqual([])
+})
+
 test('a word two ways of writing share finds the same pages: "thuỷ" and "thủy"; and "cá dĩa", as the South writes it, the discus', async ({ page, errors }) => {
   expect((await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent('thủy sinh')}`, 1)).length).toBeGreaterThan(0)
   const thuy = await total(page)

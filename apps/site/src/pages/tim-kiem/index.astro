@@ -25,7 +25,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
   <script>
     import { ct } from '../../scripts/ct'
     import { NAMED_WINDOW, namedFirst, pagesNamed, withinReach } from '../../scripts/search-rank'
-    import { keepMarked, markedQueries } from '../../scripts/search-marks'
+    import { keepMarked, markedQueries, writtenQuery } from '../../scripts/search-marks'
     import { covered } from '../../scripts/search-covered'
     import { uncutThai } from '../../scripts/thai-words'
 
@@ -73,13 +73,17 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
         // Pagefind says nothing of a list of pages it couldn't load, and finds none: asked for every page, it has none then.
         if (!results.length && !(await pf.search(null)).results.length) throw new Error('no pages in the index')
         const marked: Hit[][] = []
-        const asked = markedQueries(q)
-        if (asked.length && me === run) {
+        let written: Hit[] = []
+        const asked = markedQueries(q), typed = writtenQuery(q)
+        if ((asked.length || typed) && me === run) {
           await pf.options({ exactDiacritics: true })
-          try { for (const m of asked) if (me === run) marked.push((await pf.search(m)).results) }
+          try {
+            for (const m of asked) if (me === run) marked.push((await pf.search(m)).results)
+            if (typed && me === run) written = (await pf.search(typed)).results
+          }
           finally { await pf.options({ exactDiacritics: false }) }
         }
-        const kept = keepMarked(q, results, marked)
+        const kept = keepMarked(q, results, marked, written)
         return kept.length && me === run ? withinReach(kept, await pagesNamed(pf, q)) : kept
       })
       turn = found.catch(() => {})
