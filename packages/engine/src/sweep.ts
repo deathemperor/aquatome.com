@@ -36,6 +36,7 @@ import { cardOf, cardProblems } from './summaries'
 import { ownMarkOnly, readAvoid, readVerdicts } from './curation'
 import { carryTopicChecks } from './topic-check'
 import { breedsNamed } from './topics'
+import { adultCm, cutTankLine } from './tank-fit'
 import { schoolFromSeriouslyFish } from './traits'
 import { pageGroup } from './gbif'
 import { readVideoRejected } from './videos'
@@ -90,6 +91,8 @@ import { namedOn, namedOrder, passesHead } from './photo-named'
  *   approved summary goes back to pending, as above
  * - a species' Seriously Fish quick-facts line that gives its count of measures as the difficulty ("Độ khó: 7/8"): the
  *   card's figure, in English and every language (content-rules.ts sfScoreFixed). The card doesn't change, so its summary stays
+ * - a species' line saying it needs a tank at least so long, when that is under twice the adult its card shows (tank-fit.ts
+ *   cutTankLine): the line goes, in English and every language, and the rating it explained stays
  * - a species' or plant's text from a shop (species-sources.ts): a block that speaks as the shop or sells goes, in English
  *   and every language (the whole section when a translation's blocks don't match the English's). A page about one
  *   variety (engine-state/_variety-pages.json) leaves a species page, with its source's card figures and photos, unless
@@ -1372,6 +1375,9 @@ export async function sweep(root: string, o: { llm?: Llm; titles?: number; retit
           report.varieties.push(...[...off].map(u => `${id}: ${u}`))
         }
       }
+      // A page whose every part is the shop's talk keeps them, listed with the notices left under their heading: with no part
+      // the site drops the page (the chief of staff, 18 Dec 2026).
+      const bare = sections.every(x => !x.html.trim() || (isShop(x.source) && x.key !== 'references' && !x.fixed && !withoutShopTalk(x.html, {}).en))
       sections = sections.flatMap(x => {
         // A part a person fixed is theirs (schemas.ts Section.fixed): a seller notice's line cut by hand can say "shipped as
         // stock fish" or "in our fishhouse" and still be the fact that stays (15 Nov 2026).
@@ -1380,6 +1386,7 @@ export async function sweep(root: string, o: { llm?: Llm; titles?: number; retit
         const has = langs.filter(l => l.t.sections[k] !== undefined)
         const { en, tr } = withoutShopTalk(x.html, Object.fromEntries(has.map(l => [l.f, l.t.sections[k]!])))
         if (en === x.html) return [x]
+        if (!en && bare) { report.dealerOnly.push(`${kind}/${id}: ${k}`); return [x] }
         report.shop.push(`${kind}/${id}: ${k} (${en ? 'blocks' : 'the section'})`)
         for (const l of has) { if (en) l.t.sections[k] = tr[l.f]!; else delete l.t.sections[k] }
         return en ? [{ ...x, html: en }] : []
@@ -1470,6 +1477,32 @@ export async function sweep(root: string, o: { llm?: Llm; titles?: number; retit
       await write(tfile, traw!, { ...t, sections: { ...t!.sections, 'quickFacts:seriouslyfish': sfScoreFixed(html, lang, score) } })
       changed(`species/${id}/${lang}.json`)
       ;(report.text['sf-count'] ??= []).push(`species/${id}/${lang}`)
+    }
+  }
+
+  // A line saying the fish needs a tank that is under twice the adult its card shows, after the card's own correction above.
+  for (const id of (await readdir(join(content, 'species')).catch(() => [] as string[])).sort()) {
+    const file = join(content, 'species', id, 'entity.json')
+    const raw = await readFile(file, 'utf8').catch(() => null)
+    const e = raw ? JSON.parse(raw) as Partial<SpeciesEntity> : null
+    const adult = e ? adultCm((shownCard(e.dataCard ?? {}, e.sections ?? [], s => mayPublish(sources[s], 'text')).sizeCm ?? []).map(v => ({ field: 'sizeCm', ...v }))) : undefined
+    if (adult === undefined) continue
+    const sections = e!.sections!.map(s => ({ ...s, html: cutTankLine(s.html, 'en', adult) }))
+    if (JSON.stringify(sections) !== JSON.stringify(e!.sections)) {
+      await write(file, raw!, { ...e, sections })
+      changed(`species/${id}/entity.json`)
+      ;(report.text['tank-line'] ??= []).push(`species/${id}/en`)
+    }
+    for (const lang of WRITTEN_LANGS) {
+      const tfile = join(content, 'species', id, `${lang}.json`)
+      const traw = await readFile(tfile, 'utf8').catch(() => null)
+      const t = traw ? JSON.parse(traw) as Stored : null
+      if (!t?.sections) continue
+      const left = Object.fromEntries(Object.entries(t.sections).map(([k, html]) => [k, cutTankLine(html, lang, adult)]))
+      if (JSON.stringify(left) === JSON.stringify(t.sections)) continue
+      await write(tfile, traw!, { ...t, sections: left })
+      changed(`species/${id}/${lang}.json`)
+      ;(report.text['tank-line'] ??= []).push(`species/${id}/${lang}`)
     }
   }
 

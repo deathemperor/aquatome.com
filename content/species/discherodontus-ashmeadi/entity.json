@@ -233,6 +233,13 @@
       "html": "<p>Standard length: 135 mm (5 in) SL. Aquarium base: 120 × 45 cm (48 × 18 in). Volume: ~243 litres (~64 US gal).</p><p>An aquarium with base dimensions of 120 × 45 cm (48 × 18 in) or equivalent should be the smallest considered.</p>"
     },
     {
+      "key": "aquariumSize",
+      "source": "glaser",
+      "sourceUrl": "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/discherodontus_ashmeadi_en/",
+      "html": "<p>Active shoaling fish of this size need roomy aquariums; a tank one metre long should be the minimum for a shoal.</p>",
+      "was": true
+    },
+    {
       "key": "maintenance",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/discherodontus-ashmeadi",

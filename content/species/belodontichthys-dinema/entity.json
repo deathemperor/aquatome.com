@@ -198,7 +198,8 @@
       "key": "aquariumSize",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/belodontichthys-dinema",
-      "html": "<p>Needs an aquarium measuring at least 180 × 60 × 60 cm (about 648 litres), and a fully grown fish needs far more space, since wild specimens reach 100 cm TL.</p>"
+      "html": "<p>One source gives an aquarium of 180 × 60 × 60 cm (about 648 litres), but a fully grown fish needs far more space, since wild specimens reach 100 cm TL.</p>",
+      "fixed": true
     },
     {
       "key": "maintenance",
