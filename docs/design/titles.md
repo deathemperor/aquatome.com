@@ -38,14 +38,15 @@ file replaces it.
    the clock. Only its words follow this rule.
 2. **A band goes by where the page is, never by a timer.** It is fully there in the frame the first glyph reaches its
    foot, at any speed: a slow drag, a flick, or a fling that stops mid-title. A 0.2-second fade is what a flick outruns.
-   Where the band is the page's own ground, its coming can't be seen, so it has no reason to fade.
+   Where the band is the page's own ground, its coming can't be seen, so it has no reason to fade. Where it comes over a
+   photo (kind 3), it fades in by position too.
 3. **At rest at the top the title is whole**, and on Tìm the search field too. No band, foot or fade lies over any part
    of them, the diacritics on "Hôm" included. On 17 Nov a band shown at rest wiped Tìm's big title.
 4. **A band is the ground each page gives it today**: white or black, the grouped grey, or a fish page's top colour. It
    is never a frosted or tinted band, and never iOS's own soft or hard edge: on 10 Nov words stayed legible through
    both.
-5. **The clock reads on a band**, a dark card under it or not. `V2FlowTests` checks this on Hôm nay in light. The Lab's
-   check covers the other screens.
+5. **The clock reads on a band**, a dark card under it or not. `V2FlowTests` checks this on Hôm nay in light. The proof
+   below asks for it on the other screens, and in dark.
 
 ## Kind 1: Hôm nay and Khám phá (the header scrolls away)
 
@@ -95,12 +96,19 @@ panels blurred under the bar.
 A fish, a plant, a guide, a kind of kit, a video series, a glossary term, a photo grid ("N ảnh"), and a fish or plant
 page that falls back to the full page.
 
-- Rules 1 and 2 hold for their words: no glyph of the name or the text sharp in the strip, and the band by position.
-- The band's colour stays what each page gives it today. A fish or plant page uses its top colour while the coloured top
-  is under the bar, then the page's ground. A guide or kit with a photo at its top uses the page's ground once the words
-  under the photo reach the bar. The others have it from rest.
-- Today these pages bring the band in with a 0.2-second animation, and a fish page's band only once its header has passed
-  the bar's foot. They get the same fix.
+- Rules 1 to 3 hold for their words: no glyph of the name or the text sharp in the strip, the band by position, and the
+  name whole at rest. The band covers the strip and the bar's row, with its foot under the row (from 101 pt).
+- **With a photo or a colour at the top** (a fish or plant page, a guide or kit with a photo): the band comes over the
+  photo, so it can be seen coming. It fades in with the scroll. It is clear while the first words under the photo are
+  44 pt or more below the foot's end, and full in the frame they reach it. The bar's icons turn when it is full. Its colour
+  is what the page gives it today: a fish or plant page's top colour while that is under the bar, then the page's ground.
+- **A fish or plant page that shows its photo whole, below the bar:** the band is there from the first point of scroll,
+  in the top colour the photo already stands on. Its foot fades in over the first 16 pt of scroll.
+- **With neither** (the rest): the band and its foot come with the first point of scroll, as in kind 1, and aren't there at
+  rest.
+- Today the pages with a photo bring the band in over 0.2 seconds, and only once their words reach the bar's row, when
+  those words have already crossed the foot's place bare. The rest keep the band and its foot on at rest. At size L that
+  hardly touches the name. At the largest text the foot is about 50 pt deep and wipes the name's top.
 
 ## What doesn't change
 
@@ -116,21 +124,22 @@ The first line names the Xcode and iOS 27.2 on iPhone 13 Pro Max. Then:
 
 - **Screens.** Kind 1: Hôm nay and Khám phá. Kind 2: Tìm, Bể của tôi, Đèn, the Week Aqua light, a group's page, and Tất
   cả hướng dẫn. Kind 3: a fish's page, a guide with a photo, and a photo grid.
-- **States.** At rest, crossing (a line of the title half in a foot), and scrolled.
+- **States.** At rest, crossing (a line of the title half in a foot; on kind 2, the title half folded), and scrolled.
 - **Looks.** Light L, Dark L and Light at the largest text for every screen, plus Dark at the largest text for Hôm nay.
   On iOS 26.5 (iPhone 17), Light L for Hôm nay and Đèn.
+- **The clock.** Scrolled, with a dark photo or card under the band, the clock reads on every screen above, in light and
+  dark at L, by the same measure `V2FlowTests` uses on Hôm nay in light.
 
-The check that fails without the fix has to see the band while the page moves, with animations on. A settled screenshot
-doesn't fail today: after a drag that stops and holds, the 0.2-second fade has ended. The UI tests' launch without
-animations would hide the timer too. Two ways:
+The check that fails without the fix has to see the band while the page moves: **a recording of a flick, read frame by
+frame**, on iPhone 13 Pro Max (27.2) and iPhone 17 (26.5). It is made as AGENTS.md says (`scripts/quiet-recording.py`, with
+its frame count from `scripts/frames-check.py`). The app is launched without `-no-animations`, which turns off UIKit's own,
+such as iOS folding its title. No frame has a title glyph in the strip, read across its whole width and height. Measure the
+clock's and the indicators' own boxes once from a shot at rest, and leave them out. The PR shows it failing on main's code.
 
-- a recording of a flick, read frame by frame, made as AGENTS.md says (`scripts/quiet-recording.py`, with its frame
-  count from `scripts/frames-check.py`);
-- a test that reads the band's state against the scroll position at each step of a drag.
+Three checks that pass today, so none of them will do:
 
-Either way, no frame has a title glyph in the strip, read across its whole width and height. Measure the clock's and
-the indicators' own boxes once from a shot at rest, and leave them out. It holds on iPhone 13 Pro Max (27.2) and on CI's
-iPhone 17 (26.5).
-
-Today's `titleReadsCleanly` won't do. It reads y 22 to 54 pt between 30 and 70% of the width, once the scroll has
-settled. A short title at the left (Tìm, Đèn, most of Hôm nay, at x 20 to 160 pt) passes the clock outside that box.
+- a settled screenshot: once a drag has stopped, the 0.2-second fade has ended;
+- the band's own flag read against the scroll position: on Hôm nay it is already on from half a point of scroll, and only
+  the fade is late. Each step of a test's drag also outlasts that fade;
+- today's `titleReadsCleanly`: it reads y 22 to 54 pt between 30 and 70% of the width, once the scroll has
+  settled. A short title at the left (Tìm, Đèn, most of Hôm nay, at x 20 to 160 pt) passes the clock outside that box.
