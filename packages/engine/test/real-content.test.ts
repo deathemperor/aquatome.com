@@ -2059,3 +2059,42 @@ test('treatment guides: the ich video guide has a title that promises no dose, a
   const t = JSON.parse(readFileSync(fileURLToPath(new URL('../../../content/guides/youtube-EO2WPrekSF8/vi.json', import.meta.url)), 'utf8')) as Translation
   expect(t).toMatchObject({ name: 'Trị bệnh đốm trắng (Ich) cho cá: nhận biết đúng bệnh và lúc nào thuốc có tác dụng', nameFixed: true, slug: 'tri-benh-dom-trang-ich-cho-ca-nhan-biet-dung-va-lich-dung' })
 })
+
+// Open guides where the engine's second reader found a figure that can't be right, two lines that contradict each other, or a
+// line broken off, mended from the guide's own source or its own table (18 Dec 2026). Each is kept (`bodyFixed`), so the other
+// faults recorded on the same guide went with it.
+const SECOND_READER: [id: string, gone: RegExp, kept: string][] = [
+  ['aquariumbreeder-how-to-set-up-a-caridina-shrimp-tank', /không còn nitrat|Cần thứ tự|dễ dung thứ/, 'nghĩa là amoniac và nitrit trong bể đã về 0'],
+  ['aquariumbreeder-how-to-set-up-a-crayfish-tank', /không được có nitrat|7,0 hoặc 8,0/, 'lúc này amoniac và nitrit phải về 0'],
+  ['aquariumbreeder-how-to-care-for-hammer-corals', /nước ngọt \(15 ?ppt\)|đẹp, lớn nhanh|turkey/, 'pha theo hướng dẫn trên chai'],
+  ['aquariumbreeder-light-co2-and-nutrients-why-aquarium-plants-struggle-to-grow', /1:10|\(GH\) thì chứa|một sơ đồ/, 'Bạn cần đo và theo dõi nitrat (NO3) và photpho (P)'],
+  ['sprucepets-common-fish-names-beginning-with-s-1378555', /từ 75 lít trở lên|đực chung với cái thì không sao/, 'nó cần bể rất rộng'],
+  ['aquariumbreeder-bloodworms-profile-life-cycle-and-culture-guide', /pH: 0 –|oxy càng nhiều càng tốt|giao tử/, 'pH: không quá 8,0'],
+  ['aquariumbreeder-blackworms-profile-and-culture-guide', /Trùng huyết làm giống|tầng hầm|turkey/, 'Giun đen sống làm giống ban đầu'],
+  ['aquariumbreeder-how-temperature-affects-sex-ration-of-red-cherry-shrimp', /đực\/cái giảm|51 – 50|rụng hết trứng/, 'nhiệt độ càng tăng thì đàn con càng nghiêng về tép đực'],
+  ['aquariumbreeder-how-to-culture-daphnia-in-aquariums', /nuôi thêm con gì khác|vì vớt nhiều quá/, 'chỉ dùng cục chặn nặng của lọc mút và ống đẩy nước'],
+  ['aquariumbreeder-top-7-nano-aquarium-plants', /nhiệt độ nước 22 – 25°C|tiền cảnh và hậu cảnh là hợp|không chịu được bị vùi rễ/, 'hợp nhất là 18 – 22°C, và chỉ chịu được tới 25°C'],
+  ['aquariumbreeder-tank-lids-necessary-or-optional-pros-and-cons', /ngay cả khi…|Aquarium Breeder|emersed/, 'giữ được dáng vẻ ban đầu.'],
+  ['seriouslyfish-articles-cycling-an-aquarium', /độc hơn ở pH thấp|diễn đàn|Knowledge Base|chúng tôi/, 'pH càng cao thì phần amoniac độc'],
+]
+test.each(SECOND_READER)('second reader: %s no longer has the line it found wrong', async (id, gone, kept) => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t.bodyFixed).toBe(true)
+  expect(t.body).not.toMatch(gone)
+  expect(t.body).toContain(kept)
+})
+// The soda lifts KH by less than the "2–3 dKH" its source says (5 g in 100 litres is under 2), and the tank that must never go
+// under 2 dKH isn't the Caridina or discus tank that the guide's own table keeps there.
+test.each([
+  ['vi', /nâng KH thêm khoảng/, /Cho xong thì đo lại KH/, 'Ngoại lệ là tép Caridina và cá dĩa'],
+  ['id', /menaikkan KH sekitar/, /ukur lagi KH-nya/, 'Pengecualiannya udang Caridina dan discus'],
+  ['th', /เพิ่ม KH ได้ราว/, /วัด KH ซ้ำ/, 'ยกเว้นกุ้ง Caridina และปลาปอมปาดัวร์'],
+] as const)('the pH, GH and KH guide in %s promises no rise for its soda, and lets a soft-water tank be', async (lang, rise, again, except) => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/aquatome-ph-gh-kh-trong-be-ca-la-gi-do-va-chinh-the-nao/${lang}.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t).toMatchObject({ bodyFixed: true, faqFixed: true })
+  for (const text of [t.body, JSON.stringify(t.faq)]) {
+    expect(text).not.toMatch(rise)
+    expect(text).toMatch(again)
+  }
+  expect(t.body).toContain(except)
+})
