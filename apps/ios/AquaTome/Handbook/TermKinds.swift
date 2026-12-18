@@ -118,9 +118,12 @@ struct TermKinds: View {
 /// The kinds' heading: what they are kinds of, and how many at the line's end, or under it where the two don't fit.
 struct TermKindsHead: View {
   let kinds: PageDoc.Term.Kinds
+  /// Where VoiceOver goes after a jump here: the heading itself, not the count beside it.
+  let focus: AccessibilityFocusState<String?>.Binding
 
   var body: some View {
     let title = Text(verbatim: kinds.title).font(.pageHeading).accessibilityAddTraits(.isHeader)
+      .accessibilityFocused(focus, equals: kinds.id)
     let count = Text(verbatim: kinds.count).font(.subheadline).foregroundStyle(.secondary).accessibilityIdentifier("term-kinds-count")
     ViewThatFits(in: .horizontal) {
       HStack(alignment: .firstTextBaseline, spacing: 12) {

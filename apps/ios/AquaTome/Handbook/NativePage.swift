@@ -343,8 +343,7 @@ struct NativePage: View {
     case let .jumps(jumps):
       TermJumps(jumps: jumps)
     case let .kindsHead(kinds):
-      TermKindsHead(kinds: kinds)
-        .accessibilityFocused($focus, equals: kinds.id)
+      TermKindsHead(kinds: kinds, focus: $focus)
         .id(kinds.id)
     case let .kinds(kinds):
       TermKinds(kinds)
