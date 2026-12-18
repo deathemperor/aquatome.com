@@ -362,6 +362,11 @@ export async function fitRewrite(root: string, pages: Page[], state: FitState, d
             // definition stays held, its sentences for the chief of staff.
             const emptied = !lines(next)
             if (emptied && !(sk && ss)) { report.skipped.push(`${key} ${field}: every sentence would go, and it isn't a part that can come off: held for the chief of staff (${gone.join('; ')})`); continue }
+            // The page's last part stays, as one line or as it was, for the chief of staff: with none the site drops the page
+            // (the chief of staff, 18 Dec 2026, over 14 Nov's "dropped, not kept": Crenicichla marmorata).
+            const last = !!(sk && ss) && !(JSON.parse(await readFile(join(root, 'content', p.kind, p.id, 'entity.json'), 'utf8')) as { sections: { key: string; source: string; html: string }[] }).sections
+              .some(s => !(s.key === sk && s.source === ss) && s.html.trim() && t.sections?.[`${s.key}:${s.source}`]?.trim())
+            if (emptied && last) { report.skipped.push(`${key} ${field}: every sentence would go, and it's the page's last part: left for the chief of staff (${gone.join('; ')})`); continue }
             report.gone.push(...gone.map(g => `${key} ${field} ${g}`))
             // A part a cut reduces to one line, or a shop's quick facts it had to mend, isn't a part (the chief of staff, 14 Nov
             // 2026: "A part reduced to one line from a dealer's stock list isn't a part", "is dropped, not kept"): off the page in
@@ -378,7 +383,7 @@ export async function fitRewrite(root: string, pages: Page[], state: FitState, d
             const all = shelfText.split('\n').flatMap(l => sentences(l).filter(x => x.sentence).map(x => norm(x.html)))
             const onShelf = (q: string) => all.some(s => s.includes(q)) && all.every(s => !s.includes(q) || shelfSays.has(s))
             const shelf = fs.every(f => f.check === 'words' || (f.check === 'source' && !!f.quote && onShelf(norm(f.quote))))
-            if (sk && ss && (thin || emptied || (isShop(ss) && sk === 'quickFacts' && !shelf))) {
+            if (sk && ss && !last && (thin || emptied || (isShop(ss) && sk === 'quickFacts' && !shelf))) {
               const dir = join(root, 'content', p.kind, p.id)
               const entityFile = join(dir, 'entity.json')
               const raw = await readFile(entityFile, 'utf8')
@@ -406,7 +411,7 @@ export async function fitRewrite(root: string, pages: Page[], state: FitState, d
             // (mendPart); nothing else on the page is touched (Astra's read: converting the page changed parts no one read).
             await writeFile(file, `${JSON.stringify(t, null, 2)}\n`)
             changed++
-            report.rewritten.push(`${key} ${field}${passes.length > 1 && mine.length ? ' units' : ''} (${cut || r.score.toFixed(2)})`)
+            report.rewritten.push(`${key} ${field}${passes.length > 1 && mine.length ? ' units' : ''} (${cut || r.score.toFixed(2)})${last && thin ? ', one line left and the page\'s last part: for the chief of staff' : ''}`)
           }
         })
       }

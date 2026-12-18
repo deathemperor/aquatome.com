@@ -728,6 +728,21 @@ test('no fish page keeps the parts, figures or range of another fish\'s source p
   expect(json<{ summary: string }>('summaries/betta-antoni.json').summary).not.toMatch(/miệng (?:to|rộng)/)
 })
 
+// Reading a source again had given these pages new English parts while a language kept its old text, which then matched none
+// of them: nothing to read, or a 404 (the Writing Lead, 18 Dec 2026; old-parts.ts). Their old parts are back from our history.
+test('the three fish whose text sat hidden behind a newer read of their source show text in each language they have', () => {
+  const dir = fileURLToPath(new URL('../../../content/species', import.meta.url))
+  for (const fish of ['biotoecus-dicentrarchus', 'apistogramma-gephyra', 'hemigrammus-rubrostriatus']) {
+    if (!existsSync(join(dir, fish, 'entity.json'))) continue // joined to another page since
+    const e = JSON.parse(readFileSync(join(dir, fish, 'entity.json'), 'utf8')) as SpeciesEntity
+    for (const lang of WRITTEN_LANGS) {
+      if (!existsSync(join(dir, fish, `${lang}.json`))) continue
+      const t = JSON.parse(readFileSync(join(dir, fish, `${lang}.json`), 'utf8')) as Translation
+      expect(e.sections.filter(s => s.html.trim() && t.sections[`${s.key}:${s.source}`]?.trim()).length, `${lang}/${fish}`).toBeGreaterThan(0)
+    }
+  }
+})
+
 // Puntius puntio's whole page was Glaser's on the lipstick barb (sold as "Barbus cf. puntio" until 2008), which has its own
 // page, pethia-erythromycter. Off it came, and with no part at all the site would drop the page, which only the owner may
 // do: one short part of AquaTome's own stands there, what GBIF holds and no word on keeping it (the chief of staff, 18 Dec).

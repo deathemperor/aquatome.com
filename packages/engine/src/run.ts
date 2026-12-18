@@ -286,6 +286,8 @@ const outranked = (sections: Section[] | undefined, source: SourceId, url: strin
   return was === is ? there.length > incoming : was < is
 }
 
+const hasText = (sections: Section[] | undefined) => !!sections?.some(x => x.html.trim())
+
 /**
  * Optional enrichment never fails a page. A refusal is not "nothing found": the archive's stops the source, and
  * Wikimedia's leaves the page unmarked, to be read again once the rest ends (wikimedia-rest.ts).
@@ -462,6 +464,11 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
       const existing = await s.read<z.infer<typeof SpeciesSchema>>('species', slugify(taxon.canonicalName))
       if (outranked(existing.entity?.sections, source, url, page.sections.length, u => titledAs(titleOf({ source, sourceUrl: u }) ?? '', taxon.canonicalName, existing.entity?.lNumber))) return [`species/${slugify(taxon.canonicalName)}`]
       const item = mergeSpecies(existing, page, { source, url, taxon, now, takenSlugs: new Set([...await s.taken('species', existing.vi?.slug), ...await s.taken('breeds')]), takenNames: new Set([...await s.takenNames('species', slugify(taxon.canonicalName)), ...await s.takenNames('breeds')]), quality: combineQuality(existing.vi?.quality, source, score) })
+      // A newer read with no text of its own for the fish (a shop's stock list, all of it cut) never takes a page's last text.
+      if (!hasText(item.entity.sections) && hasText(existing.entity?.sections)) {
+        report.shopText.push(`species/${item.entity.id}: the newer read of ${source} has no text left, the page keeps what it had`)
+        return [`species/${item.entity.id}`]
+      }
       // Judged on depth at every merge too, as the public build shows it (published sources): a thin page is out of search.
       item.vi.quality = judgeQuality(item.vi.quality, item.vi.quality.indexable, speciesDepth(item.entity.sections.filter(x => mayPublish(sourceNames[x.source], 'text'))).deep)
       const held: Photo[] = []
