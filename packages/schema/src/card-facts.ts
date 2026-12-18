@@ -107,6 +107,16 @@ const NUM = String.raw`(\d+(?:[.,]\d+)?)`
 const TO = String.raw`\s*(?:–|—|-|−|~|to|đến|tới|sampai|hingga|ถึง)\s*`
 const DEG = String.raw`\s*(?:°\s*C|℃|độ\s*C|องศาเซลเซียส)`
 const GH = String.raw`\s*°?\s*d?GH\b`
+/** From "pH" to its figure, in one statement: never past a sentence's end or the name of another figure ("pH trung tính, độ cứng 6–8"). The word alone, not the start of "phải" or "phù hợp". */
+const PH = String.raw`(?<!\p{Script=Latin})pH(?!\p{Script=Latin})(?:(?!cứng|hardness|kekerasan|kesadahan|กระด้าง|[GK]H(?!\p{L})|nhiệt|temp|suhu|อุณหภูมิ)[^0-9.;]){0,25}?`
+/** A limit on one side is no figure of its own ("pH dưới 8", "pH above 7"). */
+const LIMIT = String.raw`(?<!(?:dưới|trên|quá|tối đa|tối thiểu|below|above|under|over|than|up to|at least|bawah|atas|dari|maksimal|minimal|กว่า|เกิน)\s*)`
+/**
+ * A pH has no unit, so a figure with one ("6–8 dGH", "8 °C") is another figure's; nor is it cut short of its own digits. A
+ * "GH" or "KH" with its own figure after it is the next line's name ("pH 4,0–6,0 GH ≤ 3 °d"), and one that a letter follows
+ * is a word's start ("pH 6–8 không").
+ */
+const NO_UNIT = String.raw`(?![.,]?\d)(?!\s*(?:°|℃|độ\s*C(?!\p{L})|d?[GK]H(?!\p{L})(?![^0-9.,;()]{0,15}\d)|dH(?!\p{L})|ppm|[µμ]S|cm\b|mm\b|%))`
 /** "×" between a tank's sides ("60 × 30 cm", "60x30 cm"), and not after one: the 30 there is no length of its own. */
 const BY = String.raw`\s*(?:×|\*|x(?=\s*\d))`
 const NOT_SIDE = String.raw`(?<!(?:×|\*|\dx|\d\sx)\s*)(?<![\d.,])`
@@ -122,7 +132,7 @@ export function states(html: string, field: DataCardField, value: Figure): boole
   const hasPair = (re: RegExp) => pairs(t, re).some(([a, b]) => same(a, lo) && same(b, hi))
   switch (field) {
     case 'tempC': return hasPair(new RegExp(`${NUM}(?:${DEG})?${TO}${NUM}${DEG}`, 'gi')) || (lo === hi && hasPair(new RegExp(`${NUM}${DEG}`, 'gi')))
-    case 'ph': return hasPair(new RegExp(String.raw`pH[^0-9]{0,25}?${NUM}${TO}${NUM}`, 'gi'))
+    case 'ph': return hasPair(new RegExp(`${PH}${NUM}${TO}${NUM}${NO_UNIT}`, 'giu')) || (lo === hi && hasPair(new RegExp(`${PH}${LIMIT}${NUM}${NO_UNIT}(?!${TO}\\d)`, 'giu')))
     case 'gh': return hasPair(new RegExp(`${NUM}${TO}${NUM}${GH}`, 'gi'))
       || (lo === 0 && pairs(t, new RegExp(String.raw`(?:tối đa|up to|maksimal|ไม่เกิน)\s*${NUM}${GH}`, 'gi')).some(([a]) => same(a, hi)))
     // A length in cm that isn't the second or third side of a tank's "60 × 30 × 30 cm"; a tank is also its first side.
@@ -249,6 +259,38 @@ export function figuresOffCard(card: Card, source: string, html: string): { fiel
     return own && r && key(own.value) !== key(r.value) && states(html, field, own.value) ? [{ field, own: own.value, card: r.value }] : []
   })
 }
+
+/**
+ * How far apart two sources' figures must be before the card marks the field (DataCard, KeyFacts): beyond this, between
+ * figures that don't overlap. Under it the sources round differently (a degree, a centimetre, a tenth of pH), and a dot
+ * would only send the reader to the sources for nothing. Size, tank and lifespan: a fifth of the smaller figure.
+ */
+const TOLERANCE: Record<DataCardField, (smaller: number) => number> = {
+  tempC: () => 1, ph: () => 0.3, gh: () => 2, difficulty: () => 1,
+  sizeCm: s => Math.max(1, 0.2 * s), tankCm: s => Math.max(1, 0.2 * s), lifeYears: s => Math.max(1, 0.2 * s),
+}
+
+/** Whether the sources' figures for a field are far enough apart to mark (TOLERANCE). */
+export function gapMatters(field: DataCardField, vals: { value: Figure }[]): boolean {
+  const spans = vals.map(v => (isRange(v.value) ? v.value : { min: v.value, max: v.value }))
+  return spans.some(a => spans.some(b => b.min - a.max > TOLERANCE[field](a.max)))
+}
+
+/**
+ * How far past either end of the card's water a block's may reach before its note says so, though the two overlap: a
+ * keeper who follows "18–28 °C" warms a fish the card keeps at 18–24. A narrower range inside the card's is advice and
+ * says nothing (the owner's report of 10 Nov, one page with two waters).
+ */
+const OUTSIDE: Partial<Record<DataCardField, number>> = { tempC: 2, ph: 0.5 }
+const reachesOutside = (field: DataCardField, own: Figure, card: Figure) => {
+  const least = OUTSIDE[field]
+  if (least === undefined) return false
+  const [a, c] = [own, card].map(v => (isRange(v) ? v : { min: v, max: v })) as [Range, Range]
+  return Math.max(c.min - a.min, a.max - c.max) >= least - 1e-9
+}
+
+/** Whether a block's figure reads against the card's: far from it (gapMatters), or its water reaches well outside (OUTSIDE). */
+export const readsAgainst = (field: DataCardField, own: Figure, card: Figure) => gapMatters(field, [{ value: own }, { value: card }]) || reachesOutside(field, own, card)
 
 /** A volume in any of the languages ("8 lít", "54 L", "38 liter", "40 ลิตร"), not a rate ("300 lít/giờ", "lít mỗi giờ"). */
 const LITRES = new RegExp(String.raw`${NOT_SIDE}${NUM}(?:${TO}${NUM})?\s*(?:ลิตร|(?:lít|liter|litres?|liters?|l)(?![\p{L}/]))(?!\s*(?:\/|mỗi|per|tiap|ต่อ))`, 'giu')

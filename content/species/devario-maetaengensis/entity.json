@@ -154,7 +154,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/fisharchive/devario-maetaengensis-danio-m-inlecypris-m-2/",
-      "html": "<p>Any drinking water is suitable for keeping them. The water temperature should be in the room temperature range (20-26°C) and not permanently high.</p>"
+      "html": "<p>Any drinking water is suitable for keeping them. The water temperature should be in the range of 20-26°C and not permanently high.</p>",
+      "fixed": true
     },
     {
       "key": "behaviour",

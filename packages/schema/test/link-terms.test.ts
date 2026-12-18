@@ -18,6 +18,12 @@ test('first occurrence per target, longest name wins, case-insensitive Vietnames
   expect(r.html.match(/neon-xanh/g)).toHaveLength(1)
 })
 
+test('a worm\'s name is never read out of "ấu trùng"', () => {
+  const worms = [{ key: 'glossary:trung-chi', href: '/vi/thuat-ngu/trung-chi/', names: ['Trùng chỉ', 'trùn chỉ'] }, { key: 'glossary:artemia', href: '/vi/thuat-ngu/artemia/', names: ['ấu trùng artemia'] }]
+  expect(linkTerms('<p>Ấu trùng chỉ ăn Chaetoceros. Các ấu trùng chỉ lớn được trong nước lợ.</p>', worms, 'gl').keys).toEqual([])
+  expect(linkTerms('<p>Ấu trùng chỉ ăn ấu trùng artemia, rồi trùng chỉ.</p>', worms, 'gl').keys).toEqual(['glossary:artemia', 'glossary:trung-chi'])
+})
+
 test('never inside existing links or headings; seen carries across calls; no-hit html is unchanged', () => {
   const r = linkTerms('<h2>Cá neon</h2><p><a href="/x">cá neon</a> rồi cá neon</p>', T, 'ml')
   expect(r.html).toBe('<h2>Cá neon</h2><p><a href="/x">cá neon</a> rồi <a href="/vi/ca/neon/" class="ml">cá neon</a></p>')

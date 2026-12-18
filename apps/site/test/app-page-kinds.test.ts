@@ -140,12 +140,12 @@ function wild(d: PageDoc, dom: HTMLElement): boolean {
 
 /**
  * The gallery as the page's strip shows it and its album holds it (GalleryStrip.astro: the album opens over the page). The
- * strip's own thumbnails: the further ones a computer's photo column shows (`li.more`) are the album's, which the copy
+ * strip's own thumbnails, without the blurred ground under one shown whole (the same photo, hidden): the further ones a computer's photo column shows (`li.more`) are the album's, which the copy
  * carries whole, but for pictures made by AI, which the app's album grid can't label yet.
  */
 function gallery(d: PageDoc, dom: HTMLElement) {
   const g = one(d, 'gallery')
-  const strip = dom.querySelectorAll('.strip li:not(.more) img')
+  const strip = dom.querySelectorAll('.strip li:not(.more) img:not([aria-hidden])')
   expect(!!g, d.path).toBe(strip.length > 0 && albumCount(dom) >= APP_GALLERY_MIN)
   if (!g) return
   expect(g.title, d.path).toBe(txt(dom.querySelector('#gal-h')))
@@ -276,7 +276,7 @@ test('each breed\'s copy reads as its built page: header, parents, card sources,
       ]))
       // The gallery's strip and the photos it opens in the viewer.
       const g = one(d, 'gallery')
-      const strip = dom.querySelectorAll('.strip li:not(.more) img')
+      const strip = dom.querySelectorAll('.strip li:not(.more) img:not([aria-hidden])')
       expect(!!g, d.path).toBe(strip.length > 0)
       if (g?.href) gallery(d, dom)
       else if (g) {

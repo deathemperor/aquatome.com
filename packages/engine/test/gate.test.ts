@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { cp, mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
@@ -90,6 +90,181 @@ test('a new page that fails is held, and one that passes goes out', async () => 
   expect((await readJson(root, 'content/guides/new-bad/vi.json')).held).toEqual({ checks: ['shop'], at: '2026-11-09' })
   expect((await readJson(root, 'content/guides/new-good/vi.json')).held).toBeUndefined()
   expect(report.hold).toHaveLength(1)
+})
+
+test.each([false, true])('the gate holds a plant whose entity exposes an unread row (translation edited: %s)', async edited => {
+  const root = await repo()
+  const dir = 'content/plants/cryptocoryne-wendtii'
+  await edit(root, `${dir}/entity.json`, e => {
+    e.co2 = 'none'
+    e.sections = [{ key: 'quickFacts', source: 'youtube', sourceUrl: 'https://example.org/p', html: '<ul><li>CO2 demand: Low</li><li>Slow growth</li></ul>' }]
+  })
+  await edit(root, `${dir}/vi.json`, t => { t.sections = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li><li>Cây chậm lớn.</li></ul>' } })
+  git(root, 'add', dir)
+  git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'seed quick facts')
+  await edit(root, `${dir}/entity.json`, e => { e.co2 = 'optional' })
+  if (edited) await edit(root, `${dir}/vi.json`, t => { t.sections = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li><li>Cây lớn chậm.</li></ul>' } })
+  const calls: string[] = []
+  await gate(root, { llm: reader(calls), now, limit: 0 })
+  expect(calls).toEqual([])
+  expect((await readJson(root, `${dir}/vi.json`)).held).toEqual({ checks: [], at: '2026-11-09' })
+})
+
+test.each([['hidden', 'source'], ['public', 'source'], ['hidden', 'harm']] as const)('the gate uses a saved finding in %s text when metadata exposes a plant row (%s)', async (location, check) => {
+  const root = await repo()
+  const dir = 'content/plants/cryptocoryne-wendtii'
+  await edit(root, `${dir}/entity.json`, e => {
+    e.co2 = 'none'
+    e.sections = [
+      { key: 'quickFacts', source: 'youtube', sourceUrl: 'https://example.org/p', html: '<ul><li>CO2 demand: Low</li><li>Slow growth</li></ul>' },
+      { key: 'maintenance', source: 'aquatome', sourceUrl: 'https://example.org/h', html: '<p>Shade.</p>' },
+    ]
+  })
+  await edit(root, `${dir}/vi.json`, t => {
+    t.sections = { 'quickFacts:youtube': '<ul><li>Nhu cầu CO₂: Thấp.</li><li>Cây chậm lớn.</li></ul>', 'maintenance:aquatome': '<p>Cây hợp góc râm.</p>' }
+  })
+  const page = (await loadPages(join(root, 'content'), ['vi'])).find(p => p.kind === 'plants' && p.id === 'cryptocoryne-wendtii')!
+  const { hash, parts } = fitText(page)
+  const field = location === 'hidden' ? 'sections.maintenance:aquatome' : 'sections.quickFacts:youtube'
+  const part = parts.find(x => x.field === field)!
+  const quote = location === 'hidden' ? 'Cây hợp góc râm.' : 'Cây chậm lớn.'
+  const state: FitState = { [fitKey(page)]: { hash, at: '2026-11-09', model: 'fixture', products: [],
+    findings: [{ check, by: 'model', part: part.id, quote, why: 'Saved finding.' }] } }
+  await writeFile(join(root, 'engine-state/_fit.json'), JSON.stringify(state))
+  git(root, 'add', dir, 'engine-state/_fit.json')
+  git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'seed reviewed quick facts')
+  await edit(root, `${dir}/entity.json`, e => { e.co2 = 'optional' })
+  const { report } = await gate(root, { llm: reader(), now, limit: 0 })
+  expect(report.unread).toEqual([])
+  expect((await readJson(root, `${dir}/vi.json`)).held?.checks).toEqual(location === 'hidden' ? undefined : ['source'])
+  if (check === 'harm') {
+    git(root, 'add', dir)
+    git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'expose the clean row')
+    await gate(root, { llm: reader(), now, limit: 0 })
+    expect((await readJson(root, `${dir}/vi.json`)).held).toBeUndefined()
+  }
+})
+
+test.each(['deleting', 'renaming'])('the gate reads a section exposed by %s the one-voice registry', async change => {
+  const root = await repo()
+  const dir = 'content/species/paracheirodon-innesi'
+  await edit(root, `${dir}/entity.json`, e => {
+    e.sections = [
+      { key: 'maintenance', source: 'youtube', sourceUrl: 'https://example.org/1', html: '<p>A densely planted tank is suitable.</p>' },
+      { key: 'aquariumSize', source: 'youtube', sourceUrl: 'https://example.org/2', html: '<p>These fish need a large aquarium with room to swim as a group.</p>' },
+    ]
+  })
+  await edit(root, `${dir}/vi.json`, t => {
+    t.sections = { 'maintenance:youtube': '<p>Bể có nhiều cây thủy sinh.</p>', 'aquariumSize:youtube': '<p>Cá cần bể rộng để bơi thành đàn.</p>' }
+  })
+  await writeFile(join(root, 'content/one-voice.json'), JSON.stringify({ 'paracheirodon-innesi': { aquariumSize: false } }))
+  git(root, 'add', dir, 'content/one-voice.json')
+  git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'hide aquarium size')
+  if (change === 'renaming') git(root, 'mv', 'content/one-voice.json', `${dir}/old-one-voice.json`)
+  else await rm(join(root, 'content/one-voice.json'))
+  await gate(root, { llm: reader(), now, limit: 0 })
+  expect((await readJson(root, `${dir}/vi.json`)).held?.checks).toEqual([])
+})
+
+test('a page names the texts it leaves off, where a heading is given to another source', async () => {
+  const root = await repo(), dir = 'content/species/paracheirodon-innesi'
+  const part = (source: string) => ({ key: 'waterConditions', source, sourceUrl: 'https://example.org/1', html: '<p>Water.</p>' })
+  await edit(root, 'content/sources.json', x => { x.glaser = { ...x.youtube as object, ...x.glaser as object, publish: true, permission: (x.youtube as { permission: string }).permission } })
+  await edit(root, `${dir}/entity.json`, e => { e.sections = [part('glaser'), part('youtube')] })
+  await edit(root, `${dir}/vi.json`, t => { t.sections = { 'waterConditions:glaser': '<p>Nước mềm.</p>', 'waterConditions:youtube': '<p>Nước cứng.</p>' } })
+  const off = async () => (await loadPages(join(root, 'content'), ['vi'])).find(x => x.id === 'paracheirodon-innesi')!.offPage
+  expect(await off()).toBeUndefined()
+  await writeFile(join(root, 'content/one-voice.json'), JSON.stringify({ 'paracheirodon-innesi': { waterConditions: 'glaser' } }))
+  expect(await off()).toEqual(['sections.waterConditions:youtube'])
+  // Nor is a source's text that may not be published.
+  await edit(root, 'content/sources.json', x => { x.glaser = { ...x.glaser as object, publish: false } })
+  expect(await off()).toEqual(['sections.waterConditions:glaser'])
+})
+
+// Hemigrammus rubrostriatus, 17 Nov 2026: its source read again, the new Vietnamese refused ("Lô cá này nhập từ Venezuela"),
+// the old one put back under parts the page no longer had. It answered with no text for a month.
+test('a page whose new read is refused still shows its old text, and shows the new one alone once it passes', async () => {
+  const root = await repo()
+  const dir = 'content/species/paracheirodon-innesi'
+  const part = (key: string, html: string) => ({ key, source: 'youtube', sourceUrl: 'https://example.org/1', html })
+  await edit(root, `${dir}/entity.json`, e => { e.sections = [part('notes', '<p>A bright spot at the tail tells it from others.</p>')] })
+  await edit(root, `${dir}/vi.json`, t => { t.sections = { 'notes:youtube': '<p>Đốm sáng ở gốc đuôi giúp nhận ra cá.</p>' } })
+  save(root, 'the old read')
+  const shown = async () => {
+    const p = (await loadPages(join(root, 'content'), ['vi'])).find(x => x.id === 'paracheirodon-innesi')!
+    const { sections } = await readJson(root, `${dir}/entity.json`) as { sections: { key: string; source: string }[] }
+    return p.fields.filter(f => sections.some(s => f.field === `sections.${s.key}:${s.source}`)).map(f => f.html)
+  }
+  const reread = async (vi: string) => {
+    await edit(root, `${dir}/entity.json`, e => { e.sections = [part('quickFacts', '<p>Easy to keep.</p>'), part('waterConditions', '<p>Any tap water will do.</p>')] })
+    await edit(root, `${dir}/vi.json`, t => { t.sections = { 'quickFacts:youtube': `<p>${vi}</p>`, 'waterConditions:youtube': '<p>Nước máy nào cũng được.</p>' } })
+  }
+  await reread('Cá dễ nuôi, mua ở Petco.')
+  const r = await gate(root, { llm: reader(), now })
+  expect(r.report.revert).toHaveLength(1)
+  expect(r.report.oldParts).toEqual(['species/paracheirodon-innesi'])
+  expect(await shown()).toEqual(['<p>Đốm sáng ở gốc đuôi giúp nhận ra cá.</p>'])
+  save(root, 'the cycle')
+  // Read again, and this time it passes: the new text alone, and nothing of the old read left in the file.
+  await reread('Cá dễ nuôi.')
+  expect((await gate(root, { llm: reader(), now })).report.pass).toHaveLength(1)
+  expect(await shown()).toEqual(['<p>Cá dễ nuôi.</p>', '<p>Nước máy nào cũng được.</p>'])
+  expect((await readJson(root, `${dir}/entity.json`) as { sections: object[] }).sections).toHaveLength(2)
+})
+
+test('a concurrent translation cannot inherit a finding from hidden text', async () => {
+  const root = await repo()
+  const dir = 'content/plants/cryptocoryne-wendtii'
+  const hidden = { key: 'maintenance', source: 'aquatome', sourceUrl: 'https://example.org/h', html: '<p>Shade.</p>' }
+  const visible = [
+    { key: 'quickFacts', source: 'youtube', sourceUrl: 'https://example.org/p', html: '<ul><li>Slow growth</li></ul>' },
+  ]
+  const old = { 'quickFacts:youtube': '<ul><li>Cây chậm lớn.</li></ul>', 'maintenance:aquatome': '<p>Bán cây ở Walmart.</p>' }
+  await edit(root, `${dir}/entity.json`, e => { e.sections = [...visible, hidden] })
+  await edit(root, `${dir}/vi.json`, t => { t.sections = old })
+  const prior = (await loadPages(join(root, 'content'), ['vi'])).find(p => p.kind === 'plants' && p.id === 'cryptocoryne-wendtii')!
+  const { hash, parts } = fitText(prior)
+  const part = parts.find(x => x.field === 'sections.maintenance:aquatome')!.id
+  const state: FitState = { [fitKey(prior)]: { hash, at: '2026-11-09', model: 'fixture', products: [],
+    findings: [{ check: 'shop', by: 'model', part, quote: 'Walmart', why: 'Saved hidden finding.' }] } }
+  await writeFile(join(root, 'engine-state/_fit.json'), JSON.stringify(state))
+  git(root, 'add', dir, 'engine-state/_fit.json')
+  git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'seed a finding in a hidden section')
+  await edit(root, `${dir}/entity.json`, e => {
+    e.sections = [...visible, hidden, { ...hidden, source: 'youtube', sourceUrl: 'https://example.org/care' }]
+  })
+  await edit(root, `${dir}/vi.json`, t => { t.sections = { ...old, 'maintenance:youtube': '<p>Mua cây ở Petco.</p>' } })
+  const { report } = await gate(root, { llm: reader(), now })
+  expect(report.revert).toHaveLength(1)
+  expect((await readJson(root, `${dir}/vi.json`)).sections).toEqual(old)
+})
+
+test('a fit review includes visible text outside marked paragraphs', () => {
+  const p: Page = { kind: 'species', id: 'fish', path: '/vi/ca/fish/', lang: 'vi', title: 'Cá bơi thành đàn',
+    fields: [{ field: 'sections.behaviour:youtube', html: '<p>Cá tìm thức ăn vào sáng sớm.</p> Chúng trú dưới lá vào trưa.' }],
+    lines: [], captions: [], latinNames: [], card: [] }
+  const first = fitText(p)
+  expect(first.parts.find(part => part.field === 'sections.behaviour:youtube')?.text)
+    .toBe('Cá tìm thức ăn vào sáng sớm.\nChúng trú dưới lá vào trưa.')
+  p.fields[0]!.html = p.fields[0]!.html.replace('lá', 'đá')
+  expect(fitText(p).hash).not.toBe(first.hash)
+})
+
+test('the public species fields use the translated labels when folding repeated facts', async () => {
+  const root = await repo()
+  const dir = 'content/species/paracheirodon-innesi'
+  await edit(root, `${dir}/entity.json`, e => {
+    e.sections = [
+      { key: 'diet', source: 'youtube', sourceUrl: 'https://example.org/p', html: '<p>Omnivore.</p>' },
+      { key: 'maintenance', source: 'youtube', sourceUrl: 'https://example.org/p', html: '<p>Brief care.</p>' },
+    ]
+  })
+  await writeFile(join(root, dir, 'id.json'), JSON.stringify({
+    slug: 'neon-tetra', name: 'Ikan neon', altNames: [], quality: { score: 0.9, indexable: true },
+    sections: { 'diet:youtube': '<p>Cacing kecil.</p>', 'maintenance:youtube': '<p>Pakan.</p>' },
+  }))
+  const page = (await loadPages(join(root, 'content'), ['id'], { publication: true })).find(p => p.id === 'paracheirodon-innesi')
+  expect(page?.publicFields).toEqual([{ field: 'sections.diet:youtube', html: '<p>Cacing kecil.</p>' }])
 })
 
 test('a live page that got worse gets its committed text back; one no worse keeps its new text', async () => {
@@ -700,6 +875,22 @@ async function card(root: string, id: string, text: Record<string, unknown>, lan
   await writeFile(join(root, 'content/cards', id, 'entity.json'), `${JSON.stringify(entity, null, 2)}\n`)
   await writeFile(join(root, 'content/cards', id, `${lang}.json`), `${JSON.stringify({ eyebrow: 'Có thể bạn chưa biết', title: 'Cá betta thở bằng mê lộ', ...text }, null, 2)}\n`)
 }
+
+test.each(['TH', 'US'])('the gate checks a translation newly visible when an event moves from %s to VN', async country => {
+  const root = await repo()
+  const dir = 'content/cards/event'
+  await card(root, 'event', { body: '<p>Triển lãm cá cảnh vào cuối tuần.</p>' })
+  await edit(root, `${dir}/entity.json`, e => {
+    e.type = 'event'
+    e.event = { country, place: 'Hội chợ', organiser: 'Hội', start: '2026-11-15', end: '2026-11-16' }
+  })
+  git(root, 'add', dir)
+  git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'seed event country')
+  await edit(root, `${dir}/entity.json`, e => { e.event = { ...e.event as object, country: 'VN' } })
+  const { report } = await gate(root, { llm: reader(), now, limit: 0 })
+  expect(report.unread).toEqual(country === 'TH' ? ['/vi/cards/event/'] : [])
+  expect((await readJson(root, `${dir}/vi.json`)).held?.checks).toEqual(country === 'TH' ? [] : undefined)
+})
 
 test("a card is read and held like a page; the report and the owner's number leave it out", async () => {
   const root = await repo()

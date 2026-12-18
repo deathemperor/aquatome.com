@@ -473,6 +473,10 @@ struct V2Piece: View {
 /// comes, not on each redraw; where its readers' photos and comments go; and the rows of jump chips to its parts a reader
 /// comes back for.
 struct WholeParts {
+  let credit: [PageDoc.Run]
+  let creditSources: String?
+  /// The date needs a sources section of its own when the document supplies no sources block.
+  let standaloneUpdate: String?
   let parts: [PagePart]
   let titles: [String?]
   let pieces: [[NativePage.Piece]]
@@ -495,6 +499,10 @@ struct WholeParts {
   init(_ doc: PageDoc) {
     let parts = PagePart.of(doc)
     self.parts = parts
+    let attribution = doc.speciesAttribution
+    credit = attribution.credit
+    let sources = parts.firstIndex { if case .refs = $0 { true } else { false } }
+      ?? parts.firstIndex { if case .trust = $0 { true } else { false } }
     var titles: [String?] = [], ids: [String] = [], pieces: [[NativePage.Piece]] = []
     for (i, p) in parts.enumerated() {
       var out: [NativePage.Piece] = []
@@ -522,8 +530,15 @@ struct WholeParts {
       default:
         break
       }
+      if i == sources, let update = attribution.update {
+        var text = styled(update, .footnote)
+        text.foregroundColor = .v2Faint
+        out.append(.text(text))
+      }
       titles.append(title); ids.append(anchor ?? "part-\(i)"); pieces.append(out)
     }
+    standaloneUpdate = sources == nil ? attribution.update : nil
+    creditSources = sources.map { ids[$0] } ?? (attribution.update == nil ? nil : "nguon")
     self.titles = titles
     self.ids = ids
     self.pieces = pieces
@@ -539,14 +554,14 @@ struct WholeParts {
       return items.compactMap(\.img)
     }
     // Its tank-mates, the sections by key, its videos and its sources, those it has, in its order.
-    var jumps: [(label: String, part: Int)] = [], sources = false
+    var jumps: [(label: String, part: Int)] = [], listedSources = false
     for (i, p) in parts.enumerated() {
       switch p {
       case .mates: jumps.append((String(localized: "Nuôi chung", bundle: .app), i))
       case .videos: jumps.append((String(localized: "Video", bundle: .app), i))
       case .trust, .refs:
-        if !sources { jumps.append((String(localized: "Nguồn", bundle: .app), i)) }
-        sources = true
+        if !listedSources { jumps.append((String(localized: "Nguồn", bundle: .app), i)) }
+        listedSources = true
       default:
         if let key = heading(p)?.dropFirst("muc-".count), let c = Self.chips.first(where: { $0.key == key }) { jumps.append((c.label, i)) }
       }

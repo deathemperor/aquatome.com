@@ -201,13 +201,15 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/10-catfishes/corydoras-longipinnis-2/",
-      "html": "<p>Corydoras longipinnis is a subtropical species and should therefore be kept at room temperature. The water parameters are of no great relevance. The pH should not be lower than 6 and not higher than 8.5.</p>"
+      "html": "<p>Corydoras longipinnis is a subtropical species and should therefore be kept in cool water. The water parameters are of no great relevance. The pH should not be lower than 6 and not higher than 8.5.</p>",
+      "fixed": true
     },
     {
       "key": "equipment",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/10-catfishes/corydoras-longipinnis-2/",
-      "html": "<p>For those who have the opportunity, it can be kept in garden ponds during summertime.</p>"
+      "html": "<p>For those who have the opportunity, it can be kept in garden ponds where summers are cool.</p>",
+      "fixed": true
     },
     {
       "key": "diet",

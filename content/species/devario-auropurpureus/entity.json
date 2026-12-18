@@ -184,7 +184,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/fisharchive/inlecypris-auropurpureus-4/",
-      "html": "<p>Inlecypris can and should therefore be kept in normal tap water. For many species from Inle Lake it has also proven to be a good idea not to heat the aquarium at times, i.e. to keep the animals at room temperature (18-22°C). This has a positive effect on the immune system.</p>"
+      "html": "<p>Inlecypris can and should therefore be kept in normal tap water. For many species from Inle Lake it has also proven to be a good idea to keep the animals in cool water at times (18-22°C). This has a positive effect on the immune system.</p>",
+      "fixed": true
     },
     {
       "key": "waterConditions",

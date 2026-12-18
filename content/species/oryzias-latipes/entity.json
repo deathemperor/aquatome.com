@@ -707,7 +707,8 @@
       "key": "waterConditions",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/oryzias-latipes",
-      "html": "<ul><li>Temperature: 16–22°C</li><li>pH: 6.5–8.5</li><li>Hardness: 5–25 dGH</li></ul><p>Temperature: This temperate to subtropical species is subject to seasonal temperature fluctuations in nature and is most comfortable between 16–22 °C.</p><p>Permanent exposure to warm conditions is likely to result in a shortened lifespan and in many countries/well-insulated homes it is best-maintained without artificial heating year-round.</p>"
+      "html": "<ul><li>Temperature: 16–22°C</li><li>pH: 6.5–8.5</li><li>Hardness: 5–25 dGH</li></ul><p>Temperature: This temperate to subtropical species is subject to seasonal temperature fluctuations in nature and is most comfortable between 16–22 °C.</p><p>Permanent exposure to warm conditions is likely to result in a shortened lifespan.</p>",
+      "fixed": true
     },
     {
       "key": "waterConditions",

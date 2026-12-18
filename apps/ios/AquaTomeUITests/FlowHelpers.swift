@@ -28,9 +28,9 @@ extension XCUIApplication {
   /// from the left edge goes with it (the owner, 12 Nov).
   var pageBack: XCUIElement { navigationBars.buttons["BackButton"].firstMatch }
 
-  /// Off a page: iOS's back button, or a Hôm nay post's ✕ (a page a Hôm nay card opens has no back button).
+  /// Off a page: iOS's back button (a Hôm nay post's ✕ is iOS's back, drawn as ✕).
   func leavePage() {
-    if pageBack.exists { pageBack.tap() } else { buttons["v2-close-post"].firstMatch.tap() }
+    pageBack.tap()
   }
 
   /// Tìm's home has the handbook: its first shelf's chips, on the first screen under the tools.
@@ -50,6 +50,22 @@ extension XCUIApplication {
                  thenHoldForDuration: 0.1)
     }
     return e
+  }
+
+  /// Apple's button on the Tài khoản sheet, signed out. Signed out at the sheet's foot (`sign-out` scrolled to), its ways
+  /// to sign in are at its top, which a sheet this long no longer draws from there (as AccountFlowTests' `reached`).
+  func signedOut() -> Bool {
+    let apple = descendants(matching: .any).matching(identifier: "apple-sign-in").firstMatch
+    // Landed first, within main's 10 s: "Đăng xuất" is drawn only while signed in. Only then scrolled back up, so a drag
+    // never reaches the sheet's top before the sign-out has landed and pulls the sheet down (Fable, 21 Nov).
+    guard descendants(matching: .any).matching(identifier: "sign-out").firstMatch.waitForNonExistence(timeout: 10) else { return apple.exists }
+    if apple.waitForExistence(timeout: 2) { return true }
+    repeatUntil(apple.exists, times: 8) {
+      coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).press(
+        forDuration: 0.05, thenDragTo: coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)), withVelocity: .fast,
+        thenHoldForDuration: 0.2)
+    }
+    return apple.exists
   }
 }
 

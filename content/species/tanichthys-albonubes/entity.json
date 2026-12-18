@@ -362,13 +362,15 @@
       "key": "waterConditions",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/tanichthys-albonubes",
-      "html": "<ul><li>Temperature: 14–22°C</li><li>pH: 6.0–8.5</li><li>Hardness: 5–20 dGH</li></ul><p>Temperature: This species is subject to seasonal temperature fluctuations in nature and is most comfortable between 14–22°C.</p><p>Permanent exposure to warmer conditions is likely to result in a shortened lifespan and in many countries or well-insulated homes it's best-maintained without artificial heating year-round.</p><p>In tests the wild fish from Hainan Island showed a reduced tolerance to cooler temperatures compared with tank-bred specimens, presumably due to their more southerly, i.e., tropical, distribution.</p>"
+      "html": "<ul><li>Temperature: 14–22°C</li><li>pH: 6.0–8.5</li><li>Hardness: 5–20 dGH</li></ul><p>Temperature: This species is subject to seasonal temperature fluctuations in nature and is most comfortable between 14–22°C.</p><p>Permanent exposure to warmer conditions is likely to result in a shortened lifespan.</p><p>In tests the wild fish from Hainan Island showed a reduced tolerance to cooler temperatures compared with tank-bred specimens, presumably due to their more southerly, i.e., tropical, distribution.</p>",
+      "fixed": true
     },
     {
       "key": "waterConditions",
       "source": "aquariumcoop",
       "sourceUrl": "https://www.aquariumcoop.com/blogs/aquarium/white-cloud-mountain-minnow-care",
-      "html": "<p>White clouds are extremely hardy and can live in a wide range of pH from 6.5-8.5 and temperatures from 18-25°C. They may get stressed if the water gets too warm but can readily live in a fish tank with no heater. They have even been overwintered outside in ponds covered with 5 cm of ice.</p>"
+      "html": "<p>White clouds are extremely hardy and can live in a wide range of pH from 6.5-8.5 and temperatures from 18-25°C. They may get stressed if the water gets too warm. They have even been overwintered outside in ponds covered with 5 cm of ice.</p>",
+      "fixed": true
     },
     {
       "key": "diet",

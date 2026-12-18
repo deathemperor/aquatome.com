@@ -1,6 +1,10 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { CardTextSchema, controlOf, LANGS, loadAll, SECTION_ORDER, type Content, type DataCardField, type Lang, type Translation, type WrittenLang } from '@aq/schema'
+import { parse } from 'node-html-parser'
+import id from '../../../apps/site/src/i18n/id.json' with { type: 'json' }
+import ms from '../../../apps/site/src/i18n/ms.json' with { type: 'json' }
+import th from '../../../apps/site/src/i18n/th.json' with { type: 'json' }
+import { CardSchema, CardTextSchema, cardShownIn, controlOf, dropCardRepeats, dropLowCo2, dropOffItems, foldNearEmpty, LANGS, loadAll, SECTION_ORDER, type Content, type DataCardField, type Lang, type Section, type Translation, type WrittenLang } from '@aq/schema'
 import { LANG } from '@aq/schema/langs'
 
 /** The kinds of page that carry written text (places and taxa pages are lists). */
@@ -12,6 +16,10 @@ export type CardValue = { field: DataCardField; source: string; value: number | 
 
 /** One published page as a reader gets it: its title, its text in reading order, its photo captions and data card. */
 export type Page = {
+  /** Rendered section text for publication comparisons. The gate still hashes the original translation fields. */
+  publicFields?: Page['fields']
+  /** An event card can keep text for a country where the app does not show it. */
+  published?: boolean
   lang: Lang
   kind: PageKind
   id: string
@@ -52,6 +60,8 @@ export type Page = {
   origin?: { source: string; url: string }
   /** The channels whose videos the page is written from: a video guide's, a product's reviews'. */
   credited?: string[]
+  /** Fish: its texts that stay in the file but off the page, as `fields` names them (offPage below). */
+  offPage?: string[]
   /** Products: whether AquaTome controls it (@aq/schema controlOf). */
   control?: boolean
 }
@@ -92,6 +102,41 @@ const textOf = (t: Extra, sections: Record<string, string> = {}) => ({
   // A guide's, breed's or product's summary and FAQ are plain text on the page.
   lines: [...(t.summary ?? []).map((s, i) => ({ field: `summary.${i}`, text: s })), ...(t.faq ?? []).flatMap((f, i) => [{ field: `faq.${i}.q`, text: f.q }, { field: `faq.${i}.a`, text: f.a }])],
 })
+/** The rows displayed by the site and app's section-parts.ts, using the same schema filters. */
+const publicFields = (t: Translation, sections: Section[], quickFacts: (section: Section, html: string) => string, original?: Translation['sections']) =>
+  textOf(t, Object.fromEntries(sections.flatMap(section => {
+    const key = `${section.key}:${section.source}`
+    const text = t.sections[key]
+    if (!text) return []
+    const html = section.key === 'quickFacts' ? quickFacts(section, text) : text
+    if (!html) return []
+    if (!original || section.key !== 'quickFacts' || !html.includes('data-aq-fold=')) return [[key, html]]
+    // Attribute a folded item to the original section after the same row filtering that the site applies.
+    const root = parse(html)
+    const moved = root.querySelectorAll('li[data-aq-fold]').flatMap(item => {
+      const from = `${item.getAttribute('data-aq-fold')}:${section.source}`
+      item.remove()
+      return original[from] ? [[from, original[from]]] : []
+    })
+    for (const list of root.querySelectorAll('ul, ol')) if (!list.textContent.trim()) list.remove()
+    return [...(root.textContent.trim() ? [[key, root.toString()]] : []), ...moved]
+  }))).fields
+
+const SECTION_DICTIONARIES: Partial<Record<Lang, Record<string, string>>> = { id, ms, th }
+
+function publicSpeciesFields(lang: Lang, s: Content['species'][number]) {
+  const label = (vi: string) => SECTION_DICTIONARIES[lang]?.[vi] ?? vi
+  const folded = foldNearEmpty(s.sections, s.t, label, (key, html) => `<li data-aq-fold="${key}">${html}</li>`)
+  return publicFields(folded.t, folded.sections,
+    (section, html) => dropOffItems(s.dataCard, section.source, dropCardRepeats(section.html, html, section.source, s.dataCard)), s.t.sections)
+}
+
+/** The public projection for decisions after a saved review has been matched against the raw text. */
+export function publicationPage(page: Page): Page {
+  const fields = page.publicFields
+  return !fields || fields.length === page.fields.length && fields.every((field, i) =>
+    field.field === page.fields[i]?.field && field.html === page.fields[i]?.html) ? page : { ...page, fields }
+}
 /** The Latin names among a page's other names: "Corydoras paleatus", a cultivar's "Echinodorus 'Vesuvius'". */
 const latin = (names: string[]) => names.filter(n => /^[A-Z][a-z]+ (?:[a-z]{3,}|['‘’"][A-Z])/.test(n))
 const commonsFile = (sourceUrl = '') => {
@@ -111,8 +156,17 @@ export const reviewLines = (t: Pick<Translation, 'reviews' | 'tested'>) => [
   ...(t.tested ?? []).map((x, i) => ({ field: `tested.${i}`, text: x.text })),
 ]
 
+/**
+ * A fish's texts in the file that its page doesn't show: their heading is given to another source (content/one-voice.json),
+ * their source has no permission to publish, or their English part is gone.
+ */
+const offPage = (s: Content['species'][number]) => {
+  const shown = new Set(s.sections.map(x => `${x.key}:${x.source}`)), off = Object.keys(s.t.sections).filter(k => !shown.has(k)).map(k => `sections.${k}`)
+  return off.length ? { offPage: off } : {}
+}
+
 /** Every published page in a language, from the content a public build reads (loadAll), in a stable order. */
-export function pagesOf(lang: Lang, c: Content): Page[] {
+export function pagesOf(lang: Lang, c: Content, publication = false): Page[] {
   const base = (kind: SitePageKind, id: string, slug: string, title: string) => ({ lang, kind, id, title, path: pagePath(lang, kind, slug) })
   const card = (dc: Content['species'][number]['dataCard']): CardValue[] =>
     Object.entries(dc).flatMap(([field, vs]) => (vs ?? []).map(v => ({ field: field as DataCardField, source: v.source, value: v.value })))
@@ -120,13 +174,16 @@ export function pagesOf(lang: Lang, c: Content): Page[] {
     ...c.species.map(s => ({
       ...base('species', s.id, s.t.slug, s.t.name), ...textOf(s.t, s.t.sections), ...(s.t.nameFixed ? { nameFixed: true } : {}),
       captions: captionsOf([...s.photos, ...(c.galleries[s.id] ?? [])]), own: s.photos.map(x => x.url), gallery: (c.galleries[s.id] ?? []).map(x => x.url), sci: s.scientificName, latinNames: latin(s.t.altNames), card: card(s.dataCard),
-      family: s.family, ...(s.lNumber ? { lNumber: s.lNumber } : {}),
+      family: s.family, ...(s.lNumber ? { lNumber: s.lNumber } : {}), ...offPage(s),
       en: Object.fromEntries(s.sections.map(x => [`sections.${x.key}:${x.source}`, x.html])),
+      ...(publication ? { publicFields: publicSpeciesFields(lang, s) } : {}),
     })),
     ...c.plants.map(p => ({
       ...base('plants', p.id, p.t.slug, p.t.name), ...textOf(p.t, p.t.sections), ...(p.t.nameFixed ? { nameFixed: true } : {}),
       captions: captionsOf([...p.photos, ...(c.galleries[p.id] ?? [])]), sci: p.scientificName, latinNames: latin(p.t.altNames), card: [],
       en: Object.fromEntries(p.sections.map(x => [`sections.${x.key}:${x.source}`, x.html])),
+      ...(publication ? { publicFields: publicFields(p.t, p.sections,
+        (section, html) => p.co2 ? dropLowCo2(section.html, html, p.co2) : html) } : {}),
     })),
     ...c.guides.map(g => ({ ...base('guides', g.id, g.t.slug, g.t.name), ...textOf(g.t), ...(g.t.nameFixed ? { nameFixed: true } : {}), ...(g.t.chapters?.length ? { chapters: g.t.chapters } : {}), captions: captionsOf(g.photos), latinNames: [], card: [], origin: { source: g.source, url: g.sourceUrl }, ...(g.video ? { credited: [g.video.channel] } : {}) })),
     ...c.breeds.map(b => ({
@@ -170,10 +227,10 @@ export async function fixedParts(dir: string): Promise<Set<string>> {
   return new Set((e.sections ?? []).filter(s => s.fixed).map(s => `sections.${s.key}:${s.source}`))
 }
 
-export async function loadPages(contentRoot: string, langs: readonly Lang[] = LANGS): Promise<Page[]> {
+export async function loadPages(contentRoot: string, langs: readonly Lang[] = LANGS, { publication = false } = {}): Promise<Page[]> {
   const picks = JSON.parse(await readFile(join(contentRoot, '..', 'engine-state', '_photo-head-picks.json'), 'utf8').catch(() => '{}')) as Record<string, string>
   const out: Page[] = []
-  for (const lang of langs) for (const p of pagesOf(lang, await loadAll({ root: contentRoot, lang, publicBuild: true }))) {
+  for (const lang of langs) for (const p of pagesOf(lang, await loadAll({ root: contentRoot, lang, publicBuild: true }), publication)) {
     const picked = picks[`${p.kind}/${p.id}`]
     out.push(picked ? { ...p, picked } : p)
   }
@@ -185,16 +242,19 @@ export async function loadPages(contentRoot: string, langs: readonly Lang[] = LA
  * the title, the body and the eyebrow. Held ones too, which `loadAll` leaves out, so the gate can let one out once it
  * passes. No page on the site: `path` (`/vi/cards/<id>/`) only names a card in a report.
  */
-export async function loadCards(contentRoot: string, langs: readonly Lang[] = LANGS): Promise<Page[]> {
+export async function loadCards(contentRoot: string, langs: readonly Lang[] = LANGS, { publication = false } = {}): Promise<Page[]> {
   const out: Page[] = []
   const dir = join(contentRoot, 'cards')
   for (const id of (await readdir(dir).catch(() => [] as string[])).sort()) {
-    if ((await readFile(join(dir, id, 'entity.json'), 'utf8').catch(() => null)) === null) continue
+    const rawEntity = await readFile(join(dir, id, 'entity.json'), 'utf8').catch(() => null)
+    if (rawEntity === null) continue
+    const entity = publication ? CardSchema.parse(JSON.parse(rawEntity)) : undefined
     for (const lang of langs) {
       const raw = await readFile(join(dir, id, `${lang}.json`), 'utf8').catch(() => null)
       if (raw === null) continue
       const t = CardTextSchema.parse(JSON.parse(raw))
       out.push({
+        ...(entity ? { published: cardShownIn(entity, lang) } : {}),
         lang, kind: 'cards', id, title: t.title, path: `${lang === 'vi' ? '/vi' : LANG[lang].prefix}/cards/${id}/`,
         fields: [{ field: 'body', html: t.body }], lines: [{ field: 'eyebrow', text: t.eyebrow }], captions: [], latinNames: [], card: [],
       })
