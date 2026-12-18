@@ -68,7 +68,7 @@ test('a page\'s name before its pair, and a pair written twice, are advice, neve
   const pointer = 'Xem thêm Cá neon Việt Nam.'
   expect(pairCheck(entry(`<h3>Cá neon Việt Nam</h3><p>${pointer}</p><p>Cá neon Việt Nam (Tanichthys micagemmae) sống ở suối.</p>`), PAGES, t => t === pointer).notes).toEqual([])
   // A page named by its Latin name needs no pair, wherever it stands ("Cây crinum calamistratum" too, its genus in lower case).
-  expect(pairCheck(entry('<p>Cá Abbottina rivularis sống ở suối.</p><p>Cá Abbottina rivularis (Abbottina rivularis) ăn tạp.</p><p>Cây crinum calamistratum mọc ở sông.</p>'), PAGES).notes).toEqual([])
+  expect(pairCheck(entry('<p>Cá Abbottina rivularis sống ở suối.</p><p>Cá Abbottina rivularis ăn tạp.</p><p>Cây crinum calamistratum mọc ở sông.</p>'), PAGES).notes).toEqual([])
   // Every note here is advice: the rule number says so (RULE_SIDE, glossary-entry.ts).
   expect(r.notes.every(n => n.startsWith('Rule 16:'))).toBe(true)
 })
@@ -92,4 +92,48 @@ test('the pages are every species and plant page with a scientific name, as stor
   await page('plants', 'crinum-calamistratum', 'Cây crinum calamistratum', 'Crinum calamistratum')
   await page('species', 'no-name', 'Cá chưa rõ')
   expect(await speciesPages(root)).toEqual([{ name: 'Cá neon Việt Nam', scientific: 'Tanichthys micagemmae' }, { name: 'Cây crinum calamistratum', scientific: 'Crinum calamistratum' }])
+})
+
+// The outside read of #1958 (18 Dec 2026), each on main's real pages.
+const PLANTS: SpeciesPage[] = [
+  { name: 'Bucephalandra lá tròn', scientific: 'Bucephalandra sp. Round Leaf' },
+  { name: 'Rêu lửa', scientific: "Taxiphyllum sp. 'Flame Moss'" },
+  { name: 'Cây Monte Carlo', scientific: "Micranthemum tweediei 'Monte Carlo'" },
+  { name: 'Cây Vallisneria', scientific: 'Vallisneria sp.' },
+  { name: 'Vallisneria (cỏ lươn)', scientific: 'Vallisneria' },
+  { name: 'Cây tiền xu bò (Creeping Jenny)', scientific: 'Lysimachia nummularia' },
+  { name: 'Cá barb Đài Loan', scientific: 'Puntius' },
+]
+const stops = (body: string, pages = [...PAGES, ...PLANTS]) => pairCheck(entry(body), pages).notes.filter(n => n.startsWith('Rule 6:')).length
+
+test('a scientific name with "sp." or a cultivar is read whole: a right pair is told, a wrong one stops', () => {
+  expect(pairCheck(entry('<p>Bucephalandra lá tròn (Bucephalandra sp. Round Leaf) mọc chậm trên lũa.</p><p>Bucephalandra lá tròn ưa bóng râm.</p>'), PLANTS)).toEqual({ notes: [], pairs: ['Bucephalandra lá tròn = Bucephalandra sp. Round Leaf'] })
+  expect(stops('<p>Rêu lửa (Bucephalandra sp. Round Leaf) mọc chậm.</p>')).toBe(1)
+  expect(stops('<p>Rêu lửa (Taxiphyllum sp. Flame Moss) ưa mát.</p>')).toBe(1)
+  expect(stops('<p>Cây Monte Carlo (Micranthemum sp. "Monte Carlo") bò sát nền.</p>')).toBe(1)
+  expect(stops('<p>Cây Monte Carlo (Micranthemum tweediei "Monte Carlo") bò sát nền.</p>')).toBe(1)
+  expect(stops('<p>Cây Monte Carlo (Micranthemum \'Monte Carlo\') cần sáng.</p>')).toBe(1)
+})
+
+test('a cut genus, a wrong capital with a synonym, a pair in quotes and a longer page\'s name stop; a gloss, a place or a reading doesn\'t', () => {
+  expect(stops('<p>Cá neon xanh (P. innesi) sống thành đàn.</p>')).toBe(1)
+  expect(stops('<p>Cá Neon xanh (Hyphessobrycon innesi) ưa nước mềm.</p>')).toBe(1)
+  expect(stops('<p>Một tiệm gọi là "cá neon xanh (Neon tetra)".</p>')).toBe(1)
+  expect(stops('<p>Cây Vallisneria (Vallisneria) mọc nhanh.</p>')).toBe(1)
+  for (const b of ['con non', 'Rio Negro', 'pH 6', 'đực', '3 cm']) expect(stops(`<p>Cá neon xanh (${b}) sống thành đàn.</p>`), b).toBe(0)
+  // A page's own bracket, as saved entries write it, and a genus after a group's words are no break.
+  expect(stops('<p>Cá betta (cá xiêm) và cây tiền xu bò (Creeping Jenny) dễ nuôi.</p>')).toBe(0)
+  expect(stops('<p>Nhiều loài cá đòng đong (Puntius) bơi theo đàn.</p>')).toBe(0)
+})
+
+test('a page whose name holds its scientific name is never asked for a pair', () => {
+  expect(pairCheck(entry('<p>Cỏ lươn (Vallisneria) mọc nhanh.</p><p>Cá đục (Abbottina rivularis) ăn tạp.</p>'), [...PAGES, ...PLANTS]).notes).toEqual(['Rule 6: "Cá đục (Abbottina rivularis)": the site\'s page for Abbottina rivularis is named "Cá Abbottina rivularis": write "Cá Abbottina rivularis", with no brackets: the name holds its scientific name.'])
+  expect(pairCheck(entry('<p>Vallisneria (Vallisneria) mọc nhanh.</p>'), PLANTS).notes).toEqual(['Rule 16: "Vallisneria (Vallisneria)": the name already holds its scientific name: write "Vallisneria" alone.'])
+})
+
+test('another page\'s longer name is no mention of the shorter one, and a pair in a heading is no first mention', () => {
+  const bettas: SpeciesPage[] = [...PAGES, { name: 'Cá betta Mahachai', scientific: 'Betta mahachaiensis' }]
+  expect(pairCheck(entry('<p>Cá betta Mahachai (Betta mahachaiensis) sống ở đầm nước lợ.</p><p>Cá betta (Betta splendens) sống ở ruộng lúa.</p>'), bettas).notes).toEqual([])
+  expect(pairCheck(entry('<h3>Cá betta (Betta splendens)</h3><p>Cá betta (Betta splendens) sống ở ruộng lúa.</p>'), bettas).notes).toEqual([])
+  expect(pairCheck(entry('<p>(Betta splendens) sống ở ruộng lúa.</p>'), [{ name: '(Cá xiêm)', scientific: 'Betta splendens' }])).toEqual({ notes: [], pairs: [] })
 })
