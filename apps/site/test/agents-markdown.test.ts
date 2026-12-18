@@ -35,6 +35,12 @@ test('a Markdown copy drops hidden interactive states and keeps visible page con
   expect(md).not.toContain('Xóa tài khoản')
 })
 
+test('a Markdown copy has a photo row\'s photo once, not its blurred ground', () => {
+  const md = toMarkdown('<main><h1>Cá la hán</h1><ul><li><a href="https://x/a.webp"><img src="https://x/a-480.webp" alt="Cá la hán"><img src="https://x/a-480.webp" alt="" aria-hidden="true"></a></li></ul></main>')
+  expect(md).toContain('![Cá la hán](https://x/a-480.webp)')
+  expect(md).not.toContain('![](')
+})
+
 test('a Markdown copy prefers data-full-description over a clipped search snippet', () => {
   const full = 'Điều khiển đèn thủy sinh Chihiros qua Bluetooth trên Chrome: đặt lịch bật tắt có sáng dần, tối dần, chỉnh độ sáng từng màu, lịch mẫu cho bể mới và bể bị rêu.'
   const clipped = 'Điều khiển đèn thủy sinh Chihiros qua Bluetooth trên Chrome: đặt lịch bật tắt'
