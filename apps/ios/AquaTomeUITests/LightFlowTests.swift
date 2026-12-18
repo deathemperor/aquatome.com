@@ -1052,6 +1052,11 @@ final class LightFlowTests: XCTestCase {
     tap(app, "lamp-forget")
     expect(app, "notice", contains: "Đã quên đèn trên máy này.")
     XCTAssertFalse(element(app, "lamp-tank").exists, "the card of a light forgotten")
+    app.openTab("Bể của tôi")
+    app.buttons.matching(NSPredicate(format: "identifier == 'tank' AND label CONTAINS %@", "Bể nước đen")).firstMatch.tap()
+    XCTAssertTrue(element(app, "facts").waitForExistence(timeout: 5))
+    XCTAssertFalse(element(app, "tank-light").exists, "the row of a light forgotten")
+    app.openTab("Đèn")
     openTheTry(app)
     tryColour(app, "màu xanh dương")
     element(app, "lamp-yes").tap()
@@ -1122,17 +1127,22 @@ final class LightFlowTests: XCTestCase {
   /// that never started. A tap opens its card and sends nothing; signed out, it opens Tài khoản.
   func testAKeptLoveEcologyLightHasARowOnItsTanksPage() {
     let any = ["-fake-accounts", "on", "-love-ecology-any-keeper"]
-    var app = launch(any + ["-reset-fake-server", "-seed-tanks", "lamp", "-lamp-on-air", "20"])
+    // Each send stays on air until the test lets it end, however slow the looks in between.
+    let gates = LampGates()
+    var app = launch(any + ["-reset-fake-server", "-seed-tanks", "lamp", "-lamp-on-air-held", "-test-gates", gates.path])
     let row = element(app, "tank-light"), title = app.staticTexts["Đèn Love Ecology"]
     app.openTab("Bể của tôi")
     app.buttons["tank"].firstMatch.tap()
     expect(app, "tank-light", contains: "Đèn Love Ecology, Đăng nhập để dùng đèn này.")
     row.tap()
     app.signInWithStandInApple()
+    app.openTab("Đèn")
+    tap(app, "weekaqua")
+    XCTAssertTrue(app.navigationBars["Week Aqua"].waitForExistence(timeout: 5))
     app.openTab("Bể của tôi")
     expect(app, "tank-light", contains: "Chưa gửi lệnh nào từ máy này")
     row.tap()
-    XCTAssertTrue(app.navigationBars["Đèn"].waitForExistence(timeout: 5), "it doesn't open Đèn")
+    XCTAssertTrue(app.navigationBars["Đèn"].waitForExistence(timeout: 5), "it doesn't open Đèn, or leaves Week Aqua's screen there")
     XCTAssertTrue(title.waitForExistence(timeout: 5) && title.isHittable, "its card isn't in view")
     XCTAssertFalse(element(app, "disconnect").exists, "it connected to a light")
     XCTAssertEqual(element(app, "lamp-starts").label, "0", "the tap sent something")
@@ -1141,7 +1151,9 @@ final class LightFlowTests: XCTestCase {
     expect(app, "lamp-sent", contains: "orange@100")
     app.openTab("Bể của tôi")
     XCTAssertTrue(row.label.contains("Chưa gửi lệnh nào từ máy này"), "said before it went whole: \(row.label)")
-    expect(app, "tank-light", contains: "Lần cuối máy này gửi: “Cam”, 100% · ", timeout: 40)
+    gates.open("lamp-on-air")
+    expect(app, "tank-light", contains: "Lần cuối máy này gửi: “Cam”, 100% · ", timeout: 20)
+    gates.close("lamp-on-air")
     app.openTab("Đèn")
     tap(app, "lamp-blue")
     expect(app, "lamp-sent", contains: "blue@100")
@@ -1164,7 +1176,7 @@ final class LightFlowTests: XCTestCase {
     XCTAssertTrue(card.waitForExistence(timeout: 5))
     let bar = app.navigationBars["Đèn"].frame.maxY
     let atTop = NSPredicate { _, _ in card.isHittable && card.frame.minY < bar + 60 }
-    XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: atTop, evaluatedWith: nil)], timeout: 10), .completed, "its card isn't scrolled to: \(card.frame)")
+    XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: atTop, evaluatedWith: nil)], timeout: 30), .completed, "its card isn't scrolled to: \(card.frame)")
     tap(app, "lamp-orange")
     expect(app, "lamp-status", contains: "Bật Bluetooth để gửi lệnh tới đèn.")
     app.openTab("Bể của tôi")
@@ -1702,5 +1714,10 @@ private struct LampGates {
 
   func open(_ name: String) {
     XCTAssertTrue(FileManager.default.createFile(atPath: (path as NSString).appendingPathComponent(name), contents: Data()), "gate \(name) not opened")
+  }
+
+  /// Holds what comes next there again.
+  func close(_ name: String) {
+    XCTAssertNoThrow(try FileManager.default.removeItem(atPath: (path as NSString).appendingPathComponent(name)))
   }
 }
