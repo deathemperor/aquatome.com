@@ -2011,6 +2011,8 @@ const RISKY: [id: string, lang: string, gone: RegExp | null, kept: string][] = [
   ['youtube-uiMAIK1diUs', 'vi', /30–40% nước|Ốc ăn chất thải/, 'Mấy tuần đầu thay nước lớn mỗi ngày'],
   ['youtube-eVpPzjUQo-4', 'vi', /2 watt|kèm video/, 'Cách này không thật sự chính xác'],
   ['youtube-mGmIvhtIM9k', 'vi', /chỉ nuôi được vài con|9–10 cm/, 'cũng chỉ đủ cho một con'],
+  ['youtube-Pfm2p0p8KFM', 'vi', /giọt mỗi giây/, 'Cá ngoi lên mặt nước đớp khí là CO2 đã quá nhiều: khóa CO2 lại ngay và sục khí cho bể.'],
+  ['aquariumcoop-blogs-aquarium-clown-loach', 'vi', null, 'Máy phát chỉ được chạy ngoài nhà, vì khí thải có khí CO rất độc.'],
 ]
 test.each(RISKY)('a risky line: %s in %s', async (id, lang, gone, kept) => {
   const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/${lang}.json`, import.meta.url)), 'utf8')) as Translation
