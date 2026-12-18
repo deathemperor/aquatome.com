@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
-import { GALLERY_POST, LANGS, loadAll, mayPublish, RETIRED_GUIDES, resolveDataCard, retiredTo, slugify, tankKeywordFits, WRITTEN_LANGS, type GuideEntity, type Translation } from '@aq/schema'
+import { GALLERY_POST, LANGS, loadAll, mayPublish, RETIRED_GUIDES, resolveDataCard, retiredTo, slugify, tankKeywordFits, WRITTEN_LANGS, type GuideEntity, type SpeciesEntity, type Translation } from '@aq/schema'
 import { checkPages, countMismatch, hasEmail, isLink, isMediaFile, mayHoldEmail, photoCaptions, RATCHETED, ratcheted, refCredits, RULES, SWEPT_KINDS, thanksLines } from '../src/content-rules'
 import { englishOf } from '../src/english'
 import { tilapiaUnnamed } from '../src/kind-words'
@@ -727,6 +727,30 @@ test('no fish page keeps the parts, figures or range of another fish\'s source p
   // Betta antoni's summary said "khá hung dữ, miệng to", the antuta page's words: Seriously Fish's fish is easily scared.
   expect(json<{ summary: string }>('summaries/betta-antoni.json').summary).not.toMatch(/miệng (?:to|rộng)/)
 })
+
+// Puntius puntio's whole page was Glaser's on the lipstick barb (sold as "Barbus cf. puntio" until 2008), which has its own
+// page, pethia-erythromycter. Off it came, and with no part at all the site would drop the page, which only the owner may
+// do: one short part of AquaTome's own stands there, what GBIF holds and no word on keeping it (the chief of staff, 18 Dec).
+test('Puntius puntio says nothing read off the lipstick barb\'s page, and stays a page', async () => {
+  const root = fileURLToPath(new URL('../../../content', import.meta.url))
+  const json = <T>(f: string) => JSON.parse(readFileSync(join(root, f), 'utf8')) as T
+  const lipstick = `${GL}08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/barbus_erythromycter_lipstick_barb_en/`
+  expect(json<Record<string, { species: string }>>('../engine-state/_variety-pages.json')[lipstick]?.species).toBe('puntius-puntio')
+  const e = json<SpeciesEntity>('species/puntius-puntio/entity.json')
+  expect(e.sections.filter(s => s.sourceUrl === lipstick)).toEqual([])
+  expect(e.photos.filter(p => p.sourceUrl === lipstick)).toEqual([])
+  expect(Object.values(e.dataCard).flat().filter(v => v.source === 'glaser' && !e.sections.some(s => s.source === 'glaser'))).toEqual([])
+  expect(e.sections.find(s => s.source === 'aquatome' && s.key === 'quickFacts')?.fixed ?? e.sections.some(s => s.source !== 'aquatome'), 'our part is fixed until another source writes about the fish').toBe(true)
+  for (const lang of WRITTEN_LANGS) {
+    if (!existsSync(join(root, 'species/puntius-puntio', `${lang}.json`))) continue
+    const t = json<Translation>(`species/puntius-puntio/${lang}.json`)
+    expect(t.altNames.filter(n => /lipstick|môi son|ria mép/i.test(n)), lang).toEqual([])
+    expect(Object.keys(t.sections).filter(k => !e.sections.some(s => `${s.key}:${s.source}` === k)), lang).toEqual([])
+  }
+  if (existsSync(join(root, 'summaries/puntius-puntio.json'))) expect(json<{ summary: string }>('summaries/puntius-puntio.json').summary).not.toMatch(/ria mép|2008|barb lùn/)
+  const { species } = await loadAll({ root, lang: 'vi', publicBuild: true })
+  expect(species.map(s => s.id)).toContain('puntius-puntio')
+}, slow(300_000))
 
 test('each seller notice\'s lasting fact is on its fish\'s page as the build shows it, cited to the notice, in its own sentences, and fixed', async () => {
   const root = fileURLToPath(new URL('../../../content', import.meta.url))
