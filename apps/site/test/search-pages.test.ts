@@ -1,17 +1,26 @@
-import { cp, mkdtemp, readFile } from 'node:fs/promises'
+import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createIndex } from 'pagefind-index'
-import { afterAll, expect, test, vi } from 'vitest'
-import { searchIndex, writeSearch, writeSearchFiles } from '../scripts/search-index'
+import { afterAll, beforeAll, expect, test, vi } from 'vitest'
+import { searchIndex, writeSearch } from '../scripts/search-index'
 import { openSearch, type Search } from './search-node'
 
 // The search files are one Pagefind release's and the index another's, which Pagefind doesn't promise to work
 // (scripts/search-index.ts): either release moving on has to pass here.
-const BUILT = fileURLToPath(new URL('../dist/pagefind', import.meta.url))
+const DIST = fileURLToPath(new URL('../dist', import.meta.url))
 const scratch = () => mkdtemp(join(tmpdir(), 'aq-search-pages-'))
 afterAll(() => { vi.unstubAllGlobals() })
+
+// Pagefind 1.5.2 whole, its own index of the built pages and its own search: what the site's search found before the two
+// were paired.
+let whole = ''
+beforeAll(async () => {
+  const index = await searchIndex(createIndex)
+  await index.addDirectory({ path: DIST })
+  await index.writeFiles({ outputPath: whole = await scratch() })
+}, 60_000)
 
 /** What the search page takes from each result: its address, names, description and picture, its text and excerpt, and where the words are. */
 const found = async (s: Search, q: string) => Promise.all((await s.search(q)).results.map(async h => {
@@ -24,11 +33,8 @@ test.each([
   ['id', ['ikan', 'akuarium', 'tanaman air', 'filter', 'lampu']],
   ['ms', ['ikan', 'ikan hiasan', 'akuarium', 'tumbuhan akuatik', 'penapis']],
   ['th', ['ปลา', 'ตู้ปลา', 'น้ำ', 'ไม้น้ำ', 'ไฟ']],
-] as const)('the built search finds the pages the index\'s own release finds, each result the same: %s', async (lang, searches) => {
-  const own = await scratch()
-  await cp(BUILT, own, { recursive: true })
-  await writeSearchFiles(own, createIndex)
-  const [site, reference] = [await openSearch(BUILT, lang), await openSearch(own, lang)]
+] as const)('the built search finds the pages Pagefind 1.5.2 alone finds, each result the same: %s', async (lang, searches) => {
+  const [site, reference] = [await openSearch(join(DIST, 'pagefind'), lang), await openSearch(whole, lang)]
   for (const q of searches) {
     const [a, b] = [await found(site, q), await found(reference, q)]
     const urls = (r: typeof a) => r.map(x => x.url).sort(), byUrl = (r: typeof a) => Object.fromEntries(r.map(x => [x.url, x]))

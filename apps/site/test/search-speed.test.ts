@@ -10,7 +10,8 @@ import { openSearch, type Search } from './search-node'
 // begins hundreds of words (cảnh, cao, cây), on nearly every page. 1.6.0's does not. The test content has too few pages to
 // show it, so an index of the live site's size is made here, as the build makes the site's.
 const PAGES = 6000
-// The best of five tries, so a busy runner doesn't count. On that Mac 1.5.2 took 1,450 ms and 1.6.0 46. Only ever lowered.
+// The best of five tries, so a busy runner doesn't count. On GitHub's runner the three searches took 1.5.2's search 1,829 to
+// 4,241 ms and 1.6.0's 39 to 62. Only ever lowered.
 const LIMIT_MS = 500
 let pagefind: Search
 

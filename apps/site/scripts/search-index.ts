@@ -2,8 +2,9 @@
 // `pagefind-index`), the files that search it by 1.6.0 (`pagefind`), each as its maker ships it.
 // 1.5.2's own search takes seconds on the commonest words. 1.6.0's index cuts Thai into words a new way, which the browser
 // doesn't cut the typed words by: it found 5 of the 40 pages about the discus (18 December). Pagefind doesn't promise that
-// one release reads the other's index, and warns in the browser's console (console.warn); test/search-pages.test.ts and
-// test/search-speed.test.ts hold it. Once one release does both well, `pagefind` alone makes both.
+// one release reads the other's index, and says so in the browser's console once a visit (console.warn);
+// test/search-pages.test.ts and test/search-speed.test.ts hold it. Once one release does both well, `pagefind` alone makes
+// both.
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
