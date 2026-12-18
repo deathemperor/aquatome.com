@@ -838,7 +838,7 @@ async function dropRejected(root: string, content: string, why: (url: string) =>
   const canCapture = !!entriesDir()
   const listed = (url: string) => {
     const reason = why(url)
-    return !!reason && (!reason.startsWith('waiting:') || (canCapture && !!waiting(url)))
+    return !!reason && (!reason.startsWith('waiting:') || canCapture || !waiting(url))
   }
   for (const f of (await readdir(join(content, 'gallery')).catch(() => [] as string[])).filter(f => f.endsWith('.json'))) {
     const file = join(content, 'gallery', f)
