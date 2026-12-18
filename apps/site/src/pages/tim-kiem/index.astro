@@ -26,6 +26,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     import { ct } from '../../scripts/ct'
     import { NAMED_WINDOW, namedFirst } from '../../scripts/search-rank'
     import { keepMarked, markedQueries } from '../../scripts/search-marks'
+    import { covered } from '../../scripts/search-covered'
     import { uncutThai } from '../../scripts/thai-words'
 
     // Pagefind's browser API (built into /pagefind/ after `astro build`), the parts used here.
@@ -79,22 +80,6 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
 
     const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
     const words = (s: string) => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
-    /**
-     * How much of a query word the known words spell out, left to right (0 to 1). Pagefind answers a word it has never
-     * seen with the shorter words it starts with: "xyzzyq" finds the "X.-Y." of an author's initials or the "xy" of
-     * "ô-xy", which spell out a third of it. A word that starts a known one ("neo" for "neon") counts in full.
-     */
-    function covered(term: string, known: string[]): number {
-      let i = 0
-      while (i < term.length) {
-        const rest = term.slice(i)
-        if (known.some(w => w.startsWith(rest))) return 1
-        const step = Math.max(0, ...known.filter(w => rest.startsWith(w)).map(w => w.length))
-        if (!step) break
-        i += step
-      }
-      return i / term.length
-    }
     // A query word was found when the words matched spell out more than half of it ("renangnya" → "renang"), or one of
     // them, four letters or more, sits inside it: a stem under a prefix ("pergantian" → "ganti"). A fragment ("xy" of
     // "xyzzyq") is neither.
