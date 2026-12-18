@@ -64,3 +64,34 @@ test('only a complete set and quotes from the actual records can support a revie
   const mistaken = repeatReview.parse([{ id: 'roots', facts: [{ ...facts[0], answers: [claim('yes', hasRoots), null, null] }] }])
   expect(() => countContradictions(repeats, mistaken, { [page]: noRoots })).toThrow("Answer 1 doesn't contain the quote")
 })
+
+test('a quote is whole sentences: a part that drops a negation, or a bare mark, backs no claim', () => {
+  const listed = `Gợi ý:\n- ${noRoots}\n- Thay nước.`
+  const repeats = groupRepeats([arm('one', row('roots', noRoots)), arm('two', row('roots', listed)), arm('three', row('roots', noAnswer))])
+  const review = (quote: string) => repeatReview.parse([{ id: 'roots', facts: [{ fact: 'true roots', answers: [claim('yes', quote), claim('no', noRoots), null] }] }])
+  // "có rễ thật." is in "Rong đuôi chồn không có rễ thật." but says the opposite.
+  expect(() => countContradictions(repeats, review('có rễ thật.'), {})).toThrow('as whole sentences')
+  expect(() => repeatReview.parse([{ id: 'roots', facts: [{ fact: 'true roots', answers: [claim('yes', '.'), null, null] }] }])).toThrow()
+  // A whole sentence, with or without its full stop, and one in a list, back a claim.
+  expect(countContradictions(repeats, review('Rong đuôi chồn không có rễ thật'), {}).betweenAnswers).toBe(2)
+})
+
+test('values alike but for case, spacing, dashes and the degree sign are one value', () => {
+  const warm = 'Nhiệt độ 24–28 °C là hợp.'
+  const repeats = groupRepeats([arm('one', row('heat', warm)), arm('two', row('heat', warm)), arm('three', row('heat', warm))])
+  const facts = [{ fact: 'temperature', answers: [claim('24-28 C', warm), claim('24–28 °C', warm), claim(' 24 – 28°c', warm)] }]
+  expect(countContradictions(repeats, repeatReview.parse([{ id: 'heat', facts }]), {})).toMatchObject({ betweenAnswers: 0, either: 0 })
+})
+
+test('a case read with no claim to compare is listed apart, out of the denominator, and a claim no answer makes is refused', () => {
+  const repeats = groupRepeats([
+    arm('one', row('roots', noRoots), row('empty', noRoots)),
+    arm('two', row('roots', hasRoots), row('empty', noRoots)),
+    arm('three', row('roots', noAnswer), row('empty', noRoots)),
+  ])
+  const roots = { fact: 'true roots', answers: [claim('no', noRoots), claim('yes', hasRoots), null] }
+  const report = countContradictions(repeats, repeatReview.parse([{ id: 'roots', facts: [roots] }, { id: 'empty', facts: [] }]), {})
+  expect(report).toMatchObject({ reviewedCases: 1, reviewedAnswers: 3, noClaims: ['empty'], unreviewed: [], betweenAnswers: 2 })
+  expect(report.omitted).toEqual([{ id: 'roots', fact: 'true roots', arms: ['three'] }])
+  expect(() => repeatReview.parse([{ id: 'roots', facts: [{ fact: 'true roots', answers: [null, null, null] }] }])).toThrow('at least one answer')
+})

@@ -14,16 +14,34 @@ type RepeatTurn = z.infer<typeof repeatedTurns>[number]
 type Three<T> = readonly [T, T, T]
 type Arm = { name: string; turns: RepeatTurn[] }
 
-/** One fact under the same conditions in all three answers. Use the same units and wording for equivalent values. */
-const claim = z.strictObject({ value: label, quote: label })
+/**
+ * One fact under the same conditions in all three answers. Use the same units and wording for equivalent values (case,
+ * spacing, dashes and the degree sign don't count). A quote is one or more whole sentences, so a negation can't be left out.
+ */
+const claim = z.strictObject({ value: label, quote: label.regex(/[\p{L}\p{N}]/u) })
 export const repeatReview = z.array(z.strictObject({
   id: label,
   facts: z.array(z.strictObject({
     fact: label,
-    answers: z.tuple([claim.nullable(), claim.nullable(), claim.nullable()]),
+    answers: z.tuple([claim.nullable(), claim.nullable(), claim.nullable()])
+      .refine(answers => answers.some(Boolean), 'A fact needs at least one answer that makes the claim.'),
     page: claim.extend({ path: z.string().startsWith('/') }).optional(),
   })),
 }))
+
+/** The same value however it's spaced, cased or dashed: "24-28 C" is "24–28 °C" and "24 – 28°c". */
+const sameValue = (v: string) => v.normalize('NFKC').toLowerCase().replace(/[‐‑‒–—−]/g, '-').replace(/°/g, '')
+  .replace(/\s*-\s*/g, '-').replace(/(\d)\s+(?=\p{L})/gu, '$1').replace(/\s+/g, ' ').trim()
+const SENTENCE_START = /(?:^|[.!?…;:]\s+|\n)(?:\s*(?:[-*+•>]|\d+[.)])\s+)?[*_]*$/u
+/** The quote is in the text as whole sentences: it starts where a sentence starts and ends where one ends. */
+export function quotedWhole(text: string, quote: string) {
+  const ends = /[.!?…;:][*_]*$/u.test(quote)
+  for (let i = text.indexOf(quote); i >= 0; i = text.indexOf(quote, i + 1)) {
+    const after = text.slice(i + quote.length)
+    if (SENTENCE_START.test(text.slice(0, i)) && (ends ? /^[*_]*(?:\s|$)/u : /^[*_]*(?:[.!?…;:]?(?:\s*\n|\s*$)|[.!?…;:]\s)/u).test(after)) return true
+  }
+  return false
+}
 export const repeatPages = z.record(z.string().startsWith('/'), z.string())
 type Reviews = z.infer<typeof repeatReview>
 type Pages = z.infer<typeof repeatPages>
@@ -78,10 +96,15 @@ export function countContradictions(repeats: ReturnType<typeof groupRepeats>, re
   }
   const findings = []
   const unreviewed = []
-  let betweenAnswers = 0, againstPage = 0, either = 0
+  // Read, but no claim to compare: listed, and out of the denominator.
+  const noClaims = []
+  const omitted = []
+  let reviewedCases = 0, betweenAnswers = 0, againstPage = 0, either = 0
   for (const record of repeats.complete) {
     const review = reviewOf.get(record.id)
     if (!review) { unreviewed.push(record.id); continue }
+    if (!review.facts.length) { noClaims.push(record.id); continue }
+    reviewedCases++
     const seenFacts = new Set<string>()
     const disagreeing = new Set<number>()
     const against = new Set<number>()
@@ -90,11 +113,13 @@ export function countContradictions(repeats: ReturnType<typeof groupRepeats>, re
       if (seenFacts.has(fact)) throw new Error(`Repeated fact for ${where}.`)
       seenFacts.add(fact)
       for (const [i, entry] of answers.entries()) {
-        if (entry && !record.answers[i]!.text.includes(entry.quote)) throw new Error(`Answer ${i + 1} doesn't contain the quote for ${where}.`)
+        if (entry && !quotedWhole(record.answers[i]!.text, entry.quote)) throw new Error(`Answer ${i + 1} doesn't contain the quote as whole sentences for ${where}.`)
       }
-      if (page && !pages[page.path]?.includes(page.quote)) throw new Error(`Page ${page.path} doesn't contain the quote for ${where}.`)
-      const pairs = PAIRS.filter(([a, b]) => answers[a] && answers[b] && answers[a].value !== answers[b].value)
-      const pageConflicts = page ? answers.flatMap((entry, i) => entry && entry.value !== page.value ? [i] : []) : []
+      if (page && !quotedWhole(pages[page.path] ?? '', page.quote)) throw new Error(`Page ${page.path} doesn't contain the quote as whole sentences for ${where}.`)
+      const silent = answers.flatMap((entry, i) => entry ? [] : [repeats.arms[i]!])
+      if (silent.length) omitted.push({ id: record.id, fact, arms: silent })
+      const pairs = PAIRS.filter(([a, b]) => answers[a] && answers[b] && sameValue(answers[a].value) !== sameValue(answers[b].value))
+      const pageConflicts = page ? answers.flatMap((entry, i) => entry && sameValue(entry.value) !== sameValue(page.value) ? [i] : []) : []
       for (const pair of pairs) for (const i of pair) disagreeing.add(i)
       for (const i of pageConflicts) against.add(i)
       if (pairs.length || pageConflicts.length) {
@@ -112,10 +137,11 @@ export function countContradictions(repeats: ReturnType<typeof groupRepeats>, re
   return {
     arms: repeats.arms,
     completeCases: repeats.complete.length,
-    reviewedCases: reviews.length,
-    reviewedAnswers: reviews.length * 3,
+    reviewedCases,
+    reviewedAnswers: reviewedCases * 3,
     incomplete: repeats.incomplete,
     unreviewed,
-    betweenAnswers, againstPage, either, findings,
+    noClaims,
+    betweenAnswers, againstPage, either, findings, omitted,
   }
 }
