@@ -75,13 +75,15 @@ test('what research asked for leaves the list once its fish has a page, whoever 
   const waits = (name: string, twin?: string) => ({ name, ...(twin ? { twin } : {}), at: '2026-12-18' })
   const url = 'https://example.com/elassoma-gilberti', source = { [url]: waits('Elassoma gilberti', 'elassoma-okatie') }
   const stored = async () => JSON.parse(await readFile(join(root, WAITING_PAGES), 'utf8'))
-  // gbif.ts MISMATCHED: "Brochis arcuatus" is Corydoras arcuatus, "Megalamphodus rosaceus" is Hyphessobrycon rosaceus.
+  // gbif.ts MISMATCHED: "Brochis arcuatus" is Corydoras arcuatus, "Megalamphodus rosaceus" is Hyphessobrycon rosaceus, and
+  // "Liobagrus chengduensis" is itself, only not in GBIF's backbone.
+  const itself = { 'Liobagrus chengduensis': waits('Liobagrus chengduensis') }
   await writeFile(join(root, WAITING_PAGES), JSON.stringify({
-    ...source, 'Elassoma gilberti': waits('Elassoma gilberti'), 'Brochis arcuatus': waits('Brochis arcuatus', 'corydoras-arcuatus'), 'Megalamphodus rosaceus': waits('Megalamphodus rosaceus'),
+    ...source, ...itself, 'Elassoma gilberti': waits('Elassoma gilberti'), 'Brochis arcuatus': waits('Brochis arcuatus', 'corydoras-arcuatus'), 'Megalamphodus rosaceus': waits('Megalamphodus rosaceus'),
   }))
-  expect(await waitingPages(root)).toEqual({ ...source, 'Megalamphodus rosaceus': waits('Megalamphodus rosaceus') })
+  expect(await waitingPages(root)).toEqual({ ...source, ...itself, 'Megalamphodus rosaceus': waits('Megalamphodus rosaceus') })
   await pageWaits(root, 'Hyphessobrycon rosaceus', waits('Hyphessobrycon rosaceus'))
-  expect(await waitingPages(root)).toEqual({ ...source, 'Hyphessobrycon rosaceus': waits('Hyphessobrycon rosaceus') })
+  expect(await stored()).toEqual({ ...source, ...itself, 'Hyphessobrycon rosaceus': waits('Hyphessobrycon rosaceus') })
   await pageWaits(root, url, null)
-  expect(await stored()).toEqual({ 'Hyphessobrycon rosaceus': waits('Hyphessobrycon rosaceus') })
+  expect(await stored()).toEqual({ ...itself, 'Hyphessobrycon rosaceus': waits('Hyphessobrycon rosaceus') })
 })

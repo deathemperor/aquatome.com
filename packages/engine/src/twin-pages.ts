@@ -78,7 +78,8 @@ export async function twinsOnFile(root: string): Promise<[string, string][]> {
 
 /**
  * The list without what research asked for and is settled: its fish has a page now, whoever opened it, or waits under the
- * name a person gave it since (gbif.ts MISMATCHED). A source's page stays until it is read into its fish's page (run.ts).
+ * name a person gave it since (gbif.ts MISMATCHED). A source's page stays until a read of
+ * it finishes without holding it (run.ts).
  */
 const stillWaits = (root: string, list: Record<string, Waiting>) => Object.fromEntries(Object.entries(list).filter(([key, w]) => {
   if (key !== w.name) return true
@@ -90,9 +91,10 @@ export const waitingPages = async (root: string) => stillWaits(root, await liste
 
 /** Puts a new page on the list (by its source page's address, or its name where it comes from research); with null, takes it off. */
 export async function pageWaits(root: string, key: string, page: Waiting | null) {
-  const before = await listed(root), all = stillWaits(root, before)
-  if (!page) delete all[key]
-  else if (all[key]?.name !== page.name || all[key].twin !== page.twin) all[key] = page
+  const before = await listed(root), next = { ...before }
+  if (!page) delete next[key]
+  else if (next[key]?.name !== page.name || next[key].twin !== page.twin) next[key] = page
+  const all = stillWaits(root, next)
   if (JSON.stringify(all) === JSON.stringify(before)) return
   await mkdir(dirname(join(root, WAITING_PAGES)), { recursive: true })
   await writeFile(join(root, WAITING_PAGES), `${JSON.stringify(Object.fromEntries(Object.entries(all).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`)

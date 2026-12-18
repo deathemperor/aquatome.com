@@ -315,6 +315,11 @@ test('a new page whose source gives the fish of a page on file as its synonym op
   await runEngine(d, { sources: ['seriouslyfish'], only: /paracheirodon-axelrodi/, force: true })
   expect(await readdir(join(root, 'content/species'))).toEqual(['paracheirodon-axelrodi'])
   expect(await list()).toEqual({})
+  // A read that finishes with nothing for a fish's page settles it too: here the page is about one variety.
+  await writeFile(join(root, 'engine-state/_waiting-pages.json'), JSON.stringify(waits))
+  const variety = deps(root, { urls: ['paracheirodon-axelrodi'], page: { ...species, variety: 'Gold' } }).d
+  expect((await runEngine(variety, { sources: ['seriouslyfish'], only: /paracheirodon-axelrodi/, force: true })).changed).toEqual([])
+  expect(await list()).toEqual({})
 })
 
 test('limit is respected per source', async () => {
