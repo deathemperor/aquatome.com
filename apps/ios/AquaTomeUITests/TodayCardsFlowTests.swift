@@ -173,6 +173,7 @@ final class TodayCardsFlowTests: XCTestCase {
     app.pageBack.tap()
     XCTAssertTrue(post.waitForExistence(timeout: 5), "the card's page isn't behind it in the old look")
     XCTAssertTrue(app.staticTexts["v2-card-post-credit"].waitForExistence(timeout: 5), "the card's page is blank")
+    XCTAssertTrue(app.tabBars.buttons["Tìm"].isHittable, "no tab bar on the card's page in the old look")
     capture(app, "today-card-photo-post-old-look")
   }
 
