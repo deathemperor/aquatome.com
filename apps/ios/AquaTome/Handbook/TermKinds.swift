@@ -72,6 +72,8 @@ struct TermKinds: View {
           if let aka = kind.aka { Text(verbatim: aka).font(.footnote).foregroundStyle(.secondary) }
           Text(verbatim: kind.line).font(.footnote).foregroundStyle(.secondary).padding(.top, 2)
         }
+        // Its words whole: the photo and they would share the card's height in halves, and cut the longer.
+        .fixedSize(horizontal: false, vertical: true)
         .padding(12)
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -189,7 +191,6 @@ struct KindSheet: View {
     } message: { t in
       Text(t.text)
     }
-    .accessibilityIdentifier("kind-sheet")
   }
 
   /// The sides take what the title leaves in equal parts, which keeps it in the middle.
@@ -253,9 +254,10 @@ struct KindSheet: View {
           if let before { step(before, back: true) } else { Color.clear.frame(maxWidth: .infinity, maxHeight: 0) }
           if let after { step(after, back: false) } else { Color.clear.frame(maxWidth: .infinity, maxHeight: 0) }
         }
-        .fixedSize(horizontal: false, vertical: true)
       }
     }
+    // As tall as their names, two side by side as the taller: the sheet's height is its text's.
+    .fixedSize(horizontal: false, vertical: true)
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
     .background(.background)

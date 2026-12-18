@@ -138,11 +138,18 @@ final class GlossaryKindsFlowTests: XCTestCase {
     XCTAssertGreaterThan(b.frame.minY, a.frame.maxY - 1, "the cards side by side at the largest text")
     XCTAssertGreaterThan(a.frame.width, app.frame.width - 48, "a card not the column's width")
     shot(app, "glossary-kinds-ax5")
+    // Its words whole: the last line at the card's foot, left empty when the photo took half the card and they were cut.
+    repeatUntil(a.frame.maxY < app.frame.height * 0.85, times: 8) { drag(app) }
+    XCTAssertGreaterThan(app.ink(in: CGRect(x: a.frame.minX + 12, y: a.frame.maxY - 52, width: a.frame.width - 24, height: 40)), 100,
+                         "a card's words cut short")
+    shot(app, "glossary-kinds-ax5-end")
     a.tap()
     let before = app.buttons["kind-before"], after = app.buttons["kind-after"], name = app.staticTexts["kind-name"]
     XCTAssertTrue(before.waitForExistence(timeout: 5), "no sheet")
     XCTAssertGreaterThan(after.frame.minY, before.frame.maxY - 1, "the steps not stacked, the one before above")
     for s in [before, after] { XCTAssertGreaterThan(s.frame.width, app.frame.width - 48, "\(s.label) not the width of the sheet") }
+    XCTAssertLessThan(after.frame.height, before.frame.height, "a short name as tall as a long one: the steps stretched")
+    XCTAssertGreaterThan(before.frame.minY, app.frame.height / 2, "the steps over half the sheet")
     shot(app, "glossary-kind-sheet-ax5")
     // Its text scrolls clear of them.
     let last = text(app, "Nhả dinh dưỡng từ từ cho cây")
