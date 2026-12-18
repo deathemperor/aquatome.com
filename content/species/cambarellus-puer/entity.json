@@ -240,7 +240,8 @@
       "key": "waterConditions",
       "source": "aquariumbreeder",
       "sourceUrl": "https://aquariumbreeder.com/cambarellus-puer-care/",
-      "html": "<p>Temperature: ideally 20–24°C, but they easily survive a wide range of 15–30°C, so in most cases room temperature suits them.</p><p>pH: 6.5–8.0.</p><p>Hardness: KH 3–15 and GH 3–20.</p><p>Nitrate: less than 20 ppm.</p><p>Although some aquarists keep them in tap water, RO/DI water remineralised with Salty Shrimp GH/KH+ is recommended, as it allows control of water parameters and optimal conditions.</p>"
+      "html": "<p>Temperature: ideally 20–24°C, but they easily survive a wide range of 15–30°C.</p><p>pH: 6.5–8.0.</p><p>Hardness: KH 3–15 and GH 3–20.</p><p>Nitrate: less than 20 ppm.</p><p>Although some aquarists keep them in tap water, RO/DI water remineralised with Salty Shrimp GH/KH+ is recommended, as it allows control of water parameters and optimal conditions.</p>",
+      "fixed": true
     },
     {
       "key": "equipment",

@@ -5,13 +5,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { DEAD_OWED_FILE, DEAD_SCREEN_FILE, deadLooked, deadScreenPhotoUrls, expandWholePhotoRejections, heldPhotoVersion, reviewedPhotoVersion, GUIDE_LOOKS_FILE, IMAGE_SWITCHES, ownDeadPhotoUrls, PHOTO_CHECK_FILE, PHOTO_REJECTED_FILE, PHOTO_SCREEN_FILE, PHOTO_SUBJECTS_FILE, photoRejections, photoVersionAddressSet, photoWaitsFor, publicPhotoVersion, rejectedEntry, SECOND_LOOK_RECORD, setsCookies, type Photo, type PhotoScreenEntry } from '@aq/schema'
+import { DEAD_OWED_FILE, DEAD_SCREEN_FILE, deadLooked, deadScreenPhotoUrls, expandWholePhotoRejections, reviewedPhotoVersion, GUIDE_LOOKS_FILE, IMAGE_SWITCHES, ownDeadPhotoUrls, PHOTO_CHECK_FILE, PHOTO_REJECTED_FILE, PHOTO_SCREEN_FILE, PHOTO_SUBJECTS_FILE, photoRejections, photoVersionAddressSet, photoWaitsFor, publicPhotoVersion, rejectedEntry, SECOND_LOOK_RECORD, setsCookies, type Photo, type PhotoScreenEntry } from '@aq/schema'
 import { screenDead, type DeadScreenDeps } from './dead-screen'
 import { photoFailure } from './photo-observations'
 import { writePhotoState } from './photo-state'
 import { writeImageCache } from './image-cache-write'
 import { captureWaiting, entriesDir, holdForSecondLook, lastPhotoVerdicts, looks, pagesShowing, placesIn, readPassedBefore, readSecondLook, verdictAddressSet, waitingEntry, withoutClearedWaits, withoutSettledWaits, type Stood } from './last-photo'
-import { permittedPhotoSource, readCreditHoldWait, readPhotoSources } from './photo-visibility'
+import { permittedPhotoSource, readCreditHoldWait, readPhotoSources, readReviewedPhotoVersion } from './photo-visibility'
 
 export type FaceDeps = { get: (url: string) => Promise<Uint8Array>; detect: (files: string[]) => Promise<number[]> }
 
@@ -48,8 +48,7 @@ export async function dropFacePhotos(contentRoot: string, cacheFile: string, d: 
   const effective = await expandWholePhotoRejections(contentRoot, rejected, marks)
   const secondLook = await readSecondLook(root)
   const passed = photoVersionAddressSet(await readPassedBefore(root))
-  const reviewed = heldPhotoVersion(secondLook)
-  const listed = photoRejections(effective, marks, url => reviewed(url) || passed(url))
+  const listed = photoRejections(effective, marks, await readReviewedPhotoVersion(root))
   const pages: { file: string; e: { photos?: Photo[]; video?: { figures?: { photo?: Photo }[] } } }[] = []
   for (const kind of ['species', 'plants', 'guides']) {
     for (const id of await readdir(join(contentRoot, kind)).catch(() => [] as string[])) {
@@ -93,7 +92,7 @@ export async function dropFacePhotos(contentRoot: string, cacheFile: string, d: 
     publicPhotoVersion(p, IMAGE_SWITCHES, p.source ? sources[p.source]?.permission?.markRemoval : undefined)
   // A stored alteration and its original can have separate decisions. Keep the credited wrapper for its other version.
   const keepsOriginal = (p: Photo) => {
-    const original = photoUrls(p)[1]
+    const original = deadScreenPhotoUrls(p)[1]
     const why = listed(p.url)?.[1]
     const versionRejection = !why || /^(?:dead|people|waiting): /.test(why)
     const originalRejection = original && listed(original)?.[1]
@@ -155,7 +154,7 @@ export async function dropFacePhotos(contentRoot: string, cacheFile: string, d: 
   for (const { file, e } of pages) {
     const keep = (e.photos ?? []).filter(p => !removes(p))
     // A video section's photo the owner rejected (the images pass screened it for faces when it picked it).
-    const figures = (e.video?.figures ?? []).filter(f => f.photo && listed(f.photo.url) && !waiting(f.photo.url))
+    const figures = (e.video?.figures ?? []).filter(f => f.photo && listed(f.photo.url) && !waiting(f.photo.url) && !keepsOriginal(f.photo))
     if (keep.length === (e.photos ?? []).length && !figures.length) continue
     const at = file.slice(contentRoot.length + 1)
     removed.push(...(e.photos ?? []).filter(p => !keep.includes(p)).map(p => `${at}: ${p.url}`), ...figures.map(f => `${at}: ${f.photo!.url}`))
@@ -169,6 +168,13 @@ export async function dropFacePhotos(contentRoot: string, cacheFile: string, d: 
 
 /** Sheets of 12 the dead-fish screen takes in one faces step: a pages run's new photos made 11 or 12 (20 to 21 Nov 2026). */
 export const NEW_PHOTO_SHEETS = 14
+/**
+ * Sheets of 12 album photos the screen takes in one faces step, after the photos it owes (`screenDead` `albums`). None
+ * until the chief of staff sets the pace: the 12,500 no look had judged on 22 Nov 2026 are a hand run's (`faces --sheets
+ * <n>`), on a dated raise of the step's line. The albums took in 2,760 new photos in the week to 22 Nov, about 390 a day:
+ * 4 sheets a step, about 960 a day over about 20 faces steps at about $0.02 a sheet, would keep ahead of them.
+ */
+export const ALBUM_SHEETS = 0
 
 const readPhotoRecord = async (root: string, name: string): Promise<Record<string, unknown>> =>
   JSON.parse(await readFile(join(root, 'engine-state', name), 'utf8').catch(() => '{}'))
@@ -183,7 +189,7 @@ async function unjudged(root: string, contentRoot: string): Promise<string[]> {
     ownDeadPhotoUrls(contentRoot), read(DEAD_SCREEN_FILE), read(PHOTO_CHECK_FILE), read(PHOTO_SUBJECTS_FILE), read(SECOND_LOOK_RECORD), read(PHOTO_REJECTED_FILE), read(PHOTO_SCREEN_FILE),
   ])
   const looked = deadLooked({ screen, check, subjects, secondLook })
-  const listed = photoRejections(rejected as Record<string, string>, marks as Record<string, PhotoScreenEntry>, reviewedPhotoVersion(secondLook, check, subjects))
+  const listed = photoRejections(rejected as Record<string, string>, marks as Record<string, PhotoScreenEntry>, reviewedPhotoVersion(secondLook, check, subjects, screen))
   return [...shown].filter(u => !looked(u) && !listed(u))
 }
 
@@ -215,7 +221,7 @@ async function stillOwed(root: string, contentRoot: string, owed: Record<string,
  * failing leaves the face pass as written (the chief of staff, 21 Nov 2026: the screen sees every new photo before it
  * can show).
  */
-export async function screenNewPhotos(contentRoot: string, cacheFile: string, d: FaceDeps & { dead: DeadScreenDeps }, rejectedFile?: string, root = join(contentRoot, '..')): Promise<{ faces: Awaited<ReturnType<typeof dropFacePhotos>>; dead?: Awaited<ReturnType<typeof screenDead>>; deadFailed?: string; owed: number }> {
+export async function screenNewPhotos(contentRoot: string, cacheFile: string, d: FaceDeps & { dead: DeadScreenDeps }, rejectedFile?: string, root = join(contentRoot, '..'), o: { albumSheets?: number } = {}): Promise<{ faces: Awaited<ReturnType<typeof dropFacePhotos>>; dead?: Awaited<ReturnType<typeof screenDead>>; deadFailed?: string; owed: number; albums?: Awaited<ReturnType<typeof screenDead>>; albumsFailed?: string }> {
   const owedFile = join(root, 'engine-state', DEAD_OWED_FILE)
   const before = JSON.parse(await readFile(owedFile, 'utf8').catch((error: NodeJS.ErrnoException) => {
     if (error.code === 'ENOENT') return '{}'
@@ -232,13 +238,24 @@ export async function screenNewPhotos(contentRoot: string, cacheFile: string, d:
   })
   const owed = await stillOwed(root, contentRoot, enrolled, today)
   await write(owed)
-  if (!Object.keys(owed).length) return { faces, owed: 0 }
-  try {
-    const dead = await screenDead(root, d.dead, { limit: NEW_PHOTO_SHEETS * 12, photos: new Set(Object.keys(owed)) })
-    const left = await stillOwed(root, contentRoot, owed, today)
-    await write(left)
-    return { faces, dead, owed: Object.keys(left).length }
-  } catch (err) {
-    return { faces, deadFailed: photoFailure(err), owed: Object.keys(owed).length }
+  const out: Awaited<ReturnType<typeof screenNewPhotos>> = { faces, owed: Object.keys(owed).length }
+  if (out.owed) {
+    try {
+      out.dead = await screenDead(root, d.dead, { limit: NEW_PHOTO_SHEETS * 12, photos: new Set(Object.keys(owed)) })
+      const left = await stillOwed(root, contentRoot, owed, today)
+      await write(left)
+      out.owed = Object.keys(left).length
+    } catch (err) {
+      out.deadFailed = photoFailure(err)
+    }
   }
+  // Report the album queue even while page photos still have priority.
+  const pagesWaiting = out.owed || out.deadFailed || out.dead?.stopped || out.dead?.failed.length
+  try {
+    const limit = pagesWaiting ? 0 : (o.albumSheets ?? ALBUM_SHEETS) * 12
+    out.albums = await screenDead(root, d.dead, { limit, albums: true })
+  } catch (err) {
+    out.albumsFailed = photoFailure(err)
+  }
+  return out
 }

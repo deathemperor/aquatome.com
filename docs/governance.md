@@ -1104,7 +1104,9 @@ The layers above still check the result.
   top of the page gives (`section-parts.ts farFromCard`) where the two don't overlap (more than 1 °C or 0.3 pH apart), or
   overlap and the part's reaches 2 °C or 0.5 pH past either end of the card's. A narrower range inside the card's is advice
   and says nothing. The source's own figure is the one its data card holds: another told in passing (a winter low, what the
-  fish survives for a while) isn't measured.
+  fish survives for a while) isn't measured. The content rule `water-off-card` counts these parts on every fish page each
+  cycle, by the note's own test (`readsAgainst`), and holds nothing: a jump in the count is an engine fault, or
+  another fish's page read as ours.
 - **A guide's title says what it is about, and no two share one.** The owner's "Duplicated" (2026-11-11): the app's
   list of guides showed four rows reading "Dou Mok". 2Hr Aquarist's tank pages were titled with the aquascaper's name
   alone (27 pages), and two videos from one channel had one title. The `guide-title` content rule finds a guide whose
