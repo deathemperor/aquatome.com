@@ -639,3 +639,25 @@ test('a sentence is known by where it stands: a rewording that matches another s
   expect(r.entry.body).toBe('<p>Nó chìm khá nhanh. Nó nổi lại.</p><p>Gỗ mềm.</p><p>Gỗ mềm.</p>')
   expect(r.log).toEqual(['Loose, not reworded: "Nó nổi lại."', 'Loose, reworded: "Nó chìm nhanh." → "Nó chìm khá nhanh." (supported)'])
 })
+
+// The chief of staff's ruling of 22 Nov 2026, way (b): the reads are told the pairs the text they read writes, checked by
+// code (glossary-pairs.ts), so the read after a rewording is told its own text's pairs, not the text before it.
+test('each read is told the pairs of the text it reads; none given, the prompt is as it was', async () => {
+  const e = { definition: 'Đặc hữu là loài chỉ sống ở một vùng.', body: '<p>Cá neon Việt Nam (Tanichthys micagemmae) sống ở suối.</p><p>Cá neon Việt Nam cần nước sạch.</p>' }
+  const pairsOf = (x: { body: string }) => (x.body.includes('(Tanichthys micagemmae)') ? ['Cá neon Việt Nam = Tanichthys micagemmae'] : [])
+  const plainRun = model([{}, {}, {}])
+  await checkSentences(plainRun.llm, facts, e)
+  for (const p of plainRun.calls) expect(p).not.toContain('PAIRS')
+  const told = model([{ 'Cá neon Việt Nam cần nước sạch.': 'loose: wider' }, { 'Cá neon Việt Nam cần nước sạch.': 'loose: wider' }, {}, {}, {}, {}], [], { 'Cá neon Việt Nam cần nước sạch.': 'Cá neon Việt Nam cần nước trong.' })
+  const r = await checkSentences(told.llm, facts, e, () => false, pairsOf)
+  expect(r.loose.map(x => x.text)).toEqual(['Cá neon Việt Nam cần nước sạch.'])
+  // The rewording's re-read: its text still writes the pair, so it is told it.
+  await rewordLoose(told.llm, 'opus', facts, e, r.loose, { pairsOf })
+  const reads = told.calls.filter(p => p.startsWith('Below are FACTS'))
+  expect(reads).toHaveLength(6)
+  for (const p of reads) expect(p).toContain('\nCá neon Việt Nam = Tanichthys micagemmae\n\nSENTENCES:\n')
+  // A text whose pair a rewording took out is told nothing.
+  const gone = model([{}, {}, {}])
+  await checkSentences(gone.llm, facts, { ...e, body: '<p>Cá neon Việt Nam sống ở suối.</p>' }, () => false, pairsOf)
+  for (const p of gone.calls) expect(p).not.toContain('PAIRS')
+})

@@ -118,6 +118,13 @@ ${VERDICTS}
 Reply {"verdict": "...", "why": "..."}.`
 const SYSTEM = 'You check a guide against its facts, sentence by sentence. Reply only with JSON.'
 /**
+ * The pairs an entry writes, "page name (scientific name)" (glossary-pairs.ts), each checked against the site's pages by
+ * code, so the reads know which species a page's name means where the sentence uses the name alone (the chief of staff's
+ * ruling of 22 Nov 2026). Identity only: whether the facts carry the species, and the rest of the sentence, stay the reads'.
+ * None given, the prompt is as it was.
+ */
+const told = (pairs: string[]) => (pairs.length ? `\n\nPAIRS (each line is a name the entry gives a fish or plant, "=", and the scientific name the entry writes in brackets after it at its first mention; code has checked that the name is the site's page name for that scientific name. A sentence that uses the name means that species, as if it wrote the scientific name. Whether the FACTS carry that species, and everything else in the sentence, judge as usual. PAIRS is no fact and carries no claim):\n${pairs.join('\n')}` : '')
+/**
  * Every fact read runs on Opus, whatever the engine's model (the chief of staff, 14 Nov 2026). On Lũa's draft 7, two whole
  * checks each: Opus stopped the boiling and rot lines both times, Sonnet 2 times in 5 and 1 in 5, and neither stopped a
  * right sentence. Opus gave the same answer twice, at about $0.47 a check against Sonnet's $0.35. Neither stops a trait
@@ -140,10 +147,10 @@ const NOT_A_CLAIM = new Set<Verdict>(['not a claim'])
 const asRead = (v: { verdict?: string; why?: string } | undefined): Read | null => (v && KNOWN.has(v.verdict ?? '') ? { verdict: v.verdict as Verdict, ...(v.why ? { why: v.why } : {}) } : null)
 
 /** Three reads of numbered sentences, one after another (the later ones read the facts from the cache), each sentence's verdicts in read order. */
-async function readAll(llm: Llm, facts: object, listed: string, n: number): Promise<(Read | null)[][]> {
+async function readAll(llm: Llm, facts: object, listed: string, n: number, pairs: string[] = []): Promise<(Read | null)[][]> {
   const out: (Read | null)[][] = Array.from({ length: n }, () => [])
   for (let k = 0; k < 3; k++) {
-    const r = await llm<{ verdicts?: { n: number; verdict?: string; why?: string }[] }>({ system: SYSTEM, model: READ_MODEL, schema: MANY, prompt: `${ALL}\n\nFACTS:\n${JSON.stringify(facts)}\n\nSENTENCES:\n${listed}` })
+    const r = await llm<{ verdicts?: { n: number; verdict?: string; why?: string }[] }>({ system: SYSTEM, model: READ_MODEL, schema: MANY, prompt: `${ALL}\n\nFACTS:\n${JSON.stringify(facts)}${told(pairs)}\n\nSENTENCES:\n${listed}` })
     const byN = new Map((r.verdicts ?? []).map(v => [v.n, v]))
     for (let i = 0; i < n; i++) out[i]!.push(asRead(byN.get(i + 1)))
   }
@@ -159,11 +166,13 @@ const flagged = (s: Sentence, rs: (Read | null)[]): Flagged => ({ ...s, verdicts
  * A sentence two reads call loose is advice (`loose`), never a stop. "Not a claim" takes a sentence out of the score only.
  * A sentence fewer than two reads give a verdict stops, unjudged: what the check didn't read, it can't clear.
  * `pass`: a sentence of the site's own house form, which carries no claim from the facts (glossary-dose.ts), isn't read.
+ * `pairsOf`: the pairs this text writes, checked by code (glossary-pairs.ts), for every read of it, the lone ones too.
  */
-export async function checkSentences(llm: Llm, facts: object, e: { definition: string; body: string }, pass: (text: string) => boolean = () => false): Promise<FactCheck> {
+export async function checkSentences(llm: Llm, facts: object, e: { definition: string; body: string }, pass: (text: string) => boolean = () => false, pairsOf: (e: { definition: string; body: string }) => string[] = () => []): Promise<FactCheck> {
   const list = sentences(e).filter(s => !pass(s.text))
   if (!list.length) return { score: 1, claims: 0, stops: [], loose: [] }
-  const reads = await readAll(llm, facts, numbered(list), list.length)
+  const pairs = pairsOf(e)
+  const reads = await readAll(llm, facts, numbered(list), list.length, pairs)
   const stops: Flagged[] = []
   const loose: Flagged[] = []
   let [claims, stopped] = [0, 0]
@@ -175,7 +184,7 @@ export async function checkSentences(llm: Llm, facts: object, e: { definition: s
     let all = count(rs, STOP) >= 2 ? rs : null
     if (!all && count(rs, STOP) === 1) {
       const again: (Read | null)[] = []
-      for (let k = 0; k < 3; k++) again.push(asRead(await llm<{ verdict?: string; why?: string }>({ system: SYSTEM, model: READ_MODEL, schema: SINGLE, prompt: `${ONE}\n\nFACTS:\n${JSON.stringify(facts)}\n\nHEADING:\n${s.meaning ? '(the definition)' : under(s) || '(none)'}\n\nOPENING:\n${s.opening ?? '(none)'}\n\nPARAGRAPH:\n${s.block}\n\nSENTENCE:\n${s.text}\n\nBEFORE:\n${list[i - 1]?.text ?? '(none)'}\n\nAFTER:\n${list[i + 1]?.text ?? '(none)'}` })))
+      for (let k = 0; k < 3; k++) again.push(asRead(await llm<{ verdict?: string; why?: string }>({ system: SYSTEM, model: READ_MODEL, schema: SINGLE, prompt: `${ONE}\n\nFACTS:\n${JSON.stringify(facts)}${told(pairs)}\n\nHEADING:\n${s.meaning ? '(the definition)' : under(s) || '(none)'}\n\nOPENING:\n${s.opening ?? '(none)'}\n\nPARAGRAPH:\n${s.block}\n\nSENTENCE:\n${s.text}\n\nBEFORE:\n${list[i - 1]?.text ?? '(none)'}\n\nAFTER:\n${list[i + 1]?.text ?? '(none)'}` })))
       // Re-reads too few of which give a verdict don't settle it: it stops, unjudged (Codex, 14 Nov 2026).
       if (again.filter(Boolean).length < 2) { stops.push({ ...flagged(s, [...rs, ...again]), unjudged: 6, ...(claim ? {} : { unscored: true as const }) }); if (claim) stopped++; continue }
       if (count(again, STOP) >= 2) all = [...rs, ...again]
@@ -322,7 +331,7 @@ const quotes = (note: string) => {
  * once in the entry, and its new wording only when that wording stood nowhere before and the entry then reads as it did
  * but for that one sentence, which stands once: the final read's verdict on it is its own, and going back finds it.
  */
-export async function rewordLoose<E extends { definition: string; body: string }>(llm: Llm, model: string, facts: object, e: E, loose: Flagged[], keep: { rules?: (e: E) => Promise<string[]>; names?: string[]; fits?: (e: E) => boolean; pass?: (text: string) => boolean } = {}): Promise<{ entry: E; log: string[]; stops: Flagged[]; score?: number }> {
+export async function rewordLoose<E extends { definition: string; body: string }>(llm: Llm, model: string, facts: object, e: E, loose: Flagged[], keep: { rules?: (e: E) => Promise<string[]>; names?: string[]; fits?: (e: E) => boolean; pass?: (text: string) => boolean; pairsOf?: (e: E) => string[] } = {}): Promise<{ entry: E; log: string[]; stops: Flagged[]; score?: number }> {
   const log: string[] = []
   const texts = sentences(e).map(s => s.text)
   // The definition's first sentence says what the thing is, and no later read catches a change to it (the chief of staff,
@@ -360,7 +369,7 @@ export async function rewordLoose<E extends { definition: string; body: string }
   for (const x of now) if (!first.done.includes(x)) log.push(`Loose, not reworded: "${x.s.text}"`)
   const changed = first.done
   if (!changed.length) return { entry: e, log, stops: [] }
-  const final = await checkSentences(llm, facts, first.entry, keep.pass)
+  const final = await checkSentences(llm, facts, first.entry, keep.pass, keep.pairsOf as ((e: { definition: string; body: string }) => string[]) | undefined)
   const verdictsOf = (text: string) => [...final.stops, ...final.loose].find(f => f.text === text)?.verdicts.join(', ') ?? 'supported'
   const stopped = (x: Rewording) => final.stops.some(f => f.text === x.to)
   const unstopped = place(changed.filter(x => !stopped(x)))
