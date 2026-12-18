@@ -116,6 +116,20 @@ test('a Love Ecology light the app put on a tank says where it is changed, with 
   expect(errors).toEqual([])
 })
 
+// The app writes the maker into a Week Aqua's model, and the row wrote it again beside it: "Week Aqua Week Aqua 5746".
+test('a light\'s row says its maker once', async ({ page, errors }) => {
+  const light = (n: number, brand: string, model: string, nickname?: string) => ({ id: id(n), tankId: id(1), kind: 'light', brand, model, nickname, schedules: [], createdAt: `2026-12-0${n}T08:00:00.000Z`, updatedAt: at })
+  const store = {
+    v: 1,
+    tanks: [{ id: id(1), name: 'Bể 60', species: [], plants: [], createdAt: at, updatedAt: at }],
+    devices: [light(2, 'weekaqua', 'Week Aqua 5746'), light(3, 'weekaqua', 'Week Aqua 5746', 'Đèn trái'), light(4, 'chihiros', 'WRGB II', 'Đèn phải')],
+  }
+  await page.addInitScript(s => localStorage.setItem('aq.tanks', s), JSON.stringify(store))
+  await page.goto(PAGE)
+  await expect(page.locator('.tank .light-name')).toHaveText(['Week Aqua 5746', 'Đèn trái Week Aqua 5746', 'Đèn phải Chihiros WRGB II'])
+  expect(errors).toEqual([])
+})
+
 test('a plug the app put on a tank is kept but not shown as a light, nor counted as one when the tank is deleted', async ({ page, errors }) => {
   const store = {
     v: 1,

@@ -125,7 +125,7 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
 
 <script>
   import type { Device, Tank, TankStore, UnlistedEntry } from '@aq/schema'
-  import { LIGHT_MAKERS } from '@aq/schema/devices'
+  import { lightMaker } from '@aq/schema/devices'
   import { tankLitres } from '@aq/schema/tank-rules'
   import * as store from '../../scripts/tank-store'
   import { initAccount } from '../../scripts/account-panel'
@@ -178,7 +178,7 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
       </li>`
     const active = store.activeSchedule(d) ?? d.schedules?.[0]
     const title = esc(d.nickname ?? d.model ?? ct('Đèn'))
-    const sub = [d.brand && (LIGHT_MAKERS[d.brand] ?? d.brand), d.nickname ? d.model : undefined].filter(Boolean).join(' ')
+    const sub = [lightMaker(d), d.nickname ? d.model : undefined].filter(Boolean).join(' ')
     let body = `<p class="hint">${ct('Chưa lưu lịch nào cho đèn này.')}</p>`
     if (active) {
       const p = dayPicture(active, channelsOf(d))

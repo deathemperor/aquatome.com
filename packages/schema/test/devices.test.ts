@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
-import { CHIHIROS_LINES, chihirosLine, controlOf, LIGHT_MAKERS, modelWords, PLUG_FAMILIES } from '../src/devices'
+import { CHIHIROS_LINES, chihirosLine, controlOf, LIGHT_MAKERS, lightMaker, modelWords, PLUG_FAMILIES } from '../src/devices'
 import { KNOWN } from '../src/tanks'
 
 test('a model\'s words: II and 2 alike, joined or apart, a size in cm as its number', () => {
@@ -36,8 +36,18 @@ test('what the code doesn\'t drive is not controlled: other Chihiros lines, Week
 })
 
 test('every maker a saved device can have is a light maker with its written name, or one of the plug makers', () => {
-  expect(KNOWN.brand.filter(b => !LIGHT_MAKERS[b])).toEqual(['tuya', 'ewelink'])
-  expect(Object.keys(LIGHT_MAKERS).filter(b => !(KNOWN.brand as readonly string[]).includes(b))).toEqual([])
+  expect(KNOWN.brand.filter(b => !LIGHT_MAKERS.has(b)), 'a light maker here needs its written name in LIGHT_MAKERS').toEqual(['tuya', 'ewelink'])
+  expect([...LIGHT_MAKERS.keys()].filter(b => !(KNOWN.brand as readonly string[]).includes(b))).toEqual([])
+})
+
+test('a saved light\'s maker is written as the maker writes it, and left out where the model begins with it', () => {
+  expect(lightMaker({ brand: 'chihiros', model: 'WRGB II' })).toBe('Chihiros')
+  expect(lightMaker({ brand: 'weekaqua', model: 'L600 Pro' })).toBe('Week Aqua')
+  expect(lightMaker({ brand: 'weekaqua', model: 'Week Aqua 5746' })).toBeUndefined()
+  expect(lightMaker({ brand: 'loveecology' })).toBe('Love Ecology')
+  expect(lightMaker({ brand: 'newmaker', model: 'One' })).toBe('newmaker') // from a newer app: as it's kept
+  expect(lightMaker({ brand: 'constructor', model: 'One' })).toBe('constructor')
+  expect(lightMaker({ model: 'One' })).toBeUndefined()
 })
 
 // Read, never changed: a maker the app gains or loses shows here first, and every product page follows the list.

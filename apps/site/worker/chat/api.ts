@@ -1,5 +1,5 @@
 import type Anthropic from '@anthropic-ai/sdk'
-import { LIGHT_MAKERS } from '@aq/schema/devices'
+import { lightMaker } from '@aq/schema/devices'
 import { isTombstone, type Device, type Tank as SavedTank } from '@aq/schema/tanks'
 import { sameSiteOk, sessionOf, tokenOf } from '../accounts/session'
 import { TESTER_ID, TESTER_PER_DAY, testerOn } from '../accounts/tester'
@@ -239,11 +239,8 @@ export function assetSource(env: Pick<ChatEnv, 'ASSETS'>, origin: string): Sourc
   return { index: lang => read(`/app/${lang}.json`) as never, shard: (lang, kind, n) => read(`/app/pages/${lang}/${kind}-${n}.json`) as never, topics: lang => read(`/app/chat/${lang}.json`) as never }
 }
 
-/** A light as Claude reads it, and may say it: the reader's own name for it, else its maker and model, the maker said once. */
-const lightName = (d: Device) => {
-  const maker = d.brand && (LIGHT_MAKERS[d.brand] ?? d.brand)
-  return d.nickname ?? ([maker && d.model?.startsWith(maker) ? undefined : maker, d.model].filter(Boolean).join(' ') || 'light')
-}
+/** A light as Claude reads it, and may say it: the reader's own name for it, else its maker and model. */
+const lightName = (d: Device) => d.nickname ?? ([lightMaker(d), d.model].filter(Boolean).join(' ') || 'light')
 
 /** The account's saved tanks as the chat reads them (tools.ts `Tank`): what read_tanks tells Claude and a check is of. */
 export async function tanksOf(db: D1Database, account: string, now = new Date()): Promise<Tank[]> {
