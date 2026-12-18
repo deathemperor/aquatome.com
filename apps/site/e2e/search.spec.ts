@@ -167,9 +167,9 @@ test("a search after a deploy shows its pages, though the old pages' files were 
   const hits = page.locator('[data-hits] li'), more = page.locator('[data-more]')
   await page.locator('[data-search] input').fill('nước')
   await expect(page.locator('[data-status]')).toHaveText(/^\d+ kết quả cho “nước”$/, AGAIN)
-  await expect(hits).toHaveCount(10)
+  await expect(hits).toHaveCount(10, AGAIN)
   await more.click()
-  await expect(hits).toHaveCount(20)
+  await expect(hits).toHaveCount(20, AGAIN)
   // A second deploy. The page has read its best 20 results by then, and not the next: the tap for them starts the list again
   // from the new index, and the taps after it go on.
   await page.unrouteAll()
