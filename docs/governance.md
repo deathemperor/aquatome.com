@@ -909,6 +909,14 @@ The layers above still check the result.
     Aquarium Co-op test-strip bottle in the betta setup guide, where only the face detector (no face in either) and the
     watermark step (which calls a product's own label part of the scene) had looked; 5,960 of 6,428 guide pictures had
     never had a model look for a mark.
+    - The look comes first (the chief of staff, 22 Nov): a guide shows its own photo, or a video section's stock photo,
+      only once this look has judged it and, on a guide about one kind of fish or plant, answered whether it shows
+      another. The site's build of the real content fails with more than 200 waiting, or with the record missing
+      (`GUIDE_UNJUDGED_LIMIT`, `load.ts`). The same photo in a fish's album goes by the album's own checks. A person's
+      clear outranks the look's verdict. Verdicts from before this rule don't say whether that question was answered or
+      left out, so the 699 uses that showed on one on 26 Nov stay up, listed in `content/guide-legacy-photo-uses.json`
+      (the chief of staff). The list is closed: an answered line counts for nothing, and the build's log says how many
+      are left. A guide whose new title names another kind asks anew, and its photos wait for the answer.
     - It asks the same of a video guide's stills, ahead of the guides' other photos, since a still shows only with a verdict
       (`stillShown`, `person`): teaching videos show hands planting and siphoning. `video-stills` asks it of each frame
       before upload; `guide-photos` asks it of the rest. A person or a mark takes the still off
@@ -1600,6 +1608,8 @@ UI flows, by class (a line each, with a blank line between, so pull requests tha
 - `FactsCardFlowTests`: a fish's facts under its name as the site's data card writes them (its lifespan after its size, one figure when the sources give one, none when they give none; three to a row, the last never alone; the difficulty read as its badge, "Độ khó 2/8: dễ"), the sources behind them and the page's credit under them, as a row with the same badge over a web page, a breed's own figures on its and a plant's care on its.
 
 - `FishIdFlowTests`: the fish-ID tool opening the app's own screen (a photo picked and sent as the reader's account, a fish boxed and only that part sent, cut from the photo at full size, the guesses as the site shows them, a guess's page and its genus's pages opening in the app and back from one the guesses and the box as they were, signed out the sign-in first and then the tool with the photo kept, the account's day used up, the site's day used up, accounts off and no network each said in the site's words, a long wait said as it goes with the photo kept as it was, no answer in the request's time not taken for no network, a session refused while still signed in said).
+
+- `GlossaryFlowTests`: a related glossary term shows its published meaning in `Xem thêm` (light, dark, and largest text), opens its native page, and returns cleanly on Back.
 
 - `GuideTopFlowTests`: a guide's top in v2, as a fish page's: from Khám phá, signed out, iOS's back, no bookmark in the bar, one ⋯ ("Thêm") holding save, share and the browser in that order, the page's photo under the bar, no Mục lục, the guide's name in the bar only once it has gone under it; saved from the ⋯, listed among Tìm's saved pages and "Bỏ lưu" after; the owner's Mục lục on a long guide (none for a reader), beside the back button with the ⋯ still the bar's, its list the guide's parts from "Tóm tắt nhanh", then the pages it names, its sources and its discussion with their counts, a part chosen landing under the bar and named in the title; from Hôm nay, back and Mục lục; iOS's edge swipe back, slow and quick, at rest and scrolled.
 
