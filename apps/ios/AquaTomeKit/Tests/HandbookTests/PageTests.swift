@@ -35,6 +35,13 @@ private func json(_ d: PageDoc) -> [String: Any] {
     j["chapters"] = v.chapters?.map { ["at": $0.at, "title": $0.title] as [String: Any] }
     o["video"] = j
   }
+  if !d.album.isEmpty {
+    o["album"] = ["videos": d.album.map { v in
+      var j: [String: Any] = ["youtubeId": v.youtubeId, "title": v.title, "durationSec": v.durationSec, "poster": json(v.poster)]
+      j["channel"] = v.channel
+      return j
+    }]
+  }
   if let t = d.talk {
     var j: [String: Any] = [:]
     j["comments"] = t.comments
@@ -163,6 +170,29 @@ private func same(_ a: Any, _ b: Any) -> Bool { (a as AnyObject).isEqual(b) }
     let d = try doc(c["doc"]!)
     #expect(same(json(d), c["doc"]!), "\(c["note"]!)")
     #expect(!d.blocks.contains { $0.t == "web" }, "\(c["note"]!)")
+  }
+}
+
+/// A fish's album: a video this app can't read (no poster, say) is left out, the rest and the page still show; its posters are
+/// kept for offline with the page, the first alone after a gallery's photos.
+@Test func anAlbumsVideosAreReadOneByOneAndTheirPostersKeptWithThePage() throws {
+  func video(_ n: Int, _ more: [String: Any] = [:]) -> [String: Any] {
+    ["youtubeId": "clip_000000\(n)", "title": "Video \(n)", "durationSec": 60,
+     "poster": ["src": "https://x/v\(n).webp", "w": 1280, "h": 720] as [String: Any]].merging(more) { $1 }
+  }
+  var bare = video(2)
+  bare["poster"] = nil
+  var p = page([["t": "p", "c": ["Một đoạn."]]], path: "/vi/ca/x/")
+  p["album"] = ["videos": [video(1, ["channel": "Kênh"]), bare, video(3, ["channel": 3])]]
+  let alone = try doc(p)
+  #expect(alone.album.map(\.youtubeId) == ["clip_0000001", "clip_0000003"])
+  #expect(alone.album.map(\.channel) == ["Kênh", nil])
+  #expect(alone.pictures == ["https://x/v1.webp", "https://x/v3.webp"])
+  p["blocks"] = [["t": "gallery", "title": "Ảnh", "note": "1 ảnh", "photos": [["src": "https://x/1.webp", "w": 4, "h": 3] as [String: Any]], "strip": [0]] as [String: Any]]
+  #expect(try doc(p).pictures == ["https://x/1.webp", "https://x/v1.webp"])
+  for odd: Any in ["x", ["videos": 3], [String: Any]()] {
+    p["album"] = odd
+    #expect(try doc(p).album.isEmpty)
   }
 }
 

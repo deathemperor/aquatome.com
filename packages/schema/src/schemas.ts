@@ -70,8 +70,12 @@ export const PhotoSchema = Photo
 /**
  * `originalTitle`, `generated` and `ownTitle` are the loader's (videosForPage): the engine writes none. `ownTitle`: a foreign
  * video shown with its own title because its page's language isn't turned on for translated titles yet.
+ * `poster`: an approved still of the video that shows the fish, never the uploader's thumbnail, and where the fish is in it
+ * (fractions from its top-left corner). A video with one is in the fish's album too (docs/design/album-videos.md); one without
+ * stays in the page's Video part alone. `channel`: whose it is, for its line in the album.
  */
-const Video = z.object({ youtubeId: z.string(), title: z.string(), durationSec: z.number(), lang: z.string(), originalTitle: z.string().optional(), generated: z.literal(true).optional(), ownTitle: z.literal(true).optional() })
+const VideoPoster = z.object({ url: z.string(), width: z.number().int().positive(), height: z.number().int().positive(), box: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1), w: z.number().gt(0).max(1), h: z.number().gt(0).max(1) }).optional() })
+const Video = z.object({ youtubeId: z.string(), title: z.string(), durationSec: z.number(), lang: z.string(), channel: z.string().optional(), poster: VideoPoster.optional(), originalTitle: z.string().optional(), generated: z.literal(true).optional(), ownTitle: z.literal(true).optional() })
 const ProductSlot = z.object({ category: z.string(), keywords: z.array(z.string()) })
 
 const CountryCode = z.string().refine(isCountryCode, { message: 'not an ISO 3166-1 alpha-2 country code' })

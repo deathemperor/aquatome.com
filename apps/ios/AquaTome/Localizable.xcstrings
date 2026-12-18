@@ -837,6 +837,28 @@
         }
       }
     },
+    "%lld ảnh · %lld video": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld foto · %2$lld video"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld foto · %2$lld video"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld ภาพ · %2$lld วิดีโอ"
+          }
+        }
+      }
+    },
     "%lld ảnh bạn đọc gửi, ngoài %lld ảnh ở trên.": {
       "localizations": {
         "id": {
@@ -877,6 +899,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld ภาพ"
+          }
+        }
+      }
+    },
+    "%lld video": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld video"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld video"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld วิดีโอ"
           }
         }
       }
@@ -15621,6 +15665,50 @@
         }
       }
     },
+    "Video %lld trên %lld": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video %1$lld dari %2$lld"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video %1$lld daripada %2$lld"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วิดีโอที่ %1$lld จาก %2$lld"
+          }
+        }
+      }
+    },
+    "Video YouTube": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video YouTube"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video YouTube"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วิดีโอ YouTube"
+          }
+        }
+      }
+    },
     "Video hướng dẫn": {
       "localizations": {
         "id": {
@@ -16607,6 +16695,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "ดูภาพจากผู้อ่าน %lld ภาพ ↓"
+          }
+        }
+      }
+    },
+    "Xem tất cả %lld ảnh, %lld video": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lihat semua %1$lld foto, %2$lld video"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lihat semua %1$lld foto, %2$lld video"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดูทั้งหมด %1$lld ภาพ และ %2$lld วิดีโอ"
           }
         }
       }
@@ -18169,6 +18279,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "กำลังค้นหาโคมไฟ…"
+          }
+        }
+      }
+    },
+    "Đang tải video": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memuat video"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memuatkan video"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังโหลดวิดีโอ"
           }
         }
       }

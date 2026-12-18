@@ -209,6 +209,14 @@ export const Video = z.object({
   poster: Image.optional(),
 })
 
+/**
+ * A fish's videos in its album, after its photos: those of its `videos` with an approved still (`poster`, a frame of the video
+ * itself, never its thumbnail), in that block's order. They count with the gallery's photos toward an album of six.
+ */
+export const Album = z.object({
+  videos: z.array(z.object({ youtubeId: z.string(), title: z.string(), durationSec: z.number().int().nonnegative(), channel: z.string().optional(), poster: Image })),
+})
+
 export const PageDoc = z.object({
   v: z.literal(PAGE_VERSION),
   kind: z.enum(['guide', 'fish', 'plant', 'glossary', 'video', 'equipment']),
@@ -236,6 +244,7 @@ export const PageDoc = z.object({
    */
   lead: Image.optional(),
   video: Video.optional(),
+  album: Album.optional(),
   /**
    * The keys of the page's readers' sections, as its web page has them (`data-entity`): its comments (`/_c?e=`) and its
    * readers' photos (`/_p?e=`). One it lacks, the page has no such section.

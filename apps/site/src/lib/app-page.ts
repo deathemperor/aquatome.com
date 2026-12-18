@@ -15,7 +15,7 @@ import { figureHtml } from './figures'
 import { cardRows } from './card-rows'
 import { nameAndSci, sciBeside } from './sci'
 import { FIELD_LABELS, fmt, GUIDE_KIND_LABELS } from './format'
-import { APP_GALLERY_MIN, galleryNote } from './gallery'
+import { APP_GALLERY_MIN, galleryNote, inAppAlbum } from './gallery'
 import { glossaryParts, USED_IN_SHOWN } from './glossary-page'
 import { guideParts } from './guide-page'
 import { cleanPhoto } from './home'
@@ -130,14 +130,15 @@ export function sectionBlocks(lang: Lang, c: Content, props: SectionProps): { bl
 
 /**
  * A fish's, breed's or plant's gallery as its strip shows it (GalleryStrip.astro) and its gallery page lists it: none when
- * the page shows no strip; no link when it has no gallery page (`viPath`).
+ * the page shows no strip, unless `videos` follow the photos: an album whose one photo heads the page has an empty strip
+ * then. No link when it has no gallery page (`viPath`).
  */
-function galleryBlock(lang: Lang, sources: Partial<Record<SourceId, SourceInfo>>, name: string, gallery: Photo[], strip: (Photo | null)[], viPath: string | undefined): Block[] {
+function galleryBlock(lang: Lang, sources: Partial<Record<SourceId, SourceInfo>>, name: string, gallery: Photo[], strip: (Photo | null)[], viPath: string | undefined, videos = false): Block[] {
   const t = translator(lang)
   // The installed app's full album grid does not draw credit labels. Keep AI pictures out until it does.
   gallery = gallery.filter(p => !p.generated)
   strip = strip.map(p => p?.generated ? null : p)
-  if (!strip.some(Boolean)) return []
+  if (!strip.some(Boolean) && !(videos && gallery.length)) return []
   // Each photo with where the fish is (`box`, photoBox), as a page's head has it, so the app frames the album's tiles by
   // the fish. Its small copy only where that is the photo resized (resizeOf): another framing would move the fish off
   // its box, so the row then loads the photo itself (the Design Lead, 13 Nov).
@@ -229,6 +230,10 @@ export async function fishDoc(lang: Lang, c: Content, s: Localized<SpeciesEntity
     t: 'videos', title: 'Video',
     items: p.videos.map(v => ({ youtubeId: v.youtubeId, title: v.title, durationSec: Math.max(0, Math.round(v.durationSec)), lang: videoAbout(v, lang, t) })),
   }] : []
+  const clips = p.clips.map(v => ({
+    youtubeId: v.youtubeId, title: v.title, durationSec: Math.max(0, Math.round(v.durationSec)), ...(v.channel ? { channel: v.channel } : {}),
+    poster: { src: v.poster!.url, w: v.poster!.width, h: v.poster!.height, ...(v.poster!.box ? { box: v.poster!.box } : {}) },
+  }))
   return {
     v: PAGE_VERSION,
     kind: 'fish',
@@ -239,14 +244,15 @@ export async function fishDoc(lang: Lang, c: Content, s: Localized<SpeciesEntity
     ...(s.t.altNames.length ? { aka: t('Tên khác: {names}', { names: s.t.altNames.join(', ') }) } : {}),
     ...(p.firstSource ? { credit: p.researched ? [`${t('AquaTome tổng hợp từ')} `, { text: t('{n} nguồn', { n: p.researched }), href: '#nguon' }, ` ${t('rồi tự viết')}.`] : [t('Dịch và tổng hợp từ {sources}. Cập nhật {date}.', { sources, date: s.updatedAt })] } : {}),
     ...(lead ? { lead } : {}),
+    ...(clips.length ? { album: { videos: clips } } : {}),
     talk: { comments: commentsKey(lang, `species:${s.id}`), photos: photosKey(`species:${s.id}`) },
     blocks: [
       ...trustBlock(t, lang, p.card as SpeciesEntity['dataCard'], p.sources),
       mates,
       ...(p.vn ? climateBlock(t, s.dataCard) : []),
-      // A fish's or a plant's album shows in the app from six photos (APP_GALLERY_MIN), though the site's strip shows a
-      // shorter one; a breed's shows whenever its strip does, as before (Design, 20 Nov 2026).
-      ...(p.gallery.length >= APP_GALLERY_MIN ? galleryBlock(lang, c.sources, s.t.name, p.gallery, p.strip, p.galleryPath) : []),
+      // A fish's or a plant's album shows in the app from six (APP_GALLERY_MIN; a fish's videos with its photos), though the
+      // site's strip shows a shorter one; a breed's shows whenever its strip does, as before (Design, 20 Nov 2026).
+      ...(inAppAlbum(p.gallery.length, clips.length) ? galleryBlock(lang, c.sources, s.t.name, p.gallery, p.strip, p.galleryPath, clips.length > 0) : []),
       ...summary,
       ...text,
       ...breeds,

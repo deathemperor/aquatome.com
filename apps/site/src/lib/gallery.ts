@@ -59,6 +59,8 @@ export const GALLERY_MIN = 1
  * (Design, 20 Nov 2026).
  */
 export const APP_GALLERY_MIN = 6
+/** Whether the app shows an album: a photo at least, and six with the videos after them (docs/design/album-videos.md). */
+export const inAppAlbum = (photos: number, videos = 0) => photos > 0 && photos + videos >= APP_GALLERY_MIN
 /** Photos shown in the strip on the species page. */
 export const GALLERY_STRIP = 8
 /** Thumbnails at most in a fish page's photo column on a tall computer screen: the strip's, then the gallery's next ones. */

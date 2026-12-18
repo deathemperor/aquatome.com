@@ -2,8 +2,9 @@ import Handbook
 import SwiftUI
 
 /// Every photo of a page's gallery, in rows that keep each photo's shape (PhotoRows), pushed in the tab's stack: the count
-/// as its title, then its readers' photos as a part of their own, outside that count (docs/design/photo-grid.md). A tap
-/// opens the viewer on that list. Each row's size comes from the data, so nothing moves as photos arrive.
+/// as its title, then a fish's videos (docs/design/album-videos.md), then its readers' photos as a part of their own, outside
+/// that count (docs/design/photo-grid.md). A tap opens the viewer on that list. Each row's size comes from the data, so nothing
+/// moves as photos arrive.
 struct PhotoGrid: View {
   /// Where it opens.
   enum Place: Hashable { case photos, readers }
@@ -14,15 +15,28 @@ struct PhotoGrid: View {
     let title: String
     let note: String
     let photos: [PageDoc.Image]
+    /// Its videos, after the photos.
+    let videos: [PageDoc.AlbumVideo]
+    var count: AlbumCount { AlbumCount(photos: photos.count, videos: videos.count) }
 
     /// The gallery among a page's `pieces` (NativePage's, or v2's whole page, its parts joined), with the page's `name`
     /// (v2 draws it in its own header, not as a piece); nil for a page with none.
-    init?(pieces: some Sequence<NativePage.Piece>, name: String) {
+    init?(pieces: some Sequence<NativePage.Piece>, name: String, videos: [PageDoc.AlbumVideo] = []) {
       for p in pieces {
         if case let .gallery(title, note, photos, _) = p {
-          (self.name, self.title, self.note, self.photos) = (name, title, note, photos)
+          (self.name, self.title, self.note, self.photos, self.videos) = (name, title, note, photos, videos)
           return
         }
+      }
+      return nil
+    }
+
+    /// An album whose only photo heads its page: its gallery has no row there, so it's no piece, but its videos follow it.
+    init?(album doc: PageDoc, name: String) {
+      guard !doc.album.isEmpty else { return nil }
+      for case let .gallery(title, note, photos, _, _) in doc.blocks where !photos.isEmpty {
+        (self.name, self.title, self.note, self.photos, self.videos) = (name, title, note, photos, doc.album)
+        return
       }
       return nil
     }
@@ -34,11 +48,17 @@ struct PhotoGrid: View {
     let row: Int
   }
 
-  /// The viewer open on a photo of either list.
+  /// A video's place, for the same.
+  struct VideoID: Hashable { let place: Int }
+
+  /// A photo's or a video's name for VoiceOver's place: its list and its place in it.
+  static func place(_ i: Int, readers: Bool) -> String { "\(readers) \(i)" }
+
+  /// The viewer open on a photo of either list, or past the gallery's photos, on its video.
   private struct Shown: Identifiable {
     let readers: Bool
     let index: Int
-    var id: String { "\(readers) \(index)" }
+    var id: String { PhotoGrid.place(index, readers: readers) }
   }
 
   let gallery: Gallery
@@ -55,6 +75,9 @@ struct PhotoGrid: View {
   @State private var opened = false
   @State private var pastTitle = false
   @State private var readersUp = false
+  /// What the viewer closed on, which VoiceOver goes back to.
+  @State private var closedOn: String?
+  @AccessibilityFocusState private var spoken: String?
 
   private static let readersPart = "grid-readers"
 
@@ -73,11 +96,19 @@ struct PhotoGrid: View {
         ScrollView {
           VStack(alignment: .leading, spacing: 0) {
             header(readers: readers.count)
-            PhotoGridRows(rows: photoRows, photos: gallery.photos, readers: false, screen: outer.size.height) { show(false, $0) }
+            PhotoGridRows(rows: photoRows, photos: gallery.photos, readers: false, screen: outer.size.height, spoken: $spoken) { show(false, $0) }
+            if !gallery.videos.isEmpty {
+              VStack(alignment: .leading, spacing: 10) {
+                Text("Video").font(.pageHeading).accessibilityAddTraits(.isHeader).accessibilityIdentifier("grid-videos-heading")
+                AlbumVideoTiles(videos: gallery.videos, width: outer.size.width, spoken: $spoken, first: gallery.photos.count) { show(false, gallery.photos.count + $0) }
+              }
+              .padding(.horizontal)
+              .padding(.top, 28)
+            }
             if !readers.isEmpty {
               VStack(alignment: .leading, spacing: 0) {
                 readersHeader(count: readers.count)
-                PhotoGridRows(rows: readerRows, photos: readerImages, readers: true, screen: outer.size.height) { show(true, $0) }
+                PhotoGridRows(rows: readerRows, photos: readerImages, readers: true, screen: outer.size.height, spoken: $spoken) { show(true, $0) }
                 if talk?.photos != nil, account.state != .unknown, account.state != .off {
                   Button { posting = true } label: { Label("Gửi ảnh của bạn", systemImage: "plus").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered)
@@ -108,14 +139,20 @@ struct PhotoGrid: View {
           if at == .readers, !opened { proxy.scrollTo(Self.readersPart, anchor: .top) }
           opened = true
         }
-        .fullScreenCover(item: $shown) { s in
-          GalleryViewer(note: s.readers ? "" : gallery.note,
-                        photos: s.readers ? readerImages : gallery.photos, readers: s.readers ? readers.map(ReaderItem.init) : nil, index: s.index) { i in
+        .fullScreenCover(item: $shown, onDismiss: { spoken = closedOn }) { s in
+          GalleryViewer(note: s.readers ? "" : gallery.note, photos: s.readers ? readerImages : gallery.photos, videos: s.readers ? [] : gallery.videos,
+                        readers: s.readers ? readers.map(ReaderItem.init) : nil, index: s.index) { i in
+            closedOn = Shown(readers: s.readers, index: i).id
             // Behind the viewer, with no slide of its own; no scroll at all for a photo already on the screen.
-            guard let row = PhotoRows.row(of: i, in: s.readers ? readerRows : photoRows) else { return }
             var t = Transaction()
             t.disablesAnimations = true
-            withTransaction(t) { proxy.scrollTo(RowID(readers: s.readers, row: row)) }
+            withTransaction(t) {
+              if let row = PhotoRows.row(of: i, in: s.readers ? readerRows : photoRows) {
+                proxy.scrollTo(RowID(readers: s.readers, row: row))
+              } else if !s.readers {
+                proxy.scrollTo(VideoID(place: i - gallery.photos.count))
+              }
+            }
           }
         }
       }
@@ -142,12 +179,12 @@ struct PhotoGrid: View {
   private var barTitle: Text {
     guard pastTitle else { return Text(verbatim: "") }
     // Not of a part that's gone, its last photo reported.
-    return readersUp && !shownReaders.isEmpty ? Text("Ảnh bạn đọc") : Text("\(gallery.photos.count) ảnh")
+    return readersUp && !shownReaders.isEmpty ? Text("Ảnh bạn đọc") : gallery.count.text
   }
 
   private func header(readers: Int) -> some View {
     VStack(alignment: .leading, spacing: 6) {
-      Text("\(gallery.photos.count) ảnh")
+      gallery.count.text
         .font(.system(size: titleSize, weight: .bold, design: .serif))
         .accessibilityAddTraits(.isHeader)
         .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).maxY < 0 } action: { pastTitle = $0 }
@@ -224,6 +261,8 @@ private struct PhotoGridRows: View {
   let photos: [PageDoc.Image]
   let readers: Bool
   let screen: CGFloat
+  /// The photo VoiceOver is on, by its place in its list, as the viewer names the one it closed on.
+  let spoken: AccessibilityFocusState<String?>.Binding
   let tapped: (Int) -> Void
   @State private var ahead = ThumbnailsAhead()
   @Environment(\.displayScale) private var scale
@@ -254,6 +293,7 @@ private struct PhotoGridRows: View {
     }
     .buttonStyle(.plain)
     .accessibilityLabel(label(p, place))
+    .accessibilityFocused(spoken, equals: PhotoGrid.place(place, readers: readers))
     .accessibilityIdentifier("\(readers ? "grid-reader" : "grid-photo")-\(place + 1)")
   }
 
@@ -261,6 +301,56 @@ private struct PhotoGridRows: View {
     let at = Text("Ảnh \(place + 1) trên \(photos.count)")
     guard let alt = p.alt, !alt.isEmpty else { return at }
     return Text(verbatim: alt + ", ") + at
+  }
+}
+
+/// A fish's videos in its grid, each its frame with Play and its length, its title and whose it is under it: one across the
+/// screen, more in two columns, from 600 points as many as fit at 200; at the accessibility sizes one, its title whole.
+private struct AlbumVideoTiles: View {
+  let videos: [PageDoc.AlbumVideo]
+  let width: CGFloat
+  let spoken: AccessibilityFocusState<String?>.Binding
+  /// The place of the first among the album's photos and videos.
+  let first: Int
+  let tapped: (Int) -> Void
+  @Environment(\.dynamicTypeSize) private var type
+  private static let gap: CGFloat = 12
+
+  private var columns: Int {
+    if videos.count == 1 || type.isAccessibilitySize { return 1 }
+    return width < 600 ? 2 : Int((width - 32 + Self.gap) / (200 + Self.gap))
+  }
+
+  var body: some View {
+    let columns = columns
+    VStack(alignment: .leading, spacing: 20) {
+      ForEach(Array(stride(from: 0, to: videos.count, by: columns)), id: \.self) { start in
+        HStack(alignment: .top, spacing: Self.gap) {
+          ForEach(start..<start + columns, id: \.self) { i in
+            if videos.indices.contains(i) { tile(i) } else { Color.clear.frame(maxWidth: .infinity).frame(height: 0) }
+          }
+        }
+      }
+    }
+  }
+
+  private func tile(_ i: Int) -> some View {
+    let v = videos[i]
+    return Button { tapped(i) } label: {
+      VStack(alignment: .leading, spacing: 3) {
+        AlbumPoster(video: v).clipShape(.rect(cornerRadius: 12, style: .continuous)).padding(.bottom, 4)
+        Text(verbatim: v.title).font(.subheadline.weight(.semibold)).lineLimit(type.isAccessibilitySize ? nil : 2)
+        Text(verbatim: v.credit).font(.caption).foregroundStyle(.secondary)
+      }
+      .multilineTextAlignment(.leading)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .id(PhotoGrid.VideoID(place: i))
+    .accessibilityLabel(Text(verbatim: v.spoken))
+    .accessibilityFocused(spoken, equals: PhotoGrid.place(first + i, readers: false))
+    .accessibilityIdentifier("grid-video-\(i + 1)")
   }
 }
 

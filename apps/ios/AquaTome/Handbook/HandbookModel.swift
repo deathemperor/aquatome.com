@@ -623,6 +623,7 @@ final class HandbookModel {
         : launch.contains("-long-part") ? HandbookIndex.fixturePagesWithLongParts
         : launch.contains("-long-guide") ? HandbookIndex.fixturePagesWithALongGuide
         : launch.contains("-lead-in-gallery") ? HandbookIndex.fixturePagesLeadInGallery
+        : launch.contains(where: { $0.hasPrefix("-album-") }) ? HandbookIndex.fixturePagesWithAnAlbum(launch.first { $0.hasPrefix("-album-") }!)
         : launch.contains("-glossary-related") ? HandbookIndex.fixturePagesWithRelatedTerms
         : launch.contains("-crab") ? HandbookIndex.fixturePagesWithACrab : HandbookIndex.fixturePages
       // `-slow-pages`: a page that takes its time to be read.
@@ -940,6 +941,36 @@ extension HandbookIndex {
     all["pages"] = pages
     return try! JSONSerialization.data(withJSONObject: all)
   }()
+  /// UI tests (`-album-28-1`: 28 photos and a video): the fixture's pages, the neon's with an album, as the site sends one: the
+  /// gallery from a photo and six in all, the page's own photo its first. The first video alone names its channel, and
+  /// YouTube's player refuses the third.
+  static func fixturePagesWithAnAlbum(_ flag: String) -> Data {
+    let n = flag.split(separator: "-").compactMap { Int($0) }
+    var all = try! JSONSerialization.jsonObject(with: fixturePages) as! [String: Any]
+    var pages = all["pages"] as! [String: Any]
+    var neon = pages["/vi/ca/ca-neon/"] as! [String: Any]
+    let blocks = neon["blocks"] as! [[String: Any]]
+    let at = blocks.firstIndex { $0["t"] as? String == "gallery" }!
+    var gallery = blocks[at]
+    let shapes = [(1200, 800), (1200, 900), (800, 1000), (1000, 1000), (1600, 900), (900, 1200), (2400, 800)]
+    gallery["photos"] = [neon["lead"]!] + (1..<max(n[0], 1)).map { k in
+      ["src": "https://media.aquatome.com/g/many-\(k).webp", "thumb": "https://media.aquatome.com/g/many-\(k)-480.webp", "w": shapes[k % 7].0, "h": shapes[k % 7].1, "alt": "Ảnh thử \(k)",
+       "credit": ["text": "Ảnh: Tác giả \(k)", "licence": "CC BY 4.0", "url": "https://example.org/photo/\(k)"]] as [String: Any]
+    }
+    gallery["strip"] = Array(1..<max(min(n[0], 8), 1))
+    gallery["note"] = "\(n[0]) ảnh từ iNaturalist và Wikimedia Commons, giấy phép mở."
+    neon["blocks"] = blocks[..<at] + (n[0] > 0 && n[0] + n[1] >= 6 ? [gallery] : []) + blocks[(at + 1)...]
+    let clips: [(id: String, title: String, seconds: Int)] = [("neonVid_001", "Đàn neon trong bể thủy sinh", 333), ("neonVid_002", "Cá neon ăn trùn chỉ", 95), ("noEmbed_001", "Cá neon đẻ trứng", 310)]
+    neon["album"] = ["videos": (0..<n[1]).map { k -> [String: Any] in
+      let c = k < 3 ? clips[k] : ("neonVid_00\(k + 1)", "Nuôi cá neon trong bể nhỏ: nước, thức ăn và số con, phần \(k + 1)", 3725)
+      return ["youtubeId": c.0, "title": c.1, "durationSec": c.2,
+              "poster": ["src": "https://media.aquatome.com/stills/\(c.0).webp", "w": 1280, "h": 720, "box": ["x": 0.2, "y": 0.3, "w": 0.6, "h": 0.4]] as [String: Any]]
+        .merging(k == 0 ? ["channel": "Aquarium Co-op"] : [:]) { $1 }
+    }]
+    pages["/vi/ca/ca-neon/"] = neon
+    all["pages"] = pages
+    return try! JSONSerialization.data(withJSONObject: all)
+  }
   /// Performance tests (`-long-page`): the fixture's pages, the neon's with its text twelve times over, a long page.
   static let fixturePagesLong: Data = {
     var all = try! JSONSerialization.jsonObject(with: fixturePages) as! [String: Any]
