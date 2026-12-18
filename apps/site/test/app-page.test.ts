@@ -158,7 +158,9 @@ test('a term\'s copy holds its page in parts, the picture before the meaning', a
   // The installed apps' blocks, which the chat reads too: the meaning before the picture, as before `term`, so a page's
   // first words still say what the term means; and only the one photo they have drawn.
   const ts = shoal.blocks.map(b => b.t)
-  expect(ts.indexOf('figure')).toBeGreaterThan(shoal.blocks.findIndex(b => b.t === 'p' && textOf(b.c) === textOf(term.definition)))
+  const meaning = shoal.blocks.findIndex(b => b.t === 'p' && textOf(b.c) === textOf(term.definition))
+  expect(meaning).toBeGreaterThan(-1)
+  expect(ts.indexOf('figure')).toBeGreaterThan(meaning)
   expect(ts.filter(t => t === 'figure')).toHaveLength(1)
   // A term of a meaning alone: no photo, no parts to jump to; its material's page a row of its own; its sources folded
   // past five.
