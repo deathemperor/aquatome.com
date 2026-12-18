@@ -721,6 +721,9 @@ test('no fish page keeps the parts, figures or range of another fish\'s source p
       expect(Object.keys(json<Translation>(`species/${fish}/${lang}.json`).sections ?? {}).filter(k => k.endsWith(`:${source}`)), `${lang}/${fish}`).toEqual([])
     }
   }
+  // The sumo loach's page had a video of its look-alike (Schistura cf. balteata): on the list that keeps a video off every page.
+  expect(json<Record<string, string>>('../engine-state/_video-rejected.json').iCTismmiPfg).toMatch(/^another fish/)
+  expect(json<{ videos?: { youtubeId: string }[] }>('species/schistura-balteata/entity.json').videos?.map(v => v.youtubeId)).not.toContain('iCTismmiPfg')
   // Betta antoni's summary said "khá hung dữ, miệng to", the antuta page's words: Seriously Fish's fish is easily scared.
   expect(json<{ summary: string }>('summaries/betta-antoni.json').summary).not.toMatch(/miệng (?:to|rộng)/)
 })
