@@ -3378,7 +3378,7 @@
       ]
     },
     {
-      "note": "a glossary term's page in its parts (term), as its web page draws them: its names, its photo (the widest scene) then its other one, its meaning, the parts to jump to, its kinds apart from its text (those with a photo first), the rest of its text with the web page's addresses, the terms to see next, the pages that use it with their pictures and its sources. An app that knows term draws the page from it; the blocks are the whole page for the apps before it, the photo before the meaning there too, and an app before level 2 reads them all",
+      "note": "a glossary term's page in its parts (term), as its web page draws them: its names, its photo (the widest scene) then its other one, its meaning, the parts to jump to, its kinds apart from its text (those with a photo first), the rest of its text with the web page's addresses, the terms to see next, the pages that use it with their pictures and its sources. An app that knows term draws the page from it; the blocks are the whole page for the apps before it and the site's chat, the meaning before the photo, and an app before level 2 reads them all",
       "doc": {
         "v": 1,
         "kind": "glossary",
@@ -3706,8 +3706,8 @@
       },
       "older": [
         "p",
-        "figure",
         "p",
+        "figure",
         "h",
         "p",
         "h",
