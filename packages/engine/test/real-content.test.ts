@@ -2134,10 +2134,12 @@ test.each([
   expect(off.filter(o => o.guides?.includes(file)).length).toBeGreaterThanOrEqual(3)
 })
 
-// 19 Dec 2026 (the chief of staff): no guide sends a reader to build a mains heater into a pipe, hangs a mist maker by its own cord or
-// pins a floodlight's cord to wood, and the guide that opens an old smoke alarm is for one on a battery.
+// 19 Dec 2026 (the chief of staff): no guide sends a reader to build a mains heater into a pipe, hangs a mist maker by its own cord,
+// pins a floodlight's cord to wood or opens a weak air pump to change its parts, and the guide that opens an old smoke alarm is for one on a
+// battery.
 test.each([
   ['youtube-eskNUAK22GY', null, /tự làm sưởi inline/iu],
+  ['youtube-hFkdex-4ASk', '<p>Một cách tính là xem máy to hay nhỏ:</p>', /khuyên tháo (?:máy )?ra thay linh kiện/iu],
   ['youtube-nzNkqajWZ3s', 'cho máy chìm trong nước.', /treo bằng (?:chính )?dây điện/iu],
   ['youtube-m72wqXnyMsM', 'dán dây dọc theo khung', /ghim dây/iu],
   ['youtube-2SNoSUs_m-I', 'Bài này dành cho báo khói chạy pin. Báo khói chạy điện 220 V thì đừng mở ra.</strong></p><h3>Các bước làm</h3>', null],
