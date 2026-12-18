@@ -43,16 +43,31 @@ export function markedQueries(query: string): string[] {
   return qs.map(q => q.join(' '))
 }
 
+/**
+ * What to ask the exact-marks search to rank by, where only some words have their tone: every word as typed, but for "cá".
+ * The normal search takes "sông" for "sống": on 19 December "cá sống chung" (fish that live together) opened on river fish.
+ */
+export function writtenQuery(query: string): string | undefined {
+  const typed = wordsOf(query).map(w => w.normalize('NFC')), ws = typed.filter(w => w.toLowerCase() !== 'cá')
+  const tells = ws.length > 1 || typed.length === 1 // "nuôi cá" is more than "nuôi"
+  return tells && !typed.every(toned) && ws.some(w => /[À-ɏḀ-ỹ]/.test(w)) ? ws.join(' ') : undefined
+}
+
 type Found = { id: string; score: number }
 /**
- * The normal search's results held to the marks typed: those the exact-marks searches (markedQueries) found too. In the
- * exact searches' order, the best first whichever spelling found it, when every word typed has its tone, as they rank by
- * those words alone; else in the normal order, which weighs every word. None left: the normal results, the marks let go.
+ * The normal search's results held to the marks typed: those the exact-marks searches (markedQueries) found too. None
+ * left: the normal results, the marks let go.
+ *
+ * In the exact searches' order, the best first whichever spelling found it, when every word typed has its tone, as they
+ * rank by those words alone. Else first those that `written` (writtenQuery) has, in its order, if they are half of them or
+ * more. Fewer, and a word was typed without its marks: "thức an cho cá" has "an" on a fifth of its pages, not "ăn".
  */
-export function keepMarked<T extends { id: string }>(query: string, normal: T[], exact: Found[][]): T[] {
+export function keepMarked<T extends { id: string }>(query: string, normal: T[], exact: Found[][], written: Found[] = []): T[] {
   const place = new Map<string, number>()
   for (const r of exact.flat().sort((a, b) => b.score - a.score)) if (!place.has(r.id)) place.set(r.id, place.size)
-  const kept = normal.filter(r => place.has(r.id))
-  if (!kept.length) return normal
-  return wordsOf(query).every(toned) ? kept.sort((a, b) => place.get(a.id)! - place.get(b.id)!) : kept
+  const marked = normal.filter(r => place.has(r.id)), kept = marked.length ? marked : normal
+  if (marked.length && wordsOf(query).every(toned)) return marked.sort((a, b) => place.get(a.id)! - place.get(b.id)!)
+  if (written.length < kept.length / 2) return kept
+  const typed = new Map(written.map((r, i) => [r.id, i])), at = (r: T) => typed.get(r.id) ?? written.length
+  return [...kept].sort((a, b) => at(a) - at(b))
 }
