@@ -112,13 +112,16 @@ const WORDING: { find: RegExp; use: string }[] = [
   { find: /(?<!\p{L})[Tt]rùn(?:g)? chỉ đỏ \(tr(?:ùng|ùn) huyết, (?=tức )/gu, use: 'trùng huyết (' },
   { find: /(?<!\p{L})[Tt]rùn(?:g)? chỉ đỏ(?!\p{L})/gu, use: 'trùng huyết' },
   { find: /(?<!\p{L})[Tt]rùng? chỉ huyết(?!\p{L})/gu, use: 'trùng huyết' },
-  { find: /(?<!\p{L})[Tt]rùng? chỉ(?= ?\(bloodworms?\))/gu, use: 'trùng huyết' },
+  { find: /(?<!\p{L})[Tt]rùng? chỉ(?=(?: đông lạnh| sấy khô| (?:sấy )?đông khô| sống)? ?\(bloodworms?\))/gu, use: 'trùng huyết' },
   { find: /(?<=(?:chironomid|ấu trùng muỗi(?: (?:lắc|vằn))?) \()[Tt]rùng? chỉ(?=\)|\s*\/\s*bloodworm)/gu, use: 'trùng huyết' },
+  // The blackworm (Lumbriculus), which the site calls "giun đen": under "trùn chỉ đen" the tubifex page took its link.
+  { find: /(?<!\p{L})[Tt]rùng? chỉ đen(?!\p{L})/gu, use: 'giun đen' },
+  { find: /(?<!\p{L})[Tt]rùng? chỉ(?=(?: sống| đông lạnh)? ?\(black ?worms?\))/gu, use: 'giun đen' },
   { find: /(?<!\p{L})[Nn]ửa tá(?: con(?!\p{L})|(?=\s*(?:[.,;:!?)]|$)))/gu, use: '6 con' },
   { find: /(?<!\p{L})(?:[Tt]hủng|[Ll]ủng) lỗ đầu(?!\p{L})/gu, use: 'lủng đầu' },
 ]
-// A heading's or a list item's number ("#1 ", "1) ") still leaves the words after it at the start.
-const SENTENCE_START = /(?:^\s*|[.!?…]\s+|<(?:p|li|h3|td|th)>\s*)(?:(?:#\d+[.):]?|\d+[.)])\s+)?$/
+// A heading's or a list item's number ("#1 ", "1) ") still leaves the words after it at the start, as bold or italics do.
+const SENTENCE_START = /(?:^\s*|[.!?…]\s+|<(?:p|li|h3|td|th)>\s*)(?:<(?:strong|em)>\s*)*(?:(?:#\d+[.):]?|\d+[.)])\s+)?$/
 
 /** Text (plain or HTML) with the words in WORDING written the way Vietnamese readers write them. */
 export const viWording = (s: string) => WORDING.reduce((out, w) =>
