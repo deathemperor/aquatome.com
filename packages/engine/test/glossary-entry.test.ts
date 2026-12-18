@@ -1343,8 +1343,10 @@ test('a fish named "page name (scientific name)" first and by its page\'s name a
   expect(rules[0]).toContain('16. An animal or plant in PAGES is first named')
   // A fish group a source names only in English is called as keepers call it (the Writing Lead, 22 Nov 2026), in the rule
   // as in the writer's prompt: Nước đen lost two revises on "cá tetra", which the rule read as a made-up name.
-  expect(rules[0]).toContain('is called "cá" and that English name in the singular, in lower case, as keepers do')
-  expect(ok.writes[0]).toContain('("bettas, tetras, rasboras" là "cá betta, cá tetra, cá rasbora")')
+  // By keepers' own name, not "cá" before any English word ("cá catfish"), and neither calls for a group with a page or one
+  // species (the outside read of #1963, 18 Dec 2026: "cá họ chép" and "cichlid" stand in Tên đồng nghĩa today).
+  expect(rules[0]).toContain('is called as Vietnamese keepers name the group, in lower case ("cá betta, cá tetra và cá rasbora" for "bettas, tetras, rasboras", "cá da trơn" for "catfish", "cá họ chép" for "cyprinids", "cichlid" for "cichlids")')
+  expect(ok.writes[0]).toContain('không có tên khoa học, cũng không có trang trong danh sách: gọi bằng tên người chơi Việt gọi nhóm đó, chữ thường ("bettas, tetras, rasboras" là "cá betta, cá tetra, cá rasbora"; "catfish" là "cá da trơn"; "cyprinids" là "cá họ chép")')
   // A lone stop is read again alone, and those reads are told the pair too: settled, saved.
   const lone: string[] = []
   const settled = await run(await withNeons(), entry, reads(lone, 1))
@@ -1363,4 +1365,13 @@ test('a fish named "page name (scientific name)" first and by its page\'s name a
   expect(wrong.writes[1]).toContain('the site\'s page for Tanichthys micagemmae is named "Cá neon Việt Nam"')
   // A rewrite keeps the related list but for an id a note or the term's own lines name (Nước đen's "biotope").
   expect(wrong.writes[1]).toContain('"related" giữ nguyên, trừ khi ghi chú hoặc "CHO MỤC NÀY" nêu một id cần thêm hay bỏ.')
+  // And a full list of six takes it: the save cut a seventh id unseen (the outside read of #1963, 18 Dec 2026).
+  const full = await withNeons()
+  const seven = ['tanin', 'nuoc-mem', 'la-bang', 'la-kho', 'luu-vuc', 'nen-cat', 'biotope']
+  for (const id of seven) {
+    await mkdir(join(full, 'content/glossary', id), { recursive: true })
+    await writeFile(join(full, 'content/glossary', id, 'entity.json'), JSON.stringify({ id, en: id }))
+    await writeFile(join(full, 'content/glossary', id, 'vi.json'), JSON.stringify({ slug: id, name: id, altNames: [], sections: {}, quality: { score: 0.9, indexable: true } }))
+  }
+  expect((await run(full, { ...entry, related: seven }, reads([], 0))).r).toMatchObject({ id: 'lua', related: seven })
 })
