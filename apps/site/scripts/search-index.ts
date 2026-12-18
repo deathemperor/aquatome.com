@@ -5,7 +5,7 @@
 // one release reads the other's index, and says so in the browser's console once a visit (console.warn);
 // test/search-pages.test.ts and test/search-speed.test.ts hold it. Once one release does both well, `pagefind` alone makes
 // both.
-import { writeFile } from 'node:fs/promises'
+import { readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { LANGS } from '@aq/schema/langs'
@@ -21,14 +21,13 @@ export const searchIndex = async (make: typeof createIndex = createIndex) => ok(
 /** Writes an index to a folder, then over its maker's own search files those of the release that searches it. */
 export async function writeSearch(index: PagefindIndex, outputPath: string): Promise<void> {
   ok(await index.writeFiles({ outputPath }))
-  await writeSearchFiles(outputPath)
-}
-
-export async function writeSearchFiles(outputPath: string, release: typeof createIndex = newSearch): Promise<void> {
-  // A release hands them out only beside an index, a language's own among them: one word in each language.
-  const one = await searchIndex(release)
-  for (const language of LANGS) ok(await one.addCustomRecord({ url: '/', content: 'x', language }))
-  for (const f of ok(await one.getFiles()).files) if (SEARCH_FILE.test(f.path)) await writeFile(join(outputPath, f.path), f.content)
+  // A release hands its files out only beside an index, a language's own among them: one word in each language.
+  const one = await searchIndex(newSearch)
+  for (const language of LANGS) ok(await one.addCustomRecord({ url: `/${language}/`, content: 'x', language }))
+  const files = ok(await one.getFiles()).files.filter(f => SEARCH_FILE.test(f.path))
+  const left = (await readdir(outputPath)).filter(f => SEARCH_FILE.test(f) && !files.some(x => x.path === f))
+  if (left.length) throw new Error(`pagefind: the index's own release would still search with ${left.join(', ')}`)
+  for (const f of files) await writeFile(join(outputPath, f.path), f.content)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
