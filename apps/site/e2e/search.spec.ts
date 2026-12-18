@@ -106,6 +106,10 @@ test('a word two ways of writing share finds the same pages: "thuỷ" and "thủ
   await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent('thuỷ sinh')}`, 1)
   expect(await total(page)).toBe(thuy)
   expect((await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent('cá dĩa')}`, 1)).map(h => h.href)).toContain('/ca/ca-dia/')
+  // Found by its name, not because no page had "dĩa" and the marks were let go: those are all the pages "ca dia" finds.
+  const dia = await total(page)
+  await siteSearch(page, '/tim-kiem/?q=ca+dia', 1)
+  expect(await total(page)).toBeGreaterThan(dia)
   expect(errors).toEqual([])
 })
 

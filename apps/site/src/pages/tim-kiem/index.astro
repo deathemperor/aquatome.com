@@ -57,14 +57,14 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
       const found = turn.then(async () => {
         if (me !== run) return []
         const pf = await load()
-        const { results } = await pf.search(q)
         if (me !== run) return []
+        const { results } = await pf.search(q)
         const marked: Hit[][] = []
         const asked = markedQueries(q)
-        if (asked.length) {
+        if (asked.length && me === run) {
           await pf.options({ exactDiacritics: true })
-          for (const m of asked) marked.push((await pf.search(m)).results)
-          await pf.options({ exactDiacritics: false })
+          try { for (const m of asked) if (me === run) marked.push((await pf.search(m)).results) }
+          finally { await pf.options({ exactDiacritics: false }) }
         }
         return keepMarked(q, results, marked)
       })
