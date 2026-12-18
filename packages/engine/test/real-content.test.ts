@@ -2067,30 +2067,39 @@ const SECOND_READER: [id: string, gone: RegExp, kept: string][] = [
   ['aquariumbreeder-how-to-set-up-a-caridina-shrimp-tank', /không còn nitrat|Cần thứ tự|dễ dung thứ/, 'nghĩa là amoniac và nitrit trong bể đã về 0'],
   ['aquariumbreeder-how-to-set-up-a-crayfish-tank', /không được có nitrat|7,0 hoặc 8,0/, 'lúc này amoniac và nitrit phải về 0'],
   ['aquariumbreeder-how-to-care-for-hammer-corals', /nước ngọt \(15 ?ppt\)|đẹp, lớn nhanh|turkey/, 'pha theo hướng dẫn trên chai'],
-  ['aquariumbreeder-light-co2-and-nutrients-why-aquarium-plants-struggle-to-grow', /1:10|\(GH\) thì chứa|một sơ đồ/, 'Bạn cần đo và theo dõi nitrat (NO3) và photpho (P)'],
+  ['aquariumbreeder-light-co2-and-nutrients-why-aquarium-plants-struggle-to-grow', /1:10|\(GH\) thì chứa|một sơ đồ|Bước 5: Kiểm tra|Đọc thêm/, 'Bạn cần đo và theo dõi nitrat (NO3) và photpho (P)'],
   ['sprucepets-common-fish-names-beginning-with-s-1378555', /từ 75 lít trở lên|đực chung với cái thì không sao/, 'nó cần bể rất rộng'],
   ['aquariumbreeder-bloodworms-profile-life-cycle-and-culture-guide', /pH: 0 –|oxy càng nhiều càng tốt|giao tử/, 'pH: không quá 8,0'],
   ['aquariumbreeder-blackworms-profile-and-culture-guide', /Trùng huyết làm giống|tầng hầm|turkey/, 'Giun đen sống làm giống ban đầu'],
-  ['aquariumbreeder-how-temperature-affects-sex-ration-of-red-cherry-shrimp', /đực\/cái giảm|51 – 50|rụng hết trứng/, 'nhiệt độ càng tăng thì đàn con càng nghiêng về tép đực'],
+  ['aquariumbreeder-how-temperature-affects-sex-ration-of-red-cherry-shrimp', /đực\/cái giảm|51 – 50|rụng hết trứng|<h3>Vùng đỏ/, 'nhiệt độ càng tăng thì đàn con càng nghiêng về tép đực'],
   ['aquariumbreeder-how-to-culture-daphnia-in-aquariums', /nuôi thêm con gì khác|vì vớt nhiều quá/, 'chỉ dùng cục chặn nặng của lọc mút và ống đẩy nước'],
   ['aquariumbreeder-top-7-nano-aquarium-plants', /nhiệt độ nước 22 – 25°C|tiền cảnh và hậu cảnh là hợp|không chịu được bị vùi rễ/, 'hợp nhất là 18 – 22°C, và chỉ chịu được tới 25°C'],
   ['aquariumbreeder-tank-lids-necessary-or-optional-pros-and-cons', /ngay cả khi…|Aquarium Breeder|emersed/, 'giữ được dáng vẻ ban đầu.'],
   ['seriouslyfish-articles-cycling-an-aquarium', /độc hơn ở pH thấp|diễn đàn|Knowledge Base|chúng tôi/, 'pH càng cao thì phần amoniac độc'],
-  ['youtube-HwD_FoRC2Ig', /3 ngày/, 'khi đo thấy amoniac và nitrit đều về 0'],
+  ['youtube-HwD_FoRC2Ig', /3 ngày|chờ thêm vài ngày/, 'khi đo thấy amoniac và nitrit đều về 0'],
   ['youtube-cJLZq603RAY', /tách con đực khỏi các con cái/, 'nên vớt con cái ra để nó khỏi bị thương'],
   ['youtube-c_ZRJG6WbLE', /50–70 con|bể 80 lít còn nhỏ/, 'Đàn càng đông thì bể phải càng rộng'],
   ['youtube-nSfYE7PXUmY', /<td>28–29 °C<\/td>|ngày thứ 5 thì có thể thả/, 'hãy chờ đến khi đo thấy amoniac và nitrit đều về 0 rồi mới thả'],
   ['youtube-swFoi1J7YTk', /úp (?:mặt|bể)|foot|đem trả lại/, 'đặt bể nằm ngửa, mặt trước hướng lên'],
   ['youtube-KhxHJd5O7_4', /thành ba đoạn|170 lít|hai ngón tay|Chạm tay/, 'vì một tấm không đủ dài cho cả ba đoạn'],
   ['youtube-qJAUu-YLvjQ', /phi 69|lỗ khoảng 2 cm|USD|quả sủi/i, 'lỗ phải nhỏ hơn hẳn đường kính ống'],
-  ['youtube-zHy4CtmnzeA', /1\/8 thìa cà phê nước|khoảng 6 mm trên|38 lít|USD/, 'Một ít nước ấm (trên 38°C) để hòa men'],
-  ['youtube-lnOzt5QoSzY', /vặn ốp vào/, 'Bạn xem sơ đồ đó trong video'],
+  ['youtube-zHy4CtmnzeA', /1\/8 thìa cà phê nước|khoảng 6 mm trên|38 lít|USD|dưới khoảng 150 lít/, 'Một ít nước ấm (trên 38°C) để hòa men'],
+  ['youtube-lnOzt5QoSzY', /vặn ốp vào|trong video|theo sơ đồ hàn/, 'Bài này không kèm sơ đồ màu.'],
 ]
 test.each(SECOND_READER)('second reader: %s no longer has the line it found wrong', async (id, gone, kept) => {
   const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
   expect(t.bodyFixed).toBe(true)
   expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).not.toMatch(gone)
   expect(t.body).toContain(kept)
+})
+test('second reader: an answer mended by hand carries its mark, and a photo its section\'s new heading', async () => {
+  const read = async <T>(file: string) => JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${file}`, import.meta.url)), 'utf8')) as T
+  for (const id of ['youtube-HwD_FoRC2Ig', 'youtube-KhxHJd5O7_4', 'youtube-qJAUu-YLvjQ', 'youtube-swFoi1J7YTk', 'youtube-zHy4CtmnzeA']) expect((await read<Translation>(`${id}/vi.json`)).faqFixed, id).toBe(true)
+  const airlift = await read<GuideEntity>('youtube-qJAUu-YLvjQ/entity.json'), lift = await read<Translation>('youtube-qJAUu-YLvjQ/vi.json')
+  for (const f of airlift.video?.figures ?? []) expect(lift.body).toContain(`<h3>${f.heading}</h3>`)
+  const cycling = await read<GuideEntity>('seriouslyfish-articles-cycling-an-aquarium/entity.json'), cycle = await read<Translation>('seriouslyfish-articles-cycling-an-aquarium/vi.json')
+  expect(cycling.photos.some(p => p.section)).toBe(true)
+  for (const p of cycling.photos) if (p.section) expect(cycle.body).toContain(`<h3>${p.section.vi}</h3>`)
 })
 // The soda lifts KH by less than the "2–3 dKH" its source says (5 g in 100 litres is under 2), and the tank that must never go
 // under 2 dKH isn't the Caridina or discus tank that the guide's own table keeps there.
@@ -2106,4 +2115,10 @@ test.each([
     expect(text).toMatch(again)
   }
   expect(t.body).toContain(except)
+})
+// Its Malay copy is still to be written, from the facts saved for it.
+test('the pH, GH and KH guide\'s saved facts promise no rise either, and let a soft-water tank be', async () => {
+  const facts = await readFile(fileURLToPath(new URL('../../../engine-state/topics/aquatome-ph-gh-kh-trong-be-ca-la-gi-do-va-chinh-the-nao.json', import.meta.url)), 'utf8')
+  expect(facts).not.toMatch(/raises KH by/)
+  expect(facts).toContain('Outside discus tanks and Caridina tanks on active substrate, do not let KH fall to 2 dKH or below')
 })
