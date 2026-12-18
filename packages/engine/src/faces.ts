@@ -5,13 +5,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { DEAD_OWED_FILE, DEAD_SCREEN_FILE, deadLooked, deadScreenPhotoUrls, expandWholePhotoRejections, heldPhotoVersion, reviewedPhotoVersion, GUIDE_LOOKS_FILE, IMAGE_SWITCHES, ownDeadPhotoUrls, PHOTO_CHECK_FILE, PHOTO_REJECTED_FILE, PHOTO_SCREEN_FILE, PHOTO_SUBJECTS_FILE, photoRejections, photoVersionAddressSet, photoWaitsFor, publicPhotoVersion, rejectedEntry, SECOND_LOOK_RECORD, setsCookies, type Photo, type PhotoScreenEntry } from '@aq/schema'
+import { DEAD_OWED_FILE, DEAD_SCREEN_FILE, deadLooked, deadScreenPhotoUrls, expandWholePhotoRejections, reviewedPhotoVersion, GUIDE_LOOKS_FILE, IMAGE_SWITCHES, ownDeadPhotoUrls, PHOTO_CHECK_FILE, PHOTO_REJECTED_FILE, PHOTO_SCREEN_FILE, PHOTO_SUBJECTS_FILE, photoRejections, photoVersionAddressSet, photoWaitsFor, publicPhotoVersion, rejectedEntry, SECOND_LOOK_RECORD, setsCookies, type Photo, type PhotoScreenEntry } from '@aq/schema'
 import { screenDead, type DeadScreenDeps } from './dead-screen'
 import { photoFailure } from './photo-observations'
 import { writePhotoState } from './photo-state'
 import { writeImageCache } from './image-cache-write'
 import { captureWaiting, entriesDir, holdForSecondLook, lastPhotoVerdicts, looks, pagesShowing, placesIn, readPassedBefore, readSecondLook, verdictAddressSet, waitingEntry, withoutClearedWaits, withoutSettledWaits, type Stood } from './last-photo'
-import { permittedPhotoSource, readCreditHoldWait, readPhotoSources } from './photo-visibility'
+import { permittedPhotoSource, readCreditHoldWait, readPhotoSources, readReviewedPhotoVersion } from './photo-visibility'
 
 export type FaceDeps = { get: (url: string) => Promise<Uint8Array>; detect: (files: string[]) => Promise<number[]> }
 
@@ -48,8 +48,7 @@ export async function dropFacePhotos(contentRoot: string, cacheFile: string, d: 
   const effective = await expandWholePhotoRejections(contentRoot, rejected, marks)
   const secondLook = await readSecondLook(root)
   const passed = photoVersionAddressSet(await readPassedBefore(root))
-  const reviewed = heldPhotoVersion(secondLook)
-  const listed = photoRejections(effective, marks, url => reviewed(url) || passed(url))
+  const listed = photoRejections(effective, marks, await readReviewedPhotoVersion(root))
   const pages: { file: string; e: { photos?: Photo[]; video?: { figures?: { photo?: Photo }[] } } }[] = []
   for (const kind of ['species', 'plants', 'guides']) {
     for (const id of await readdir(join(contentRoot, kind)).catch(() => [] as string[])) {
@@ -190,7 +189,7 @@ async function unjudged(root: string, contentRoot: string): Promise<string[]> {
     ownDeadPhotoUrls(contentRoot), read(DEAD_SCREEN_FILE), read(PHOTO_CHECK_FILE), read(PHOTO_SUBJECTS_FILE), read(SECOND_LOOK_RECORD), read(PHOTO_REJECTED_FILE), read(PHOTO_SCREEN_FILE),
   ])
   const looked = deadLooked({ screen, check, subjects, secondLook })
-  const listed = photoRejections(rejected as Record<string, string>, marks as Record<string, PhotoScreenEntry>, reviewedPhotoVersion(secondLook, check, subjects))
+  const listed = photoRejections(rejected as Record<string, string>, marks as Record<string, PhotoScreenEntry>, reviewedPhotoVersion(secondLook, check, subjects, screen))
   return [...shown].filter(u => !looked(u) && !listed(u))
 }
 

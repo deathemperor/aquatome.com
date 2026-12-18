@@ -105,7 +105,7 @@ test('the faces step screens the photos new to it for dead fish, wherever they s
 
   // The next run: nothing new to the face finder, so nothing is sent and no model is called.
   const next = deps()
-  expect(await run(root, next.d)).toMatchObject({ faces: { checked: 0, screened: [] }, owed: 0, albums: { sheets: 0, left: 0 } })
+  expect(await run(root, next.d)).toEqual({ faces: expect.objectContaining({ checked: 0, screened: [] }), owed: 0, albums: expect.objectContaining({ sheets: 0, left: 0 }) })
   expect(next.sent).toEqual([])
 })
 
@@ -223,7 +223,7 @@ test("the screen owes every photo of a fish or plant page that no look has judge
   expect(await owed(root)).toEqual([])
   // Judged now: the next run owes none and calls no model.
   const next = deps()
-  expect(await run(root, next.d)).toMatchObject({ faces: { checked: 0 }, owed: 0, albums: { sheets: 0, left: 0 } })
+  expect(await run(root, next.d)).toEqual({ faces: expect.objectContaining({ checked: 0 }), owed: 0, albums: expect.objectContaining({ sheets: 0, left: 0 }) })
   expect(next.sent).toEqual([])
 })
 
@@ -1517,6 +1517,33 @@ test.each([false, true])('an album pass applies a held verdict and preserves rec
     expect(await urls(root, 'a')).toEqual([dead.url])
     expect(JSON.parse(await readFile(file, 'utf8')).photos).toEqual([dead])
     expect((await screenDead(root, d.dead, { limit: 12, albums: true })).dead).toEqual([])
+  } finally { vi.unstubAllEnvs() }
+})
+
+test.each(['on record', 'given now'])("an album pass leaves a photo that passed before, held as a page's last one, until a person answers (its dead verdict: %s)", async verdict => {
+  const dead = photo('held-dead')
+  const { root, state, file } = await albumFixture([dead])
+  const markFile = join(state, '_photo-second-look.json')
+  const mark = { why: 'dead: withheld', step: 'the photo check', at: '2026-11-26', pages: ['species/a'] }
+  await cp(new URL('../../schema/test/fixtures/store/sources.json', import.meta.url), join(root, 'content/sources.json'))
+  await mkdir(join(root, 'content/species/a'), { recursive: true })
+  await writeFile(join(root, 'content/species/a/entity.json'), JSON.stringify({ id: 'a', photos: [dead] }))
+  await writeFile(join(state, '_photo-subjects.json'), JSON.stringify({ [dead.url]: { a: { ok: 'yes', typical: true, note: '', logo: false } } }))
+  await writeFile(join(state, '_dead-screen.json'), JSON.stringify(verdict === 'on record' ? { [dead.url]: { dead: true, note: '' } } : {}))
+  await writeFile(markFile, JSON.stringify({ [dead.url]: mark }))
+  const { d } = deps()
+  vi.stubEnv('AQ_PUT_BACK_ENTRIES', join(root, 'private-put-back'))
+  try {
+    expect(await screenDead(root, d.dead, { limit: verdict === 'on record' ? 0 : 12, albums: true })).toMatchObject({ dead: [], pendingTakeOffs: 1, left: 0 })
+    expect((await json(root, 'engine-state/_dead-screen.json'))[dead.url]).toMatchObject({ dead: true })
+    expect(JSON.parse(await readFile(file, 'utf8')).photos).toEqual([dead])
+    expect(await urls(root, 'a')).toEqual([dead.url])
+    expect(await json(root, 'engine-state/_photo-second-look.json')).toEqual({ [dead.url]: mark })
+
+    await writeFile(markFile, JSON.stringify({ [dead.url]: { ...mark, look: { said: 'agree', by: 'reviewer', on: '2026-11-27' } } }))
+    expect(await screenDead(root, d.dead, { limit: 0, albums: true })).toMatchObject({ dead: [expect.stringContaining(dead.url)], pendingTakeOffs: 0 })
+    expect(JSON.parse(await readFile(file, 'utf8')).photos).toEqual([])
+    expect(await urls(root, 'a')).toEqual([])
   } finally { vi.unstubAllEnvs() }
 })
 
