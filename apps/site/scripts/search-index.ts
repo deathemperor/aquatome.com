@@ -5,8 +5,8 @@
 // the Thai pages go in already cut (src/scripts/thai-words.ts). Pagefind doesn't promise that one release reads the other's
 // index, and says so in the browser's console at a page's first search (console.warn); test/search-pages.test.ts and
 // test/search-speed.test.ts hold it. Once one release does both well, `pagefind` alone makes both.
-import { glob, readdir, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { glob, mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { close as closeSearch, createIndex as newSearch, type PagefindIndex } from 'pagefind'
 import { close as closeIndex, createIndex } from 'pagefind-index'
@@ -39,9 +39,21 @@ export async function addPages(index: PagefindIndex, dist: string): Promise<numb
   return page_count
 }
 
+/**
+ * An index's files into a folder, taken from Pagefind and written here. Its own `writeFiles` answers before they are whole (it
+ * doesn't wait for the disk, its src/output/mod.rs): on 18 December a build on GitHub read the first of them while it was
+ * empty, and stopped. Closing the indexer then, which ends it at once, could leave the site a search with files cut short.
+ */
+export async function writeIndex(index: PagefindIndex, outputPath: string): Promise<void> {
+  for (const { path, content } of ok(await index.getFiles()).files) {
+    await mkdir(dirname(join(outputPath, path)), { recursive: true })
+    await writeFile(join(outputPath, path), content)
+  }
+}
+
 /** Writes an index to a folder, then over its maker's own search files those of the release that searches it. */
 export async function writeSearch(index: PagefindIndex, outputPath: string): Promise<void> {
-  ok(await index.writeFiles({ outputPath }))
+  await writeIndex(index, outputPath)
   const entry = join(outputPath, 'pagefind-entry.json'), made = JSON.parse(await readFile(entry, 'utf8')) as { languages: Record<string, unknown> }
   // A page in `th` asks for the index in `th`, and Pagefind cuts the words typed there as the browser does.
   if (made.languages.th) throw new Error('pagefind: a Thai page went in uncut')

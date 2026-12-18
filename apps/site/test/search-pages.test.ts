@@ -6,7 +6,7 @@ import { createIndex as newSearch } from 'pagefind'
 import { createIndex } from 'pagefind-index'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 import { slow } from '@aq/schema/test-time'
-import { addPages, closeIndexers, ok, SEARCH_FILE, searchIndex, writeSearch } from '../scripts/search-index'
+import { addPages, closeIndexers, ok, SEARCH_FILE, searchIndex, writeIndex, writeSearch } from '../scripts/search-index'
 import { namedFirst } from '../src/scripts/search-rank'
 import { cutThai, uncutThai } from '../src/scripts/thai-words'
 import { openSearch, type Search } from './search-node'
@@ -23,7 +23,7 @@ let whole = ''
 beforeAll(async () => {
   const index = await searchIndex(createIndex)
   ok(await index.addDirectory({ path: DIST }))
-  ok(await index.writeFiles({ outputPath: whole = await scratch() }))
+  await writeIndex(index, whole = await scratch())
 }, slow(60_000))
 
 /** What the search page takes from each result: its address, names, description and picture, its text and excerpt, and where the words are. */
@@ -72,7 +72,7 @@ test('Thai text reads the same cut or not, whatever tags are in it', async () =>
   const text = async (language: string, html: (s: string) => string) => {
     const index = await searchIndex(createIndex), dir = await scratch()
     for (const [i, f] of fragments.entries()) ok(await index.addHTMLFile({ url: `/${i}/`, content: `<!doctype html><html lang="${language}"><body><main data-pagefind-body><h1>xyz</h1>${html(f)}</main></body></html>` }))
-    ok(await index.writeFiles({ outputPath: dir }))
+    await writeIndex(index, dir)
     return new Map((await found(await openSearch(dir, language), 'xyz')).map(x => [fragments[Number(x.url.slice(1, -1))]!, x.content]))
   }
   const [plain, cut] = [await text('th', f => f), await text('tha', cutThai)]
@@ -103,6 +103,16 @@ test('the build stops with no pages, a Thai page uncut, or a search file the new
   const thai = await searchIndex()
   ok(await thai.addCustomRecord({ url: '/th/', content: 'น้ำ', language: 'th' }))
   await expect(writeSearch(thai, await scratch())).rejects.toThrow('uncut')
+})
+
+// On 18 December a build on GitHub stopped at "Unexpected end of JSON input": Pagefind answers that its files are written before
+// they are, and the list of them was read while it was empty.
+test('the build waits for no file Pagefind says it has written', async () => {
+  const index = await searchIndex(), dir = await scratch()
+  ok(await index.addCustomRecord({ url: '/', content: 'nước', language: 'vi' }))
+  const early = async ({ outputPath = '' } = {}) => { await mkdir(outputPath, { recursive: true }); await writeFile(join(outputPath, 'pagefind-entry.json'), ''); return { errors: [], outputPath } }
+  await writeSearch({ ...index, writeFiles: early }, dir)
+  expect((await found(await openSearch(dir, 'vi'), 'nước')).map(x => x.url)).toEqual(['/'])
 })
 
 // Thai, which neither release finds well by itself (src/scripts/thai-words.ts). On 18 December 1.5.2's own index missed over
