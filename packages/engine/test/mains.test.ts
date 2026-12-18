@@ -66,6 +66,16 @@ test('the rule names what counts and says what stands in its place: 220 V, an el
   for (const rule of [MAINS.en, MAINS.review]) for (const word of ['220 V side by the diagram printed on the unit', 'electrician', 'a television, a power supply, a light\'s ballast']) expect(rule).toContain(word)
 })
 
+// Code finds four of these in words close to the cut guides'. The last two read like harmless steps, so the rule is all that stops them.
+test('the rule names the six uses no maker means its device or its cord for, and the harmless ones beside them', () => {
+  for (const use of ['treo bơm hay máy sủi bằng chính dây điện', 'mở máy đã bị nước vào', 'sưởi vào ống tự chế', 'thay dây điện của đèn', 'nhúng cả lọc hay bơm vào nước khi hãng không ghi', 'ghim, đóng đinh hay bấm ghim'])
+    expect(MAINS.vi).toContain(use)
+  for (const rule of [MAINS.en, MAINS.review]) for (const use of [/by its own cord/, /device that water got into/, /heater (?:shut )?in a home-made pipe/, /lamp's cord (?:swapped )?for another/, /whole filter or pump (?:put )?under water when its maker doesn't say/, /(?:pinned|pinning), (?:nailed|nailing) or (?:stapled|stapling)/])
+    expect(rule).toMatch(use)
+  for (const fine of ['thả bơm chìm vào nước', 'treo đèn thả bằng dây của nó', 'bó gọn dây']) expect(MAINS.vi).toContain(fine)
+  for (const rule of [MAINS.en, MAINS.review]) for (const fine of ['submersible pump in water', 'pendant lamp by its cord', 'cable ties']) expect(rule).toContain(fine)
+})
+
 test('a prompt that lost its place for the rule stops the step', () => {
   expect(() => withMains('Write a guide.')).toThrow('mains power')
   expect(withMains('- {{MAINS_VI}}')).toBe(`- ${MAINS.vi}`)
