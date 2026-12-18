@@ -646,7 +646,8 @@ The layers above still check the result.
   number written on the page (a rule, `checkNumbers`), and a second model call checks every claim against the text. A
   draft with problems is rewritten once with them; still failing, it stays hidden and is listed in
   `docs/review/summaries.md`.
-- **A species no licensed source covers** (`pnpm engine species "<Genus species>" [--video id]`,
+- **A species no licensed source covers** (`pnpm engine species "<Genus species>" [--vi-name "Cá …"]
+  [--video id]`,
   `packages/engine/src/species-research.ts`). Its taxon is GBIF's backbone match, an exact name only; a species too new
   for the backbone is taken from GBIF's checklists when exactly one ACCEPTED SPECIES there has that name and a record (or
   its genus's) gives its family (`gbif.ts` gbifSearchTaxon, never kept with the backbone's answers). Research cites
@@ -655,7 +656,11 @@ The layers above still check the result.
   research (kind `species`), one rewrite with the notes; a part never names a video or its channel. A data card figure
   must come from a cited web page, in its words, inside the card's bounds, or it is left out, and the writer is told
   which figures no page gives, so the page says they aren't published rather than guessing (`citeResearch`; the schema
-  refuses an AquaTome figure that names no page). A Vietnamese name only from a Vietnamese page. A video joins the page's
+  refuses an AquaTome figure that names no page). A Vietnamese name only from a Vietnamese page, and a new page only under
+  one that passes the naming rule or that a person settled, whichever way it was asked for: with none it waits for the
+  Writing Lead, who settles it (`--vi-name`, a person's word the rule doesn't judge). No page takes a name another fish's
+  page has. Nor does it open when its fish likely has a page under another name (`twin-pages.ts`, which holds a source's
+  new page too). The audit (`docs/review/content-audit.md`) lists what waits. A video joins the page's
   videos only when YouTube lets it be embedded; otherwise it is cited alone. Never over a page from a licensed source.
   A new species is usually thin, so out of search until it isn't.
 - **Species-profile videos** (`pnpm engine species-videos`, each video cycle, `SPECIES_VIDEOS_LIMIT` a run,

@@ -34,6 +34,7 @@ import { snapshotHash, writeSnapshot } from './snapshot'
 import { ARCHIVE_POLITE, archiveStops } from './archive'
 import { SOURCES, sourceById, type SourceConfig } from './sources'
 import { BROWSER_GONE, attemptsAfter, errorKind, loadState, moveToArchive, needsFetch, noteBlock, saveState, setSourceBlock, sourceBlockedSince, sourcesOnArchive, type UrlState } from './state'
+import { pageWaits, twinOf } from './twin-pages'
 import { findVideos, readVideoRejected } from './videos'
 import { popularFirst } from './shops'
 import { acceptedNames, addSourceNames, candidates, resolveWanted, wantedFirst, wantedIn, withPopular, type Wanted } from './wanted'
@@ -277,10 +278,11 @@ function combineQuality(prev: Translation['quality'] | undefined, source: Source
  * A source already has a better page about this entity than the one being processed: a fuller one (a species profile over a
  * news item), or, whatever their lengths, one whose title names the fish where this one's names its look-alike (`titled`,
  * photo-named.ts titledAs). Until 18 Dec 2026 only the length counted, and Seriously Fish's "cf." and "sp." pages took the
- * place of its own pages on three fish, text, figures and name.
+ * place of its own pages on three fish, text, figures and name. An old part kept for a language (`was`, old-parts.ts) is no
+ * page of the source's any more: 37 fish had one from another of its pages that day, and it never keeps a newer read out.
  */
 const outranked = (sections: Section[] | undefined, source: SourceId, url: string, incoming: number, titled: (url: string) => number = () => 0) => {
-  const there = (sections ?? []).filter(x => x.source === source && x.sourceUrl !== url)
+  const there = (sections ?? []).filter(x => !x.was && x.source === source && x.sourceUrl !== url)
   if (!there.length || !incoming) return there.length > 0
   const was = Math.min(...there.map(x => titled(x.sourceUrl))), is = titled(url)
   return was === is ? there.length > incoming : was < is
@@ -431,6 +433,9 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
     return { page, score: tries.at(-1)!.score, tries }
   }
 
+  // Source pages this run holds for a person (twin-pages.ts). Any other read that finishes takes its page off that list.
+  const heldPages = new Set<string>()
+
   /** Write the processed page; returns entity ids (`kind/id`) or null when it isn't usable content. */
   async function apply(source: SourceId, url: string, page: ProcessedPage, score: number, images: PageImage[], bytes: Deps['fetcher']['bytes']): Promise<string[] | null> {
     const now = today()
@@ -462,6 +467,13 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
         return null
       }
       const existing = await s.read<z.infer<typeof SpeciesSchema>>('species', slugify(taxon.canonicalName))
+      // No second page for a fish that likely has one under another name: its source page waits for a person (twin-pages.ts).
+      const twin = existing.entity ? undefined : await twinOf(root, taxon, [page.scientificName!, ...page.synonyms])
+      if (twin) {
+        heldPages.add(url)
+        await pageWaits(root, url, { name: taxon.canonicalName, twin, at: now })
+        return null
+      }
       if (outranked(existing.entity?.sections, source, url, page.sections.length, u => titledAs(titleOf({ source, sourceUrl: u }) ?? '', taxon.canonicalName, existing.entity?.lNumber))) return [`species/${slugify(taxon.canonicalName)}`]
       const item = mergeSpecies(existing, page, { source, url, taxon, now, takenSlugs: new Set([...await s.taken('species', existing.vi?.slug), ...await s.taken('breeds')]), takenNames: new Set([...await s.takenNames('species', slugify(taxon.canonicalName)), ...await s.takenNames('breeds')]), quality: combineQuality(existing.vi?.quality, source, score) })
       // A newer read with no text of its own for the fish (a shop's stock list, all of it cut) never takes a page's last text.
@@ -667,6 +679,8 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
           const { page, score, tries } = await translate({ source: id, url, title: o.title, outline: o.outline, glossary })
           const { images } = await pictures()
           const entityIds = await apply(id, url, page, score, images, bytes)
+          // Only here, once the read is done: Wikimedia refusing midway leaves it waiting.
+          if (!heldPages.has(url)) await pageWaits(root, url, null)
           // The last translation reviewed is the page's, unless another source outranks this one there; a page is reviewed per source.
           for (const e of entityIds ?? []) {
             const on = (await readJson<Translation>(join(contentRoot, e, 'vi.json')))?.quality?.bySource?.[id] === score
