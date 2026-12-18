@@ -43,7 +43,8 @@ test('a fish page on a phone: the photo\'s copy first, the full file in the same
   await expect.poll(() => shown(page), 'then the full file').toBe(full)
   await expect.poll(() => head(page).evaluate(i => (i as HTMLImageElement).naturalWidth)).toBe(960)
   expect(await head(page).boundingBox(), 'in the same box').toEqual(box)
-  // Every largest paint of the page, the swap's included: the copy is the last.
+  // Every largest paint of the page, the swap's included: the copy is the last. Read once the swap has been drawn.
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
   await page.waitForTimeout(300)
   const paints = await page.evaluate(() => new Promise<string[]>(done => {
     new PerformanceObserver(l => done(l.getEntries().map(e => (e as PerformanceEntry & { url?: string }).url ?? ''))).observe({ type: 'largest-contentful-paint', buffered: true })
@@ -52,19 +53,44 @@ test('a fish page on a phone: the photo\'s copy first, the full file in the same
   expect(errors).toEqual([])
 })
 
-test('a fish page on a phone: a reader saving data keeps the copy', async ({ page, errors }, info) => {
-  test.skip(LIVE || info.project.name !== 'phone', 'a phone, with the photos stood in for')
-  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'connection', { get: () => ({ saveData: true, effectiveType: '4g' }) }))
+/** The copy stays: the full file isn't asked for, once the page has loaded or after. */
+async function keepsCopy(page: Page) {
   const { copy, release, asked } = await open(page)
   release()
   await page.waitForTimeout(1000)
   expect(asked(), 'the full file asked for').toBe(false)
   expect(await shown(page)).toBe(copy)
-  expect(errors).toEqual([])
+}
+for (const [who, link] of [['saving data', { saveData: true, effectiveType: '4g' }], ['on 2G', { saveData: false, effectiveType: '2g' }]] as const) {
+  test(`a fish page on a phone: a reader ${who} keeps the copy`, async ({ page, errors }, info) => {
+    test.skip(LIVE || info.project.name !== 'phone', 'a phone, with the photos stood in for')
+    await page.addInitScript(l => Object.defineProperty(Navigator.prototype, 'connection', { get: () => l }), link)
+    await keepsCopy(page)
+    expect(errors).toEqual([])
+  })
+}
+test.describe(() => {
+  test.use({ deviceScaleFactor: 1 })
+  test('a fish page on a phone whose screen draws no more than the copy has: the copy stays', async ({ page, errors }, info) => {
+    test.skip(LIVE || info.project.name !== 'phone', 'a phone, with the photos stood in for')
+    await keepsCopy(page)
+    expect(errors).toEqual([])
+  })
 })
 
-test('a fish page on a computer: the full photo at once', async ({ page }, info) => {
-  test.skip(LIVE || info.project.name !== 'desktop', 'a computer, reading the fixture\'s photo')
+// Printed, or in a window narrowed after the page loaded (a tablet turned), it had gone back to the copy.
+test('a fish page on a computer: the full photo at once, and it stays on paper and in a narrower window', async ({ page, errors }, info) => {
+  test.skip(LIVE || info.project.name !== 'desktop', 'a computer, with the photos stood in for')
+  const asked: string[] = [], large = await photo(960, 720)
+  await page.route(url => url.hostname === 'media.aquatome.com', route => { asked.push(route.request().url()); return route.fulfill({ contentType: 'image/webp', body: large }) })
   await page.goto(FISH)
-  expect(await shown(page)).toBe(await head(page).getAttribute('src'))
+  const full = (await head(page).getAttribute('src'))!
+  const holds = async (when: string) => { await page.waitForTimeout(300); expect([await shown(page), asked.filter(u => u.startsWith(full.replace(/\.webp$/, '')))], when).toEqual([full, [full]]) }
+  await holds('as loaded')
+  await page.emulateMedia({ media: 'print' })
+  await page.setViewportSize({ width: 794, height: 1123 }) // A4
+  await holds('printed')
+  await page.emulateMedia({ media: 'screen' })
+  await holds('in a narrow window')
+  expect(errors).toEqual([])
 })

@@ -63,7 +63,7 @@ for (const path of pages) {
     // fish's box shows whole at this screen's frame (PhotoGallery.astro: 4:3, a species page's 16:9 on a phone), nor a
     // whole fish tile (SpeciesCard.astro, fish-frames.spec.ts).
     const phone = await page.evaluate(() => matchMedia('(max-width: 860px)').matches)
-    const framed = phone ? '.plate:not(.phone) > img[data-wide="whole"], .plate.phone > img[data-phone="whole"]' : '.plate > img[data-wide="whole"]'
+    const framed = phone ? '.plate:not(.phone) img[data-wide="whole"], .plate.phone img[data-phone="whole"]' : '.plate img[data-wide="whole"]'
     for (const head of await page.locator(`img[data-fit="contain"], ${framed}, .whole > img:not(.ground)`).all()) expect(await shownWhole(head), 'a whole-photo head or tile is cut').toBe(true)
 
     // Links to this site's pages lead to pages that exist: Vietnamese ones at the root, and any old /vi/ one (none is built).

@@ -4,6 +4,7 @@
  * 5 s budget; behind the copy it is 2.6 s. The full file is asked for after the page's load and shown only once it is
  * decoded, in one step and in the same box, and only where the screen draws more pixels than the copy has. A reader
  * saving data, or on 2G, keeps the copy. The phone downloads both, until the engine makes a phone's copy of each photo.
+ * A page loaded wider than a phone has its full file, and keeps it when a tablet is turned or a window narrowed.
  */
 type Link = { saveData?: boolean; effectiveType?: string }
 
@@ -17,8 +18,9 @@ export function sharpenHead() {
   const img = source?.parentElement?.querySelector('img')
   if (!source || !img) return
   const sharpen = () => {
+    if (!matchMedia(source.media).matches) return source.remove()
     const link = (navigator as Navigator & { connection?: Link }).connection
-    if (!matchMedia(source.media).matches || !needsFull(img.clientWidth, devicePixelRatio, Number(source.dataset.has), link)) return
+    if (!needsFull(img.clientWidth, devicePixelRatio, Number(source.dataset.has), link)) return
     const full = new Image()
     full.src = img.src
     // A file that doesn't come, or can't be read: the copy stays.
