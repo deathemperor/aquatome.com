@@ -24,7 +24,7 @@ extension NativePage {
     for b in term.body { add(b, to: &out) }
     if let related = term.related, !related.items.isEmpty { out += [.cardHead(related.title, id: related.id), .related(related.items)] }
     if let used = term.used { out += [.cardHead(used.title, id: used.id), .used(used)] }
-    // How many it has, with five or fewer too, where no row says so.
+    // How many it has, in the heading: with five or fewer there's no "Xem cả … nguồn" to say it.
     if let refs = term.refs { out += [.cardHead("\(refs.title) · \(refs.items.count)", id: refs.id), .refs(refs)] }
     return out
   }

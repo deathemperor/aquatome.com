@@ -19,7 +19,7 @@ final class GlossaryLowerFlowTests: XCTestCase {
       let a = related.element(boundBy: 0), b = related.element(boundBy: 1)
       XCTAssertTrue(a.label.hasPrefix("Amoniac") && a.label.contains("độc với cá ngay ở nồng độ thấp"), "no meaning with its name: \(a.label)")
       XCTAssertTrue(b.label.hasPrefix("Artemia") && b.label.contains("Giáp xác nhỏ"), b.label)
-      // The small headings over their cards, in the page's order; the kinds' inside the one card.
+      // The small headings over their cards, in the page's order; each kind of page's inside the one card.
       let order = ["Xem thêm", "Dùng trong 4 trang", "Hướng dẫn (1)", "Loài cá (2)", "Cây thủy sinh (1)"].map { app.staticTexts[$0] }
       for h in order { XCTAssertTrue(h.exists, "no heading \(h)") }
       for (x, y) in zip(order, order.dropFirst()) { XCTAssertLessThan(x.frame.maxY, y.frame.minY, "\(y.label) not after \(x.label)") }
@@ -49,6 +49,7 @@ final class GlossaryLowerFlowTests: XCTestCase {
     // Anywhere on its row, past its name.
     fish.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
     XCTAssertTrue(app.descendants(matching: .any)["facts-card"].firstMatch.waitForExistence(timeout: 8), "the fish that uses it didn't open")
+    XCTAssertTrue(text(app, "Paracheirodon innesi").exists, "another fish opened")
     app.leavePage()
     XCTAssertTrue(fish.waitForExistence(timeout: 5), "not back on the term")
   }
@@ -96,7 +97,7 @@ final class GlossaryLowerFlowTests: XCTestCase {
     shot(app, "glossary-lower-bare-light")
   }
 
-  /// At the largest text a page's photo is over its name, and a source's title keeps the column but for its number.
+  /// At the largest text a page's photo is over its name, and a source's row stays in the column.
   func testAtTheLargestTextThePhotoIsOverTheName() {
     let app = launch("-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
     open(app, "nen be", "Nền bể")
