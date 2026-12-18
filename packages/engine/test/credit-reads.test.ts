@@ -420,6 +420,16 @@ test.each([
   expect(images.map(i => take(at(i)))).toEqual(['no', 'yes'])
 })
 
+// Where the stand-in is all the reader takes of a late-loaded picture, its credit is filed under the stand-in alone.
+test.each([
+  ['data-src', (n: string) => `data-src="/img/${n}.jpg"`],
+  ['sizes by density', (n: string) => `data-srcset="/img/${n}.jpg 1x, /img/${n}-2x.jpg 2x"`],
+])("an agency's credit on a stand-in reaches no other picture's address (%s)", (_, late) => {
+  const images = htmlToOutline(`<main><h1>Fish</h1>${['one', 'two'].map(n => `<img src="/img/blank.svg" ${late(n)} alt="Fish ${n}">`).join('')}</main>`).images
+  images[0]!.credit = 'Example Pictures'
+  expect(Object.keys(pageCredits(images, PAGE, 'sprucepets', SITE, terms, media, '2026-12-18'))).toEqual([media.urlFor(photoKey('sprucepets', new URL('/img/blank.svg', PAGE).href))])
+})
+
 test.each([false, true])('an agency agreement survives a competing watermark agreement (agency processed first: %s)', async agencyFirst => {
   const original = photo('shared'), first = photo('first'), second = photo('second')
   const r = await root({})

@@ -560,6 +560,20 @@ test('a photo the page shows under a credit we take no more keeps its place when
   expect(fetched).toEqual([1, 2, 3].map(n => `https://x.test/f${n}.jpg`))
 })
 
+test('a shown photo keeps its place when its source page now offers it larger', async () => {
+  const deps = { media: { urlFor: (k: string) => `https://media.test/${k}`, put: async () => { throw new Error('stored') } }, bytes: async () => { throw new Error('requested') } }
+  const [img] = htmlToOutline('<main><img src="/fish.jpg" srcset="/fish.jpg 800w, /fish-full.jpg 1600w" alt="Example fish"></main>').images
+  const shown = { url: `https://media.test/${photoKey('glaser', 'https://x.test/fish.jpg')}`, width: 800, height: 600, licence: 'x', author: 'Example Aquatics / Aquarium Glaser', sourceUrl: 'https://x.test/p' }
+  const picked = pickSourcePhotos([{ ...img!, credit: 'Example Aquatics' }], 'https://x.test/p', ['Example fish'], 4, 'subject', undefined, mayTake('glaser', 'Aquarium Glaser', deps, [shown]))
+  expect(await storeSourcePhotos('glaser', 'Aquarium Glaser', 'https://x.test/p', picked, deps, [shown], 4)).toEqual([shown])
+})
+
+test.each([['dead: x', 'yes'], ['people: x', 'yes'], ['waiting: x', 'yes'], ['watermark: x', 'no'], ['rejected: agency credit', 'no']])('a smaller size refused as "%s": the larger one is taken? %s', (why, take) => {
+  const media = { urlFor: (k: string) => `https://media.test/${k}` }
+  const blocked = { [media.urlFor(photoKey('glaser', 'https://x.test/fish.jpg'))]: why }
+  expect(mayTake('glaser', 'Aquarium Glaser', { media, blocked })({ src: 'https://x.test/fish-full.jpg', alt: '', renditions: ['https://x.test/fish.jpg'] })).toBe(take)
+})
+
 test('a shown photo the page lays out small keeps its place too, and its rank among the photos', async () => {
   const fetched: string[] = []
   const media = { urlFor: (key: string) => `https://media.test/${key}`, put: async (key: string) => ({ url: `https://media.test/${key}`, width: 800, height: 600 }) }
