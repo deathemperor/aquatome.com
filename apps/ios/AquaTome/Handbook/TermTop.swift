@@ -56,7 +56,7 @@ struct TermPhotos: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      if let lead = photos.first { photo(lead, words: .footnote).accessibilityIdentifier("term-photo") }
+      if let lead = photos.first { photo(lead, words: .footnote, id: "term-photo") }
       let others = Array(photos.dropFirst())
       if !others.isEmpty {
         let across = size.isAccessibilitySize ? 1 : 2
@@ -64,7 +64,7 @@ struct TermPhotos: View {
           ForEach(Array(stride(from: 0, to: others.count, by: across)), id: \.self) { row in
             HStack(alignment: .top, spacing: 12) {
               ForEach(row..<min(row + across, others.count), id: \.self) { i in
-                photo(others[i], words: .caption2).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("term-other-photo")
+                photo(others[i], words: .caption2, id: "term-other-photo").frame(maxWidth: .infinity, alignment: .leading)
               }
               // A last row of one keeps its column's width.
               if across == 2 && row + 1 == others.count { Color.clear.frame(maxWidth: .infinity, maxHeight: 0) }
@@ -75,7 +75,8 @@ struct TermPhotos: View {
     }
   }
 
-  private func photo(_ p: PageDoc.Term.Pictured, words font: Font) -> some View {
+  /// `id`: the photo and its words as one, for the UI tests (on the stack alone each of the two would carry it).
+  private func photo(_ p: PageDoc.Term.Pictured, words font: Font, id: String) -> some View {
     VStack(alignment: .leading, spacing: 6) {
       PageImage(src: p.img.src, ratio: max(CGFloat(p.img.w) / CGFloat(p.img.h), 4 / 3), alt: p.img.alt ?? p.caption, corner: 14)
       // Its words, then whose photo it is, in one line of small print (the credit linking the photo's own page).
@@ -84,12 +85,14 @@ struct TermPhotos: View {
         a.font = font
         return a
       }
-      let words = (p.caption.map { styled($0, font) } ?? AttributedString()) + (p.caption != nil && by != nil ? AttributedString(" ") : AttributedString())
-        + (by ?? AttributedString())
+      // The space between them in their font too: in the body's it made its line taller than the photo's beside it.
+      let words = (p.caption.map { styled(by == nil ? $0 : $0 + " ", font) } ?? AttributedString()) + (by ?? AttributedString())
       if !words.characters.isEmpty {
         Text(words).foregroundStyle(.secondary).tint(Color.secondary).frame(maxWidth: .infinity, alignment: .leading)
       }
     }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier(id)
   }
 }
 
@@ -98,16 +101,19 @@ struct TermPhotos: View {
 struct TermJumps: View {
   let jumps: [PageDoc.Term.Link]
   @Environment(\.openURL) private var openURL
+  @Environment(\.dynamicTypeSize) private var size
 
   var body: some View {
-    ChipFlow(spacing: 8) {
+    // Up to the largest standard size a chip is shorter than the 44 points it answers, which keep two rows apart; past
+    // it a chip fills them, so the rows need room of their own.
+    ChipFlow(spacing: 8, rowSpacing: size.isAccessibilitySize ? 8 : 0) {
       ForEach(jumps.indices, id: \.self) { i in
         Button {
           let id = String(jumps[i].href.drop { $0 == "#" })
           if let u = URL(string: "page-anchor:" + (id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "")) { openURL(u) }
         } label: {
           Text(jumps[i].text)
-            .font(.subheadline)
+            .font(.footnote.weight(.semibold))
             .foregroundStyle(.primary)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
@@ -126,13 +132,14 @@ struct TermJumps: View {
 /// Views in rows, each row as many as fit; one wider than the row on a row of its own, as wide as the row.
 private struct ChipFlow: Layout {
   var spacing: CGFloat
+  var rowSpacing: CGFloat
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let width = proposal.width ?? .infinity
     var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0, widest: CGFloat = 0
     for s in subviews {
       let size = s.sizeThatFits(ProposedViewSize(width: width, height: nil))
-      if x > 0 && x + size.width > width { y += row; x = 0; row = 0 }
+      if x > 0 && x + size.width > width { y += row + rowSpacing; x = 0; row = 0 }
       x += min(size.width, width) + spacing
       row = max(row, size.height)
       widest = max(widest, x - spacing)
@@ -144,7 +151,7 @@ private struct ChipFlow: Layout {
     var x = bounds.minX, y = bounds.minY, row: CGFloat = 0
     for s in subviews {
       let size = s.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
-      if x > bounds.minX && x + size.width > bounds.maxX { y += row; x = bounds.minX; row = 0 }
+      if x > bounds.minX && x + size.width > bounds.maxX { y += row + rowSpacing; x = bounds.minX; row = 0 }
       s.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: min(size.width, bounds.width), height: size.height))
       x += min(size.width, bounds.width) + spacing
       row = max(row, size.height)

@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// A glossary term's top in v2, as the Design Lead's drawing has it (docs/design/glossary.md §1, items 1–4), drawn from
@@ -32,6 +33,13 @@ final class GlossaryTermTopFlowTests: XCTestCase {
       XCTAssertEqual(a.frame.minY, b.frame.minY, accuracy: 1, "the other photos not side by side")
       XCTAssertLessThan(a.frame.maxX, b.frame.minX, "the other photos overlap")
       XCTAssertLessThan(a.frame.width, photo.frame.width * 0.55, "an other photo wider than half the column")
+      // Their words, two lines each, no line taller than its font's: two captions side by side keep their lines level.
+      let line = UIFont.preferredFont(forTextStyle: .caption2, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)).lineHeight
+      for (p, words) in [(a, "Nền cát mịn"), (b, "Sỏi trải")] {
+        let caption = p.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch
+        XCTAssertTrue(caption.exists, "no words under an other photo")
+        XCTAssertLessThanOrEqual(caption.frame.height, line * 2 + 2, "a line of \(words)'s words taller than its font's")
+      }
 
       // Its meaning after the photos, its material's link after the meaning, then the chips.
       let meaning = text(app, "Lớp vật liệu trải dưới đáy bể")
@@ -86,6 +94,7 @@ final class GlossaryTermTopFlowTests: XCTestCase {
     XCTAssertTrue(photo.waitForExistence(timeout: 8), "no photo")
     shot(app, "glossary-top-ax5")
     let others = app.descendants(matching: .any).matching(identifier: "term-other-photo")
+    XCTAssertEqual(others.count, 2, "not its two other photos")
     let b = others.element(boundBy: 1)
     repeatUntil(b.exists && b.isHittable, times: 6) { drag(app) }
     let a = others.element(boundBy: 0)
@@ -95,7 +104,10 @@ final class GlossaryTermTopFlowTests: XCTestCase {
     repeatUntil(chips.element(boundBy: 2).exists && chips.element(boundBy: 2).isHittable, times: 8) { drag(app) }
     let page = app.descendants(matching: .any)["native-page"].firstMatch
     for i in 0..<chips.count {
-      XCTAssertLessThanOrEqual(chips.element(boundBy: i).frame.maxX, page.frame.maxX + 1, "a chip past the column")
+      let c = chips.element(boundBy: i).frame
+      XCTAssertLessThanOrEqual(c.maxX, page.frame.maxX + 1, "a chip past the column")
+      // On rows of their own here (each fills its 44 points and more), with room between them.
+      if i > 0 { XCTAssertGreaterThanOrEqual(c.minY, chips.element(boundBy: i - 1).frame.maxY + 7, "two rows of chips touch") }
     }
     shot(app, "glossary-chips-ax5")
   }
