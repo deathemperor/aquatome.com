@@ -2040,6 +2040,7 @@ test.each([
   if (!heater) return
   expect(t.summary?.join('\n')).toContain('Cây sưởi thì dùng đúng như hãng chỉ dẫn.')
   expect([t.nameFixed, t.faqFixed]).toEqual([true, true])
+  expect(`${t.name}\n${t.cover}`).not.toMatch(/tự làm sưởi|ghép sưởi|giấu sưởi/iu)
   // No still of the film on the page, and each one listed so the picture step leaves it off
   const e = JSON.parse(await readFile(join(root, 'content/guides', file, 'entity.json'), 'utf8')) as GuideEntity
   expect((e.video?.figures ?? []).flatMap(f => f.moments ?? [])).toEqual([])
