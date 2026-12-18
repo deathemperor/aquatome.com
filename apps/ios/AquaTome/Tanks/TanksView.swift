@@ -71,8 +71,11 @@ struct TanksView: View {
             if let p = tanks.problem { Section { ProblemText(problem: p) } }
             Section {
               ForEach(tanks.tanks) { t in
-                NavigationLink(value: t.id) { TankRow(tank: t, lights: tanks.devices(in: t).filter { $0.kind == "light" && !$0.isLoveEcology }.count) }
+                let devices = tanks.devices(in: t).filter { $0.kind == "light" || $0.kind == "plug" }.count
+                NavigationLink(value: t.id) { TankRow(tank: t, devices: devices) }
                   .accessibilityIdentifier("tank")
+                  .accessibilityValue(Text(verbatim: t.substrate.map(Substrate.label) ?? ""))
+                  .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
               }
               // In the list too, where it's seen: the + in the bar above is easy to miss.
               Button { adding = true } label: { Label("Thêm bể", systemImage: "plus") }
@@ -84,6 +87,7 @@ struct TanksView: View {
             }
             PlugKeysSection()
           }
+          .task { if !tanks.tanks.isEmpty { await handbook.appear() } }
         }
       }
       #if DEBUG
@@ -127,29 +131,179 @@ struct TanksView: View {
 
 private struct TankRow: View {
   let tank: Tank
-  let lights: Int
+  let devices: Int
+  @Environment(HandbookModel.self) private var handbook
+  @Environment(\.dynamicTypeSize) private var textSize
+  @State private var savedCheck = SavedTankCheck()
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 2) {
-      Text(tank.name).font(.headline)
-      let f = facts(tank)
-      if !f.isEmpty { Text(f.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary) }
-      // Not a Label: in a list, a Label's icon goes in the row's icon column, far from its text.
-      if lights > 0 {
-        HStack(spacing: 4) { Image(systemName: "lightbulb").accessibilityHidden(true); Text("\(lights) đèn") }.font(.caption).foregroundStyle(.secondary)
+    let unlisted = tank.unlisted
+    let plants = plantKinds(unlisted.filter(\.isPlant))
+    let animalText = animalSummary(unlisted.filter { !$0.isPlant })
+    let plantsText = plants > 0 ? Text("\(plants) loại cây") : nil
+    let devicesText = devices > 0 ? Text("\(devices) thiết bị") : nil
+    HStack(alignment: .top, spacing: 8) {
+      if !textSize.isAccessibilitySize { TankRowDrawing(tank: tank, plants: plants) }
+      VStack(alignment: .leading, spacing: 2) {
+        Text(tank.name).font(.headline)
+        let f = facts(tank, includeSubstrate: false)
+        if !f.isEmpty {
+          Text(f.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
+        }
+        if animalText != nil || plantsText != nil || devicesText != nil {
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+              count(animalText, icon: "fish.fill")
+              count(plantsText, icon: "leaf")
+              count(devicesText, icon: "powerplug")
+            }
+            VStack(alignment: .leading, spacing: 2) {
+              ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                  count(animalText, icon: "fish.fill")
+                  count(plantsText, icon: "leaf")
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                  count(animalText, icon: "fish.fill")
+                  count(plantsText, icon: "leaf")
+                }
+              }
+              count(devicesText, icon: "powerplug")
+            }
+          }
+          .foregroundStyle(.secondary)
+        }
+        if let warning = warningText() {
+          rowPart(warning, icon: "exclamationmark.triangle.fill").foregroundStyle(Color.warning)
+        }
       }
+      .fixedSize(horizontal: false, vertical: true)
     }
     .accessibilityElement(children: .combine)
+  }
+
+  private func plantKinds(_ unlisted: [UnlistedEntry]) -> Int {
+    var known = Set(tank.plants)
+    var scientificNames = Set<String>()
+    var withoutScientificName = 0
+    for entry in unlisted {
+      if let id = handbook.page(for: entry)?.contentId {
+        known.insert(id)
+      } else if let name = entry.sci.map(PageMatcher.sciKey), name.contains(" ") {
+        scientificNames.insert(name)
+      } else {
+        withoutScientificName += 1
+      }
+    }
+    return known.count + scientificNames.count + withoutScientificName
+  }
+
+  private func animalSummary(_ unlisted: [UnlistedEntry]) -> Text? {
+    let listed = tank.species
+    let quantities = listed.map { $0.count } + unlisted.map(\.count)
+    guard !quantities.isEmpty else { return nil }
+    let known = quantities.compactMap { $0 }
+    let subtotal = known.reduce(0, +)
+    guard known.count != quantities.count else { return Text("\(subtotal) con") }
+
+    let missingAreFish = listed.filter { $0.count == nil }.allSatisfy { confirmedFish(handbook.page($0.id)) }
+      && unlisted.filter { $0.count == nil }.allSatisfy { confirmedFish(handbook.page(for: $0)) }
+    if known.isEmpty {
+      return missingAreFish ? Text("Chưa ghi số lượng cá") : Text("Chưa ghi số lượng")
+    }
+    return missingAreFish
+      ? Text("Ít nhất \(subtotal) con · còn cá chưa ghi số lượng")
+      : Text("Ít nhất \(subtotal) con · chưa ghi đủ số lượng")
+  }
+
+  private func confirmedFish(_ item: HandbookIndex.Item?) -> Bool {
+    guard let item, item.isFish else { return false }
+    let species = item.of.flatMap(handbook.page) ?? item
+    // The handbook's fish category also holds animals with no recorded order.
+    return species.tax?.first?.isEmpty == false && species.isFish
+  }
+
+  @ViewBuilder private func count(_ text: Text?, icon: String) -> some View {
+    if let text { rowPart(text, icon: icon) }
+  }
+
+  private func rowPart(_ text: Text, icon: String) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 4) {
+      Image(systemName: icon).font(.caption).accessibilityHidden(true)
+      text.font(.subheadline).fixedSize(horizontal: false, vertical: true)
+    }
+  }
+
+  private func warningText() -> Text? {
+    let report = savedCheck.read(tank, handbook: handbook)
+    let incompatible = report?.verdict?.level == "no"
+    let overload = report?.stocking.flatMap { $0.level == "over" ? $0.percent : nil }
+    let warning = Text("Không nên nuôi chung")
+    guard let overload else { return incompatible ? warning : nil }
+    let percent = (overload / 100).formatted(.percent.locale(.app).precision(.fractionLength(0)))
+    let stocking = Text("quá tải \(percent)")
+    return incompatible ? warning + Text(verbatim: " · ") + stocking : stocking
+  }
+}
+
+private struct TankRowDrawing: View {
+  let tank: Tank
+  let plants: Int
+  @Environment(\.colorScheme) private var scheme
+
+  var body: some View {
+    Canvas { context, size in
+      let aspect = tank.dims.map { $0.l / $0.h }.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+      let ratio = CGFloat(aspect ?? 2)
+      let width = min(size.width - 2, (size.height - 2) * ratio)
+      let height = width / ratio
+      let box = CGRect(x: (size.width - width) / 2, y: (size.height - height) / 2, width: width, height: height)
+      let glass = Path(roundedRect: box, cornerRadius: 2)
+      let rim: Color = scheme == .dark ? .secondary : .accentColor
+      var inside = context
+      inside.clip(to: glass)
+      inside.fill(glass, with: .color(.accentColor.opacity(0.09)))
+      let band = substrateColor
+      let bandHeight = band == nil ? 0 : height * 0.15
+      if let band {
+        inside.fill(Path(CGRect(x: box.minX, y: box.maxY - bandHeight, width: width, height: bandHeight)), with: .color(band))
+      }
+      let strokes = min(plants, 5)
+      for i in 0..<strokes {
+        let x = box.minX + width * CGFloat(i + 1) / CGFloat(strokes + 1)
+        let y = box.maxY - bandHeight
+        let stem = height * (i.isMultiple(of: 2) ? 0.58 : 0.46)
+        let sway = min(3, width * 0.07)
+        var path = Path()
+        path.move(to: CGPoint(x: x, y: y))
+        path.addQuadCurve(to: CGPoint(x: x + sway, y: y - stem), control: CGPoint(x: x - sway, y: y - stem * 0.45))
+        inside.stroke(path, with: .color(.accentColor), style: StrokeStyle(lineWidth: 1.3, lineCap: .round))
+      }
+      context.stroke(glass, with: .color(rim), lineWidth: 1.5)
+    }
+    .frame(width: 64, height: 48)
+    .accessibilityHidden(true)
+  }
+
+  private var substrateColor: Color? {
+    switch tank.substrate {
+    case "soil": Color(red: 0.32, green: 0.22, blue: 0.15)
+    case "sand": Color(red: 0.80, green: 0.71, blue: 0.51)
+    case "gravel": Color(red: 0.54, green: 0.51, blue: 0.46)
+    case "lava": Color(red: 0.47, green: 0.29, blue: 0.22)
+    case "other": .secondary
+    default: nil
+    }
   }
 }
 
 /// The line under a tank's name: size, litres, substrate (what it has of them), as the site writes it.
-func facts(_ t: Tank) -> [String] {
+func facts(_ t: Tank, includeSubstrate: Bool = true) -> [String] {
   var out: [String] = []
   let num = { (n: Double) in n.formatted(.number.locale(.app).rounded(rule: .toNearestOrAwayFromZero).precision(.fractionLength(0...1))) }
   if let d = t.dims { out.append("\(num(d.l)) × \(num(d.w)) × \(num(d.h)) cm") }
   if let l = t.totalLitres { out.append(litresText(l)) }
-  if let s = t.substrate { out.append(Substrate.label(s)) }
+  if includeSubstrate, let s = t.substrate { out.append(Substrate.label(s)) }
   return out
 }
 

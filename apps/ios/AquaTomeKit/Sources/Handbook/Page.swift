@@ -49,6 +49,17 @@ public struct PageDoc: Sendable {
   /// Whose page this is ("Theo Aquarium Breeder"; a fish's "Dịch và tổng hợp từ …"), linked as on the site; empty when
   /// the page has none.
   public let credit: [Run]
+  /// Species credits from app-page.ts can end with a localized update sentence in the same plain run.
+  /// Keep its exact wording for the sources section and preserve credits with their own links.
+  public var speciesAttribution: (credit: [Run], update: String?) {
+    guard kind == "fish", credit.count == 1, let run = credit.first,
+          run.href == nil, run.tip == nil, !run.bold, !run.italic,
+          let suffix = run.text.range(
+            of: #" (Cập nhật|Diperbarui|อัปเดต(?:เมื่อ)?|Dikemas kini) (?:[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{1,2}/[0-9]{1,2}/[0-9]{4})\.?$"#,
+            options: .regularExpression
+          ) else { return (credit, nil) }
+    return ([Run(String(run.text[..<suffix.lowerBound]))], String(run.text[suffix].dropFirst()))
+  }
   public let lead: Image?
   public let video: Video?
   /// Where its readers' comments and photos are (Readers), by the keys its web page reads them by; nil when it has

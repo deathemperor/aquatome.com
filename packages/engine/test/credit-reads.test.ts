@@ -373,6 +373,20 @@ test('a publisher refusal on the original applies to its approved crop on the pa
   expect(rejected[original.url]).toMatch(/^rejected: /)
 })
 
+test("a person's clear on the original keeps its approved crop on the page and in its album", async () => {
+  const original = photo('original'), crop = photo('owner-crop', { original, ownerCrop: { id: 'approved-crop' } })
+  const spare = photo('spare', { source: undefined, licence: 'CC BY 4.0' })
+  const page = 'content/species/fish-e/entity.json', album = 'content/gallery/fish-e.json'
+  const r = await root({ [page]: { id: 'fish-e', photos: [crop, spare] }, [album]: { id: 'fish-e', photos: [crop] },
+    'engine-state/_photo-second-look.json': { [original.url]: { why: 'rejected: other credit', pages: ['species/fish-e'], step: 'the credit read',
+      at: '2026-11-26', look: { said: 'clear', by: 'reviewer', on: '2026-11-26' } } } })
+  await recordCredits(r, { [original.url]: { page: PAGE, kind: 'other', at: '2026-11-26' } })
+
+  expect(await applyCreditReads(r)).toEqual({ removed: [], held: [] })
+  expect((await json(join(r, page))).photos).toEqual([crop, spare])
+  expect((await json(join(r, album))).photos).toEqual([crop])
+})
+
 test.each([false, true])('an agency agreement survives a competing watermark agreement (agency processed first: %s)', async agencyFirst => {
   const original = photo('shared'), first = photo('first'), second = photo('second')
   const r = await root({})

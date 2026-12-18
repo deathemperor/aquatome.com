@@ -84,9 +84,11 @@ export async function mirrorPhotos(root: string, d: MirrorDeps, o: { limit?: num
     }
   }
   const rejected = caches.get(join(root, 'engine-state', '_photo-rejected.json'))
+  const faces = caches.get(join(root, 'engine-state', '_photo-faces.json'))
   let photoWaits: ReturnType<typeof readPhotoWaits> | undefined
   for (const [file, { raw, data }] of docs) {
     const own = ['species', 'plants'].some(kind => file.startsWith(join(root, 'content', kind) + '/'))
+    const guide = file.startsWith(join(root, 'content/guides') + '/')
     let changed = false
     for (const p of photosIn(data)) {
       const plan = mirrorPlan(p.url)
@@ -126,7 +128,9 @@ export async function mirrorPhotos(root: string, d: MirrorDeps, o: { limit?: num
         const refusals = [rejected?.[p.url], rejected?.[stored.url]]
         if (refusals.some(reason => typeof reason === 'string' && isVersionRejection(reason))) continue
         const waits = await (photoWaits ??= readPhotoWaits(root))
-        if (!waits(p.url) && waits(stored.url, own)) continue
+        // A guide's own photo waits for its face reading alone, a fish's or a plant's for its dead look too.
+        const unread = guide && !!faces && !Object.hasOwn(faces, stored.url)
+        if (!waits(p.url) && (unread || waits(stored.url, own))) continue
       }
       moved.push([p.url, stored.url])
       Object.assign(p, { url: stored.url, thumb: stored.thumb, width: stored.width, height: stored.height })

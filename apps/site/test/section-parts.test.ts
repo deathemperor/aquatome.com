@@ -22,7 +22,7 @@ test('a tank in litres is read as the ready-made tank that holds it, and the car
 test('the plant page and the app\'s copy both give the sections the plant\'s CO₂, so the row that reads against the card goes from both', () => {
   const page = readFileSync(new URL('../src/pages/cay/[slug].astro', import.meta.url), 'utf8')
   const app = readFileSync(new URL('../src/lib/app-page.ts', import.meta.url), 'utf8')
-  expect(page).toContain('co2={p.co2}')
+  expect(page).toContain('co2: p.co2')
   expect(app).toContain('co2: p.co2')
 })
 

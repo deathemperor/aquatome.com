@@ -557,6 +557,28 @@ test.each(['dead', 'person'])('waiving a photo-check watermark still withholds i
   expect(view.photoWaits!(shop.url)).toBe(true)
 })
 
+test.each(['dead', 'person'])("a person's clear of a mixed watermark and %s verdict keeps the photo on its page and in its album", async refusal => {
+  const only = photo('mixed')
+  const { root, state, publicView } = await publicFixture([only], [only], [only.url])
+  await writeFile(join(state, '_photo-faces.json'), JSON.stringify({ [only.url]: 0 }))
+  await writeFile(join(state, '_dead-screen.json'), '{}')
+  await writeFile(join(state, '_photo-subjects.json'), JSON.stringify({
+    [only.url]: { alpha: { ok: refusal === 'dead' ? 'dead' : 'yes', person: refusal === 'person', logo: true, typical: false, note: '' } },
+  }))
+  const unused = async () => { throw new Error('This check uses the saved subject verdict') }
+  await checkPagePhotos(root, { get: unused, look: unused }, { limit: 0 })
+  const looks = join(state, '_photo-second-look.json')
+  const marks = JSON.parse(await readFile(looks, 'utf8'))
+  expect(marks[only.url]).toMatchObject({ why: expect.stringMatching(/^watermark:/), pages: ['species/alpha'] })
+  marks[only.url].look = { said: 'clear', by: 'reviewer', on: '2026-11-26' }
+  await writeFile(looks, JSON.stringify(marks))
+
+  const view = await publicView()
+  expect(view.species.find(p => p.id === 'alpha')?.photos.map(p => p.url)).toEqual([only.url])
+  expect(view.galleries.alpha?.map(p => p.url)).toEqual([only.url])
+  expect(view.photoWaits!(only.url)).toBe(false)
+})
+
 test('a clear on a square crop does not waive the dead verdict on the larger mirror', async () => {
   const square = 'https://live.staticflickr.com/8518/8600709463_7a79b898cf_q.jpg'
   const mirror = { ...photo('mirror'), url: `https://media.aquatome.com/${mirrorPlan(square)!.key}` }

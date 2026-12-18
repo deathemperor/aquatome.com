@@ -28,7 +28,7 @@ function github() {
   const sh = (command: string, extra: Record<string, string> = {}, cwd = home) =>
     execSync(command, { cwd, shell: '/bin/bash', encoding: 'utf8', env: { ...env, ...extra } }).trim()
   const identity = 'git config user.email a@example.com && git config user.name a'
-  sh(`git init -q --bare -b main origin.git && git clone -q origin.git seed 2>/dev/null && cd seed && ${identity} && git checkout -q -b main && mkdir -p content sources engine-state docs/review packages && echo main > content/a.json && echo 1 > packages/code.ts && git add . && git commit -qm main && git push -q -u origin main 2>/dev/null`)
+  sh(`git init -q --bare -b main origin.git && git clone -q origin.git seed 2>/dev/null && cd seed && ${identity} && git checkout -q -b main && mkdir -p content sources engine-state docs/review packages && touch sources/.keep engine-state/.keep docs/review/.keep && echo main > content/a.json && echo 1 > packages/code.ts && git add . && git commit -qm main && git push -q -u origin main 2>/dev/null`)
   let n = 0
   const runner = () => {
     const dir = join(home, `runner-${++n}`)
@@ -227,8 +227,8 @@ test('only engine.yml\'s runs keep work on GitHub or touch its kept branches: an
 test('GitHub\'s branches are deleted only by their exact names', () => {
   const s = readFileSync(CHECKS, 'utf8')
   expect(s.match(/--delete [^\n]*/g)).toEqual(['--delete "refs/heads/$1"'])
-  // A deleting refspec in a push names one variable's branch, never a pattern: publishing, moving and renaming.
-  expect([...s.matchAll(/(?:^|[\s"])(:refs\/heads\/[^"\s]*)/gm)].map(m => m[1])).toEqual([':refs/heads/$1', ':refs/heads/$1', ':refs/heads/$BRANCH'])
+  // Publishing and the shared move/rename helper each delete one exact branch.
+  expect([...s.matchAll(/(?:^|[\s"])(:refs\/heads\/[^"\s]*)/gm)].map(m => m[1])).toEqual([':refs/heads/$1', ':refs/heads/$BRANCH'])
 })
 
 // The chief of staff, 14 Nov 2026: a rename never forces over a branch that exists, and a count GitHub won't take leaves
