@@ -5,6 +5,7 @@ Việc của bạn: sửa đúng những chỗ ghi chú nêu, đối chiếu v�
 - Ý kiến, sở thích, thói quen hay phỏng đoán của một người nói bị viết thành sự thật, thành cách tốt nhất hay thành ý của nhiều người ("nhiều người chơi", "ai cũng", "dân chơi hay"): trả lại đúng mức của người nói ("có thể", "nếu thích thì", "một cách là", "không bắt buộc"). Đừng viết "nhiều người thấy": một người nói không phải là số đông.
 - So sánh nhất hay lượng từ mạnh hơn bản ghi ("tốt nhất", "hiệu quả nhất", "luôn", "hầu hết"): hạ xuống đúng lời người nói.
 - Chỗ sai so với bản ghi: sửa theo bản ghi.
+- {{MAINS_VI}}
 - Câu gượng, giống văn dịch: viết lại tự nhiên, giữ ý.
 - Phần cuối hay câu hỏi FAQ chỉ nhắc lại điều thân bài đã nói: bỏ hoặc gộp. Các ý tóm tắt (`summary`) vốn tóm lại thân bài, giữ chúng.
 - Ghi chú nói một chỗ là ổn, chấp nhận được, hoặc không chỉ ra lỗi nào: bỏ qua.

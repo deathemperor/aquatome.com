@@ -13,6 +13,7 @@ import { LlmError, type Llm } from './claude'
 import { pickSlug } from './merge'
 import { gate } from './quality'
 import { lastKept, logReviews, readReviews, reviewKey } from './review-log'
+import { withMains } from './mains'
 import { roundPage, withTanks } from './round'
 import { plainParts, sanitizeHtml, unescapePlain } from './sanitize'
 import { loadState, saveState, type UrlState } from './state'
@@ -56,10 +57,10 @@ const base = (l?: string | null) => (l ?? '').toLowerCase().split(/[-_]/)[0] || 
 
 const KINDS = ['setup', 'care', 'breeding', 'disease', 'aquascaping', 'plantCare', 'discovery'] as const
 export type Draft = { relevant: boolean; kind: GuideEntity['kind']; viTitle: string; summary: string[]; body: string; faq: { q: string; a: string }[]; chapters: string[] }
-const WRITE = withTanks(readFileSync(new URL('./prompts/video-guide.md', import.meta.url), 'utf8'))
-const REVIEW = withTanks(readFileSync(new URL('./prompts/video-review.md', import.meta.url), 'utf8'))
+const WRITE = withMains(withTanks(readFileSync(new URL('./prompts/video-guide.md', import.meta.url), 'utf8')))
+const REVIEW = withMains(withTanks(readFileSync(new URL('./prompts/video-review.md', import.meta.url), 'utf8')))
 const EDIT = readFileSync(new URL('./prompts/video-edit.md', import.meta.url), 'utf8')
-const FIX = readFileSync(new URL('./prompts/video-fix.md', import.meta.url), 'utf8')
+const FIX = withMains(readFileSync(new URL('./prompts/video-fix.md', import.meta.url), 'utf8'))
 const str = { type: 'string' }
 const DRAFT_SCHEMA = {
   type: 'object', required: ['relevant', 'kind', 'viTitle', 'summary', 'body', 'faq', 'chapters'],

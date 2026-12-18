@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import type { Llm } from './claude'
 import { hedgesAsk, hedgesLost, HEDGES_SCHEMA, type HedgePair } from './hedges'
+import { withMains } from './mains'
 import { TANK_RULE, withTanks } from './round'
 
 import { QUALITY_THRESHOLD } from '@aq/schema'
@@ -30,7 +31,7 @@ export async function steadyRead<T extends { score: number }>(read: () => Promis
  * notes asked for "động vật không xương sống").
  */
 export const INVERTEBRATES = 'naming the animals behind "invertebrates" in a tank (tankmates, a medicine\'s or copper\'s caution, foods made for them) as Vietnamese keepers do, "tép, ốc" (with "cua", "tôm hùm đất" where the original names them), not "động vật không xương sống"; in the wild (what it eats in nature, what its stomach holds), the animals the original names, and "động vật không xương sống" only where it names none'
-const TEMPLATE = withTanks(readFileSync(new URL('./prompts/review.md', import.meta.url), 'utf8')).replace('{{INVERTEBRATES}}', INVERTEBRATES)
+const TEMPLATE = withMains(withTanks(readFileSync(new URL('./prompts/review.md', import.meta.url), 'utf8'))).replace('{{INVERTEBRATES}}', INVERTEBRATES)
 const SCHEMA = { type: 'object', properties: { score: { type: 'number' }, notes: { type: 'array', items: { type: 'string' } } }, required: ['score', 'notes'] }
 /** `hedges`: the reviewer also pairs each hedged sentence with its new one (hedges.ts), and `lost` has those said more surely. */
 /** `figures`: what the editor was told to do to a page's figures, so the reviewer holds it right (fit-rewrite.ts, a breed page's units). */
