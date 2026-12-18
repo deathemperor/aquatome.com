@@ -44,7 +44,7 @@ export function markedQueries(query: string): string[] {
 }
 
 /**
- * What to ask the exact-marks search to rank by, where only some words have their tone: every word as typed, but for "cá".
+ * What to ask the exact-marks search to rank by, where a word has a mark but not all have a tone: each as typed, but "cá".
  * The normal search takes "sông" for "sống": on 19 December "cá sống chung" (fish that live together) opened on river fish.
  */
 export function writtenQuery(query: string): string | undefined {
@@ -67,7 +67,7 @@ export function keepMarked<T extends { id: string }>(query: string, normal: T[],
   for (const r of exact.flat().sort((a, b) => b.score - a.score)) if (!place.has(r.id)) place.set(r.id, place.size)
   const marked = normal.filter(r => place.has(r.id)), kept = marked.length ? marked : normal
   if (marked.length && wordsOf(query).every(toned)) return marked.sort((a, b) => place.get(a.id)! - place.get(b.id)!)
-  if (written.length < kept.length / 2) return kept
-  const typed = new Map(written.map((r, i) => [r.id, i])), at = (r: T) => typed.get(r.id) ?? written.length
-  return [...kept].sort((a, b) => at(a) - at(b))
+  const at = new Map(written.map((r, i) => [r.id, i])), typed = kept.filter(r => at.has(r.id))
+  if (typed.length < kept.length / 2) return kept
+  return [...typed.sort((a, b) => at.get(a.id)! - at.get(b.id)!), ...kept.filter(r => !at.has(r.id))]
 }
