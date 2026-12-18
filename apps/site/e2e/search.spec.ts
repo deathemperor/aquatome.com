@@ -237,8 +237,8 @@ test("a list's or a kind of equipment's own name finds its page among the first 
   expect(errors).toEqual([])
 })
 
-// A fish's page gave the search its other names and a term's did not. On the live site, 19 December, "rêu hại" (nuisance algae)
-// had its own term 182nd, and 77 of the 265 other names of terms, in the four languages, didn't find theirs first.
+// A fish's page gave the search its other names and a term's did not: in main's real content on 19 December "rêu hại" (nuisance
+// algae) had its own term 182nd, and 77 of the 265 other names of terms, in the four languages, didn't find theirs first.
 test("a term's English name and its other names find its page first", async ({ page, errors }) => {
   test.slow()
   const path = '/thuat-ngu/ca-dan/'
