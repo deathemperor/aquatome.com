@@ -75,9 +75,10 @@ const data = albumJson({ name, ai: t('Ảnh do AI tạo'), altered: t('Ảnh đ�
   img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
   li a:hover img { transform: scale(1.04); }
   .whole { object-fit: contain; }
-  /* Under the photo, and well past the thumb's edges, where the blur fades to the plate: a pale rim on a small thumb at
-     the card's 1.15 (SpeciesCard.astro). */
-  li a .ground, li a:hover .ground { position: absolute; inset: 0; z-index: -1; filter: blur(8px); transform: scale(1.5); }
+  /* Under the photo, and past the thumb's edges, where the blur fades to the plate. Less blurred than the card's
+     (SpeciesCard.astro), for a thumb this small: more needs more enlarging, and the strips take the fish's colour in
+     place of the photo's edge (the Design Lead, 18 Dec). */
+  li a .ground, li a:hover .ground { position: absolute; inset: 0; z-index: -1; filter: blur(4px); transform: scale(1.25); }
   .column { padding-bottom: 0; }
   .more, .all { display: none; }
   @media (min-width: 861px) {
