@@ -965,7 +965,248 @@ final class ChatFlowTests: XCTestCase {
     XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Mở công cụ nuôi chung'")).firstMatch.exists, "the tool doesn't say where it goes")
   }
 
+  // MARK: Asking from a saved tank (docs/design/chat.md)
+
+  /// From a saved tank with a Nuôi chung warning: entry directly under Thông tin bể above the fold, signed-out gate
+  /// keeping the tank header, warning starters, `from: "tank"` + `tank: <id>` sent on turn 1 only, live rename preserving
+  /// the open thread and updating the header.
+  func testSavedTankChatEntryWarningStartersRenameRetentionAndBack() {
+    let tankId = "00000000-0000-4000-8000-000000000301"
+    let app = launch("-seed-tanks", "chat-tank", "-chat-expect-tank", tankId)
+    openTank(app, "Bể 60 phòng khách")
+    let facts = element(app, "facts")
+    XCTAssertTrue(facts.waitForExistence(timeout: 5), "no Thông tin bể")
+    let entry = element(app, "chat-entry")
+    XCTAssertTrue(entry.waitForExistence(timeout: 5), "no Hỏi về bể này entry")
+    XCTAssertTrue(entry.isHittable, "Hỏi về bể này isn't above the fold")
+    XCTAssertTrue(entry.label.contains("Hỏi về bể này"), entry.label)
+    XCTAssertGreaterThan(entry.frame.minY, facts.frame.maxY - 2, "entry isn't below Thông tin bể")
+    XCTAssertFalse(entry.images["chevron.forward"].exists, "List added a trailing disclosure chevron beside AskEntry")
+    XCTAssertTrue(app.staticTexts["Trả lời dựa trên cẩm nang AquaTome"].exists, "no entry caption")
+    // Confirm the handbook index loaded cleanly (fish named in Vietnamese) without scrolling off the top of TankDetail.
+    let neon = app.buttons.matching(identifier: "life").matching(NSPredicate(format: "label CONTAINS %@", "Cá neon")).firstMatch
+    XCTAssertTrue(neon.waitForExistence(timeout: 8), "handbook didn't load tank livestock")
+    XCTAssertEqual(entry.frame.width, neon.frame.width, accuracy: 2, "AskEntry capsule doesn't span the full card width")
+    attachShot(app, "chat-tank-detail-light")
+
+    entry.tap()
+    XCTAssertTrue(element(app, "chat").waitForExistence(timeout: 5), "no tank chat")
+    XCTAssertFalse(app.tabBars.firstMatch.isHittable, "tab bar visible on tank chat")
+    let about = element(app, "chat-about")
+    XCTAssertTrue(about.waitForExistence(timeout: 5), "no tank header")
+    XCTAssertTrue(about.label.contains("Về: Bể 60 phòng khách"), about.label)
+    XCTAssertTrue(about.label.contains("60 × 30 × 36\u{00A0}cm · 64,8\u{00A0}lít · 12\u{00A0}con · 2\u{00A0}loại cây · 2\u{00A0}thiết bị"), about.label)
+    XCTAssertTrue(app.staticTexts["Hỏi gì về bể này?"].exists, "no empty tank heading")
+    XCTAssertTrue(app.staticTexts["Claude (AI của Anthropic) trả lời theo cẩm nang AquaTome, chỗ nào cẩm nang chưa nói đến thì dùng kiến thức chung về nuôi cá."].exists,
+                  "no who-answers line")
+    XCTAssertEqual(element(app, "chat-box").placeholderValue, "Hỏi về bể này…")
+    XCTAssertTrue(element(app, "apple-sign-in").waitForExistence(timeout: 5), "no sign-in gate")
+    attachShot(app, "chat-tank-signed-out-light")
+
+    signIn(app)
+    for starter in [
+      "Bể đang có cảnh báo, nên xử lý gì trước?",
+      "Bể bị rêu hại, xử lý sao?",
+      "Nước đục hoặc cá yếu thì kiểm tra gì trước?",
+    ] {
+      XCTAssertTrue(app.buttons[starter].waitForExistence(timeout: 5), "missing warning starter: \(starter)")
+    }
+    attachShot(app, "chat-tank-warning-open-light")
+
+    app.buttons["Bể bị rêu hại, xử lý sao?"].tap()
+    let fold = app.buttons["chat-fold"]
+    XCTAssertTrue(fold.waitForExistence(timeout: 15), "no fold row")
+    XCTAssertTrue(fold.label.contains("Đã đọc 2 trang trong cẩm nang"), fold.label)
+    XCTAssertTrue(element(app, "chat-answer").waitForExistence(timeout: 15), "no troubleshooting answer")
+    XCTAssertTrue(element(app, "chat-section").waitForExistence(timeout: 5), "no supporting guide section")
+    fold.tap()
+    XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Đã xem bể của bạn")).firstMatch.waitForExistence(timeout: 5),
+                  "unfolded steps don't include Đã xem bể của bạn")
+
+    app.leavePage()
+    XCTAssertTrue(app.navigationBars["Bể 60 phòng khách"].waitForExistence(timeout: 5), "Back didn't return to tank")
+    app.buttons["edit"].tap()
+    let nameField = app.textFields["name"]
+    XCTAssertTrue(nameField.waitForExistence(timeout: 5), "no tank name field")
+    clearAndType(nameField, "Bể 60 mới")
+    app.buttons["save"].tap()
+    XCTAssertTrue(app.navigationBars["Bể 60 mới"].waitForExistence(timeout: 5), "tank didn't rename")
+
+    let renamedEntry = element(app, "chat-entry")
+    XCTAssertTrue(renamedEntry.waitForExistence(timeout: 5), "no entry after rename")
+    renamedEntry.tap()
+    XCTAssertTrue(about.waitForExistence(timeout: 5), "no header after rename")
+    XCTAssertTrue(about.label.contains("Về: Bể 60 mới"), "header didn't live-update: \(about.label)")
+    XCTAssertEqual(app.staticTexts.matching(identifier: "chat-question").count, 1, "renaming discarded the open thread")
+    XCTAssertTrue(element(app, "chat-answer").exists, "first answer lost after rename")
+
+    // Turn 2: fake server asserts `from` and `tank` are omitted on follow-up turns.
+    ask(app, "Chỉnh đèn 6 tiếng có đủ cho ráy không?")
+    XCTAssertTrue(soon(app.staticTexts.matching(identifier: "chat-question").count == 2), "follow-up question not sent")
+    XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "chat-answer").element(boundBy: 1).waitForExistence(timeout: 15),
+                  "no follow-up answer")
+  }
+
+  /// Saved-tank chat off, healthy populated starters, empty/bare/device-only/uncounted summaries, and deleted-tank fallback.
+  func testSavedTankChatOffHealthyEmptyBareAndDeletedFallback() {
+    // 1. Chat off: entry omitted completely from TankDetail.
+    let offApp = launch("-chat-off", "-seed-tanks", "chat-tank")
+    openTank(offApp, "Bể 60 phòng khách")
+    XCTAssertTrue(element(offApp, "facts").waitForExistence(timeout: 5), "no Thông tin bể")
+    XCTAssertFalse(element(offApp, "chat-entry").exists, "entry shown while chat is off")
+    offApp.terminate()
+
+    // 2. Healthy populated, empty-with-dims, bare empty, and device-only empty tanks.
+    let app = launch("-seed-tanks", "chat-tank")
+    openTank(app, "Bể 90 phòng khách")
+    element(app, "chat-entry").tap()
+    signIn(app)
+    let about = element(app, "chat-about")
+    XCTAssertTrue(about.label.contains("Về: Bể 90 phòng khách"), about.label)
+    XCTAssertTrue(about.label.contains("90 × 45 × 45\u{00A0}cm · 182\u{00A0}lít · 10\u{00A0}con · 1\u{00A0}loại cây"), about.label)
+    XCTAssertTrue(app.buttons["Bể này ổn không?"].waitForExistence(timeout: 5), "missing healthy starter")
+    attachShot(app, "chat-tank-healthy-open-light")
+
+    app.leavePage()
+    app.leavePage()
+    openTankRow(app, "Bể mới 45 cm")
+    element(app, "chat-entry").tap()
+    XCTAssertTrue(about.waitForExistence(timeout: 5))
+    XCTAssertTrue(about.label.contains("Về: Bể mới 45 cm"), about.label)
+    XCTAssertTrue(about.label.contains("45 × 30 × 30\u{00A0}cm · 40,5\u{00A0}lít · Chưa ghi cá hay cây"), about.label)
+    for starter in [
+      "Bể này nên nuôi cá và cây gì?",
+      "Cách chạy lọc tạo vi sinh cho bể mới?",
+      "Cần thêm thiết bị gì cho bể này?",
+    ] {
+      XCTAssertTrue(app.buttons[starter].waitForExistence(timeout: 5), "missing empty starter: \(starter)")
+    }
+    attachShot(app, "chat-tank-empty-light")
+
+    app.leavePage()
+    app.leavePage()
+    openTankRow(app, "Bể trống")
+    element(app, "chat-entry").tap()
+    XCTAssertTrue(about.waitForExistence(timeout: 5))
+    XCTAssertTrue(about.label.contains("Về: Bể trống"), about.label)
+    XCTAssertTrue(about.label.contains("Chưa ghi cá hay kích thước"), about.label)
+    XCTAssertTrue(app.buttons["Bể này nên nuôi cá và cây gì?"].waitForExistence(timeout: 5), "missing bare setup starter")
+
+    app.leavePage()
+    app.leavePage()
+    openTankRow(app, "Bể chỉ có đèn")
+    element(app, "chat-entry").tap()
+    XCTAssertTrue(about.waitForExistence(timeout: 5))
+    XCTAssertTrue(about.label.contains("Về: Bể chỉ có đèn"), about.label)
+    XCTAssertTrue(about.label.contains("1\u{00A0}thiết bị · Chưa ghi cá hay cây"), about.label)
+    XCTAssertTrue(app.buttons["Bể này nên nuôi cá và cây gì?"].waitForExistence(timeout: 5), "missing device-only setup starter")
+    app.terminate()
+
+    // 3. Uncounted fish (`count == nil`): uses TankRow's animalSummary instead of "0 con".
+    let qtyApp = launch("-seed-tanks", "fish-quantities")
+    openTank(qtyApp, "Bể cá đĩa")
+    element(qtyApp, "chat-entry").tap()
+    let qtyAbout = element(qtyApp, "chat-about")
+    XCTAssertTrue(qtyAbout.waitForExistence(timeout: 5))
+    XCTAssertTrue(qtyAbout.label.contains("Chưa ghi số lượng cá"), qtyAbout.label)
+    XCTAssertFalse(qtyAbout.label.contains("0\u{00A0}con") || qtyAbout.label.contains("0 con"), qtyAbout.label)
+    qtyApp.terminate()
+
+    // 4. Deleted tank: live lookup falls back to "Về: Bể đã xóa" with no subtitle and stays askable.
+    let delApp = launch("-seed-tanks", "chat-tank", "-open-deleted-tank-chat")
+    delApp.openTab("Bể của tôi")
+    let delAbout = element(delApp, "chat-about")
+    XCTAssertTrue(delAbout.waitForExistence(timeout: 5), "deleted tank chat didn't open")
+    XCTAssertTrue(delAbout.label.contains("Về: Bể đã xóa"), delAbout.label)
+    XCTAssertFalse(delAbout.label.contains("Bể cũ đã xóa"), "stale subject name shown: \(delAbout.label)")
+    XCTAssertFalse(delAbout.label.contains("Chưa ghi"), "unexpected subtitle on deleted tank: \(delAbout.label)")
+    signIn(delApp)
+    attachShot(delApp, "chat-tank-deleted-light")
+    ask(delApp, "Bể này ổn không?")
+    XCTAssertTrue(element(delApp, "chat-answer").waitForExistence(timeout: 15), "deleted tank chat not askable")
+  }
+
+  /// Dark mode troubleshooting turn + Dark AX5 entry & text-only tank header parity captures.
+  func testSavedTankChatDarkTroubleshootingAndAX5() {
+    let tankId = "00000000-0000-4000-8000-000000000301"
+    let dark = launch("-dark", "-seed-tanks", "chat-tank", "-chat-expect-tank", tankId)
+    openTank(dark, "Bể 60 phòng khách")
+    let entry = element(dark, "chat-entry")
+    XCTAssertTrue(entry.waitForExistence(timeout: 5), "no entry in dark")
+    XCTAssertFalse(entry.images["chevron.forward"].exists, "List added a trailing disclosure chevron in dark")
+    XCTAssertTrue(dark.buttons.matching(identifier: "life").matching(NSPredicate(format: "label CONTAINS %@", "Cá neon")).firstMatch.waitForExistence(timeout: 8),
+                  "handbook didn't load tank livestock in dark")
+    attachShot(dark, "chat-tank-detail-dark")
+
+    entry.tap()
+    signIn(dark)
+    XCTAssertTrue(dark.buttons["Bể đang có cảnh báo, nên xử lý gì trước?"].waitForExistence(timeout: 5))
+    attachShot(dark, "chat-tank-warning-open-dark")
+
+    dark.buttons["Bể bị rêu hại, xử lý sao?"].tap()
+    XCTAssertTrue(dark.buttons["chat-fold"].waitForExistence(timeout: 15), "no fold row in dark")
+    XCTAssertTrue(element(dark, "chat-answer").waitForExistence(timeout: 15), "no answer in dark")
+    XCTAssertTrue(element(dark, "chat-section").waitForExistence(timeout: 5), "no guide section in dark")
+    XCTAssertTrue(dark.buttons["Chỉnh đèn 6 tiếng có đủ cho ráy không?"].waitForExistence(timeout: 5), "no follow-up chips in dark")
+    attachShot(dark, "chat-tank-turn-dark")
+
+    dark.leavePage()
+    XCTAssertTrue(dark.navigationBars["Bể 60 phòng khách"].waitForExistence(timeout: 5), "Back didn't return in dark")
+    dark.terminate()
+
+    // Dark AX5: entry capsule unclipped + text-only tank header kept visible above heading & starter.
+    let ax = launch("-dark", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL", "-seed-tanks", "chat-tank")
+    openTank(ax, "Bể 60 phòng khách")
+    let axEntry = element(ax, "chat-entry")
+    repeatUntil(axEntry.exists && axEntry.isHittable, times: 4) { ax.swipeUp() }
+    XCTAssertTrue(axEntry.waitForExistence(timeout: 5), "no entry at AX5")
+    XCTAssertGreaterThanOrEqual(heightOnPixels(axEntry), 44, "entry too small at AX5")
+    attachShot(ax, "chat-tank-detail-dark-ax5")
+
+    axEntry.tap()
+    XCTAssertTrue(element(ax, "chat").waitForExistence(timeout: 5), "no chat at AX5")
+    let apple = element(ax, "apple-sign-in")
+    repeatUntil(apple.exists && apple.isHittable, times: 4) { element(ax, "chat").swipeUp() }
+    signIn(ax)
+    for _ in 0..<3 { element(ax, "chat").swipeDown() }
+    let axAbout = element(ax, "chat-about")
+    XCTAssertTrue(axAbout.waitForExistence(timeout: 5), "tank header dropped at AX5")
+    XCTAssertTrue(axAbout.label.contains("Về: Bể 60 phòng khách"), axAbout.label)
+    XCTAssertTrue(ax.staticTexts["Hỏi gì về bể này?"].exists, "no heading at AX5")
+    XCTAssertEqual(element(ax, "chat-box").placeholderValue, "Hỏi về bể này…")
+    attachShot(ax, "chat-tank-open-dark-ax5")
+    element(ax, "chat").swipeUp()
+    XCTAssertTrue(ax.buttons["Bể đang có cảnh báo, nên xử lý gì trước?"].waitForExistence(timeout: 5), "missing wrapped starter at AX5")
+    attachShot(ax, "chat-tank-starters-dark-ax5")
+  }
+
   // MARK: Helpers
+
+  private func openTank(_ app: XCUIApplication, _ name: String) {
+    app.openTab("Bể của tôi")
+    openTankRow(app, name)
+  }
+
+  private func openTankRow(_ app: XCUIApplication, _ name: String) {
+    let row = app.buttons.matching(identifier: "tank").matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 5), "no tank row \(name)")
+    row.tap()
+    XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5), "tank \(name) didn't open")
+  }
+
+  private func clearAndType(_ field: XCUIElement, _ text: String) {
+    let old = field.value as? String ?? ""
+    field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
+    field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + text)
+  }
+
+  private func attachShot(_ app: XCUIApplication, _ name: String) {
+    RunLoop.current.run(until: Date().addingTimeInterval(0.35))
+    let a = XCTAttachment(screenshot: app.screenshot())
+    a.name = name
+    a.lifetime = .keepAlways
+    add(a)
+  }
 
   /// The neon's chat, signed in, its question answered with one of each kind of block.
   private func answerWithEveryBlock(_ app: XCUIApplication) {
