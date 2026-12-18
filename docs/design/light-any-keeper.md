@@ -21,21 +21,23 @@ The app broadcasts a command and hears nothing back ([what is known of the light
 
 ## 2. The way through
 
+Orange and blue below are a first try's. Each page names the sheet's **next** colour, whichever it is (after the table).
+
 | Step | Words | What it does |
 | --- | --- | --- |
 | **1. The way in** | **`Đèn Love Ecology`** · `Đổi màu và độ sáng, cho đèn dùng ứng dụng Fish lamp` | A panel of its own with Week Aqua's row's shape, under the Week Aqua row, or under the Chihiros card when Week Aqua has moved to the top. Signed-in keepers only. Gone while a Love Ecology light is kept: commands go to one number, so a second light can't be told from the first. Opens a sheet. |
 | **2. Before trying** | **`Thử với đèn của bạn`** · `AquaTome mới thử được một chiếc đèn, nên đèn của bạn có thể không nhận lệnh.` | A full-height sheet, titled `Đèn Love Ecology`, with X. |
 | | `Đèn ở bể` · the tank's name | A menu of the keeper's tanks. With one tank it shows the name and no arrows. With none the row isn't there, and a light that's kept makes a tank, as a Chihiros light does. |
-| | `1. Bật đèn rồi đứng cạnh bể.` `2. Bấm “Gửi thử” rồi nhìn đèn: AquaTome gửi lệnh đổi sang màu cam.` `3. Trả lời đèn có đổi màu không. Đèn không báo lại cho ứng dụng.` | The light must be on: whether a colour lights one that is off isn't known. |
+| | `1. Bật đèn rồi đứng cạnh bể.` `2. Bấm “Gửi thử” rồi nhìn đèn: AquaTome gửi lệnh đổi sang màu cam.` `3. Trả lời đèn có đổi màu không. Đèn không báo lại cho ứng dụng.` | `màu cam` is the next colour's name. The light must be on: whether a colour lights one that is off isn't known. |
 | | Warning icon: `Đèn cùng loại ở gần (bể khác, nhà bên) cũng có thể đổi màu.` Palette icon: `AquaTome không trả lại màu cũ được. Bạn đổi lại trong ứng dụng Fish lamp.` | Both in view above the button at the default size. |
 | | **`Gửi thử`** | The one prominent button, pinned at the foot. iOS asks for Bluetooth at the first tap. |
 | **3. Sending** | A large circle of the colour, **`Nhìn đèn của bạn`**, `Đang gửi lệnh đổi sang màu cam…`, `Đứng cạnh bể, giữ ứng dụng mở.`, a thin bar that fills in the three seconds | X stops the send and closes the sheet; nothing is kept. |
 | **4. The question** | **`Đèn có chuyển sang màu cam không?`** · `Đã gửi lệnh lúc 20:15.` · **`Có`** **`Không`** · `Chưa kịp nhìn, gửi lại` | The circle stays exactly where it was. `Có` and `Không` are the same size and the same grey: a prominent `Có` invites a wrong yes, and a wrong yes leaves a card that does nothing. |
-| **5. A first `Không`** | **`Thử lại ở gần hơn`** · `Lệnh đi bằng Bluetooth, xa vài mét có thể không tới.` · `1. Cầm điện thoại lại sát đèn.` `2. Xem đèn đã bật chưa.` `3. Lần này là màu xanh dương` + its dot · **`Gửi thử lần nữa`** · `Để sau` | Then steps 3 and 4 again in blue. `Để sau` closes the sheet; nothing is kept. |
-| **6. A second `Không`** | **`Đèn của bạn chưa dùng được với AquaTome`** · `Chưa có gì được lưu. Bạn vẫn chỉnh đèn bằng ứng dụng Fish lamp như trước.` · **`Đóng`** · `Thử lại từ đầu` | Nothing is kept and the row stays on Đèn. `Thử lại từ đầu` goes to step 2 and counts from nothing. |
+| **5. A first `Không`** | **`Thử lại ở gần hơn`** · `Lệnh đi bằng Bluetooth, xa vài mét có thể không tới.` · `1. Cầm điện thoại lại sát đèn.` `2. Xem đèn đã bật chưa.` `3. Lần này là màu xanh dương` + its dot · **`Gửi thử lần nữa`** · `Để sau` | `màu xanh dương` and its dot are the next colour's. Then steps 3 and 4 again. `Để sau` closes the sheet; nothing is kept. |
+| **6. A second `Không`** | **`Đèn của bạn chưa dùng được với AquaTome`** · `Chưa có gì được lưu. Bạn vẫn chỉnh đèn bằng ứng dụng Fish lamp như trước.` · **`Đóng`** · `Thử lại từ đầu` | Nothing is kept and the row stays on Đèn. `Thử lại từ đầu` goes to step 2 and counts the noes from nothing, still with the next colour. |
 | **7. `Có`** | On Đèn: the light's card, and the notice `Đã lưu đèn vào Bể 60 phòng ngủ.` | The light is kept on that tank, the sheet closes, and Đèn is at its top with the card first, where the owner's is today. |
 
-**Two colours, always the other one next.** Orange, then blue, then orange, for every send in the sheet: after a `Không`, after `Chưa kịp nhìn, gửi lại`, and after a send cut part-way. A light that took the first orange would show nothing at a second one, and the keeper would answer `Không` about a light that works. Orange and blue, because neither is a colour a tank light usually shows, and they stay apart for most people who see red and green alike. The name is always written beside the colour. The two-second gap between broadcasts stands (`LampRadio.gap`); while it runs, step 3 shows its bar empty.
+**Two colours, always the other one next.** The sheet opens with orange next, or with blue when the last colour this phone sent, or may have sent, was orange: a sheet closed after a send and opened again must not repeat it. Once a send has gone out, or may have (one cut part-way), the next is the other colour: after a `Không`, after `Chưa kịp nhìn, gửi lại`, after a cut, after `Thử lại từ đầu`. A send that never started keeps its colour. Steps 2, 3, 4 and 5 all take the name and the dot from that one value, so no page can name a colour that isn't the one sent. A light that took the first orange would show nothing at a second one, and the keeper would answer `Không` about a light that works. Orange and blue, because neither is a colour a tank light usually shows, and they stay apart for most people who see red and green alike. The name is always written beside the colour. The two-second gap between broadcasts stands (`LampRadio.gap`); while it runs, step 3 shows its bar empty.
 
 **The level is 50%**, so a dim tank isn't met with full light. The card's slider then starts at 50%, and its line reads `Đã gửi “Cam”, 50% lúc 20:15.`, with the colour the keeper said yes to.
 
@@ -56,27 +58,29 @@ The owner's card as it is, with the tank's name under the title and **`Quên đ�
 - `Không`: `Bật` and `Tắt` go, and in their place stands `Đèn của bạn chưa nhận lệnh bật tắt của AquaTome. Bật tắt trong ứng dụng Fish lamp.` The colours stay. Forgetting the light and trying it again brings the two buttons back.
 - Sending anything else first takes the question away unanswered; the next `Tắt` asks again. A first `Bật` asks nothing, since a light that is already on would show no change.
 
+**Signed out**, the card goes and so does the row; the light stays on its tank, and the card is back at the next sign-in. The tank's own page doesn't list this light, as today.
+
 **The owner's own card doesn't change**: no question, the trial row where it is.
 
 **`Quên đèn này`** is the caption-sized button other lights have, 44 pt tall, with no confirmation, since trying the light again brings it back. The card goes, the row comes back, and the notice is today's: `Đã quên đèn trên máy này.`
 
 ## 4. When it can't send
 
-In the sheet, the line stands in a panel right above the foot's button, in the card's own words. None of these counts as a `Không`, and the question isn't asked.
+The sheet goes back to the page the try belongs to: step 2, or step 5 once there has been a `Không`, also when the send came from `Chưa kịp nhìn, gửi lại`. The line stands in a panel right above that page's button (`Gửi thử` on step 2, `Gửi thử lần nữa` on step 5, which keeps `Để sau`). The page names the next colour, as always. None of these counts as a `Không`, and the question isn't asked. The first four lines are the card's own.
 
 | Why | Words | Button |
 | --- | --- | --- |
-| Bluetooth off | `Bật Bluetooth để gửi lệnh tới đèn.` | `Gửi thử` stays |
-| Not allowed | `AquaTome chưa được dùng Bluetooth. Bật trong Cài đặt → AquaTome → Bluetooth.` | `Mở Cài đặt` in place of `Gửi thử`; back from Settings with Bluetooth allowed, `Gửi thử` returns |
+| Bluetooth off | `Bật Bluetooth để gửi lệnh tới đèn.` | The page's button stays |
+| Not allowed | `AquaTome chưa được dùng Bluetooth. Bật trong Cài đặt → AquaTome → Bluetooth.` | `Mở Cài đặt` in place of the page's button, which returns once Bluetooth is allowed |
 | This phone has none | `Máy này không có Bluetooth.` | None |
-| It didn't start | `Không gửi được lệnh tới đèn. Thử lại.` | `Gửi thử` stays |
-| The app was left while sending | `Gửi “Cam” bị ngắt vì bạn rời ứng dụng.` | `Gửi lại`, in the other colour |
+| It didn't start | `Không gửi được lệnh tới đèn. Thử lại.` | The page's button stays |
+| The app was left while sending | `Lệnh bị ngắt vì bạn rời ứng dụng.` Not the card's `Gửi “Cam” bị ngắt…`, since the next send is the other colour. | The page's button stays |
 
 ## 5. Sizes, dark and VoiceOver
 
-- **Colours and parts are the app's own:** accent `#2F6B4F` in light and `#6FD6BE` in dark with `#00241B` words, the warning colour on the neighbour's line, Đèn's panels, large capsule buttons, the swatches' ring. The large circle has that ring too, since blue on the dark sheet is faint without it.
+- **Colours and parts are the app's own:** accent `#2F6B4F` in light and `#6FD6BE` in dark with `#00241B` words, the warning colour on the neighbour's line's icon and on section 4's icons, Đèn's panels, large capsule buttons, the swatches' ring. The large circle has that ring too, since blue on the dark sheet is faint without it.
 - **Text styles:** headings `.title2` bold, the card's title `.title3`, steps `.body`, explanations `.subheadline`, the card's line `.footnote`.
-- **Accessibility sizes:** icons stand above their words; the tank's name goes under its label; `Có` and `Không` stand one above the other; every button is in the page after the words, not pinned, so the neighbour's warning is read before `Gửi thử` is reached. On steps 3 and 4 the page starts at its top, with the circle in view.
+- **Accessibility sizes:** icons stand above their words; the tank's name goes under its label; `Có` and `Không` stand one above the other (`Bật` and `Tắt` stay side by side, as today); every button is in the page after the words, not pinned, so the neighbour's warning is read before `Gửi thử` is reached. On steps 3 and 4 the page starts at its top, with the circle in view.
 - **VoiceOver:** the circle is decoration, hidden, since the words name the colour. At step 3 `Nhìn đèn của bạn. Đang gửi lệnh đổi sang màu cam` is announced; at step 4 the focus goes to the question. `Đèn có tắt không?` is announced when it appears.
 - **Reduce Motion:** steps change with a cross-fade; the three-second bar still fills.
 
@@ -92,7 +96,7 @@ The pull request that builds this carries `## Parity` against the three boards, 
 
 - Đèn with the row, under Week Aqua's; with a light kept, the card first and no row.
 - The sheet's steps 2 to 6, and that the circle doesn't move between 3 and 4.
-- Every send's colour differs from the one before it, after `Không`, after `gửi lại` and after a cut.
+- Every send's colour differs from the last one that went or may have gone, and steps 2 to 5 name the colour sent: after `Không`, after one and two `gửi lại`, after a cut, after `Thử lại từ đầu`.
 - The card for a keeper who isn't the owner: the tank's name, no `Thử lệnh tự tạo`, `Quên đèn này`; the first `Tắt`'s question and both its answers.
-- Each line of section 4.
+- Each line of section 4, on step 2 and on step 5.
 - With the switch off, Đèn is as it is today, for the owner and for everyone else.
