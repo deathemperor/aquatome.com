@@ -1047,6 +1047,23 @@ test('the count of measures is found only on a Seriously Fish line whose card ha
   expect(ratcheted([{ rule: 'sf-count', page: page({ kind: 'species' }), detail: 'x' }])).toHaveLength(1)
 })
 
+test('a tank under twice the adult the card shows is found in a fish page\'s text: the stock line held at zero, a size by its sides listed', () => {
+  const ctx: Ctx = { genera: new Set(), species: new Set() }
+  const at = (id: string, o: Partial<Page>) => RULES.find(r => r.id === id)!.check(page({ kind: 'species', card: [{ field: 'sizeCm', source: 'seriouslyfish', value: 130 }], ...o }), ctx)
+  const line = [{ field: 'sections.quickFacts:seriouslyfish', html: '<li>Độ khó: 6/8 (khó), vì cần bể dài ít nhất 2 m</li>' }]
+  const sides = [{ field: 'sections.aquariumSize:seriouslyfish', html: '<p>Bể tối thiểu 180 × 60 × 60 cm.</p>' }]
+  expect(at('tank-line', { fields: line })).toEqual(['quickFacts:seriouslyfish: for a fish of 130 cm'])
+  expect(at('tank-size', { fields: sides })).toEqual(['for a fish of 130 cm: "Bể tối thiểu 180 × 60 × 60 cm."'])
+  // Each rule finds its own, on fish pages whose card gives a length that the tank falls short of.
+  for (const [id, fields, other] of [['tank-line', line, sides], ['tank-size', sides, line]] as const) {
+    expect(at(id, { fields: [...other] }), id).toEqual([])
+    expect(at(id, { fields: [...fields], card: [{ field: 'sizeCm', source: 'seriouslyfish', value: 80 }] }), id).toEqual([])
+    expect(at(id, { fields: [...fields], card: [] }), id).toEqual([])
+    expect(at(id, { fields: [...fields], kind: 'breeds' }), id).toEqual([])
+  }
+  expect(ratcheted(['tank-line', 'tank-size'].map(rule => ({ rule, page: page({ kind: 'species' }), detail: 'x' }))).map(f => f.rule)).toEqual(['tank-line'])
+})
+
 test('a water\'s salinity in percent, several times the sea\'s, is listed, in each language; a share of seawater, a water change or a real percentage is not', () => {
   const f = (lang: Page['lang'], html: string) => found(page({ lang, fields: [{ field: 'sections.reproduction:aquariumbreeder', html }] }), 'salinity-percent').length
   // The pages' own lines, whose source typed "%" for "‰" (18 Dec 2026).
