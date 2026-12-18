@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/check-addresses.ts && pagefind --site dist && node scripts/markdown.ts && node scripts/admin-fonts.ts && node scripts/owner-bundle.mjs && node scripts/content-stats.ts",
+    "build": "astro build && node scripts/check-addresses.ts && node scripts/search-index.ts && node scripts/markdown.ts && node scripts/admin-fonts.ts && node scripts/owner-bundle.mjs && node scripts/content-stats.ts",
     "preview": "astro preview",
     "test": "node --test scripts/*.test.mjs && CONTENT_ROOT=$PWD/test/fixture-content pnpm build && for s in off on; do CONTENT_ROOT=$PWD/test/fixture-content APP_INVITE_STATE=$s OUT_DIR=$PWD/dist-app-$s SITE_URL=https://aquatome.com astro build || exit 1; done && CONTENT_ROOT=$PWD/test/fixture-content vitest run",
     "test:content": "CONTENT_ROOT=$PWD/test/fixture-content AQ_CONTENT_ONLY=1 vitest run --passWithNoTests",
@@ -34,6 +34,7 @@
     "modern-screenshot": "4.7.0",
     "node-html-parser": "^9.0.5",
     "pagefind": "1.6.0",
+    "pagefind-index": "npm:pagefind@1.5.2",
     "qrcode-generator": "^2.0.4",
     "sharp": "^0.35.5",
     "turndown": "^7.2.4",
