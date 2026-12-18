@@ -96,7 +96,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/fisharchive/caridina-mariae-deep-blue-tiger-yellow-eyes-neocaridina-sp-tiger-2/",
-      "html": "<p>Under aquarium conditions a certain hardness (3-4° KH) is more favorable, as otherwise the pH value becomes unstable. In addition, the water temperature should not rise above 25°C, at least not permanently. At room temperature (18-22°C) the animals are lively and reproduce abundantly.</p>"
+      "html": "<p>Under aquarium conditions a certain hardness (3-4° KH) is more favorable, as otherwise the pH value becomes unstable. In addition, the water temperature should not rise above 25°C, at least not permanently. At a cool water temperature (18-22°C) the animals are lively and reproduce abundantly.</p>",
+      "fixed": true
     },
     {
       "key": "diet",
