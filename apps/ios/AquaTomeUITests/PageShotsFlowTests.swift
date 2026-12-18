@@ -1170,7 +1170,13 @@ final class PageShotsFlowTests: XCTestCase {
       if size != nil { app.swipeUp() } // under the list, which fills the screen: not drawn until it's scrolled to
       XCTAssertTrue(line.waitForExistence(timeout: 15), "nothing says the notice isn't set (\(says))")
       XCTAssertTrue(app.scrolledDown(to: mode == "refuses" ? app.buttons["tank-reminder-schedule-retry"] : line).exists)
-      if size != nil { app.swipeUp() } // the line whole: it's taller than what is left under the list
+      if size != nil { // the line whole, which takes most of the screen: its top just under the bar
+        repeatUntil(abs(line.frame.minY - 130) < 30, times: 6) {
+          let by = min(max(130 - line.frame.minY, -350), 350)
+          let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: by < 0 ? 0.75 : 0.25))
+          from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: by)), withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+      }
       snap(name + "-" + says)
     }
 
