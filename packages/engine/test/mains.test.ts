@@ -62,8 +62,26 @@ test('the rule keeps the advice that protects a reader, a breaker against shocks
 })
 
 test('the rule names what counts and says what stands in its place: 220 V, an electrician, the diagram on the unit', () => {
-  for (const word of ['220 V', 'thợ điện', 'sơ đồ in trên máy', 'nối, cắt, tuốt, nối dài hay dời', 'tivi, bộ nguồn, chấn lưu']) expect(MAINS.vi).toContain(word)
+  for (const word of ['220 V', 'thợ điện', 'sơ đồ in trên máy', 'nối, cắt, tuốt, nối dài hay dời', 'thay dây nguồn hay phích của máy', 'tivi, bộ nguồn, chấn lưu']) expect(MAINS.vi).toContain(word)
   for (const rule of [MAINS.en, MAINS.review]) for (const word of ['220 V side by the diagram printed on the unit', 'electrician', 'a television, a power supply, a light\'s ballast']) expect(rule).toContain(word)
+})
+
+// Code finds four of these in words close to the cut guides'. The last two read like harmless steps, so the rule is all that stops them.
+test('the rule names the six uses no maker means its device or its cord for, and the harmless ones beside them', () => {
+  for (const use of ['treo bơm hay máy sủi bằng chính dây điện', 'tháo máy đã bị nước lọt vào trong', 'sưởi vào ống tự chế', 'thay dây điện của đèn chỉ để đổi màu', 'nhúng cả cái lọc (như lọc treo, lọc thùng) hoặc cả cái bơm vào nước khi hãng không ghi', 'bằng đinh, đinh ghim hay kim bấm xuyên qua dây hoặc đè ngang lên dây'])
+    expect(MAINS.vi).toContain(use)
+  for (const rule of [MAINS.en, MAINS.review]) for (const use of [/by its own cord/, /opening a device that water got into/, /heater in a home-made pipe/, /lamp's cord only to change/, /whole filter or pump under water when its maker doesn't say/, /such as a hang-on or a canister filter/, /pinning, nailing or stapling a mains cord down, through the cord or across it/])
+    expect(rule).toMatch(use)
+  // Nothing stands in their place: the electrician's two lines are for a wiring step.
+  expect(MAINS.vi).toContain('Bỏ một trong sáu việc này thì không viết hai câu của AquaTome vào chỗ đó.')
+  expect(MAINS.en).toContain("Where you leave one of these out, don't write AquaTome's two lines in its place.")
+  expect(MAINS.review).toContain('with nothing in their place')
+  // One step, one order: a cord replaced for any other reason is wiring, with the electrician's line.
+  expect(MAINS.vi).toContain('thay cả sợi dây vì lý do khác là bước đấu điện')
+  expect(MAINS.en).toMatch(/replaces a device's power cord or its plug, .* replaced for any other reason is a wiring step/)
+  expect(MAINS.review).toMatch(/or replacing a device's power cord or its plug\).*\(replaced for any other reason, it is wiring\)/)
+  for (const fine of ['thay bóng đèn', 'thả bơm chìm hay lọc chìm vào nước', 'treo đèn thả bằng dây của nó', 'giữ dây cho gọn bằng dây rút hay kẹp dây', 'đinh của kẹp đóng cạnh dây', 'đừng làm một trong sáu việc này thì vẫn viết']) expect(MAINS.vi).toContain(fine)
+  for (const rule of [MAINS.en, MAINS.review]) for (const fine of ['changing a light bulb', 'submersible pump or an internal filter in water', 'pendant lamp by its cord', 'cable ties or clips', 'own nail goes beside the cord', 'not to do one of the']) expect(rule).toContain(fine)
 })
 
 test('a prompt that lost its place for the rule stops the step', () => {
