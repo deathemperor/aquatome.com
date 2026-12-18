@@ -2181,6 +2181,13 @@ test.each([
   expect(t).toHaveProperty('bodyFixed', true)
 })
 
+// The two steps no pattern can tell from harmless words (mains.ts): a whole filter put under water, and a lamp's cord pinned to a frame. A
+// person's marks on the text and the questions are what keeps a writer from putting either one back.
+test.each(['youtube-hN27R9bp18M', 'youtube-m72wqXnyMsM'])('%s keeps a person\'s text and questions', async file => {
+  const t = JSON.parse(await readFile(join(fileURLToPath(new URL('../../../', import.meta.url)), 'content/guides', file, 'vi.json'), 'utf8')) as Translation
+  expect(t).toMatchObject({ bodyFixed: true, faqFixed: true })
+})
+
 // The same day: eight guides have a reader fit a part that runs on mains (a light trough, a floodlight, a lamp's supply, a switch or a sensor
 // on a pump) and never say how it is connected. Each says what the part does, then who wires it.
 test.each([
