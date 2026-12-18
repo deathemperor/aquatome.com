@@ -1,43 +1,201 @@
 import XCTest
 
 /// The owner's dashboard, against the stand-in server serving protocols/owner-dashboard-vectors.json
-/// (`-fake-owner <account>`): the row only for the owner's account; the overview's parts, its tiles scrolling to them and
-/// its charts read by touch; sections drawn by the app, with their period menu, folded tables and long ones read 50 rows
+/// (`-fake-owner <account>`): the row only for the owner's account; the overview's cards, each opening its page, and
+/// the sections' charts read by touch; sections drawn by the app, with their period menu, folded tables and long ones read 50 rows
 /// at a time; Comments shown, hidden and shown again; the buttons' requests and the section read again after each; the
 /// daily report's delivery from the bell; the server's own message for a refusal, a session that ends while the
 /// dashboard is open, and the server's storage down for a moment.
 final class OwnerFlowTests: XCTestCase {
   override func setUp() { continueAfterFailure = false }
 
-  func testTheOverviewShowsItsPartsAndATileGoesToItsPart() {
-    let app = launch()
+  func testNeedsYouOpensLoadedRowsOfflineAndOnlyShowsAnErrorAfterRefresh() throws {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch(overview: nil, "-test-gates", gates.path)
+    signIn(app)
+    open(app, "owner-dashboard")
+    let needs = card(app, "needs")
+    gates.open("owner-dashboard-offline")
+    needs.tap()
+    let rows = app.buttons.matching(identifier: "owner-need")
+    XCTAssertTrue(app.navigationBars["Needs you"].waitForExistence(timeout: 10))
+    XCTAssertEqual(rows.count, 5)
+    let problem = app.staticTexts["owner-message"]
+    let retry = app.buttons["owner-again"]
+    XCTAssertFalse(problem.waitForExistence(timeout: 3), "opening the loaded rows triggered a network error")
+    XCTAssertFalse(retry.exists)
+
+    let loaded = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    loaded.name = "needs-you-loaded-offline"
+    loaded.lifetime = .keepAlways
+    add(loaded)
+
+    let scroll = app.scrollViews["owner-section-scroll"]
+    let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.28))
+    let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.78))
+    start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+    XCTAssertTrue(problem.waitForExistence(timeout: 5))
+    XCTAssertEqual(problem.label, "Couldn’t refresh")
+    XCTAssertEqual(retry.label, "Retry")
+    XCTAssertEqual(rows.count, 5)
+
+    let refresh = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    refresh.name = "needs-you-refresh-failed"
+    refresh.lifetime = .keepAlways
+    add(refresh)
+
+    try FileManager.default.removeItem(at: URL(fileURLWithPath: gates.path).appending(path: "owner-dashboard-offline"))
+    retry.tap()
+    XCTAssertTrue(problem.waitForNonExistence(timeout: 5))
+    XCTAssertEqual(rows.count, 5)
+  }
+
+  /// The first screen as Design's board has it (14-15 Nov): five cards, each one tap into its page, then every page.
+  func testTheOverviewShowsItsCardsAndEachOpensItsPage() {
+    let app = launch("-owner-readers-return-visits")
     signIn(app)
     open(app, "owner-dashboard")
     XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 10), "not the dashboard")
-    for key in ["needs", "answers", "shipped", "cost"] { XCTAssertTrue(app.buttons["owner-tile-" + key].exists, "no \(key) tile") }
-    XCTAssertTrue(app.buttons["owner-tile-needs"].label.hasPrefix("Needs you, 10"), app.buttons["owner-tile-needs"].label)
     XCTAssertTrue(app.staticTexts["Wednesday 4 Nov · figures as of 16:00"].exists, "when the figures were read")
+    // What needs the owner, counted: the first three, said whole, and how many more.
+    let needs = card(app, "needs")
+    XCTAssertTrue(needs.label.hasPrefix("Needs you, 5, needs fixing, Fish ID and chat are down, Every key resting, the first until Wed 4 Nov, 16:30., needs fixing, "), needs.label)
+    XCTAssertTrue(needs.label.hasSuffix(", No new video guides, Since Tue 27 Oct, 3:17, needs fixing, "
+                        + "2Hr Aquarist needs a browser check, 2Hr Aquarist since Wed 4 Nov, 5:00, waiting for you, 2 more"), needs.label)
+    // New pages: the kinds' totals added up and what today added so far, then a line a kind.
+    XCTAssertEqual(card(app, "pages").label, "Content · pages written, 1,132 written, 0 today, Species, 730, 0 today, Video guides, 0, 0 today, "
+                   + "Guides, 310, 0 today, Plants, 92, 0 today")
+    XCTAssertEqual(card(app, "readers").label, "Readers, 21, this week, −12% vs the same point last week, needs fixing")
+    XCTAssertEqual(card(app, "shipped").label, "Shipped, 24 h, 3, 1 site · 1 app · 1 engine, Comments held for review now show on the owner's dashboard.")
+    XCTAssertEqual(card(app, "cost").label, "Fish ID cost, this week, $0.63, 58 Claude calls")
+
+    // The Needs card opens every one of them; the keys' opens their section at its heading.
+    needs.tap()
+    XCTAssertTrue(app.navigationBars["Needs you"].waitForExistence(timeout: 10), "the Needs card opened nothing")
     XCTAssertEqual(app.buttons.matching(identifier: "owner-need").count, 5, "a line each of what needs the owner")
-    // Each line its title and the line under it, as the site draws them; the count is the tile's, not the heading's.
     let key = app.buttons.matching(identifier: "owner-need").firstMatch
     XCTAssertTrue(key.label.hasPrefix("Fish ID and chat are down, Every key resting, the first until Wed 4 Nov, 16:30."), key.label)
-    XCTAssertFalse(app.staticTexts["Needs you · 5"].exists, "a count beside the heading")
-
-    // The cost tile scrolls to the costs, far down; the keys' line opens their section at its heading.
-    app.buttons["owner-tile-cost"].tap()
-    let keys = app.buttons["owner-keys"]
-    XCTAssertTrue(becomesHittable(keys), "the cost tile didn't go to the costs")
-    XCTAssertTrue(keys.label.hasPrefix("Anthropic keys, 2 of 2 resting"), keys.label)
-    keys.tap()
+    key.tap()
     let heading = app.staticTexts["Anthropic keys"]
     XCTAssertTrue(heading.waitForExistence(timeout: 10), "the section didn't open")
     XCTAssertTrue(becomesHittable(heading), "not at its heading")
     back(app)
+    back(app)
+    // Each other card opens its page.
+    for (name, title) in [("pages", "Content and engine"), ("readers", "Readers"), ("shipped", "Changelog"), ("cost", "Fish ID")] {
+      let c = card(app, name)
+      repeatUntil(c.isHittable, times: 4) { app.swipeUp() }
+      c.tap()
+      XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 10), "the \(name) card didn't open \(title)")
+      if name == "readers" { checkReadersChart(app) }
+      back(app)
+      XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 10), "not back on the dashboard")
+    }
 
     // Every page, grouped, each with its figure.
     let comments = page(app, "Comments")
     XCTAssertTrue(comments.label.hasPrefix("Comments, 5 held, waiting for you"), comments.label)
     XCTAssertEqual(app.buttons.matching(identifier: "owner-page").count, 15, "every page")
+  }
+
+  /// The cards from the overview's other replies: the readers' beacon down says so on the Readers card, and the engine
+  /// quiet is the one thing that needs the owner.
+  func testTheCardsSayWhatTheirPartCouldntRead() {
+    var app = launch(overview: "dashboard: the readers' beacon down")
+    signIn(app)
+    open(app, "owner-dashboard")
+    let readers = card(app, "readers")
+    XCTAssertEqual(readers.label, "Readers, Reader count unavailable, Couldn’t load the readers’ beacon, needs fixing")
+    XCTAssertTrue(card(app, "needs").label.hasPrefix("Needs you, 6, needs fixing, "), card(app, "needs").label)
+    repeatUntil(readers.isHittable, times: 4) { app.swipeUp() }
+    readers.tap()
+    XCTAssertTrue(app.navigationBars["Scoreboard"].waitForExistence(timeout: 10))
+    app.terminate()
+    app = launch(overview: "dashboard: the engine quiet")
+    signIn(app)
+    open(app, "owner-dashboard")
+    XCTAssertEqual(card(app, "needs").label, "Needs you, 1, needs fixing, Nothing new published, Since Tue 3 Nov, 3:17, needs fixing")
+    XCTAssertTrue(card(app, "pages").label.hasPrefix("Content · pages written, 1,132 written, 0 today, "), card(app, "pages").label)
+  }
+
+  func testMissingFiguresStayUnavailableAndCardsKeepTheirSectionLinks() {
+    let app = launch(overview: "dashboard: missing figures and links")
+    signIn(app)
+    open(app, "owner-dashboard")
+    XCTAssertEqual(card(app, "readers").label, "Readers, Reader count unavailable")
+    XCTAssertEqual(card(app, "pages").label,
+                   "Content · pages written, 1,132 written, Today’s total unavailable, Species, 730, 0 today, "
+                   + "Video guides, 0, 0 today, Guides, 310, 0 today, Plants, 92")
+    for (name, title) in [("readers", "Readers"), ("shipped", "Changelog"), ("cost", "Fish ID")] {
+      let destination = card(app, name)
+      repeatUntil(destination.isHittable, times: 4) { app.swipeUp() }
+      destination.tap()
+      XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 10), "the \(name) card didn't open \(title)")
+      if name == "readers" {
+        XCTAssertTrue(app.descendants(matching: .any)["owner-chart-columns"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["Return visits"].exists)
+      }
+      back(app)
+    }
+  }
+
+  func testTheWrittenTotalIsUnavailableWhenAKindHasNoCount() {
+    let app = launch(overview: "dashboard: missing publishing total")
+    signIn(app)
+    open(app, "owner-dashboard")
+    let content = card(app, "pages")
+    let pages = content.label
+    XCTAssertTrue(pages.hasPrefix("Content · pages written, Written total unavailable, 0 today"), pages)
+    XCTAssertTrue(pages.contains("Species, 730, 0 today"), pages)
+    XCTAssertTrue(pages.contains("Video guides, 0, 0 today"), pages)
+    XCTAssertTrue(pages.contains("Guides, 310, 0 today"), pages)
+    XCTAssertTrue(pages.contains("Plants, total unavailable, 0 today"), pages)
+    XCTAssertTrue((content.value as? String ?? "").contains("Plants:"))
+  }
+
+  func testPublishingReportsALossWithoutUsingTheBarHeight() {
+    let app = launch(overview: "dashboard: publishing loss")
+    signIn(app)
+    open(app, "owner-dashboard")
+    let pages = card(app, "pages")
+    XCTAssertTrue(pages.label.hasPrefix("Content · pages written, 1,132 written, -2 today"), pages.label)
+    XCTAssertTrue(pages.label.contains("Species, 730, -2 today"), pages.label)
+    XCTAssertTrue((pages.value as? String ?? "").contains("2 fewer"))
+  }
+
+  func testVoiceOverReadsTheReadersSubtitle() {
+    let app = launch(overview: "dashboard: publishing loss")
+    signIn(app)
+    open(app, "owner-dashboard")
+    let readers = card(app, "readers")
+    XCTAssertTrue(readers.label.hasSuffix("App and web"), readers.label)
+    XCTAssertTrue(app.buttons["owner-card-readers"].isHittable)
+  }
+
+  func testPublishingUsesTheOpenDayBeforeTheNightlySave() {
+    let app = launch(overview: "dashboard: before the nightly publishing save")
+    signIn(app)
+    open(app, "owner-dashboard")
+    XCTAssertTrue(app.staticTexts["Thursday 5 Nov · figures as of 2:00"].exists)
+    let pages = card(app, "pages").label
+    XCTAssertTrue(pages.hasPrefix("Content · pages written, 1,133 written, +2 on Wed 4 Nov"), pages)
+    XCTAssertTrue(pages.contains("Species, 730, +2 on Wed 4 Nov"), pages)
+  }
+
+  func testVoiceOverCanReadTheTwoGuideTrendsAndOpenContent() throws {
+    let app = launch(overview: "dashboard: before the nightly publishing save")
+    signIn(app)
+    open(app, "owner-dashboard")
+    let pages = card(app, "pages")
+    let trends = pages.value as? String ?? ""
+    let start = try XCTUnwrap(trends.range(of: "Video guides: "))
+    let end = try XCTUnwrap(trends.range(of: ". Guides: "))
+    XCTAssertLessThan(start.upperBound, end.lowerBound)
+    XCTAssertTrue(trends[start.upperBound..<end.lowerBound].contains("Tue 3 Nov, +1 video guide"), trends)
+    XCTAssertTrue(trends[end.upperBound...].contains("Tue 3 Nov, +5 guides"), trends)
+    pages.tap()
+    XCTAssertTrue(app.navigationBars["Content and engine"].waitForExistence(timeout: 10))
   }
 
   /// v2, the app's look (the owner, 8 Nov): the dashboard opens from its profile button, as from v1's.
@@ -46,32 +204,37 @@ final class OwnerFlowTests: XCTestCase {
     signIn(app)
     open(app, "owner-dashboard")
     XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 10), "not the dashboard")
-    for key in ["needs", "answers", "shipped", "cost"] { XCTAssertTrue(app.buttons["owner-tile-" + key].exists, "no \(key) tile") }
-    app.buttons["owner-tile-cost"].tap()
-    XCTAssertTrue(becomesHittable(app.buttons["owner-keys"]), "the cost tile didn't go to the costs")
+    for name in ["needs", "pages", "readers", "shipped", "cost"] { XCTAssertTrue(card(app, name).exists, "no \(name) card") }
+    card(app, "cost").tap()
+    XCTAssertTrue(app.navigationBars["Fish ID"].waitForExistence(timeout: 10), "the cost card didn't open its page")
   }
 
-  /// The report button floats over every screen of the owner's: the overview's last row ends above it.
-  func testTheOverviewsLastRowEndsAboveTheReportButton() {
+  /// The report button remains accessible without covering the overview's cards or its final row.
+  func testTheReportButtonClearsTheDashboardCardsAndLastRow() {
     let app = launch()
     signIn(app)
     open(app, "owner-dashboard")
-    XCTAssertTrue(app.buttons["owner-tile-needs"].waitForExistence(timeout: 10), "the overview didn't load")
+    XCTAssertTrue(app.buttons["owner-card-needs"].waitForExistence(timeout: 10), "the overview didn't load")
     let button = app.buttons["owner-report"]
     XCTAssertTrue(button.waitForExistence(timeout: 10), "no report button")
-    for _ in 0..<12 { app.swipeUp() }
+    let needs = card(app, "needs")
+    XCTAssertLessThanOrEqual(button.frame.maxY, needs.frame.minY, "the report button covers the first card")
     let last = app.buttons.matching(identifier: "owner-page").allElementsBoundByIndex.last
-    XCTAssertNotNil(last, "no pages")
-    XCTAssertLessThanOrEqual(last!.frame.maxY, button.frame.minY, "the last row ends under the report button")
+    guard let last else { return XCTFail("no pages") }
+    repeatUntil(last.isHittable, times: 12) { app.swipeUp() }
+    XCTAssertTrue(last.isHittable, "the last row can't be reached")
+    XCTAssertFalse(last.frame.intersects(button.frame), "the report button covers the last row")
   }
 
   func testNothingNeedingTheOwnerSaysSoInOneLine() {
     let app = launch("-owner-overview", "dashboard: nothing needs you")
     signIn(app)
     open(app, "owner-dashboard")
-    XCTAssertTrue(app.buttons["owner-tile-needs"].waitForExistence(timeout: 10), "the overview didn't load")
-    XCTAssertTrue(app.buttons["owner-tile-needs"].label.hasPrefix("Needs you, All clear"), app.buttons["owner-tile-needs"].label)
-    XCTAssertTrue(app.descendants(matching: .any)["owner-needs-empty"].exists, "not said in one line")
+    let needs = card(app, "needs")
+    XCTAssertEqual(needs.label, "Needs you, Nothing needs you right now, good, You hid a comment on Ikan neon (Indonesian), Wed 4 Nov, 8:00")
+    // Its page: the line in one.
+    needs.tap()
+    XCTAssertTrue(app.descendants(matching: .any)["owner-needs-empty"].waitForExistence(timeout: 10), "not said in one line")
     XCTAssertFalse(app.buttons["owner-need"].exists)
     // Under it, the owner's last action, which opens the section it was in.
     let last = app.buttons["owner-last-action"]
@@ -117,31 +280,131 @@ final class OwnerFlowTests: XCTestCase {
     XCTAssertTrue(reads(day, "16 named", "Tue 3 Nov"), day.label)
   }
 
-  /// The overview's chart and its tile's small columns: a tap reads that day, and a tap on the tile's columns neither
-  /// scrolls to its part nor opens anything.
-  func testTheOverviewsChartAndATilesColumnsReadTheirDay() {
-    let app = launch()
+  private func checkReadersChart(_ app: XCUIApplication) {
+    XCTAssertTrue(app.staticTexts["The last 14 days · Wed 4 Nov so far"].waitForExistence(timeout: 10))
+    let total = app.descendants(matching: .any)["owner-figure"].firstMatch
+    XCTAssertTrue(total.label.contains("610 of 1,240 tabs"), total.label)
+
+    let columns = app.descendants(matching: .any)["owner-chart-columns"].firstMatch
+    XCTAssertTrue(columns.isHittable)
+    XCTAssertTrue(app.navigationBars["Readers"].buttons["owner-report"].isHittable)
+    XCTAssertTrue((columns.value as? String ?? "").contains("56 readers, Wed 4 Nov, so far · 109 tabs"))
+    columns.coordinate(withNormalizedOffset: CGVector(dx: 7.5 / 14, dy: 0.5)).tap()
+    let picked = NSPredicate(format: "value CONTAINS %@", "44 readers, Thu 29 Oct · 91 tabs")
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: picked, object: columns)], timeout: 5),
+      .completed
+    )
+    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    shot.name = "readers-picked-day"
+    shot.lifetime = .keepAlways
+    add(shot)
+
+    let scroll = app.scrollViews["owner-section-scroll"]
+    let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.28))
+    let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.78))
+    start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+    let today = NSPredicate(format: "value CONTAINS %@", "56 readers, Wed 4 Nov, so far · 109 tabs")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: today, object: columns)], timeout: 10), .completed)
+
+    let google = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Google, 420 · 800 tabs")).firstMatch
+    XCTAssertTrue(google.waitForExistence(timeout: 5))
+    XCTAssertEqual(google.value as? String, "69% of readers")
+
+    let returnVisits = app.staticTexts["Return visits"]
+    repeatUntil(returnVisits.isHittable, times: 6) { app.swipeUp(velocity: .slow) }
+    XCTAssertTrue(returnVisits.isHittable)
+    let landingPage = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "/ca/ca-neon/, 3 returning visitors")).firstMatch
+    repeatUntil(landingPage.isHittable, times: 6) { app.swipeUp(velocity: .slow) }
+    XCTAssertTrue(landingPage.isHittable)
+    landingPage.tap()
+    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 10))
+    back(app)
+    XCTAssertTrue(app.navigationBars["Readers"].waitForExistence(timeout: 10))
+  }
+
+  func testReadersBackKeepsThePickedDay() {
+    let app = launch("-owner-readers-ranked-neon")
+    openReaders(app)
+    let columns = app.descendants(matching: .any)["owner-chart-columns"].firstMatch
+    XCTAssertTrue(columns.waitForExistence(timeout: 10))
+    XCTAssertTrue(columns.isHittable)
+    columns.coordinate(withNormalizedOffset: CGVector(dx: 7.5 / 14, dy: 0.5)).tap()
+    let picked = NSPredicate(format: "value CONTAINS %@", "44 readers, Thu 29 Oct · 91 tabs")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: picked, object: columns)], timeout: 5), .completed)
+
+    rankedNeon(app).tap()
+    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 10))
+    back(app)
+    XCTAssertTrue(app.navigationBars["Readers"].waitForExistence(timeout: 10))
+    let scroll = app.scrollViews["owner-section-scroll"]
+    repeatUntil(columns.exists && columns.isHittable, times: 8) { scroll.swipeDown(velocity: .slow) }
+    XCTAssertTrue(columns.isHittable, "the chart didn't return")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: picked, object: columns)], timeout: 5), .completed,
+                   "Back reset the chosen day")
+  }
+
+  func testReadersBackRestoresTheRankedRowInPlace() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-owner-readers-ranked-neon", "-test-gates", gates.path)
+    openReaders(app)
+    let chart = app.descendants(matching: .any)["owner-chart-columns"].firstMatch
+    XCTAssertTrue(chart.waitForExistence(timeout: 10))
+    let initialY = chart.frame.minY
+    let scroll = app.scrollViews["owner-section-scroll"]
+    let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.78))
+    let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.60))
+    start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+    XCTAssertTrue(chart.exists)
+    XCTAssertLessThan(chart.frame.minY, initialY - 40, "the test must leave the top before opening the ranked row")
+    let row = rankedNeon(app)
+    let position = row.frame.midY
+    row.tap()
+    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 10))
+    // The loaded reply still owns the scroll view. A new read would get a 404 and remove its rows.
+    gates.open("owner-readers-not-found")
+    back(app)
+    XCTAssertTrue(app.navigationBars["Readers"].waitForExistence(timeout: 10))
+    XCTAssertFalse(app.staticTexts["owner-message"].waitForExistence(timeout: 5), "Back tried to read Readers again")
+    XCTAssertTrue(row.isHittable, "Back didn't restore the ranked row")
+    XCTAssertEqual(row.frame.midY, position, accuracy: 8, "the ranked row moved after Back")
+  }
+
+  func testTheFishFromReadersOpensItsChat() {
+    let app = launch("-owner-readers-ranked-neon")
+    openReaders(app)
+    rankedNeon(app).tap()
+    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 10))
+    let entry = app.descendants(matching: .any)["chat-entry"].firstMatch
+    XCTAssertTrue(entry.waitForExistence(timeout: 10))
+    repeatUntil(entry.isHittable, times: 8) { app.swipeUp(velocity: .slow) }
+    XCTAssertTrue(entry.isHittable)
+    entry.tap()
+    let about = app.descendants(matching: .any)["chat-about"].firstMatch
+    XCTAssertTrue(about.waitForExistence(timeout: 10), "the fish's chat didn't open from the account sheet")
+    XCTAssertTrue(about.label.contains("Về: Cá neon"), about.label)
+    back(app)
+    XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 10))
+  }
+
+  private func openReaders(_ app: XCUIApplication) {
     signIn(app)
     open(app, "owner-dashboard")
-    let bars = app.descendants(matching: .any)["owner-bars"].firstMatch
-    XCTAssertTrue(bars.waitForExistence(timeout: 10), "no columns on the found-an-answer tile")
-    XCTAssertFalse(app.staticTexts["owner-bars-day"].exists, "a day read before any tap")
-    bars.coordinate(withNormalizedOffset: CGVector(dx: 1.5 / 7, dy: 0.7)).tap()
-    let read = app.staticTexts["owner-bars-day"]
-    XCTAssertTrue(read.waitForExistence(timeout: 5), "the tap read nothing")
-    XCTAssertEqual(read.label, "4 found an answer · Tue 3 Nov · 8 readers · 1 shop click")
-    XCTAssertTrue(app.buttons["owner-tile-needs"].isHittable, "the tap scrolled away")
+    let readers = card(app, "readers")
+    repeatUntil(readers.isHittable, times: 4) { app.swipeUp(velocity: .slow) }
+    XCTAssertTrue(readers.isHittable)
+    readers.tap()
+    XCTAssertTrue(app.navigationBars["Readers"].waitForExistence(timeout: 10))
+  }
 
-    let columns = app.descendants(matching: .any).matching(identifier: "owner-chart-columns").firstMatch
-    let day = app.descendants(matching: .any)["owner-chart-day"].firstMatch
-    let screen = app.windows.firstMatch.frame
-    let shown = { columns.isHittable && columns.frame.maxY < screen.maxY - 60 }
-    repeatUntil(shown(), times: 6) { app.swipeUp(velocity: .slow) }
-    XCTAssertTrue(shown(), "the chart isn't on screen")
-    // Untouched: today, Wednesday, so far.
-    XCTAssertTrue(reads(day, "5 found an answer", "Wed 4 Nov, so far"), day.label)
-    columns.coordinate(withNormalizedOffset: CGVector(dx: 0.5 / 7, dy: 0.8)).tap()
-    XCTAssertTrue(reads(day, "3 found an answer", "Mon 2 Nov · 6 readers · 0 shop clicks"), day.label)
+  private func rankedNeon(_ app: XCUIApplication) -> XCUIElement {
+    let row = app.buttons.matching(NSPredicate(format: "label == %@", "/ca/ca-neon/, 421 views")).firstMatch
+    let scroll = app.scrollViews["owner-section-scroll"]
+    XCTAssertTrue(scroll.waitForExistence(timeout: 10))
+    repeatUntil(row.exists && row.isHittable, times: 12) { scroll.swipeUp(velocity: .slow) }
+    XCTAssertTrue(row.isHittable, "the ranked fish page didn't reach the screen")
+    return row
   }
 
   /// A review's notes (some 4 KB on the site, a note a line) show two lines until tapped, and the review's line always.
@@ -273,16 +536,23 @@ final class OwnerFlowTests: XCTestCase {
     XCTAssertFalse(comment(app, "banhmi_fish").exists)
   }
 
-  func testRemovingAReadersPhotoAsksFirst() {
+  func testRemovingAReadersPhotoAsksFirst() throws {
     let app = launch()
     signIn(app)
     open(app, "owner-dashboard")
     section(app, "Reader photos")
-    // Lan's photo: its Approve goes with it.
+    // The waiting photo has Approve. The other card's Remove can come first in accessibility order.
     let approve = app.buttons.matching(NSPredicate(format: "identifier == 'owner-action' AND label == 'Approve'")).firstMatch
-    let remove = app.buttons.matching(NSPredicate(format: "identifier == 'owner-action' AND label == 'Remove'")).firstMatch
-    XCTAssertTrue(remove.waitForExistence(timeout: 10), "no photo to remove")
-    XCTAssertTrue(approve.exists)
+    XCTAssertTrue(approve.waitForExistence(timeout: 10), "no photo waiting")
+    let midpoint = app.frame.midX
+    let approvalFrame = approve.frame
+    let removes = app.buttons.matching(NSPredicate(format: "identifier == 'owner-action' AND label == 'Remove'"))
+    let remove = try XCTUnwrap(removes.allElementsBoundByIndex
+      .filter { ($0.frame.midX < midpoint) == (approvalFrame.midX < midpoint) }
+      .min { abs($0.frame.midY - approvalFrame.midY) < abs($1.frame.midY - approvalFrame.midY) },
+      "no Remove on the waiting photo's card")
+    let otherPhoto = text(app, "label CONTAINS 'breed:betta-halfmoon' AND label CONTAINS 'Approved · goes up at the next pass'")
+    XCTAssertTrue(otherPhoto.exists, "the other waiting card wasn't there")
     remove.tap()
     // Asked first, and nothing gone before the answer.
     XCTAssertTrue(app.staticTexts["This can't be undone."].waitForExistence(timeout: 5), "removed without asking")
@@ -290,6 +560,7 @@ final class OwnerFlowTests: XCTestCase {
     app.buttons.matching(NSPredicate(format: "label == 'Remove' AND identifier != 'owner-action'")).firstMatch.tap()
     let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: approve)
     wait(for: [gone], timeout: 10)
+    XCTAssertTrue(otherPhoto.exists, "removed the other photo")
   }
 
   func testTheOwnerApprovesAReadersPhoto() {
@@ -438,10 +709,11 @@ final class OwnerFlowTests: XCTestCase {
 
   /// A new phone, the stand-in's accounts empty, `owner` its owner's account (`ui-apple`: the stand-in Apple sign-in's), in
   /// the Tài khoản sheet.
-  private func launch(owner: String = "ui-apple", _ args: String...) -> XCUIApplication {
+  private func launch(owner: String = "ui-apple", overview: String? = nil, _ args: String...) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-v2", "YES", "-fake-accounts", "on", "-reset-defaults",
                            "-reset-fake-server", "-fake-owner", owner] + args
+    if let overview { app.launchEnvironment["AQ_OWNER_OVERVIEW"] = overview }
     app.launch()
     app.openAccount()
     return app
@@ -468,9 +740,9 @@ final class OwnerFlowTests: XCTestCase {
   }
 
   /// v2, the owner's default: the report names v2's tab, the page on it and its item, and its picture is what the screen
-  /// shows. A page left for another tab is no longer named.
+  /// shows. A page left for another tab is no longer named: a post, left by its own link (it has no tab bar).
   func testTheReportNamesV2sScreenAndThePageOnIt() {
-    let app = launch(owner: "ui-apple", "-v2", "YES")
+    let app = launch(owner: "ui-apple", "-v2", "YES", "-seed-tanks", "litres")
     signIn(app)
     app.closeAccount()
     XCTAssertTrue(app.tabBars.buttons["Hôm nay"].isSelected, "v2 didn't open on Hôm nay")
@@ -493,7 +765,7 @@ final class OwnerFlowTests: XCTestCase {
     XCTAssertTrue(fish.hasPrefix("v2 today / species "), fish)
     XCTAssertTrue(fish.contains("/ca/"), fish)
 
-    app.openTab("Bể của tôi")
+    app.toTanksFromAPost()
     let tanks = report(app)
     XCTAssertTrue(tanks.hasPrefix("v2 tanks · "), tanks)
     XCTAssertFalse(tanks.contains("/ca/"), "the fish's page, left on Hôm nay, still named: \(tanks)")
@@ -617,6 +889,27 @@ final class OwnerFlowTests: XCTestCase {
     XCTAssertTrue(button.waitForExistence(timeout: 10), "the button didn't come back")
   }
 
+  func testTheDashboardToolbarOffersTheScreenshotAndRestoresItsReportButton() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-owner-screenshot-gates", "-test-gates", gates.path)
+    signIn(app)
+    open(app, "owner-dashboard")
+    XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 10))
+    let button = app.buttons["owner-report"]
+    let offered = NSPredicate(format: "value == %@", "ảnh vừa chụp")
+    gates.open("owner-screenshot-1")
+    wait(for: [XCTNSPredicateExpectation(predicate: offered, object: button)], timeout: 5)
+    XCTAssertFalse(app.buttons["owner-report-send"].exists)
+    XCTAssertTrue(report(app).hasPrefix("v2 today / account / dashboard home · "))
+
+    gates.open("owner-screenshot-2")
+    wait(for: [XCTNSPredicateExpectation(predicate: offered, object: button)], timeout: 5)
+    let ordinary = NSPredicate { _, _ in button.exists && (button.value as? String ?? "").isEmpty }
+    wait(for: [XCTNSPredicateExpectation(predicate: ordinary, object: nil)], timeout: 12)
+    XCTAssertTrue(button.isHittable)
+  }
+
   /// Another account never sees it: the site would refuse it anyway.
   func testAnotherAccountHasNoReportButton() {
     let app = launch(owner: "someone-else")
@@ -640,6 +933,12 @@ final class OwnerFlowTests: XCTestCase {
   private func signIn(_ app: XCUIApplication) { app.signInWithStandInApple() }
   private func open(_ app: XCUIApplication, _ id: String) { app.scrollToAndTap(id) }
   private func section(_ app: XCUIApplication, _ name: String) { app.openOwnersSection(name) }
+  /// A card of the first screen's, by its name, once it's there.
+  private func card(_ app: XCUIApplication, _ name: String) -> XCUIElement {
+    let c = app.buttons["owner-card-" + name]
+    XCTAssertTrue(c.waitForExistence(timeout: 10), "no \(name) card")
+    return c
+  }
   /// A page of "Every page", by its name, scrolled to.
   private func page(_ app: XCUIApplication, _ name: String) -> XCUIElement {
     let row = app.buttons.matching(NSPredicate(format: "identifier == 'owner-page' AND label BEGINSWITH %@", name + ",")).firstMatch
@@ -738,7 +1037,7 @@ extension XCUIApplication {
 
   /// A section, from the overview's "Every page", at its end, by its name there.
   func openOwnersSection(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
-    XCTAssertTrue(buttons["owner-tile-needs"].waitForExistence(timeout: 10), "the overview didn't load", file: file, line: line)
+    XCTAssertTrue(buttons["owner-card-needs"].waitForExistence(timeout: 10), "the overview didn't load", file: file, line: line)
     let row = buttons.matching(NSPredicate(format: "identifier == 'owner-page' AND label BEGINSWITH %@", name + ",")).firstMatch
     // Slowly, and back if it's gone by: a fling can carry the row past the screen, and at the largest text "Every page" is
     // many screens down.

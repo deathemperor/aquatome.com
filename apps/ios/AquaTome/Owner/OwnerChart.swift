@@ -9,6 +9,11 @@ struct OwnerChart: View {
   let chart: Owner.Chart
   /// Its title over it (a section's); the overview's card says what it is above it.
   var titled = true
+  /// A detail page can put the selected day's figures above the plot and label the card itself.
+  var sectionTitle: String?
+  var usesReadersBacking = false
+  @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.dynamicTypeSize) private var textSize
   /// The day picked: nil, today (or the last day).
   @State private var picked: Int?
   /// The label's width, to keep it inside the chart's.
@@ -17,16 +22,30 @@ struct OwnerChart: View {
   /// The columns' height, and the room over them the label takes.
   private static let columns: CGFloat = 130, room: CGFloat = 50
 
+  private var onDetailPage: Bool { sectionTitle != nil }
+  private var darkReadersBacking: Bool { usesReadersBacking && colorScheme == .dark }
+  private var plotHeight: CGFloat { onDetailPage ? (textSize.isAccessibilitySize ? 80 : 64) : Self.columns }
+  private var roomAbovePlot: CGFloat { onDetailPage ? 0 : Self.room }
+
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      if titled { Text(verbatim: chart.unit == "usd" ? chart.title + " ($)" : chart.title).font(.subheadline.weight(.semibold)) }
+      if titled {
+        Text(verbatim: sectionTitle ?? (chart.unit == "usd" ? chart.title + " ($)" : chart.title))
+          .font(.subheadline.weight(.semibold))
+      }
       if chart.isEmpty {
         Text(verbatim: chart.empty ?? "").foregroundStyle(.secondary)
       } else {
+        if onDetailPage, let selected = chart.readouts[safe: shown] {
+          sectionReadout(selected)
+            .padding(.top, 6)
+            .padding(.bottom, 4)
+            .accessibilityHidden(true)
+        }
         let (low, high) = range
         Canvas { ctx, size in draw(ctx, size, low, high) }
-          .frame(height: Self.columns + Self.room)
-          .overlay(alignment: .topLeading) { readout }
+          .frame(height: plotHeight + roomAbovePlot)
+          .overlay(alignment: .topLeading) { if !onDetailPage { readout } }
           .overlay(ChartTouch { picked = column(at: $0) })
           .accessibilityElement()
           .accessibilityLabel(Text(verbatim: chart.title))
@@ -40,13 +59,14 @@ struct OwnerChart: View {
             }
           }
           .accessibilityIdentifier("owner-chart-columns")
+          .sensoryFeedback(.selection, trigger: shown) { _, _ in onDetailPage }
         axis.font(.caption2).foregroundStyle(.secondary).accessibilityHidden(true)
         if chart.series.count > 1 || chart.whole != nil {
           // The colours' squares aren't words: VoiceOver gets the names.
           key.font(.caption).accessibilityLabel(Text(verbatim: (chart.series + [chart.whole].compactMap { $0 }).map(\.label).joined(separator: ", ")))
         }
         if let m = chart.missing, chart.series.contains(where: { $0.values.contains(nil) }) {
-          Text(verbatim: "— " + m).font(.caption).foregroundStyle(.secondary)
+          Text(verbatim: (onDetailPage ? "····· " : "— ") + m).font(.caption).foregroundStyle(.secondary)
         }
       }
     }
@@ -85,6 +105,36 @@ struct OwnerChart: View {
     .allowsHitTesting(false)
   }
 
+  @ViewBuilder private func sectionReadout(_ value: Owner.Readout) -> some View {
+    let details = value.detail.components(separatedBy: " · ")
+    let when = details.first ?? ""
+    let perDay = chart.labels[safe: shown] == "Today" && when.hasSuffix(", so far")
+    let date = perDay ? String(when.dropLast(", so far".count)) : when
+    let words = value.title.split(separator: " ", maxSplits: 1)
+    let startsWithFigure = words.first?.first?.isNumber == true
+    let figure = startsWithFigure ? String(words[0]) : value.title
+    let unit = startsWithFigure && words.count == 2 ? String(words[1]) : ""
+    let summary = [unit + (perDay ? " today so far" : ""), details.dropFirst().joined(separator: " · ")]
+      .filter { !$0.isEmpty }.joined(separator: " · ")
+    let readout = Text(verbatim: figure).font(.subheadline.weight(.semibold)).monospacedDigit()
+      + Text(verbatim: summary.isEmpty ? "" : " " + summary).font(.footnote).foregroundStyle(.secondary)
+    let day = Text(verbatim: date).font(.footnote).foregroundStyle(.secondary)
+    let stacked = VStack(alignment: .leading, spacing: 2) { readout; day }
+      .fixedSize(horizontal: false, vertical: true)
+    if textSize.isAccessibilitySize {
+      stacked
+    } else {
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+          readout.fixedSize()
+          Spacer(minLength: 0)
+          day.fixedSize()
+        }
+        stacked
+      }
+    }
+  }
+
   /// Each day's label under its column; past eight, the first and the last.
   @ViewBuilder private var axis: some View {
     if chart.count <= 8 {
@@ -120,39 +170,71 @@ struct OwnerChart: View {
   }
 
   private func draw(_ ctx: GraphicsContext, _ size: CGSize, _ low: Double, _ high: Double) {
-    let n = chart.count, step = size.width / CGFloat(max(n, 1)), top = Self.room, height = size.height - top
+    let n = chart.count, step = size.width / CGFloat(max(n, 1)), top = roomAbovePlot, height = size.height - top
     let y = { (v: Double) in top + height * CGFloat((high - v) / (high - low)) }
     let one = chart.series.count == 1
     func shade(_ i: Int) -> Double {
+      if onDetailPage { return one && i != shown ? 0.55 : 1 }
       let today = i == chart.today
       return one ? (i == shown ? (today ? 0.7 : 1) : today ? 0.25 : 0.4) : today ? 0.5 : 1
     }
     func rect(_ i: Int, _ from: Double, _ to: Double) -> CGRect {
       let t = y(max(from, to))
-      return CGRect(x: CGFloat(i) * step + step * 0.12, y: t, width: step * 0.76, height: max(1, y(min(from, to)) - t))
+      let gap = onDetailPage ? min(4, step / 2) : step * 0.24
+      return CGRect(x: CGFloat(i) * step + gap / 2, y: t, width: step - gap, height: max(1, y(min(from, to)) - t))
     }
     for i in 0..<n {
-      if let w = chart.whole?.values[safe: i] ?? nil { ctx.fill(Path(rect(i, 0, w)), with: .color(Self.whole)) }
+      if onDetailPage, let today = chart.today, i > today { continue }
+      let whole = chart.whole?.values[safe: i] ?? nil
+      if let whole, !onDetailPage || whole != 0 {
+        let r = rect(i, 0, whole)
+        let backing = if darkReadersBacking {
+          i == shown ? Self.darkPickedTabs : Self.darkTabs
+        } else {
+          onDetailPage ? Self.whole.opacity(i == shown ? 1 : 0.55) : Self.whole
+        }
+        ctx.fill(Path(roundedRect: r, cornerRadius: onDetailPage ? 2 : 0), with: .color(backing))
+      }
+      if onDetailPage, whole == nil || whole == 0 {
+        let values = chart.series.compactMap { $0.values[safe: i] ?? nil }
+        if values.allSatisfy({ $0 == 0 }) {
+          let r = rect(i, 0, 0)
+          let baseline = min(r.minY - 1, size.height - 1)
+          if values.isEmpty && whole == nil {
+            let tick = Path { p in
+              p.move(to: CGPoint(x: r.minX, y: baseline))
+              p.addLine(to: CGPoint(x: r.maxX, y: baseline))
+            }
+            ctx.stroke(tick, with: .color(Self.mute), style: StrokeStyle(lineWidth: 2, dash: [2, 2]))
+          } else {
+            ctx.fill(Path(CGRect(x: r.minX, y: baseline - 1, width: r.width, height: 2)), with: .color(Self.mute))
+          }
+        }
+      }
       var up = 0.0, down = 0.0
       for (s, series) in chart.series.enumerated() {
         guard let v = series.values[safe: i] ?? nil, v != 0 else { continue }
         let r = v > 0 ? rect(i, up, up + v) : rect(i, down, down + v)
         if v > 0 { up += v } else { down += v }
-        ctx.fill(Path(roundedRect: r, cornerRadius: min(3, r.width / 4)), with: .color(color(s).opacity(shade(i))))
+        ctx.fill(Path(roundedRect: r, cornerRadius: min(onDetailPage ? 2 : 3, r.width / 4)), with: .color(color(s).opacity(shade(i))))
       }
       // Several series: the day picked outlined, around all its parts.
       if !one, i == shown, up != 0 || down != 0 {
         ctx.stroke(Path(roundedRect: rect(i, down, up).insetBy(dx: -2, dy: -2), cornerRadius: 4), with: .color(.primary), lineWidth: 2)
       }
     }
-    ctx.fill(Path(CGRect(x: 0, y: y(0), width: size.width, height: 0.5)), with: .color(.secondary.opacity(0.5)))
+    if !onDetailPage {
+      ctx.fill(Path(CGRect(x: 0, y: y(0), width: size.width, height: 0.5)), with: .color(.secondary.opacity(0.5)))
+    }
   }
 
   /// The series' colours, in a line.
   private var key: Text {
     var t = Text(verbatim: "")
     for s in chart.series.indices { t = t + Text(verbatim: "● ").foregroundStyle(color(s)) + Text(verbatim: chart.series[s].label + "   ") }
-    if let w = chart.whole { t = t + Text(verbatim: "● ").foregroundStyle(Self.whole) + Text(verbatim: w.label) }
+    if let w = chart.whole {
+      t = t + Text(verbatim: "● ").foregroundStyle(darkReadersBacking ? Self.darkTabs : Self.whole) + Text(verbatim: w.label)
+    }
     return t.foregroundStyle(.secondary)
   }
 
@@ -171,56 +253,47 @@ struct OwnerChart: View {
   static let green = Color(light: 0x2e6b4f, dark: 0x4fae84)
   static let mute = Color(light: 0xc7c7cc, dark: 0x48484a)
   static let whole = Color(light: 0xdde8e1, dark: 0x22382e)
+  private static let darkTabs = Color(red: 96 / 255, green: 96 / 255, blue: 101 / 255)
+  private static let darkPickedTabs = Color(red: 64 / 255, green: 95 / 255, blue: 89 / 255)
 }
 
-/// A tile's small columns, one a day: the days in full colour and today's lighter, or the day picked in full colour and
-/// the rest lighter; a day still to come a faint line. The lighter green is still 3:1 on the card, light and dark (the
-/// Design Lead, 8 Nov). A tap on one, or a finger dragged across, reads it out under them, in the server's words.
-struct OwnerBars: View {
-  let label: String
-  let bars: Owner.Bars
-  @State private var picked: Int?
+/// The first screen's small bars (Design, 15 Nov), a day each: 26 pt high and 3 pt apart, the latest day in the chart's
+/// green and the others grey; a zero a 2-pt tick, red on a day that's over and grey on the day still open; a day not
+/// counted a 2-pt dotted line, never a zero. No readout and no touch of their own: the card they're on is one tap into its
+/// page, which charts them in full.
+struct OwnerSmallBars: View {
+  let values: [Double?]
+  /// The day still open, if it's among them.
+  let open: Int?
+
+  static let height: CGFloat = 26, gap: CGFloat = 3
 
   var body: some View {
-    let n = bars.values.count, high = max(bars.values.compactMap { $0 }.max() ?? 0, 1)
-    VStack(alignment: .leading, spacing: 4) {
-      Canvas { ctx, size in
-        let step = size.width / CGFloat(max(n, 1))
-        for i in 0..<n {
-          let x = CGFloat(i) * step + step * 0.1, w = step * 0.8
-          guard let v = bars.values[i] else {
-            ctx.fill(Path(CGRect(x: x, y: size.height - 2, width: w, height: 2)), with: .color(.secondary.opacity(0.25)))
-            continue
-          }
-          let h = max(2, size.height * CGFloat(v / high))
-          let full = i == picked || (picked == nil && i != bars.today)
-          ctx.fill(Path(roundedRect: CGRect(x: x, y: size.height - h, width: w, height: h), cornerRadius: 2),
-                   with: .color(OwnerChart.green.opacity(full ? 1 : 0.7)))
+    Canvas { ctx, size in
+      let n = values.count
+      guard n > 0 else { return }
+      let w = (size.width - Self.gap * CGFloat(n - 1)) / CGFloat(n), high = max(values.compactMap { $0 }.max() ?? 0, 1)
+      for i in 0..<n {
+        let x = CGFloat(i) * (w + Self.gap)
+        guard let v = values[i] else {
+          var line = Path()
+          line.move(to: CGPoint(x: x, y: size.height - 1))
+          line.addLine(to: CGPoint(x: x + w, y: size.height - 1))
+          ctx.stroke(line, with: .color(OwnerChart.mute), style: StrokeStyle(lineWidth: 2, dash: [2, 2]))
+          continue
         }
-      }
-      .frame(height: 24)
-      .overlay(ChartTouch { across in picked = min(max(Int(across * CGFloat(n)), 0), max(n - 1, 0)) })
-      .accessibilityElement()
-      .accessibilityLabel(Text(verbatim: label))
-      .accessibilityValue(Text(verbatim: said(picked ?? bars.today ?? n - 1)))
-      .accessibilityAdjustableAction { d in
-        let at = picked ?? bars.today ?? n - 1
-        switch d {
-        case .increment: picked = min(n - 1, at + 1)
-        case .decrement: picked = max(0, at - 1)
-        @unknown default: break
+        guard v > 0 else {
+          ctx.fill(Path(roundedRect: CGRect(x: x, y: size.height - 2, width: w, height: 2), cornerRadius: 1),
+                   with: .color(i == open ? OwnerChart.mute : Owner.Tone.bad.color))
+          continue
         }
-      }
-      .accessibilityIdentifier("owner-bars")
-      if let p = picked, let r = bars.readouts[safe: p] {
-        Text(verbatim: r.title + " · " + r.detail).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-          .accessibilityIdentifier("owner-bars-day")
+        let h = max(2, size.height * CGFloat(v / high))
+        ctx.fill(Path(roundedRect: CGRect(x: x, y: size.height - h, width: w, height: h), cornerRadius: 2),
+                 with: .color(i == n - 1 ? OwnerChart.green : OwnerChart.mute))
       }
     }
-  }
-
-  private func said(_ i: Int) -> String {
-    bars.readouts[safe: i].map { [$0.title, $0.detail].filter { !$0.isEmpty }.joined(separator: ", ") } ?? ""
+    .frame(height: Self.height)
+    .accessibilityHidden(true)
   }
 }
 

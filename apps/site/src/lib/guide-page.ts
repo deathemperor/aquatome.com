@@ -66,7 +66,7 @@ export function captionSection(caption: string | undefined, hs: string[], fish: 
  * of it (lib/app-page.ts), so the two can't differ: the text with its links, photos and contents, the fish and plants it
  * names, the next guides, its sources. Every picture is chosen here in page order, none twice (lib/pictures.ts).
  */
-export function guideParts(lang: Lang, c: Content, g: Localized<GuideEntity>) {
+export function guideParts(lang: Lang, c: Content, g: Localized<GuideEntity>, { showVideoCover = false } = {}) {
   const index = mentionIndex(c)
   const m = index.guides.get(g.id)!
   const body = m.html
@@ -75,10 +75,11 @@ export function guideParts(lang: Lang, c: Content, g: Localized<GuideEntity>) {
   const ph = guideImage(c, g)
   const gear = g.video ? gearRows(lang, c, g.video) : []
   // An article leads with its card's picture, so a card and the page it opens show one picture, a section's picture too,
-  // which its section then doesn't show again (the Design Lead, 13 Nov). A video guide shows its video's thumbnail instead,
-  // and a section's picture stays in its section.
+  // which its section then doesn't show again (the Design Lead, 13 Nov).
   const lead = ph && (!g.video || !g.photos.find(p => p.url === ph.url)?.section) ? ph : undefined
-  const top = g.video ? videoPhoto(g.video) : lead
+  // The web player can use the approved guide cover. The app assembles its poster and video moments separately.
+  const poster = g.video && showVideoCover ? ph : undefined
+  const top = g.video ? poster ?? videoPhoto(g.video) : lead
   const pics = pagePictures(c)
   pics.add(top?.url)
   const things = livingIndex(c)
@@ -113,7 +114,7 @@ export function guideParts(lang: Lang, c: Content, g: Localized<GuideEntity>) {
   shown.add(top?.url)
   for (const f of placed) shown.add(f.photo.url)
   const { html: toc0, toc } = withToc(prose0, body)
-  const prose = g.video ? illustrate(lang, toc0, g.video, shown) : toc0
+  const prose = g.video ? illustrate(lang, toc0, g.video, shown, poster?.url) : toc0
   const minutes = readingMinutes(body)
   const series = seriesOf(c, g)
   const inSeries = series ? seriesGuides(c, series) : []
@@ -137,5 +138,5 @@ export function guideParts(lang: Lang, c: Content, g: Localized<GuideEntity>) {
   const refs = g.t.localNote ? [...(own ?? []), ...g.t.localNote.refs] : own
   /** Every photo the page shows, for its credits. */
   const credited = [ph, ...placed.map(f => f.photo), ...(g.video?.figures ?? []).map(f => f.photo), ...covers, ...speciesPhotos, ...plantPhotos].filter((p): p is Photo => !!p)
-  return { m, body, species, plants, ph, lead, gear, toc, prose, minutes, series, inSeries, pos, next, appNext, refs, covers, cardSpecies, cardPlants, speciesPhotos, plantPhotos, credited }
+  return { m, body, species, plants, ph, lead, poster, gear, toc, prose, minutes, series, inSeries, pos, next, appNext, refs, covers, cardSpecies, cardPlants, speciesPhotos, plantPhotos, credited }
 }

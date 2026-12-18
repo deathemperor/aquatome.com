@@ -1,15 +1,15 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { LANGS, RETIRED_HOLD, retiredTo, type Lang } from '@aq/schema'
 import { vnDay } from './ceiling'
 import { LlmError, type Llm } from './claude'
-import { doseGroups, FIT_KINDS, FIT_LABEL_VI, fitFindings, fitReport, productOf, fitKey, fitOrder, fitSource, fitText, readFit, type FitCheck, type FitEntry, type FitFinding, type FitState } from './fit'
+import { doseGroups, FIT_KINDS, FIT_LABEL_VI, fitFindings, fitReport, productOf, publicationLines, publicationReview, fitKey, fitOrder, fitSource, fitText, readFit, type FitCheck, type FitEntry, type FitFinding, type FitState } from './fit'
 import fitFront from './fit-front.json'
 import { PRODUCTS } from './market'
-import { loadCards, loadPages, pageUrl, type Page } from './pages'
+import { loadCards, loadPages, pageUrl, publicationPage, type Page } from './pages'
 import { norm } from './reader'
 import { REVIEW_KINDS, reviewFile, unkeep, type Store } from './review-log'
 import { restoreUnreadRecords } from './writer-records'
@@ -129,7 +129,7 @@ const LEFT_OUT: readonly FitCheck[] = ['dose-caution', 'dose-purpose']
  * The checks whose every fault in the new text the old text has too, each quoted in a sentence the old text has word for
  * word: the change didn't bring them, whether a read of the old text found them or not.
  */
-const carried = (p: Page, e: FitEntry | undefined, old: Page) => {
+export const carriedChecks = (p: Page, e: FitEntry | undefined, old: Page) => {
   const was = new Set(sentences(fitText(old).text)), now = sentences(fitText(p).text)
   const all = new Map<FitCheck, boolean>()
   for (const f of gateFindings(p, e)) {
@@ -155,34 +155,72 @@ const fileOf = (p: Pick<Page, 'kind' | 'id' | 'lang'>) => `content/${p.kind}/${p
 const json = async <T>(path: string): Promise<T | undefined> => JSON.parse(await readFile(path, 'utf8').catch(() => 'null')) ?? undefined
 const heldOf = async (path: string) => (await json<{ held?: Held }>(path))?.held
 
-/** The served pages' and cards' language files the working tree changed against HEAD, new ones included. */
-export function changedFiles(root: string): string[] {
-  const out = git(root, ['status', '--porcelain', '-z', '--untracked-files=all', '--', ...GATED_KINDS.map(k => `content/${k}`)]).split('\0')
+const SOURCES_FILE = 'content/sources.json'
+const ONE_VOICE_FILE = 'content/one-voice.json'
+function contentChanges(root: string): string[] {
+  const out = git(root, ['status', '--porcelain', '-z', '--untracked-files=all', '--',
+    SOURCES_FILE, ONE_VOICE_FILE, ...GATED_KINDS.map(k => `content/${k}`)]).split('\0')
   const files: string[] = []
   for (let i = 0; i < out.length; i++) {
     const e = out[i]!
     if (e.length < 4) continue
-    if (e[0] === 'R' || e[0] === 'C') i++ // the old name follows
-    const m = FILE.exec(e.slice(3))
-    if (e[0] !== 'D' && e[1] !== 'D' && m && (LANGS as readonly string[]).includes(m[3]!)) files.push(e.slice(3))
+    if (e[0] === 'R' || e[0] === 'C') {
+      const from = out[++i]
+      if (e[0] === 'R' && (from === SOURCES_FILE || from === ONE_VOICE_FILE)) files.push(from)
+    }
+    const file = e.slice(3)
+    if (file === SOURCES_FILE || file === ONE_VOICE_FILE || (e[0] !== 'D' && e[1] !== 'D')) files.push(file)
   }
   return files
 }
 
+const translationChanges = (files: string[]) => files.filter(file => {
+  const match = FILE.exec(file)
+  return match && (LANGS as readonly string[]).includes(match[3]!)
+})
+
+/** The served pages' and cards' language files the working tree changed against HEAD, new ones included. */
+export const changedFiles = (root: string) => translationChanges(contentChanges(root))
+
 /** The changed pages as HEAD has them, from a copy of just those pages and what the loader needs beside them. */
-async function headPages(root: string, files: string[]): Promise<{ pages: Map<string, Page>; held: Map<string, Held> }> {
-  if (!files.length) return { pages: new Map(), held: new Map() }
+async function headPages(root: string, files: string[], metadata: string[] = []) {
+  const withMetadata = new Map<string, Page>()
+  if (!files.length) return { pages: new Map<string, Page>(), held: new Map<string, Held>(), withMetadata }
   const dirs = [...new Set(files.map(f => f.replace(/\/[^/]+$/, '')))]
-  const want = ['content/sources.json', 'content/changelog.json', 'content/picture-hashes.json', 'content/one-voice.json', 'content/captions', ...dirs]
+  const want = [SOURCES_FILE, 'content/changelog.json', 'content/picture-hashes.json', ONE_VOICE_FILE, 'content/captions', ...dirs]
   const there = git(root, ['ls-tree', '--name-only', 'HEAD', '--', ...want]).split('\n').filter(Boolean)
   const dir = await mkdtemp(join(tmpdir(), 'gate-'))
   try {
     execFileSync('sh', ['-c', 'git archive HEAD -- "$@" | tar -x -C "$0"', dir, ...there], { cwd: root })
     const keys = new Set(files)
-    const pages = new Map([...await loadPages(join(dir, 'content')), ...await loadCards(join(dir, 'content'))].filter(p => keys.has(fileOf(p))).map(p => [fitKey(p), p]))
+    const content = join(dir, 'content')
+    const cardPublication = metadata.some(f => f.startsWith('content/cards/'))
+    const load = async () => [
+      ...await loadPages(content, LANGS, { publication: true }),
+      ...await loadCards(content, LANGS, { publication: cardPublication }),
+    ]
+    const pages = new Map((await load()).filter(p => keys.has(fileOf(p))).map(p => [fitKey(p), p]))
     const held = new Map<string, Held>()
     for (const f of files) { const h = await heldOf(join(dir, f)); if (h) held.set(f, h) }
-    return { pages, held }
+    if (metadata.length) {
+      // See what the new entity and permissions would show even if the gate restored the old translation.
+      const archived = new Set(dirs)
+      for (const f of metadata) {
+        if (f.endsWith('/entity.json') && !archived.has(f.slice(0, -'/entity.json'.length))) continue
+        const path = join(dir, f)
+        await mkdir(join(path, '..'), { recursive: true })
+        try {
+          await copyFile(join(root, f), path)
+        } catch (error) {
+          if ((f !== SOURCES_FILE && f !== ONE_VOICE_FILE) || (error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+          await rm(path, { force: true })
+        }
+      }
+      for (const p of await load()) {
+        if (keys.has(fileOf(p))) withMetadata.set(fitKey(p), p)
+      }
+    }
+    return { pages, held, withMetadata }
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
@@ -227,12 +265,16 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
   // holds what it reads, the chief of staff, 21 Nov 2026); once a cycle changes the page, the gate's read of it has no mark.
   const listed = (p: Pick<Page, 'lang' | 'kind' | 'id'>) => (d.handRead ?? HAND_READ).has(fitKey(p as Page)) || state[fitKey(p as Page)]?.pass === true
   const unkit = (p: Pick<Page, 'lang' | 'kind' | 'id'>, checks: Iterable<FitCheck>) => [...checks].filter(c => c !== 'kit' || !listed(p))
-  const checksFor = (p: Page, e?: FitEntry) => new Set(unkit(p, gateChecks(p, e)))
   const statePath = join(root, 'engine-state/_fit.json')
   const state: FitState = (await json<FitState>(statePath)) ?? {}
-  const pages = (await loadPages(join(root, 'content'))).filter(p => FIT_KINDS.includes(p.kind))
+  const edited = contentChanges(root)
+  const metadata = new Set(edited.filter(f => /^content\/(species|plants|guides|cards)\/[^/]+\/entity\.json$/.test(f)))
+  const sourcesChanged = edited.includes(SOURCES_FILE), voiceChanged = edited.includes(ONE_VOICE_FILE)
+  const metadataFiles = [...metadata, ...[SOURCES_FILE, ONE_VOICE_FILE].filter(f => edited.includes(f))]
+  const cardPublication = metadataFiles.some(f => f.startsWith('content/cards/'))
+  const pages = (await loadPages(join(root, 'content'), LANGS, { publication: true })).filter(p => FIT_KINDS.includes(p.kind))
   // The cards are read and held like pages; what it returns, for the report and the owner's number, is the pages.
-  const all = [...pages, ...await loadCards(join(root, 'content'))]
+  const all = [...pages, ...await loadCards(join(root, 'content'), LANGS, { publication: cardPublication })]
   const byFile = new Map(all.map(p => [fileOf(p), p]))
   const held = await heldNow(root, all)
   // A page held by hand is held in every language it has, whatever wrote it since, and is no more of the gate's business.
@@ -249,12 +291,34 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
     if (JSON.stringify(held.get(f)) !== JSON.stringify(want)) { await setHeld(root, f, want); handHeld.push(`${p.path} (${h.checks.join(', ')}, by hand)`) }
     held.set(f, want)
   }
-  const changed = new Set(changedFiles(root))
+  const changed = new Set(translationChanges(edited))
+  const visibilityCandidates = metadataFiles.length ? all.filter(p => {
+    if (byHand[`${p.kind}/${p.id}`]) return false
+    return metadata.has(`content/${p.kind}/${p.id}/entity.json`) ||
+      (voiceChanged && p.kind === 'species') ||
+      (sourcesChanged && (p.kind === 'species' || p.kind === 'plants' || p.kind === 'guides'))
+  }) : []
   // Every held page is looked at again: one left unread (the accounts out) is read now, and one a batch read has since
   // passed is let out. A saved read costs no call.
   for (const f of held.keys()) changed.add(f)
-  const files = [...changed].filter(f => byFile.has(f) && !byHand[`${byFile.get(f)!.kind}/${byFile.get(f)!.id}`])
-  const head = await headPages(root, files)
+  const eligible = (f: string) => byFile.has(f) && !byHand[`${byFile.get(f)!.kind}/${byFile.get(f)!.id}`]
+  const head = await headPages(root, [...new Set([...changed, ...visibilityCandidates.map(fileOf)])].filter(eligible), metadataFiles)
+  const exposed = new Set(visibilityCandidates.flatMap(p => {
+    const key = fitKey(p), old = head.pages.get(key), updated = head.withMetadata.get(key)
+    if (!updated || updated.published === false) return []
+    const seen = new Set(old && old.published !== false ? publicationLines(old) : [])
+    return publicationLines(updated).some(line => !seen.has(line)) ? [fileOf(p)] : []
+  }))
+  const files = [...new Set([...changed, ...exposed])].filter(eligible)
+  const findingsFor = (p: Page, entry?: FitEntry, baseline = false) => {
+    const visible = publicationPage(p)
+    return gateFindings(visible, publicationReview(p, visible, entry, baseline))
+  }
+  const checksFor = (p: Page, entry?: FitEntry, baseline = false) => new Set(unkit(p, findingsFor(p, entry, baseline).map(f => f.check)))
+  const carried = (p: Page, entry: FitEntry | undefined, old: Page) => {
+    const visible = publicationPage(p)
+    return carriedChecks(visible, publicationReview(p, visible, entry), publicationPage(old))
+  }
   const report: GateReport = { pass: [], hold: [...handHeld], release: [], revert: [], mended: [], refused: [], unread: [], failed: [], reads: 0 }
   let budget = d.limit ?? 150
   let mends = d.mend ? d.mends ?? 6 : 0
@@ -281,7 +345,7 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
     const out = new Map<string, Set<string>>()
     // A text put back keeps the harm any of its reads found, the older one too (holdAfter).
     const backHarm = new Set(holdAfter.filter(([, c]) => c.includes('harm')).map(([f]) => f))
-    for (const p of all) { const q = finalOf(p); if (q && (backHarm.has(fileOf(p)) || gateChecks(q, saved(q)).has('harm'))) out.set(`${p.kind}/${p.id}`, (out.get(`${p.kind}/${p.id}`) ?? new Set()).add(fileOf(p))) }
+    for (const p of all) { const q = finalOf(p); if (q && (backHarm.has(fileOf(p)) || checksFor(q, saved(q)).has('harm'))) out.set(`${p.kind}/${p.id}`, (out.get(`${p.kind}/${p.id}`) ?? new Set()).add(fileOf(p))) }
     return out
   }
   let harmed = new Map<string, Set<string>>()
@@ -330,7 +394,7 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
     // A held page this mend didn't let out: its text's read says so, and it waits (MEND_AGAIN_DAYS).
     const tried = async () => { if (fromHeld) state[fitKey(p)] = { ...entry, mendTried: day }; return undo() }
     try {
-      const done = await d.mend(p, gateFindings(p, entry).filter(x => worse.includes(x.check)))
+      const done = await d.mend(p, findingsFor(p, entry).filter(x => worse.includes(x.check)))
       // A page turned away with no editor called isn't one of the run's mends: to the video guides' mender, every fish page.
       if (done === undefined) { if (fromHeld) heldMends++; else mends++ }
       if (done !== true) {
@@ -343,7 +407,7 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
       return await tried()
     }
     // As a build reads it now.
-    const next = (p.kind === 'cards' ? await loadCards(join(root, 'content'), [p.lang]) : await loadPages(join(root, 'content'), [p.lang])).find(x => fileOf(x) === f)
+    const next = (p.kind === 'cards' ? await loadCards(join(root, 'content'), [p.lang]) : await loadPages(join(root, 'content'), [p.lang], { publication: true })).find(x => fileOf(x) === f)
     const read2 = next && await read(next)
     if (!next || !read2) return await undo()
     const call = gateCall(checksFor(next, read2), { isNew: o.isNew, wasHeld: o.wasHeld, ...(old ? { before: new Set(unkit(p, [...o.oldChecks, ...carried(next, read2, old)])) } : {}) })
@@ -382,12 +446,13 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
     while (next < order.length) {
       const f = order[next++]!
       const p = byFile.get(f)!, old = head.pages.get(fitKey(p))
-      const isNew = !old, wasHeld = head.held.has(f) || held.has(f)
+      // Restoring the old translation cannot hide text exposed by metadata alone.
+      const isNew = !old || exposed.has(f), wasHeld = head.held.has(f) || held.has(f)
       // The old text's saved read, before this page's slot takes the new text's.
       const oldSaved = old && saved(old)
       try {
         // Harm the rules find needs no read to be decided on.
-        const ruled = !saved(p) && gateChecks(p).has('harm')
+        const ruled = !saved(p) && checksFor(p).has('harm')
         const entry = saved(p) ?? (ruled ? undefined : await read(p))
         if (!entry && !ruled) {
           unread(f, p, isNew || wasHeld)
@@ -395,7 +460,7 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
         }
         if (entry) state[fitKey(p)] = entry
         const nowChecks = checksFor(p, entry)
-        let call = gateCall(nowChecks, { isNew, wasHeld, ...(old ? { before: new Set(unkit(p, [...gateChecks(old, oldSaved), ...carried(p, entry, old)])) } : {}) })
+        let call = gateCall(nowChecks, { isNew, wasHeld, ...(old ? { before: new Set(unkit(p, [...checksFor(old, oldSaved, true), ...carried(p, entry, old)])) } : {}) })
         if (call.action === 'revert' && old) {
           // Worse than its old text's saved read, or the old text was never read: read the old text now, and compare with both.
           const fresh = await read(old)
@@ -406,13 +471,13 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
             unread(f, p, false)
             continue
           }
-          const oldChecks = [...(oldSaved ? checksFor(old, oldSaved) : []), ...checksFor(old, fresh)]
+          const oldChecks = [...(oldSaved ? checksFor(old, oldSaved, true) : []), ...checksFor(old, fresh, true)]
           const before = new Set(unkit(p, [...oldChecks, ...carried(p, entry, old)]))
           call = gateCall(nowChecks, { isNew, wasHeld, before })
           if (call.action === 'revert') {
             // What goes back if it does: the text as the cycle wrote it, before any mend.
             const worse = call.checks
-            thrown.set(f, { at: now().toISOString().slice(0, 19) + 'Z', checks: worse, findings: gateFindings(p, entry).filter(x => worse.includes(x.check)).map(({ check, quote, why }) => ({ check, quote, why })), text: JSON.parse(await readFile(join(root, f), 'utf8')) })
+            thrown.set(f, { at: now().toISOString().slice(0, 19) + 'Z', checks: worse, findings: findingsFor(p, entry).filter(x => worse.includes(x.check)).map(({ check, quote, why }) => ({ check, quote, why })), text: JSON.parse(await readFile(join(root, f), 'utf8')) })
             const fixed = entry && await mended(f, p, entry, worse, old, { isNew, wasHeld, oldChecks })
             if (fixed) { call = fixed; thrown.delete(f) }
             else {
@@ -431,12 +496,12 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
         // person for keeps it held, harm and a dose aside, which its read decides (#1718's third read: a guide held for a kit
         // and a dose's caution was let out on a read that found the kit alone).
         // Those reasons are all it is held for: `keep` would add back the harm and the dose this leaves to the read.
-        const rest = call.action === 'release' && listed(p) && gateChecks(p, entry).has('kit') ? waits.filter(c => c !== 'harm' && c !== 'dose') : []
+        const rest = call.action === 'release' && listed(p) && findingsFor(p, entry).some(finding => finding.check === 'kit') ? waits.filter(c => c !== 'harm' && c !== 'dose') : []
         if (rest.length) call = { action: 'hold', checks: rest }
         // A held dose goes to the editor only with the read finding it now (`mended`), and stays a reason until it's gone.
         else if (call.action === 'hold' && waits.some(c => c !== 'dose' || !call.checks.includes('dose'))) call = keep(call)
         else if (call.action === 'hold' && entry && (isNew || wasHeld)) {
-          const fixed = await mended(f, p, entry, call.checks, old, { isNew, wasHeld, oldChecks: old && oldSaved ? [...checksFor(old, oldSaved)] : [] })
+          const fixed = await mended(f, p, entry, call.checks, old, { isNew, wasHeld, oldChecks: old && oldSaved ? [...checksFor(old, oldSaved, true)] : [] })
           call = fixed ?? keep(call)
         }
         // Put back now, so the texts the run ends with are known; the rest once harm beside them is.
