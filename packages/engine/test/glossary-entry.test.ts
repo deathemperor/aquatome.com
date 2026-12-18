@@ -1341,6 +1341,10 @@ test('a fish named "page name (scientific name)" first and by its page\'s name a
   expect(ok.writes[0]).toContain('--- TRANG CỦA AQUATOME (tên trang | tên khoa học | tên khác) ---\nCá neon Việt Nam | Tanichthys micagemmae')
   expect(rules[0]).toContain('alone or followed by its scientific name in brackets; code checks each such pair, so don\'t note one.')
   expect(rules[0]).toContain('16. An animal or plant in PAGES is first named')
+  // A fish group a source names only in English is called as keepers call it (the Writing Lead, 22 Nov 2026), in the rule
+  // as in the writer's prompt: Nước đen lost two revises on "cá tetra", which the rule read as a made-up name.
+  expect(rules[0]).toContain('is called "cá" and that English name in the singular, in lower case, as keepers do')
+  expect(ok.writes[0]).toContain('("bettas, tetras, rasboras" là "cá betta, cá tetra, cá rasbora")')
   // A lone stop is read again alone, and those reads are told the pair too: settled, saved.
   const lone: string[] = []
   const settled = await run(await withNeons(), entry, reads(lone, 1))
@@ -1357,4 +1361,6 @@ test('a fish named "page name (scientific name)" first and by its page\'s name a
   expect((wrong.r as { notes: string[] }).notes).toContain('Rule 6: "Cá neon xanh (Tanichthys micagemmae)": the site\'s page for Tanichthys micagemmae is named "Cá neon Việt Nam": write "Cá neon Việt Nam (Tanichthys micagemmae)" at its first mention, then "Cá neon Việt Nam" alone.')
   // Its rewrite is told why.
   expect(wrong.writes[1]).toContain('the site\'s page for Tanichthys micagemmae is named "Cá neon Việt Nam"')
+  // A rewrite keeps the related list but for an id a note or the term's own lines name (Nước đen's "biotope").
+  expect(wrong.writes[1]).toContain('"related" giữ nguyên, trừ khi ghi chú hoặc "CHO MỤC NÀY" nêu một id cần thêm hay bỏ.')
 })
