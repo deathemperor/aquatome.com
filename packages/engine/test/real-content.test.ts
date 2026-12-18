@@ -2067,6 +2067,32 @@ test('no page lists a refused site\'s page in any language, and no kept research
   expect(proxied).toEqual([])
 }, slow(120_000))
 
+// 18 Dec 2026 (the chief of staff, after more of the fresh reader's batches): a chiller made by drilling a mini fridge, a
+// lamp's cord run into the wall, and a hang-on filter dunked whole then plugged in are gone. Three builds that never said
+// a word about their device's 220 V side (a pump in a food box, twice, and floodlights in a box) have the electrician line.
+const MAINS_LINE = 'nhờ thợ điện làm phần 220 V theo sơ đồ in trên máy, và rút phích trước khi thò tay vào nước.'
+test.each([
+  { file: 'youtube-n5s8Cu59-NM', says: ['Trang này không hướng dẫn tự làm chiller từ tủ lạnh.', 'đừng tự khoan vỏ hay tháo bộ phận của nó', 'Rút phích tủ ra, đừng dùng tủ đó nữa.', '<h3>Nối chiller vào bể</h3>'], never: /mũi khoan|khoan lỗ|luồn ống|tháo cửa|ngăn đá|ống tưới|keo bọt|tủ lạnh mini/iu, fixed: ['nameFixed', 'bodyFixed', 'faqFixed'] },
+  { file: 'youtube-fc2vp6Hvo2I', says: [MAINS_LINE], never: null, fixed: ['bodyFixed'] },
+  { file: 'youtube-K2U29-mR8a0', says: ['Đèn chạy điện 220 V thì', MAINS_LINE], never: null, fixed: ['bodyFixed'] },
+  { file: 'youtube-o9X1DEWskHE', says: ['Máy chạy điện 220 V thì', MAINS_LINE], never: null, fixed: ['bodyFixed'] },
+  { file: 'youtube-XX61L_oweGg', says: [MAINS_LINE, 'Rút phích đèn ra và nhờ thợ điện xem lại.'], never: /luồn vào tường|đi (?:gọn )?vào tường/iu, fixed: ['bodyFixed', 'faqFixed'] },
+  { file: 'youtube-hN27R9bp18M', says: ['Đừng ngâm hay nhúng cả lọc vào nước rồi cắm điện', 'đừng cắm lại, cho đến khi thợ điện đã kiểm tra'], never: /nhúng thẳng vào bể|vào một xô nước|ngâm lọc|thì ngâm vào nước/iu, fixed: ['bodyFixed', 'faqFixed'] },
+])('$file has no reader drill a fridge, run a cord into a wall or plug in a soaked filter', async ({ file, says, never, fixed }) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const t = JSON.parse(await readFile(join(root, 'content/guides', file, 'vi.json'), 'utf8')) as Translation
+  const said = [t.name, t.cover ?? '', t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a])].join('\n')
+  for (const x of says) expect(said).toContain(x)
+  if (never) expect(said).not.toMatch(never)
+  for (const mark of fixed) expect(t, mark).toHaveProperty(mark, true)
+  if (file !== 'youtube-n5s8Cu59-NM') return
+  // The three stock photos of its parts and its drill bit are off the page, and listed so the picture step leaves them off.
+  const e = JSON.parse(await readFile(join(root, 'content/guides', file, 'entity.json'), 'utf8')) as GuideEntity
+  expect((e.video?.figures ?? []).map(f => f.heading)).toEqual(['Nối chiller vào bể'])
+  const off = Object.values(JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>)
+  expect(off.filter(o => o.guides?.includes(file)).length).toBeGreaterThanOrEqual(3)
+})
+
 // Lines the engine's reader called a danger to the animals (a 70% water change the day before leaving, ammonia at 1 mg/L "not a
 // big matter", shrimp in with ammonia unread, a phone charger as a 12 V supply), mended by hand on 18 Dec 2026 in every
 // language that had them. A figure comes from the page's own source or table, or it is out.
