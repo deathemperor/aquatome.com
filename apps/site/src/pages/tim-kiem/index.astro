@@ -54,7 +54,12 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     const ranking = { metaWeights: { title: 5, aka: 5, description: 0, full_description: 0 } }
     const src = '/pagefind/pagefind.js'
     let pagefind: Promise<Search> | undefined
-    const load = () => (pagefind ??= import(/* @vite-ignore */ src).then(async (pf: Search) => { await pf.options({ excerptLength: 24, ranking, exactDiacritics: false }); return pf }))
+    // The list of the index's files, as it is now and as it was when the index was loaded. A deploy puts new files in place
+    // of the old, under other names, and Pagefind goes on asking for those it knew.
+    const files = () => fetch('/pagefind/pagefind-entry.json', { cache: 'no-cache' }).then(r => r.ok ? r.text() : Promise.reject(new Error(`${r.status}`)))
+    let known: Promise<string | undefined> | undefined
+    const load = () => (pagefind ??= (known = files().catch(() => undefined), import(/* @vite-ignore */ src)).then(async (pf: Search) => { await pf.options({ excerptLength: 24, ranking, exactDiacritics: false }); return pf }))
+    const replaced = async () => { try { return await files() !== await known } catch { return false } }
     // The pages found, held to the marks typed (scripts/search-marks.ts). Whether marks count is set for the whole search,
     // so it is asked again with them on, and one search waits for the last. A second Pagefind instance won't do: started
     // beside the first, its engine can replace the first one's, which then ranks without our weights (4 of 170 tries).
@@ -80,9 +85,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
       return found
     }
 
-    // Lets go of the index as it was loaded, in its turn, for the next search to ask which files there are now. A deploy puts
-    // new ones in place of the old, and Pagefind goes on asking for those it knew: each search failed until the page was
-    // loaded again.
+    // Lets go of the index as it was loaded, in its turn, for the next search to load it as it is now.
     const forget = () => { turn = turn.then(async () => { const was = pagefind; pagefind = undefined; await (await was)?.destroy() }).catch(() => {}) }
 
     const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
@@ -174,6 +177,9 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
           hits = []; list.replaceChildren(); more.hidden = true
           state(q, 'none')
         } else state(q, 'hits', hits.length)
+        // A file of pages gone is an error (below), but one of words Pagefind keeps to itself, and finds fewer pages or none.
+        // Asked once the answer is up: no search waits for it.
+        if (!again && await replaced() && me === run) { forget(); return search(raw, true) }
       } catch {
         if (me !== run) return
         forget()
@@ -190,8 +196,8 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     more.addEventListener('click', () => {
       if (more.disabled) return
       more.disabled = true
-      const from = list.childElementCount
-      show(from).then(() => (list.children[from] as HTMLElement | undefined)?.querySelector('a')?.focus()).catch(() => { forget(); return search(input.value, true) }).finally(() => { more.disabled = false })
+      const from = list.childElementCount, me = run
+      show(from).then(() => (list.children[from] as HTMLElement | undefined)?.querySelector('a')?.focus()).catch(() => { if (me === run) { forget(); return search(input.value, true) } }).finally(() => { more.disabled = false })
     })
 
     const q = new URLSearchParams(location.search).get('q') ?? ''
