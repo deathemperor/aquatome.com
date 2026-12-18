@@ -2026,8 +2026,8 @@ test.each([
 // the water its maker has it sit in, is safe only while a pump runs, so neither guide tells how to build one, shows the build
 // or lists its parts. A hanging lamp's bulb holder was sawn and sanded, and a light strip's cord lengthened to hang it.
 test.each([
-  { file: 'youtube-1pUtynNgoYc', says: ['Trang này không hướng dẫn tự làm sưởi ngoài bể. Cây sưởi thì dùng đúng như hãng chỉ dẫn.', 'kể cả clip trên trang này, thì cũng đừng làm theo', 'Rút phích cây sưởi ra, đừng dùng bộ đó nữa.'], never: /khoan|luồn|dán|keo|co nối|cút|nút bịt|<li>|<h3>|\d/iu, heater: true },
-  { file: 'youtube-AdOl8K9Ri4Q', says: ['cũng không hướng dẫn ghép sưởi vào lọc. Cây sưởi thì dùng đúng như hãng chỉ dẫn.', 'kể cả clip trên trang này, thì cũng đừng làm theo', 'Rút phích cây sưởi ra, đừng dùng phần sưởi đó nữa.', '<h3>Nước chạy trong bộ lọc theo thứ tự nào</h3>'], never: /ống sưởi|buồng sưởi|đoạn sưởi|lắp sưởi|gắn sưởi|khoan|luồn|keo|nút bịt/iu, heater: true },
+  { file: 'youtube-1pUtynNgoYc', says: ['Trang này không hướng dẫn tự làm sưởi ngoài bể. Cây sưởi thì dùng đúng như hãng chỉ dẫn.', 'kể cả clip trên trang này, thì cũng đừng làm theo', 'Rút phích cây sưởi ra, đừng dùng bộ đó nữa.'], never: /khoan|luồn|dán|keo|co nối|cút|nút bịt|<li>|<h3>|\d/iu, heater: [220, 280, 285] },
+  { file: 'youtube-AdOl8K9Ri4Q', says: ['cũng không hướng dẫn ghép sưởi vào lọc. Cây sưởi thì dùng đúng như hãng chỉ dẫn.', 'kể cả clip trên trang này, thì cũng đừng làm theo', 'Rút phích cây sưởi ra, đừng dùng phần sưởi đó nữa.', '<h3>Nước chạy trong bộ lọc theo thứ tự nào</h3>'], never: /ống sưởi|buồng sưởi|đoạn sưởi|lắp sưởi|gắn sưởi|khoan|luồn|keo|nút bịt/iu, heater: [76, 92, 112, 122, 136] },
   { file: 'youtube--kWRT3X_uPE', says: ['đừng cưa hay gọt đui đèn'], never: /cưa nhỏ|gọt đui khi cần|(?<!đừng )cưa |mài đui/u },
   { file: 'youtube-A-FCn_K1X5g', says: ['Buộc thêm dây treo để nó lơ lửng phía trên'], never: /Nối thêm dây/u },
 ])('$file has no reader enclose a mains heater or alter a lamp', async ({ file, says, never, heater }) => {
@@ -2036,16 +2036,17 @@ test.each([
   const said = [t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a])].join('\n')
   for (const x of says) expect(said).toContain(x)
   expect(said).not.toMatch(never)
-  expect(t.bodyFixed).toBe(true)
+  expect([t.bodyFixed, t.faqFixed]).toEqual([true, true])
   if (!heater) return
   expect(t.summary?.join('\n')).toContain('Cây sưởi thì dùng đúng như hãng chỉ dẫn.')
-  expect([t.nameFixed, t.faqFixed]).toEqual([true, true])
+  expect(t.nameFixed).toBe(true)
   expect(`${t.name}\n${t.cover}`).not.toMatch(/tự làm sưởi|ghép sưởi|giấu sưởi/iu)
-  // No still of the film on the page, and each one listed so the picture step leaves it off
+  // No still of the film on the page, and each one listed so the picture step leaves it off; no heater among its equipment
   const e = JSON.parse(await readFile(join(root, 'content/guides', file, 'entity.json'), 'utf8')) as GuideEntity
   expect((e.video?.figures ?? []).flatMap(f => f.moments ?? [])).toEqual([])
-  const off = Object.values(JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[]; seconds?: number[] }>)
-  expect(off.filter(o => o.guides?.includes(file)).length).toBeGreaterThanOrEqual(5)
+  expect((e.video?.gear ?? []).filter(g => g.category === 'suoi')).toEqual([])
+  const off = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[]; seconds?: number[] }>
+  for (const sec of heater) expect(off[`https://media.aquatome.com/video/${file.slice(8)}/at${sec}-hd.webp`], `${sec} s`).toMatchObject({ guides: [file], seconds: [sec] })
 })
 
 // The chief of staff, 16 Nov 2026: no email address in any file under content/, in any field, a page's text or a video's
