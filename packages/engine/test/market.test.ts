@@ -15,7 +15,7 @@ const remedies = REMEDIES.vi!
  * After that a rewrite can change a guide's words, and this test must not stop a cycle over it (RATCHETED's comment says
  * why): the command leaves the guides whose note needs those words, and says so (`a figure gone from its file`, below).
  */
-const TABLE_READ = '56fae8d6b34a1423'
+const TABLE_READ = 'e470d9a205b2ec06'
 
 test('every figure in the table is word for word in the file it cites, read whenever the table changes', async () => {
   const hash = createHash('sha256').update(JSON.stringify(remedies)).digest('hex').slice(0, 16)

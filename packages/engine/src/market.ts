@@ -168,7 +168,7 @@ export const REMEDIES: Partial<Record<Lang, Remedy[]>> = { vi: [
         words: ['1 muỗng canh muối cho 11 lít nước', 'trong 2 tuần'] },
     ],
     how: { guide: SPOON_GUIDE, quotes: [{ file: SALT_FILE, text: 'aquarium salt does not evaporate or get filtered out' }],
-      text: 'Muỗng canh ở đây là loại đong, 1 muỗng canh (khoảng 15 ml). Bạn đong muối cho cẩn thận vì rất dễ quá liều. Muối không bay hơi và lọc cũng không lọc nó ra được, nên bạn chỉ châm thêm muối khi thay nước, và chỉ châm đúng phần tương ứng với lượng nước thay.',
+      text: 'Bạn dùng muỗng đong, 1 muỗng canh (khoảng 15 ml), và đong cho cẩn thận vì rất dễ quá liều. Muối không bay hơi và lọc cũng không lọc nó ra được, nên bạn chỉ châm thêm muối khi thay nước, và chỉ châm đúng phần tương ứng với lượng nước thay.',
       words: ['1 muỗng canh (khoảng 15 ml)'] },
     risks: 'Muối không dùng được với phần lớn cây thủy sinh và ốc. Có loài cá da trơn rất nhạy với muối, còn cá da trơn nói chung và cá chạch có thể chịu kém hơn cá khác khi độ mặn thay đổi. Quá liều thì muối giết sạch mọi thứ trong bể.',
     carried: /\d muỗng (?:canh|cà phê) muối cho/i,
