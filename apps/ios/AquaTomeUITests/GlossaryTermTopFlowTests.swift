@@ -33,12 +33,13 @@ final class GlossaryTermTopFlowTests: XCTestCase {
       XCTAssertEqual(a.frame.minY, b.frame.minY, accuracy: 1, "the other photos not side by side")
       XCTAssertLessThan(a.frame.maxX, b.frame.minX, "the other photos overlap")
       XCTAssertLessThan(a.frame.width, photo.frame.width * 0.55, "an other photo wider than half the column")
-      // Their words, two lines each, no line taller than its font's: two captions side by side keep their lines level.
+      // Their words, two lines each, level side by side. iOS sets them 30 points high together (2.3 of the font's own
+      // lines); with a space of the body's size between a photo's words and its credit they were 39 (18 Dec).
       let line = UIFont.preferredFont(forTextStyle: .caption2, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)).lineHeight
       for (p, words) in [(a, "Nền cát mịn"), (b, "Sỏi trải")] {
         let caption = p.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch
         XCTAssertTrue(caption.exists, "no words under an other photo")
-        XCTAssertLessThanOrEqual(caption.frame.height, line * 2 + 2, "a line of \(words)'s words taller than its font's")
+        XCTAssertLessThan(caption.frame.height, line * 2.5, "a line of \(words)'s words taller than the others'")
       }
 
       // Its meaning after the photos, its material's link after the meaning, then the chips.
