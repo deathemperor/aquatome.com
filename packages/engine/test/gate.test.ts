@@ -166,6 +166,18 @@ test.each(['deleting', 'renaming'])('the gate reads a section exposed by %s the 
   expect((await readJson(root, `${dir}/vi.json`)).held?.checks).toEqual([])
 })
 
+test('a page names the texts it leaves off, where a heading is given to another source', async () => {
+  const root = await repo(), dir = 'content/species/paracheirodon-innesi'
+  const part = (source: string) => ({ key: 'waterConditions', source, sourceUrl: 'https://example.org/1', html: '<p>Water.</p>' })
+  await edit(root, 'content/sources.json', x => { x.glaser = { ...x.youtube as object, ...x.glaser as object, publish: true, permission: (x.youtube as { permission: string }).permission } })
+  await edit(root, `${dir}/entity.json`, e => { e.sections = [part('glaser'), part('youtube')] })
+  await edit(root, `${dir}/vi.json`, t => { t.sections = { 'waterConditions:glaser': '<p>Nước mềm.</p>', 'waterConditions:youtube': '<p>Nước cứng.</p>' } })
+  const off = async () => (await loadPages(join(root, 'content'), ['vi'])).find(x => x.id === 'paracheirodon-innesi')!.offPage
+  expect(await off()).toBeUndefined()
+  await writeFile(join(root, 'content/one-voice.json'), JSON.stringify({ 'paracheirodon-innesi': { waterConditions: 'glaser' } }))
+  expect(await off()).toEqual(['sections.waterConditions:youtube'])
+})
+
 // Hemigrammus rubrostriatus, 17 Nov 2026: its source read again, the new Vietnamese refused ("Lô cá này nhập từ Venezuela"),
 // the old one put back under parts the page no longer had. It answered with no text for a month.
 test('a page whose new read is refused still shows its old text, and shows the new one alone once it passes', async () => {

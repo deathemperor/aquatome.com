@@ -260,6 +260,19 @@ export function figuresOffCard(card: Card, source: string, html: string): { fiel
   })
 }
 
+/**
+ * How far past either end of the card's water a block's may reach before its note says so, though the two overlap: a
+ * keeper who follows "18–28 °C" warms a fish the card keeps at 18–24. A narrower range inside the card's is advice and
+ * says nothing (the owner's report of 10 Nov, one page with two waters).
+ */
+const OUTSIDE: Partial<Record<DataCardField, number>> = { tempC: 2, ph: 0.5 }
+export const reachesOutside = (field: DataCardField, own: Figure, card: Figure) => {
+  const least = OUTSIDE[field]
+  if (least === undefined) return false
+  const [a, c] = [own, card].map(v => (isRange(v) ? v : { min: v, max: v })) as [Range, Range]
+  return Math.max(c.min - a.min, a.max - c.max) >= least - 1e-9
+}
+
 /** A volume in any of the languages ("8 lít", "54 L", "38 liter", "40 ลิตร"), not a rate ("300 lít/giờ", "lít mỗi giờ"). */
 const LITRES = new RegExp(String.raw`${NOT_SIDE}${NUM}(?:${TO}${NUM})?\s*(?:ลิตร|(?:lít|liter|litres?|liters?|l)(?![\p{L}/]))(?!\s*(?:\/|mỗi|per|tiap|ต่อ))`, 'giu')
 /** "1.000 lít" and "1,000 L" are a thousand litres: no tank is one litre to three decimals. */

@@ -60,6 +60,8 @@ export type Page = {
   origin?: { source: string; url: string }
   /** The channels whose videos the page is written from: a video guide's, a product's reviews'. */
   credited?: string[]
+  /** Fish: its texts that stay in the file but off the page, as `fields` names them (@aq/schema oneVoice). */
+  offPage?: string[]
   /** Products: whether AquaTome controls it (@aq/schema controlOf). */
   control?: boolean
 }
@@ -154,6 +156,12 @@ export const reviewLines = (t: Pick<Translation, 'reviews' | 'tested'>) => [
   ...(t.tested ?? []).map((x, i) => ({ field: `tested.${i}`, text: x.text })),
 ]
 
+/** The texts a heading given to another source (content/one-voice.json) leaves off the page: in the file, under no shown section. */
+const offPage = (s: Content['species'][number]) => {
+  const shown = new Set(s.sections.map(x => `${x.key}:${x.source}`)), off = Object.keys(s.t.sections).filter(k => !shown.has(k)).map(k => `sections.${k}`)
+  return off.length ? { offPage: off } : {}
+}
+
 /** Every published page in a language, from the content a public build reads (loadAll), in a stable order. */
 export function pagesOf(lang: Lang, c: Content, publication = false): Page[] {
   const base = (kind: SitePageKind, id: string, slug: string, title: string) => ({ lang, kind, id, title, path: pagePath(lang, kind, slug) })
@@ -163,7 +171,7 @@ export function pagesOf(lang: Lang, c: Content, publication = false): Page[] {
     ...c.species.map(s => ({
       ...base('species', s.id, s.t.slug, s.t.name), ...textOf(s.t, s.t.sections), ...(s.t.nameFixed ? { nameFixed: true } : {}),
       captions: captionsOf([...s.photos, ...(c.galleries[s.id] ?? [])]), own: s.photos.map(x => x.url), gallery: (c.galleries[s.id] ?? []).map(x => x.url), sci: s.scientificName, latinNames: latin(s.t.altNames), card: card(s.dataCard),
-      family: s.family, ...(s.lNumber ? { lNumber: s.lNumber } : {}),
+      family: s.family, ...(s.lNumber ? { lNumber: s.lNumber } : {}), ...offPage(s),
       en: Object.fromEntries(s.sections.map(x => [`sections.${x.key}:${x.source}`, x.html])),
       ...(publication ? { publicFields: publicSpeciesFields(lang, s) } : {}),
     })),

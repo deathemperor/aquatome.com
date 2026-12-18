@@ -1,4 +1,4 @@
-import { dropCardRepeats, dropLowCo2, dropOffItems, figuresOffCard, linkTerms, litresOffCard, tankLengthFor, type Content, type DataCardField, type PlantEntity, type Range, type Section, type SourceId, type SpeciesEntity, type SpeciesRange, type Translation } from '@aq/schema'
+import { dropCardRepeats, dropLowCo2, dropOffItems, figuresOffCard, linkTerms, litresOffCard, reachesOutside, tankLengthFor, type Content, type DataCardField, type PlantEntity, type Range, type Section, type SourceId, type SpeciesEntity, type SpeciesRange, type Translation } from '@aq/schema'
 import { gapMatters } from './card-rows'
 import { citeGroup, citeMark, withCite } from './cite'
 import type { Figure } from './figures'
@@ -14,21 +14,8 @@ export const OFF_LABELS: Partial<Record<DataCardField, string>> = { tempC: 'nhi�
 const TANK_KEYS = new Set(['quickFacts', 'aquariumSize'])
 
 /**
- * How far past either end of the card's water a block's may reach before its note says so, though the two overlap: a
- * keeper who follows "18–28 °C" warms a fish the card keeps at 18–24. A narrower range inside the card's is advice and
- * says nothing (the owner's report of 10 Nov, one page with two waters).
- */
-const OUTSIDE: Partial<Record<DataCardField, number>> = { tempC: 2, ph: 0.5 }
-const reachesOutside = (field: DataCardField, own: Range | number, card: Range | number) => {
-  const least = OUTSIDE[field]
-  if (least === undefined) return false
-  const [a, c] = [own, card].map(v => (isRange(v) ? v : { min: v, max: v })) as [Range, Range]
-  return Math.max(c.min - a.min, a.max - c.max) >= least - 1e-9
-}
-
-/**
  * What a block's note gives: the card's figure for each field where the block's own is as far from it as the card's dot
- * asks (gapMatters), or its water reaches well outside the card's (OUTSIDE). Nearer than that the sources only round
+ * asks (gapMatters), or its water reaches well outside the card's (reachesOutside). Nearer than that the sources only round
  * differently, and each one's figure is a tap away under the card. A tank in litres is read as the ready-made tank that
  * holds it, so it's measured against the card's length.
  */
