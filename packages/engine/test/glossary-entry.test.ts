@@ -1341,6 +1341,19 @@ test('a fish named "page name (scientific name)" first and by its page\'s name a
   expect(ok.writes[0]).toContain('--- TRANG CỦA AQUATOME (tên trang | tên khoa học | tên khác) ---\nCá neon Việt Nam | Tanichthys micagemmae')
   expect(rules[0]).toContain('alone or followed by its scientific name in brackets exactly as its line writes it: don\'t note that pair. Any other name in brackets after it')
   expect(rules[0]).toContain('16. An animal or plant in PAGES is first named')
+  // A fish group a source names only in English is called as keepers call it (the Writing Lead, 22 Nov 2026), in the rule
+  // as in the writer's prompt: Nước đen lost two revises on "cá tetra", which the rule read as a made-up name.
+  // By keepers' own name, not "cá" before any English word ("cá catfish"), and neither calls for a group with a page or one
+  // species (the outside read of #1963, 18 Dec 2026: "cá họ chép" and "cichlid" stand in Tên đồng nghĩa today).
+  expect(rules[0]).toContain('is called as Vietnamese keepers name the group, in lower case ("cá betta, cá tetra và cá rasbora" for "bettas, tetras, rasboras", "cá da trơn" for "catfish", "cá họ chép" for "cyprinids", "cá lau kiếng" or "cá tỳ bà" for "plecos", "cichlid" or "cá cichlid" for "cichlids")')
+  expect(ok.writes[0]).toContain('không có trang trong danh sách mà dữ kiện chỉ gọi bằng tên tiếng Anh, không có tên khoa học: gọi bằng tên người chơi Việt gọi nhóm đó, chữ thường ("bettas, tetras, rasboras" là "cá betta, cá tetra, cá rasbora"; "catfish" là "cá da trơn"; "cyprinids" là "cá họ chép"; "plecos" là "cá lau kiếng" hoặc "cá tỳ bà"; "cichlids" là "cichlid" hoặc "cá cichlid")')
+  // Neither still names "plecos" as a group only its scientific name may call, and the style's list of keepers' names, in the
+  // same prompt, doesn't rule over this one ("cá chuột" for Corydoras, "cá xiêm" for betta).
+  expect(rules[0]).toContain('or a group of them (a genus, "plecos (Loricariidae)"), is called by anything but its scientific name as the FACTS write it')
+  expect(ok.writes[0]).toContain('(một chi, "plecos (Loricariidae)"), thì viết tên khoa học đúng như dữ kiện ghi; dữ kiện không có tên khoa học thì không nhắc tới con đó')
+  expect(ok.writes[0]).toContain('Danh sách "Tên người chơi Việt gọi" ở phần văn phong bên dưới chỉ dùng cho nhóm cá như vậy, và "bettas" ở đó vẫn là "cá betta"')
+  // A sentence the term's own lines order is settled: Nước đen's orders "cá betta", and two of its other facts write "Betta".
+  expect(rules[0]).toContain('Nor note a name in a sentence THIS TERM orders word for word.')
   // A lone stop is read again alone, and those reads are told the pair too: settled, saved.
   const lone: string[] = []
   const settled = await run(await withNeons(), entry, reads(lone, 1))
@@ -1357,4 +1370,15 @@ test('a fish named "page name (scientific name)" first and by its page\'s name a
   expect((wrong.r as { notes: string[] }).notes).toContain('Rule 6: "Cá neon xanh (Tanichthys micagemmae)": the site\'s page for Tanichthys micagemmae is named "Cá neon Việt Nam": write "Cá neon Việt Nam (Tanichthys micagemmae)" at its first mention, then "Cá neon Việt Nam" alone.')
   // Its rewrite is told why.
   expect(wrong.writes[1]).toContain('the site\'s page for Tanichthys micagemmae is named "Cá neon Việt Nam"')
+  // A rewrite keeps the related list but for an id a note or the term's own lines name (Nước đen's "biotope").
+  expect(wrong.writes[1]).toContain('"related" giữ nguyên, trừ khi ghi chú hoặc "CHO MỤC NÀY" nêu một id cần thêm hay bỏ.')
+  // And a full list of six takes it: the save cut a seventh id unseen (the outside read of #1963, 18 Dec 2026).
+  const full = await withNeons()
+  const seven = ['tanin', 'nuoc-mem', 'la-bang', 'la-kho', 'luu-vuc', 'nen-cat', 'biotope']
+  for (const id of seven) {
+    await mkdir(join(full, 'content/glossary', id), { recursive: true })
+    await writeFile(join(full, 'content/glossary', id, 'entity.json'), JSON.stringify({ id, en: id }))
+    await writeFile(join(full, 'content/glossary', id, 'vi.json'), JSON.stringify({ slug: id, name: id, altNames: [], sections: {}, quality: { score: 0.9, indexable: true } }))
+  }
+  expect((await run(full, { ...entry, related: seven }, reads([], 0))).r).toMatchObject({ id: 'lua', related: seven })
 })
