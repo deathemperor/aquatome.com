@@ -932,7 +932,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/fisharchive/geophagus-brasiliensis-wild-2/",
-      "html": "<p>G. brasiliensis is completely undemanding regarding water parameters. In the wild, they are even occasionally found in brackish water. The species tolerates low water temperatures. Room temperature is sufficient for maintenance; for breeding, you can raise the temperature to 24–26°C.</p>"
+      "html": "<p>G. brasiliensis is completely undemanding regarding water parameters. In the wild, they are even occasionally found in brackish water. The species tolerates low water temperatures. For breeding, keep the temperature at 24–26°C.</p>",
+      "fixed": true
     },
     {
       "key": "waterConditions",
