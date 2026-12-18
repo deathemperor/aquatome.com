@@ -93,6 +93,7 @@ import { namedOn, namedOrder, passesHead } from './photo-named'
  *   and every language (the whole section when a translation's blocks don't match the English's). A page about one
  *   variety (engine-state/_variety-pages.json) leaves a species page, with its source's card figures and photos, unless
  *   it is all the page has; its summary waits to be written again
+ * - a heading given to one source (content/one-voice.json) that source has no part under any more: the line goes
  * - a species' tank search: the card's minimum tank as shops sell it ("bể cá 60cm", @aq/schema tankSearch), never a
  *   smaller or mini tank the model named ("bể cá mini 20cm" for a betta whose card says 45 cm). A page with no tank row,
  *   or a card with no minimum tank, is left as it is
@@ -205,6 +206,8 @@ export type SweepReport = {
   dealerOnly: string[]
   /** Pages about one variety taken off a species page, `id: url`; `kept` when it is all the page has. */
   varieties: string[]
+  /** Headings given to one source (content/one-voice.json) whose source has no part there any more: the line goes, `id: heading (source)`. */
+  voices: string[]
   titles: string[]
   /** Fish cards whose school size was set to Seriously Fish's, never below another source's on the page (traits.ts cardSchool): ids. */
   schools: string[]
@@ -576,7 +579,7 @@ export async function sweep(root: string, o: { llm?: Llm; titles?: number; retit
   if (!Number.isInteger(cap) || cap < 0) throw new Error(`sweep: the photo cap is a whole number, 0 or more, not ${cap}`)
   const content = join(root, 'content')
   const sources = await readPhotoSources(content)
-  const report: SweepReport = { files: [], text: {}, photos: [], rejected: 0, again: [], held: [], secondLook: [], agreed: [], unlisted: [], putBack: [], putBackOff: [], putBackUnread: [], waitingBack: [], waitingOdd: [], unwell: [], heads: [], named: [], noAnimal: [], refused: [], refusedSources: [], refusedHeld: [], refusedPicked: [], pickOverOrder: [], albums: [], albumKeptOut: [], ownKeptOut: [], nonCommercial: [], videos: [], card: [], summaries: [], tanks: [], shop: [], dealer: [], dealerOnly: [], varieties: [], titles: [], schools: [], names: [], mentions: [], links: [], unmatched: [], unplaced: [], folds: [], stopped: '' }
+  const report: SweepReport = { files: [], text: {}, photos: [], rejected: 0, again: [], held: [], secondLook: [], agreed: [], unlisted: [], putBack: [], putBackOff: [], putBackUnread: [], waitingBack: [], waitingOdd: [], unwell: [], heads: [], named: [], noAnimal: [], refused: [], refusedSources: [], refusedHeld: [], refusedPicked: [], pickOverOrder: [], albums: [], albumKeptOut: [], ownKeptOut: [], nonCommercial: [], videos: [], card: [], summaries: [], tanks: [], shop: [], dealer: [], dealerOnly: [], varieties: [], voices: [], titles: [], schools: [], names: [], mentions: [], links: [], unmatched: [], unplaced: [], folds: [], stopped: '' }
   const changed = (f: string) => { if (!report.files.includes(f)) report.files.push(f) }
   // A photo off at its first verdict that the second look cleared, back where it was, before anything reads a page: what
   // the pass does after acts on it as on any photo (last-photo.ts putBackCleared).
@@ -1452,6 +1455,26 @@ export async function sweep(root: string, o: { llm?: Llm; titles?: number; retit
       changed(`species/${id}/${lang}.json`)
       ;(report.text['sf-count'] ??= []).push(`species/${id}/${lang}`)
     }
+  }
+
+  // A heading one-voice.json gives to one source, once that source's part is off the page (a newer read of the source, a cut
+  // to a stub, a page folded into another): the page shows the parts it has, and the line goes, or the test that holds
+  // each line to its source would stop every cycle after. A heading no source speaks under (`false`) keeps its line.
+  const voiceFile = join(content, 'one-voice.json')
+  const voiceRaw = await readFile(voiceFile, 'utf8').catch(() => null)
+  if (voiceRaw) {
+    const voices = JSON.parse(voiceRaw) as Record<string, Record<string, string | false>>
+    for (const [id, keep] of Object.entries(voices)) {
+      const read = async (f: string) => JSON.parse(await readFile(join(content, 'species', id, f), 'utf8').catch(() => '{}'))
+      const e = await read('entity.json') as { sections?: { key: string; source: string }[] }, t = await read('vi.json') as { sections?: Record<string, string> }
+      for (const [key, source] of Object.entries(keep)) {
+        if (source === false || (e.sections?.some(x => x.key === key && x.source === source) && t.sections?.[`${key}:${source}`])) continue
+        delete keep[key]
+        report.voices.push(`${id}: ${key} (${source})`)
+      }
+      if (!Object.keys(keep).length) delete voices[id]
+    }
+    if (report.voices.length) { await write(voiceFile, voiceRaw, voices); changed('one-voice.json') }
   }
 
   // Every approved fish summary against its card as the build shows it (after the figures hidden above): one that states a

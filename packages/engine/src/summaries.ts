@@ -77,8 +77,17 @@ async function pageWhenWritten(contentRoot: string, s: { id: string; generatedAt
   } catch { return undefined }
 }
 
+/**
+ * A page's text as readers see it, part by part. A part that stays in the file but off the page (one-voice.json gives its
+ * heading to another source) is no more read here than there: its figures are the ones the page was made to stop giving.
+ */
+const shownParts = (s: Localized<SpeciesEntity>) => {
+  const on = new Set(s.sections.map(x => `${x.key}:${x.source}`))
+  return Object.entries(s.t.sections).filter(([k]) => on.has(k))
+}
+
 export function profile(s: Localized<SpeciesEntity>): string {
-  const sections = Object.entries(s.t.sections).map(([k, html]) => `## ${k.split(':')[0]}\n${text(html)}`).join('\n\n')
+  const sections = shownParts(s).map(([k, html]) => `## ${k.split(':')[0]}\n${text(html)}`).join('\n\n')
   return `# ${s.t.name} (${s.scientificName})\n\n${sections}`.slice(0, 24_000)
 }
 
@@ -99,7 +108,7 @@ export function cardBlock(card: Card): string {
 
 /** What a page says, for checking numbers: its text without the reference lists (years and page numbers). */
 export const pageText = (s: Localized<SpeciesEntity>) =>
-  [s.t.name, s.scientificName, ...s.t.altNames, s.lNumber ?? '', ...Object.entries(s.t.sections).filter(([k]) => !k.startsWith('references')).map(([, html]) => text(html))].join('\n')
+  [s.t.name, s.scientificName, ...s.t.altNames, s.lNumber ?? '', ...shownParts(s).filter(([k]) => !k.startsWith('references')).map(([, html]) => text(html))].join('\n')
 
 const NUM = /\d+(?:[.,]\d+)*/g
 const same = (a: number, b: number) => Math.abs(a - b) < 1e-9
