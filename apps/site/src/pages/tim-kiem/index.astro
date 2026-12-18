@@ -29,7 +29,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
 
     // Pagefind's browser API (built into /pagefind/ after `astro build`), the parts used here.
     type Doc = { url: string; excerpt: string; content: string; locations: number[]; meta: Record<string, string | undefined> }
-    type Hit = { id: string; data: () => Promise<Doc> }
+    type Hit = { id: string; score: number; data: () => Promise<Doc> }
     type Search = { options: (o: object) => Promise<void>; search: (q: string) => Promise<{ results: Hit[] }> }
     type Pagefind = Search & { createInstance: (o?: object) => Search }
 
@@ -47,21 +47,22 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     // description is only shown, never ranked: every species description ends in the same sentence ("Cách nuôi, thức
     // ăn…"), which would lift every species for "thức ăn".
     const ranking = { metaWeights: { title: 5, aka: 5, description: 0, full_description: 0 } }
-    let pagefind: Promise<Pagefind> | undefined
-    const load = () => (pagefind ??= (async () => {
-      const src = '/pagefind/pagefind.js'
-      const pf = (await import(/* @vite-ignore */ src)) as Pagefind
-      await pf.options({ excerptLength: 24, ranking })
-      return pf
-    })())
+    const src = '/pagefind/pagefind.js'
+    const lib = () => import(/* @vite-ignore */ src) as Promise<Pagefind>
+    let pagefind: Promise<Search> | undefined
+    const load = () => (pagefind ??= lib().then(async pf => { await pf.options({ excerptLength: 24, ranking }); return pf }))
     // Words typed with their tone, found written so (scripts/search-marks.ts): a search of its own, as the setting is the
-    // whole search's. Asked only for such words.
+    // whole search's, started beside the other and asked only for such words. If it can't be had, the marks are let go.
     let exact: Promise<Search> | undefined
-    const loadExact = () => (exact ??= load().then(async pf => {
-      const x = pf.createInstance()
-      await x.options({ exactDiacritics: true, ranking })
-      return x
-    }))
+    const loadExact = () => (exact ??= lib().then(async pf => { const x = pf.createInstance(); await x.options({ exactDiacritics: true, ranking }); return x }))
+    const findMarked = async (q: string): Promise<Hit[][]> => {
+      const asked = markedQueries(q)
+      if (!asked.length) return []
+      try {
+        const x = await loadExact()
+        return (await Promise.all(asked.map(m => x.search(m)))).map(r => r.results)
+      } catch { exact = undefined; return [] }
+    }
 
     const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
     const words = (s: string) => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
@@ -152,12 +153,11 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
       if (!q) { hits = []; list.replaceChildren(); more.hidden = true; state(q, 'idle'); return }
       try {
         if (!list.childElementCount) state(q, 'busy')
-        const pf = await load()
-        const [r, ...marked] = await Promise.all([pf.search(q), ...markedQueries(q).map(async m => (await loadExact()).search(m))])
+        const [r, marked] = await Promise.all([load().then(pf => pf.search(q)), findMarked(q)])
         if (me !== run) return
-        const results = marked.length ? keepMarked(q, r!.results, marked.map(x => x.results)) : r!.results
+        const results = keepMarked(q, r.results, marked)
         // Each result's data read once; of the best ones, the pages named what was searched for go first (namedFirst).
-        const once: Hit[] = results.map(h => { let p: Promise<Doc> | undefined; return { id: h.id, data: () => (p ??= h.data()) } })
+        const once: Hit[] = results.map(h => { let p: Promise<Doc> | undefined; return { ...h, data: () => (p ??= h.data()) } })
         const best = await Promise.all(once.slice(0, NAMED_WINDOW).map(async h => ({ h, meta: (await h.data()).meta })))
         if (me !== run) return
         hits = [...namedFirst(q, best).map(x => x.h), ...once.slice(NAMED_WINDOW)]
@@ -171,7 +171,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
           state(q, 'none')
         } else state(q, 'hits', hits.length)
       } catch {
-        pagefind = exact = undefined // try again on the next search
+        pagefind = undefined // try again on the next search
         if (me === run) state(q, 'error')
       }
     }

@@ -8,38 +8,46 @@
  */
 
 /** Sắc, huyền, hỏi, ngã, nặng as combining marks. */
-const TONE = /[\u0301\u0300\u0309\u0303\u0323]/u
+const TONES = '\u0301\u0300\u0309\u0303\u0323'
+const TONE = new RegExp(`[${TONES}]`)
+/** A word ending in oa, oe or uy, with its tone on either vowel or none. */
+const TWO_PLACES = new RegExp(`^(.*)([ou])([${TONES}]?)([aey])([${TONES}]?)$`, 'i')
 
 /** The word with its tone on the other vowel, where Vietnamese is written both ways: "thuỷ" for "thủy", "hoà" for "hòa". */
 function otherPlacement(word: string): string | undefined {
-  const d = word.normalize('NFD'), tone = d.match(TONE)![0]
-  // oa, oe and uy at the word's end; the u of "quý" belongs to its q, and its tone has one place.
-  const m = /^(.*)(o|u)(a|e|y)$/iu.exec(d.replace(tone, ''))
-  if (!m || /q$/iu.test(m[1]!) || (m[2]!.toLowerCase() === 'u') !== (m[3]!.toLowerCase() === 'y')) return undefined
-  const [, head, a, b] = m
-  const first = `${head}${a}${tone}${b}`
-  return (d === first ? `${head}${a}${b}${tone}` : first).normalize('NFC')
+  const [, head = '', a = '', onA, b = '', onB] = TWO_PLACES.exec(word.normalize('NFD')) ?? []
+  // One tone, on one of the two; the u of "quý" belongs to its q, and its tone has one place.
+  if (!onA === !onB || /q$/i.test(head) || /u/i.test(a) !== /y/i.test(b)) return undefined
+  return `${head}${a}${onB}${b}${onA}`.normalize('NFC')
 }
 
-const wordsOf = (s: string) => s.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
+/** The words as Pagefind cuts them: at spaces, anything between that isn't a letter or a digit let go ("vi-rút": "virút"). */
+const wordsOf = (s: string) => s.split(/\s+/).map(w => w.replace(/[^\p{L}\p{M}\p{N}]/gu, '')).filter(Boolean)
 const toned = (w: string) => TONE.test(w.normalize('NFD'))
 
-/** What to ask the exact-marks search: the toned words as typed, then with each tone on the other vowel where it has one. */
+/**
+ * What to ask the exact-marks search: the toned words as typed, then with each tone on the other vowel where it has one,
+ * every mix of them, as a page has its own ("hoà" typed beside "thủy"): for the first three such words, so eight at most.
+ */
 export function markedQueries(query: string): string[] {
   const ws = wordsOf(query).filter(toned).map(w => w.normalize('NFC'))
-  if (!ws.length) return []
-  const other = ws.map(w => otherPlacement(w) ?? w)
-  return other.join(' ') === ws.join(' ') ? [ws.join(' ')] : [ws.join(' '), other.join(' ')]
+  let qs = ws.length ? [[] as string[]] : []
+  for (const w of ws) {
+    const other = qs.length < 8 ? otherPlacement(w) : undefined
+    qs = [w, ...(other ? [other] : [])].flatMap(x => qs.map(q => [...q, x]))
+  }
+  return qs.map(q => q.join(' '))
 }
 
+type Found = { id: string; score: number }
 /**
  * The normal search's results held to the marks typed: those the exact-marks searches (markedQueries) found too. In the
- * exact search's order when every word typed has its tone, as it ranks by those words alone; else in the normal order,
- * which weighs every word. None left: the normal results, the marks let go.
+ * exact searches' order, the best first whichever spelling found it, when every word typed has its tone, as they rank by
+ * those words alone; else in the normal order, which weighs every word. None left: the normal results, the marks let go.
  */
-export function keepMarked<T extends { id: string }>(query: string, normal: T[], exact: { id: string }[][]): T[] {
+export function keepMarked<T extends { id: string }>(query: string, normal: T[], exact: Found[][]): T[] {
   const place = new Map<string, number>()
-  for (const r of exact.flat()) if (!place.has(r.id)) place.set(r.id, place.size)
+  for (const r of exact.flat().sort((a, b) => b.score - a.score)) if (!place.has(r.id)) place.set(r.id, place.size)
   const kept = normal.filter(r => place.has(r.id))
   if (!kept.length) return normal
   return wordsOf(query).every(toned) ? kept.sort((a, b) => place.get(a.id)! - place.get(b.id)!) : kept

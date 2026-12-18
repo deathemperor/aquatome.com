@@ -82,12 +82,33 @@ test('a word typed with its marks finds the pages written so; typed without, eve
   const marked = await total()
   for (const h of hits) {
     const html = await (await page.request.get(h.href)).text()
-    const main = html.slice(html.indexOf('<main'), html.lastIndexOf('</main>')).normalize('NFC').toLowerCase()
+    // What the search reads of a page: its text, and its description.
+    const main = `${html.match(/<meta name="description"[^>]*>/)?.[0]} ${html.slice(html.indexOf('<main'), html.lastIndexOf('</main>'))}`.normalize('NFC').toLowerCase()
     expect(main, `${h.href} has "${word}" as typed`).toMatch(new RegExp(`(?<![\\p{L}\\p{M}])${word}`, 'u'))
   }
+  // A snakehead's page has a filter among its shop links: what comes first says more than what is listed.
+  if (LIVE) expect(hits[0]!.title.normalize('NFC').toLowerCase(), 'the first result for "lọc"').toContain(word)
   await siteSearch(page, `/tim-kiem/?q=${fold(word)}`, 1)
   expect(await total(), `pages with "${fold(word)}" in any marks`).toBeGreaterThan(marked)
   expect(errors).toEqual([])
+})
+
+test('a word two ways of writing share finds the same pages: "thuỷ" and "thủy"; and "cá dĩa", as the South writes it, the discus', async ({ page, errors }) => {
+  const thuy = await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent('thủy sinh')}`, 1)
+  expect(thuy.length).toBeGreaterThan(0)
+  expect(await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent('thuỷ sinh')}`, 1)).toEqual(thuy)
+  expect((await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent('cá dĩa')}`, 1)).map(h => h.href)).toContain('/ca/ca-dia/')
+  expect(errors).toEqual([])
+})
+
+test('the search for words as typed can\'t start: the results come as before, marks let go', async ({ page }) => {
+  const result = { url: '/ca/ca-dia/', content: '', locations: [], excerpt: 'Cá đĩa', meta: { title: 'Cá đĩa' } }
+  await page.route('**/pagefind/pagefind.js', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: `export const options = async () => {}; export const search = async () => ({results: [{id: 'hit', data: async () => (${JSON.stringify(result)})}]}); export const createInstance = () => { throw new Error('no second search') };`,
+  }))
+  await page.goto(`/tim-kiem/?q=${encodeURIComponent('cá đĩa')}`)
+  await expect(page.locator('[data-hits] li a')).toHaveAttribute('href', '/ca/ca-dia/')
 })
 
 test('a site search by scientific name finds the species first', async ({ page }) => {
