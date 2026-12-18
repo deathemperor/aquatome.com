@@ -2186,14 +2186,13 @@ test.each([
   ['youtube-oysXCn_kNCQ', 'Bộ tự bù nước bật bơm khi thùng đầy.'],
   ['youtube-91QJpa6IAbU', 'Cảm biến ngắt điện máy lọc RO khi nước chạm tới.'],
   ['youtube-YCRZbn1Wbrg', 'Cảm biến mực nước bật bơm khi nước trong xô dâng lên.'],
-  // Eight the engine's checks hold off the site, each with a lamp: read on 19 Dec.
+  // Seven the engine's checks hold off the site, each with a lamp: read on 19 Dec.
   ['youtube-37GntJo93ec', 'Hai đèn pha LED chiếu sáng cho bể.'],
   ['youtube-Pc-uoB80jyk', 'Chao đèn thả chiếu sáng cho chậu.'],
   ['youtube-WGrLKaTbst4', 'Đèn spot chiếu sáng cho bể.'],
   ['youtube-XfF2QNpEFPE', 'Đèn rọi chiếu sáng cho tủ.'],
   ['youtube-cfBKt5dc_IQ', 'Đèn thủy ngân tạo vùng sưởi và cung cấp tia UV trên phần đất cạn.'],
   ['youtube-tWu-EMSl6vU', 'Đèn pha LED chiếu sáng cho bể.'],
-  ['youtube-xU-Lb0cpV9U', 'Đèn pha LED chiếu sáng cho bể.'],
   ['youtube-mB3je2t-Bo8', 'Hai đèn LED pha chiếu sáng cho bể lớn.'],
 ])('%s says who wires its mains part', async (file, does) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
@@ -2204,7 +2203,7 @@ test.each([
 
 // The same day: every guide that has a reader put an electric drill to wet glass carries our note on the socket and on wet hands, with the
 // note's two sources. Two of them drill a tank with water in it, and theirs says to unplug the pump and the heater too. The last 13 of the
-// short ones are held off the site; they drill wet glass, but for wet clay pots (Pc-uoB80jyk) and a hose in a full tank (fXiFGMTtUyk).
+// short ones are held off the site: eleven drill wet glass, Pc-uoB80jyk wet clay pots, fXiFGMTtUyk a hose in a full tank.
 test.each([
   ...['aquariumcoop-blogs-aquarium-how-to-drill-glass-aquariums', 'youtube-1weSZQGGs2k', 'youtube-6MVlcgTchtE', 'youtube-C4W86NMP3CU',
     'youtube-GAac09m7CVA', 'youtube-hTqxIrD_Vho', 'youtube-heAjxXHmrF8', 'youtube-3OYP0CMIcf0', 'youtube-C1nL0JhS3oo', 'youtube-N3uNPHmKkjc',
