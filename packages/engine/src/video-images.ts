@@ -143,9 +143,10 @@ Give n and a caption: one short Vietnamese sentence (≤ 14 words) saying what t
  * file's page (a part photo's `sourceUrl`): for the guides listed, or with no `guides`, for every guide; `why` in plain
  * words. A person takes a part's photo off by hand, as Curation did after judging every part's photo by eye (16 Nov:
  * an office ceiling light on a part about glass, sweets on a part about an old tank). A guide's parts are picked once,
- * but a guide written again (videos --redo) starts with none, and the same searches would bring the photo back, at an
- * address with the part's new number that the never-again list (by address) doesn't know. A file whose page names what
- * its lettering says is listed as `sha256:` and the hash of its page instead, since that is never written out.
+ * but a guide written again (videos --redo) starts with none, unless a person fixed its body (youtube.ts), and the same
+ * searches would bring the photo back, at an address with the part's new number that the never-again list (by address)
+ * doesn't know. A file whose page names what its lettering says is listed as `sha256:` and the hash of its page
+ * instead, since that is never written out.
  *
  * It holds video frames too, since 21 Nov (the chief of staff: two bettas lying flat in bottles, which a reader can take
  * for dead): listed by the frame's address, with `seconds`, the seconds of the guide's video the step doesn't cut a
