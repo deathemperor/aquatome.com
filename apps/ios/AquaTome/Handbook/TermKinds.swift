@@ -66,7 +66,7 @@ struct TermKinds: View {
     let kind = kinds[i]
     return open(i) {
       VStack(alignment: .leading, spacing: 0) {
-        if let p = kind.photo { PageImage(src: p.img.src, ratio: 4 / 3, corner: 0) }
+        if let p = kind.photo { V2Photo(src: p.img.src, box: p.img.box).aspectRatio(4 / 3, contentMode: .fit) }
         VStack(alignment: .leading, spacing: 2) {
           Text(verbatim: kind.name).font(.callout.weight(.semibold))
           if let aka = kind.aka { Text(verbatim: aka).font(.footnote).foregroundStyle(.secondary) }
