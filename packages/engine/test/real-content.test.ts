@@ -1950,6 +1950,22 @@ test.each([
   expect(list[off]?.guides).toEqual([id])
 })
 
+// The wall's breaker goes off before any plasterboard comes off, wherever the page says to look inside; and a breaker against
+// shocks is an electrician's to fit, in each language of the pump's guide.
+test('the wall tank turns the breaker off before plasterboard comes off, and an electrician fits the pump guide\'s breaker', () => {
+  const guide = (id: string, lang: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/${lang}.json`, import.meta.url)), 'utf8')) as Translation
+  const wall = guide('youtube-9TtB817u8eE', 'vi')
+  const looks = [wall.body, ...wall.summary ?? []].join('\n').match(/[^.<>\n]*gỡ (?:một mảng |tấm )?thạch cao ra xem/g) ?? []
+  expect(looks).toHaveLength(3)
+  for (const l of looks) expect(l).toMatch(/ngắt cầu dao .*rồi gỡ|ngắt cầu dao rồi gỡ/)
+  for (const [lang, says] of [['vi', 'Việc lắp thì để thợ điện làm.'], ['id', 'Pemasangannya serahkan ke teknisi listrik.'], ['th', 'ให้ช่างไฟเป็นคนติดตั้ง']] as const) {
+    const t = guide('aquatome-su-co-may-bom-nuoc-keu-to-giat-cuc-nong-yeu-nhiem-dien-chay', lang)
+    expect(t.bodyFixed).toBe(true)
+    expect(t.body).toContain(says)
+    expect(t.body).not.toContain('GFCI')
+  }
+})
+
 // The same evening, five more that a word search had missed, and one sentence of a sixth: the moss terrarium (cut the pump's
 // cord, wire its plug back on), the coffee-table tank (an old light out of its housing, its wires put back "as they were"), the
 // tank under a flood light, the two-bucket water change (a kit that switches the pump), the tank made of an old television
@@ -2329,17 +2345,18 @@ test('treatment guides: the ich video guide has a title that promises no dose, a
 // guppy's heater, the same fault the other way round ("few homes are warm enough"), goes with them.
 const COOL_HOUSE: Record<string, string[]> = {
   'beforeYouBuy:seriouslyfish': ['species/aphyocharax-anisitsi', 'species/danio-jaintianensis'],
-  'equipment:aquariumbreeder': ['species/cambarus-bartonii'],
+  'equipment:aquariumbreeder': ['species/cambarellus-diminutus', 'species/cambarus-bartonii'],
   'equipment:sprucepets': ['species/poecilia-reticulata'],
-  'maintenance:glaser': ['species/ataeniobius-toweri', 'species/austrolebias-nigripinnis', 'species/channa-asiatica', 'species/rhodeus-amarus'],
+  'maintenance:glaser': ['species/ataeniobius-toweri', 'species/austrolebias-nigripinnis', 'species/channa-asiatica', 'species/chapalichthys-pardalis', 'species/hypostomus-ancistroides', 'species/rhodeus-amarus', 'species/sinobdella-sinensis', 'species/skiffia-multipunctata'],
   'notes:seriouslyfish': ['species/aphyocharax-anisitsi', 'species/corydoras-nattereri'],
-  'quickFacts:glaser': ['species/sinibotia-robusta'],
-  'waterConditions:aquariumbreeder': ['plants/dracaena-sanderiana', 'species/cambarellus-puer', 'species/procambarus-cubensis'],
+  'quickFacts:glaser': ['species/cobitis-macrostigma', 'species/elassoma-evergladei', 'species/sinibotia-robusta'],
+  'reproduction:glaser': ['species/geophagus-brasiliensis'],
+  'waterConditions:aquariumbreeder': ['plants/dracaena-sanderiana', 'species/cambarellus-puer', 'species/cambarellus-texanus', 'species/procambarus-cubensis'],
   'waterConditions:aquariumcoop': ['species/danio-margaritatus', 'species/tanichthys-albonubes'],
-  'waterConditions:glaser': ['species/acanthocobitis-rubidipinnis', 'species/caridina-mariae', 'species/corydoras-semiaquilus', 'species/dario-hysginon', 'species/devario-auropurpureus', 'species/devario-maetaengensis', 'species/indostomus-paradoxus', 'species/nemacheilus-corica', 'species/oreichthys-crenuchoides'],
+  'waterConditions:glaser': ['species/acanthocobitis-rubidipinnis', 'species/badis-badis', 'species/botia-dario', 'species/caridina-mariae', 'species/corydoras-semiaquilus', 'species/dario-hysginon', 'species/devario-auropurpureus', 'species/devario-maetaengensis', 'species/gambusia-vittata', 'species/geophagus-brasiliensis', 'species/hypostomus-luteus', 'species/indostomus-paradoxus', 'species/nemacheilus-corica', 'species/oreichthys-crenuchoides', 'species/rhinogobius-zhoui', 'species/schistura-savona', 'species/yunnanilus-brevis'],
   'waterConditions:seriouslyfish': ['species/badis-assamensis', 'species/badis-blosyrus', 'species/badis-corycaeus', 'species/badis-ferrarisi', 'species/badis-kyar', 'species/badis-pyema', 'species/badis-ruber', 'species/ctenops-nobilis', 'species/danio-jaintianensis', 'species/dario-dayingensis', 'species/dario-hysginon', 'species/dario-tigris', 'species/devario-acuticephala', 'species/oryzias-latipes', 'species/tanichthys-albonubes'],
 }
-const HOUSE = /room temperature|well-insulated|unheated|unnecessary to heat|not normally need heating|As a general rule, you need a heater|Phần lớn trường hợp cần một cây sưởi|Secara umum(?:nya)?, (?:heater|pemanas) diperlukan|โดยทั่วไปต้องใช้ฮีตเตอร์|without (?:artificial )?heating|heater in home|no heater|unplug the heating|few homes|outside of spring|nhiệt độ phòng|cách nhiệt|không (?:cần |bật |có )?(?:máy )?sưởi|rút sưởi|ngoài mùa xuân|suhu (?:ruang|kamar|bilik)|tanpa (?:pemanas|heater)|insulasi|bertebat|sedikit rumah|banyak rumah yang|musim semi|อุณหภูมิห้อง|ไม่(?:ต้อง)?ใช้ฮีตเตอร์|ไม่มีฮีตเตอร์|เก็บความร้อน|บ้านไม่มาก|ฤดูใบไม้ผลิ/
+const HOUSE = /[Rr]oom temperature|raised? (?:the temperature )?to 2\d|nâng nhiệt lên 2\d|well-insulated|unheated|unnecessary to heat|not normally need heating|As a general rule, you need a heater|Phần lớn trường hợp cần một cây sưởi|Secara umum(?:nya)?, (?:heater|pemanas) diperlukan|โดยทั่วไปต้องใช้ฮีตเตอร์|without (?:artificial )?heating|heater in home|no heater|unplug the heating|not require (?:a heater|(?:additional (?:aquarium )?)?heating)|not need additional heating|additional heating\.|extra aquarium heater|heater unnecessary|\(in living rooms\)|few homes|outside of spring|nhiệt độ phòng|cách nhiệt|không (?:cần |bật |có )?(?:máy )?sưởi|rút sưởi|không cần (?:thêm|dùng|lắp thêm) sưởi|không (?:dùng )?sưởi|ngoài mùa xuân|suhu (?:ruang|kamar|bilik)|tanpa (?:pemanas|heater)|tidak (?:membutuhkan|memerlukan|butuh) (?:heater|pemanas)|insulasi|bertebat|sedikit rumah|banyak rumah yang|musim semi|อุณหภูมิห้อง|ไม่(?:ต้อง)?ใช้ฮีตเตอร์|ไม่มีฮีตเตอร์|ไม่(?:จำเป็น)?ต้องใช้ฮีตเตอร์|ฮีตเตอร์: ไม่จำเป็นต้องใช้|เก็บความร้อน|บ้านไม่มาก|ฤดูใบไม้ผลิ/
 test.each(Object.entries(COOL_HOUSE).flatMap(([part, ids]) => ids.map(id => [id, part] as const)))('%s: its %s speaks of the water, not of a cool house', (id, part) => {
   const dir = fileURLToPath(new URL(`../../../content/${id}/`, import.meta.url)), [key, source] = part.split(':')
   const en = (JSON.parse(readFileSync(join(dir, 'entity.json'), 'utf8')) as { sections: { key: string; source: string; html: string; fixed?: boolean }[] }).sections.find(s => s.key === key && s.source === source)!
@@ -2348,6 +2365,14 @@ test.each(Object.entries(COOL_HOUSE).flatMap(([part, ids]) => ids.map(id => [id,
   for (const lang of WRITTEN_LANGS.filter(l => existsSync(join(dir, `${l}.json`)))) {
     const html = (JSON.parse(readFileSync(join(dir, `${lang}.json`), 'utf8')) as { sections: Record<string, string> }).sections[part]
     if (html) expect(html, lang).not.toMatch(HOUSE)
+  }
+})
+// The polka-dot goodeid's only words on temperature: the Vietnamese page had lost the sentence, and said just that it's easy.
+test('Chapalichthys pardalis: every language says cool water, hardly ever above 20 °C in the wild', () => {
+  const dir = fileURLToPath(new URL('../../../content/species/chapalichthys-pardalis/', import.meta.url))
+  for (const lang of WRITTEN_LANGS.filter(l => existsSync(join(dir, `${l}.json`)))) {
+    const html = (JSON.parse(readFileSync(join(dir, `${lang}.json`), 'utf8')) as { sections: Record<string, string> }).sections['maintenance:glaser']
+    if (html) expect(html, lang).toMatch(/20 ?°C/)
   }
 })
 
