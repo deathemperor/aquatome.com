@@ -5,7 +5,7 @@ extension NativePage {
   /// A glossary term's page from its parts (PageDoc.Term), as the Design Lead's drawing has its top
   /// (docs/design/glossary.md §1, items 1–4): its name, its other names and English name close under it, its photo
   /// before its meaning, its other photos two across, the links after its meaning as rows of their own, then the parts to
-  /// jump to. The rest as the page drew it before: its kinds as a list under their heading, its text, the terms to see
+  /// jump to, and its kinds as cards (§1.5, TermKinds). The rest as the page drew it before: its text, the terms to see
   /// next, the pages that use it and its sources. Each part at the web page's address, where a jump lands.
   static func termPieces(_ doc: PageDoc, _ term: PageDoc.Term) -> [Piece] {
     var out: [Piece] = [.text(styled(doc.title, .pageTitle), look: .title)]
@@ -16,16 +16,9 @@ extension NativePage {
     out += term.links.map { .link($0) }
     if !term.jumps.isEmpty { out.append(.jumps(term.jumps)) }
     if let kinds = term.kinds {
-      out.append(.text(styled(kinds.title, .pageHeading), anchor: kinds.id, look: .heading))
+      out.append(.kindsHead(kinds))
       for b in kinds.intro { add(b, to: &out) }
-      // Each kind as its entry wrote it: its name in bold, its other name in brackets, its text.
-      add(.list(ordered: false, items: kinds.items.map { k in
-        var name = PageDoc.Run(k.name)
-        name.bold = true
-        let lead = [name, PageDoc.Run(k.aka.map { " (\($0)): " } ?? ": ")]
-        guard case let .paragraph(first) = k.text.first else { return [.paragraph(lead)] + k.text }
-        return [.paragraph(lead + first)] + k.text.dropFirst()
-      }), to: &out)
+      out.append(.kinds(kinds))
     }
     for b in term.body { add(b, to: &out) }
     if let related = term.related { out.append(.pages(related.title, related.items.map(\.path))) }

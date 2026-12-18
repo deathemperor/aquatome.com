@@ -37,6 +37,12 @@ extension PageDoc {
       public let count: String
       public let intro: [Block]
       public let items: [Kind]
+
+      /// The kinds either side of the one at `i` of `n`, round from the last to the first; of two, the other alone, on
+      /// its own side.
+      public static func beside(_ i: Int, of n: Int) -> (before: Int?, after: Int?) {
+        (n > 2 || i > 0 ? (i + n - 1) % n : nil, n > 2 || i < n - 1 ? (i + 1) % n : nil)
+      }
     }
 
     /// A term to see next, with its meaning's first sentence.

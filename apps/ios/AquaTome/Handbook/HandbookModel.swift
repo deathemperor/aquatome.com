@@ -555,7 +555,7 @@ final class HandbookModel {
                 path: "/vi/huong-dan/loc-nuoc-\(n)/", video: 238)
         }
       }
-      // `-glossary-term`: two terms drawn from their parts (`fixtureTerms`, HandbookFixtureTerm.swift).
+      // `-glossary-term`: three terms drawn from their parts (`fixtureTerms`, HandbookFixtureTerm.swift).
       if args.contains("-glossary-term") { items += HandbookIndex.fixtureTerms }
       // `-plan`: the editors have planned Hôm nay's days (`fixtureDays`).
       var home = f.home
