@@ -2656,19 +2656,19 @@ test('recorded faults: questions mended by hand carry their mark, and the warnin
 // figure is the guide's own other one or our table's, or it came out. Each guide is kept (`bodyFixed`), so its other recorded
 // faults went with it. Each row: what is gone, and what the guide says now.
 const FIGURES: [id: string, gone: string[], kept: string][] = [
-  ['loachesonline-articles-fishes-of-the-genus-botia-in-the-indian-region-part-2', ['B. dario có 6 đôi râu', 'xem ở mục ‘Specimens’', 'nhưng có lẽ là cá trưởng thành'], 'Ông nói B. dario có 6 râu, còn C. geto có 8.'],
+  ['loachesonline-articles-fishes-of-the-genus-botia-in-the-indian-region-part-2', ['B. dario có 6 đôi râu', 'B. dario có mắt nhỏ hơn', 'nhưng có lẽ là cá trưởng thành'], 'Ông nói B. dario có 6 râu, còn C. geto có 8.'],
   ['loachesonline-articles-sewellia-lineolata-natural-habitat-and-how-they-get-to-our-aquariums', ['với các cỡ từ 4 đến 10', 'Cà Mau', 'Vẫn con cá đó, đặt cạnh một bao thuốc lá'], '110 loại cá khác, mỗi loại có từ 4 đến 10 cỡ.'],
   ['sprucepets-gourami-species-1381077', ['Kích thước trưởng thành: 40 cm', 'Nhiệt độ: 18 – 24 °C'], '<li>Kích thước trưởng thành: 30 cm</li>'],
   ['youtube-1F7-mRplxeo', ['phi 114 (khoảng phi 114)', 'Một nắp bịt 10 cm thường', '25 USD'], 'Một nắp bịt thường phi 114 cho đầu còn lại.'],
   ['youtube-2beOiIgBvUM', ['2.000 lít, tức hơn 2.000 lít', '800 đô la Mỹ', 'vài trăm gallon'], 'Bể chứa được khoảng 2.000 lít nước.'],
-  ['youtube-7DFk4bnIxEg', ['hai ống tràn cỡ phi 42.', 'miền đông Canada', 'theo hình mẫu'], 'quá sức cả hai cỡ trong bảng'],
+  ['youtube-7DFk4bnIxEg', ['hai ống tràn cỡ phi 42.', 'miền đông Canada', '<td>2,5 cm</td>'], '<td>phi 27</td>'],
   ['youtube-7nEatEnYWH8', ['khoảng 400 lít', 'một bể 400 lít', 'cao khoảng 51 cm'], 'bể mica khoảng 380 lít'],
   ['youtube-8j3tBq_SQs0', ['cao 122 cm', 'len thép', '100 USD'], 'Cắt tấm hậu dài khoảng 190 cm, cao khoảng 120 cm.'],
   ['youtube-FQzWS0GwGvM', ['hai bể 100 lít', 'Hai bể 100 lít', 'đô la'], 'Ví dụ hai bể tổng cộng 190 lít thì cần bơm khoảng 760 đến 1.135 lít/giờ.'],
   ['youtube-Hup_8APVIhs', ['nước rất cứng', 'cá trong nghề', 'cho cá nuôi chung, kết hợp'], 'Ai đo GH thì mức 8–12 là hợp. Ở mức này'],
   ['youtube-JpAXeFEVws8', ['tầng 1', 'Hứng toàn bộ nước cũ vào xô', 'Hứng hết nước cũ'], 'Sàn căn hộ cũng có thể không chịu nổi sức nặng của bể 150 cm.'],
   ['youtube-NJ0a2eaOg5E', ['25–30 cm'], 'lớp xốp dày chừng 2,5 cm.'],
-  ['youtube-NsTJkrUrc_U', ['có thể đến 400 lít', 'ASTM', '38 mm'], 'Ống chính phi 60 có van để chỉnh dòng.'],
+  ['youtube-NsTJkrUrc_U', ['có thể đến 400 lít', 'ASTM', '38 mm'], 'Ống chính có van để chỉnh dòng.'],
   ['youtube-OF1q4cex-fI', ['uniseal 5 cm', '121 lít', 'USD'], 'dùng uniseal cho ống phi 60 trong lỗ khoan 7,5 cm'],
   ['youtube-YVlI7fGRKOw', ['uốn thành móc để thả về bể', 'Bơm đẩy nước vào đỉnh lọc', 'giảm từ 3/4 xuống'], '<li>Nước từ bể vào ở đỉnh lọc.</li>'],
   ['youtube-_jOnulN5myE', ['87,5 cm', '25 USD', 'bắt buộc phải chấp nhận'], 'trừ đi độ dày của hai thanh dài, khoảng 3,8 cm.'],
@@ -2679,7 +2679,7 @@ const FIGURES: [id: string, gone: string[], kept: string][] = [
   ['youtube-jN4Y9AYuwcQ', ['(bể 120 x 90 cm)', 'ví dụ bể 120 cm thì làm khung', 'Bể dài từ 1,8 m trở lên cần thêm cột'], 'đóng cho bể dài 122 cm, rộng 91 cm.'],
   ['youtube-kiDrZPqHKTs', ['nửa gam', 'phần trên của chai', 'phần đầu chai'], 'Cắt bỏ khoảng 30% chai, giữ lại đầu sẽ gắn vào bơm.'],
   ['youtube-nF0uT_39Ots', ['163 cm', 'cách tính dung tích thật', '114 x 66 cm'], 'Bể gỗ ép trong bài khoảng 1.100 lít, làm để nuôi 7 con cá oscar.'],
-  ['youtube-nvA3c_8w77I', ['tính thêm độ dày ván vào kích thước tổng', 'USD', 'mũi phay đã dùng cho bể'], 'nhớ trừ trước độ dày ván ở mỗi bên khung'],
+  ['youtube-nvA3c_8w77I', ['độ dày ván', 'USD', 'gần như không phải lo'], 'Bản lề và tay nắm cho một cánh cửa đã ngang tiền cả bộ khung.'],
   ['youtube-rho_cQXD7yA', ['68 lít', '144 lít', 'Pha sẵn đủ keo'], 'Bể cỡ 40 x 40 x 40 cm hay 40 x 40 x 80 cm dùng tấm dày 10 mm là đủ.'],
   ['youtube-tCBEjxXYv6o', ['hai ống xả phi 60'], 'Ví dụ với hai ống xả đường kính 5 cm: chiều dài là 3 × 2 × 5 cm'],
   ['youtube-wPMn0xXjZF4', ['rộng và cao 91 cm'], 'Một bể khoảng 1.420 lít, dài 244 cm, tự nó nặng khoảng 180 kg.'],
@@ -2692,10 +2692,10 @@ test.each(FIGURES)('wrong figures: %s no longer has the figure the engine marked
   expect(text).toContain(kept)
 })
 test('wrong figures: questions mended by hand carry their mark', async () => {
-  for (const id of ['youtube-1F7-mRplxeo', 'youtube-7DFk4bnIxEg', 'youtube-8j3tBq_SQs0', 'youtube-FQzWS0GwGvM', 'youtube-NsTJkrUrc_U', 'youtube-OF1q4cex-fI', 'youtube-YVlI7fGRKOw', 'youtube-aGrKKWNFl2k', 'youtube-awbC9AkUd6A', 'youtube-kiDrZPqHKTs', 'youtube-nvA3c_8w77I'])
+  for (const id of ['youtube-1F7-mRplxeo', 'youtube-2beOiIgBvUM', 'youtube-7DFk4bnIxEg', 'youtube-8j3tBq_SQs0', 'youtube-FQzWS0GwGvM', 'youtube-NsTJkrUrc_U', 'youtube-OF1q4cex-fI', 'youtube-YVlI7fGRKOw', 'youtube-aGrKKWNFl2k', 'youtube-awbC9AkUd6A', 'youtube-kiDrZPqHKTs', 'youtube-nvA3c_8w77I'])
     expect((JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation).faqFixed, id).toBe(true)
 })
-// "30 x 30 x 30 cm (khoảng 40 lít)": a tank holds its length by its width by its height, and no more.
+// "30 x 30 x 30 cm (khoảng 40 lít)": a tank holds its length by its width by its height. The check lets a quarter over pass.
 test('an open guide gives no tank a quarter more litres than its sides hold', async () => {
   const dir = fileURLToPath(new URL('../../../content/guides/', import.meta.url)), n = (s: string) => Number(s.replaceAll('.', '').replace(',', '.')), wrong: string[] = []
   let read = 0
