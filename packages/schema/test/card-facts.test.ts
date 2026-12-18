@@ -69,6 +69,31 @@ test('states: the figure as each language writes it, with its unit', () => {
   expect(states('<p>Độ khó: Trung bình</p>', 'difficulty', 4)).toBe(false)
 })
 
+// The note after a water part rests on this: a pH given as one number was never read, and the hardness after a pH in words was.
+test('a pH is read as one number too, and never from the hardness or the degrees after it', () => {
+  const eight = { min: 8, max: 8 }
+  expect(states('<p>Nước cứng, pH 8 là hợp nhất.</p>', 'ph', eight)).toBe(true)
+  expect(states('<p>pH khoảng 7,5. Nhiệt độ 24–26°C.</p>', 'ph', 7.5)).toBe(true)
+  expect(states('<p>ค่า pH 7.5</p>', 'ph', 7.5)).toBe(true)
+  expect(states('<p>pH 8–9</p>', 'ph', eight)).toBe(false) // a range's end is no figure of its own
+  expect(states('<p>pH 8,5</p>', 'ph', eight)).toBe(false)
+  expect(states('<p>pH trung tính, 8 dGH</p>', 'ph', eight)).toBe(false)
+  expect(states('<p>pH trung tính, độ cứng 8</p>', 'ph', eight)).toBe(false)
+  expect(states('<p>pH trung tính, độ cứng 6–8</p>', 'ph', { min: 6, max: 8 })).toBe(false)
+  // A word's start is no unit and no "pH"; a limit on one side is no figure.
+  expect(states('<p>Ở pH 8 không cần chỉnh gì.</p>', 'ph', eight)).toBe(true)
+  expect(states('<p>pH 6–8 khá dễ giữ.</p>', 'ph', { min: 6, max: 8 })).toBe(true)
+  expect(states('<p>Cá phải nuôi ít nhất 8 con.</p>', 'ph', eight)).toBe(false)
+  expect(states('<p>Cá này phù hợp với bể 8 năm tuổi.</p>', 'ph', eight)).toBe(false)
+  for (const s of ['pH dưới 8 không hợp', 'pH trên 8', 'pH above 8', 'pH di bawah 8', 'pH ต่ำกว่า 8']) expect(states(`<p>${s}</p>`, 'ph', eight), s).toBe(false)
+  for (const s of ['pH sekitar 8', 'pH: 8', 'ค่าpH 8', 'ค่า pH อยู่ที่ 8']) expect(states(`<p>${s}</p>`, 'ph', eight), s).toBe(true)
+  expect(states('<p>pH hơi axit, 6–8 °dH, 24°C</p>', 'ph', { min: 6, max: 8 })).toBe(false)
+  expect(states('<p>pH netral, kekerasan 6–8</p>', 'ph', { min: 6, max: 8 })).toBe(false)
+  expect(states('<p>Độ pH phù hợp là 6–8, độ cứng 5–12 dGH</p>', 'ph', { min: 6, max: 8 })).toBe(true)
+  expect(states('<ul><li>pH 4,0–6,0</li><li>GH ≤ 3 °d</li></ul>', 'ph', { min: 4, max: 6 })).toBe(true) // the next line's name
+  expect(states('<ul><li>pH: 6,0–8,0</li><li>Độ cứng: 2–15 dGH</li></ul>', 'ph', { min: 6, max: 8 })).toBe(true) // "Độ" is the next line's, no unit
+})
+
 test('figuresOffCard: what a block states that the card shows otherwise, never what it agrees on', () => {
   const water = '<ul><li>Nhiệt độ: 23–29 °C</li><li>pH: 3,5–7,5, nhưng cá hoang dã sống khỏe nhất ở nước có tính axit hơn.</li><li>Độ cứng: 1–12 dGH.</li></ul>'
   // The card is Seriously Fish's: its own block has nothing to say.

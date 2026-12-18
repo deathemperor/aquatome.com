@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
-import { GALLERY_POST, LANGS, loadAll, mayPublish, RETIRED_GUIDES, resolveDataCard, retiredTo, slugify, tankKeywordFits, WRITTEN_LANGS, type Translation } from '@aq/schema'
+import { GALLERY_POST, LANGS, loadAll, mayPublish, RETIRED_GUIDES, resolveDataCard, retiredTo, slugify, tankKeywordFits, WRITTEN_LANGS, type GuideEntity, type SpeciesEntity, type Translation } from '@aq/schema'
 import { checkPages, countMismatch, hasEmail, isLink, isMediaFile, mayHoldEmail, photoCaptions, RATCHETED, ratcheted, refCredits, RULES, SWEPT_KINDS, thanksLines } from '../src/content-rules'
 import { englishOf } from '../src/english'
 import { tilapiaUnnamed } from '../src/kind-words'
@@ -11,7 +11,7 @@ import { droppedName, FISH_NAMES, KIND_PASSAGES, oldNames, renamings } from '../
 import { altKey, NOT_ITS } from '../src/alt-names'
 import { GROUP_ORDERS, GROUPS, MISMATCHED } from '../src/gbif'
 import { productOf } from '../src/fit'
-import { guideText, hardProducts } from '../src/market'
+import { guideText, hardProducts, PRODUCTS, REMEDIES } from '../src/market'
 import { fixedParts, loadPages } from '../src/pages'
 import { ENGLISH_PLACE_WORD, kindTwice } from '../src/place-names'
 import { roundPage } from '../src/round'
@@ -673,18 +673,30 @@ const FOLDS: [string, string, string, string][] = [
 // quotes are off the page in every language, with what was read off them (a "predator" mark and a "big mouth" on a shy
 // 5 cm betta), and each is in the engine's list of source pages kept off a species page (engine-state/_variety-pages.json):
 // the engine never files it under a fish again, and the sweep takes it off if it is.
+// Four more pages had it worse (found 18 Dec): a source's page on a look-alike ("cf.", "sp.") had replaced that same
+// source's own page on the fish, which came back word for word from this repository's history (`back`). And two showed a
+// look-alike beside their own fish: Herichthys carpintis on the Texas cichlid, the catfish C142 on Corydoras kanei.
 // Only these pages are refused: a page of the same shop's that is about the fish is welcome.
-// [fish, source, the other fish's pages, the places only those gave (the origin pages that no longer list the fish)]
-const BW = 'https://bwaquatics.com/products/'
-const WRONG_FISH: [string, string, string[], string[]][] = [
-  ['betta-antoni', 'bwaquatics', [`${BW}betta-antuta-high-quality-wild-betta-fish-lb`, `${BW}betta-antuta-long-buang-f1`, `${BW}betta-antuta-ts`, `${BW}copy-of-betta-antuta-lb-grade-b`], []],
-  ['hemichromis-bimaculatus', 'glaser', ['https://www.aquariumglaser.de/en/25-perchlike-fishes/25c-perchlike-fishes-3-remaining-cichlids-from-africa/hemichromis_cf_cristatus_benue__en/'], ['cameroon', 'benue', 'nigeria']],
+// `urls`: the other fish's pages. `places`: what only those gave (the origin pages that no longer list the fish), while
+// the page has no source but `own`. `back`: the source's own page on the fish is on it again. `name`: the other fish's
+// name, which the Vietnamese page had taken.
+const BW = 'https://bwaquatics.com/products/', GL = 'https://www.aquariumglaser.de/en/', SF = 'https://www.seriouslyfish.com/species/'
+const WRONG_FISH: { fish: string; source: string; urls: string[]; places?: string[]; own?: string[]; back?: true; name?: string }[] = [
+  { fish: 'betta-antoni', source: 'bwaquatics', urls: [`${BW}betta-antuta-high-quality-wild-betta-fish-lb`, `${BW}betta-antuta-long-buang-f1`, `${BW}betta-antuta-ts`, `${BW}copy-of-betta-antuta-lb-grade-b`] },
+  { fish: 'hemichromis-bimaculatus', source: 'glaser', urls: [`${GL}25-perchlike-fishes/25c-perchlike-fishes-3-remaining-cichlids-from-africa/hemichromis_cf_cristatus_benue__en/`], places: ['cameroon', 'benue', 'nigeria'], own: [`${SF}hemichromis-bimaculatus`] },
+  { fish: 'lepidocephalichthys-hasselti', source: 'seriouslyfish', urls: [`${SF}lepidocephalichthys-sp-le1`], places: ['da-nang'], own: [`${SF}lepidocephalichthys-hasselti`], back: true, name: 'Cá chạch lợn Việt Nam' },
+  { fish: 'microrasbora-rubescens', source: 'seriouslyfish', urls: [`${SF}microrasbora-cf-rubescens`], places: ['salween'], own: [`${SF}microrasbora-rubescens`, `${GL}fisharchive/microrasbora-rubescens-2/`], back: true, name: 'Cá rasbora lửa đỏ' },
+  { fish: 'schistura-balteata', source: 'seriouslyfish', urls: [`${SF}schistura-cf-balteata`], places: ['ataran'], own: [`${SF}schistura-balteata`], back: true, name: 'Cá sumo II' },
+  { fish: 'schistura-balteata', source: 'glaser', urls: [`${GL}07-carp-like-fishes-1-loaches/schistura-cf-balteata-4/`] },
+  { fish: 'ctenopoma-kingsleyae', source: 'glaser', urls: [`${GL}25-perchlike-fishes/ctenopoma-breviventrale-2/`], back: true },
+  { fish: 'herichthys-cyanoguttatus', source: 'glaser', urls: [`${GL}25-perchlike-fishes/herichthys-carpinte-2/`, `${GL}25-perchlike-fishes/25e-perchlike-fishes-5-remaining-cichlids-from-south-and-central-america/pearl_cichlids_german_bred_ones_available__en/`] },
+  { fish: 'corydoras-kanei', source: 'glaser', urls: [`${GL}10-catfishes/10a-catfishes-corydoras-co/corydoras_cf_kanei_c142_en/`], places: ['tapajos'], own: [`${SF}hoplisoma-kanei`] },
 ]
 test('no fish page keeps the parts, figures or range of another fish\'s source page', async () => {
   const root = fileURLToPath(new URL('../../../content', import.meta.url))
   const json = <T>(f: string) => JSON.parse(readFileSync(join(root, f), 'utf8')) as T
   const kept = json<Record<string, { species: string; at: string }>>('../engine-state/_variety-pages.json')
-  for (const [fish, source, urls, placesOff] of WRONG_FISH) {
+  for (const { fish, source, urls, places = [], own = [], back, name } of WRONG_FISH) {
     for (const url of urls) expect(kept[url]?.species, `${url} in _variety-pages.json`).toBe(fish)
     const e = json<{
       sections: { source: string; sourceUrl: string }[]; dataCard?: Record<string, { source: string }[]>; photos?: { sourceUrl?: string }[]
@@ -696,9 +708,11 @@ test('no fish page keeps the parts, figures or range of another fish\'s source p
     // dueFields), where the last read is older than the day they came off.
     const traits = json<{ rules?: object; generatedAt: string }>(`traits/${fish}.json`)
     if (traits.generatedAt.slice(0, 10) < kept[urls[0]!]!.at) expect(traits.rules, `traits/${fish}`).toEqual({})
+    if (name) expect(json<Translation>(`species/${fish}/vi.json`).name, fish).not.toBe(name)
+    if (back) expect(e.sections.filter(s => s.source === source).length, `${fish}: ${source}'s own page`).toBeGreaterThan(0)
     // A figure, a quote, a language's part and a place name only their source: the wrong page's while the source gives the
-    // fish no page of its own, the places while no other source than Seriously Fish gives it one.
-    if (e.sections.every(s => s.source === 'seriouslyfish')) expect(e.places.filter(p => placesOff.includes(p)), fish).toEqual([])
+    // fish no page of its own, the places while no new page joins its own.
+    if (e.sections.every(s => own.includes(s.sourceUrl))) expect(e.places.filter(p => places.includes(p)), fish).toEqual([])
     if (e.sections.some(s => s.source === source)) continue
     expect(Object.entries(e.dataCard ?? {}).filter(([, vs]) => vs.some(v => v.source === source)).map(([f]) => f), fish).toEqual([])
     expect([...(e.range?.native?.sources ?? []), ...(e.range?.native?.quotes ?? []).map(q => q.source)].filter(s => s === source), fish).toEqual([])
@@ -707,9 +721,36 @@ test('no fish page keeps the parts, figures or range of another fish\'s source p
       expect(Object.keys(json<Translation>(`species/${fish}/${lang}.json`).sections ?? {}).filter(k => k.endsWith(`:${source}`)), `${lang}/${fish}`).toEqual([])
     }
   }
+  // The sumo loach's page had a video of its look-alike (Schistura cf. balteata): on the list that keeps a video off every page.
+  expect(json<Record<string, string>>('../engine-state/_video-rejected.json').iCTismmiPfg).toMatch(/^another fish/)
+  expect(json<{ videos?: { youtubeId: string }[] }>('species/schistura-balteata/entity.json').videos?.map(v => v.youtubeId)).not.toContain('iCTismmiPfg')
   // Betta antoni's summary said "khá hung dữ, miệng to", the antuta page's words: Seriously Fish's fish is easily scared.
   expect(json<{ summary: string }>('summaries/betta-antoni.json').summary).not.toMatch(/miệng (?:to|rộng)/)
 })
+
+// Puntius puntio's whole page was Glaser's on the lipstick barb (sold as "Barbus cf. puntio" until 2008), which has its own
+// page, pethia-erythromycter. Off it came, and with no part at all the site would drop the page, which only the owner may
+// do: one short part of AquaTome's own stands there, what GBIF holds and no word on keeping it (the chief of staff, 18 Dec).
+test('Puntius puntio says nothing read off the lipstick barb\'s page, and stays a page', async () => {
+  const root = fileURLToPath(new URL('../../../content', import.meta.url))
+  const json = <T>(f: string) => JSON.parse(readFileSync(join(root, f), 'utf8')) as T
+  const lipstick = `${GL}08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/barbus_erythromycter_lipstick_barb_en/`
+  expect(json<Record<string, { species: string }>>('../engine-state/_variety-pages.json')[lipstick]?.species).toBe('puntius-puntio')
+  const e = json<SpeciesEntity>('species/puntius-puntio/entity.json')
+  expect(e.sections.filter(s => s.sourceUrl === lipstick)).toEqual([])
+  expect(e.photos.filter(p => p.sourceUrl === lipstick)).toEqual([])
+  expect(Object.values(e.dataCard).flat().filter(v => v.source === 'glaser' && !e.sections.some(s => s.source === 'glaser'))).toEqual([])
+  expect(e.sections.find(s => s.source === 'aquatome' && s.key === 'quickFacts')?.fixed ?? e.sections.some(s => s.source !== 'aquatome'), 'our part is fixed until another source writes about the fish').toBe(true)
+  for (const lang of WRITTEN_LANGS) {
+    if (!existsSync(join(root, 'species/puntius-puntio', `${lang}.json`))) continue
+    const t = json<Translation>(`species/puntius-puntio/${lang}.json`)
+    expect(t.altNames.filter(n => /lipstick|môi son|ria mép/i.test(n)), lang).toEqual([])
+    expect(Object.keys(t.sections).filter(k => !e.sections.some(s => `${s.key}:${s.source}` === k)), lang).toEqual([])
+  }
+  if (existsSync(join(root, 'summaries/puntius-puntio.json'))) expect(json<{ summary: string }>('summaries/puntius-puntio.json').summary).not.toMatch(/ria mép|2008|barb lùn/)
+  const { species } = await loadAll({ root, lang: 'vi', publicBuild: true })
+  expect(species.map(s => s.id)).toContain('puntius-puntio')
+}, slow(300_000))
 
 test('each seller notice\'s lasting fact is on its fish\'s page as the build shows it, cited to the notice, in its own sentences, and fixed', async () => {
   const root = fileURLToPath(new URL('../../../content', import.meta.url))
@@ -983,6 +1024,23 @@ test('foreign products: no Vietnamese text a person fixed names a product hard t
   }
   expect(texts).toBeGreaterThan(150)
   expect(named).toEqual([])
+})
+
+// Harmful lines that were on open pages until 18 Dec 2026, mended by hand: tetras offered as company for a sea shrimp, and
+// salinities the source typed as "%" where it means "‰", ten times too much. Each part is a person's, in every language.
+// Every other page is read by the `salinity-percent` content rule, which lists a line and stops nothing.
+test.each([
+  ['lysmata-wurdemanni', 'behaviour', /tetra/i],
+  ['neopetrolisthes-maculatus', 'reproduction', /3[45][.,]0\s*%/],
+  ['halocaridina-rubra', 'waterConditions', /(?:–|đến) ?50%\s*[.;]/],
+  ['procambarus-clarkii', 'maintenance', /15\s*%/],
+] as const)('%s no longer gives advice that kills, in English and each language', (id, key, gone) => {
+  const dir = fileURLToPath(new URL(`../../../content/species/${id}/`, import.meta.url))
+  const part = (JSON.parse(readFileSync(join(dir, 'entity.json'), 'utf8')) as { sections: { key: string; source: string; html: string; fixed?: boolean }[] }).sections.find(s => s.key === key && s.source === 'aquariumbreeder')!
+  expect(part.fixed).toBe(true)
+  expect(part.html).not.toMatch(gone)
+  for (const lang of WRITTEN_LANGS.filter(l => existsSync(join(dir, `${l}.json`))))
+    expect((JSON.parse(readFileSync(join(dir, `${lang}.json`), 'utf8')) as { sections: Record<string, string> }).sections[`${key}:aquariumbreeder`], lang).not.toMatch(gone)
 })
 
 // The chief of staff, 20 Nov 2026: a page never tells a reader to set out water for mosquitoes to breed in, as fish food.
@@ -1803,4 +1861,71 @@ test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice w
   expect(hardProducts('vi', text).map(p => p.name)).toEqual([])
   for (const g of gone) expect(text).not.toContain(g)
   for (const x of said) expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).toContain(x)
+})
+
+// Guides that tied an American medicine to its dose (Ich-X, Maracyn). A product cut from a dose leaves a dose of nothing, so
+// these went by hand (the chief of staff, 18 Dec 2026): the source's text keeps what it says of the disease, the antibiotic
+// and the salt, and loses what was true of that medicine alone: its dose, its days, "safe with shrimp". What's sold here is
+// our labelled note, its words and sources the market table's. The note gives no figure: salt's and the pharmacy peroxide's
+// doses come from an article, not a label, and belong with their steps, on the guide the note links to.
+const TREATED: Record<string, { remedy: 'salt' | 'peroxide'; more: string; gone: string[]; said: string[] }> = {
+  'aquariumcoop-blogs-aquarium-fish-fungus': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['38 lít', '24 giờ', '5 ngày', 'trọn một tuần', 'malachite'],
+    said: ['những bệnh này phải trị bằng kháng sinh', 'dùng đủ liệu trình, kể cả khi triệu chứng có vẻ đã hết', '1 muỗng canh muối cho mỗi 11 lít nước', 'Tuyệt đối không được cho chúng tiếp xúc với muối'] },
+  'aquariumcoop-blogs-aquarium-aquarium-algae': { remedy: 'peroxide', more: 'tao-lam-vi-khuan-lam-cyanobacteria-dac-diem-va-cach-loai-bo',
+    gone: ['40 lít', 'một gói', 'thêm một đợt'],
+    said: ['gỡ tay càng nhiều BGA càng tốt, thay nước kèm hút nền, rồi trị bể bằng kháng sinh erythromycin.'] },
+  'youtube-RSG9M7lgzG8': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['38 lít', '24 giờ', '5 ngày', 'ngâm 7 ngày'],
+    said: ['làm theo hướng dẫn trên hộp thuốc', 'Dùng đủ liệu trình mới diệt hẳn được', 'Không an toàn với cây thủy sinh', 'cực kỳ nhạy với muối'] },
+  'youtube-wICf_0o6ys4': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['38 lít', 'không cho ăn', 'không cho cá ăn', 'Sau 7 ngày', 'không theo hướng dẫn', 'an toàn với cá'],
+    said: ['Vì vậy bạn phải xử lý cả hai', 'Gỡ hết vật liệu lọc hóa học', 'giữ nước đủ oxy', 'nó không an toàn với cây thủy sinh, ốc và một số loài khác'] },
+  'youtube-EO2WPrekSF8': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['38 lít', '76 lít', '5 ml', 'đủ liều', 'nửa liều', '5 ngày', 'ngày thứ', 'trị phòng', 'thay khoảng 1/3'],
+    said: ['Đây là lý do không nên ngưng thuốc ngay khi cá vừa hết đốm', '<td>Cá da trơn, chạch</td><td>Không dùng</td>'] },
+}
+test.each(Object.entries(TREATED))('treatment guides: %s gives no American medicine or its dose, and our note names what is sold here with its cautions', (id, { remedy, more, gone, said }) => {
+  const read = (file: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/${file}`, import.meta.url)), 'utf8'))
+  const t = read('vi.json') as Translation
+  expect(t.bodyFixed).toBe(true)
+  if (t.faq?.length) expect(t.faqFixed).toBe(true)
+  const html = t.localNote!.html, note = html.replace(/<[^>]+>/g, '')
+  // A video's pictures sit under its headings by their exact words, with captions of their own.
+  const video = id.startsWith('youtube-') ? (read('entity.json') as GuideEntity).video : undefined
+  const captions = (video?.figures ?? []).flatMap(f => [f.photo?.caption, ...f.moments.map(m => m.caption)])
+  for (const f of video?.figures ?? []) expect(t.body).toContain(`<h3>${f.heading}</h3>`)
+  expect(hardProducts('vi', [guideText(t), note, ...captions].join(' ')).map(p => p.name)).toEqual([])
+  for (const g of gone) expect(guideText(t), g).not.toContain(g)
+  for (const x of said) expect(t.body).toContain(x)
+  // Ours stays out of the source's text, and the note neither speaks for the source nor explains what's missing.
+  expect(t.body).not.toMatch(/theo nhãn|shop trong nước|Maracyn/iu)
+  expect(html.startsWith(`<p><strong>${AQUATOME_NOTE}</strong> `)).toBe(true)
+  expect(note.replace(AQUATOME_NOTE, '')).not.toMatch(/video|bài gốc|ở mỹ|ở việt nam|không bán|khó mua/iu)
+  // No figure: the one number is the peroxide's strength.
+  expect(note.replaceAll('3%', '')).not.toMatch(/\d/)
+  expect(html).toContain(`<a href="/vi/huong-dan/${more}/">`)
+  const r = REMEDIES.vi!.find(x => x.id === remedy)!
+  // An antibiotic's only label a reader is likely to meet here may be a person's.
+  if (/erythromycin/u.test(t.body!)) expect(note).toMatch(/thuốc dành cho cá.*đừng lấy thuốc của người rồi tự tính liều/u)
+  if (remedy === 'salt') {
+    expect(note).toContain(r.risks!)
+    expect(note).toMatch(/không vảy.*tép/u)
+    expect(note).toContain('Đừng dùng muối ăn, muối pha cho bể cá biển hay muối Epsom.')
+  } else {
+    expect(note).toContain('Chỉ dùng loại 3%')
+    expect(note).toContain('oxy già có thể làm bỏng mang')
+    for (const x of ['Rêu cảnh, hẹ nước (Vallisneria) và Bucep có thể bị nhũn lá', 'Chưa sửa nguyên nhân thì tảo lam vẫn có thể quay lại']) { expect(r.risks).toContain(x); expect(note).toContain(x) }
+    expect(note).toMatch(/hại cả cá và tép/u)
+  }
+  // Its sources: where the remedy comes from and who sells it, by the table, then the page on mixing medicines.
+  const urls = t.localNote!.refs.map(x => x.url)
+  // The salt guide's source has the figures and the overdose, the ich article the catfish and loaches.
+  for (const x of [...r.refs.slice(0, 2), ...r.lead.refs]) expect(urls).toContain(x.url)
+  const known = [...r.refs, ...r.lead.refs, ...r.uses.flatMap(u => u.refs ?? []), ...PRODUCTS.map(p => p.ingredient.ref)].map(x => x.url)
+  expect(urls.filter(u => !known.includes(u) && u !== 'https://www.aquariumcoop.com/blogs/aquarium/how-to-treat-sick-aquarium-fish')).toEqual([])
+})
+test('treatment guides: the ich video guide has a title that promises no dose, and keeps its address', () => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL('../../../content/guides/youtube-EO2WPrekSF8/vi.json', import.meta.url)), 'utf8')) as Translation
+  expect(t).toMatchObject({ name: 'Trị bệnh đốm trắng (Ich) cho cá: nhận biết đúng bệnh và lúc nào thuốc có tác dụng', nameFixed: true, slug: 'tri-benh-dom-trang-ich-cho-ca-nhan-biet-dung-va-lich-dung' })
 })

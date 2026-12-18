@@ -15,7 +15,7 @@ const remedies = REMEDIES.vi!
  * After that a rewrite can change a guide's words, and this test must not stop a cycle over it (RATCHETED's comment says
  * why): the command leaves the guides whose note needs those words, and says so (`a figure gone from its file`, below).
  */
-const TABLE_READ = '85bd26cddff4740f'
+const TABLE_READ = 'e470d9a205b2ec06'
 
 test('every figure in the table is word for word in the file it cites, read whenever the table changes', async () => {
   const hash = createHash('sha256').update(JSON.stringify(remedies)).digest('hex').slice(0, 16)
@@ -60,7 +60,9 @@ test('a writer is told what each product is and what is on sale for the problem,
   const m = marketFor('vi', 'Ich-X and Seachem Prime', ['ich'])
   expect(m).toMatch(/Ich-X: các shop trong nước khó tìm: không đưa vào bài như thứ cần mua, không ghi liều của nó\. Hoạt chất: formaldehyde/)
   expect(m).toMatch(/Seachem Prime: có shop trong nước bán/)
-  expect(m).toContain('1 muỗng canh muối cho mỗi 7,6 lít nước')
+  expect(m).toContain('1 muỗng canh muối cho mỗi 8 lít nước')
+  // The salt guide's own round figures: a guide that links to it can't give another number for the same dose.
+  expect(marketFor('vi', '', ['ich', 'fungus', 'finRot', 'quarantine'])).not.toMatch(/7,6|11,4/)
   // Each remedy's dose for the problem at hand, not another's, and never malachite as a thing to buy.
   expect(m).not.toContain('3 ml cho mỗi 4 lít')
   // A product no one checked is never a thing to buy, and a language with no data has no remedies.
