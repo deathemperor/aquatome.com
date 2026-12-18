@@ -325,7 +325,7 @@ test('two Malay glossary terms under one address: the second takes its word for 
 
 // The Writing Lead's rule (the chief of staff, 2026-11-11): 18 pages lost a passing translation to a whole-page redo
 // under the bar when their English gained sections, though no section they were made from had changed.
-type Sec = { key: string; source: string; sourceUrl?: string; html: string }
+type Sec = { key: string; source: string; sourceUrl?: string; html: string; was?: true }
 /** A translator that writes `<p>{tag} {id}</p>` for each part asked, and a reviewer whose score `score()` gives. */
 function translator(tag: () => string, score: () => number) {
   const writes: string[] = []
@@ -407,12 +407,21 @@ test("an older read's part isn't translated, and its text stays until its source
   score = 0.5
   await localizeSpecies(root, t.llm, 'th', [id], { now })
   expect((await read())['diet:aquariumcoop']).toBe('<p>T diet:aquariumcoop</p>')
+  // Another new part goes in while the first still waits its days: the old text stays beside it.
+  await pageWith(root, id, s => [...s, { ...NEW, key: 'dimorphism', html: '<p>New read, the second part.</p>' }])
   score = 0.9
+  await localizeSpecies(root, t.llm, 'th', [id], { now })
+  expect(await read()).toMatchObject({ 'dimorphism:aquariumcoop': '<p>T dimorphism:aquariumcoop</p>', 'diet:aquariumcoop': '<p>T diet:aquariumcoop</p>' })
+  expect(Object.keys(await read())).not.toContain('notes:aquariumcoop')
   const asked = t.writes.length
   await localizeSpecies(root, t.llm, 'th', [id], { now: () => new Date('2026-12-01T00:00:00Z') })
   expect(t.writes.slice(asked).join('\n')).not.toContain('diet:aquariumcoop')
   expect(Object.keys(await read()).filter(k => k.endsWith(':aquariumcoop'))).toContain('notes:aquariumcoop')
   expect(Object.keys(await read())).not.toContain('diet:aquariumcoop')
+  // The old part is nothing to translate, so it puts the page at the front of no run.
+  const order = await speciesOrder(root, 'th')
+  await pageWith(root, id, s => s.filter(x => !x.was))
+  expect(await speciesOrder(root, 'th')).toEqual(order)
 })
 
 test('a page made before parts were recorded keeps its passing text when the whole page again scores under the bar', async () => {

@@ -15,14 +15,15 @@ const order = (s: Part) => SECTION_ORDER.indexOf(s.key)
  * 2026, 105 parts on 80 language pages, and no text at all on four.
  *
  * `before`: the page's parts as committed. `texts`: each language's parts. An old part stays while some language has its
- * text and lacks one of its source's new parts, and goes once none does.
+ * text and lacks one of its source's new parts, and goes once none does. Its `refs` go: they number the pages the species
+ * was researched from then, and a new research numbers its own.
  */
 export function withOldParts(sections: Part[], before: Part[], texts: Record<string, string>[]): Part[] {
   const has = (t: Record<string, string>, k: string) => !!t[k]?.trim()
   const now = sections.filter(s => !s.was), keys = new Set(now.map(keyOf))
   const behind = (t: Record<string, string>, source: string) => now.some(s => s.source === source && s.html.trim() && !has(t, keyOf(s)))
   const old = new Map([...before, ...sections.filter(s => s.was)].filter(s => s.html.trim() && !keys.has(keyOf(s))).map(s => [keyOf(s), s]))
-  const kept = [...old.values()].filter(s => texts.some(t => has(t, keyOf(s)) && behind(t, s.source))).map(s => ({ ...s, was: true as const }))
+  const kept = [...old.values()].filter(s => texts.some(t => has(t, keyOf(s)) && behind(t, s.source))).map(({ refs: _, ...s }) => ({ ...s, was: true as const }))
   return kept.length || now.length < sections.length ? [...now, ...kept].sort((a, b) => order(a) - order(b)) : sections
 }
 

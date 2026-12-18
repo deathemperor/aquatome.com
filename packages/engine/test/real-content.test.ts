@@ -733,6 +733,7 @@ test('no fish page keeps the parts, figures or range of another fish\'s source p
 test('the three fish whose text sat hidden behind a newer read of their source show text in each language they have', () => {
   const dir = fileURLToPath(new URL('../../../content/species', import.meta.url))
   for (const fish of ['biotoecus-dicentrarchus', 'apistogramma-gephyra', 'hemigrammus-rubrostriatus']) {
+    if (!existsSync(join(dir, fish, 'entity.json'))) continue // joined to another page since
     const e = JSON.parse(readFileSync(join(dir, fish, 'entity.json'), 'utf8')) as SpeciesEntity
     for (const lang of WRITTEN_LANGS) {
       if (!existsSync(join(dir, fish, `${lang}.json`))) continue

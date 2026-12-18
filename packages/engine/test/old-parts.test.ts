@@ -24,6 +24,12 @@ test('an old part stays while a language has its text and lacks one of its sourc
   expect(ids(withOldParts(kept, kept, [texts('notes:glaser')]))).toEqual(ids(kept))
 })
 
+test('an old part of our own loses its refs: they number the pages of a research since replaced', () => {
+  const old = { ...part('notes:aquatome'), refs: [3] }
+  const [kept] = withOldParts([part('quickFacts:aquatome')], [old], [texts('notes:aquatome')]).filter(s => s.was)
+  expect(kept).toEqual({ ...part('notes:aquatome'), was: true })
+})
+
 test('an old part goes once every language with its text has all its source\'s new parts, or none has its text', () => {
   const now = [part('quickFacts:glaser')], old = { ...part('notes:glaser'), was: true as const }
   expect(ids(withOldParts([...now, old], [...now, old], [texts('quickFacts:glaser')]))).toEqual(['quickFacts:glaser'])

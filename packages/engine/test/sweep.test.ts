@@ -533,8 +533,7 @@ test('a shop\'s own talk and a page about one variety leave a species page, in e
   expect((await sweep(root)).files).toEqual([])
 })
 
-// The chief of staff, 13 Nov 2026: a shop's part that is wholly its notice of a current batch or stock comes off when its
-// heading has another source's text, and is listed when it's that heading's only text (fit.ts dealerNotice).
+// The chief of staff, 18 Dec 2026: a dealer's one line is better than an empty page.
 test('a page whose every part is the shop\'s own talk keeps them, listed for the chief of staff', async () => {
   const root = await store()
   const file = (f: string) => join(root, 'content/species/corydoras-adolfoi', f)
@@ -549,6 +548,8 @@ test('a page whose every part is the shop\'s own talk keeps them, listed for the
   expect(r.shop).toEqual([])
 })
 
+// The chief of staff, 13 Nov 2026: a shop's part that is wholly its notice of a current batch or stock comes off when its
+// heading has another source's text, and is listed when it's that heading's only text (fit.ts dealerNotice).
 test('a shop\'s part that is wholly its notice of a batch or stock comes off when its heading has another source; alone, it\'s listed and stays', async () => {
   const root = await store()
   const file = (f: string) => join(root, 'content/species/corydoras-adolfoi', f)

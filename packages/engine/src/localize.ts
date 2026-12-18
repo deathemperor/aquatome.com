@@ -92,7 +92,7 @@ async function newPartsIn(root: string, lang: TargetLang, ids: string[]): Promis
     const made = state[id]?.parts
     if (!made) continue
     const e = JSON.parse(await readFile(join(root, 'content/species', id, 'entity.json'), 'utf8').catch(() => '{}')) as { sections?: Section[] }
-    if ((e.sections ?? []).some(s => s.html.trim() && translatable(s.source) && made[`${s.key}:${s.source}`] !== partHash(s.html))) out.push(id)
+    if ((e.sections ?? []).some(s => s.html.trim() && !s.was && translatable(s.source) && made[`${s.key}:${s.source}`] !== partHash(s.html))) out.push(id)
   }
   return out
 }
