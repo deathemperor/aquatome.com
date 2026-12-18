@@ -116,6 +116,33 @@ test('a word two ways of writing share finds the same pages: "thuỷ" and "thủ
   expect(errors).toEqual([])
 })
 
+// The commonest words took seconds at every search, files loaded or not (test/search-speed.test.ts has the cause): on
+// 18 December "thức ăn cho cá" 3 to 5 s on a Mac. The test content is too small to show it; the live site isn't. On
+// GitHub's runner, the real pages, a first try: 3.9 to 5.1 s before, 0.7 to 1.1 s after.
+test('a search of the commonest words answers quickly', async ({ page, errors }) => {
+  await page.goto('/tim-kiem/')
+  for (const q of ['thức ăn cho cá', 'cá cảnh', 'bể cá']) {
+    // Its files come with the first try, and a busy runner slows any one of them: the best of the three after it.
+    const ms = await page.evaluate(async q => {
+      const form = document.querySelector<HTMLFormElement>('[data-search]')!, input = form.querySelector('input')!, status = document.querySelector('[data-status]')!
+      const tries: number[] = []
+      for (let i = 0; i < 4; i++) {
+        input.value = ''; form.requestSubmit()
+        while (status.textContent) await new Promise(r => setTimeout(r, 5))
+        const t = performance.now()
+        input.value = q; form.requestSubmit()
+        // Its answer, of any kind: "… kết quả cho …", or that nothing was found or loaded.
+        while (!/kết quả|Không/.test(status.textContent!)) await new Promise(r => setTimeout(r, 5))
+        tries.push(Math.round(performance.now() - t))
+        if (!/^\d/.test(status.textContent!)) throw new Error(`"${q}": ${status.textContent}`)
+      }
+      return tries
+    }, q)
+    expect(Math.min(...ms.slice(1)), `"${q}": ${ms.join(', ')} ms`).toBeLessThan(2000) // only ever lowered
+  }
+  expect(errors).toEqual([])
+})
+
 test('a site search by scientific name finds the species first', async ({ page }) => {
   const hits = await siteSearch(page, '/tim-kiem/?q=Paracheirodon+axelrodi', 1)
   expect(hits[0]?.href).toBe('/ca/ca-neon-vua/')
