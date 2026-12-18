@@ -161,7 +161,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/fisharchive/oreichthys-crenuchoides-2/",
-      "html": "<p>These small barbs are completely undemanding in terms of water composition. You don't have to keep O. crenuchoides that cool, but it is a good idea to unplug the heating for a few months of the year and keep them at room temperature. This keeps the fish fit and you can enjoy them for a long time.</p>"
+      "html": "<p>These small barbs are completely undemanding in terms of water composition. You don't have to keep O. crenuchoides that cool, but it is a good idea to keep them in cooler water for a few months of the year. This keeps the fish fit and you can enjoy them for a long time.</p>",
+      "fixed": true
     },
     {
       "key": "diet",
