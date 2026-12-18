@@ -15,8 +15,9 @@ const video = (n: number, o: Partial<SpeciesEntity['videos'][number]> = {}) => (
 const box = { x: 0.1, y: 0.2, w: 0.5, h: 0.4 }
 const still = (n: number) => ({ poster: { url: `https://media.aquatome.com/stills/${n}.webp`, width: 1280, height: 720, box } })
 
-async function page(photos: number, videos: SpeciesEntity['videos'], lang: 'vi' | 'id' = 'vi') {
-  const c = await getContent(lang), was = c.species.find(s => s.id === 'paracheirodon-innesi')!
+async function page(photos: number, videos: SpeciesEntity['videos'], lang: 'vi' | 'ms' = 'vi') {
+  // The one fish the fixture content has in another language too.
+  const c = await getContent(lang), was = c.species.find(s => s.id === 'apistogramma-cacatuoides')!
   const album = Array.from({ length: photos }, (_, i) => photo(i + 1))
   const s = { ...was, photos: album.slice(0, 1), videos }
   const doc = await fishDoc(lang, { ...c, species: c.species.map(x => (x.id === s.id ? s : x)), galleries: { ...c.galleries, [s.id]: album } }, s, new Set())
@@ -58,6 +59,6 @@ test('a fish whose one photo heads its page has its album with five videos, and 
 }, 120_000)
 
 test('a page in another language has no video spoken in Vietnamese in its album', async () => {
-  const { doc } = await page(1, [video(1, still(1)), video(2, { ...still(2), lang: 'en' })], 'id')
+  const { doc } = await page(1, [video(1, still(1)), video(2, { ...still(2), lang: 'en' })], 'ms')
   expect(doc.album?.videos.map(v => v.youtubeId)).toEqual(['clip-2-----'])
 }, 120_000)
