@@ -2111,13 +2111,17 @@ test('no page lists a refused site\'s page in any language, and no kept research
 // 18 Dec 2026 (the chief of staff, after more of the fresh reader's batches): a chiller made by drilling a mini fridge, a
 // lamp's cord run into the wall, and a hang-on filter dunked whole then plugged in are gone. Three builds that never said
 // a word about their device's 220 V side (a pump in a food box, twice, and floodlights in a box) have the electrician line.
-const MAINS_LINE = 'nhờ thợ điện làm phần 220 V theo sơ đồ in trên máy, và rút phích trước khi thò tay vào nước.'
+// The line has two forms (19 Dec 2026, the chief of staff). Where a wiring step was cut there is wiring to do, by the diagram on the device.
+// Where a text is silent, the device may have a plug or be home-made: the line says who does the wiring if there is any, and unplugging, in
+// its own sentence, is for every reader.
+const MAINS_DONE = 'nhờ thợ điện làm phần 220 V theo sơ đồ in trên máy, và rút phích trước khi thò tay vào nước.'
+const MAINS_LINE = 'Chỗ nào phải đấu điện 220 V thì nhờ thợ điện làm. Rút phích trước khi thò tay vào nước.'
 test.each([
   { file: 'youtube-n5s8Cu59-NM', says: ['Trang này không hướng dẫn tự làm chiller từ tủ lạnh.', 'đừng tự khoan vỏ hay tháo bộ phận của nó', 'Rút phích tủ ra, đừng dùng tủ đó nữa.', '<h3>Nối chiller vào bể</h3>'], never: /mũi khoan|khoan lỗ|luồn ống|tháo cửa|ngăn đá|ống tưới|keo bọt|tủ lạnh mini/iu, fixed: ['nameFixed', 'bodyFixed', 'faqFixed'] },
-  { file: 'youtube-fc2vp6Hvo2I', says: [MAINS_LINE], never: null, fixed: ['bodyFixed'] },
-  { file: 'youtube-K2U29-mR8a0', says: ['Đèn chạy điện 220 V thì', MAINS_LINE], never: null, fixed: ['bodyFixed'] },
-  { file: 'youtube-o9X1DEWskHE', says: ['Máy chạy điện 220 V thì', MAINS_LINE], never: null, fixed: ['bodyFixed'] },
-  { file: 'youtube-XX61L_oweGg', says: [MAINS_LINE, 'Rút phích đèn ra và nhờ thợ điện xem lại.'], never: /luồn vào tường|đi (?:gọn )?vào tường/iu, fixed: ['bodyFixed', 'faqFixed'] },
+  { file: 'youtube-fc2vp6Hvo2I', says: [`rồi về bể.</strong> ${MAINS_LINE}`], never: /làm phần 220 V/u, fixed: ['bodyFixed'] },
+  { file: 'youtube-K2U29-mR8a0', says: [`cho cây trong bể.</strong> ${MAINS_LINE}`], never: /làm phần 220 V/u, fixed: ['bodyFixed'] },
+  { file: 'youtube-o9X1DEWskHE', says: [`qua hộp lọc.</strong> ${MAINS_LINE}`], never: /làm phần 220 V/u, fixed: ['bodyFixed'] },
+  { file: 'youtube-XX61L_oweGg', says: [MAINS_DONE, 'Rút phích đèn ra và nhờ thợ điện xem lại.'], never: /luồn vào tường|đi (?:gọn )?vào tường/iu, fixed: ['bodyFixed', 'faqFixed'] },
   { file: 'youtube-hN27R9bp18M', says: ['Đừng ngâm hay nhúng cả lọc vào nước rồi cắm điện', 'đừng cắm lại, cho đến khi thợ điện đã kiểm tra'], never: /nhúng thẳng vào bể|vào một xô nước|ngâm lọc|thì ngâm vào nước/iu, fixed: ['bodyFixed', 'faqFixed'] },
 ])('$file has no reader drill a fridge, run a cord into a wall or plug in a soaked filter', async ({ file, says, never, fixed }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
@@ -2132,6 +2136,57 @@ test.each([
   expect((e.video?.figures ?? []).map(f => f.heading)).toEqual(['Nối chiller vào bể'])
   const off = Object.values(JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>)
   expect(off.filter(o => o.guides?.includes(file)).length).toBeGreaterThanOrEqual(3)
+})
+
+// 19 Dec 2026 (the chief of staff): no guide sends a reader to build a mains heater into a pipe, hangs a mist maker by its own cord,
+// pins a floodlight's cord to wood or opens a weak air pump to change its parts, and the guide that opens an old smoke alarm is for one on a
+// battery.
+test.each([
+  ['youtube-eskNUAK22GY', null, /tự làm sưởi inline/iu],
+  ['youtube-hFkdex-4ASk', '<p>Một cách tính là xem máy to hay nhỏ:</p>', /khuyên tháo (?:máy )?ra thay linh kiện/iu],
+  ['youtube-nzNkqajWZ3s', 'cho máy chìm trong nước.', /treo bằng (?:chính )?dây điện/iu],
+  ['youtube-m72wqXnyMsM', 'dán dây dọc theo khung', /ghim dây/iu],
+  ['youtube-2SNoSUs_m-I', 'Bài này dành cho báo khói chạy pin. Báo khói chạy điện 220 V thì đừng mở ra.</strong></p><h3>Các bước làm</h3>', null],
+])('%s keeps a person\'s hands off mains power', async (file, says, never) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const t = JSON.parse(await readFile(join(root, 'content/guides', file, 'vi.json'), 'utf8')) as Translation
+  const said = [t.name, t.cover ?? '', t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a])].join('\n')
+  if (says) expect(said).toContain(says)
+  if (never) expect(said).not.toMatch(never)
+  expect(t).toHaveProperty('bodyFixed', true)
+})
+
+// The same day: eight guides have a reader fit a part that runs on mains (a light trough, a floodlight, a lamp's supply, a switch or a sensor
+// on a pump) and never say how it is connected. Each says what the part does, then who wires it.
+test.each([
+  ['youtube-4GFdgPkH4WI', 'Máng và bóng tuýp chiếu sáng cho cây trong bể.'],
+  ['youtube-m72wqXnyMsM', 'Hai đèn pha chiếu sáng cho cây trong bể.'],
+  ['youtube-lnOzt5QoSzY', 'Bộ nguồn 48 V cấp điện cho các bóng LED.'],
+  ['youtube-60mDGZRh4NE', 'Driver cấp điện cho dàn LED.'],
+  ['youtube-ERomxf3YVHs', 'Công tắc bật tắt lọc.'],
+  ['youtube-oysXCn_kNCQ', 'Bộ tự bù nước bật bơm khi thùng đầy.'],
+  ['youtube-91QJpa6IAbU', 'Cảm biến ngắt điện máy lọc RO khi nước chạm tới.'],
+  ['youtube-YCRZbn1Wbrg', 'Cảm biến mực nước bật bơm khi nước trong xô dâng lên.'],
+])('%s says who wires its mains part', async (file, does) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const t = JSON.parse(await readFile(join(root, 'content/guides', file, 'vi.json'), 'utf8')) as Translation
+  expect(t.body).toContain(`<p><strong>${does}</strong> ${MAINS_LINE}</p>`)
+  expect(t).toHaveProperty('bodyFixed', true)
+})
+
+// The same day: every guide that has a reader put an electric drill to wet glass carries our note on the socket and on wet hands, with the
+// note's two sources. Two of them drill a tank with water in it, and theirs says to unplug the pump and the heater too.
+test.each([
+  ...['aquariumcoop-blogs-aquarium-how-to-drill-glass-aquariums', 'youtube-1weSZQGGs2k', 'youtube-6MVlcgTchtE', 'youtube-C4W86NMP3CU',
+    'youtube-GAac09m7CVA', 'youtube-hTqxIrD_Vho', 'youtube-heAjxXHmrF8'].map(id => [id, false] as const),
+  ['youtube-oysXCn_kNCQ', true], ['youtube-5k5NAA0K30I', true],
+] as const)('%s carries our note on an electric drill by water (water in the tank: %s)', async (id, full) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const note = (JSON.parse(await readFile(join(root, 'content/guides', id, 'vi.json'), 'utf8')) as Translation).localNote
+  expect(note?.html).toMatch(/Ổ cắm thường không tự ngắt khi có người bị giật, nên chỉ cắm máy khoan vào ổ có chống giật,.* và đừng cắm hay rút phích khi tay còn ướt\./)
+  expect(note?.html.includes('rút điện máy bơm và cây sưởi trước khi nước rút xuống tới chúng')).toBe(full)
+  expect(note?.html).toContain('Ghi chú của AquaTome')
+  expect(note?.refs.map(r => new URL(r.url).hostname.replace('www.', ''))).toEqual(['reefbuilders.com', 'manualslib.fr'])
 })
 
 // Lines the engine's reader called a danger to the animals (a 70% water change the day before leaving, ammonia at 1 mg/L "not a
