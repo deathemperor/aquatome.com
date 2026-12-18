@@ -1985,13 +1985,13 @@ test.each([
 // transformer changed and its burnt housing refitted; powerheads were bored out round the impeller, under water. An LED
 // light's supply only lacked "unplug first".
 test.each([
-  { file: 'aquatome-may-sui-oxy-cong-dung-co-ton-dien-khong-su-co-vao-nuoc-va-cach-tao-oxy-khi-khong/vi', says: ['Đừng mở vỏ máy, cũng đừng cắm điện chạy thử.', 'Thay máy mới, hoặc nhờ thợ điện kiểm tra rồi mới dùng lại.'], never: /vỏ máy thì mở|(?<!tự )làm khô máy|chạy thử vài phút|bằng chính dây điện/u, faq: true },
-  { file: 'aquatome-may-sui-oxy-cong-dung-co-ton-dien-khong-su-co-vao-nuoc-va-cach-tao-oxy-khi-khong/id', says: ['Jangan membuka casingnya, dan jangan mencolokkannya lagi untuk mencoba.', 'minta tukang listrik memeriksanya dulu'], never: /buka casingnya kalau|keringkan (?:di|1)|coba nyalakan|gantung pompa/iu, faq: true },
-  { file: 'aquatome-may-sui-oxy-cong-dung-co-ton-dien-khong-su-co-vao-nuoc-va-cach-tao-oxy-khi-khong/th', says: ['อย่าเปิดฝาเครื่อง และอย่าเสียบปลั๊กเพื่อลองเครื่อง', 'หรือให้ช่างไฟตรวจก่อนนำกลับมาใช้'], never: /ถ้าเปิดฝาเครื่องได้|ผึ่งไว้ใน|ผึ่งในที่|ลองเปิด|แขวนปั๊ม/u, faq: true },
+  { file: 'aquatome-may-sui-oxy-cong-dung-co-ton-dien-khong-su-co-vao-nuoc-va-cach-tao-oxy-khi-khong/vi', says: ['Đừng mở vỏ máy, cũng đừng cắm điện chạy thử.', 'Thay máy mới, hoặc nhờ thợ điện kiểm tra rồi mới dùng lại.', 'thì ngắt cầu dao trước rồi mới rút phích', 'Ổ cắm hay dây điện cũng ướt thì ngắt cầu dao trước.'], never: /vỏ máy thì mở|(?<!tự )làm khô máy|chạy thử vài phút|bằng chính dây điện/u, faq: true },
+  { file: 'aquatome-may-sui-oxy-cong-dung-co-ton-dien-khong-su-co-vao-nuoc-va-cach-tao-oxy-khi-khong/id', says: ['Jangan membuka casingnya, dan jangan mencolokkannya lagi untuk mencoba.', 'minta tukang listrik memeriksanya dulu', 'matikan MCB dulu, baru cabut steker'], never: /buka casingnya kalau|keringkan (?:di|1)|coba nyalakan|gantung pompa/iu, faq: true },
+  { file: 'aquatome-may-sui-oxy-cong-dung-co-ton-dien-khong-su-co-vao-nuoc-va-cach-tao-oxy-khi-khong/th', says: ['อย่าเปิดฝาเครื่อง และอย่าเสียบปลั๊กเพื่อลองเครื่อง', 'หรือให้ช่างไฟตรวจก่อนนำกลับมาใช้', 'ให้สับเบรกเกอร์ลงก่อนแล้วค่อยถอดปลั๊ก'], never: /ถ้าเปิดฝาเครื่องได้|ผึ่งไว้ใน|ผึ่งในที่|ลองเปิด|แขวนปั๊ม/u, faq: true },
   { file: 'aquariumcoop-blogs-aquarium-aquarium-air-pump/vi', says: ['Lót một chiếc khăn nhỏ'], never: /bằng chính dây điện/u },
-  { file: 'aquariumbreeder-uv-sterilizer-in-aquarium/vi', says: ['phải tắt đèn và rút phích', 'Bộ phận khác hỏng thì nhờ thợ sửa, đừng tháo thêm gì.'], never: /Bộ phận nào hỏng thì tháo đèn/u },
-  { file: 'loachesonline-articles-my-clown-loach-aquarium/vi', says: ['Việc đi dây và lắp bảng công tắc như vậy thì nhờ thợ điện làm.'], never: /Biến áp|chấn lưu|Vỏ đèn/u },
-  { file: 'loachesonline-articles-water-movement-in-the-loach-aquarium/vi', says: ['Đừng khoét, mài hay nới phần nhựa nào của powerhead để tăng dòng.', 'rút phích ra và đừng dùng máy đó nữa'], never: /khoét rộng|mũi khoét|bo tròn|gỡ tấm|sửa được theo cách tương tự|chứng minh làm máy chạy mạnh/iu },
+  { file: 'aquariumbreeder-uv-sterilizer-in-aquarium/vi', says: ['phải tắt đèn và rút phích', 'rút phích đèn và máy bơm', 'Bộ phận khác hỏng thì nhờ thợ sửa, đừng tháo thêm gì.'], never: /Bộ phận nào hỏng thì tháo đèn/u },
+  { file: 'loachesonline-articles-my-clown-loach-aquarium/vi', says: ['Việc đi dây và lắp bảng công tắc như vậy thì nhờ thợ điện làm.', 'Dùng lại vỏ lọc như vậy thì đừng cắm điện cho nó.'], never: /Biến áp|chấn lưu|Vỏ đèn/u },
+  { file: 'loachesonline-articles-water-movement-in-the-loach-aquarium/vi', says: ['Đừng khoét, mài hay nới phần nhựa nào của powerhead để tăng dòng.', 'rút phích ra và đừng dùng máy đó nữa', 'đầu nối ống tháo rời được, không phải thân máy'], never: /cách hơi lạ|khoét rộng|mũi khoét|bo tròn|gỡ tấm|sửa được theo cách tương tự|chứng minh làm máy chạy mạnh/iu },
   { file: 'youtube-4rLFh3Q_FEA/vi', says: ['Rút phích driver khỏi ổ điện, rồi dùng tua vít 4 cạnh', 'lúc driver đã rút phích'], never: /<li>Dùng tua vít|để mở driver/u, faq: true },
 ])('$file has no reader open a wet or live mains device', async ({ file, says, never, faq }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
@@ -2002,6 +2002,7 @@ test.each([
   expect(t.bodyFixed).toBe(true)
   if (faq) expect(t.faqFixed).toBe(true)
   // The saved facts a later language is written from
+  if (file.startsWith('aquatome-')) for (const part of [t.body, t.summary?.join('\n'), t.faq?.map(f => f.a).join('\n')]) expect(part).toMatch(/ngắt cầu dao trước|matikan MCB dulu|สับเบรกเกอร์ลงก่อน/u)
   if (file.startsWith('aquatome-')) expect(await readFile(join(root, 'engine-state/topics', `${file.split('/')[0]}.json`), 'utf8')).not.toMatch(/open the case|test it for|hang it by/u)
 })
 
