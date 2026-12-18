@@ -588,6 +588,8 @@ final class TanksFlowTests: XCTestCase {
     if system.waitForExistence(timeout: 5) {
       let allow = system.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "Cho phép"])).firstMatch
       XCTAssertTrue(allow.exists, "no Allow action in the notification alert")
+      // The prompt is iOS's answer: while the keeper reads it, the screen doesn't say iOS is silent.
+      XCTAssertFalse(app.staticTexts["tank-reminder-line"].waitForExistence(timeout: 3), "iOS asked, and the screen says it hasn't answered")
       allow.tap()
     }
     let audit = app.staticTexts["tank-reminder-notice-audit"]
@@ -603,6 +605,146 @@ final class TanksFlowTests: XCTestCase {
     let cancelled = NSPredicate(format: "label == %@", "none")
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: cancelled, object: audit)], timeout: 12), .completed,
                    "the pending system request was not cancelled")
+  }
+
+  private static let silentLine = "Chưa lên lịch được thông báo vì iOS chưa trả lời. Cứ để ứng dụng mở, AquaTome sẽ tự làm tiếp."
+  private static let restartLine = "Chưa lên lịch được thông báo vì iOS chưa nhận ra AquaTome. Khởi động lại máy rồi mở AquaTome, ứng dụng sẽ tự lên lịch."
+
+  /// On a phone that has just started, iOS can leave the app's question about notices unanswered for half a minute and more
+  /// (27.2, 18 Dec): the reminder was saved, no prompt came and the screen said nothing.
+  func testAReminderSaysIOSHasNotAnsweredUntilItDoes() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    // The first tank's reminder has its notice: without gates, the stand-in takes it.
+    var app = launch("-seed-tanks", "two", "-tank-notices", "refuses")
+    app.buttons["tank"].firstMatch.tap()
+    saveAReminderWithItsNotice(app)
+    app.terminate()
+
+    app = launch(reset: false, "-seed-tanks", "two", "-fake-tank-reminder-permission", "-tank-notices", "silent", "-test-gates", gates.path)
+    let line = app.staticTexts["tank-reminder-line"]
+    let retry = app.buttons["tank-reminder-permission-retry"]
+    let first = app.buttons["tank"].firstMatch, second = app.buttons.matching(identifier: "tank").element(boundBy: 1)
+    let add = app.buttons["tank-reminder-add"]
+    first.tap()
+    XCTAssertTrue(app.scrolledDown(to: add).isHittable)
+    XCTAssertTrue(app.buttons["tank-reminder"].firstMatch.exists, "no reminder to open on")
+    XCTAssertFalse(line.waitForExistence(timeout: 4), "at an ordinary opening, a notice set before is said not to be")
+    app.pageBack.tap()
+
+    second.tap()
+    saveAReminderWithItsNotice(app)
+    XCTAssertTrue(line.waitForExistence(timeout: 8), "saved with its notice on, and the screen says nothing while iOS doesn't answer")
+    XCTAssertEqual(line.label, Self.silentLine)
+    XCTAssertFalse(retry.exists)
+    app.pageBack.tap()
+    first.tap()
+    XCTAssertTrue(app.scrolledDown(to: add).isHittable)
+    XCTAssertFalse(line.exists, "another tank says it, whose notice was set before")
+    app.pageBack.tap()
+    second.tap()
+    XCTAssertTrue(app.scrolledDown(to: add).isHittable)
+    XCTAssertEqual(line.label, Self.silentLine)
+
+    // iOS answers: the app goes on by itself. The stand-in fails the first request.
+    gates.open("tank-notices-answer")
+    XCTAssertTrue(retry.waitForExistence(timeout: 5), "the app didn't go on when iOS answered")
+    XCTAssertEqual(line.label, "Chưa xin được quyền gửi thông báo.")
+
+    // Tried again while iOS is silent again. 44 points to tap: 18 above the word's middle is the button's too.
+    XCTAssertNoThrow(try FileManager.default.removeItem(atPath: (gates.path as NSString).appendingPathComponent("tank-notices-answer")))
+    XCTAssertTrue(app.scrolledDown(to: retry).isHittable)
+    retry.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 0, dy: -18)).tap()
+    XCTAssertTrue(retry.waitForNonExistence(timeout: 5), "the line it was tried from stays while it tries")
+    XCTAssertTrue(line.waitForExistence(timeout: 8), "tried again, and the screen says nothing while iOS doesn't answer")
+    XCTAssertEqual(line.label, Self.silentLine)
+    gates.open("tank-notices-answer")
+    XCTAssertTrue(app.buttons["tank-reminder-settings"].waitForExistence(timeout: 5), "the app didn't go on when iOS answered")
+    XCTAssertEqual(line.label, "AquaTome chưa được phép gửi thông báo.")
+  }
+
+  /// The same when iOS says what is allowed, then goes silent at the request to allow notices: no prompt comes.
+  func testAReminderSaysIOSHasNotAnsweredWhenNoPromptComes() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-seed-tanks", "two", "-fake-tank-reminder-permission", "-tank-notices", "silent-ask", "-test-gates", gates.path)
+    app.buttons["tank"].firstMatch.tap()
+    saveAReminderWithItsNotice(app)
+    let line = app.staticTexts["tank-reminder-line"]
+    XCTAssertTrue(line.waitForExistence(timeout: 8), "no prompt, and the screen says nothing")
+    XCTAssertEqual(line.label, Self.silentLine)
+    gates.open("tank-notices-answer")
+    XCTAssertTrue(app.buttons["tank-reminder-permission-retry"].waitForExistence(timeout: 5), "the app didn't go on when iOS answered")
+    XCTAssertNotEqual(line.label, Self.silentLine)
+  }
+
+  func testARefusedNoticeCanBeTriedAgainFromTheTank() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-seed-tanks", "two", "-tank-notices", "refuses", "-test-gates", gates.path)
+    app.buttons["tank"].firstMatch.tap()
+    saveAReminderWithItsNotice(app)
+    let line = app.staticTexts["tank-reminder-line"]
+    let retry = app.buttons["tank-reminder-schedule-retry"]
+    XCTAssertTrue(retry.waitForExistence(timeout: 8), "a refused notice can't be tried again here")
+    XCTAssertEqual(line.label, "Chưa lên lịch được thông báo.")
+    gates.open("tank-notices-answer")
+    XCTAssertTrue(app.scrolledDown(to: retry).isHittable)
+    // 44 points to tap: 18 under the word's middle is the button's too.
+    retry.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 0, dy: 18)).tap()
+    XCTAssertTrue(line.waitForNonExistence(timeout: 5), "iOS took the notice, and the screen still says it isn't scheduled")
+  }
+
+  /// iOS refuses an app it doesn't know (27.2, 18 Dec). In a phone's first seconds that is any app, and the same notice is
+  /// taken a second later; an app installed while the phone was still starting is refused until the phone starts again.
+  func testAnAppIOSDoesNotKnowTriesAgainThenSaysToRestart() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let args = ["-seed-tanks", "two", "-tank-notices", "unknown", "-test-gates", gates.path]
+    var app = launch(args)
+    var line: XCUIElement { app.staticTexts["tank-reminder-line"] }
+    app.buttons["tank"].firstMatch.tap()
+    saveAReminderWithItsNotice(app)
+    XCTAssertTrue(line.waitForExistence(timeout: 6), "iOS refuses the notice, and the screen says nothing")
+    XCTAssertEqual(line.label, Self.silentLine)
+    gates.open("tank-notices-answer")
+    XCTAssertTrue(line.waitForNonExistence(timeout: 4), "iOS takes the notice now, and the app didn't try again")
+    app.terminate()
+
+    // Refused on and on: an ordinary opening says so once the app has tried, with no second try, which can't work.
+    XCTAssertNoThrow(try FileManager.default.removeItem(atPath: (gates.path as NSString).appendingPathComponent("tank-notices-answer")))
+    app = launch(reset: false, args)
+    app.buttons["tank"].firstMatch.tap()
+    XCTAssertTrue(app.scrolledDown(to: app.buttons["tank-reminder-add"]).isHittable)
+    XCTAssertFalse(line.exists, "a phone that has just started would be told to start again")
+    XCTAssertTrue(line.waitForExistence(timeout: 15), "iOS goes on refusing, and the screen says nothing")
+    XCTAssertEqual(line.label, Self.restartLine)
+    XCTAssertFalse(app.buttons["tank-reminder-schedule-retry"].exists, "a second try that can't work is offered")
+  }
+
+  func testTheLineAboutANoticeGoesWhenTheRemindersTimePasses() {
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch("-seed-tanks", "two", "-tank-notices", "refuses", "-test-gates", gates.path, "-start-overdue-reminder-on-gate")
+    app.buttons["tank"].firstMatch.tap()
+    XCTAssertTrue(app.scrolledDown(to: app.buttons["tank-reminder-add"]).isHittable)
+    deliverReminder(gates)
+    let line = app.staticTexts["tank-reminder-line"]
+    XCTAssertTrue(line.waitForExistence(timeout: 8))
+    XCTAssertTrue(line.waitForNonExistence(timeout: 20), "a notice is promised for a time that has passed")
+  }
+
+  private func saveAReminderWithItsNotice(_ app: XCUIApplication) {
+    let add = app.buttons["tank-reminder-add"]
+    XCTAssertTrue(app.scrolledDown(to: add).isHittable)
+    add.tap()
+    let notify = app.switches["tank-reminder-notify"]
+    XCTAssertTrue(notify.waitForExistence(timeout: 5))
+    notify.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+    XCTAssertEqual(notify.value as? String, "1", "the switch didn't turn on")
+    let save = app.buttons["tank-reminder-save"]
+    save.tap()
+    XCTAssertTrue(save.waitForNonExistence(timeout: 5), "the reminder wasn't saved")
   }
 
   func testAReminderNotificationAtLaunchOpensItsTankAndEditor() {
@@ -695,6 +837,10 @@ final class TanksFlowTests: XCTestCase {
   }
 
   private func launch(reset: Bool = true, openTanks: Bool = true, _ args: String...) -> XCUIApplication {
+    launch(reset: reset, openTanks: openTanks, args)
+  }
+
+  private func launch(reset: Bool = true, openTanks: Bool = true, _ args: [String]) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook"] + (reset ? ["-reset-defaults"] : []) + args
     app.launchForFlow()

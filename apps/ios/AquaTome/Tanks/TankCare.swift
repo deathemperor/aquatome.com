@@ -13,7 +13,17 @@ final class TankCare {
   private(set) var unreadable = false
   private(set) var notificationsOff = false
   private(set) var authorizationFailed = false
-  private(set) var schedulingFailed = false
+  /// The reminders whose notices iOS refused, and what ends each refusal.
+  private(set) var refused: [UUID: Refusal] = [:]
+  enum Refusal { case tryAgain, restart }
+  /// The reminders just saved or tried again, until iOS has answered for them. Not those of an ordinary opening: their
+  /// notices may be set already.
+  private(set) var asked: Set<UUID> = []
+  /// iOS hasn't settled the notices of `asked`, `patience` after it was asked.
+  private(set) var unanswered = false
+  private static let patience = Duration.seconds(2)
+  @ObservationIgnored private var question: UUID?
+  @ObservationIgnored private var clock: Task<Void, Error>?
   private(set) var notification: TankReminder?
   private var queuedNotification: TankReminder?
   private var tankForms: Set<UUID> = []
@@ -23,9 +33,16 @@ final class TankCare {
   @ObservationIgnored private var tankNames: [String: String] = [:]
   @ObservationIgnored private var scheduling: Task<Void, Never>?
   @ObservationIgnored private var askingPermission: Task<Void, Never>?
-  @ObservationIgnored private var refreshID = UUID()
   #if DEBUG
   let testsPermission = ProcessInfo.processInfo.arguments.contains("-fake-tank-reminder-permission")
+  /// `-tank-notices MODE`, an iOS that, until the test opens `tank-notices-answer`: `silent`, answers nothing; `silent-ask`,
+  /// answers nothing from the request to allow notices on; `refuses`, allows notices and refuses each one; `unknown`, refuses
+  /// each one as it does for an app it doesn't know (`Refusal.restart`).
+  private static let standIn: String? = {
+    let args = ProcessInfo.processInfo.arguments
+    return args.firstIndex(of: "-tank-notices").flatMap { i in args.dropFirst(i + 1).first }
+  }()
+  @ObservationIgnored private var requestOut = false
   private(set) var permissionRequests = 0
   private(set) var refreshesForTests = 0
   #endif
@@ -45,7 +62,7 @@ final class TankCare {
     UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Self.noticeID(item)])
     refresh(tanks: tanks)
     if item.notify && !item.finished {
-      requestPermission()
+      requestPermission(for: [item.id])
       #if DEBUG
       // Match a sync arriving while the opt-in is waiting for iOS.
       if testsPermission { refresh(tanks: tanks) }
@@ -114,13 +131,23 @@ final class TankCare {
     items.filter { $0.notify && !$0.finished && tankNames[$0.tankID] != nil }
   }
 
-  func requestPermission() {
+  /// Thử lại. iOS can refuse again within a frame, and a line that never went looks like a tap that did nothing.
+  func tryAgain(for tank: String) {
+    requestPermission(for: items.filter { $0.tankID == tank }.map(\.id), after: .milliseconds(400))
+  }
+
+  private func requestPermission(for reminders: [UUID], after pause: Duration = .zero) {
+    // What the last try said goes while this one runs.
+    asked.formUnion(reminders)
+    authorizationFailed = false
+    refused = [:]
     guard askingPermission == nil else { return }
     // This task belongs to the user's opt-in. An ordinary sync can replace the schedule without replacing the prompt.
     askingPermission = Task {
+      try? await Task.sleep(for: pause)
       let center = UNUserNotificationCenter.current()
       do {
-        if await permissionStatus(center) == .notDetermined, !wanted.isEmpty {
+        if await asking({ await permissionStatus(center) }) == .notDetermined, !wanted.isEmpty {
           try await authorize(center)
         }
         authorizationFailed = false
@@ -132,65 +159,157 @@ final class TankCare {
     }
   }
 
+  /// One question to iOS, which `unanswered` follows. A newer one takes over, so an old one answered late doesn't end it.
+  private func asking<T>(_ ask: () async -> T) async -> T {
+    let mine = UUID()
+    question = mine
+    clock?.cancel()
+    clock = Task {
+      try await Task.sleep(for: Self.patience)
+      try Task.checkCancellation()
+      unanswered = true
+    }
+    defer {
+      // Cancelled, a newer `reconcileNotices` goes on with it.
+      if question == mine, !Task.isCancelled {
+        question = nil
+        clock?.cancel()
+        unanswered = false
+      }
+    }
+    return await ask()
+  }
+
   private func reconcileNotices() {
     guard !unreadable else { return }
     scheduling?.cancel()
-    let current = UUID()
-    refreshID = current
-    let names = tankNames
-    let active = wanted
-    let detached = items.filter { names[$0.tankID] == nil }.map(Self.noticeID)
-    scheduling = Task {
-      let center = UNUserNotificationCenter.current()
-      let permission = await permissionStatus(center)
-      let pending = await center.pendingNotificationRequests()
-      guard !Task.isCancelled else { return }
+    scheduling = Task { if asked.isEmpty { await schedule() } else { await asking(schedule) } }
+  }
 
-      let allowed = permission == .authorized || permission == .provisional || permission == .ephemeral
-      notificationsOff = !active.isEmpty && permission == .denied
-      authorizationFailed = !active.isEmpty && permission == .notDetermined && askingPermission == nil
-      schedulingFailed = false
-      let now = Date()
-      let future = allowed ? active.filter { $0.due > now }.sorted { $0.due < $1.due } : []
-      let ids = Set(future.map(Self.noticeID))
-      let obsolete = pending.map(\.identifier).filter { $0.hasPrefix(Self.noticePrefix) && !ids.contains($0) }
-      center.removePendingNotificationRequests(withIdentifiers: obsolete)
-      center.removeDeliveredNotifications(withIdentifiers: detached)
-      for reminder in future {
-        // Add by stable id. Submitting on the main actor keeps a later refresh or cancel ordered after this one.
-        let content = UNMutableNotificationContent()
-        content.title = String(localized: reminder.kind.title.inApp)
-        content.body = names[reminder.tankID] ?? ""
-        content.userInfo = [Self.tankKey: reminder.tankID]
-        content.sound = .default
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, reminder.due.timeIntervalSince(now)), repeats: false)
-        center.add(UNNotificationRequest(identifier: Self.noticeID(reminder), content: content, trigger: trigger)) { error in
-          guard error != nil else { return }
-          Task { @MainActor [weak self] in
-            if self?.refreshID == current { self?.schedulingFailed = true }
-          }
-        }
+  private func schedule() async {
+    let center = UNUserNotificationCenter.current()
+    let permission = await permissionStatus(center)
+    let pending = await center.pendingNotificationRequests()
+    guard !Task.isCancelled else { return }
+
+    let active = wanted
+    let allowed = permission == .authorized || permission == .provisional || permission == .ephemeral
+    notificationsOff = !active.isEmpty && permission == .denied
+    authorizationFailed = !active.isEmpty && permission == .notDetermined && askingPermission == nil
+    let future = allowed ? active.filter { $0.due > .now }.sorted { $0.due < $1.due } : []
+    let ids = Set(future.map(Self.noticeID))
+    let obsolete = pending.map(\.identifier).filter { $0.hasPrefix(Self.noticePrefix) && !ids.contains($0) }
+    center.removePendingNotificationRequests(withIdentifiers: obsolete)
+    center.removeDeliveredNotifications(withIdentifiers: items.filter { tankNames[$0.tankID] == nil }.map(Self.noticeID))
+    var refusals = await submit(future, to: center)
+    // In a phone's first seconds iOS knows no app yet, and takes the same notice a second later.
+    for _ in 0..<10 where refusals.values.contains(.restart) {
+      try? await Task.sleep(for: .seconds(1))
+      guard !Task.isCancelled else { return }
+      refusals = await submit(future, to: center)
+    }
+    guard !Task.isCancelled else { return }
+    refused = refusals
+    if askingPermission == nil { asked = [] }
+  }
+
+  /// The reminders iOS refused a notice for. Each is added by its stable id, all of them before an answer is waited for:
+  /// submitting on the main actor keeps a later refresh or cancel ordered after this one.
+  private func submit(_ reminders: [TankReminder], to center: UNUserNotificationCenter) async -> [UUID: Refusal] {
+    let (answers, heard) = AsyncStream.makeStream(of: (UUID, Refusal?).self)
+    let now = Date()
+    let coming = reminders.filter { $0.due > now }
+    for reminder in coming {
+      let content = UNMutableNotificationContent()
+      content.title = String(localized: reminder.kind.title.inApp)
+      content.body = tankNames[reminder.tankID] ?? ""
+      content.userInfo = [Self.tankKey: reminder.tankID]
+      content.sound = .default
+      let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, reminder.due.timeIntervalSince(now)), repeats: false)
+      let id = reminder.id
+      add(UNNotificationRequest(identifier: Self.noticeID(reminder), content: content, trigger: trigger), to: center) { error in
+        heard.yield((id, (error as NSError?).map { $0.domain == UNErrorDomain && $0.code == Self.unknownApp ? .restart : .tryAgain }))
+      }
+    }
+    var refusals: [UUID: Refusal] = [:]
+    for await (id, refusal) in answers.prefix(coming.count) { refusals[id] = refusal }
+    return refusals
+  }
+
+  /// What a tank says about its notices, one line at a time, in this order (Design, 18 Dec).
+  enum Line {
+    case off, notAllowed, unanswered, restart, refused
+
+    var words: LocalizedStringResource {
+      switch self {
+      case .off: "AquaTome chưa được phép gửi thông báo."
+      case .notAllowed: "Chưa xin được quyền gửi thông báo."
+      case .unanswered: "Chưa lên lịch được thông báo vì iOS chưa trả lời. Cứ để ứng dụng mở, AquaTome sẽ tự làm tiếp."
+      case .restart: "Chưa lên lịch được thông báo vì iOS chưa nhận ra AquaTome. Khởi động lại máy rồi mở AquaTome, ứng dụng sẽ tự lên lịch."
+      case .refused: "Chưa lên lịch được thông báo."
       }
     }
   }
 
+  func line(for tank: String, at now: Date) -> Line? {
+    let on = items.filter { $0.tankID == tank && $0.notify && !$0.finished }
+    guard !on.isEmpty else { return nil }
+    if notificationsOff { return .off }
+    if authorizationFailed { return .notAllowed }
+    // A reminder whose time has passed gets no notice, so none is promised.
+    let coming = on.filter { $0.due > now }.map(\.id)
+    if unanswered, coming.contains(where: asked.contains) { return .unanswered }
+    let refusals = coming.compactMap { refused[$0] }
+    return refusals.contains(.restart) ? .restart : refusals.isEmpty ? nil : .refused
+  }
+
+  /// "Local client does not exist", a code Apple doesn't document (27.2, 18 Dec, with an app of no code of ours too). An app
+  /// that iOS knows gets it in a phone's first seconds: refused, then taken a second later. One installed while the phone
+  /// was still starting gets it until the phone starts again: for ten minutes on end, and in a new launch.
+  nonisolated private static let unknownApp = 2003
+
+  private func add(_ request: UNNotificationRequest, to center: UNUserNotificationCenter, done: @escaping @Sendable (Error?) -> Void) {
+    #if DEBUG
+    if Self.standIn == "refuses" || Self.standIn == "unknown" {
+      let code = Self.standIn == "unknown" ? Self.unknownApp : 1
+      return done(TestGate.isOpen("tank-notices-answer") ? nil : NSError(domain: UNErrorDomain, code: code))
+    }
+    #endif
+    center.add(request, withCompletionHandler: done)
+  }
+
   private func permissionStatus(_ center: UNUserNotificationCenter) async -> UNAuthorizationStatus {
     #if DEBUG
+    if Self.standIn == "silent" || Self.standIn == "silent-ask" && requestOut { try? await TestGate.wait("tank-notices-answer", or: .seconds(600)) }
+    if Self.standIn == "refuses" || Self.standIn == "unknown" { return .authorized }
     if testsPermission { return permissionRequests < 2 ? .notDetermined : .denied }
     if ProcessInfo.processInfo.arguments.contains("-tank-reminder-notifications-off") { return .denied }
     #endif
     return await center.notificationSettings().authorizationStatus
   }
 
+  /// iOS's prompt waits for the keeper, and nothing tells the app that it's up. An iOS that answers another question
+  /// meanwhile isn't silent, so nothing is said behind the prompt.
   private func authorize(_ center: UNUserNotificationCenter) async throws {
     #if DEBUG
+    requestOut = true
+    defer { requestOut = false }
+    #endif
+    async let answer: Void = requestAuthorization()
+    _ = await asking { await permissionStatus(center) }
+    try await answer
+  }
+
+  private func requestAuthorization() async throws {
+    #if DEBUG
+    if Self.standIn == "silent-ask" { try? await TestGate.wait("tank-notices-answer", or: .seconds(600)) }
     if testsPermission {
       permissionRequests += 1
       if permissionRequests == 1 { throw PermissionTestError.unavailable }
       return
     }
     #endif
-    _ = try await center.requestAuthorization(options: [.alert, .sound])
+    _ = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
   }
 
   #if DEBUG
@@ -214,11 +333,16 @@ struct TankCareSection: View {
   let edit: (TankReminder) -> Void
   @Environment(TanksModel.self) private var tanks
   @Environment(\.openURL) private var openURL
+  /// The last reminder's time to pass on this screen.
+  @State private var passed = Date.distantPast
 
   var body: some View {
     let care = tanks.care
+    let now = max(passed, .now)
+    let line = care.line(for: tank.id, at: now)
     let items = care.items.filter { $0.tankID == tank.id }
       .sorted { ($0.finished ? 1 : 0, $0.due, $0.id.uuidString) < ($1.finished ? 1 : 0, $1.due, $1.id.uuidString) }
+    let next = items.filter { $0.notify && !$0.finished && $0.due > now }.map(\.due).min()
     Section {
       ForEach(items) { reminder in
         Button { edit(reminder) } label: {
@@ -261,24 +385,39 @@ struct TankCareSection: View {
           TankReminderNoticeAudit(tankID: tank.id)
         }
         #endif
-        if items.contains(where: { $0.notify && !$0.finished }) {
-          if care.notificationsOff {
-            Text("AquaTome chưa được phép gửi thông báo.")
-            Button("Mở Cài đặt") {
-              if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-            }
-            .buttonStyle(.plain).foregroundStyle(.tint)
-            .accessibilityIdentifier("tank-reminder-settings")
-          } else if care.authorizationFailed {
-            Text("Chưa xin được quyền gửi thông báo.")
-            Button("Thử lại") { care.requestPermission() }
-              .buttonStyle(.plain).foregroundStyle(.tint)
-              .accessibilityIdentifier("tank-reminder-permission-retry")
+        if let line {
+          Text(line.words.inApp).accessibilityIdentifier("tank-reminder-line")
+          switch line {
+          case .off:
+            button("Mở Cài đặt") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
+              .accessibilityIdentifier("tank-reminder-settings")
+          case .notAllowed:
+            button("Thử lại") { care.tryAgain(for: tank.id) }.accessibilityIdentifier("tank-reminder-permission-retry")
+          case .refused:
+            button("Thử lại") { care.tryAgain(for: tank.id) }.accessibilityIdentifier("tank-reminder-schedule-retry")
+          case .unanswered, .restart:
+            EmptyView()
           }
-          if care.schedulingFailed { Text("Chưa lên lịch được thông báo. Mở lại ứng dụng để thử lại.") }
         }
       }
+      .onChange(of: line) { _, now in
+        if let now { AccessibilityNotification.Announcement(String(localized: now.words.inApp)).post() }
+      }
+      .task(id: next) {
+        guard let next else { return }
+        do {
+          try await Task.sleep(for: .seconds(next.timeIntervalSinceNow))
+          passed = next
+        } catch { /* The reminders changed. */ }
+      }
     }
+  }
+
+  /// Drawn at the text's height, tapped over 44 points.
+  private func button(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+    Button(action: action) { Text(title).padding(.vertical, 14).contentShape(.rect) }
+      .buttonStyle(.plain).foregroundStyle(.tint)
+      .padding(.vertical, -14)
   }
 }
 

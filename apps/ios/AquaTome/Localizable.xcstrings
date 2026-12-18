@@ -23167,24 +23167,68 @@
         }
       }
     },
-    "Chưa lên lịch được thông báo. Mở lại ứng dụng để thử lại.": {
+    "Chưa lên lịch được thông báo.": {
       "localizations": {
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notifikasi belum terjadwal. Buka ulang aplikasi untuk mencoba lagi."
+            "value": "Notifikasi belum terjadwal."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pemberitahuan belum dijadualkan. Buka semula aplikasi untuk mencuba lagi."
+            "value": "Pemberitahuan belum dijadualkan."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ตั้งเวลาการแจ้งเตือนไม่สำเร็จ เปิดแอปอีกครั้งเพื่อลองใหม่"
+            "value": "ตั้งเวลาการแจ้งเตือนไม่สำเร็จ"
+          }
+        }
+      }
+    },
+    "Chưa lên lịch được thông báo vì iOS chưa nhận ra AquaTome. Khởi động lại máy rồi mở AquaTome, ứng dụng sẽ tự lên lịch.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifikasi belum terjadwal karena iOS belum mengenali AquaTome. Mulai ulang perangkat, lalu buka AquaTome. Aplikasi akan menjadwalkannya sendiri."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemberitahuan belum dijadualkan kerana iOS belum mengenali AquaTome. Mulakan semula peranti, kemudian buka AquaTome. Aplikasi akan menjadualkannya sendiri."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังตั้งเวลาการแจ้งเตือนไม่ได้เพราะ iOS ยังไม่รู้จัก AquaTome รีสตาร์ทเครื่องแล้วเปิด AquaTome แอปจะตั้งเวลาให้เอง"
+          }
+        }
+      }
+    },
+    "Chưa lên lịch được thông báo vì iOS chưa trả lời. Cứ để ứng dụng mở, AquaTome sẽ tự làm tiếp.": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifikasi belum terjadwal karena iOS belum merespons. Biarkan aplikasi tetap terbuka, AquaTome akan melanjutkannya sendiri."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemberitahuan belum dijadualkan kerana iOS belum memberi respons. Biarkan aplikasi terbuka, AquaTome akan meneruskannya sendiri."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังตั้งเวลาการแจ้งเตือนไม่ได้เพราะ iOS ยังไม่ตอบ เปิดแอปค้างไว้ AquaTome จะทำต่อเอง"
           }
         }
       }

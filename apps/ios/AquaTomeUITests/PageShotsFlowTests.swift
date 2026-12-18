@@ -1019,11 +1019,11 @@ final class PageShotsFlowTests: XCTestCase {
   }
 
   private func launch(dark: Bool, size: String? = nil, _ more: [String] = [], look: Look = .old,
-                      environment: [String: String] = [:]) -> XCUIApplication {
+                      environment: [String: String] = [:], reset: Bool = true) -> XCUIApplication {
     let app = XCUIApplication()
     // Dark by the app's own switch: the runner's appearance setting (XCUIDevice) left the shots light.
-    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-fixed-pictures"]
-      + (dark ? ["-dark"] : [])
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-fixed-pictures"]
+      + (reset ? ["-reset-defaults"] : []) + (dark ? ["-dark"] : [])
       + (size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? []) + more
     app.launchEnvironment.merge(environment) { _, override in override }
     app.launchForFlow(look)
@@ -1146,6 +1146,31 @@ final class PageShotsFlowTests: XCTestCase {
     app.buttons["edit"].tap()
     XCTAssertTrue(app.buttons["save"].waitForExistence(timeout: 5))
     snap(name + "-reference-form")
+
+    // What a tank says of a notice that isn't set: the waiting line as a reminder is saved, the others at the next opening.
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    for (mode, says) in [("silent", "unanswered"), ("refuses", "refused"), ("unknown", "restart")] {
+      app.terminate()
+      app = launch(dark: dark, size: size, args + ["-tank-notices", mode, "-test-gates", gates.path], look: .v2, reset: mode == "silent")
+      openTank(app)
+      let add = app.buttons["tank-reminder-add"]
+      XCTAssertTrue(app.scrolledDown(to: add).isHittable)
+      if mode == "silent" {
+        add.tap()
+        let notify = app.switches["tank-reminder-notify"]
+        if size != nil { app.swipeUp() } // the switch whole, not half under the screen's edge
+        XCTAssertTrue(app.scrolledDown(to: notify).isHittable)
+        notify.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertEqual(notify.value as? String, "1", "the switch didn't turn on")
+        app.buttons["tank-reminder-save"].tap()
+      }
+      let line = app.staticTexts["tank-reminder-line"]
+      XCTAssertTrue(line.waitForExistence(timeout: 15), "nothing says the notice isn't set (\(says))")
+      XCTAssertTrue(app.scrolledDown(to: mode == "refuses" ? app.buttons["tank-reminder-schedule-retry"] : line).exists)
+      if size != nil { app.swipeUp() } // the line whole: it's taller than what is left under the list
+      snap(name + "-" + says)
+    }
 
     app.terminate()
     app = launch(dark: dark, size: size, args + ["-seed-tank-reminders", "-tank-reminder-notifications-off"], look: .v2)

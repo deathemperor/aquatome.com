@@ -317,7 +317,9 @@ struct AquaTomeApp: App {
     do {
       try await TestGate.wait("tank-reminder-arrived", or: .seconds(0))
       if deadline, let tank = tanks.tanks.first {
-        try tanks.care.save(TankReminder(tankID: tank.id, due: .now.addingTimeInterval(12)), tanks: tanks.tanks)
+        var reminder = TankReminder(tankID: tank.id, due: .now.addingTimeInterval(12))
+        reminder.notify = args.contains("-tank-notices")
+        try tanks.care.save(reminder, tanks: tanks.tanks)
       } else if let reminder = tanks.care.items.first(where: { $0.kind == .trim }) {
         notifications.openReminder?(reminder.tankID, reminder.id)
         if args.contains("-delete-notified-tank-on-gate") {
