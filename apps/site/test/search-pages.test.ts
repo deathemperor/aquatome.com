@@ -1,11 +1,14 @@
-import { mkdtemp, readdir, readFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createIndex as newSearch } from 'pagefind'
 import { createIndex } from 'pagefind-index'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 import { slow } from '@aq/schema/test-time'
-import { closeIndexers, ok, SEARCH_FILE, searchIndex, writeSearch } from '../scripts/search-index'
+import { addPages, closeIndexers, ok, SEARCH_FILE, searchIndex, writeSearch } from '../scripts/search-index'
+import { namedFirst } from '../src/scripts/search-rank'
+import { uncutThai } from '../src/scripts/thai-words'
 import { openSearch, type Search } from './search-node'
 
 // The search files are one Pagefind release's and the index another's, which Pagefind doesn't promise to work
@@ -26,14 +29,13 @@ beforeAll(async () => {
 /** What the search page takes from each result: its address, names, description and picture, its text and excerpt, and where the words are. */
 const found = async (s: Search, q: string) => Promise.all((await s.search(q)).results.map(async h => {
   const { url, meta, excerpt, content, locations } = await h.data()
-  return { url, meta, excerpt, content, locations }
+  return { url, meta, excerpt, content, locations } as { url: string; meta: Record<string, string>; excerpt: string; content: string; locations: number[] }
 }))
 
 test.each([
   ['vi', ['cá neon', 'cá cảnh', 'bể cá', 'thức ăn cho cá', 'thay nước', 'lọc', 'neon']],
   ['id', ['ikan', 'akuarium', 'tanaman air', 'filter', 'lampu', 'pencahayaan', 'penyimpanan']], // the last two found by their stems, by Indonesian's own file
   ['ms', ['ikan', 'ikan hiasan', 'akuarium', 'tumbuhan akuatik', 'penapis']],
-  ['th', ['ปลา', 'ตู้ปลา', 'น้ำ', 'ไม้น้ำ', 'ไฟ']],
 ] as const)('the built search finds the pages Pagefind 1.5.2 alone finds, each result the same: %s', async (lang, searches) => {
   const [site, reference] = [await openSearch(BUILT, lang), await openSearch(whole, lang)]
   // As the search page asks: without the marks, then held to them.
@@ -47,28 +49,63 @@ test.each([
   }
 })
 
-test('every file the site searches with is the new release\'s', async () => {
-  const files = (await readdir(BUILT)).filter(f => SEARCH_FILE.test(f))
-  expect(files.sort()).toEqual((await readdir(whole)).filter(f => SEARCH_FILE.test(f)).sort())
-  expect(files).toContain('wasm.id.pagefind') // Indonesian's own, the one language with one
-  for (const f of files) expect((await readFile(join(BUILT, f))).equals(await readFile(join(whole, f))), f).toBe(false)
+test('the built Thai search finds every page Pagefind 1.5.2 alone finds that has the words, and shows its text as the page has it', async () => {
+  const [site, reference] = [await openSearch(BUILT, 'th'), await openSearch(whole, 'th')]
+  for (const q of ['ปลา', 'ตู้ปลา', 'น้ำ', 'ไม้น้ำ', 'ไฟ', 'เครื่องมือ', 'สายพันธุ์']) {
+    const [a, b] = [new Map((await found(site, q)).map(x => [x.url, x])), await found(reference, q)]
+    for (const x of b) {
+      const mine = a.get(x.url)
+      if (x.content.includes(q)) expect(mine, `"${q}": ${x.url}`).toBeDefined()
+      if (!mine) continue
+      for (const k of Object.keys(x.meta)) expect(uncutThai(mine.meta[k]!), `"${q}": ${x.url}'s ${k}`).toBe(x.meta[k])
+      // An excerpt is a piece of the text. Pagefind marks its own cuts with a space of no width, which isn't shown.
+      expect(uncutThai(mine.content), `"${q}": ${x.url}'s text`).toBe(x.content.replaceAll('\u200B', ''))
+    }
+  }
 })
 
-// Thai is written without spaces: the index cuts it into words when it's made, the browser cuts the typed words, and a page
-// is found where the two meet. 1.6.0's index cuts these names another way than browsers do: on aquatome.com's pages the
-// discus was found on 5 of its 40, its own not among them, and a koi search's first ten had no koi (18 December). Texts as
-// those pages have them; the last is why the discus went missing, as a word in it begins like a part of the fish's name.
-// The test content has no fish page in Thai.
+test('every file the site searches with is the new release\'s', async () => {
+  const one = await searchIndex(newSearch)
+  for (const language of ['vi', 'id']) ok(await one.addCustomRecord({ url: `/${language}/`, content: 'x', language }))
+  const its = new Map(ok(await one.getFiles()).files.map(f => [f.path, Buffer.from(f.content)])), files = (await readdir(BUILT)).filter(f => SEARCH_FILE.test(f))
+  expect(files.sort()).toEqual([...its.keys()].filter(f => SEARCH_FILE.test(f)).sort())
+  expect(files).toContain('wasm.id.pagefind') // Indonesian's own, the one language with one
+  for (const f of files) expect((await readFile(join(BUILT, f))).equals(its.get(f)!), f).toBe(true)
+})
+
+test('the build stops with no pages, or with a search file the new release doesn\'t have', async () => {
+  await expect(addPages(await searchIndex(), await scratch())).rejects.toThrow('no pages')
+  const index = await searchIndex(), dir = await scratch()
+  ok(await index.addCustomRecord({ url: '/', content: 'x', language: 'vi' }))
+  await writeFile(join(dir, 'wasm.xx.pagefind'), '')
+  await expect(writeSearch(index, dir)).rejects.toThrow('wasm.xx.pagefind')
+})
+
+// Thai, which neither release finds well by itself (src/scripts/thai-words.ts). On 18 December 1.5.2's own index missed over
+// 500 of aquatome.com's 1,307 fish and plants with a Thai name, the last four here among them; 1.6.0's lost the discus, as
+// a word on another page begins like a part of its name (the fourth). The test content has no fish page in Thai.
 test('a Thai page comes first when its own name is searched', async () => {
   const pages = {
-    'ปลาปอมปาดัวร์': 'รูปภาพ ปลาปอมปาดัวร์. ข้อมูลโดยย่อ. ปลาปอมปาดัวร์ (Symphysodon aequifasciatus) เป็นปลาหมอสีจากลุ่มน้ำแอมะซอน',
-    'ปลาคาร์ป': 'รูปภาพ ปลาคาร์ป. ดูรูปภาพทั้งหมด 126 รูป. ข้อมูลโดยย่อ. ปลาคาร์ปเป็นปลาตัวใหญ่ จึงต้องมีน้ำลึกและพื้นที่ว่าย',
+    'ปลาปอมปาดัวร์': 'ปลาปอมปาดัวร์ (Symphysodon aequifasciatus) เป็นปลาหมอสีจากลุ่มน้ำแอมะซอน',
+    'ปลาคาร์ป': 'ดูรูปภาพทั้งหมด 126 รูป ปลาคาร์ปเป็นปลาตัวใหญ่ จึงต้องมีน้ำลึกและพื้นที่ว่าย',
+    'ปลาปอมปาดัวร์เฮคเคล': 'ปลาปอมปาดัวร์ชนิดนี้ต้องการน้ำอุ่นและนิ่ง',
     'ซักเกอร์หนวด LDA8': 'แม่น้ำคลาโร เหนือสะพาน ในทิศทางไปชาปาดาดูสกีมาไรส์ รัฐมาตูโกรสซู ประเทศบราซิล',
+    'ปลาเรดบาราคูด้าเตตร้า': 'ปลาล่าเหยื่อที่ต้องการตู้ใหญ่',
+    'ชิลฮุยล์ซีแคทฟิช': 'ปลาหนังจากอเมริกากลาง',
+    'ปลาอะไคซิส': 'ปลาหนังตัวเล็กจากเอเชีย',
+    'ดรากอนโลช': 'ปลาหมูที่ชอบหลบใต้ก้อนหิน',
   }
+  const dist = await scratch()
+  for (const [i, [name, text]] of Object.entries(pages).entries()) {
+    await mkdir(join(dist, 'th/fish', String(i)), { recursive: true })
+    await writeFile(join(dist, 'th/fish', String(i), 'index.html'), `<!doctype html><html lang="th"><body><main data-pagefind-body><h1>${name}</h1><p>${text}</p></main></body></html>`)
+  }
+  await writeFile(join(dist, 'index.html'), '<!doctype html><html lang="vi"><body><main data-pagefind-body><h1>Bể cá</h1></main></body></html>')
   const dir = await scratch(), index = await searchIndex()
-  for (const [name, content] of Object.entries(pages)) ok(await index.addCustomRecord({ url: `/${name}/`, language: 'th', content, meta: { title: name } }))
+  expect(await addPages(index, dist)).toBe(Object.keys(pages).length + 1)
   await writeSearch(index, dir)
   const s = await openSearch(dir, 'th')
-  const first = await Promise.all(Object.keys(pages).map(async name => [name, (await (await s.search(name)).results[0]?.data())?.url ?? 'nothing found']))
-  expect(Object.fromEntries(first)).toEqual(Object.fromEntries(Object.keys(pages).map(name => [name, `/${name}/`])))
+  // As the search page shows them: a page named what was searched for before one that only has the words.
+  const first = await Promise.all(Object.keys(pages).map(async name => [name, namedFirst(name, (await found(s, name)).map(x => ({ meta: { title: uncutThai(x.meta.title!) } })))[0]?.meta.title ?? 'nothing found']))
+  expect(Object.fromEntries(first)).toEqual(Object.fromEntries(Object.keys(pages).map(name => [name, name])))
 })

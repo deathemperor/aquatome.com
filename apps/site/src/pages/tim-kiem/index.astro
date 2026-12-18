@@ -26,6 +26,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     import { ct } from '../../scripts/ct'
     import { NAMED_WINDOW, namedFirst } from '../../scripts/search-rank'
     import { keepMarked, markedQueries } from '../../scripts/search-marks'
+    import { uncutThai } from '../../scripts/thai-words'
 
     // Pagefind's browser API (built into /pagefind/ after `astro build`), the parts used here.
     type Doc = { url: string; excerpt: string; content: string; locations: number[]; meta: Record<string, string | undefined> }
@@ -33,6 +34,9 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     type Search = { options: (o: object) => Promise<void>; search: (q: string) => Promise<{ results: Hit[] }> }
 
     const PAGE = 10
+    // The index holds Thai cut into words (thai-words.ts): what is shown, and a name compared with the words typed, is as the page has it.
+    const asWritten = (d: Doc): Doc => document.documentElement.lang !== 'th' ? d
+      : { ...d, excerpt: uncutThai(d.excerpt), meta: Object.fromEntries(Object.entries(d.meta).map(([k, v]) => [k, v && uncutThai(v)])) }
     const form = document.querySelector<HTMLFormElement>('[data-search]')!
     const input = form.querySelector('input')!
     const clear = form.querySelector<HTMLButtonElement>('.clear')!
@@ -164,7 +168,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
         const results = await find(q, me)
         if (me !== run) return
         // Each result's data read once; of the best ones, the pages named what was searched for go first (namedFirst).
-        const once: Hit[] = results.map(h => { let p: Promise<Doc> | undefined; return { ...h, data: () => (p ??= h.data()) } })
+        const once: Hit[] = results.map(h => { let p: Promise<Doc> | undefined; return { ...h, data: () => (p ??= h.data().then(asWritten)) } })
         const best = await Promise.all(once.slice(0, NAMED_WINDOW).map(async h => ({ h, meta: (await h.data()).meta })))
         if (me !== run) return
         hits = [...namedFirst(q, best).map(x => x.h), ...once.slice(NAMED_WINDOW)]
