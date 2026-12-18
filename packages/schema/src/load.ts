@@ -65,6 +65,8 @@ export type Content = {
   equipment: EquipmentGuide[]
   /** Photo galleries by species id (content/gallery): open licences, or a source's permission. */
   galleries: Record<string, Photo[]>
+  /** A language other than Vietnamese: its photo captions, translated from ours. Any other a photo has there is its source's. */
+  captions?: ReadonlySet<string>
   /** Products with a page in this language, with their prices in the language's market when known. */
   products: (Localized<ProductEntity> & { market?: Market })[]
   /** Man-made fish (hybrids, lines, colour forms): pages beside the species, at /<lang>/ca/<slug>/. */
@@ -575,6 +577,7 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
   return {
     lang, species, plants, guides, changelog, equipment, series, galleries, products, breeds, materials, cards,
     ...(screen ? { photoWaits } : {}),
+    ...(lang === 'vi' ? {} : { captions: new Set(Object.values(captions)) }),
     // A term's photos follow the same rules as a page's (publish gates, the watermark screen).
     // A kind's photo passes the same screen as the term's; a kind whose photo doesn't is shown without one.
     glossary: (await loadKind(root, 'glossary', GlossarySchema, lang)).map(g => ({

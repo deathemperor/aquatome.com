@@ -1,7 +1,8 @@
 import type { Content, Photo, PictureSet } from '@aq/schema'
 import { breedGallery, type Breed } from './breeds'
 import { GALLERY_MIN, GALLERY_STRIP } from './gallery'
-import { distinctPhotos } from './pictures'
+import { isVietnameseTitle } from './i18n'
+import { distinctPhotos, pagePictures } from './pictures'
 
 /**
  * The one rule for a fish's or a plant's album (the chief of staff, 14 Nov 2026): the photos the viewer over its page
@@ -11,12 +12,29 @@ import { distinctPhotos } from './pictures'
  * most galleries hadn't it, and others had it in the middle); the app's copy of an album goes without. The strip omits
  * the lead while retaining each photo's position in the viewer. The standalone album page was retired on 18 Nov.
  */
-type Albums = Pick<Content, 'galleries' | 'pictureHashes'>
+type Albums = Pick<Content, 'galleries' | 'pictureHashes' | 'captions'>
 export function albumOf(c: Albums, kind: 'breeds', x: Breed, lead?: Photo): Photo[]
 export function albumOf(c: Albums, kind: 'species' | 'plants', x: { id: string }, lead?: Photo): Photo[]
 export function albumOf(c: Albums, kind: 'species' | 'breeds' | 'plants', x: Breed | { id: string }, lead?: Photo): Photo[] {
-  return distinctPhotos(c, [...(lead ? [lead] : []), ...(kind === 'breeds' ? breedGallery(c, x as Breed) : (c.galleries[x.id] ?? []))])
+  const photos = kind === 'breeds' ? breedGallery(c, x as Breed) : (c.galleries[x.id] ?? [])
+  return distinctPhotos(c, lead ? [inWords(c, lead, photos), ...photos] : photos)
 }
+
+/**
+ * The big photo with the words the viewer shows under it: the album's for the same picture, else its own, and only those
+ * in the page's language (ours). Its own are mostly its source's, in English, and no page showed
+ * them before that photo opened (the Design Lead, 19 Dec 2026: 49 fish lost a Vietnamese caption to them).
+ */
+function inWords(c: Albums, { caption: own, ...lead }: Photo, photos: Photo[]): Photo {
+  const pics = pagePictures(c)
+  pics.add(lead.url)
+  const same = photos.find(p => p.url === lead.url) ?? photos.find(p => pics.has(p.url))
+  const caption = same ? same.caption : own
+  return caption && ours(c, caption) ? { ...lead, caption } : lead
+}
+
+/** Whether a photo's caption is ours, in the page's language: written in Vietnamese, or translated from that. */
+export const ours = (c: Pick<Content, 'captions'>, caption: string) => (c.captions ? c.captions.has(caption) : isVietnameseTitle(caption))
 
 /** The album's first photos, as a strip under `lead` shows them: that one's place empty (null), then eight the page doesn't show yet. */
 export const stripOf = (pics: PictureSet, album: Photo[], lead?: Photo): (Photo | null)[] =>

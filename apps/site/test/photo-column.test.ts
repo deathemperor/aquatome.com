@@ -21,7 +21,7 @@ test('the photo column\'s further thumbnails: the gallery in order, none the pag
   // The photos between the sections are the fish's own, as without the column: it takes only what is left.
   expect(p.figures).toEqual(s.photos.slice(1))
   // Each keeps its place in the album (its #aN), after the strip's 8 and the fish's own.
-  expect(p.gallery[0]).toBe(s.photos[0])
+  expect(p.gallery[0]!.url).toBe(s.photos[0]!.url)
   expect([p.strip.length, p.strip[0], p.strip.slice(1).every(Boolean)]).toEqual([1 + GALLERY_STRIP, null, true])
   p.more.forEach((x, i) => x && expect(x, `#a${p.strip.length + i + 1}`).toBe(p.gallery[p.strip.length + i]))
   // None the page shows elsewhere, none twice: the two between the sections (#a12, #a14) are left out.

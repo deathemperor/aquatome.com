@@ -912,7 +912,7 @@ describe('photo gallery', () => {
     expect(dom.querySelector('nav.jump a[href="#a1"]')).toBeNull()
   })
   test('every fish, plant and breed page\'s big photo is a button that opens the album, whose first photo it is; the text copy keeps it', () => {
-    let several = 0, alone = 0
+    const several: string[] = [], alone: string[] = []
     for (const p of [...sitemapText().matchAll(/<loc>https?:\/\/[^/]+(\/(?:ca|cay)\/[^/]+\/)<\/loc>/g)].map(m => m[1]!)) {
       const { dom } = page(p), plate = dom.querySelector('header.top figure.gallery .plate')
       if (!plate) continue
@@ -926,9 +926,13 @@ describe('photo gallery', () => {
       for (const a of dom.querySelectorAll('nav.jump a[href="#a1"]')) expect(a.text, p).toBe(`Ảnh ${photos.length}`)
       expect(dom.querySelector('header.top figure.gallery figcaption a'), p).not.toBeNull()
       expect(readFileSync(join(DIST, p, 'index.md'), 'utf8'), p).toContain(src)
-      if (photos.length > 1) several++; else alone++
+      ;(photos.length > 1 ? several : alone).push(p)
     }
-    expect([several > 0, alone > 0]).toEqual([true, true])
+    expect(several).toEqual(expect.arrayContaining(['/ca/ca-neon-vua/', '/cay/cryptocoryne-wendtii/', '/ca/ca-dia-pigeon-blood/']))
+    expect(alone).toContain('/ca/ca-galaxy/')
+    // The test content's two with their source's English words: one the album has in Vietnamese, one it hasn't.
+    const words = (p: string) => albumOf(page(p).dom).photos[0]!.c
+    expect([words('/ca/ca-neon-xanh/'), words('/ca/ca-galaxy/')]).toEqual(['Cá neon xanh bơi trong bể cây', undefined])
   })
   test('no photo page is built in any language, and no sitemap lists one', () => {
     const forms = ['/ca/ca-neon-vua/anh/', '/cay/cryptocoryne-wendtii/anh/', '/ca/ca-la-han/anh/', '/id/ikan/ca-neon-vua/foto/', '/th/fish/ca-neon-vua/photos/', '/ms/ikan/ca-neon-vua/foto/', '/id/tanaman/cryptocoryne-wendtii/foto/', '/th/plants/cryptocoryne-wendtii/photos/', '/ms/tumbuhan/cryptocoryne-wendtii/foto/']

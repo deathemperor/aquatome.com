@@ -37,12 +37,13 @@ for (const [what, section] of [['fish', 'ca'], ['plant', 'cay']] as const) {
     await expect(page).toHaveURL(at(path, `#a${((i + 1) % n) + 1}`))
     await page.keyboard.press('Escape')
     await expect(viewer).toBeHidden()
-    // Closed: the page's own address, where it was, focus on the photo it closed on when that has a thumb on screen (else
-    // on the one tapped), and nothing left in the history: Back leaves the page.
+    // Closed: the page's own address, where it was, focus on the photo it closed on when that has a thumb on screen, or is
+    // the big photo on it (else on the one tapped), and nothing left in the history: Back leaves the page.
     await expect(page).toHaveURL(at(path))
     expect(await page.evaluate(() => scrollY), 'the page where it was').toBe(y)
-    const next = page.locator(`section.strip li a[data-i="${(i + 1) % n}"]:visible`)
-    await expect((await next.count()) ? next : thumb).toBeFocused()
+    const next = page.locator(`section.strip li a[data-i="${(i + 1) % n}"]:visible`), big = page.locator(`.plate[data-i="${(i + 1) % n}"]`)
+    const bigOn = await big.evaluateAll(els => els.some(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight }))
+    await expect(bigOn ? big : (await next.count()) ? next : thumb).toBeFocused()
     await page.goBack()
     expect(new URL(page.url()).pathname).toBe('/')
     expect(errors).toEqual([])
@@ -140,7 +141,8 @@ test('a fish with no album has no photos chip: its photo is right above the row'
 // on it, the album's first; with no other photo, alone, with no counter.
 for (const [what, section] of [['a fish', 'ca'], ['a plant', 'cay']] as const) {
   test(`${what}'s big photo opens the viewer on it, by a tap and by the keyboard; closed, focus is back on it`, async ({ page, request, errors }) => {
-    const found = await albumPage(request, section, (a, html) => a.photos.length > 1 && /<button[^>]*\bplate\b/.test(html))
+    // A fish's strip right under its photo (a breed's is further down), for the thumb below.
+    const found = await albumPage(request, section, (a, html) => a.photos.length > 1 && /<button[^>]*\bplate\b/.test(html) && (section === 'cay' || /class="strip column/.test(html)))
     test.skip(!found, `no page of ${what} with a photo and an album in this build`)
     const { path, album } = found!
     await page.goto(path)
@@ -158,6 +160,16 @@ for (const [what, section] of [['a fish', 'ca'], ['a plant', 'cay']] as const) {
       await expect(page).toHaveURL(at(path)) // closing goes Back, which ends a moment after the viewer is gone
       await expect(head).toBeFocused()
       expect(await page.evaluate(() => scrollY)).toBe(y)
+    }
+    // From a thumb, then back to the album's first: closed on the big photo, which takes the focus as a thumb would.
+    if (section === 'ca') {
+      await page.locator('section.strip li a[data-i="1"]').click()
+      await expect(viewer.getByRole('status')).toHaveText(`2/${album.photos.length}`)
+      await page.keyboard.press('ArrowLeft')
+      await expect(viewer.getByRole('status')).toHaveText(`1/${album.photos.length}`)
+      await page.keyboard.press('Escape')
+      await expect(page).toHaveURL(at(path))
+      await expect(head).toBeFocused()
     }
     // Its credit under it is its own tap.
     await expect(page.locator('header.top .gallery figcaption a').first()).toBeVisible()
@@ -750,7 +762,7 @@ test('a short album adds one thumbnail beside the lead and opens it over the pag
 /** The places in the album of a page's thumbs, from its HTML. */
 const thumbPlaces = (html: string) => [...(/<section[^>]*\bdata-album\b[\s\S]*?<\/ul>/.exec(html)?.[0] ?? '').matchAll(/\bdata-i="(\d+)"/g)].map(m => Number(m[1]))
 /** Seven thumbs that are the whole album, but the page's big photo, its first, which has none. */
-const wholeRowOfSeven = (a: Album, html: string) => { const at = thumbPlaces(html); return at.length === 7 && a.photos.length === 7 + (at[0] === 0 ? 0 : 1) }
+const wholeRowOfSeven = (a: Album, html: string) => thumbPlaces(html).length === 7 && a.photos.length === (thumbPlaces(html)[0] === 0 ? 7 : 8)
 
 // The photo strip's reader, 20 Nov 2026: a plant's strip on a phone was a grid of three that hid its thumbnails past the
 // sixth. Every strip outside the fish page's photo column is now the column's sideways row: each thumbnail it carries in

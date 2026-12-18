@@ -61,6 +61,9 @@ The app's target is iOS 17: nothing here may need a later API without a fallback
 The website has no grid page since 18 Nov (the owner: opening a new page for it is unnecessary). A fish, breed or
 plant page shows its album as a strip from one photo that isn't the lead: a sideways row under the photo on a
 phone, four columns on a wide screen, a short row filled from the left. Every thumb opens the viewer over the page.
+The page's big photo, the lead, opens it too (19 Dec): it is the album's first photo on every page, counted with the
+others and left out of the strip, with the album's caption for it, or its own only in the page's language. A page with no
+other photo opens it alone, with no count and no buttons. The app shows its lead apart, so its album doesn't count it.
 "Xem tất cả N ảnh" shows only while some thumb is out of view. Old `/anh/` addresses open the page's viewer.
 
 ## The v2 fish page

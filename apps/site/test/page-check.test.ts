@@ -116,6 +116,7 @@ describe('each check, on a page made to fail it', () => {
     genera: new Set(['Aus']),
     credits: new Map([['https://m/c1.webp', new Set(['https://src/c1'])], ['https://m/c2.webp', new Set(['https://src/c2', 'https://src/c2-again'])]]),
     notFish: new Set(),
+    sourceWords: new Set(),
   }
   const fig = (src: string, href?: string) => `<figure class="inl"><img src="${src}" width="1" height="1" alt=""><figcaption>${href ? `<a href="${href}">x</a>` : ''}</figcaption></figure>`
   const checks = (html: string) => checkPage('/huong-dan/x/', html, f).map(p => p.check)
@@ -169,6 +170,15 @@ describe('each check, on a page made to fail it', () => {
     // A heading over sub-sections, an h2 (lib/toc.ts), has them under it.
     expect(checks(`<div class="prose"><h2>Lựa chọn loài</h2><h3>Botia dario</h3><p>…</p><h3>Botia kubotai</h3><p>…</p></div>`)).toEqual([])
   })
+})
+
+// The Design Lead, 19 Dec 2026: the big photo opens the album on itself, and over words in the page's language.
+test('a big photo that opens another photo, or over its source\'s words', () => {
+  const at = '/ca/ca-neon-xanh/', { html } = page(at), found = (h: string) => checkPage(at, h, facts).filter(p => p.check === 'album' || p.check === 'words')
+  expect(found(html)).toEqual([])
+  expect(found(html.replace('"c":"Cá neon xanh bơi trong bể cây"', '"c":"Neon tetras (Paracheirodon innesi)"'))).toEqual([{ check: 'words', detail: 'Neon tetras (Paracheirodon innesi)' }])
+  const big = /<button[^>]*\bplate\b[\s\S]*?<img src="([^"]+)"/.exec(html)![1]!
+  expect(found(html.replace(`"photos":[{"u":"${big}"`, '"photos":[{"u":"https://media.aquatome.com/x/1.webp"'))).toEqual([{ check: 'album', detail: `the big photo shows ${big}, opens https://media.aquatome.com/x/1.webp` }])
 })
 
 // 2026-11-01, aquarium Co-op's 5-gallon guide: the pea puffer 4 times (the guide's own photo and the puffer page's, one

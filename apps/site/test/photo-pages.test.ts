@@ -60,6 +60,33 @@ test('a page\'s big photo is the first of its album, once, wherever its gallery 
   expect(of(ten, { app: true }).strip).toEqual(ten.slice(0, 8))
 })
 
+// The Design Lead, 19 Dec 2026, on the first build: Cá betta's big photo opened with its source's English words in place of
+// the album's Vietnamese caption of the same picture (49 fish), and 1,400 others with English words no page had shown.
+test('a big photo opens with the album\'s words for that picture, else its own, and only those in the page\'s language', () => {
+  const ours = 'Cá betta đực đuôi hồng xanh trong bể nền đá tối', theirs = 'Siamese fighting fish (Betta splendens)', malay = 'Ikan laga jantan berekor merah jambu'
+  const plant = base.plants.find(p => p.id === PLANT)!, { caption: _, ...bare } = plant.photos[0]!
+  const says = (lead?: string, same?: string, { url = bare.url, captions }: { url?: string; captions?: Set<string> } = {}) => {
+    const photo = (caption?: string, url = bare.url) => ({ ...bare, url, ...(caption ? { caption } : {}) })
+    const c = { galleries: { [PLANT]: [photo('Cây khác', 'https://media.aquatome.com/x/1.webp'), ...(same === undefined ? [] : [photo(same, url)])] }, pictureHashes: { [bare.url]: SAME[0]!, [`${bare.url}?2`]: SAME[1]! }, captions }
+    return albumOf(c, 'plants', { id: PLANT }, photo(lead))[0]!.caption
+  }
+  // The album has the picture, by its address or as another file: its words.
+  expect(says(theirs, ours)).toBe(ours)
+  expect(says(theirs, ours, { url: `${bare.url}?2` })).toBe(ours)
+  expect(says(ours, '')).toBeUndefined()
+  // It hasn't: the photo's own, if they are Vietnamese; not an English line that names a place here.
+  expect(says(ours)).toBe(ours)
+  expect(says(theirs)).toBeUndefined()
+  expect(says('Male specimen from Đồng Tháp province, southern Vietnam.')).toBeUndefined()
+  // The album's own words may be a source's too.
+  expect(says(undefined, 'Captive-raised juvenile.')).toBeUndefined()
+  // Another language: only the captions translated for it.
+  const captions = new Set([malay])
+  expect(says(theirs, malay, { captions })).toBe(malay)
+  expect(says(malay, undefined, { captions })).toBe(malay)
+  expect(says(theirs, undefined, { captions })).toBeUndefined()
+})
+
 test('a plant shows a strip only when the album adds a picture to its lead', () => {
   const plant = base.plants.find(p => p.id === PLANT)!
   const lead = plant.photos[0]!
