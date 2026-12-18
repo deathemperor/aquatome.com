@@ -45,6 +45,25 @@ test('a fish page on a phone: the summary within 1.5 screens, the first care que
   expect(errors).toEqual([])
 })
 
+// A fish page's photo sat under the summary, 1,378 px down at 390 × 844 (the Design Lead, 17 Nov): it now comes after
+// the key facts and the card's row, before the summary, about 420 px down. A breed's, a plant's and a glossary term's
+// photo was on the first screen already; each kind is held to it.
+const HEADS = LIVE
+  ? ['/ca/ca-neon-xanh/', '/ca/ca-betta/', '/ca/ca-tai-tuong-albino/', '/cay/tao-cau-marimo/', '/thuat-ngu/ca-dan/']
+  : ['/ca/ca-neon-vua/', '/ca/ca-neon-xanh/', '/ca/ca-dia-pigeon-blood/', '/cay/ray-nana/', '/thuat-ngu/ca-dan/']
+
+test('a page with a photo, on a phone: the photo on the first screen, before the summary', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'phone', 'the phone layout')
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const path of HEADS) {
+    await page.goto(path)
+    const photo = (await page.locator('main figure img').first().boundingBox())!
+    expect(photo.y + photo.height / 2, `${path}: at least half the photo on the first screen`).toBeLessThanOrEqual(844)
+    if (await page.locator('.qs').count()) expect(photo.y, `${path}: the photo above the summary`).toBeLessThan((await page.locator('.qs').boundingBox())!.y)
+  }
+  expect(errors).toEqual([])
+})
+
 // The phone's gallery links used to be read before the data card shown two screens above them.
 test('a fish page on a phone: a screen reader meets its parts in the order they show', async ({ page, errors }, info) => {
   test.skip(info.project.name !== 'phone', 'the phone layout')
