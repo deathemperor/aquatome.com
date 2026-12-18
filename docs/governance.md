@@ -1442,6 +1442,12 @@ The layers above still check the result.
     converted volume where it writes (`round.ts`), since the video jobs have no rounding step before their gate. Found
     on 2026-11-10: of 94 new texts the recheck job's gate put back in two days, 43 had passed the video reviewer, most
     were worse on one check, none was kept, and each guide had had its one go.
+  - No page loses its last text to a new read of its source or a rewrite. Reading a source again replaces its English
+    parts, and each language's text only once it is written and passes, so a text that stays the old one keeps the old
+    English parts beside the new ones, marked `was`, until that language has every one of the source's new parts
+    (`old-parts.ts`, at the gate's end). A new read with no text left in it, a rewrite that would cut the page's one
+    part, and the sweep's cut of a dealer's line leave that last part on the page and list it (the chief of staff,
+    2026-12-18, after 105 parts on 80 language pages sat hidden, three pages with nothing to read).
   - The rewrite (`pnpm engine fit-rewrite`, in small batches, the most-read pages first) writes a failing Vietnamese
     page again: a guide whole, from its source's facts and the market table; a fish, plant or breed page part by part,
     each part a finding quotes, kept only when its reviewer passes it and it says nothing more surely than what it was

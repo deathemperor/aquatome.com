@@ -1335,6 +1335,9 @@ export async function sweep(root: string, o: { llm?: Llm; titles?: number; retit
           report.varieties.push(...[...off].map(u => `${id}: ${u}`))
         }
       }
+      // A page whose every part is the shop's talk keeps them, listed with the notices left under their heading: with no part
+      // the site drops the page (the chief of staff, 18 Dec 2026).
+      const bare = sections.every(x => !x.html.trim() || (isShop(x.source) && x.key !== 'references' && !x.fixed && !withoutShopTalk(x.html, {}).en))
       sections = sections.flatMap(x => {
         // A part a person fixed is theirs (schemas.ts Section.fixed): a seller notice's line cut by hand can say "shipped as
         // stock fish" or "in our fishhouse" and still be the fact that stays (15 Nov 2026).
@@ -1343,6 +1346,7 @@ export async function sweep(root: string, o: { llm?: Llm; titles?: number; retit
         const has = langs.filter(l => l.t.sections[k] !== undefined)
         const { en, tr } = withoutShopTalk(x.html, Object.fromEntries(has.map(l => [l.f, l.t.sections[k]!])))
         if (en === x.html) return [x]
+        if (!en && bare) { report.dealerOnly.push(`${kind}/${id}: ${k}`); return [x] }
         report.shop.push(`${kind}/${id}: ${k} (${en ? 'blocks' : 'the section'})`)
         for (const l of has) { if (en) l.t.sections[k] = tr[l.f]!; else delete l.t.sections[k] }
         return en ? [{ ...x, html: en }] : []

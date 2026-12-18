@@ -235,7 +235,7 @@ export async function localizeSpecies(root: string, llm: Llm, lang: TargetLang, 
         const done = await readFile(file, 'utf8').then(() => true, () => false)
         const made = state[id]?.parts
         if (!o.redo && done && !made && (state[id]?.from ?? '') >= e.updatedAt) { report.skipped.push(id); return }
-        const parts = e.sections.filter(s => s.html.trim() && translatable(s.source)).map(s => ({ id: `${s.key}:${s.source}`, en: s.html, fixed: s.fixed === true }))
+        const parts = e.sections.filter(s => s.html.trim() && !s.was && translatable(s.source)).map(s => ({ id: `${s.key}:${s.source}`, en: s.html, fixed: s.fixed === true }))
         if (!parts.length) { report.skipped.push(`${id}: no English`); return }
         const at = (o.now?.() ?? new Date()).toISOString()
         // A part fixed by hand (`fixed`, in English and in each language beside it) keeps the text it has here, and is taken
@@ -291,7 +291,12 @@ export async function localizeSpecies(root: string, llm: Llm, lang: TargetLang, 
             return
           }
           // Each source keeps its own score: a source with new parts takes the lower of its old score and theirs.
-          const sections = { ...Object.fromEntries(Object.entries(prev.sections).filter(([k]) => parts.some(p => p.id === k))), ...Object.fromEntries(due.filter(p => w.parts.get(p.id)).map(p => [p.id, w.parts.get(p.id)!])) }
+          const sections: Record<string, string> = { ...Object.fromEntries(Object.entries(prev.sections).filter(([k]) => parts.some(p => p.id === k))), ...Object.fromEntries(due.filter(p => w.parts.get(p.id)).map(p => [p.id, w.parts.get(p.id)!])) }
+          // An older read's part stays while one of its source's new parts still waits (old-parts.ts).
+          for (const o of e.sections.filter(x => x.was)) {
+            const k = `${o.key}:${o.source}`, text = prev.sections[k]
+            if (text && parts.some(p => p.id.endsWith(`:${o.source}`) && !sections[p.id])) sections[k] = text
+          }
           const newSources = new Set(due.map(p => p.id.split(':')[1]!))
           const bySource = Object.fromEntries([...new Set(parts.map(p => p.id.split(':')[1]!))].flatMap(src => {
             const old = prev.quality.bySource?.[src as SourceId]

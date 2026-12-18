@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
-import { GALLERY_POST, LANGS, loadAll, mayPublish, RETIRED_GUIDES, resolveDataCard, retiredTo, slugify, tankKeywordFits, WRITTEN_LANGS, type GuideEntity, type Translation } from '@aq/schema'
+import { GALLERY_POST, LANGS, loadAll, mayPublish, RETIRED_GUIDES, resolveDataCard, retiredTo, slugify, tankKeywordFits, WRITTEN_LANGS, type GuideEntity, type SpeciesEntity, type Translation } from '@aq/schema'
 import { checkPages, countMismatch, hasEmail, isLink, isMediaFile, mayHoldEmail, photoCaptions, RATCHETED, ratcheted, refCredits, RULES, SWEPT_KINDS, thanksLines } from '../src/content-rules'
 import { englishOf } from '../src/english'
 import { tilapiaUnnamed } from '../src/kind-words'
@@ -726,6 +726,20 @@ test('no fish page keeps the parts, figures or range of another fish\'s source p
   expect(json<{ videos?: { youtubeId: string }[] }>('species/schistura-balteata/entity.json').videos?.map(v => v.youtubeId)).not.toContain('iCTismmiPfg')
   // Betta antoni's summary said "khá hung dữ, miệng to", the antuta page's words: Seriously Fish's fish is easily scared.
   expect(json<{ summary: string }>('summaries/betta-antoni.json').summary).not.toMatch(/miệng (?:to|rộng)/)
+})
+
+// Reading a source again had given these pages new English parts while a language kept its old text, which then matched none
+// of them: nothing to read, or a 404 (the Writing Lead, 18 Dec 2026; old-parts.ts). Their old parts are back from our history.
+test('the three fish whose text sat hidden behind a newer read of their source show text in each language they have', () => {
+  const dir = fileURLToPath(new URL('../../../content/species', import.meta.url))
+  for (const fish of ['biotoecus-dicentrarchus', 'apistogramma-gephyra', 'hemigrammus-rubrostriatus']) {
+    const e = JSON.parse(readFileSync(join(dir, fish, 'entity.json'), 'utf8')) as SpeciesEntity
+    for (const lang of WRITTEN_LANGS) {
+      if (!existsSync(join(dir, fish, `${lang}.json`))) continue
+      const t = JSON.parse(readFileSync(join(dir, fish, `${lang}.json`), 'utf8')) as Translation
+      expect(e.sections.filter(s => s.html.trim() && t.sections[`${s.key}:${s.source}`]?.trim()).length, `${lang}/${fish}`).toBeGreaterThan(0)
+    }
+  }
 })
 
 test('each seller notice\'s lasting fact is on its fish\'s page as the build shows it, cited to the notice, in its own sentences, and fixed', async () => {
