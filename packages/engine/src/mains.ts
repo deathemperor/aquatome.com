@@ -174,9 +174,15 @@ const MAINS_WORD = re(`(?:1[12]0|2[2-4]0)\\s?V(?!\\p{L})|điện lưới|${W(`${
  * ends that: "nếu không có móc thì treo …" is a step.
  */
 const NOT_MISUSE: RegExp[] = [
-  /(?<!\p{L})(?:(?:đừng|chớ|cấm|hạn chế|chẳng nên|không ai nên|(?<!(?:để|muốn|giúp|nhằm)\s)tránh|không\s+(?:nên|được|khuyên|khuyến khích|khuyến cáo|hướng dẫn))(?:\s+(?!(?:thì|cứ|hãy|chỉ|cũng|vẫn|nên|vì|mà|bằng|rồi|có thể|ngại|quên|lo|sợ)(?!\p{L}))\p{L}+){0,6}|(?:đừng|chớ|không nên)\s+vì(?:\s+\p{L}+){1,5}\s+mà|(?:thay vì|thay cho)(?:\s+\p{L}+){0,2}|nguy hiểm\s+(?:khi|nếu)(?:\s+(?:bạn|tự))*)\s*:?\s*$/iu,
-  /(?<!\p{L})(?:(?:jangan|hindari|dilarang|(?:tidak|tak)\s+(?:disarankan|menyarankan|dianjurkan|menganjurkan|direkomendasikan|merekomendasikan|boleh))(?:\s+(?!(?:maka|cukup|tinggal|langsung|dengan|lalu|bisa|agar|supaya|karena|ragu|lupa|takut|khawatir)(?!\p{L}))[\p{L}-]+){0,5}|(?:alih-alih|daripada|bukannya)(?:\s+\p{L}+){0,2}|berbahaya\s+(?:jika|kalau|bila)(?:\s+Anda)?)\s*:?\s*$/iu,
-  /(?:ไม่(?:ได้)?แนะนำ|ไม่ควร|(?<!เพื่อ|หลีก)(?:หลีก)?เลี่ยง|ไม่ใช่|แทน|อย่า|ห้าม)(?:(?!ก็|แค่|เพียง|โดย|ด้วย|แล้ว|เพราะ|กลัว|กังวล|ลืม|ลังเล)\S){0,20}\s*$|อันตราย(?:มาก)?(?:ถ้า|หาก)(?:คุณ)?\s*$/u,
+  // Vietnamese
+  /(?<!\p{L})(?:đừng|chớ|cấm|chẳng nên|không ai nên|(?<!(?:để|muốn|giúp|nhằm|cách|mẹo)\s)(?:tránh|hạn chế)|không\s+(?:nên|được|khuyên|khuyến khích|khuyến cáo|hướng dẫn))(?:\s+(?!(?:thì|là|cứ|hãy|chỉ|cũng|vẫn|nên|vì|mà|nhưng|bằng|rồi|tốt|có thể|ngại|quên|lo|sợ)(?!\p{L}))\p{L}+){0,6}\s*$/iu,
+  /(?<!\p{L})(?:(?:đừng|chớ|không nên)\s+vì(?:\s+\p{L}+){1,5}\s+mà|thay (?:vì|cho)(?:\s+(?:phải|cố|tự|cứ|việc|để|(?:dùng|chọn|theo) cách))*|nguy hiểm\s+(?:khi|nếu)(?:\s+(?:bạn|tự))*|(?:cấm|(?:đừng|không nên|không được)(?:\s+làm)?)(?:\s+(?:vậy|thế|như vậy))?\s*:)\s*$/iu,
+  // Indonesian
+  /(?<!\p{L})(?:jangan|hindari|dilarang|(?:tidak|tak)\s+(?:disarankan|menyarankan|dianjurkan|menganjurkan|direkomendasikan|merekomendasikan|boleh))(?:\s+(?!(?:maka|adalah|cukup|tinggal|langsung|dengan|lalu|tapi|tetapi|lebih|sebaiknya|bisa|agar|supaya|karena|ragu|lupa|takut|khawatir)(?!\p{L}))[\p{L}-]+){0,5}\s*$/iu,
+  /(?<!\p{L})(?:(?:alih-alih|daripada|bukannya)(?:\s+(?:harus|untuk|cara|Anda))*|berbahaya\s+(?:jika|kalau|bila)(?:\s+Anda)?|(?:jangan|tidak boleh)(?:\s+(?:lakukan|dilakukan))?\s*:)\s*$/iu,
+  // Thai
+  /(?:ไม่(?:ได้)?แนะนำ(?:ให้)?|ไม่ควร|(?<!เพื่อ|วิธี|หลีก)(?:หลีก)?เลี่ยง|อย่า|ห้าม)(?:(?!ให้|คือ|ก็|แค่|เพียง|แต่|โดย|ด้วย|แล้ว|เพราะ|กลัว|กังวล|ลืม|ลังเล)\S){0,20}\s*$/u,
+  /(?:(?:แทน|ไม่ใช่)(?:การ|ที่จะ|ให้)?|อันตราย(?:มาก)?(?:ถ้า|หาก)(?:คุณ)?)\s*$/u,
 ]
 /** Our own line to a reader who did it from the page before it was taken off: unplug it. */
 const EARLIER = /^(?:bạn\s+)?đã\s[^.;]*theo trang này từ trước thì rút phích/iu

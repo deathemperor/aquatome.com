@@ -322,6 +322,7 @@ test.each([
   ['vi', 'Chúng tôi không khuyên bạn tự ý làm theo cách tự làm sưởi ngoài bể bằng ống PVC.'],
   ['vi', 'Đừng để dây điện luồn vào tường.'],
   ['vi', 'Đừng vì tiết kiệm mà treo bơm bằng chính dây điện của nó.'],
+  ['vi', 'Những việc không nên làm: treo bơm bằng chính dây điện của nó, rút phích khi tay ướt.'],
   ['vi', 'Thay vì treo bơm bằng dây điện của nó, hãy dùng dây dù.'],
   ['vi', 'Treo bơm bằng chính dây điện của nó cũng được, vì bơm này chạy 12 V.'],
   ['id', 'Jangan gantung pompa pada kabelnya.'],
@@ -364,12 +365,14 @@ test.each([
 test.each([
   ['vi', 'Nếu không có móc thì treo bơm bằng chính dây điện của nó.'],
   ['vi', 'Đừng ngại khoét rộng powerhead.'],
+  ['vi', 'Đừng để máy rung trên bàn: treo máy bằng chính dây điện của nó.'],
   ['vi', 'Không nên đặt bơm trên sàn vì ồn nên treo bơm bằng chính dây điện của nó.'],
   ['vi', 'Để tránh rung bạn có thể treo bơm bằng chính dây điện của nó.'],
   ['id', 'Hindari kebisingan dengan menggantung pompa pada kabelnya.'],
   ['id', 'Tidak perlu repot, cukup gantung pompa pada kabelnya.'],
   ['th', 'เพื่อหลีกเลี่ยงเสียงดังให้แขวนปั๊มด้วยสายไฟ'],
   ['th', 'อย่าลืมแขวนปั๊มด้วยสายไฟ'],
+  ['th', 'อย่าวางบนพื้นให้แขวนปั๊มด้วยสายไฟ'],
 ] as const)('a "not" about something else hides no misuse, in %s: %s', (lang, line) => {
   expect(mainsSteps(line, lang)).toEqual([line])
 })
