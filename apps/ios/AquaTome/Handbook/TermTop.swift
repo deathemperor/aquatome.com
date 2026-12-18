@@ -13,11 +13,7 @@ extension NativePage {
     out.append(.text(styled(term.en, font: .subheadline, secondary: true), look: .line))
     if !term.photos.isEmpty { out.append(.termPhotos(term.photos)) }
     if !term.definition.isEmpty { out.append(.text(styled(term.definition))) }
-    for l in term.links {
-      var run = PageDoc.Run(l.text)
-      run.href = l.href
-      out.append(.text(styled([run], font: .body.weight(.semibold))))
-    }
+    out += term.links.map { .link($0) }
     if !term.jumps.isEmpty { out.append(.jumps(term.jumps)) }
     if let kinds = term.kinds {
       out.append(.text(styled(kinds.title, .pageHeading), anchor: kinds.id, look: .heading))
@@ -36,11 +32,7 @@ extension NativePage {
     if let used = term.used {
       out.append(.text(styled(used.title, .pageHeading), anchor: used.id, look: .heading))
       for g in used.groups { out.append(.pages(g.title, g.items.map(\.path))) }
-      if let more = used.more {
-        var run = PageDoc.Run(more.text)
-        run.href = more.href
-        out.append(.text(styled([run])))
-      }
+      if let more = used.more { out.append(.link(more)) }
     }
     if let refs = term.refs { add(.refs(title: refs.title, id: refs.id, items: refs.items, note: nil), to: &out) }
     return out
@@ -78,7 +70,8 @@ struct TermPhotos: View {
   /// `id`: the photo and its words as one, for the UI tests (on the stack alone each of the two would carry it).
   private func photo(_ p: PageDoc.Term.Pictured, words font: Font, id: String) -> some View {
     VStack(alignment: .leading, spacing: 6) {
-      PageImage(src: p.img.src, ratio: max(CGFloat(p.img.w) / CGFloat(p.img.h), 4 / 3), alt: p.img.alt ?? p.caption, corner: 14)
+      // Words of its own only: the ones under it are read there (the site sends a photo's caption as its alt too).
+      PageImage(src: p.img.src, ratio: max(CGFloat(p.img.w) / CGFloat(p.img.h), 4 / 3), alt: p.img.alt == p.caption ? nil : p.img.alt, corner: 14)
       // Its words, then whose photo it is, in one line of small print (the credit linking the photo's own page).
       let by = p.img.credit.map { c -> AttributedString in
         var a = credit(c)
@@ -93,6 +86,28 @@ struct TermPhotos: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(id)
+  }
+}
+
+/// A link that is a row of its own (docs/design/glossary.md §1.3, §1.8: its material's page, the guide that treats it, the
+/// search for every page that uses it): the whole row answers a tap, 44 points of it or more.
+struct TermLink: View {
+  let link: PageDoc.Term.Link
+  @Environment(\.openURL) private var openURL
+
+  var body: some View {
+    Button { if let u = URL(string: link.href) { openURL(u) } } label: {
+      Text(link.text)
+        .font(.body.weight(.semibold))
+        .foregroundStyle(.tint)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .accessibilityRemoveTraits(.isButton)
+    .accessibilityAddTraits(.isLink)
+    .accessibilityIdentifier("term-link")
   }
 }
 

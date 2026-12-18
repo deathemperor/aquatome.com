@@ -36,25 +36,29 @@ final class GlossaryTermTopFlowTests: XCTestCase {
       // Their words, two lines each, level side by side. iOS sets them 30 points high together (2.3 of the font's own
       // lines); with a space of the body's size between a photo's words and its credit they were 39 (18 Dec).
       let line = UIFont.preferredFont(forTextStyle: .caption2, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)).lineHeight
-      for (p, words) in [(a, "Nền cát mịn"), (b, "Sỏi trải")] {
+      for (p, words) in [(a, "Nền cát mịn ở tiền cảnh một bể cá."), (b, "Sỏi trải lớp mỏng quanh gốc cây.")] {
         let caption = p.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch
         XCTAssertTrue(caption.exists, "no words under an other photo")
-        XCTAssertLessThan(caption.frame.height, line * 2.5, "a line of \(words)'s words taller than the others'")
+        // Read once, with their credit: the photo's alt is the same words, as the site sends it, and isn't read as well.
+        XCTAssertEqual(p.descendants(matching: .any).matching(NSPredicate(format: "label == %@", words)).count, 0, "'\(words)' read twice")
+        XCTAssertLessThan(caption.frame.height, line * 2.5, "a line of '\(words)' taller than the others")
       }
 
       // Its meaning after the photos, its material's link after the meaning, then the chips.
       let meaning = text(app, "Lớp vật liệu trải dưới đáy bể")
-      let link = text(app, "Xem trang Nền: cách chọn, xử lý và các loại nền")
+      let link = app.descendants(matching: .any)["term-link"].firstMatch
       let chips = app.buttons.matching(identifier: "term-jump")
       repeatUntil(chips.firstMatch.exists && chips.firstMatch.isHittable, times: 4) { drag(app) }
       XCTAssertTrue(meaning.exists && link.exists, "no meaning or no material link")
       XCTAssertGreaterThan(meaning.frame.minY, b.frame.maxY - 1, "the meaning before the other photos")
+      XCTAssertEqual(link.label, "Xem trang Nền: cách chọn, xử lý và các loại nền →")
       XCTAssertGreaterThan(link.frame.minY, meaning.frame.maxY - 1, "the link not after the meaning")
+      XCTAssertGreaterThanOrEqual(heightOnPixels(link), 44, "the link answers less than 44 points")
       XCTAssertEqual(chips.count, 3, "not a chip for each part")
       XCTAssertEqual((0..<chips.count).map { chips.element(boundBy: $0).label }, ["Các loại nền", "Trong bể của bạn", "Dùng trong 4"])
       for i in 0..<chips.count {
         let c = chips.element(boundBy: i)
-        XCTAssertGreaterThanOrEqual(c.frame.height, 44, "chip \(c.label) answers less than 44 points")
+        XCTAssertGreaterThanOrEqual(heightOnPixels(c), 44, "chip \(c.label) answers less than 44 points")
         XCTAssertGreaterThan(c.frame.minY, link.frame.maxY - 1, "chip \(c.label) before the link")
       }
       shot(app, "glossary-chips-\(look)")
@@ -70,6 +74,22 @@ final class GlossaryTermTopFlowTests: XCTestCase {
       shot(app, "glossary-landed-\(look)")
       app.terminate()
     }
+  }
+
+  /// A term's links are rows: the search for every page that uses it, and its material's page, which opens from the end of
+  /// its row, past its words.
+  func testATermsLinksAreRows() {
+    let app = launch()
+    open(app, "nen be", "Nền bể")
+    let material = app.descendants(matching: .any).matching(identifier: "term-link")
+      .matching(NSPredicate(format: "label BEGINSWITH %@", "Xem trang Nền")).firstMatch
+    let search = app.descendants(matching: .any).matching(identifier: "term-link")
+      .matching(NSPredicate(format: "label BEGINSWITH %@", "Tìm mọi trang nhắc đến Nền bể")).firstMatch
+    XCTAssertTrue(search.waitForExistence(timeout: 8), "no search for the rest")
+    XCTAssertGreaterThan(search.frame.height, 43.9, "the search answers less than 44 points")
+    repeatUntil(material.exists && material.frame.maxY < app.frame.height * 0.7, times: 4) { drag(app) }
+    material.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+    XCTAssertTrue(app.webViews.staticTexts["/vi/vat-lieu/nen/"].firstMatch.waitForExistence(timeout: 15), "the end of the row doesn't open the page")
   }
 
   /// Amoniac, with no photo and one part: from its English name to its meaning, no photo box, no chips.

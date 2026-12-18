@@ -103,6 +103,8 @@ struct NativePage: View {
     case table(head: [AttributedString]?, rows: [[AttributedString]])
     /// A glossary term's photos: its own across the column, its others two across under it (TermPhotos).
     case termPhotos([PageDoc.Term.Pictured])
+    /// A term's link to another page, a row of its own (TermLink).
+    case link(PageDoc.Term.Link)
     /// A term's parts to jump to, as chips (TermJumps).
     case jumps([PageDoc.Term.Link])
   }
@@ -220,7 +222,10 @@ struct NativePage: View {
     case .text(_, _, .line): 4
     case .text(_, _, .heading), .gallery, .fold: 40
     case .text(_, _, .subheading), .facts, .more: 24
-    case .termPhotos, .jumps: 16
+    case .termPhotos: 16
+    // Their taps reach past their words, which keeps them apart already.
+    case .link: 0
+    case .jumps: 8
     case .cards(.some, _, _): 20
     default: 12
     }
@@ -333,6 +338,8 @@ struct NativePage: View {
       TablePart(head: head, rows: rows)
     case let .termPhotos(photos):
       TermPhotos(photos: photos)
+    case let .link(link):
+      TermLink(link: link)
     case let .jumps(jumps):
       TermJumps(jumps: jumps)
     }
