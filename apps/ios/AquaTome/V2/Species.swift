@@ -30,9 +30,7 @@ struct SpeciesPage: View {
   @Environment(\.openScreen) private var openScreen
   @Environment(\.openURL) private var openURL
   @Environment(\.v2OpenFull) private var openFull
-  /// A Hôm nay post's ✕ (`Post`), on the post and on a page opened inside it.
-  @Environment(\.v2PostClose) private var closePost
-  /// A post itself has no back button: the bar's room starts at the screen's edge.
+  @Environment(\.v2InPost) private var inPost
   @Environment(\.v2IsPost) private var isPost
   @Environment(TelemetryModel.self) private var telemetry
   @Environment(\.scenePhase) private var phase
@@ -59,10 +57,8 @@ struct SpeciesPage: View {
   @State private var opened: Set<Int> = []
   /// The part it was opened at (a chat section's "Đọc tiếp"), until it's there.
   @State private var openAt: String?
-  /// The page has been asked for: nil after this, it didn't come (offline, and not kept).
+  /// The page has been asked for. A missing document opens the web page.
   @State private var asked = false
-  /// "Thử lại" pressed, so many times.
-  @State private var retries = 0
   @Environment(\.dynamicTypeSize) private var size
   @State private var colour: Color
   @State private var putting = false
@@ -142,18 +138,17 @@ struct SpeciesPage: View {
   private var facts: HandbookIndex.Facts { item.facts.any ? item.facts : item.card ?? item.facts }
 
   var body: some View {
-    framed
-    // A Hôm nay post's ✕, at the bar's end after the bookmark and share: a toolbar of its own, inside theirs. iOS put the
-    // items of a toolbar applied after theirs first, and one among them first too (27.2, 12 Nov).
-    .toolbar(when: closePost != nil) {
-      ToolbarItem(placement: .topBarTrailing) {
-        Button { closePost?() } label: { round("xmark") }
-          .buttonStyle(.plain)
-          .accessibilityLabel(Text("Đóng"))
-          .accessibilityIdentifier("v2-close-post")
-      }
-      .v2Glass(true)
+    // A page the app can't draw (its kind not drawn here, or it didn't come): the site's page, or its kept copy offline, as
+    // v1 showed it, under v1's bar (the v2 Lab, 15 Nov: the old look's switch goes on Thu 19, and this was only v1's).
+    if asked && doc == nil {
+      PageView(item: item, url: handbook.url(item), at: openAt, webOnly: true).v2ClearOfTheFade()
+    } else {
+      drawn
     }
+  }
+
+  private var drawn: some View {
+    framed
     // Over the photo and its colour, the bar and status bar in white. The page's own after them, never nil: iOS can keep the
     // dark one after nil, white words on the white band.
     .toolbarColorScheme(colourAt.top ? .dark : scheme, for: .navigationBar)
@@ -171,7 +166,7 @@ struct SpeciesPage: View {
         }
         .v2Glass(false)
       }
-      // Save and share in one ⋯, from the first screen, so the bar's items never change as the page scrolls (the owner,
+      // Save, share and browser in one ⋯, from the first screen, so the bar's items never change as the page scrolls (the owner,
       // 11 Nov: "2B", and "Save and share: go with your recommendation").
       ToolbarItem(placement: .topBarTrailing) {
         let saved = handbook.isSaved(item)
@@ -182,8 +177,9 @@ struct SpeciesPage: View {
           }
           .accessibilityIdentifier("save-for-later")
           ShareLink(item: handbook.url(item)) { Label("Chia sẻ", systemImage: "square.and.arrow.up") }
+          Link(destination: handbook.url(item)) { Label("Mở trong trình duyệt", systemImage: "safari") }
         } label: {
-          round("ellipsis")
+          round("ellipsis", backed: needsHeaderContrast)
             // Where the bar's middle is, and where its buttons on the right begin, for the name in it.
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midY } action: { barMid = $0 }
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { trailStart = $0 }
@@ -192,7 +188,7 @@ struct SpeciesPage: View {
           .accessibilityLabel(Text("Thêm"))
           .accessibilityIdentifier("page-more")
       }
-      .v2Glass(true)
+      .v2Glass(!needsHeaderContrast)
     }
     // The bookmark isn't in the bar to fill: a save from the ⋯ is felt.
     .sensoryFeedback(.success, trigger: savedFromMore)
@@ -201,25 +197,23 @@ struct SpeciesPage: View {
       GalleryViewer(note: galleryNote, photos: viewerPhotos, readers: nil, index: viewing ?? 0)
     }
     // Runs on each appearing too: nothing to do with the page here. A page that didn't come isn't one read.
-    // "Thử lại" asks its photos again too.
-    .environment(\.v2PhotoTries, retries)
-    .task(id: "\(item.path) \(retries)") { await come() }
-    .task(id: item.path) {
-      guard let at = handbook.openingAt, handbook.item(at: at.path)?.path == item.path else { return }
-      handbook.openingAt = nil
-      openAt = at.heading
-    }
+    .task(id: item.path) { await come() }
   }
 
   /// The page asked for, and worked out into its parts once.
   private func come() async {
     guard doc == nil else { return }
-    // The whole index first only when it hasn't said this page's kind is drawn here: on a weak signal it holds up the page.
-    if retries > 0, !handbook.drawsItself(item) { await handbook.load() }
-    doc = await handbook.doc(item)
-    whole = doc.map(WholeParts.init)
+    // This visit owns the heading even if its load is interrupted.
+    if let at = handbook.openingAt, handbook.item(at: at.path)?.path == item.path {
+      openAt = at.heading
+      handbook.openingAt = nil
+    }
+    let loaded = await handbook.doc(item)
+    guard !Task.isCancelled else { return }
+    doc = loaded
+    whole = loaded.map(WholeParts.init)
     asked = true
-    if doc != nil { handbook.read(item) }
+    if loaded != nil { handbook.read(item) }
   }
 
   /// The page under its bar: the shade behind the status bar, the edge swipe back, the band, the bar's title and the
@@ -251,6 +245,14 @@ struct SpeciesPage: View {
         if !leaving { if front { standOnColour() } } else if footGround?.wrappedValue?.page == me { footGround?.wrappedValue = nil }
       }
       .frame(width: 0, height: 0)
+    }
+    .background {
+      if isPost {
+        PostBack(appearance: .init(backed: needsHeaderContrast, scrolled: scrolled, titleVisible: nameGone))
+          .frame(width: 0, height: 0)
+      } else if #available(iOS 26, *), needsHeaderContrast {
+        FishBackContrast().frame(width: 0, height: 0)
+      }
     }
     // The band in the page's colour while that's under it, so white doesn't cut the colour; then the screen's.
     // Over a whole head, as soon as the page moves: the photo goes up under it. Not before, when its fade would lie on the
@@ -299,9 +301,9 @@ struct SpeciesPage: View {
       .onChange(of: navigator.asked) { _, asked in go(to: asked, proxy) }
     }
     .environment(player)
-    .navigationDestination(item: $onSite) { WebScreen(url: $0).v2ClearOfTheFade() }
+    .navigationDestination(item: $onSite) { WebScreen(url: $0).v2ClearOfTheFade().v2InPost(inPost) }
     .navigationDestination(item: $gridAt) { place in
-      if let grid { PhotoGrid(gallery: grid, talk: doc?.talk, at: place, readerPhotos: $readerPhotos).ownerScreen("photos").v2ClearOfTheFade() }
+      if let grid { PhotoGrid(gallery: grid, talk: doc?.talk, at: place, readerPhotos: $readerPhotos).ownerScreen("photos").v2ClearOfTheFade().v2InPost(inPost) }
     }
     .v2ClearOfTheFade()
     .ignoresSafeArea(edges: .top)
@@ -385,6 +387,29 @@ struct SpeciesPage: View {
     .buttonStyle(.plain)
     .accessibilityLabel(Text("Hỏi về \(ChatNames.inSentence(route.subject.name))"))
     .accessibilityIdentifier("chat-entry")
+  }
+
+  /// The reader-text credit after the album. A plain credit opens the sources when the page has them.
+  private func pageCredit(_ whole: WholeParts, _ proxy: ScrollViewProxy) -> some View {
+    let credit = whole.credit
+    let text = Text(styled(credit, font: .footnote))
+    return Group {
+      if credit.allSatisfy({ $0.href == nil && $0.tip == nil }), let sources = whole.creditSources {
+        Button { jump(to: sources, proxy) } label: {
+          text.underline()
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+      } else {
+        text.frame(maxWidth: .infinity, alignment: .leading)
+      }
+    }
+    .font(.footnote)
+    .foregroundStyle(.v2Faint)
+    .fixedSize(horizontal: false, vertical: true)
+    .padding(.horizontal, 20)
+    .accessibilityIdentifier("v2-page-credit")
   }
 
   /// The photo, the name, "Thêm vào bể", the figures and the rest of its photos, on the photo's colour.
@@ -476,7 +501,7 @@ struct SpeciesPage: View {
   /// The room between the bar's buttons, 16 points clear of them, their glass too: its edges, and how wide a name centred
   /// on the screen may be in it.
   private var barRoom: (lead: CGFloat, trail: CGFloat, even: CGFloat)? {
-    let lead = isPost ? 16 : Self.backEnd, trail = trailStart - origin.x
+    let lead = Self.backEnd, trail = trailStart - origin.x
     guard trailStart > 0, trail - lead > 92 else { return nil }
     return (lead, trail, 2 * (min(width / 2 - lead, trail - width / 2) - 16))
   }
@@ -497,11 +522,18 @@ struct SpeciesPage: View {
 
   /// Whether the bar stands over the photo, at rest on a page with a banner: the navigator's title takes a dark capsule there.
   private var overPhoto: Bool { hero != nil && !scrolled && wholeHead == nil }
+
+  private var needsHeaderContrast: Bool {
+    if #available(iOS 27, *) { return false }
+    if #available(iOS 26, *) { return (item.kind == .fish || isPost) && scheme == .light && colourAt.top }
+    return false
+  }
+
   /// The bar's own buttons, in iOS's glass at rest too, over the photo and on the colour, as iOS's back button is beside
   /// them (Design's parity of 14 Nov: the ⋯ was a dark circle of ours, or bare on a whole head's colour, beside the back's
-  /// glass). Before iOS 26, which has no glass, the dark circle of ours stays over the photo: white on a white photo
-  /// reads 8.6:1 on it, 3.5:1 on the shade alone. In a 44-point tap area.
-  private func round(_ symbol: String) -> some View {
+  /// glass). The iOS 26 light header uses the same opaque ground as Back. Before iOS 26, the dark circle stays over
+  /// the photo: white on a white photo reads 8.6:1 on it, 3.5:1 on the shade alone. In a 44-point tap area.
+  private func round(_ symbol: String, backed: Bool = false) -> some View {
     Image(systemName: symbol)
       .font(.body.weight(.semibold))
       // It stays inside its circle at the largest text.
@@ -509,7 +541,9 @@ struct SpeciesPage: View {
       .foregroundStyle(colourAt.top ? Color.white : Color.primary)
       .frame(width: 44, height: 44)
       .background {
-        if #unavailable(iOS 26) {
+        if #available(iOS 26, *) {
+          if backed { Circle().fill(Color(uiColor: FishBackContrast.ground)) }
+        } else {
           Circle().fill(.black.opacity(overPhoto ? PageTop.ground(reduceTransparency: opaque) : 0))
             .frame(width: PageTop.disc, height: PageTop.disc)
         }
@@ -650,13 +684,11 @@ struct SpeciesPage: View {
           .containerRelativeFrame(.horizontal) { w, _ in shelfCard(w, across: 1, spacing: 10) }
         }
       }
-      .v2YieldsToEdgeSwipe()
       .scrollTargetLayout()
     }
     .accessibilityIdentifier("v2-photos-row")
-    .contentMargins(.horizontal, 20, for: .scrollContent)
     .scrollTargetBehavior(.viewAligned)
-    .v2ShelfEdge()
+    .modifier(SpeciesShelfEdge(inPost: inPost))
   }
 
   private var hasMates: Bool {
@@ -852,20 +884,8 @@ struct SpeciesPage: View {
     // All at once, as v1's page: in a lazy stack the page's layout could spin for seconds on end as parts came and went,
     // and a chip's jump landed past its part. What a part folds away isn't drawn (V2Section).
     VStack(alignment: .leading, spacing: 28) {
-      if asked && doc == nil {
-        VStack(alignment: .leading, spacing: 4) {
-          // The handbook's status says nothing here: it stays online from launch, whatever the signal is now.
-          Text("Không tải được trang. Kiểm tra kết nối mạng.").font(.footnote).foregroundStyle(.v2Faint)
-          Button("Thử lại") {
-            asked = false
-            retries += 1
-          }
-          .frame(minHeight: 44)
-          .accessibilityIdentifier("v2-retry")
-        }
-        .padding(.horizontal, 20)
-      }
       if let doc, let whole {
+        if !whole.credit.isEmpty { pageCredit(whole, proxy) }
         // For whoever hasn't the navigator: it does their job.
         if !whole.jumps.isEmpty, trying == nil { jumps(whole, proxy) }
         ForEach(shown(whole, doc), id: \.self) { i in
@@ -880,6 +900,12 @@ struct SpeciesPage: View {
           }
         }
         if whole.readersAt == whole.parts.count { placed(readers(doc), Self.readersID) }
+        if let update = whole.standaloneUpdate, let sources = whole.creditSources {
+          placed(VStack(alignment: .leading, spacing: 10) {
+            Text("Nguồn").font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+            Text(verbatim: update).font(.footnote).foregroundStyle(.v2Faint)
+          }.padding(.horizontal, 20), sources)
+        }
       }
       credits
     }
@@ -1023,10 +1049,8 @@ struct SpeciesPage: View {
           .buttonStyle(.plain)
         }
       }
-      .v2YieldsToEdgeSwipe()
     }
-    .contentMargins(.horizontal, 20, for: .scrollContent)
-    .v2ShelfEdge()
+    .modifier(SpeciesShelfEdge(inPost: inPost))
     .accessibilityIdentifier("v2-jumps")
   }
 
@@ -1084,12 +1108,10 @@ struct SpeciesPage: View {
             }
           }
         }
-        .v2YieldsToEdgeSwipe()
         .scrollTargetLayout()
       }
-      .contentMargins(.horizontal, 20, for: .scrollContent)
       .scrollTargetBehavior(.viewAligned)
-      .v2ShelfEdge()
+      .modifier(SpeciesShelfEdge(inPost: inPost))
     }
   }
 
@@ -1100,6 +1122,21 @@ struct SpeciesPage: View {
                   heading: .title2.bold(), space: (.bottom, 28))
         .padding(.horizontal, 20)
     }
+  }
+}
+
+/// In a full-screen post, keep the leading gutter outside the horizontal scroll view so the system Back swipe starts
+/// in the page. The first card and the available shelf width stay in the same place.
+@available(iOS 18, *)
+private struct SpeciesShelfEdge: ViewModifier {
+  let inPost: Bool
+
+  func body(content: Content) -> some View {
+    content
+      .contentMargins(.leading, inPost ? 0 : 20, for: .scrollContent)
+      .contentMargins(.trailing, 20, for: .scrollContent)
+      .v2ShelfEdge()
+      .padding(.leading, inPost ? 20 : 0)
   }
 }
 
@@ -1182,21 +1219,6 @@ private struct MatesCredits: View {
         }
       }
       .foregroundStyle(.v2Faint).tint(Color.v2Faint)
-    }
-  }
-}
-
-private extension View {
-  /// A toolbar's items only when `on`: after the view's other toolbars' items. On iOS 26, a fixed space first, so once the
-  /// bar turns to glass iOS doesn't draw them in one capsule with the others (Design's parity, 13 Nov: the post's ✕ joined
-  /// the bookmark and share past the colour; the guide post's stands apart).
-  @ViewBuilder func toolbar<C: ToolbarContent>(when on: Bool, @ToolbarContentBuilder _ content: () -> C) -> some View {
-    if !on {
-      self
-    } else if #available(iOS 26, *) {
-      toolbar { ToolbarSpacer(.fixed, placement: .topBarTrailing); content() }
-    } else {
-      toolbar(content: content)
     }
   }
 }

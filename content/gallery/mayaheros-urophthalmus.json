@@ -50,6 +50,19 @@
       "kind": "habitat"
     },
     {
+      "url": "https://media.aquatome.com/inaturalist/62811102.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/62811102-480.webp",
+      "width": 1024,
+      "height": 768,
+      "licence": "CC BY-SA",
+      "author": "Juan Cruzado Cortés",
+      "sourceUrl": "https://www.inaturalist.org/photos/62811102",
+      "caption": "Cá cichlid Maya vây đỏ bơi trong nước vàng ngoài tự nhiên",
+      "best": true,
+      "kind": "habitat",
+      "setup": false
+    },
+    {
       "url": "https://media.aquatome.com/inaturalist/487391870.webp",
       "thumb": "https://media.aquatome.com/inaturalist/487391870-480.webp",
       "width": 1200,
@@ -96,6 +109,32 @@
       "caption": "Cá cichlid Maya nhìn chính diện trong cenote nước xanh",
       "best": true,
       "kind": "habitat"
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/61581947.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/61581947-480.webp",
+      "width": 1024,
+      "height": 768,
+      "licence": "CC BY",
+      "author": "Christine Loew",
+      "sourceUrl": "https://www.inaturalist.org/photos/61581947",
+      "caption": "Cá cichlid Maya có sọc ngang bơi trong nước xanh",
+      "best": true,
+      "kind": "habitat",
+      "setup": false
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/64359821.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/64359821-480.webp",
+      "width": 1024,
+      "height": 768,
+      "licence": "CC0",
+      "author": "Jade Fortnash",
+      "sourceUrl": "https://www.inaturalist.org/photos/64359821",
+      "caption": "Cá cichlid Maya màu cam sọc ngang cạnh gốc cây ngoài tự nhiên",
+      "best": true,
+      "kind": "habitat",
+      "setup": false
     },
     {
       "url": "https://media.aquatome.com/commons/128ea0e714d8dfa4.webp",
@@ -146,16 +185,17 @@
       "kind": "habitat"
     },
     {
-      "url": "https://media.aquatome.com/inaturalist/59172919.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/59172919-480.webp",
+      "url": "https://media.aquatome.com/inaturalist/64359828.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/64359828-480.webp",
       "width": 1024,
-      "height": 683,
-      "licence": "CC BY-SA",
-      "author": "Juan Cruzado Cortés",
-      "sourceUrl": "https://www.inaturalist.org/photos/59172919",
-      "caption": "Cá cichlid Maya vây đuôi vàng bơi trong nước ngoài tự nhiên",
+      "height": 768,
+      "licence": "CC0",
+      "author": "Jade Fortnash",
+      "sourceUrl": "https://www.inaturalist.org/photos/64359828",
+      "caption": "Cá cichlid Maya sọc ngang màu cam gần gốc cây trong tự nhiên",
       "best": false,
-      "kind": "habitat"
+      "kind": "habitat",
+      "setup": false
     },
     {
       "url": "https://media.aquatome.com/inaturalist/6039897.webp",
@@ -242,7 +282,7 @@
       "kind": "habitat"
     }
   ],
-  "seen": 82,
-  "updatedAt": "2026-11-10",
-  "builtAt": "2026-11-10"
+  "seen": 102,
+  "updatedAt": "2026-11-22",
+  "builtAt": "2026-11-22"
 }

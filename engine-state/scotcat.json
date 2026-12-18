@@ -2057,10 +2057,11 @@
   },
   "https://www.scotcat.com/astroblepidae/astroblepus_sp.htm": {
     "entityIds": [],
-    "updatedAt": "2026-11-21T18:03:08.699Z",
-    "status": "error",
-    "attempts": 1,
-    "error": "page.goto: Timeout 45000ms exceeded.\nCall log:\n  - navigating to \"https://www.scotcat.com/astroblepidae/astroblepus_sp.htm\", waiting until \"domcontentloaded\"\n"
+    "updatedAt": "2026-11-22T02:47:16.701Z",
+    "hash": "c78d148e53cbe62ec922c056e1f8a118a8a1db8007e803c0544a6514c2f1d840",
+    "processedHash": "c78d148e53cbe62ec922c056e1f8a118a8a1db8007e803c0544a6514c2f1d840",
+    "status": "skipped",
+    "attempts": 0
   },
   "https://www.scotcat.com/astroblepidae/astroblepus_taczanowskii.htm": {
     "entityIds": [
@@ -2069,6 +2070,56 @@
     "updatedAt": "2026-11-21T18:03:59.105Z",
     "hash": "d47ae918a751b06190949c307b8c6993496ca622ff87c656b7852fd4bb30bcd3",
     "processedHash": "d47ae918a751b06190949c307b8c6993496ca622ff87c656b7852fd4bb30bcd3",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/astroblepidae/astroblepus_trifasciatus.htm": {
+    "entityIds": [
+      "species/astroblepus-trifasciatus"
+    ],
+    "updatedAt": "2026-11-22T02:54:51.311Z",
+    "hash": "2cc00d29b40e05eac6c0cf3f8d10837f2fcede8f4adfc0252f18166e6537018d",
+    "processedHash": "2cc00d29b40e05eac6c0cf3f8d10837f2fcede8f4adfc0252f18166e6537018d",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/astroblepidae/astroblepus_verai.htm": {
+    "entityIds": [
+      "species/astroblepus-verai"
+    ],
+    "updatedAt": "2026-11-22T02:58:55.353Z",
+    "hash": "bc421f31baca7ab9d839e6dc46c37f1e7cc1d7191a5d3af603cd2aec854fc481",
+    "processedHash": "bc421f31baca7ab9d839e6dc46c37f1e7cc1d7191a5d3af603cd2aec854fc481",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/ageneiosus_cf_ucayalensis.htm": {
+    "entityIds": [
+      "species/ageneiosus-ucayalensis"
+    ],
+    "updatedAt": "2026-11-22T09:00:47.731Z",
+    "hash": "6337d57861735eb4556f6520d4daf0c42412c90f986057a04c1aa8fbcb8e1e3f",
+    "processedHash": "6337d57861735eb4556f6520d4daf0c42412c90f986057a04c1aa8fbcb8e1e3f",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/ageneiosus_inermis.htm": {
+    "entityIds": [
+      "species/ageneiosus-inermis"
+    ],
+    "updatedAt": "2026-11-22T09:02:34.392Z",
+    "hash": "72bffc0b530cbe849d88748c838c07e81f075160b67836dc7bb0ec7b5016f5bb",
+    "processedHash": "72bffc0b530cbe849d88748c838c07e81f075160b67836dc7bb0ec7b5016f5bb",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/ageneiosus_intrusus.htm": {
+    "entityIds": [
+      "species/ageneiosus-intrusus"
+    ],
+    "updatedAt": "2026-11-22T09:04:15.998Z",
+    "hash": "8913acfa1f5189b4b96bb3be34ab94b08148f2e597739f1305dfb0b7561738ae",
+    "processedHash": "8913acfa1f5189b4b96bb3be34ab94b08148f2e597739f1305dfb0b7561738ae",
     "status": "processed",
     "attempts": 0
   },
@@ -2092,6 +2143,84 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.scotcat.com/auchenipteridae/ageneiosus_militaris.htm": {
+    "entityIds": [
+      "species/ageneiosus-militaris"
+    ],
+    "updatedAt": "2026-11-22T11:50:02.852Z",
+    "hash": "9e87f608ee56061acdb86623aacf6200d917404612b637ab9868381414434e43",
+    "processedHash": "9e87f608ee56061acdb86623aacf6200d917404612b637ab9868381414434e43",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/ageneiosus_pardalis.htm": {
+    "entityIds": [
+      "species/ageneiosus-pardalis"
+    ],
+    "updatedAt": "2026-11-22T11:51:52.758Z",
+    "hash": "fc0b91c75376dcc721a66a04225b7038f13bb3e0df24fd32b363d1e8c8b9414a",
+    "processedHash": "fc0b91c75376dcc721a66a04225b7038f13bb3e0df24fd32b363d1e8c8b9414a",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/ageneiosus_polystictus.htm": {
+    "entityIds": [
+      "species/ageneiosus-polystictus"
+    ],
+    "updatedAt": "2026-11-22T11:53:20.462Z",
+    "hash": "441b987ab78441ed569e9981619719ad70dfd2fba387df6b63b299425bb07b59",
+    "processedHash": "441b987ab78441ed569e9981619719ad70dfd2fba387df6b63b299425bb07b59",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/ageneiosus_sp1.htm": {
+    "entityIds": [],
+    "updatedAt": "2026-11-22T11:55:30.158Z",
+    "hash": "388f48dc6dc297b43e619b4417e00f88442618e8dcc4d96181ed1843898a03c5",
+    "processedHash": "388f48dc6dc297b43e619b4417e00f88442618e8dcc4d96181ed1843898a03c5",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/ageneiosus_ucayalensis.htm": {
+    "entityIds": [
+      "species/ageneiosus-ucayalensis"
+    ],
+    "updatedAt": "2026-11-22T11:56:16.077Z",
+    "hash": "4435d065822625092a54c86102f59ff17c10e9c965958e82c6cef76d593ca8b4",
+    "processedHash": "4435d065822625092a54c86102f59ff17c10e9c965958e82c6cef76d593ca8b4",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/asterophysus_batrachus.htm": {
+    "entityIds": [
+      "species/asterophysus-batrachus"
+    ],
+    "updatedAt": "2026-11-22T11:58:07.191Z",
+    "hash": "cdaa0d10b0a626d51d768f827d5732f3dea887177fca583156d48273b8bca8b5",
+    "processedHash": "cdaa0d10b0a626d51d768f827d5732f3dea887177fca583156d48273b8bca8b5",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/auchenipterichthys_coracoideus.htm": {
+    "entityIds": [
+      "species/auchenipterichthys-coracoideus"
+    ],
+    "updatedAt": "2026-11-22T11:59:27.831Z",
+    "hash": "7cdbe08fa04963671f557feaa73b76031de35adff7e0ba8b995feefbaef50441",
+    "processedHash": "7cdbe08fa04963671f557feaa73b76031de35adff7e0ba8b995feefbaef50441",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/auchenipterichthys_longimanus.htm": {
+    "entityIds": [
+      "species/auchenipterichthys-longimanus"
+    ],
+    "updatedAt": "2026-11-22T12:01:22.548Z",
+    "hash": "28622a84dfd81cbc8025b3afc1a5efd9f2d62da47ef85195e50ea23b0ca515b5",
+    "processedHash": "28622a84dfd81cbc8025b3afc1a5efd9f2d62da47ef85195e50ea23b0ca515b5",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.scotcat.com/auchenipteridae/auchenipterichthys_punctatus.htm": {
     "entityIds": [
       "species/auchenipterichthys-punctatus"
@@ -2102,6 +2231,66 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.scotcat.com/auchenipteridae/auchenipterichthys_thoracatus.htm": {
+    "entityIds": [
+      "species/auchenipterichthys-thoracatus"
+    ],
+    "updatedAt": "2026-11-22T12:02:37.866Z",
+    "hash": "c02e6b61597e4c969a49145f12f075e7b75b8f5fb4f9f2340714df55b608bf2a",
+    "processedHash": "c02e6b61597e4c969a49145f12f075e7b75b8f5fb4f9f2340714df55b608bf2a",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/auchenipterus_ambyiacus.htm": {
+    "entityIds": [
+      "species/auchenipterus-ambyiacus"
+    ],
+    "updatedAt": "2026-11-22T18:00:35.729Z",
+    "hash": "783541da682797bb662ef3a1cc78ceed03a156855c6ab6f543e30bd272ae3d7f",
+    "processedHash": "783541da682797bb662ef3a1cc78ceed03a156855c6ab6f543e30bd272ae3d7f",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/auchenipterus_brachyurus.htm": {
+    "entityIds": [
+      "species/auchenipterus-brachyurus"
+    ],
+    "updatedAt": "2026-11-22T18:03:02.925Z",
+    "hash": "753d5aa126298f91850af032f185c047b1a7ca32ef40328dd84dd55753821fef",
+    "processedHash": "753d5aa126298f91850af032f185c047b1a7ca32ef40328dd84dd55753821fef",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/auchenipterus_demerarae.htm": {
+    "entityIds": [
+      "species/auchenipterus-demerarae"
+    ],
+    "updatedAt": "2026-11-22T18:05:05.374Z",
+    "hash": "59c020caef64c1e78e67adf2f65dba1a38cd11773842a17828561ef66248368a",
+    "processedHash": "59c020caef64c1e78e67adf2f65dba1a38cd11773842a17828561ef66248368a",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/auchenipterus_dentatus.htm": {
+    "entityIds": [
+      "species/auchenipterus-dentatus"
+    ],
+    "updatedAt": "2026-11-22T18:06:55.485Z",
+    "hash": "7b3d379ea5389657b731cace5e906673d3e8e7f672c3f9561c2231f62c9bb3d1",
+    "processedHash": "7b3d379ea5389657b731cace5e906673d3e8e7f672c3f9561c2231f62c9bb3d1",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/auchenipterus_menezesi.htm": {
+    "entityIds": [
+      "species/auchenipterus-menezesi"
+    ],
+    "updatedAt": "2026-11-22T18:08:24.568Z",
+    "hash": "0513af8a4b86329fe2417c79d395e15d5905355153eecc02f281da0438f355b2",
+    "processedHash": "0513af8a4b86329fe2417c79d395e15d5905355153eecc02f281da0438f355b2",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.scotcat.com/auchenipteridae/auchenipterus_nigripinnis.htm": {
     "entityIds": [
       "species/auchenipterus-nigripinnis"
@@ -2109,6 +2298,56 @@
     "updatedAt": "2026-11-06T18:45:28.910Z",
     "hash": "c297e01b58a723e9ce32fa1e958aed952fc2778d898086f8713bd05af4d228fa",
     "processedHash": "c297e01b58a723e9ce32fa1e958aed952fc2778d898086f8713bd05af4d228fa",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/auchenipterus_nuchalis.htm": {
+    "entityIds": [
+      "species/auchenipterus-nuchalis"
+    ],
+    "updatedAt": "2026-11-22T18:09:46.125Z",
+    "hash": "0b65e58f03420bc55bb24c73615aaf68208ff609f2d74340918febe5cd303112",
+    "processedHash": "0b65e58f03420bc55bb24c73615aaf68208ff609f2d74340918febe5cd303112",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/auchenipterus_osteomystax.htm": {
+    "entityIds": [
+      "species/auchenipterus-osteomystax"
+    ],
+    "updatedAt": "2026-11-22T18:12:59.199Z",
+    "hash": "ff1090c537c203fb1d79eb321fed30c4dc6f13aab07e0788ff4ca3de953759b1",
+    "processedHash": "ff1090c537c203fb1d79eb321fed30c4dc6f13aab07e0788ff4ca3de953759b1",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/balroglanis_akwe.htm": {
+    "entityIds": [
+      "species/centromochlus-akwe"
+    ],
+    "updatedAt": "2026-11-22T18:14:12.634Z",
+    "hash": "08877b7333d7631dbbe1d34568f45c002926b6b7d674ab073e80d68a5e91b549",
+    "processedHash": "08877b7333d7631dbbe1d34568f45c002926b6b7d674ab073e80d68a5e91b549",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/balroglanis_macracanthus.htm": {
+    "entityIds": [
+      "species/centromochlus-macracanthus"
+    ],
+    "updatedAt": "2026-11-22T18:15:40.053Z",
+    "hash": "50e51a4f85268f7894d232942ff04f09f724d1239b9167ccfc80f8f86bb303d5",
+    "processedHash": "50e51a4f85268f7894d232942ff04f09f724d1239b9167ccfc80f8f86bb303d5",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenipteridae/balroglanis_schultzi.htm": {
+    "entityIds": [
+      "species/centromochlus-schultzi"
+    ],
+    "updatedAt": "2026-11-22T18:17:49.626Z",
+    "hash": "6da421a0c6885f69c8ac026650f9d57c3a9351f00da701a4f6099893ca3cfc31",
+    "processedHash": "6da421a0c6885f69c8ac026650f9d57c3a9351f00da701a4f6099893ca3cfc31",
     "status": "processed",
     "attempts": 0
   },
@@ -2256,7 +2495,7 @@
     "entityIds": [
       "species/auchenoglanis-biscutatus"
     ],
-    "updatedAt": "2026-11-19T05:44:43.714Z",
+    "updatedAt": "2026-11-22T03:01:34.451Z",
     "hash": "b894f7c477c794ea560944c4a844508f60b6377ca3b2ff2f87b21b66a26c8972",
     "processedHash": "b894f7c477c794ea560944c4a844508f60b6377ca3b2ff2f87b21b66a26c8972",
     "status": "processed",
@@ -2272,14 +2511,102 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.scotcat.com/auchenoglanididae/notoglanidium_macrostoma.htm": {
+    "entityIds": [
+      "species/notoglanidium-macrostoma"
+    ],
+    "updatedAt": "2026-11-22T03:02:26.079Z",
+    "hash": "c91c43a17b40f95f832295d38f45e58496b3ee1396afee83541941c97cc27c35",
+    "processedHash": "c91c43a17b40f95f832295d38f45e58496b3ee1396afee83541941c97cc27c35",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenoglanididae/parauchenoglanis_altipinnis.htm": {
+    "entityIds": [
+      "species/parauchenoglanis-altipinnis"
+    ],
+    "updatedAt": "2026-11-22T03:04:21.323Z",
+    "hash": "a2b6580da408a54849130cd027d5102a5a1043650664b041bac4f4922f63f150",
+    "processedHash": "a2b6580da408a54849130cd027d5102a5a1043650664b041bac4f4922f63f150",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenoglanididae/parauchenoglanis_balayi.htm": {
+    "entityIds": [
+      "species/parauchenoglanis-balayi"
+    ],
+    "updatedAt": "2026-11-22T03:06:39.982Z",
+    "hash": "56afdbcffe649b00dbcd0521647510c6232367e3d49e969e9b599d8beeb5fe52",
+    "processedHash": "56afdbcffe649b00dbcd0521647510c6232367e3d49e969e9b599d8beeb5fe52",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenoglanididae/parauchenoglanis_buettikoferi.htm": {
+    "entityIds": [
+      "species/parauchenoglanis-buettikoferi"
+    ],
+    "updatedAt": "2026-11-22T08:47:21.361Z",
+    "hash": "a1edc179baf19ade49e6883e3cfe2560d78757bce7026e70d9d936490559f0ab",
+    "processedHash": "a1edc179baf19ade49e6883e3cfe2560d78757bce7026e70d9d936490559f0ab",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenoglanididae/parauchenoglanis_longiceps.htm": {
+    "entityIds": [
+      "species/parauchenoglanis-longiceps"
+    ],
+    "updatedAt": "2026-11-22T08:48:47.507Z",
+    "hash": "2e50252097a46a22428a1bab58a81aae913e158466787a58797a1acd4be1bab1",
+    "processedHash": "2e50252097a46a22428a1bab58a81aae913e158466787a58797a1acd4be1bab1",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenoglanididae/parauchenoglanis_monkei.htm": {
+    "entityIds": [
+      "species/parauchenoglanis-monkei"
+    ],
+    "updatedAt": "2026-11-22T08:50:40.829Z",
+    "hash": "00fd6dca8b41a56307d9c52ce5b687c2179a205cedc0491ea763a66e7886e763",
+    "processedHash": "00fd6dca8b41a56307d9c52ce5b687c2179a205cedc0491ea763a66e7886e763",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenoglanididae/parauchenoglanis_ngamensis.htm": {
+    "entityIds": [
+      "species/parauchenoglanis-ngamensis"
+    ],
+    "updatedAt": "2026-11-22T08:53:37.282Z",
+    "hash": "5e8b04b7130fbd1820fb8a6f9544484bf79ce9cb45c55c0afae3cdf6e1cec0c9",
+    "processedHash": "5e8b04b7130fbd1820fb8a6f9544484bf79ce9cb45c55c0afae3cdf6e1cec0c9",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenoglanididae/parauchenoglanis_pantherinus.htm": {
+    "entityIds": [
+      "species/parauchenoglanis-pantherinus"
+    ],
+    "updatedAt": "2026-11-22T08:56:38.389Z",
+    "hash": "66db17d325a60264665c7ada5aa786cc73b12595095c5a81a58f6761693aa4e8",
+    "processedHash": "66db17d325a60264665c7ada5aa786cc73b12595095c5a81a58f6761693aa4e8",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.scotcat.com/auchenoglanididae/parauchenoglanis_punctatus.htm": {
     "entityIds": [
       "species/parauchenoglanis-punctatus"
     ],
-    "updatedAt": "2026-11-15T17:56:19.366Z",
+    "updatedAt": "2026-11-22T08:58:15.962Z",
     "hash": "dc21ead13498eb7b73fccd9b75e87e964dac57ec8be80e01939d713dae604c79",
     "processedHash": "dc21ead13498eb7b73fccd9b75e87e964dac57ec8be80e01939d713dae604c79",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/auchenoglanididae/parauchenoglanis_stiassnyae.htm": {
+    "entityIds": [],
+    "updatedAt": "2026-11-22T08:59:18.988Z",
+    "hash": "6a5372ba9a70ac44d6e837c2e93a5aa2ac2e5382edd7c4f3ebf09c8eef1f4321",
+    "processedHash": "6a5372ba9a70ac44d6e837c2e93a5aa2ac2e5382edd7c4f3ebf09c8eef1f4321",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.scotcat.com/bagridae/bagrichthys_hypselopterus.htm": {
@@ -2502,6 +2829,66 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.scotcat.com/cetopsidae/cetopsidium_minutum.htm": {
+    "entityIds": [
+      "species/cetopsidium-minutum"
+    ],
+    "updatedAt": "2026-11-23T17:58:06.345Z",
+    "hash": "ab540936f3435098949a47db7e86f4195c0c21654cf08c79083e1daf2ad58fee",
+    "processedHash": "ab540936f3435098949a47db7e86f4195c0c21654cf08c79083e1daf2ad58fee",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/cetopsidae/cetopsis_oliveirai.htm": {
+    "entityIds": [
+      "species/cetopsis-oliveirai"
+    ],
+    "updatedAt": "2026-11-23T00:01:47.125Z",
+    "hash": "91444863550e46f562e1e20f2f3e546b28fd559dbff04907d3d6dda6d36df05d",
+    "processedHash": "91444863550e46f562e1e20f2f3e546b28fd559dbff04907d3d6dda6d36df05d",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/cetopsidae/cetopsis_parma.htm": {
+    "entityIds": [
+      "species/cetopsis-parma"
+    ],
+    "updatedAt": "2026-11-23T17:59:34.502Z",
+    "hash": "635d3b43a8e882bb4c464067793587fde317473cc523a44b07f96887b061bda3",
+    "processedHash": "635d3b43a8e882bb4c464067793587fde317473cc523a44b07f96887b061bda3",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/cetopsidae/cetopsis_plumbea.htm": {
+    "entityIds": [
+      "species/cetopsis-plumbea"
+    ],
+    "updatedAt": "2026-11-23T18:01:03.573Z",
+    "hash": "b366f9de14f757c940a57286d68973d473bebb49dac383c9ea38665127e745b3",
+    "processedHash": "b366f9de14f757c940a57286d68973d473bebb49dac383c9ea38665127e745b3",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/cetopsidae/cetopsis_sandrae.htm": {
+    "entityIds": [
+      "species/cetopsis-sandrae"
+    ],
+    "updatedAt": "2026-11-23T00:03:09.178Z",
+    "hash": "091023819df66280095da435860834e675869bd34e442d9be760223296ecbb63",
+    "processedHash": "091023819df66280095da435860834e675869bd34e442d9be760223296ecbb63",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/cetopsidae/denticetopsis_iwokrama.htm": {
+    "entityIds": [
+      "species/denticetopsis-iwokrama"
+    ],
+    "updatedAt": "2026-11-23T18:03:53.600Z",
+    "hash": "57f03e5b67794abc892c98bc6a52778c8566b4d445378fe49d30316cb91840b6",
+    "processedHash": "57f03e5b67794abc892c98bc6a52778c8566b4d445378fe49d30316cb91840b6",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.scotcat.com/cetopsidae/denticetopsis_macilenta.htm": {
     "entityIds": [
       "species/denticetopsis-macilenta"
@@ -2519,6 +2906,16 @@
     "updatedAt": "2026-11-02T18:15:33.951Z",
     "hash": "66a7ee7913d3a8027ecc2dbc848a486b786da40cf14fe8ce6500ac39ee663c67",
     "processedHash": "66a7ee7913d3a8027ecc2dbc848a486b786da40cf14fe8ce6500ac39ee663c67",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/cetopsidae/denticetopsis_sauli.htm": {
+    "entityIds": [
+      "species/denticetopsis-sauli"
+    ],
+    "updatedAt": "2026-11-23T18:04:49.085Z",
+    "hash": "1ce1f462c45c77097d6f13d13b7e7ac3fdb3172135ce6b18b33de68bd6b8054b",
+    "processedHash": "1ce1f462c45c77097d6f13d13b7e7ac3fdb3172135ce6b18b33de68bd6b8054b",
     "status": "processed",
     "attempts": 0
   },
@@ -2562,6 +2959,16 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.scotcat.com/clariidae/heterobranchus_bidorsalis.htm": {
+    "entityIds": [
+      "species/heterobranchus-bidorsalis"
+    ],
+    "updatedAt": "2026-11-23T00:08:13.130Z",
+    "hash": "d208214b960cc1b7da712807c88e1ed8f19b3431d8f3eed4e91dc7c925c9e900",
+    "processedHash": "d208214b960cc1b7da712807c88e1ed8f19b3431d8f3eed4e91dc7c925c9e900",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.scotcat.com/claroteidae/chrysichthys_auratus.htm": {
     "entityIds": [
       "species/chrysichthys-auratus"
@@ -2579,6 +2986,16 @@
     "updatedAt": "2026-11-15T18:00:41.956Z",
     "hash": "44e25ef5fa055e5ddce692506f6ad83db256258df49f00f72597a9cc84356b51",
     "processedHash": "44e25ef5fa055e5ddce692506f6ad83db256258df49f00f72597a9cc84356b51",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/claroteidae/pardiglanis_tarabinii.htm": {
+    "entityIds": [
+      "species/pardiglanis-tarabinii"
+    ],
+    "updatedAt": "2026-11-23T00:09:49.332Z",
+    "hash": "804dde12c317b4a3c3aa23d1b62e83ba223e893aced0e21e2bffd5fe0f896cd7",
+    "processedHash": "804dde12c317b4a3c3aa23d1b62e83ba223e893aced0e21e2bffd5fe0f896cd7",
     "status": "processed",
     "attempts": 0
   },
@@ -2709,6 +3126,16 @@
     "updatedAt": "2026-11-10T20:49:44.005Z",
     "hash": "b2e7c121b982001e980f596b974e70458db7d880bf12a85591b1798190c50b76",
     "processedHash": "b2e7c121b982001e980f596b974e70458db7d880bf12a85591b1798190c50b76",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/doradidae/wertheimeria_maculata.htm": {
+    "entityIds": [
+      "species/wertheimeria-maculata"
+    ],
+    "updatedAt": "2026-11-22T02:52:03.073Z",
+    "hash": "557b38065a9112e408b4b8d6b6dd46193f8ff0d351f279f13092a7eb7fae0ed8",
+    "processedHash": "557b38065a9112e408b4b8d6b6dd46193f8ff0d351f279f13092a7eb7fae0ed8",
     "status": "processed",
     "attempts": 0
   },
@@ -2932,6 +3359,16 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.scotcat.com/loricariidae/crossoloricaria_venezuelae.htm": {
+    "entityIds": [
+      "species/crossoloricaria-venezuelae"
+    ],
+    "updatedAt": "2026-11-23T18:02:35.457Z",
+    "hash": "56c5612aafb17928920b5f34032d8fb4df89df824578fd4efa56eb48a2f4e291",
+    "processedHash": "56c5612aafb17928920b5f34032d8fb4df89df824578fd4efa56eb48a2f4e291",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.scotcat.com/loricariidae/dekeyseria_scaphirhyncha.htm": {
     "entityIds": [
       "species/dekeyseria-scaphirhyncha"
@@ -2969,6 +3406,16 @@
     "updatedAt": "2026-11-02T21:45:34.168Z",
     "hash": "d0143fea946a25af5014560d928acc1878cf54464a169d6ad55cda97090f86f0",
     "processedHash": "d0143fea946a25af5014560d928acc1878cf54464a169d6ad55cda97090f86f0",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/loricariidae/guyanancistrus_brevispinis.htm": {
+    "entityIds": [
+      "species/guyanancistrus-brevispinis"
+    ],
+    "updatedAt": "2026-11-23T18:11:17.513Z",
+    "hash": "c2e6a7fdae863587d8d7461bdb1a4f89987d3f11f5aa1d6711205f0b1fdcab1d",
+    "processedHash": "c2e6a7fdae863587d8d7461bdb1a4f89987d3f11f5aa1d6711205f0b1fdcab1d",
     "status": "processed",
     "attempts": 0
   },
@@ -3022,6 +3469,16 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.scotcat.com/loricariidae/hisonotus_aky.htm": {
+    "entityIds": [
+      "species/hisonotus-aky"
+    ],
+    "updatedAt": "2026-11-23T18:12:43.972Z",
+    "hash": "89eae58ef38e7c9f710536f03e083d4baf5934129e267abdd7524b6790eb752d",
+    "processedHash": "89eae58ef38e7c9f710536f03e083d4baf5934129e267abdd7524b6790eb752d",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.scotcat.com/loricariidae/hisonotus_nigricauda.htm": {
     "entityIds": [
       "species/hisonotus-nigricauda"
@@ -3039,6 +3496,16 @@
     "updatedAt": "2026-11-15T17:51:02.713Z",
     "hash": "07841d6250adc6157a7bbf1331dcb0de7765f64d5a1c7428466c69dcca3caffe",
     "processedHash": "07841d6250adc6157a7bbf1331dcb0de7765f64d5a1c7428466c69dcca3caffe",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/loricariidae/hopliancistrus_wolverine.htm": {
+    "entityIds": [
+      "species/hopliancistrus-wolverine"
+    ],
+    "updatedAt": "2026-11-23T18:14:20.679Z",
+    "hash": "7f5c1890282b64c4af75c4bffe0622e53c3a7bd3e0129226320856fd250eb5f3",
+    "processedHash": "7f5c1890282b64c4af75c4bffe0622e53c3a7bd3e0129226320856fd250eb5f3",
     "status": "processed",
     "attempts": 0
   },
@@ -3172,6 +3639,16 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.scotcat.com/loricariidae/hypostomus_paranensis.htm": {
+    "entityIds": [
+      "species/hypostomus-paranensis"
+    ],
+    "updatedAt": "2026-11-23T18:16:30.890Z",
+    "hash": "0dfc3282816ed4c3d57499e8d1c7fed7eb4d0f0556281eba5f81bdb5dfe073de",
+    "processedHash": "0dfc3282816ed4c3d57499e8d1c7fed7eb4d0f0556281eba5f81bdb5dfe073de",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.scotcat.com/loricariidae/hypostomus_pusarum.htm": {
     "entityIds": [
       "species/hypostomus-pusarum"
@@ -3299,6 +3776,16 @@
     "updatedAt": "2026-11-07T01:31:25.457Z",
     "hash": "f1c64c680b28777f2d1fb1bf0e7e3bd10676e761f3438dac5433a5c97da5cf34",
     "processedHash": "f1c64c680b28777f2d1fb1bf0e7e3bd10676e761f3438dac5433a5c97da5cf34",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/loricariidae/loricaria_lata.htm": {
+    "entityIds": [
+      "species/loricaria-lata"
+    ],
+    "updatedAt": "2026-11-22T02:49:54.485Z",
+    "hash": "2d9511034a7c79756d4f3913e2345c385fab212f0590818ee6c78f6f2eeb7da5",
+    "processedHash": "2d9511034a7c79756d4f3913e2345c385fab212f0590818ee6c78f6f2eeb7da5",
     "status": "processed",
     "attempts": 0
   },
@@ -3630,6 +4117,16 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.scotcat.com/loricariidae/pterygoplichthys_parnaibae.htm": {
+    "entityIds": [
+      "species/pterygoplichthys-parnaibae"
+    ],
+    "updatedAt": "2026-11-22T11:44:45.240Z",
+    "hash": "21e1880cef06b6f2a584d6e37a5060ca4ce09a312a7a66cd547e200983312ea9",
+    "processedHash": "21e1880cef06b6f2a584d6e37a5060ca4ce09a312a7a66cd547e200983312ea9",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.scotcat.com/loricariidae/pterygoplichthys_scrophus.htm": {
     "entityIds": [
       "species/pterygoplichthys-scrophus"
@@ -3657,6 +4154,16 @@
     "updatedAt": "2026-11-09T20:49:41.185Z",
     "hash": "1f134da10d61d1d08fb66a7fe7b220e838ae3ce6b84d1d3e19b9300f13061686",
     "processedHash": "1f134da10d61d1d08fb66a7fe7b220e838ae3ce6b84d1d3e19b9300f13061686",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/loricariidae/rhinelepis_strigosa.htm": {
+    "entityIds": [
+      "species/rhinelepis-strigosa"
+    ],
+    "updatedAt": "2026-11-22T11:47:34.419Z",
+    "hash": "cd24134ad6876afdeb81bf4920f40bded43d3f700248f653d02f0881a8c10278",
+    "processedHash": "cd24134ad6876afdeb81bf4920f40bded43d3f700248f653d02f0881a8c10278",
     "status": "processed",
     "attempts": 0
   },
@@ -3730,6 +4237,26 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.scotcat.com/loricariidae/sturisoma_barbatum.htm": {
+    "entityIds": [
+      "species/sturisoma-barbatum"
+    ],
+    "updatedAt": "2026-11-22T08:43:34.557Z",
+    "hash": "4b27adfc3750533e9007dc351697019f2a39b41b67e85a2dc24a51ffef9f56d9",
+    "processedHash": "4b27adfc3750533e9007dc351697019f2a39b41b67e85a2dc24a51ffef9f56d9",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/loricariidae/sturisoma_robustum.htm": {
+    "entityIds": [
+      "species/sturisoma-robustum"
+    ],
+    "updatedAt": "2026-11-23T00:15:30.052Z",
+    "hash": "6c23614098920965559448feb52a6ae118a64647585480a22b3635cc1961d7c6",
+    "processedHash": "6c23614098920965559448feb52a6ae118a64647585480a22b3635cc1961d7c6",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.scotcat.com/loricariidae/sturisomatichthys_aureus.htm": {
     "entityIds": [
       "species/sturisomatichthys-aureum"
@@ -3790,6 +4317,16 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.scotcat.com/mochokidae/synodontis_geledensis.htm": {
+    "entityIds": [
+      "species/synodontis-geledensis"
+    ],
+    "updatedAt": "2026-11-23T00:18:09.468Z",
+    "hash": "761493a8f96c2cc5dde9fb7869846297b2b26795cfe1a92586c287b002700d4e",
+    "processedHash": "761493a8f96c2cc5dde9fb7869846297b2b26795cfe1a92586c287b002700d4e",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.scotcat.com/nematogenyidae/nematogenys_inermis.htm": {
     "entityIds": [
       "species/nematogenys-inermis"
@@ -3817,6 +4354,16 @@
     "updatedAt": "2026-11-14T21:23:34.978Z",
     "hash": "c58c6f176b430e5ac6773b30e6df6a9de4d47d3d58e720501e518aed4cf3ec74",
     "processedHash": "c58c6f176b430e5ac6773b30e6df6a9de4d47d3d58e720501e518aed4cf3ec74",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/pangasiidae/pseudolais_pleurotaenia.htm": {
+    "entityIds": [
+      "species/pseudolais-pleurotaenia"
+    ],
+    "updatedAt": "2026-11-23T00:11:39.602Z",
+    "hash": "d4742393422e8c99becd3e7d28b6262957ab71d0f057609508bd22c3ebc98446",
+    "processedHash": "d4742393422e8c99becd3e7d28b6262957ab71d0f057609508bd22c3ebc98446",
     "status": "processed",
     "attempts": 0
   },
@@ -3887,6 +4434,16 @@
     "updatedAt": "2026-11-21T17:49:22.822Z",
     "hash": "d3d7f40475f5297bf0e2b3f4423e852d2e186cadc832f6cdc801a0886fbf8971",
     "processedHash": "d3d7f40475f5297bf0e2b3f4423e852d2e186cadc832f6cdc801a0886fbf8971",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/pimelodidae/platysilurus_mucosus.htm": {
+    "entityIds": [
+      "species/platysilurus-mucosus"
+    ],
+    "updatedAt": "2026-11-22T11:42:19.875Z",
+    "hash": "c00f15b7e5c50fe8a59e519173477d888a471c2f93e675cb56e5a8e647e7e583",
+    "processedHash": "c00f15b7e5c50fe8a59e519173477d888a471c2f93e675cb56e5a8e647e7e583",
     "status": "processed",
     "attempts": 0
   },
@@ -3980,6 +4537,16 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.scotcat.com/schilbidae/schilbe_mandibularis.htm": {
+    "entityIds": [
+      "species/schilbe-mandibularis"
+    ],
+    "updatedAt": "2026-11-23T00:13:54.011Z",
+    "hash": "392cb05f58dc055e3e20b653c38912231572ecb8664a2728e61735b0ce784534",
+    "processedHash": "392cb05f58dc055e3e20b653c38912231572ecb8664a2728e61735b0ce784534",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.scotcat.com/scoloplacidae/scoloplax_empousa.htm": {
     "entityIds": [
       "species/scoloplax-empousa"
@@ -4060,6 +4627,16 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.scotcat.com/sisoridae/erethistoides_sicula.htm": {
+    "entityIds": [
+      "species/erethistoides-sicula"
+    ],
+    "updatedAt": "2026-11-23T18:06:41.820Z",
+    "hash": "4c66b3fed229addc7a19366b3189baaa41c8eecf60623b44a2a887ce16314e03",
+    "processedHash": "4c66b3fed229addc7a19366b3189baaa41c8eecf60623b44a2a887ce16314e03",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.scotcat.com/sisoridae/exostoma_labiatum.htm": {
     "entityIds": [
       "species/exostoma-labiatum"
@@ -4087,6 +4664,26 @@
     "updatedAt": "2026-11-21T11:56:15.400Z",
     "hash": "bc5048fc62766ab27dd008a6600a4509027176b64d0335151d64237345f3c9d2",
     "processedHash": "bc5048fc62766ab27dd008a6600a4509027176b64d0335151d64237345f3c9d2",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/sisoridae/gagata_sexualis.htm": {
+    "entityIds": [
+      "species/gagata-sexualis"
+    ],
+    "updatedAt": "2026-11-23T00:05:52.627Z",
+    "hash": "a5b37a833e3b2e1b0d7d8f4a04be833ad465f172dc85ab5079bb1a648afa6b60",
+    "processedHash": "a5b37a833e3b2e1b0d7d8f4a04be833ad465f172dc85ab5079bb1a648afa6b60",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.scotcat.com/sisoridae/glyptothorax_cous.htm": {
+    "entityIds": [
+      "species/glyptothorax-cous"
+    ],
+    "updatedAt": "2026-11-23T18:09:08.799Z",
+    "hash": "aa4959acc1fe67ef1972bd0f518ef49df847a603b0c01d4d0e1ef4df23f31407",
+    "processedHash": "aa4959acc1fe67ef1972bd0f518ef49df847a603b0c01d4d0e1ef4df23f31407",
     "status": "processed",
     "attempts": 0
   },

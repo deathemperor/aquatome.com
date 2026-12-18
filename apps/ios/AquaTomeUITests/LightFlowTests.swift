@@ -86,7 +86,7 @@ final class LightFlowTests: XCTestCase {
     app.openTab("Bể của tôi")
     let row = app.buttons["tank"].firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 5), "the light wasn't kept on a tank")
-    XCTAssertTrue(row.label.contains("Bể của tôi") && row.label.contains("1 đèn"), row.label)
+    XCTAssertTrue(row.label.contains("Bể của tôi") && row.label.contains("1 thiết bị"), row.label)
     row.tap()
     XCTAssertTrue(text(app, "WRGB II Slim").waitForExistence(timeout: 5))
     XCTAssertTrue(text(app, "Chưa lưu lịch nào cho đèn này.").exists)
@@ -882,7 +882,7 @@ final class LightFlowTests: XCTestCase {
     app.openTab("Bể của tôi")
     let row = app.buttons["tank"].firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 5), "the lights weren't kept on a tank")
-    XCTAssertTrue(row.label.contains("Bể của tôi") && row.label.contains("3 đèn"), row.label)
+    XCTAssertTrue(row.label.contains("Bể của tôi") && row.label.contains("3 thiết bị"), row.label)
     row.tap()
     let sent = app.staticTexts.matching(NSPredicate(format: "label == %@", "Green 100% · bật 12:00, tắt 20:00"))
     XCTAssertTrue(sent.firstMatch.waitForExistence(timeout: 5), "what was sent isn't on the tank")
@@ -909,7 +909,7 @@ final class LightFlowTests: XCTestCase {
     app.openTab("Bể của tôi")
     let row = app.buttons.matching(identifier: "tank").matching(NSPredicate(format: "label CONTAINS %@", "Bể nước đen")).firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 5), "no Bể nước đen in the list")
-    XCTAssertTrue(row.label.contains("3 đèn"), row.label)
+    XCTAssertTrue(row.label.contains("3 thiết bị"), row.label)
   }
 
   func testWeekAquaALightLostWhileWritingLeavesTheOthersWrittenWholeAndTheRecordTrue() {
@@ -1133,24 +1133,32 @@ final class LightFlowTests: XCTestCase {
     expect(app, "lamp-status", contains: "Đang gửi “Xanh lá”")
   }
 
-  /// Signing out while a colour waits its turn (the light's gap made a minute, `-lamp-gap`): the one waiting never goes.
+  /// Signing out while a colour waits its turn: the one waiting never goes, even after the gap is released.
   /// Read from the phone's one broadcaster, on Đèn whoever is signed in: the card may be built anew after a sign-out.
-  func testSigningOutDropsWhatWaits() {
-    let app = signedIn("-lamp-gap", "60")
+  @MainActor func testSigningOutDropsWhatWaits() {
+    let gates = LampGates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = signedIn("-lamp-gap", "8", "-lamp-gap-held", "-test-gates", gates.path)
     tap(app, "lamp-red")
-    let red = Date()
+    expect(app, "lamp-status", contains: "Đã gửi “Đỏ”, 100% lúc", timeout: 30)
     tap(app, "lamp-green")
-    expect(app, "lamp-status", contains: "Đang gửi “Xanh lá”, 100%…")
+    expect(app, "lamp-status", contains: "Đang gửi “Xanh lá”, 100%…", timeout: 30)
     app.openAccount()
     let out = app.descendants(matching: .any)["sign-out"].firstMatch
     repeatUntil(out.exists && out.isHittable, times: 10) { app.swipeUp() }
     out.tap()
-    XCTAssertTrue(app.descendants(matching: .any)["apple-sign-in"].firstMatch.waitForExistence(timeout: 10), "not signed out")
-    XCTAssertLessThan(Date().timeIntervalSince(red), 60, "signed out after green's turn: the check proves nothing")
+    XCTAssertTrue(app.signedOut(), "not signed out")
     app.closeAccount()
-    // Past green's turn (red's 3 s, then the minute's gap): the lamp was started once, for red.
-    _ = XCTWaiter.wait(for: [XCTestExpectation(description: "green's turn passes")], timeout: max(0, 68 - Date().timeIntervalSince(red)))
-    wait(app, "lamp-starts", NSPredicate(format: "label == '1'"), "one broadcast, red's", file: #filePath, line: #line)
+
+    // The debug gate only delays green. Open it and watch past the lamp's gap so a surviving send fails the test.
+    let starts = element(app, "lamp-starts")
+    XCTAssertTrue(starts.waitForExistence(timeout: 15), "lamp-starts missing after closing Account")
+    XCTAssertEqual(starts.label, "1", "only red should have started before the gap opens")
+    gates.open("lamp-gap")
+    let anotherBroadcast = expectation(for: NSPredicate(format: "label != '1'"), evaluatedWith: starts)
+    anotherBroadcast.isInverted = true
+    XCTAssertEqual(XCTWaiter.wait(for: [anotherBroadcast], timeout: 12), .completed, "green started after sign-out")
+    XCTAssertEqual(starts.label, "1", "green started after sign-out")
   }
 
   /// Signed out on another tab while the card's send is on air (held five minutes here): it stops at the sign-out, not
@@ -1166,7 +1174,7 @@ final class LightFlowTests: XCTestCase {
     let out = app.descendants(matching: .any)["sign-out"].firstMatch
     repeatUntil(out.exists && out.isHittable, times: 10) { app.swipeUp() }
     out.tap()
-    XCTAssertTrue(app.descendants(matching: .any)["apple-sign-in"].firstMatch.waitForExistence(timeout: 10), "not signed out")
+    XCTAssertTrue(app.signedOut(), "not signed out")
     app.closeAccount()
     app.openTab("Đèn")
     wait(app, "lamp-stops", NSPredicate(format: "label == '1'"), "red stopped at the sign-out", file: #filePath, line: #line)

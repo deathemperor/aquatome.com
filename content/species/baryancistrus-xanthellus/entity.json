@@ -124,6 +124,10 @@
       {
         "source": "glaser",
         "value": 30
+      },
+      {
+        "source": "planetcatfish",
+        "value": 24
       }
     ],
     "tempC": [
@@ -133,6 +137,13 @@
           "min": 27,
           "max": 32
         }
+      },
+      {
+        "source": "planetcatfish",
+        "value": {
+          "min": 25,
+          "max": 30
+        }
       }
     ],
     "ph": [
@@ -141,6 +152,13 @@
         "value": {
           "min": 6,
           "max": 8
+        }
+      },
+      {
+        "source": "planetcatfish",
+        "value": {
+          "min": 6.4,
+          "max": 7.6
         }
       }
     ],
@@ -174,6 +192,19 @@
       "html": "<p>Baryancistrus xanthellus was scientifically described only in 2011, although the fish is extremely common in nature, also occurs in shallow water and has been used as a food fish since time immemorial. The season of the Golden Nuggets lasts from the end of May to the end of September.</p>"
     },
     {
+      "key": "quickFacts",
+      "source": "planetcatfish",
+      "sourceUrl": "https://www.planetcatfish.com/common/species.php?species_id=153",
+      "html": "<ul><li>Scientific name: Baryancistrus xanthellus Rapp Py-Daniel, Zuanon &amp; de Oliveira, 2011</li><li>Common names: L018, Gold Nugget Pleco, L081, L085, L177, LDA060, LDA116, LDA117</li><li>IUCN Red List: Near Threatened (assessed 2018)</li><li>Etymology: Greek barys = heavy + agkistron = hook, essentially \"Heavy Ancistrus\"</li></ul>"
+    },
+    {
+      "key": "beforeYouBuy",
+      "source": "glaser",
+      "sourceUrl": "https://www.aquariumglaser.de/en/10-catfishes/10b-catfishes-suckermouths-plecos-and-l-numbers/_en-2/",
+      "html": "<p>Baryancistrus L18, L81, L81n and L177 are beautiful and desirable fish, but successful keeping and breeding is possible only for those who are willing to fulfil the very special requirements of these species.</p><p>The catfish are very sensitive to water temperatures below 28°C. Baryancistrus are territorial and quarrelsome fish. Specimens larger than 20 cm need a lot of space.</p>",
+      "was": true
+    },
+    {
       "key": "distribution",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/baryancistrus-xanthellus",
@@ -186,10 +217,23 @@
       "html": "<p>All Baryancistrus xanthellus come from the Rio Xingu and its tributaries.</p>"
     },
     {
+      "key": "distribution",
+      "source": "planetcatfish",
+      "sourceUrl": "https://www.planetcatfish.com/common/species.php?species_id=153",
+      "html": "<p>South America: Amazon, Lower Amazon, Xingu (Lower Xingu and Iriri). Type locality: Rio Xingu near the cachoeira Buraco do Inferno, Senador José Porfirio, Pará, Brazil.</p>"
+    },
+    {
       "key": "habitat",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/baryancistrus-xanthellus",
       "html": "<p>Occurs predominantly in whitewater rapids with young specimens observed to congregate under flat rocks at the bottom of shallow stretches whereas adults are found under and among submerged rocks and boulders. Other species recorded in the same habitats include Baryancistrus aff. niveatus, Ancistrus spp., Oligancistrus punctatissimus, Oligancistrus sp. Parancistrus nudiventris, Pseudancistrus sp., Scobinancistrus aureatus, S. cf. pariolispos, and Hypostomus spp.</p>"
+    },
+    {
+      "key": "habitat",
+      "source": "glaser",
+      "sourceUrl": "https://www.aquariumglaser.de/en/10-catfishes/10b-catfishes-suckermouths-plecos-and-l-numbers/_en-2/",
+      "html": "<p>These fish are common in the wild, live in shallow waters and are traditionally used as food fish. The Xingu river has relatively warm water the whole year through. L18 and L81 seem to live syntopically in the wild.</p>",
+      "was": true
     },
     {
       "key": "aquariumSize",
@@ -220,6 +264,12 @@
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/10-catfishes/baryancistrus-xanthellus-l18-l81-l81n-l177-2/",
       "html": "<p>The Xingu has relatively warm water all year round. The catfish are sensitive to temperatures below 28°C.</p>"
+    },
+    {
+      "key": "waterConditions",
+      "source": "planetcatfish",
+      "sourceUrl": "https://www.planetcatfish.com/common/species.php?species_id=153",
+      "html": "<ul><li>pH: 6.4–7.6</li><li>Temperature: 25–30°C</li><li>Other: clear water with a noticeable current.</li></ul>"
     },
     {
       "key": "diet",
@@ -286,6 +336,12 @@
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/baryancistrus-xanthellus",
       "html": "<ul><li>Rapp Py-Daniel, L., J. Zuanon, and R. Ribeiro de Oliveira (2011). Two new ornamental loricariid catfishes of Baryancistrus from rio Xingu drainage (Siluriformes: Hypostominae). Neotropical Ichthyology 9(2), 241-252</li><li>Reis, R. E., E. H. L. Pereira, and J. W. Armbruster (2006). Delturinae, a new loricariid catfish subfamily (Teleostei, Siluriformes), with revisions of Delturus and Hemipsilichthys. Zoological Journal of the Linnean Society 147(2), 277-299</li><li>Armbruster, J. W. (2004). Phylogenetic relationships of the suckermouth armoured catfishes (Loricariidae) with emphasis on the Hypostominae and the Ancistrinae. Zoological Journal of the Linnean Society 141, 1-80</li></ul>"
+    },
+    {
+      "key": "references",
+      "source": "planetcatfish",
+      "sourceUrl": "https://www.planetcatfish.com/common/species.php?species_id=153",
+      "html": "<p>Neotropical Ichthyology v. 9 (no. 2), pp 242, Figs. 1-2.</p>"
     }
   ],
   "photos": [
@@ -402,5 +458,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-11-21"
+  "updatedAt": "2026-11-23"
 }

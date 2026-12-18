@@ -1,4 +1,4 @@
-# Tóm tắt chờ duyệt (181)
+# Tóm tắt chờ duyệt (180)
 
 Bản qua kiểm tra tự động (số khớp thẻ dữ liệu, mọi ý có trong hồ sơ) đã được duyệt. Dưới đây là bản chưa qua, kèm lỗi kiểm tra tìm thấy.
 
@@ -49,6 +49,21 @@ Cá trê nhỏ, trưởng thành 6,5 cm, hợp người có bể nước mát 18
 
 Kiểm tra:
 - "nên cần cho ăn đúng loại mồi giun": the page only says that in the tank they "thích" (prefer) worms such as frozen bloodworm and white worms. It does not say that feeding must be exactly worms, or that their frantic feeding is the reason. A preference has become a requirement.
+
+## Cá nheo Mỹ đen (Ameiurus melas)
+id: `ameiurus-melas`
+
+Cá nheo Mỹ đen hợp với người thích con cá có cá tính, chịu nuôi cá ăn thịt cỡ lớn, hoạt động chủ yếu về đêm. Hồ sơ ghi loài này không cần thiết bị gì và không kén thông số nước, ăn gần như mọi loại thức ăn, nuôi bể hay hồ ngoài vườn đều được. Điểm khó nhất là chuyện pháp lý và trách nhiệm: loài này bị xếp vào loài xâm lấn, EU cấm buôn bán từ tháng 5 năm 2022, và nuôi không muốn giữ nữa cũng tuyệt đối không được thả ra ngoài.
+
+- Đừng thả cá ra sông hồ khi không muốn nuôi nữa, vì loài này là xâm lấn và gây hại; tuyệt đối giữ cá trong nhà.
+- Đừng nuôi chung với cá nhỏ, vì đây là cá săn mồi ăn thịt.
+- Đừng mua bán hay mang cá đi mà chưa xem quy định, vì EU cấm buôn bán loài này từ tháng 5 năm 2022; hãy kiểm tra luật nơi mình ở trước.
+
+Kiểm tra:
+- "EU cấm buôn bán loài này từ tháng 5 năm 2022" and "EU cấm buôn bán từ tháng 5 năm 2022": the page hedges this with "Trừ khi lại có phép màu" (unless a miracle happens) and says the EU "sẽ cấm" (will ban). The summary states the ban as a certainty.
+- "tuyệt đối giữ cá trong nhà": the page says the fish may be kept in a garden pond ("thả hồ ngoài vườn đều được"). It only says never to release them into the wild. "Trong nhà" (indoors) contradicts this.
+- "hãy kiểm tra luật nơi mình ở trước" and "mang cá đi": the page gives no advice to check local rules and says nothing about transporting the fish. This is advice the page doesn't give.
+- "Đừng nuôi chung với cá nhỏ": the page says nothing about tank mates. This is only loosely inferred from the fish being a predator.
 
 ## Cá Ammoglanis multidentatus (Ammoglanis multidentatus)
 id: `ammoglanis-multidentatus`
@@ -314,46 +329,6 @@ Benitochromis nigrodorsalis là cichlid Tây Phi hiếm, dài khoảng 12 cm, nu
 Kiểm tra:
 - The mistake says "Đừng chuẩn bị hang đẻ như với Pelvicachromis" and the fix says "theo dõi cả đôi chứ đừng chỉ nhìn hang". The page gives no advice about caves or about watching the pair. It only says Pelvicachromis spawn in caves and Benitochromis are mouthbrooders. The summary turns that contrast into care advice the page doesn't give.
 
-## Cá betta cracens (Betta cracens)
-id: `betta-cracens`
-
-Cá betta cracens (Betta cracens) hợp với người đã có kinh nghiệm, thích nuôi riêng cá mê cung ấp trứng bằng miệng, độ khó 6/8. Cần bể dài tối thiểu 80 cm (đáy 80 × 30 cm, khoảng 72 lít), nước 22–27 °C, pH 5,5–6,5, 0–5 dGH, ánh sáng yếu, lọc bông sủi khí nhẹ, có lá khô và chỗ trốn. Khó nhất là mua đúng loài, vì cá bán dưới tên này phần lớn là B. pugnax, B. raja hoặc loài gần khác, và phải đậy bể thật kín vì cá nhảy giỏi.
-
-- Để bể hở hoặc đổ nước đầy tới miệng: cá nhảy rất giỏi và cần lớp không khí ẩm phía trên mặt nước, nên đậy thật kín và chừa khoảng trống.
-- Thả chung với cá lớn hoặc hiếu động: chúng sẽ làm cá sợ và giành hết thức ăn, nên nuôi riêng hoặc chung với loài thật hiền.
-- Cho ăn quá tay: Betta dễ béo phì, nên cho ăn vừa phải và thường xuyên đổi sang thức ăn sống hoặc đông lạnh cỡ nhỏ như Daphnia, Artemia, trùng huyết.
-
-Kiểm tra:
-- "ánh sáng yếu" is listed as a requirement ("Cần ... ánh sáng yếu"), but the page only hedges: "có vẻ hợp nhất với ánh sáng khá yếu" (seems to suit fairly weak light). The hedge became a certainty.
-- "Betta dễ béo phì" drops the page's hedge "có vẻ đặc biệt dễ béo phì" (seem especially prone to obesity), so a caution is stated as a fact.
-
-## Cá betta gladiator (Betta gladiator)
-id: `betta-gladiator`
-
-Cá betta gladiator (Betta gladiator) hợp với người chịu nuôi riêng một cặp trong bể dài tối thiểu 90 cm, độ khó 4/8. Cần nước chua mềm, 22–27 °C, pH 4–6, độ cứng 0–5 dGH, đèn tối, lọc nhẹ, có rễ lũa và lá khô làm chỗ nấp. Điểm khó nhất là tính hung dữ: khó nuôi chung với cá khác, đực nhốt chung hay đánh nhau, và cá nhảy giỏi nên bể phải đậy kín.
-
-- Thả chung với cá hiền trong bể cộng đồng thông thường thì dễ có chuyện; nên nuôi riêng, hoặc chỉ ghép với loài thật hiền.
-- Nuôi nhiều con đực chung trong bể chật, chúng đánh nhau suốt và có thể giết nhau; nên nuôi một cặp, hoặc nuôi nhóm một thời gian để cá tự chọn đôi.
-- Để bể hở hoặc đổ nước đầy tới miệng thì cá dễ nhảy ra ngoài; nên đậy bể thật kín và đừng đổ nước đầy tới miệng.
-
-Kiểm tra:
-- "cá nhảy giỏi nên bể phải đậy kín": the page hedges with "Loài này chắc là cũng nhảy rất giỏi" (probably a very good jumper), and the summary states it as certain.
-- "đực nhốt chung hay đánh nhau" and "chúng đánh nhau suốt và có thể giết nhau": the page says only "nghe nói đánh nhau suốt" (reportedly fight constantly), and the summary drops that hedge.
-- "Điểm khó nhất là tính hung dữ": the page frames aggression as a reputation ("nổi tiếng", "Nếu loài này dữ đúng như lời đồn"), and the summary states it as established fact.
-
-## Cá betta Kuehne (Betta kuehnei)
-id: `betta-kuehnei`
-
-Cá betta Kuehne (Betta kuehnei) dài 6 cm, hợp người muốn nuôi một cặp hoặc nhóm nhỏ, nuôi riêng hoặc chung với loài thật hiền, độ khó 4/8. Cần bể từ 60 × 30 cm (khoảng 54 lít), nước 21–25 °C, pH 6–7,5, độ cứng 0–5 dGH, ánh sáng yếu, lọc nhẹ và nhiều góc râm. Điểm khó nhất là chọn bạn cùng bể vì loài này không hợp bể cộng đồng thông thường, cộng thêm việc phải đậy kín bể và không cho ăn quá tay.
-
-- Thả chung vào bể cộng đồng thông thường thì cá bị cá lớn hoặc hiếu động dọa và giành hết phần ăn; nên nuôi riêng hoặc chỉ nuôi với loài thật hiền.
-- Để bể hở hoặc đổ nước đầy tới miệng thì cá dễ nhảy ra ngoài; nên đậy bể thật kín và chừa lớp không khí ẩm phía trên mặt nước cho cá ngoi lên thở.
-- Cho ăn quá tay làm cá dễ béo phì; nên cho ăn vừa phải và thường xuyên đổi sang thức ăn sống hoặc đông lạnh cỡ nhỏ như bo bo, Artemia, trùng huyết.
-
-Kiểm tra:
-- "thì cá bị cá lớn hoặc hiếu động dọa và giành hết phần ăn": the page says only "nhiều khả năng sẽ làm nó sợ và giành hết phần ăn" (likely), but the summary states it as certain.
-- "Cho ăn quá tay làm cá dễ béo phì": the page hedges ("các loài Betta có vẻ rất dễ bị béo phì", it seems), but the summary states it as fact. The fix also ties "thường xuyên đổi sang thức ăn sống hoặc đông lạnh" to overfeeding. The page gives frequent live or frozen food for colour and condition, not as a remedy for overfeeding.
-
 ## Cá betta lehi (Betta lehi)
 id: `betta-lehi`
 
@@ -366,42 +341,6 @@ Cá betta lehi (Betta lehi) hợp với người thích bể ánh sáng dịu, n
 Kiểm tra:
 - "cá lớn hoặc hiếu động sẽ bắt nạt và tranh hết phần ăn": the page hedges with "nhiều khả năng sẽ bắt nạt" (likely to bully). The summary states it as a certainty.
 - "Betta dễ béo phì": the page says "có vẻ đặc biệt dễ bị béo phì" (seem especially prone to obesity). The summary drops the hedge.
-
-## Cá betta pulchra (Betta pulchra)
-id: `betta-pulchra`
-
-Cá betta pulchra (Betta pulchra) hợp với người muốn nuôi một cặp hoặc nhóm nhỏ trong bể riêng, độ khó 4/8 (mức vừa). Cần bể dài tối thiểu 80 cm (đáy 80 × 30 cm, khoảng 72 lít), nước 22–27 °C, pH 3,5–6,5, độ cứng 0–5 dGH, lọc mút sủi khí chạy nhẹ, có lũa, lá khô và ánh sáng dịu. Cá trưởng thành dài 6 cm, không hợp bể cộng đồng thông thường, nên điểm khó nhất là chọn bạn cùng bể đủ hiền hoặc nuôi riêng.
-
-- Thả chung vào bể cộng đồng thông thường thì cá bị cá lớn hoặc bơi hăng làm sợ và giành hết thức ăn; nên nuôi riêng hoặc chung với loài thật hiền.
-- Đậy nắp không kín hoặc đổ nước đầy tới miệng bể thì cá nhảy ra ngoài và thiếu lớp không khí ẩm để thở; nên đậy kín và chừa khoảng trống phía trên mặt nước.
-- Cho ăn quá nhiều vì Betta dễ béo phì; nên cho ăn vừa phải, xen thức ăn sống hoặc đông lạnh cỡ nhỏ như Daphnia, Artemia, trùng huyết.
-
-Kiểm tra:
-- "Cần bể dài tối thiểu 80 cm (…) có lũa, lá khô và ánh sáng dịu": the page treats driftwood and leaf litter as optional ("Bạn có thể…", leaves make the tank "trông tự nhiên hơn"). It also hedges the light ("có vẻ sống khỏe nhất dưới ánh sáng khá dịu"). The summary presents all of these as requirements.
-
-## Cá betta Siamorientalis (Betta siamorientalis)
-id: `betta-siamorientalis`
-
-Cá betta Siamorientalis nhỏ, chỉ 3,3 cm, hợp với người đã có chút kinh nghiệm, muốn nuôi riêng một con hoặc một cặp trong bể trồng dày cây, ánh sáng dịu. Bể dài tối thiểu 45 cm (đáy 45 × 30 cm, khoảng 41 lít), nước 22–28 °C, pH 5,5–7,5, độ cứng 1–12 dGH, lọc bọt biển chạy nhẹ. Độ khó 4/8, khó nhất là chọn bạn cùng bể vì loài này không hợp bể cộng đồng thông thường, cộng thêm việc cá nhảy giỏi nên bể phải đậy kín.
-
-- Thả vào bể cộng đồng thông thường thì nhiều khả năng cá bị loài lớn hoặc bơi hăng bắt nạt và giành hết thức ăn; nên nuôi riêng hoặc chung với loài thật hiền.
-- Không đậy bể hoặc đổ nước đầy tới miệng thì cá nhảy ra ngoài; nên đậy kín và chừa khoảng trống để cá ngoi lên lớp không khí ẩm trên mặt nước.
-- Cho ăn quá tay, vì các loài Betta có vẻ đặc biệt dễ béo phì; nên cho ăn vừa phải, xen thức ăn sống hoặc đông lạnh cỡ nhỏ như bo bo, Artemia, trùng huyết.
-
-Kiểm tra:
-- "hợp với người đã có chút kinh nghiệm": neither the page text nor the card says the species suits experienced keepers. Card difficulty 4/8 only means medium (vừa), so this audience claim is not supported.
-
-## Cá betta Stiktos (Betta stiktos)
-id: `betta-stiktos`
-
-Betta stiktos hợp với người muốn nuôi một loài betta hiếm, nhỏ (5 cm), ăn thịt. Nước nên mềm, hơi chua, pH 5–7,5, nhiệt độ 24–29 °C, và nước trên 26 °C thì cá lên màu đẹp hơn hẳn. Khó nhất là con đực rất dữ, nên nuôi một mình hoặc chung với cá khác không phải betta đực.
-
-- Thả hai con đực chung bể là lỗi hay gặp vì đực rất dữ; mỗi bể chỉ nuôi một đực.
-- Thả nhiều con cái vào bể chật; chỉ nuôi nhóm cái trong bể thủy sinh đủ rộng.
-- Để con cái trong bể sau khi đẻ xong; nên vớt con cái ra và giữ mặt nước yên để tổ bọt không vỡ.
-
-Kiểm tra:
-- "là lỗi hay gặp": the page never says that keeping two males together is a common mistake. This frequency claim is invented.
 
 ## Cá betta tussyae (Betta tussyae)
 id: `betta-tussyae`
@@ -491,18 +430,6 @@ Kiểm tra:
 - "chịu chơi bể lớn": the page never recommends a large tank. It only says a small tank with unsuitable tank mates can cause trouble.
 - Mistake 1, "thì cá trở nên khó chịu": the page hedges with "có thể trở nên khá khó chịu" (can become fairly unpleasant). The mistake states it as a certainty.
 
-## Tép ong đốm trắng (Caridina dennerli)
-id: `caridina-dennerli`
-
-Tép ong đốm trắng (Caridina dennerli) hợp với người đã có kinh nghiệm, cần nước ấm 27–30 °C để nuôi và cho đẻ tốt. Điểm khó nhất là chịu sốc rất kém: điều kiện lệch một chút hoặc bị lạnh khi vận chuyển là tép chết nhanh. Tép trại ở Đức được cho là dễ nuôi hơn, nhưng độ khỏe lâu dài thì chưa rõ.
-
-- Để nước nguội trong thời gian dài: giữ nước ở 27–30 °C, kể cả với tép trại.
-- Để tép bị lạnh hoặc sốc khi vận chuyển: tép chịu sốc rất kém nên cần giữ ấm và hạn chế thay đổi đột ngột.
-- Cho rằng tép trại chắc chắn bền: hồ sơ ghi độ khỏe lâu dài chưa biết, nên vẫn giữ điều kiện sát nhu cầu của chúng.
-
-Kiểm tra:
-- "hợp với người đã có kinh nghiệm" states as fact what the page only reports as a past reputation ("bị coi là chỉ dành cho người chơi lâu năm"). The page then gives the breeder's view that it is "không khó nuôi chút nào", and the card has no difficulty. The hedge became a certainty.
-
 ## Cá da trơn biển Carlarius heudelotii (Carlarius heudelotii)
 id: `carlarius-heudelotii`
 
@@ -525,14 +452,17 @@ Cá rìu lùn (Carnegiella myersi) hợp với người đã có bể chạy lâ
 Kiểm tra:
 - "chỉ chọn cá characid hiền cỡ tương đương hoặc cá da trơn callichthyid, loricariid cỡ nhỏ hơn": the page only says these are the best choices ("tốt nhất chọn") and also says the species can live with other fish of the same genus. The summary turns a hedged recommendation into an exclusive rule.
 
-## Cá trê săn mồi Apure (Cephalosilurus apurensis)
-id: `cephalosilurus-apurensis`
+## Cá Centromochlus schultzi (Centromochlus schultzi)
+id: `centromochlus-schultzi`
 
-Cá trê săn mồi Apure (Cephalosilurus apurensis) là cá da trơn săn mồi cỡ lớn, dài tối đa khoảng 30 cm. Hồ sơ không nêu thông số nước hay bể tối thiểu. Loài này hiếm, mới có vài con nhập về với số lượng rất ít, cá dài 20–25 cm và gần như đã lớn hết cỡ.
+Loài này nuôi không khó lắm, miễn là giữ nước sạch và không để nước quá kiềm. Cá dài khoảng 10 cm, hoạt động chủ yếu về đêm hoặc lúc chạng vạng, ban ngày trốn trong cây nên ít thấy. Cần bể thủy sinh nhiều cây, 22–25 °C, pH 6–7, độ khó 4/8 (mức vừa). Khó nhất là giữ nước sạch và không để nước quá kiềm.
 
+- Để nước quá kiềm: giữ pH trong khoảng 6–7 và giữ nước sạch.
+- Bể ít chỗ trốn: trồng nhiều cây và thả thêm vài đoạn ống để cá có chỗ chọn.
+- Chờ cá tự ra ăn ban ngày: cho trùng huyết đông lạnh để dụ cá ra khỏi chỗ trốn, còn giun trắng thì chỉ cho ít.
 
 Kiểm tra:
-- "20–25 cm" is not the card's adult size (30 cm)
+- "Cần bể thủy sinh nhiều cây": the page only says the fish "thích" (like) a planted tank because they hide in it by day. It never says the tank is required, so a preference has become a certainty.
 
 ## Cá lóc Channa burmanica (Channa burmanica)
 id: `channa-burmanica`
@@ -813,6 +743,20 @@ Kiểm tra:
 - Mistake 3, "Nhốt nhiều con đực trong bể chật sẽ có đánh nhau": the page hedges with "các con đực có thể rất hung hăng với nhau, nhất là trong không gian chật". The summary turns that "may" into a certainty ("sẽ có đánh nhau").
 - The summary's "con đực thì hung hăng với nhau khi bể chật" also states as fact what the page says only as a possibility ("có thể rất hung hăng").
 
+## Cá trích nước ngọt Denticeps (Denticeps clupeoides)
+id: `denticeps-clupeoides`
+
+Cá trích nước ngọt Denticeps (Denticeps clupeoides) hợp với người muốn nuôi đàn cá nhỏ bơi suốt ngày, dài tối đa 15 cm. Loài này cần nhiều oxy và thích dòng chảy mạnh, còn thông số hóa học của nước chỉ là chuyện phụ. Chỉ nên nuôi chung với cá thật sự hiền. Khó nhất là cá yếu khi vận chuyển và chưa ai báo lại chuyện cho đẻ.
+
+- Nuôi trong nước tĩnh, ít oxy: cá cần nhiều oxy và thích dòng chảy mạnh, nên tạo dòng chảy mạnh cho chúng.
+- Nuôi chung với cá hung hăng: loài này hiền, chỉ nên ghép với những loài cá thật sự hiền.
+- Chờ cá ăn dưới đáy: Denticeps không thích xuống đáy kiếm ăn, nên cho thức ăn ở tầng trên, nơi chúng bơi.
+
+Kiểm tra:
+- Mistake 3 fix: "nên cho thức ăn ở tầng trên, nơi chúng bơi" is advice the page doesn't give. The page only says Denticeps doesn't like to forage on the bottom. It says nothing about feeding in the upper water layer.
+- "Khó nhất là cá yếu khi vận chuyển" drops the page's hedge. The page says "hơi yếu khi vận chuyển" (somewhat weak), so the summary overstates it.
+- "hợp với người muốn nuôi đàn cá nhỏ" is weakly supported. The page mentions schools only for the wild and gives no advice on keeping a group in a tank.
+
 ## Cá Denticetopsis praecox (Denticetopsis praecox)
 id: `denticetopsis-praecox`
 
@@ -1017,6 +961,17 @@ Hồ sơ cá lau kiếng aspidolepis (Hemiancistrus aspidolepis) có rất ít t
 Kiểm tra:
 - The mistake "Đừng mặc định nuôi loài này trong nước đứng ... hãy tạo dòng chảy trong bể" gives tank-flow advice the page never gives. The page only says the species lives in fast-flowing water in the wild and has no care or tank guidance, so the fix is invented.
 
+## Cá nheo Mekong Hemisilurus (Hemisilurus mekongensis)
+id: `hemisilurus-mekongensis`
+
+Cá nheo Mekong Hemisilurus (Hemisilurus mekongensis) lớn tới 80 cm, nên chỉ hợp người có chỗ nuôi rất rộng. Hồ sơ không ghi bể tối thiểu, nhiệt độ hay pH, nên chưa đủ cơ sở để nói về điều kiện nước. Ngoài tự nhiên cá sống ở sông lớn vùng cao, có vào cả rừng ngập nước, gặp ở chỗ nước xiết lẫn đoạn sông sâu chảy chậm. Điểm khó nhất là kích thước, và chưa có tài liệu nào ghi lại chuyện sinh sản.
+
+- Đừng nuôi cá trong bể bé vì cá lớn tới 80 cm; hãy tính chỗ nuôi cho cỡ trưởng thành ngay từ đầu.
+- Đừng chỉ cho ăn một món; ngoài tự nhiên cá ăn giun, thực vật, xác vụn động vật và côn trùng, nên cho ăn theo hướng đa dạng đó.
+
+Kiểm tra:
+- "Đừng chỉ cho ăn một món... nên cho ăn theo hướng đa dạng đó": the page only lists the wild diet (giun, thực vật, xác vụn động vật, côn trùng). It gives no advice on feeding the fish in a tank, so this mistake and its fix are invented.
+
 ## Cá rô phi Mexico Herichthys carpintis (Herichthys carpintis)
 id: `herichthys-carpintis`
 
@@ -1032,15 +987,14 @@ Kiểm tra:
 ## Cá rô phi Texas (Herichthys cyanoguttatus)
 id: `herichthys-cyanoguttatus`
 
-Cá rô phi Texas (Herichthys cyanoguttatus) hợp người đã có kinh nghiệm với cichlid cỡ lớn, độ khó 4/8. Cá lớn tới 30 cm, nuôi một con cũng cần bể dài ít nhất 120 cm (120 x 45 x 45 cm, khoảng 255 lít), pH 6–7,5, độ cứng 5–12 dGH, nước sạch và giàu oxy. Khó nhất là tính hung hăng, giữ lãnh thổ gắt, nhất là cá đực trong bể nhỏ, nên gần như không nuôi chung được và phải chịu cảnh cá đào bới suốt ngày.
+Cá rô phi Texas (Herichthys cyanoguttatus) hợp với người đã quen cichlid cỡ lớn và chịu chơi bể to. Cá dài tới 30 cm, nuôi một con cũng cần bể dài ít nhất 120 cm (120 x 45 x 45 cm, khoảng 255 lít), nước pH 6–7,5, độ cứng 5–12 dGH, độ khó 4/8; nuôi cặp hoặc nuôi chung với loài khác thì cần bể lớn hơn hẳn. Khó nhất là tính hung hăng, giữ lãnh thổ gắt và việc phải giữ nước sạch vì cá đào bới suốt ngày.
 
-- Trồng cây cắm rễ hoặc dùng lọc đáy sẽ bị cá xới tung; thay vào đó rải một lớp cát hoặc sỏi mịn khá dày, thêm đá nhẵn hoặc lũa.
-- Lười thay nước thì chất thải hữu cơ tích tụ, loài này chịu rất kém; dùng lọc thùng ngoài cỡ khá và thay 25–50% nước mỗi tuần.
-- Thả bừa một đực một cái để ghép cặp thì cá đực thường giết cá cái; nên mua nhóm từ sáu cá con trở lên, nuôi lớn cùng nhau để chúng tự bắt cặp.
+- Trồng cây cắm rễ và dùng lọc đáy thì cá sẽ xới tung hết, nên rải một lớp cát hoặc sỏi mịn khá dày, thêm đá nhẵn hoặc lũa.
+- Thả bừa một đực một cái vào chung bể thì cá đực thường giết cá cái, nên mua nhóm từ sáu cá con trở lên, nuôi lớn cùng nhau để chúng tự bắt cặp.
+- Để chất thải hữu cơ tích tụ thì cá không chịu được, nên dùng lọc thùng ngoài cỡ khá và thay 25–50% nước mỗi tuần.
 
 Kiểm tra:
-- "nên gần như không nuôi chung được": the page only says a bigger tank is needed for keeping it with other species (aquariumSize) and that a breeding pair's tank can't hold others. It does not say tank mates are nearly impossible, so a hedge became a near-certainty.
-- "hợp người đã có kinh nghiệm với cichlid cỡ lớn": the page never says it needs experienced keepers. The card rates it medium (4/8), so this suitability claim is unsupported.
+- "việc phải giữ nước sạch vì cá đào bới suốt ngày": the page gives a different reason for clean water. It says the water must be clean and oxygen-rich because the species cannot tolerate accumulated organic waste. Digging is mentioned separately, as the reason not to plant rooted plants or use an undergravel filter. The summary invents a causal link.
 
 ## Cá trê vundu (Heterobranchus longifilis)
 id: `heterobranchus-longifilis`
@@ -1145,18 +1099,6 @@ Hợp với người đã quen cichlid Tanganyika, muốn nuôi một nhóm nh�
 
 Kiểm tra:
 - "Hợp với người đã quen cichlid Tanganyika": the page never says the species suits experienced Tanganyika keepers or needs prior experience. The card rates difficulty 4/8, which is medium. This audience claim is invented.
-
-## Cá lau kiếng mắt đỏ (Lasiancistrus heteracanthus)
-id: `lasiancistrus-heteracanthus`
-
-Cá lau kiếng mắt đỏ (Lasiancistrus heteracanthus) hợp người muốn con cá ăn rêu hiền, khá dễ nuôi, nuôi chung được với cá hiền nếu bể đủ rộng. Cần nước ấm 25–29 °C, pH 6–7,5, cá lớn tới 18 cm nên cần bể rộng. Khó nhất là tìm mua vì loài hiếm, nhập về ít, và con đực lớn hay giành chỗ.
-
-- Để pH tụt xuống dưới 6,5 vì tưởng cá thích nước chua; loài này không cần pH thấp, nên giữ pH ổn định trong khoảng 6,5–7,5.
-- Nuôi trong bể không đủ rộng thì con đực lớn dễ giành chỗ; nên chọn bể đủ rộng.
-- Chỉ cho ăn đồ động vật; đây là loài ăn thực vật, nên cho thức ăn có rau, viên chìm, viên nén và có gỗ mềm trong bể.
-
-Kiểm tra:
-- Mistake 1 says to keep pH "trong khoảng 6,5–7,5". The card range is pH 6–7,5, and the summary itself says 6–7,5. The 6,5 lower bound is a different pH range from the card, and the page only says to avoid dropping below 6,5.
 
 ## Cá cichlid ốc meeli (Lepidiolamprologus meeli)
 id: `lepidiolamprologus-meeli`
@@ -1268,6 +1210,17 @@ Kiểm tra:
 - "Đừng cho ăn kiểu thả mồi chìm một lần rồi bỏ đi... hãy cho mồi như ấu trùng muỗi lắc": the page gives no feeding-method advice. It only says what the fish eats in the wild, and it never says to offer live food in a current. This is invented advice.
 - "Đừng bỏ bể trống không chỗ trú, vì cá hay quanh quẩn dưới lọc mút; hãy thêm cây, lũa và hang": the page only describes one tank that had plants, wood and caves. It does not say hiding places are needed, and staying under the sponge filter does not support that reason. The fix is invented advice.
 
+## Cá Mayaheros beani (Mayaheros beani)
+id: `mayaheros-beani`
+
+Cá Mayaheros beani hợp với người có chỗ đặt bể lớn, vì cá trưởng thành tới 30 cm. Hồ sơ không nêu bể tối thiểu hay thông số nước cụ thể. Ngoài tự nhiên cá sống từ nước lợ cửa sông tới thượng nguồn, độ khoáng và pH chênh nhau nhiều. Điểm khó nhất là kích thước lớn, nên đừng chọn bể theo cỡ cá lúc mua.
+
+- Mua cá nhỏ rồi nuôi bể nhỏ: cá trưởng thành tới 30 cm, nên chuẩn bị bể lớn ngay từ đầu.
+- Nghĩ cá còn bé thì chưa đẻ: cá chưa lớn hết đã đủ lớn để đẻ, nên tính trước chuyện tách cặp hoặc xử lý cá con nếu nuôi chung đực cái.
+
+Kiểm tra:
+- In the second mistake, "nên tính trước chuyện tách cặp hoặc xử lý cá con nếu nuôi chung đực cái" is advice the page does not give. The page only says that fish of about 6 cm can already breed. It says nothing about separating pairs or dealing with fry.
+
 ## Cá Maylandia elegans Likoma (Maylandia elegans)
 id: `maylandia-elegans`
 
@@ -1342,15 +1295,15 @@ Kiểm tra:
 ## Cá hồng phát Myleus torquatus (Myloplus torquatus)
 id: `myloplus-torquatus`
 
-Cá hồng phát Myleus torquatus lớn tới 25 cm, hợp với người thích cá thân bạc, vây vàng và dải đen rộng viền vây đuôi. Hồ sơ không ghi thông số nước hay bể tối thiểu, nên cần tự tìm thêm trước khi nuôi. Điểm khó nhất là giai đoạn cá con: cá trôi lờ đờ, giả lá chết, dễ làm người nuôi tưởng cá bệnh.
+Cá hồng phát Myloplus torquatus lớn tới 25 cm, hợp với người đã có bể đủ rộng và muốn nuôi loài thuộc nhóm cá đô la bạc có viền đen ở vây đuôi rất dễ nhận. Hồ sơ không nêu nhiệt độ, pH, độ cứng hay dung tích bể tối thiểu, nên cần tìm thêm trước khi mua. Điểm cần cân nhắc nhất là cá con nhìn khác hẳn cá trưởng thành, dễ nhầm loài khi mua cá nhỏ.
 
-- Thấy cá con sẫm màu nằm trôi lờ đờ rồi vội chữa bệnh: đây là tập tính bình thường, cứ theo dõi, đừng can thiệp vội.
-- Nuôi lẻ một con khi cá đã lớn hơn một chút và nhạt màu: lúc này cá bơi nhiều và kết đàn, nên cân nhắc nuôi theo nhóm.
+- Mua cá con chỉ dựa vào hình dáng: cá nhỏ trông khác hẳn cá lớn, nên hỏi rõ tên khoa học Myloplus torquatus và chờ cá lớn để đối chiếu viền đen ở vây đuôi.
+- Đoán giới tính khi cá còn quá nhỏ: đợi cá lớn thêm rồi mới xem vây hậu môn và vây lưng, con đực có vây hậu môn lớn hơn, vây lưng rộng và tù hơn.
 
 Kiểm tra:
-- Mistake 1, "vội chữa bệnh ... cứ theo dõi, đừng can thiệp vội": the page only says keepers may panic and that the behaviour is normal. It says nothing about treating disease or about watching without intervening, so this fix is invented advice. The same applies to "tưởng cá bệnh" in the summary, because the page says "hoảng", not that the fish look sick.
-- Mistake 2, "Nuôi lẻ một con ... nên cân nhắc nuôi theo nhóm": the page only says fish of 3–4 cm swim a lot and school together. It never advises keeping a group or calls keeping a single fish a mistake, so this advice is not on the page.
-- Summary, "hợp với người thích cá thân bạc, vây vàng...": the page never says who the species suits. The summary builds this from appearance alone, which is an unsupported claim.
+- "hợp với người đã có bể đủ rộng": the page and card say nothing about tank size or who the fish suits. Only the 25 cm adult size is given, so this suitability claim is not supported.
+- "nên hỏi rõ tên khoa học Myloplus torquatus và chờ cá lớn để đối chiếu viền đen ở vây đuôi": the page gives no advice to ask sellers for the scientific name or to wait for the fish to grow before buying. It only says juveniles look very different, so this fix is invented.
+- "dễ nhầm loài khi mua cá nhỏ": the page says juveniles look different but does not say buyers confuse species. This risk is the summary's own addition.
 
 ## Cá Mystacoleucus chilopterus (Mystacoleucus chilopterus)
 id: `mystacoleucus-chilopterus`
@@ -1547,18 +1500,6 @@ Cá panchax xanh phấn (Pachypanchax omalonotus) hợp người đã có bể r
 
 Kiểm tra:
 - "cá nhỏ sẽ bị ăn, nên nuôi riêng, không thả chung loài khác": the page hedges ("chắc sẽ bị ăn", "có lẽ nên nuôi riêng"), but the summary states both as certainties.
-
-## Cá nóc Pao abei (Pao abei)
-id: `pao-abei`
-
-Cá nóc Pao abei cỡ trưởng thành 10 cm, hợp với người thích cá nóc nước ngọt đẹp và thú vị, chấp nhận loài này sống hoàn toàn trong nước ngọt. Hồ sơ không nêu bể tối thiểu, nhiệt độ hay pH, nên cần tự tìm thêm trước khi nuôi. Khó nhất là định loài: cá đổi màu rất nhanh, hoa văn mỗi con một khác, nên lứa mới nhập về chưa chắc đã đúng Pao abei.
-
-- Đừng tin màu sắc hay ảnh nhà cung cấp để khẳng định loài, vì cá đổi màu rất nhanh và rất mạnh; hãy coi tên loài là chưa chắc chắn.
-- Đừng cho rằng con cá mới nhập chắc chắn là Pao abei; nhóm này khó phân biệt, nên hỏi rõ nguồn gốc lứa cá trước khi mua.
-
-Kiểm tra:
-- The second mistake's fix, "nên hỏi rõ nguồn gốc lứa cá trước khi mua", is advice the page never gives. The page only says the species identity is uncertain. It says nothing about asking the seller about the batch's origin.
-- "cần tự tìm thêm trước khi nuôi" is also advice the page does not give, though it is minor.
 
 ## Cá chạch Parabotia lijiangensis (Parabotia lijiangensis)
 id: `parabotia-lijiangensis`
@@ -1769,6 +1710,18 @@ Hợp người đã quen giữ nước mềm, axit và muốn nuôi một đàn 
 Kiểm tra:
 - "tính dữ với đồng loại": the page hedges this as hearsay ("Nghe nói đây là một trong những loài dữ với đồng loại hơn cả trong giống"). The summary states it as a certain trait and drops the hedge.
 
+## Cá lau kiếng Parnaiba (Pterygoplichthys parnaibae)
+id: `pterygoplichthys-parnaibae`
+
+Hợp với người đã có hoặc sẵn sàng làm bể lớn, muốn con lau kiếng hiền và dễ nuôi (độ khó 2/8). Cá lớn tới 50 cm, sống ở 25–30 °C, pH 6–7,5, cần lọc ngoài tốt để nước giàu oxy. Khó nhất là chỗ ở và vệ sinh: cá cần bể rộng và phải chuyển dần sang bể lớn hơn khi lớn lên, lại ăn rau củ nhiều nên thải rất nhiều phân.
+
+- Chỉ trông vào rêu trong bể thì cá không đủ ăn; cho thêm rau bina, xà lách chần, dưa leo, bí ngòi.
+- Để nước bẩn lâu ngày thì màng vây có thể thủng lỗ nhỏ; thấy cá rời nền, xòe vây treo lơ lửng thì thay nước ngay.
+- Giữ cá mãi trong bể nhỏ ban đầu; cá lớn nhanh nên cần chuyển dần sang bể lớn hơn.
+
+Kiểm tra:
+- Third mistake: "cá lớn nhanh" – the page never says the fish grows fast. It only says to start with a 90 cm tank while the fish is small and move to a bigger tank later. This growth-rate claim is invented.
+
 ## Cá lau kiếng mũi tê giác (Pterygoplichthys scrophus)
 id: `pterygoplichthys-scrophus`
 
@@ -1933,6 +1886,18 @@ Cá trê lũa (Sorubimichthys planiceps) hợp với người nuôi có kinh ngh
 Kiểm tra:
 - "chỉ nuôi cùng cá da trơn cỡ lớn như họ Pimelodidae hoặc Doradidae": the page says the fish can live with any species that has similar water needs and is big enough not to be swallowed. It only offers these catfish families as suggestions ("gợi ý"). "Chỉ" turns a suggestion into an exclusive rule.
 
+## Cá barb sọc dọc (Striuntius lineatus)
+id: `striuntius-lineatus`
+
+Cá barb sọc dọc (Striuntius lineatus) hợp với người muốn một đàn cá nhỏ, hiền cho bể cộng đồng; độ khó 2/8, trưởng thành 5,5 cm. Cần bể dài tối thiểu 80 cm (đáy 80 × 30 cm, khoảng 72 lít), nước 20–26 °C, pH 4–7, độ cứng 1–10 dGH, nền mềm, ánh sáng yếu, có rễ, cành và lá khô rải đáy. Điểm khó nhất là giữ đàn đủ đông và chọn bạn cùng bể hiền, vì cá hơi nhát.
+
+- Nuôi lẻ vài con thì cá nhát; nên nuôi đàn ít nhất 8–10 con.
+- Chọn bạn cùng bể không hiền; nên thả chung cá hiền như cá chép cùng cỡ, cá họ chạch hay anabantoid.
+- Cho ăn thiếu thức ăn sống hoặc đông lạnh thì cá khó lên màu đẹp; nên cho đều trùng huyết, bo bo, Artemia, kèm thức ăn khô có thành phần thực vật hoặc tảo.
+
+Kiểm tra:
+- The summary lists "nền mềm, ánh sáng yếu, có rễ, cành và lá khô rải đáy" as things the fish needs. The page only says the fish does well in a heavily planted tank OR a forest-stream tank, and it describes those features only for the stream-style tank. The page gives no requirement for soft substrate, dim light or leaf litter in every tank.
+
 ## Cá Sundasalanx (Sundasalanx microps)
 id: `sundasalanx-microps`
 
@@ -1943,6 +1908,17 @@ Sundasalanx microps là cá tí hon, lớn tới 2 cm, độ khó 4/8 (vừa). C
 
 Kiểm tra:
 - "yếu thế khi tranh ăn": the page only says the fish is likely at a disadvantage when competing with other fish ("cạnh tranh với cá khác"). It does not say the competition is over food, so the summary adds a claim the page doesn't make.
+
+## Cá Synodontis centralis (Synodontis centralis)
+id: `synodontis-centralis`
+
+Cá Synodontis centralis cỡ 13,5 cm khi trưởng thành, là cá có gai vây lưng và vây ngực cứng, có răng cưa nên cần cẩn thận khi cầm. Hồ sơ không có số liệu về nhiệt độ, pH, độ cứng hay bể tối thiểu, nên cần tìm thêm thông tin trước khi chuẩn bị bể. Điểm khó nhất là chưa có ghi chép nào về việc loài này sinh sản.
+
+- Gai vây lưng sắc dễ đâm vào tay khi cầm cá, nên đặt cá nằm trên tay, đầu quay vào lòng bàn tay, kẹp gai vây lưng giữa ngón giữa và ngón áp út.
+- Con cái gầy hoặc suy kiệt chỉ lộ hai lỗ màu hồng là lỗ ống dẫn trứng và hậu môn, nên đừng đợi thấy núm nhô ra mới xác định là cái; hãy đối chiếu vị trí lỗ trên núm sinh dục.
+
+Kiểm tra:
+- Second mistake: "nên đừng đợi thấy núm nhô ra mới xác định là cái; hãy đối chiếu vị trí lỗ trên núm sinh dục" is advice the page doesn't give. The page says only that a thin or exhausted female shows two pink openings. It does not say to stop waiting for the papilla. The fix also contradicts itself, because it tells the reader to check hole position on a papilla that such a female doesn't show.
 
 ## Cá trê lông Synodontis clarias (Synodontis clarias)
 id: `synodontis-clarias`
@@ -1978,6 +1954,17 @@ Cá Synodontis cẩm thạch (Synodontis schoutedeni) hợp với người mới
 Kiểm tra:
 - Mistake 1, "Cho ăn nhiều thức ăn khô thì cá dễ sình bụng": the page says the cause of the bloating is unknown ("Chưa ai biết vì sao") and only advises feeding very little dry food. The summary turns that hedge into a stated cause-and-effect. It also contradicts the summary's own line "chưa rõ nguyên nhân".
 - Mistake 1, "xen đồ đông lạnh, đồ tươi sống hoặc rau như đậu Hà Lan bóc vỏ, dưa leo": the page does not offer these foods as a fix for bloating. It only says the fish eats them, so the fix is not stated by the page.
+
+## Cá nheo Synodontis voltae (Synodontis voltae)
+id: `synodontis-voltae`
+
+Hồ sơ cá nheo Synodontis voltae (Synodontis voltae) chỉ cho biết cá dài 14,7 cm, sống ở lưu vực sông Volta, Châu Phi. Hồ sơ không ghi nhiệt độ, pH, độ cứng hay bể tối thiểu, nên chưa đủ căn cứ để nói bể và nước thế nào là hợp. Điểm khó là gai vây cứng, có răng cưa nên khi cầm phải cẩn thận, và chưa có tài liệu nào về việc cho loài này sinh sản.
+
+- Cầm cá không đúng cách thì gai vây sắc đâm vào tay; nên đặt cá nằm trong tay, đầu quay về phía lòng bàn tay, kẹp gai vây lưng giữa ngón giữa và ngón áp út, cho cá nằm ngửa bụng lên.
+- Khi xem giới tính, chỉ kéo nhẹ đuôi xuống cho cột sống cong lại, lúc đó vây bụng dựng lên và lộ lỗ sinh dục.
+
+Kiểm tra:
+- The second mistake, "Khi xem giới tính, chỉ kéo nhẹ đuôi xuống cho cột sống cong lại, lúc đó vây bụng dựng lên và lộ lỗ sinh dục", describes a step of the page's own sexing method, not an error. The page gives no mistake or fix here. The word "chỉ" also suggests that pulling the tail alone is enough. The page says to hold the fish first, belly up with the dorsal spine gripped, and only then pull the tail. It also says the genital opening shows this way only in a healthy fish ("Ở cá khỏe"), and the summary drops that condition.
 
 ## Cá Tatia dunni (Tatia dunni)
 id: `tatia-dunni`

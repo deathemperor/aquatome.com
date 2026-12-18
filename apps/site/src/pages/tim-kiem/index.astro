@@ -25,11 +25,12 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
   <script>
     import { ct } from '../../scripts/ct'
     import { NAMED_WINDOW, namedFirst } from '../../scripts/search-rank'
+    import { keepMarked, markedQueries } from '../../scripts/search-marks'
 
     // Pagefind's browser API (built into /pagefind/ after `astro build`), the parts used here.
     type Doc = { url: string; excerpt: string; content: string; locations: number[]; meta: Record<string, string | undefined> }
-    type Hit = { data: () => Promise<Doc> }
-    type Pagefind = { options: (o: object) => Promise<void>; search: (q: string) => Promise<{ results: Hit[] }> }
+    type Hit = { id: string; score: number; data: () => Promise<Doc> }
+    type Search = { options: (o: object) => Promise<void>; search: (q: string) => Promise<{ results: Hit[] }> }
 
     const PAGE = 10
     const form = document.querySelector<HTMLFormElement>('[data-search]')!
@@ -41,16 +42,35 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     const list = document.querySelector<HTMLOListElement>('[data-hits]')!
     const more = document.querySelector<HTMLButtonElement>('[data-more]')!
 
-    let pagefind: Promise<Pagefind> | undefined
-    const load = () => (pagefind ??= (async () => {
-      const src = '/pagefind/pagefind.js'
-      const pf = (await import(/* @vite-ignore */ src)) as Pagefind
-      // A page's other names and scientific name (aka, on species, breed and plant pages) count as much as its title.
-      // Its description is only shown, never ranked: every species description ends in the same sentence
-      // ("Cách nuôi, thức ăn…"), which would lift every species for "thức ăn".
-      await pf.options({ excerptLength: 24, ranking: { metaWeights: { title: 5, aka: 5, description: 0 } } })
-      return pf
-    })())
+    // A page's other names and scientific name (aka, on species, breed and plant pages) count as much as its title. Its
+    // description is only shown, never ranked: every species description ends in the same sentence ("Cách nuôi, thức
+    // ăn…"), which would lift every species for "thức ăn".
+    const ranking = { metaWeights: { title: 5, aka: 5, description: 0, full_description: 0 } }
+    const src = '/pagefind/pagefind.js'
+    let pagefind: Promise<Search> | undefined
+    const load = () => (pagefind ??= import(/* @vite-ignore */ src).then(async (pf: Search) => { await pf.options({ excerptLength: 24, ranking, exactDiacritics: false }); return pf }))
+    // The pages found, held to the marks typed (scripts/search-marks.ts). Whether marks count is set for the whole search,
+    // so it is asked again with them on, and one search waits for the last. A second Pagefind instance won't do: started
+    // beside the first, its engine can replace the first one's, which then ranks without our weights (4 of 170 tries).
+    let turn: Promise<unknown> = Promise.resolve()
+    const find = (q: string, me: number): Promise<Hit[]> => {
+      const found = turn.then(async () => {
+        if (me !== run) return []
+        const pf = await load()
+        if (me !== run) return []
+        const { results } = await pf.search(q)
+        const marked: Hit[][] = []
+        const asked = markedQueries(q)
+        if (asked.length && me === run) {
+          await pf.options({ exactDiacritics: true })
+          try { for (const m of asked) if (me === run) marked.push((await pf.search(m)).results) }
+          finally { await pf.options({ exactDiacritics: false }) }
+        }
+        return keepMarked(q, results, marked)
+      })
+      turn = found.catch(() => {})
+      return found
+    }
 
     const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
     const words = (s: string) => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
@@ -83,7 +103,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
      */
     const matched = (d: Doc) => {
       const at = d.content.includes('\u200B') ? d.content.split('\u200B') : d.content.split(/[\r\n\s]+/g)
-      return d.locations.flatMap(i => { const w = words(at[i] ?? ''); return [w.join(''), ...w] }).concat(metaWords(d), words(d.meta.description ?? ''))
+      return d.locations.flatMap(i => { const w = words(at[i] ?? ''); return [w.join(''), ...w] }).concat(metaWords(d), words(d.meta.full_description ?? d.meta.description ?? ''))
     }
 
     function item(d: Doc, terms: string[]): HTMLLIElement {
@@ -141,10 +161,10 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
       if (!q) { hits = []; list.replaceChildren(); more.hidden = true; state(q, 'idle'); return }
       try {
         if (!list.childElementCount) state(q, 'busy')
-        const r = await (await load()).search(q)
+        const results = await find(q, me)
         if (me !== run) return
         // Each result's data read once; of the best ones, the pages named what was searched for go first (namedFirst).
-        const once: Hit[] = r.results.map(h => { let p: Promise<Doc> | undefined; return { data: () => (p ??= h.data()) } })
+        const once: Hit[] = results.map(h => { let p: Promise<Doc> | undefined; return { ...h, data: () => (p ??= h.data()) } })
         const best = await Promise.all(once.slice(0, NAMED_WINDOW).map(async h => ({ h, meta: (await h.data()).meta })))
         if (me !== run) return
         hits = [...namedFirst(q, best).map(x => x.h), ...once.slice(NAMED_WINDOW)]

@@ -324,6 +324,27 @@ that would have caught it).
 - It runs the checks of the version that is live (the deploy's commit, else the last deploy that succeeded), not main's
   newest: a check merged before its fix is deployed would otherwise fail on the old site (it happened once, #183).
 
+#### IndexNow notifications
+
+The automatic production deploy can notify participating search engines after Cloudflare publishes the release.
+The first enabled deploy records a baseline. Later deploys compare the sitemap URLs, their Markdown, structured data
+and language alternates. The enabled workflow saves each release’s manifest in private R2 before publishing its
+unique live marker. A later deploy can recover a published manifest if the earlier runner stopped after upload.
+The required manifest save happens before upload. After upload, a submission failure leaves the batch in the outbox
+for the next deploy and the site remains live.
+
+Enable only after the owner approves submissions. Configure `INDEXNOW_STATE_BUCKET` for a dedicated private R2 bucket
+with standard jurisdiction. Create an R2 account API token with Object Read & Write for that bucket. Save its S3 access
+key ID and secret access key in GitHub Actions secrets `INDEXNOW_STATE_ACCESS_KEY_ID` and
+`INDEXNOW_STATE_SECRET_ACCESS_KEY`. The S3 endpoint uses the existing `CF_ACCOUNT_ID` variable.
+[Cloudflare R2 authentication](https://developers.cloudflare.com/r2/api/tokens/)
+
+Set Actions secret `INDEXNOW_KEY` to a random 32-character hexadecimal key, then set the repository variable
+`INDEXNOW_ENABLED` to `on`. The next automatic deploy serves the root key file and records the baseline without a
+submission. Verify the key and the baseline, then look for an accepted batch on the next content-changing deploy.
+Acceptance acknowledges the URL list. Search engines decide when to crawl and index it.
+[IndexNow protocol](https://www.indexnow.org/documentation)
+
 ### 3. AI page review (live)
 
 - `apps/site/e2e/review.spec.ts`, only with `E2E_REVIEW=1`, does what a careful reader does:
@@ -425,6 +446,42 @@ The layers above still check the result.
       - A marked word in text written later, such as a new source's section, doesn't bring the page back.
       - Found 2026-11-16: 544 of the 758 pages it had rewritten still had a listed phrase, and every run took them all up
         again, each part a write and a review.
+      - **A page rewritten without its marks gets them from the pass**: `rewrite-vi --phrases` writes them as its first
+        step (`rewrite-marks.ts`, no model call; the chief of staff's option of 20 Nov). The daily queue writes none, and
+        no record from before them has any. The pass's own command writes them, so no one has to remember a hand run
+        days ahead, and the days between can't refill the list (the chief of staff, 22 Nov). `pnpm engine rewrite-marks`
+        counts them and writes nothing but its `--out` report. The record merges page by page (`.gitattributes`, `scripts/merge-json-map.mjs`),
+        so a daily run's push that meets the pass's commit keeps both. A page gets a mark for a
+        word it still has only when the word's row was in the rewrite's prompt the day the page was rewritten: 61 rows
+        from 8 Nov, four from 12 Nov, from the list's history in git.
+        - The record's day is UTC and a row's is Vietnam's, so only a later day than the row's counts. A page rewritten
+          the day its row landed keeps the word for the pass.
+        - Only a page rewritten whole is marked: every part it sent came back rewritten. A page with a part the reviewer
+          refused kept that part's old words, so it's left for the pass, as is a failed rewrite. A record that has
+          marks is left as it is; an empty list is none, as `--phrases` reads it. A row added since is never marked by
+          it. A row's words are pinned as on its day (a test): one that widens takes the widening's day, so a page
+          rewritten before it isn't marked for the new word.
+        - A word counts only in what the rewrite's own commit changed, read from git: the newest commit in which the
+          page's record took the value it has, and the parts of the page that commit changed, as it left them, but for
+          the units the rewrite's own last step changes on the whole page. "Rewritten whole" alone doesn't prove the text
+          changed: on 22 Nov, 4 of the 44 pages then marked had their words in text byte-identical to before (Fable's
+          read), and on one the rewrite's commit didn't touch the page. The word must be in the same part then and now.
+          A part the commit didn't change is never marked, nor is a page whose commit shows nothing of a rewrite: no
+          history, a commit whose parent the checkout doesn't have (a shallow clone's edge: before 22 Nov's second fix it
+          read as a commit that wrote every record and every page from nothing, and marked 45 pages, not 37), or a page
+          not there before the commit (moved, or first written in it). A word the page also has in a part that commit
+          didn't change (a guide's question, a fish page's references or fixed sections) isn't marked either: a mark is
+          the page's, so it would close that part too. Another step that ran in the same commit and changed a part
+          makes it count as changed, as does a record set back to an earlier value in a commit that changed the page.
+          A marked word is the rewrite's own text either way: on 22 Nov, 35 of the 38 were "không xương sống", which
+          the rewrite wrote in for "tôm, cua, ốc" on the translation review's note, not kept from before.
+        - The record is written whole, through a new file of its own beside it (never one already there), and only if it
+          was unchanged at the last read before the write: otherwise nothing is written and the step says to run it
+          again. A write in the moment between is still lost, so it runs only in the pass's own checkout.
+        - The count, and the pass's `--dry-run`, write nothing in the repository but the count's `--out` report. It reports, per row, the pages rewritten whole with it, those
+          that still have it (each such word stays on the page once marked), and the pages `--phrases` would still take
+          up for it. The pages it gives as left are `rewrite-vi --phrases --dry-run`'s own, run on a marked copy in the
+          system's temporary folder. `--out` writes the report only to a file that doesn't exist yet.
   - **The wording mend takes listed words off a page one sentence at a time** (`mend-words`, `wording-mend.ts`; the
     Writing Lead's plan of 16 Nov 2026, built 22 Nov for the chief of staff's trial). It writes only under `--out`, a
     folder outside the repository, never `content/` or `engine-state/`, until the editors have read a trial. A file whose
@@ -1029,11 +1086,28 @@ The layers above still check the result.
     (`~/.cache/aquatome/magazine-archive.json`), so a cycle that starts again from main forgets none; the record carries
     a copy. The magazine's own listing, GitHub's shops' listings and its forum step follow redirects by hand, never to a
     copy site such as the Archive, nor from a shop's to the magazine's. One magazine guide a day, counted in the Mac's
-    ledger too, once: one whose record isn't saved stops the step. One magazine step runs at a time (one that takes the
-    lock reads it again 2 s on, and goes on only if it is still its own), on the Mac alone (not on GitHub, and only on
-    macOS). The reader, name, pace (10 s) and rest are the archived sources': a rest another job writes while a request
-    waits its pace stops it, and a rest ends only on the Archive's own answer, never on a redirect (one to no address is
-    no copy of a page, and from the index, no answer) nor a 403, and only the rest that request came after. A 403 from
+    ledger too, once: one whose record isn't saved stops the step. One magazine step runs at a time, by a lock the Mac
+    frees when its step ends however it ends, so no step takes over a dead one's (`127.0.0.1:41232`, `mac-lock.ts`); a
+    step that finds it held waits its turn, and reads its record and the ledger only once it holds it, on the Mac alone (not on GitHub, and only on macOS). The reader, name, pace (10 s) and rest are the archived sources',
+    and each request holds the Mac's one lock on the Archive (`127.0.0.1:41231`) from reading the rest to its answer, the
+    rest written or cleared, in every job and checkout, its pace and the minute's wait after a failure outside it (the
+    chief of staff, 21 Nov 2026): no request goes out past a refusal another just got, and no answer clears a wait another
+    just began. Both locks are held on 127.0.0.1 alone, only the CLI names their ports, and every test names a free port of
+    its own; a lock held by anything else is waited for, said in the log once at 2 minutes, and at 10 the run asks the
+    Archive nothing more (the magazine's: the step runs nothing, and the next cycle's runs it), which is no refusal: no rest is written, and nothing is asked without the lock (the chief of
+    staff, 22 Nov 2026). That wait is counted in tries, never read off the clock, and a lock not had, or a rest on file that
+    can't be read under it or holds no time, stops the source as a refusal does: no page is marked, none loses an
+    attempt, a page waits rather than losing its pictures (one the line-read list read early waits for its own turn, as
+    after any failed read), and the magazine's listing keeps its day's try when the lock, or a rest it can't read, stopped it before
+    anything was asked (a rest on file spends it, as ever). As the magazine's post is
+    read, either makes the day's guide wait for the next run, as a refusal does, with no day of the rest counted. A
+    magazine ledger that can't be read stops the step, rather than the record's copy counting the day's requests again. Once one call gives up on the lock, no other in that run asks, even one that has
+    it after. A reader's allowance is read again under the lock, so two calls waiting on one reader never both go; the rest is written whole
+    (to a file beside it, then moved into place), and the look before the lock passes over a rest it can't read, which
+    the look under it reads again; what a reader runs before a request (its pace, its count) never asks the Archive
+    (Codex, 22 Nov 2026). A rest another job writes while a request waits its pace or the lock stops it, and a rest ends
+    only on the Archive's own answer, never on a redirect (one to no address is no copy of a page, and from the index, no
+    answer) nor a 403, and only the rest that request came after, the lock still held. A 403 from
     the Archive's index is a refusal, as a 429; on one page's copy it is no copy of that page, but on a second page's in
     the same run it is a refusal, the reader shut out (the owner's rule on refusals; the chief of staff, 21 Nov 2026).
     The log names both pages. GitHub's ideas step takes what the Mac made of each magazine idea at every run. During a
@@ -1071,7 +1145,11 @@ The layers above still check the result.
   its source gives only as a volume (its "75 gallons (about 284 litres)" once made Cá đĩa's card say 284 cm; The Spruce
   Pets' "10 gallons (about 38 litres)" became 40 cm on 19 cards), when the engine reads a page and again at every build
   (`tankIsVolume`). Where sources disagree, every page shows the range they all accept; a lifespan, no care target,
-  the widest (Seriously Fish's when it gives one).
+  the widest (Seriously Fish's when it gives one). A part that states its source's own water figure is followed by what the
+  top of the page gives (`section-parts.ts farFromCard`) where the two don't overlap (more than 1 °C or 0.3 pH apart), or
+  overlap and the part's reaches 2 °C or 0.5 pH past either end of the card's. A narrower range inside the card's is advice
+  and says nothing. The source's own figure is the one its data card holds: another told in passing (a winter low, what the
+  fish survives for a while) isn't measured.
 - **A guide's title says what it is about, and no two share one.** The owner's "Duplicated" (2026-11-11): the app's
   list of guides showed four rows reading "Dou Mok". 2Hr Aquarist's tank pages were titled with the aquascaper's name
   alone (27 pages), and two videos from one channel had one title. The `guide-title` content rule finds a guide whose
@@ -1194,6 +1272,10 @@ The layers above still check the result.
     HTML or entities left in the text; a paragraph repeated; sentences left in English; Vietnamese on Indonesian and
     Thai pages outside the names the site marks; imperial units with no metric figure beside them; a photo caption
     naming another fish; data card figures out of bounds, or a minimum tank shorter than twice the adult fish.
+    A fish page never gives as a need a tank under twice the adult length its card shows, up to 5% short let stand (the
+    chief of staff, 2026-11-16; `tank-fit.ts`). Seriously Fish's line for every long fish, "needs a tank at least 2 m long",
+    goes where it breaks that, in English and every language (the sweep, each cycle). A source's own size by its sides is
+    listed, and a person writes it again as what one source gives, beside the adult's length, and fixes the part.
     Two Vietnamese words written as one ("que thử đa chỉtiêu": a word that reads as two syllables, loanwords such as
     "nitơ" aside) are listed; once a person confirms one, the sweep's wording fixes write it apart on every page. Found
     in a design lab (2026-11-07): that word in the tank-cycling guide, a translation's typo, and the least killifish's
@@ -1409,6 +1491,12 @@ The layers above still check the result.
     converted volume where it writes (`round.ts`), since the video jobs have no rounding step before their gate. Found
     on 2026-11-10: of 94 new texts the recheck job's gate put back in two days, 43 had passed the video reviewer, most
     were worse on one check, none was kept, and each guide had had its one go.
+  - No page loses its last text to a new read of its source or a rewrite. Reading a source again replaces its English
+    parts, and each language's text only once it is written and passes, so a text that stays the old one keeps the old
+    English parts beside the new ones, marked `was`, until that language has every one of the source's new parts
+    (`old-parts.ts`, at the gate's end). A new read with no text left in it, a rewrite that would cut the page's one
+    part, and the sweep's cut of a dealer's line leave that last part on the page and list it (the chief of staff,
+    2026-12-18, after 105 parts on 80 language pages sat hidden, three pages with nothing to read).
   - The rewrite (`pnpm engine fit-rewrite`, in small batches, the most-read pages first) writes a failing Vietnamese
     page again: a guide whole, from its source's facts and the market table; a fish, plant or breed page part by part,
     each part a finding quotes, kept only when its reviewer passes it and it says nothing more surely than what it was
@@ -1550,7 +1638,7 @@ UI flows, by class (a line each, with a blank line between, so pull requests tha
 
 - `AppLinkFlowTests`: the app opened from a web page as the site's "Mở trong ứng dụng" opens it (`aquatome://open?url=<a page>`, Vietnamese at the site's root): opening the app, a page it draws once its index is read; while it runs, a tool's tab, a page it has no screen for as its web page on the Tìm tab, a bare `aquatome://` back at the home, and another site's address changing nothing.
 
-- `ChatFlowTests`: the chat screen on a stand-in chat that streams the contract's recorded answers (from a fish's page, signed in on the screen, a starter asked: the wait, its steps, then the steps folded into the pages read, the text and the next questions, the fold listing the pages again; no entry while chat is off; from fish ID's result, its guesses as fish ID words them and a starter telling them apart; the day used leaving the question in the box, unsent, with Tìm searching it; a failed answer and Claude unreachable each said, asked again under the same bubble, never a second; left mid-answer, the answer back on return, once; an answer lost past its 24 hours asked again; a conversation past its questions going on in a new one after a divider; starting over; offline a starter going into the box with send off; past 500 characters send off).
+- `ChatFlowTests`: the chat screen on a stand-in chat that streams the contract's recorded answers (from a fish's page, signed in on the screen, a starter asked: the wait, its steps, then the steps folded into the pages read, the text and the next questions, the fold listing the pages again; no entry while chat is off; from fish ID's result, its guesses as fish ID words them and a starter telling them apart; the day used leaving the question in the box, unsent, with Tìm searching it; a failed answer and Claude unreachable each said, asked again under the same bubble, never a second; left mid-answer, the answer back on return, once; an answer lost past its 24 hours asked again; a conversation past its questions going on in a new one after a divider; starting over; offline a starter going into the box with send off; past 500 characters send off; a fish's section link opens its heading when the native page falls back to the website).
 
 - `FactsCardFlowTests`: a fish's facts under its name as the site's data card writes them (its lifespan after its size, one figure when the sources give one, none when they give none; three to a row, the last never alone; the difficulty read as its badge, "Độ khó 2/8: dễ"), the sources behind them and the page's credit under them, as a row with the same badge over a web page, a breed's own figures on its and a plant's care on its.
 
@@ -1558,7 +1646,7 @@ UI flows, by class (a line each, with a blank line between, so pull requests tha
 
 - `GuideTopFlowTests`: a guide's top in v2, as a fish page's: from Khám phá, signed out, iOS's back, no bookmark in the bar, one ⋯ ("Thêm") holding save, share and the browser in that order, the page's photo under the bar, no Mục lục, the guide's name in the bar only once it has gone under it; saved from the ⋯, listed among Tìm's saved pages and "Bỏ lưu" after; the owner's Mục lục on a long guide (none for a reader), beside the back button with the ⋯ still the bar's, its list the guide's parts from "Tóm tắt nhanh", then the pages it names, its sources and its discussion with their counts, a part chosen landing under the bar and named in the title; from Hôm nay, back and Mục lục; iOS's edge swipe back, slow and quick, at rest and scrolled.
 
-- `HandbookFlowTests`: search the handbook (no accents, other names, one kind, a tool by its page's own words, a page opens (drawn by the app when the site writes it as blocks; else the web page, a stand-in for the site's naming its path), the Chihiros tool, the "Bể của tôi" tool), browse it from its home (a fish group, every fish, the plants by where they go, the glossary by letter, the video series and the video guides on a shelf of their own with their length, not among the written guides, more series than the shelf shows a tap away, no shelf with none; at the largest text a shelf's chips one row that lists them, its picks rows and the kit a list, each row with no line saying what it is (a fish with its scientific name, a series with how many videos, not its channel)), the fish filtered to one of the reader's tanks as the site's list filters them (those missing a figure listed after) and the plants to the tank's light; what's new as the site lists it (newest first, a page added then updated there twice, a row opening its page, a link to the whole list), and no row for it from a site whose index names none; a kind of kit drawn by the app, from the home, with its types' shop links, its long list of fish a tap away and what follows it in reach; Tìm's tools first under search, fish ID's card leading (opening its screen, its words reading at 4.5:1 or more on its fill in light and dark), then the index's other tools as tiles by their short names, two to a row and one at the largest text (a tool the app draws opening its screen, another its page), the lights' and the tanks' tools not repeated and none left at the bottom of the shelves.
+- `HandbookFlowTests`: search the handbook (no accents, other names, one kind, mixed results grouped by each kind’s best match, up to three each and the full kind a tap away, including a return to the top of a long video list at the largest text size, a tool by its page's own words, a page opens (drawn by the app when the site writes it as blocks; else the web page, a stand-in for the site's naming its path), the Chihiros tool, the "Bể của tôi" tool), browse it from its home (a fish group, every fish, the plants by where they go, the glossary by letter, the video series and the video guides on a shelf of their own with their length, not among the written guides, more series than the shelf shows a tap away, no shelf with none; at the largest text a shelf's chips one row that lists them, its picks rows and the kit a list, each row with no line saying what it is (a fish with its scientific name, a series with how many videos, not its channel)), the fish filtered to one of the reader's tanks as the site's list filters them (those missing a figure listed after) and the plants to the tank's light; what's new as the site lists it (newest first, a page added then updated there twice, a row opening its page, a link to the whole list), and no row for it from a site whose index names none; a kind of kit drawn by the app, from the home, with its types' shop links, its long list of fish a tap away and what follows it in reach; Tìm's tools first under search, fish ID's card leading (opening its screen, its words reading at 4.5:1 or more on its fill in light and dark), then the index's other tools as tiles by their short names, two to a row and one at the largest text (a tool the app draws opening its screen, another its page), the lights' and the tanks' tools not repeated and none left at the bottom of the shelves.
 
 - `LightFlowTests`: the lights screen as the site's Chihiros page (a new light connected with its setup steps; the light's own schedule never shown as running or put in the form; a clock seven hours slow and one lost in a power cut set right; a preset written, then another without asking, then undone back to the first; the write bar in view at the top and the end of the screen, saying what will be written; a schedule written before used again, also while a colour is tried on the light, with the last six listed, and none for a light that dropped; the light kept on a tank with the schedule written to it; a saved light listed after a relaunch and connected with what was written to it; the plan kept without a light; presets by tank type, the chosen one marked, keeping the colour mix; the day's on, off and ramp handles dragged (off held two ramps after on), the ramp menu, the hours advice, and the schedule they write; colour looks, one brightness and each colour; a colour tried on the light, then its schedule again; the day previewed on the light, stopped at once or played whole to full and off, then its schedule again; leaving the app mid-test or mid-preview sending one frame only, last, after levels already on their way, and leaving "Tắt đèn" as it is; disconnecting mid-test or mid-preview sending the scene mode before the link drops, and a light that drops mid-test kept as set by hand until "Theo lịch"; Tắt đèn and Sáng hết, then back to the schedule; a dropped light, also one dropped while being read, connected again without a scan; the frames "Theo lịch" sends (the written schedule again, or only the scene mode); a light renamed and forgotten; no Bluetooth, with planning still open; a write ending manual levels; old firmware refused; disconnect, also mid-connect; Week Aqua lights found beside them, one of another code listed and sent nothing, three connected as one group and written frame by frame in the order the lights take, a colour by hand and its brightness, their clock set with what was last sent, kept on a tank and connected from there, one lost mid-write leaving the others written whole, the record true and the next write asking first); the outlet a light is plugged into picked on its card (the one named for a light offered first) and its timer that cuts the power warned of beside a clock lost in the cut (in the plug's zone, said so, on a phone in another), and none once Smart Life turns the timer off, the pick taken back (asked again, after a launch too), a light said not to be on a smart plug not asked again on this phone and picked after all.
 
@@ -1592,7 +1680,7 @@ UI flows, by class (a line each, with a blank line between, so pull requests tha
 
 - `TelemetryFlowTests`: anonymous telemetry on a stand-in Worker: nothing sent until the site's index says it takes it, nor on the flag of the index kept from an earlier launch while the site's doesn't come, then a page the app draws and the tab sent, a light connected sent without its name or the account's id, the reader's switch off sending nothing and emptying the queue's file at once, from the Tài khoản sheet, with no tanks and signed out too.
 
-- `V2FlowTests`: the app's v2 behind the Tài khoản sheet's switch (debug and TestFlight builds): off by default, v1's three tabs; turned on, v2's tabs, and off again, v1's, with the same tanks (UIKit's animations on), and Tìm with the page Khám phá or Hôm nay had open; a tank card on Hôm nay opening the tank on Bể của tôi; the app's home from outside opening Hôm nay's top; a link from outside opening its fish's page; a page read on one shelf of Khám phá; the tab bar whole while Hôm nay and a fish's page scroll; nothing showing under the tab bar, and a tap there opening nothing; the owner's way round a long fish page (none for a reader: no title in the bar, no list), its title's list going to a part, open and under the bar, and its photos' row opening their grid; a page's photos all from its banner and from its carousel's last tile.
+- `V2FlowTests`: the app's v2 behind the Tài khoản sheet's switch (debug and TestFlight builds): off by default, v1's three tabs; turned on, v2's tabs, and off again, v1's, with the same tanks (UIKit's animations on), and Tìm with the page Khám phá or Hôm nay had open; a tank card on Hôm nay opening the tank on Bể của tôi; the app's home from outside opening Hôm nay's top; a link from outside opening its fish's page; a page read on one shelf of Khám phá; the tab bar whole while Hôm nay and a fish's page scroll; nothing showing under the tab bar, and a tap there opening nothing; the owner's way round a long fish page (none for a reader: no title in the bar, no list), its title's list going to a part, open and under the bar, and its photos' row opening their grid; a page's photos all from its banner and from its carousel's last tile. A fish's text credit reads clearly after the photo strip and jumps to its update date in Sources. The browser action follows Share. Missing fish and plant pages fall back to the website, Back returns to the plant search, and a failed fish page stays out of recent reads.
 
 - `ViAtRootFlowTests`: with the Vietnamese pages at the root (`-vi-at-root`), a fish from search, a link in a page, a card still linking under "/vi/", a group, both tools, and a guide saved under "/vi/" still saved and opening.
 

@@ -1,3502 +1,3502 @@
 [
   {
-    "date": "2026-11-21",
-    "kind": "plant",
-    "id": "taxiphyllum-barbieri",
-    "source": "aquatome",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
+    "date": "2026-11-25",
     "kind": "species",
-    "id": "sundadanio-axelrodi",
-    "source": "aquatome",
+    "id": "amatitlania-myrnae",
+    "source": "glaser",
     "action": "updated"
   },
   {
-    "date": "2026-11-21",
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "vieja-breidohri",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "pseudeutropius-moolenburghae",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "pseudomugil-gertrudae",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "betta-strohi",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "corydoras-treitlii",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "lebiasina-multimaculata",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "glossamia-aprion",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "corydoras-condiscipulus",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "rineloricaria-aurata",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "danio-nigrofasciatus",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "hyphessobrycon-peugeotorum",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "hemisilurus-mekongensis",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "bagrichthys-majusculus",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "ictalurus-lupus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "potamarius-nelsoni",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "ictalurus-australis",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "rama-rama",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "ictalurus-balsanus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "ictalurus-dugesii",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "ictalurus-ochoterenai",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "ictalurus-pricei",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "lacantunia-enigmatica",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "glyptothorax-platypogon",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "pseudobagarius-leucorhynchus",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "harttia-guianensis",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "cteniloricaria-maculata",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "trichomycterus-mondolfi",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "pseudobagrus-tenuis",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "corydoras-ortegai",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "trichomycterus-maracaya",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "rhamdioglanis-transfasciatus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "centromochlus-existimatus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "genidens-genidens",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "pseudomystus-flavipinnis",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "corydoras-albolineatus",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-25",
+    "kind": "species",
+    "id": "apistogramma-cinilabra",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-25",
     "kind": "guide",
-    "id": "youtube-7mo1UBChWaA",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "youtube-0k2KvIXRq70",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "youtube-4Hz6rlx-lo0",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "glaser-en-32-all-the-rest-the-global-ornamental-fish-trade-in-times-of-corona",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "steatocranus-gibbiceps",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pao-abei",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "hyphessobrycon-moniliger",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "corydoras-geoffroy",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "hypselecara-temporalis",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "corydoras-undulatus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "rineloricaria-parva",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "hypostomus-roseopunctatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "crenicichla-jegui",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "girardinus-uninotatus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "biotoecus-dicentrarchus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "serrasalmus-gouldingi",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "moenkhausia-phaeonota",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "acestrorhynchus-minimus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "corydoras-eversi",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "apareiodon-affinis",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "corydoras-eques",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "atractosteus-spatula",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "glaser-en-18-toothcarps-killis-and-livebearers-guppy-japan-blue-and-japan-red",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "xiphophorus-signum",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "spectracanthicus-zuanoni",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pimelodus-ornatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "nannacara-taenia",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "curculionichthys-sabaji",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "abramites-hypselonotus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "sciaenochromis-fryeri",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "wertheimeria-maculata",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "mylesinus-paucisquamatus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "acanthicus-hystrix",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "paracheirodon-simulans",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "tometes-kranponhah",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "alestopetersius-leopoldianus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "corydoras-elegans",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "nanochromis-parilus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "moenkhausia-nigromarginata",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "loricaria-lata",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "glaser-en-25-perchlike-fishes-crenicichla-from-the-rio-xingu",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "hyphessobrycon-moniliger",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "moenkhausia-rubra",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-pesticides-and-shrimp-plants-quarantine",
+    "id": "aquariumbreeder-how-to-clean-an-aquarium-filter",
     "source": "aquariumbreeder",
     "action": "new"
   },
   {
-    "date": "2026-11-21",
+    "date": "2026-11-25",
     "kind": "guide",
-    "id": "aquariumbreeder-the-difference-between-neocaridina-and-caridina-shrimp",
+    "id": "aquariumbreeder-low-oxygen-in-aquarium-water",
     "source": "aquariumbreeder",
     "action": "new"
   },
   {
-    "date": "2026-11-21",
+    "date": "2026-11-25",
     "kind": "guide",
-    "id": "aquariumbreeder-crystal-red-shrimp-grading-with-pictures",
+    "id": "aquariumbreeder-nitrites-in-the-aquarium",
     "source": "aquariumbreeder",
     "action": "new"
   },
   {
-    "date": "2026-11-21",
+    "date": "2026-11-25",
     "kind": "guide",
-    "id": "aquariumbreeder-save-the-eggs-from-a-dead-shrimp",
+    "id": "aquariumbreeder-ammonia-in-shrimp-tanks",
     "source": "aquariumbreeder",
     "action": "new"
   },
   {
-    "date": "2026-11-21",
+    "date": "2026-11-25",
     "kind": "guide",
-    "id": "aquariumbreeder-how-density-affects-cherry-shrimp",
+    "id": "aquariumbreeder-the-dangers-of-overfeeding-your-fish-shrimp-etc",
     "source": "aquariumbreeder",
     "action": "new"
   },
   {
-    "date": "2026-11-21",
+    "date": "2026-11-25",
     "kind": "guide",
-    "id": "aquariumbreeder-how-light-affects-dwarf-shrimp",
+    "id": "aquariumbreeder-stocking-a-5-gallon-tank-fish-and-inverts",
     "source": "aquariumbreeder",
     "action": "new"
   },
   {
-    "date": "2026-11-21",
+    "date": "2026-11-25",
     "kind": "guide",
-    "id": "aquariumbreeder-dwarf-shrimp-internal-anatomy",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-dwarf-shrimp-external-anatomy",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "atyopsis-moluccensis",
-    "source": "aquariumbreeder",
+    "id": "aquariumcoop-blogs-aquarium-breed-livebearers-for-profit",
+    "source": "aquariumcoop",
     "action": "updated"
   },
   {
-    "date": "2026-11-21",
+    "date": "2026-11-25",
     "kind": "guide",
-    "id": "aquariumbreeder-dwarf-shrimp-and-molting-problems-the-white-ring-of-death",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "planorbella-duryi",
-    "source": "aquariumbreeder",
+    "id": "aquariumcoop-blogs-aquarium-top-10-rainbowfish",
+    "source": "aquariumcoop",
     "action": "updated"
   },
   {
-    "date": "2026-11-21",
+    "date": "2026-11-25",
     "kind": "guide",
-    "id": "aquariumbreeder-how-to-enhance-shrimp-color",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "hyphessobrycon-amandae",
-    "source": "bwaquatics",
+    "id": "aquariumcoop-blogs-aquarium-baby-fish-food",
+    "source": "aquariumcoop",
     "action": "updated"
   },
   {
-    "date": "2026-11-21",
+    "date": "2026-11-25",
     "kind": "species",
-    "id": "epiplatys-annulatus",
-    "source": "bwaquatics",
+    "id": "melanotaenia-boesemani",
+    "source": "aquariumcoop",
     "action": "updated"
   },
   {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "betta-stiktos",
-    "source": "bwaquatics",
+    "date": "2026-11-25",
+    "kind": "guide",
+    "id": "aquariumcoop-blogs-aquarium-top-5-killifish",
+    "source": "aquariumcoop",
     "action": "updated"
   },
   {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "parotocinclus-jumbo",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
+    "date": "2026-11-25",
     "kind": "species",
     "id": "melanotaenia-praecox",
-    "source": "glaser",
+    "source": "aquariumcoop",
     "action": "updated"
   },
   {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "xiphophorus-variatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pseudotropheus-johannii",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pygocentrus-nattereri",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "thorichthys-meeki",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "leporinus-ortomaculatus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "channa-micropeltes",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "squaliforma-emarginata",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
+    "date": "2026-11-25",
     "kind": "guide",
-    "id": "glaser-en-09-characoids-tetra-relationship-which-semaprochilodus-comes-from-indonesia",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "glaser-en-25-perchlike-fishes-bright-blue-maylandia-from-thailand",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-red-cherry-shrimp-grading-with-pictures",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pomacea-bridgesii",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-types-of-algae-best-algae-eating-team",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-driftwood-in-shrimp-tank",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-50-frequently-asked-questions-about-dwarf-shrimp",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-the-best-filtration-system-for-breeding-shrimp",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "astroblepus-taczanowskii",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "astroblepus-sabalo",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "astroblepus-rosei",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "tympanopleura-cryptica",
-    "source": "scotcat",
+    "id": "aquariumcoop-blogs-aquarium-55-gallon-fish",
+    "source": "aquariumcoop",
     "action": "updated"
   },
   {
-    "date": "2026-11-21",
+    "date": "2026-11-25",
     "kind": "species",
-    "id": "pseudolithoxus-kelsorum",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pimelodina-flavipinnis",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "lithodoras-dorsalis",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "tetraodon-schoutedeni",
-    "source": "aquatome",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "youtube-Shhe4SNvXpY",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "youtube-qMgSEhoBfPM",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "hyphessobrycon-anisitsi",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "toxotes-mekongensis",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "hyphessobrycon-micropterus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pimelodina-flavipinnis",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "aphyosemion-australe",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "brachygobius-doriae",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "hemigrammus-pulcher",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "leporinus-fasciatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "farlowella-amazonum",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "lithodoras-dorsalis",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "boraras-merah",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "glyptothorax-housei",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "rineloricaria-heteroptera",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "mikrogeophagus-ramirezi",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "oligolepis-acutipennis",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "aplocheilus-blockii",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "clarotes-laticeps",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "apistogramma-allpahuayo",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "sorubim-lima",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "curimatopsis-macrolepis",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "parosphromenus-gunawani",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "campylomormyrus-tamandua",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "hemimyzon-nanensis",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "tympanopleura-cryptica",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pseudolithoxus-kelsorum",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "corydoras-elegans",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "microsynodontis-batesii",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pseudocrenilabrus-nicholsi",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "tympanopleura-cryptica",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-basic-shrimp-tank-setup-for-neocaridina",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-10-reasons-to-start-shrimp-keeping-hobby",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-rabbit-snail-detailed-guide-care-diet-and-breeding",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-3-most-hardy-dwarf-shrimp-for-beginners",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-7-things-every-shrimp-keeper-must-have",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "procambarus-virginalis",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-co2-in-a-shrimp-tank",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "cambarellus-patzcuarensis",
-    "source": "aquariumbreeder",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-how-to-move-your-shrimp-or-fish-tank",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "astroblepus-quispei",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pseudexostoma-brachysoma",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "nangra-assamensis",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "hopliancistrus-xikrin",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "heptapterus-mustelinus",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "glyptothorax-schmidti",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "gagata-gagata",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "creteuchiloglanis-macropterus",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "chimarrichthys-kishinouyei",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "chaetostoma-joropo",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "auchenipterichthys-punctatus",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "betta-smaragdina",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "corydoras-pygmaeus",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "betta-patoti",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "parosphromenus-ornaticauda",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pethia-nigrofasciata",
+    "id": "garra-flavatra",
     "source": "aquatome",
     "action": "updated"
   },
   {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "satanoperca-jurupari",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "gymnotus-carapo",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "lepidocephalichthys-kranos",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "rhamphichthys-rostratus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "exodon-paradoxus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "chaetostoma-joropo",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "dawkinsia-assimilis",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "luciocephalus-aura",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "gymnothorax-tile",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "hemichromis-stellifer",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "xiphophorus-montezumae",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "brachyrhamdia-meesi",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "auchenipterichthys-punctatus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
+    "date": "2026-11-24",
     "kind": "guide",
-    "id": "glaser-en-32-all-the-rest-complete-documentation-about-the-advantages-of-the-wild-caught-ornamental-fish-in-amazonia-now-available",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "aspidoras-pauciradiatus",
-    "source": "glaser",
+    "id": "aquariumcoop-blogs-aquarium-pencilfish",
+    "source": "aquariumcoop",
     "action": "updated"
   },
   {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "characodon-audax",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "carinotetraodon-travancoricus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "serrasalmus-irritans",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pseudolaguvia-foveolata",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "amblyceps-apangi",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "gagata-gagata",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "amblyceps-laticeps",
-    "source": "planetcatfish",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "clupisoma-montana",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "amphilius-platychir",
-    "source": "planetcatfish",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "heptapterus-mustelinus",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "nangra-assamensis",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "ailia-coila",
-    "source": "planetcatfish",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "batasio-affinis",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "creteuchiloglanis-macropterus",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pareuchiloglanis-rhabdurus",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "chimarrichthys-kishinouyei",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "erethistes-pusillus",
-    "source": "planetcatfish",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "nemapteryx-caelata",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "glyptothorax-schmidti",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "plicofollis-dussumieri",
-    "source": "planetcatfish",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "hopliancistrus-xikrin",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pseudexostoma-brachysoma",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "megalechis-thoracata",
-    "source": "planetcatfish",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "cephalosilurus-nigricaudus",
-    "source": "planetcatfish",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "parasesarma-bidens",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
+    "date": "2026-11-24",
     "kind": "guide",
-    "id": "aquariumbreeder-30-frequently-asked-questions-about-snails-in-freshwater-tanks",
-    "source": "aquariumbreeder",
-    "action": "new"
+    "id": "aquariumcoop-blogs-aquarium-cookie-cutter-for-10-gallon-aquarium",
+    "source": "aquariumcoop",
+    "action": "updated"
   },
   {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "atya-gabonensis",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
+    "date": "2026-11-24",
     "kind": "guide",
-    "id": "aquariumbreeder-how-to-increase-shrimplets-survival-rate",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-nassarius-snail-detailed-guide-care-diet-and-breeding",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "lysmata-wurdemanni",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "lymnaea-stagnalis",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-understanding-dwarf-shrimp-diseases-and-parasites",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-7-freshwater-crabs-for-the-tank",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "limnopilos-naiyanetri",
-    "source": "aquariumbreeder",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "astroblepus-putumayoensis",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "astroblepus-pradai",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "astroblepus-onzagaensis",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "astroblepus-nettoferreirai",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "astroblepus-mojicai",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "astroblepus-mindoensis",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "panaque-titan",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "panaque-schaeferi",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pseudomugil-tenellus",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "danio-erythromicron",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "iriatherina-werneri",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "corydoras-adolfoi",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "corydoras-similis",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "glossolepis-pseudoincisus",
-    "source": "aquatome",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "xiphophorus-xiphidium",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "serrasalmus-elongatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "acrossocheilus-paradoxus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "parotocinclus-eppleyi",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "microphysogobio-tafangensis",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "apistogramma-cacatuoides",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "baryancistrus-xanthellus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "discherodontus-ashmeadi",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "anodus-orinocensis",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "aulonocara-maylandi",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "sinobdella-sinensis",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "panaque-titan",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "barbodes-dunckeri",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "osteoglossum-bicirrhosum",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "stiphodon-ornatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "krobia-xinguensis",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "gymnochanda-flamea",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "trichopsis-pumila",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "centromochlus-schultzi",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "corydoras-aurofrenatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "barbodes-everetti",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "microphis-brachyurus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "ancistrus-claro",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "phenacogrammus-interruptus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "pseudohemiodon-laticeps",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "toxotes-blythii",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "microphis-brachyurus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "boraras-maculatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "panaque-schaeferi",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "corydoras-sipaliwini",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "astronotus-crassipinnis",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "stenopus-hispidus",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "geosesarma-dennerle",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "guide",
-    "id": "aquariumbreeder-introduction-to-the-crayfish-care-setup-diet-and-facts",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "engina-mendicaria",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "strombus-alatus",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "percnon-gibbesi",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "cardisoma-armatum",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "astroblepus-mancoi",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-21",
-    "kind": "species",
-    "id": "astroblepus-latidens",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "homaloptera-orthogoniata",
-    "source": "aquatome",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "leporinus-granti",
-    "source": "aquatome",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "astroblepus-itae",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "astroblepus-huallagaensis",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "astroblepus-homodon",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "astroblepus-grixalvii",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "astroblepus-fissidens",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "rineloricaria-formosa",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "pseudomugil-signifer",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "parosphromenus-anjunganensis",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "sphaerichthys-vaillanti",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "yasuhikotakia-eos",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "serrasalmus-rhombeus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "trigonostigma-truncata",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "botia-striata",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "apistogramma-bitaeniata",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "synodontis-decorus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "moenkhausia-costae",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "neritodryas-cornea",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "apistogramma-nijsseni",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "leptodoras-cataniai",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "sturisomatichthys-leightoni",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "scardinius-erythrophthalmus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "microctenopoma-ansorgii",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "barbucca-diabolica",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "nothobranchius-rachovii",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "pseudomugil-furcatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "datnioides-microlepis",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "guianacara-dacrya",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "microctenopoma-fasciolatum",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "corydoras-orphnopterus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "terapon-jarbua",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "hemimyzon-nanensis",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "tanichthys-micagemmae",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "crenicichla-regani",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "cyclocheilichthys-janthochir",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "hemirhamphodon-tengah",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "brachyplatystoma-platynemum",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "triportheus-nematurus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "parambassis-pulcinella",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "brittanichthys-axelrodi",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "corydoras-atropersonatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "rasbora-cephalotaenia",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "moenkhausia-hemigrammoides",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "pseudochalceus-kyburzi",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "rineloricaria-formosa",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "brycon-amazonicus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "lybia-tessellata",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "guide",
-    "id": "aquariumbreeder-what-is-the-difference-between-crab-crayfish-lobster-and-dwarf-shrimp",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "guide",
-    "id": "aquariumbreeder-can-you-keep-crayfish-with-other-fish",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "ptychognathus-barbatus",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "physella-acuta",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "mithraculus-sculptus",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "guide",
-    "id": "aquariumbreeder-list-of-freshwater-aquarium-snails-pros-and-cons",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "astroblepus-eigenmanni",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "astroblepus-cyclopus",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "astroblepus-curitiensis",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "astroblepus-caquetae",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "astroblepus-cacharas",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "astroblepus-bellezaensis",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "microglanis-carlae",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "ancistrus-leucostictus",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "parosphromenus-juelinae",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "plant",
-    "id": "cabomba-furcata",
+    "id": "2hraquarist-blogs-creating-nature-how-to-reset-a-tank",
     "source": "2hraquarist",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-creating-nature-flowering-underwater",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-creating-nature-bright-enough-think-again",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-creating-nature-best-festive-red-plant",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-community-craftspeak",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
     "kind": "species",
-    "id": "hyphessobrycon-negodagua",
+    "id": "sicyopus-rubicundus",
     "source": "aquatome",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-kD4tUsSiqFo",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-NXMG2NGmNnw",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-dCzUZR-ThLM",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-j8k3IgrSpWE",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-bbDMyPN8QKE",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-dNppH_3q7uw",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-czqX6TKq5io",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-QXf6XquHnzs",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-F8p4tGsI3iU",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-5rLZxyaHFew",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-Gqf_mMnUbUU",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-B1NQYePUe_4",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-Jm80ewlugp0",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-qqdzVzMI6iY",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-fxRC8jp_e48",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-2Crwt3mvdVI",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-kWVgIL6HKWw",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-YqdTYODZA8I",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-aeFihDELYM8",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-_kKdmnfiucg",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-Xw4uBBqf6dk",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-LgA_2EORKA0",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-GG6DUFZaYT8",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-k2d5_x5XRiI",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-M3Nyh-8vqSg",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-GjtG16diB2o",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-TpuI22YRNaY",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-x-DnSdpVvFs",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-KIevoUDWwRw",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-3bxkjNxjmGY",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-AQOs5D7B-CM",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-i5fSu0VT_lg",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-AOhuWmKUheU",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-Z9mbK5mwtok",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-SUZinoLGW48",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-j8fD7EhXv0Y",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-24",
+    "kind": "guide",
+    "id": "youtube-b32xKswBz0A",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "corydoras-sterbai",
+    "id": "pimelodus-pictus",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "glaser-en-10-catfishes-parotocinclus-bahiensis-and-p-cearensis",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "craterocephalus-stercusmuscarum",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "schistura-quasimodo",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "glaser-en-25-perchlike-fishes-rubricatochromis-a-new-genus-name-for-the-red-jewel-cichlids",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "hoplocharax-goethei",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "brachyhypopomus-brevirostris",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "tetranematichthys-wallacei",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "datnioides-polota",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "cyphocharax-multilineatus",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "ancistrus-triradiatus",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "schistura-balteata",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "chlamydogobius-eremius",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "farlowella-hahni",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "bunocephalus-doriae",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "pseudomystus-stenogrammus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "rhadinoloricaria-bahuaja",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "hypostomus-borellii",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "liobagrus-marginatus",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "mystus-wolffii",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "akysis-pictus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "baryancistrus-xanthellus",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "hassar-wilderi",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "centrodoras-hasemani",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "corydoras-weitzmani",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "cephalosilurus-apurensis",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "pseudopimelodus-pulcher",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "ancistrus-claro",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "chaetostoma-aburrense",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "hypostomus-kuarup",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "aquariumbreeder-how-to-start-shrimp-aquarium-for-beginners",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "aquariumbreeder-make-money-breeding-fish-small-aquarium",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "aquariumbreeder-guide-how-to-breed-shrimp",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "aquariumbreeder-shrimp-tank-weight-and-size-with-examples",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "aquariumbreeder-nano-shrimp-tank-crash-guide",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "hypostomus-paranensis",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "hopliancistrus-wolverine",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "hisonotus-aky",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "guyanancistrus-brevispinis",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "glyptothorax-cous",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "erethistoides-sicula",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "denticetopsis-sauli",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "denticetopsis-iwokrama",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "crossoloricaria-venezuelae",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "cetopsis-plumbea",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "cetopsis-parma",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "cetopsidium-minutum",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-choosing-co2-why-why-inject-co2",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-choosing-co2-why-the-wrong-way-to-read-the-ph-kh-chart",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-choosing-co2-why-monitor-co2-levels",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-choosing-co2-why-how-to-push-the-limits-of-co2-safely",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "corydoras-colossus",
     "source": "aquatome",
-    "action": "updated"
+    "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "hyphessobrycon-peugeoti",
+    "source": "aquatome",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-zrY1Uz_O_bA",
+    "id": "youtube-csyof9ua98M",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-pIRgBwsDaps",
+    "id": "youtube-mzixvKk2EDM",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-J9EoNDNgJzQ",
+    "id": "youtube-nsxTIBJ9fow",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-Wn83YjGJhQg",
+    "id": "youtube-pqx3uCy5NEE",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-Ajr1tozLqDQ",
+    "id": "youtube-OGS_wL6OhlI",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-dNMQlFf2HKc",
+    "id": "youtube-b8huWJuFeL0",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-Ig7niE0c78E",
+    "id": "youtube-EFACLdtu6Mg",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-sV6LatlgWNg",
+    "id": "youtube-AgaqTCtHGYA",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-_6k5YEYOcRQ",
+    "id": "youtube-7nfxOfYjkRQ",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-SkR_Mbh3qzE",
+    "id": "youtube-zhRKh9TKVWM",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-C2Miod2l9Q8",
+    "id": "youtube-Z9SsF6Hb_gU",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-hnlsQyeldDs",
+    "id": "youtube-49_MKJyUqrQ",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-vHAw3347CLE",
+    "id": "youtube-IeQcdMRF8d8",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-MA5D5sRPaDk",
+    "id": "youtube-WZ_KQxY3wGg",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-aED7TUlUTkY",
+    "id": "youtube-gumaGYmkRnc",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-avxOsXarRig",
+    "id": "youtube-3CWHI1PM9Qk",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-ZJV8f7Ug0-M",
+    "id": "youtube-jo5ZBt-V7kk",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-Jjbg-DFwfYU",
+    "id": "youtube-X77AoR1wZDY",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-d1IqnjVMBnI",
+    "id": "youtube-bTAhQZD3VJA",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-YLRwuzmqz6Y",
+    "id": "youtube-kBZ9TzthO2U",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-zYwObJhuJ5k",
+    "id": "youtube-rSI2wmUFN7k",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-KYQc-uWNhEA",
+    "id": "youtube--Bco9vpTGfI",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-gxAOSUOjveA",
+    "id": "youtube-WBnNAoUZE5M",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-HrKxhPEA1q4",
+    "id": "youtube-Y6lPvgyDN3k",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-KFONbDKnLC8",
+    "id": "youtube-TMp0iDDI76M",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-bhJ_FFL7ORw",
+    "id": "youtube-iRwLKZ63H1c",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-sZAb8NAcvEo",
+    "id": "youtube-nwSs5RXJ5I8",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-V0r5E1ctpow",
+    "id": "youtube-6SZOh445BG8",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-3GQOKsu0QYA",
+    "id": "youtube-POs6-tO9hIw",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-mmg1EIMdbkU",
+    "id": "youtube-yzKmTo7Uh5k",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "youtube-OBvaJ0FgHPI",
+    "id": "youtube-BqtvPP3d_VM",
     "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "astyanax-jordani",
-    "source": "seriouslyfish",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "glaser-en-08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc-paedocypris-the-smallest-fish-in-the-world",
-    "source": "glaser",
+    "id": "youtube--LmNeHZPvYA",
+    "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "puntioplites-falcifer",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "betta-raja",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "garra-lissorhynchus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "glaser-en-32-all-the-rest-colombia-a-journey-to-the-habitats-of-our-fish-part-2",
-    "source": "glaser",
+    "id": "youtube-CB0xdwzxQ_4",
+    "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "nimbochromis-livingstonii",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "pethia-bandula",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "pseudacanthicus-leopardus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "sundadanio-retiarius",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "cichlasoma-boliviense",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "serrasalmus-geryi",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "bunocephalus-coracoideus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "channa-melanoptera",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "dianema-urostriatum",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "ancistrus-leucostictus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "apistogramma-rubrolineata",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "benitochromis-riomuniensis",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "glaser-en-10-catfishes-corydoras-crypticus-and-corydoras-cf-crypticus-cw-157",
-    "source": "glaser",
+    "id": "youtube-Eh9MEPoYm8A",
+    "source": "youtube",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "aplocheilus-lineatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "pipa-parva",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "dicrossus-maculatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "afruca-tangeri",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "hemiodus-thayeria",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "corydoras-elegans",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "gambusia-hurtadoi",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "serrasalmus-sanchezi",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "gymnogeophagus-caaguazuensis",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "betta-simorum",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "trigonostigma-heteromorpha",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "apistogramma-atahualpa",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "glaser-en-10-catfishes-corydoras-polystictus-and-c-albolineatus",
-    "source": "glaser",
+    "id": "2hraquarist-blogs-choosing-co2-why-how-to-distribute-co2-optimally",
+    "source": "2hraquarist",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "moenkhausia-celibela",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "satanoperca-lilith",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "microglanis-carlae",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "tropheus-duboisi",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "hyphessobrycon-hexastichos",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "aquariumbreeder-top-7-nano-aquarium-plants",
-    "source": "aquariumbreeder",
+    "id": "2hraquarist-blogs-choosing-co2-why-gasping-fish-and-co2",
+    "source": "2hraquarist",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "parathelphusa-pantherina",
-    "source": "aquariumbreeder",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "syntripsa-matannensis",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "aquariumbreeder-how-to-use-pothos-plants-in-a-shrimp-tank",
-    "source": "aquariumbreeder",
+    "id": "2hraquarist-blogs-choosing-co2-why-co2-system-101",
+    "source": "2hraquarist",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "aquariumbreeder-anubias-care-guide-planting-growing-and-propagation",
-    "source": "aquariumbreeder",
+    "id": "2hraquarist-blogs-choosing-co2-why-co2-low-light-tank-benefits",
+    "source": "2hraquarist",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "clibanarius-tricolor",
-    "source": "aquariumbreeder",
-    "action": "new"
+    "id": "geophagus-steindachneri",
+    "source": "glaser",
+    "action": "updated"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "cherax-destructor",
-    "source": "aquariumbreeder",
-    "action": "new"
+    "id": "bhavania-australis",
+    "source": "glaser",
+    "action": "updated"
   },
   {
-    "date": "2026-11-20",
-    "kind": "plant",
-    "id": "pistia-stratiotes",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "aquariumbreeder-shrimp-safe-plant-fertilizers",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "plant",
-    "id": "microsorum-pteropus",
-    "source": "aquariumbreeder",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "astroblepus-ardiladuartei",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "xyliphius-sofiae",
-    "source": "scotcat",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "trachelyopterichthys-taeniatus",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "centrodoras-brachiatus",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "ancistrus-patronus",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "ageneiosus-lineatus",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "betta-unimaculata",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "boraras-brigittae",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "microdevario-kubotai",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "hippichthys-spicifer",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "parosphromenus-sumatranus",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "parosphromenus-filamentosus",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "gymnochanda-ploegi",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "betta-macrostoma",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "metynnis-fasciatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "dormitator-lebretonis",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "ageneiosus-lineatus",
+    "id": "glaser-en-10-catfishes-astroblepus-from-colombia",
     "source": "glaser",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "ancistrus-patronus",
+    "id": "horadandia-brittani",
     "source": "glaser",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "cyprinodon-variegatus",
+    "id": "aspidoras-raimundi",
     "source": "glaser",
     "action": "updated"
   },
   {
-    "date": "2026-11-20",
-    "kind": "guide",
-    "id": "glaser-en-10-catfishes-corydoras-venezuelanus-orange-and-c-sp-venezuela-black",
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "charax-michaeli",
     "source": "glaser",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "acanthocobitis-botia",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "badis-pallidus",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
     "kind": "species",
     "id": "channa-aurantimaculata",
     "source": "glaser",
     "action": "updated"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "macrognathus-zebrinus",
+    "id": "sundadanio-axelrodi",
     "source": "glaser",
     "action": "updated"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "nimbochromis-venustus",
+    "id": "rocio-octofasciata",
     "source": "glaser",
     "action": "updated"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "liosomadoras-oncinus",
+    "id": "hypostomus-sertanejo",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "nannostomus-eques",
     "source": "glaser",
     "action": "updated"
   },
   {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "symphysodon-discus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "glaser-en-32-all-the-rest-colombia-a-journey-to-the-habitats-of-our-fishes",
+    "id": "glaser-en-25-perchlike-fishes-colisa-lalia-now-trichogaster-fasciata",
     "source": "glaser",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "macropodus-spechti",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "nemacheilus-triangularis",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "trachelyopterichthys-taeniatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "etroplus-suratensis",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "devario-annandalei",
+    "id": "curimatopsis-evelynae",
     "source": "glaser",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "parachromis-loisellei",
+    "id": "apistogramma-eremnopyge",
     "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "corydoras-brevirostris",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "panaque-nigrolineatus",
+    "source": "planetcatfish",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "leiodon-cutcutia",
-    "source": "glaser",
+    "id": "glyptothorax-cous",
+    "source": "planetcatfish",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "tatia-gyrina",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "allenbatrachus-grunniens",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "trachelyopterichthys-taeniatus",
-    "source": "glaser",
+    "id": "spectracanthicus-immaculatus",
+    "source": "planetcatfish",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "barbodes-lateristriga",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "gambusia-vittata",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "danio-feegradei",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "hoplias-curupira",
-    "source": "glaser",
+    "id": "ituglanis-metae",
+    "source": "planetcatfish",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "pseudeutropius-moolenburghae",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "rhinodoras-dorbignyi",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "ancistrus-chagresi",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "synodontis-marmoratus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "synodontis-macrophthalmus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "synodontis-lufirae",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "hemipsilichthys-gobio",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "delturus-parahybae",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "delturus-angulicauda",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "crossoloricaria-venezuelae",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "corymbophanes-kaiei",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "corymbophanes-andersoni",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "caelatoglanis-zonatus",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "cetopsis-plumbea",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "hopliancistrus-wolverine",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "auchenoglanis-occidentalis",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "synodontis-iturii",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "erethistoides-sicula",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "erethistoides-montana",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
     "kind": "species",
     "id": "centrodoras-brachiatus",
-    "source": "glaser",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "rineloricaria-catamarcensis",
+    "source": "planetcatfish",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "fundulopanchax-spoorenbergi",
-    "source": "glaser",
+    "id": "hypostomus-paranensis",
+    "source": "planetcatfish",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "moenkhausia-simulata",
-    "source": "glaser",
+    "id": "denticetopsis-sauli",
+    "source": "planetcatfish",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "trichogaster-fasciata",
-    "source": "glaser",
+    "id": "hypostomus-robinii",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "ancistrus-maracasae",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "auchenoglanis-biscutatus",
+    "source": "planetcatfish",
     "action": "updated"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "garra-spilota",
-    "source": "glaser",
+    "id": "pterygoplichthys-gibbiceps",
+    "source": "planetcatfish",
     "action": "updated"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "apistogramma-pantalone",
-    "source": "glaser",
-    "action": "updated"
+    "id": "denticetopsis-iwokrama",
+    "source": "planetcatfish",
+    "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "hyphessobrycon-peruvianus",
-    "source": "glaser",
-    "action": "updated"
+    "id": "synodontis-voltae",
+    "source": "planetcatfish",
+    "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "tachysurus-crassilabris",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "ochmacanthus-alternus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "glaser-en-25-perchlike-fishes-new-bettas-1-spade-tail",
+    "id": "aquariumbreeder-how-often-and-how-much-to-feed-shrimp",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "aquariumbreeder-how-to-feed-fish-fry-in-aquariums",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "puntius-titteya",
+    "source": "aquariumbreeder",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "apistogramma-agassizii",
+    "source": "aquariumbreeder",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "oryzias-latipes",
+    "source": "aquariumbreeder",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "sturisomatichthys-panamense",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "hemigrammus-bleheri",
+    "source": "aquariumbreeder",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "aquariumbreeder-missing-shrimp-eggs-why-this-occurs",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "aquariumbreeder-how-to-protect-fish-eggs-in-the-aquarium",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-choosing-co2-why-co2-fine-tuning-3-techniques",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-choosing-co2-why-101-lowtech",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-choosing-co2-why-101-hightech-tank",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-campfire-26-nov-stronger-colours",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-beginners-planted-tank-101-the-real-costs-of-running-chillers-in-tropical-climate",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "apionichthys-nattereri",
     "source": "glaser",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "pseudomugil-ivantsoffi",
+    "id": "hypomasticus-julii",
     "source": "glaser",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "physopyxis-lyra",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "tylomelania-towutensis",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "rasbora-einthovenii",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "thayeria-obliqua",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "rineloricaria-teffeana",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "aphyosemion-bivittatum",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "mugilogobius-chulae",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "mugilogobius-mertoni",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "vitta-virginea",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "corydoras-melanotaenia",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "pandaka-rouxi",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "corydoras-leucomelas",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "hoplomyzon-sexpapilostoma",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "bagrichthys-macracanthus",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "aquariumbreeder-top-7-floating-plants-for-beginners",
+    "id": "aquariumbreeder-difference-between-prawns-and-shrimp",
     "source": "aquariumbreeder",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
-    "kind": "plant",
-    "id": "hygrophila-difformis",
-    "source": "aquariumbreeder",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "plant",
-    "id": "bucephalandra",
-    "source": "aquariumbreeder",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "faunus-ater",
-    "source": "aquariumbreeder",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
-    "kind": "plant",
-    "id": "micranthemum-tweedei",
-    "source": "aquariumbreeder",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "guide",
-    "id": "aquariumbreeder-difference-between-aquarium-terrarium-riparium-and-paludarium",
+    "id": "aquariumbreeder-what-do-crayfish-eat",
     "source": "aquariumbreeder",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "lithopoma-tectum",
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "aquariumbreeder-planaria-and-shrimps-how-to-remove-them",
     "source": "aquariumbreeder",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
-    "kind": "plant",
-    "id": "ceratophyllum-demersum",
-    "source": "aquariumbreeder",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "neopetrolisthes-maculatus",
+    "id": "palaemon-paludosus",
     "source": "aquariumbreeder",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
-    "kind": "species",
-    "id": "thor-amboinensis",
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "aquariumbreeder-indian-almond-leaves-and-alder-cones-in-a-shrimp-tank",
     "source": "aquariumbreeder",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "aquariumbreeder-top-food-for-the-shrimp-bacter-ae",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "guide",
+    "id": "aquariumbreeder-shrimp-infection-vorticella-treatment",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
     "kind": "species",
-    "id": "xyliphius-melanopterus",
+    "id": "guyanancistrus-brevispinis",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "rineloricaria-stewarti",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "peckoltia-capitulata",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "ituglanis-amazonicus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "synodontis-matthesi",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "synodontis-guttatus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "corydoras-geoffroy",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "brochiloricaria-macrodon",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "pseudobagrus-albomarginatus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "cryptarius-truncatus",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "hypostomus-regani",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "pseudobagrus-gracilis",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "leptodoras-myersi",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "pterocryptis-anomala",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "hisonotus-aky",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "cetopsidium-minutum",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "lasiancistrus-heteracanthus",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "cetopsis-parma",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "aspidoras-depinnai",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "synodontis-geledensis",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "sturisoma-robustum",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "schilbe-mandibularis",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "pseudolais-pleurotaenia",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "pardiglanis-tarabinii",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "heterobranchus-bidorsalis",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "gagata-sexualis",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "cetopsis-sandrae",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-23",
+    "kind": "species",
+    "id": "cetopsis-oliveirai",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-beginners-planted-tank-101-substrate-101",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-beginners-planted-tank-101-prevent-algae-growth",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-beginners-planted-tank-101-nutrient-tunnel-vision",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "carnegiella-strigata",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "paracyprichromis-nigripinnis",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "gymnocorymbus-bondi",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "xiphophorus-signum",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "corydoras-loxozonus",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "iguanodectes-purusii",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "cherax-peknyi",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "astronotus-mikoljii",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "corydoras-narcissus",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "herichthys-cyanoguttatus",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "chandramara-chandramara",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "corydoras-desana",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "moenkhausia-pittieri",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "steatocranus-tinanti",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "caridina-multidentata",
+    "source": "aquariumbreeder",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-top-5-plants-for-your-shrimp-tank",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-ellobiopsidae-or-cladogonium-ogishimae-green-fungus-in-shrimp-tank",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-how-frequent-mating-effect-dwarf-shrimp",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-culling-shrimp-selective-breeding",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "caridina-babaulti",
+    "source": "aquariumbreeder",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-water-parameters-everything-about-tds-in-shrimp-tank",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-how-copper-affects-dwarf-shrimp",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "caridina-dennerli",
+    "source": "aquariumbreeder",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "gagata-sexualis",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "glyptothorax-cavia",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "uegitglanis-zammaranoi",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "pseudolais-pleurotaenia",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "synodontis-zambezensis",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "synodontis-macrostigma",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "synodontis-annectens",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "pareutropius-mandevillei",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "pseudohemiodon-laticeps",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "heterobranchus-bidorsalis",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "synodontis-velifer",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "pardiglanis-tarabinii",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "cetopsis-oliveirai",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "olivaichthys-viedmensis",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "chrysichthys-wagenaari",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "schilbe-mandibularis",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "synodontis-geledensis",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "salvelinus-gracillimus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "synodontis-albolineatus",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "megalodoras-uranoscopus",
+    "source": "planetcatfish",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "synodontis-depauwi",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "cetopsis-sandrae",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "synodontis-cuangoanus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "synodontis-centralis",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "synodontis-dorsomaculatus",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "sturisoma-robustum",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "synodontis-fuelleborni",
+    "source": "planetcatfish",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "centromochlus-schultzi",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "centromochlus-macracanthus",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "centromochlus-akwe",
     "source": "scotcat",
     "action": "new"
   },
   {
-    "date": "2026-11-20",
+    "date": "2026-11-22",
     "kind": "species",
-    "id": "xyliphius-barbatus",
+    "id": "auchenipterus-osteomystax",
     "source": "scotcat",
     "action": "new"
   },
   {
-    "date": "2026-11-19",
+    "date": "2026-11-22",
     "kind": "species",
-    "id": "pterobunocephalus-dolichurus",
+    "id": "auchenipterus-nuchalis",
     "source": "scotcat",
     "action": "new"
   },
   {
-    "date": "2026-11-19",
+    "date": "2026-11-22",
     "kind": "species",
-    "id": "pseudobunocephalus-timbira",
+    "id": "auchenipterus-menezesi",
     "source": "scotcat",
     "action": "new"
   },
   {
-    "date": "2026-11-19",
+    "date": "2026-11-22",
     "kind": "species",
-    "id": "pseudobunocephalus-quadriradiatus",
+    "id": "auchenipterus-dentatus",
     "source": "scotcat",
     "action": "new"
   },
   {
-    "date": "2026-11-19",
+    "date": "2026-11-22",
     "kind": "species",
-    "id": "pseudobunocephalus-iheringii",
+    "id": "auchenipterus-demerarae",
     "source": "scotcat",
     "action": "new"
   },
   {
-    "date": "2026-11-19",
+    "date": "2026-11-22",
     "kind": "species",
-    "id": "pseudobunocephalus-bifidus",
+    "id": "auchenipterus-brachyurus",
     "source": "scotcat",
     "action": "new"
   },
   {
-    "date": "2026-11-19",
+    "date": "2026-11-22",
     "kind": "species",
-    "id": "platystacus-cotylephorus",
+    "id": "auchenipterus-ambyiacus",
     "source": "scotcat",
-    "action": "updated"
+    "action": "new"
   },
   {
-    "date": "2026-11-19",
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-beginners-planted-tank-101-low-tech-setup-checklist",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-beginners-planted-tank-101-how-much-to-dose",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-beginners-planted-tank-101-fish-tank-to-planted-tank",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-beginners-planted-tank-101-filter-tank-cycling",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-beginners-planted-tank-101-filter-buying-checklist",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "2hraquarist-blogs-beginners-planted-tank-101-connecting-hardscape",
+    "source": "2hraquarist",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
     "kind": "species",
-    "id": "hypostomus-rhantos",
-    "source": "scotcat",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "boraras-maculatus",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "macropodus-spechti",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "betta-ideii",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "macropodus-opercularis",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "sphaerichthys-osphromenoides",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "parosphromenus-phoenicurus",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "sphaerichthys-selatanensis",
-    "source": "bwaquatics",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "plant",
-    "id": "limnophila-sessiliflora",
+    "id": "microphis-leiaspis",
     "source": "aquatome",
-    "action": "updated"
+    "action": "new"
   },
   {
-    "date": "2026-11-19",
+    "date": "2026-11-22",
     "kind": "species",
-    "id": "trigonostigma-heteromorpha",
+    "id": "myloplus-aylan",
     "source": "aquatome",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-g8fg1mOJLM8",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-ZsoasKPIGTs",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-cSQyKFBckkc",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-P5DpfUXq2zg",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-EePi47a9Awg",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-tqgAOTIOaE4",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-fAQAFJhm5RA",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-IiIV3MXbvQo",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-fIpCfTlK5SY",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-44nSVFSAMJY",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-F4nXzlFE7IQ",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-1EQVn77sxxs",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-DfA0TkKlYaw",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-NEMLDWOAKYY",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-6x9-X5sC7BI",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-7DhVQXziFGg",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-vDP_tdTZvxQ",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-_WVEz9vg6kk",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-TF2YmaJ8PAQ",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-x4ODUkeSMNM",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-b58Dz4vEqWM",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-tMTqAd2MCKQ",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-6YgGYE7yY58",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-zIe7JSoJCxo",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-hFkdex-4ASk",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-wRtdgZNgMUE",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-0JOMrzySyl0",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-MH3FO1g2EgA",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-fJwx1KcFdnQ",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-jbT-loXhCUw",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube--PSAFtluTy4",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-RE26Cl-nLik",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-KB_2-N6_ha4",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-cxFoCdlb8Go",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-aAn7wvjER7k",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-oHpwUJd304A",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-_bm-FfvA22k",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "youtube-oTi2e3FQKHE",
+    "source": "youtube",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "paracheirodon-innesi",
+    "source": "glaser",
     "action": "updated"
   },
   {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-4vXSRdoeZAA",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-Hup_8APVIhs",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-c_ZRJG6WbLE",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-O73wd99qDKI",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-_7R9wbaPu3A",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-Y-TABrnd8aw",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube--Vah5qCPGqo",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-QrEpwKvqF8M",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-arwgrqnRe-o",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-M3-MiQ22hY4",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-rrH5He5rjMw",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-Pn0-xaW8S3w",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-lduFPe31xYk",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-R4CcI2Uemnk",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-7kDO92rirUI",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-j6bhgN_CQSc",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-IOT1NeQ6x7g",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-e5tjn3Tm2fQ",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-BV0J8fUMceU",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-3DsCnBa9360",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "youtube-79gKSribYmk",
-    "source": "youtube",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "guide",
-    "id": "glaser-en-25-perchlike-fishes-new-bettas-2-alien-blue-alien-steel-blue-and-alien-green",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
+    "date": "2026-11-22",
     "kind": "species",
-    "id": "channa-melasoma",
+    "id": "cynodon-gibbus",
     "source": "glaser",
     "action": "updated"
   },
   {
-    "date": "2026-11-19",
+    "date": "2026-11-22",
     "kind": "species",
-    "id": "callochromis-pleurospilus",
+    "id": "xenotoca-doadrioi",
     "source": "glaser",
     "action": "new"
   },
   {
-    "date": "2026-11-19",
+    "date": "2026-11-22",
     "kind": "species",
-    "id": "macrochirichthys-macrochirus",
+    "id": "oxydoras-niger",
     "source": "glaser",
     "action": "updated"
   },
   {
-    "date": "2026-11-19",
+    "date": "2026-11-22",
     "kind": "species",
-    "id": "pseudanos-winterbottomi",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "acrochordonichthys-rugosus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "anchoviella-alleni",
-    "source": "glaser",
+    "id": "caridina-parvidentata",
+    "source": "aquariumbreeder",
     "action": "new"
   },
   {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "corydoras-gracilis",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "hoplerythrinus-unitaeniatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "leucaspius-delineatus",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "copella-nattereri",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "corydoras-simulatus",
-    "source": "glaser",
-    "action": "updated"
-  },
-  {
-    "date": "2026-11-19",
-    "kind": "species",
-    "id": "nothobranchius-palmqvisti",
-    "source": "glaser",
-    "action": "new"
-  },
-  {
-    "date": "2026-11-19",
+    "date": "2026-11-22",
     "kind": "guide",
-    "id": "glaser-en-10-catfishes-hey-hey-hey-hey-little-pirate",
+    "id": "aquariumbreeder-aquarium-floating-plants-pros-and-cons",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "caridina-serrata",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-what-causes-cloudy-white-aquarium-water",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-best-cleaners-for-nano-and-small-aquariums",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "caridina-cantonensis",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "macrobrachium-lanchesteri",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "caridina-serratirostris",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "caridina-woltereckae",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-most-common-shrimp-and-fish-tank-mistakes",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-hints-for-survival-your-shrimp",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-hydra-in-a-shrimp-tank-treatment",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-how-to-remove-snails-from-a-shrimp-tank",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "auchenipterichthys-thoracatus",
+    "source": "scotcat",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "auchenipterichthys-longimanus",
+    "source": "scotcat",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "auchenipterichthys-coracoideus",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "asterophysus-batrachus",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "ageneiosus-ucayalensis",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "ageneiosus-polystictus",
+    "source": "scotcat",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "ageneiosus-pardalis",
+    "source": "scotcat",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "ageneiosus-militaris",
+    "source": "scotcat",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "rhinelepis-strigosa",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "pterygoplichthys-parnaibae",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "platysilurus-mucosus",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "desmopuntius-hexazona",
+    "source": "bwaquatics",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "corydoras-armatus",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "pao-abei",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "platysilurus-mucosus",
     "source": "glaser",
     "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "gasterosteus-aculeatus",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "hyphessobrycon-bifasciatus",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "nothobranchius-patrizii",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "botia-kubotai",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "pterygoplichthys-parnaibae",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "platydoras-armatulus",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "triportheus-rotundatus",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "neolamprologus-pulcher",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "acanthicus-adonis",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "ameiurus-melas",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "apistogramma-barlowi",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "aphyosemion-striatum",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "badis-assamensis",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "phallichthys-quadripunctatus",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "fundulopanchax-scheeli",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "amatitlania-nigrofasciata",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "schistura-savona",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "rhinelepis-strigosa",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "hyphessobrycon-procyon",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "lasiancistrus-tentaculatus",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "chelonodontops-bengalensis",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "halocaridina-rubra",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "hymenochirus-boettgeri",
+    "source": "aquariumbreeder",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "hymenochirus-curtipes",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-starvation-and-survival-the-impact-on-dwarf-shrimp",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "ambastaia-sidthimunki",
+    "source": "aquariumbreeder",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "poecilia-reticulata",
+    "source": "aquariumbreeder",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-7-tips-for-fish-tank-location",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-everything-about-feeding-dishes-for-shrimp",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-how-and-what-to-feed-your-shrimp",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-how-to-do-and-how-often-to-do-water-change-in-shrimp",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-cycling-your-shrimp-aquarium-fishless",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-shrimp-disease-scutariella-japonica-treatment",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-malaysian-trumpet-snails-pros-and-cons-for-shrimp-tank",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "guide",
+    "id": "aquariumbreeder-764-2",
+    "source": "aquariumbreeder",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "ageneiosus-intrusus",
+    "source": "scotcat",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "ageneiosus-inermis",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "parauchenoglanis-pantherinus",
+    "source": "scotcat",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "parauchenoglanis-ngamensis",
+    "source": "scotcat",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "parauchenoglanis-monkei",
+    "source": "scotcat",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "parauchenoglanis-longiceps",
+    "source": "scotcat",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "parauchenoglanis-buettikoferi",
+    "source": "scotcat",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "sturisoma-barbatum",
+    "source": "scotcat",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "desmopuntius-rhomboocellatus",
+    "source": "bwaquatics",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "apistogramma-diplotaenia",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "aequidens-superomaculatum",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "axelrodia-stigmatias",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "acantopsis-dialuzona",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "botia-dario",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "puntigrus-tetrazona",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "astatheros-macracanthus",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "tatia-galaxias",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "denticeps-clupeoides",
+    "source": "glaser",
+    "action": "new"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "striuntius-lineatus",
+    "source": "glaser",
+    "action": "updated"
+  },
+  {
+    "date": "2026-11-22",
+    "kind": "species",
+    "id": "betta-imbellis",
+    "source": "glaser",
+    "action": "updated"
   }
 ]

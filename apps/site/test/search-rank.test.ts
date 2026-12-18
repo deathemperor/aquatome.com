@@ -46,7 +46,7 @@ test('the names keepers use come first, and words another page shares only in pa
 
 test("a page's old name, kept as another name too, is one alias", () => {
   const t = { name: 'Cá đĩa', altNames: ['Discus', 'Cá đĩa nâu'], redirectFrom: [{ slug: 'ca-dia-nau', name: 'Cá đĩa nâu' }] }
-  expect(searchAliases(t, 'Symphysodon aequifasciatus')).toBe('Symphysodon aequifasciatus, Discus, Cá đĩa nâu, ca dia, ca dia nau')
+  expect(searchAliases(t, 'Symphysodon aequifasciatus')).toBe('Symphysodon aequifasciatus, Discus, Cá đĩa nâu, Cá dĩa, Cá dĩa nâu')
 })
 
 // 2026-11-13: the skunk cory's page forwards the address it had under a tube worm's name, and search never finds it by the worm.

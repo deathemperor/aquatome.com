@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures'
+import { LIVE } from './pages'
 
 // The fish list's search (/ca/?q=…). The bug this guards: a search opened on 33 unfiltered breed cards, its
 // results five phone screens below (2026-10-31).
@@ -50,6 +51,9 @@ async function siteSearch(page: import('@playwright/test').Page, path: string, p
   return page.$$eval('[data-hits] li', lis => lis.map(li => ({ href: li.querySelector('a')!.getAttribute('href')!, title: li.querySelector('a')!.textContent!, text: li.querySelector('p')!.textContent! })))
 }
 
+/** The number of results the page says it found. */
+const total = async (page: import('@playwright/test').Page) => Number((await page.locator('[data-status]').textContent())!.match(/\d+/)![0])
+
 test('a site search for a name lists that species first, without photo galleries', async ({ page, errors }) => {
   const hits = await siteSearch(page, '/tim-kiem/?q=neon', 3)
   expect(hits.length).toBeGreaterThan(1)
@@ -70,9 +74,81 @@ test('site search excerpts carry no alias lists, redirect notes or lightbox butt
   }
 })
 
+// Marks were let go in every search: "lọc" (a filter) listed the snakeheads ("cá lóc") first and "rồng" (arowana) the
+// algae ("rong"), on 18 December, as the app did until #1313. A word typed with its tone finds only pages with it written
+// so; without marks, all of them. (Fixture: "trứng", eggs, against China's page, "Trung Quốc".)
+test('a word typed with its marks finds the pages written so; typed without, every page', async ({ page, errors }) => {
+  const word = LIVE ? 'lọc' : 'trứng'
+  const engines: string[] = []
+  page.on('request', r => { if (r.url().includes('/pagefind/wasm.')) engines.push(r.url()) })
+  const hits = await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent(word)}`, 1)
+  expect(hits.length).toBeGreaterThan(0)
+  // Two started at once, and the first one's ranking could be lost: one search in 40 came in another order.
+  expect(engines, 'search engines the page started').toHaveLength(1)
+  const marked = await total(page)
+  for (const h of hits) {
+    const html = await (await page.request.get(h.href)).text()
+    // What the search reads of a page: its text, and its description.
+    const main = `${html.match(/<meta name="description"[^>]*>/)?.[0]} ${html.slice(html.indexOf('<main'), html.lastIndexOf('</main>'))}`.normalize('NFC').toLowerCase()
+    expect(main, `${h.href} has "${word}" as typed`).toMatch(new RegExp(`(?<![\\p{L}\\p{M}])${word}`, 'u'))
+  }
+  // A snakehead's page has a filter among its shop links: what comes first says more than what is listed.
+  if (LIVE) expect(hits[0]!.title.normalize('NFC').toLowerCase(), 'the first result for "lọc"').toContain(word)
+  await siteSearch(page, `/tim-kiem/?q=${fold(word)}`, 1)
+  expect(await total(page), `pages with "${fold(word)}" in any marks`).toBeGreaterThan(marked)
+  expect(errors).toEqual([])
+})
+
+test('a word two ways of writing share finds the same pages: "thuỷ" and "thủy"; and "cá dĩa", as the South writes it, the discus', async ({ page, errors }) => {
+  expect((await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent('thủy sinh')}`, 1)).length).toBeGreaterThan(0)
+  const thuy = await total(page)
+  // As many, not in the same order: pages written as typed rank a little higher.
+  await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent('thuỷ sinh')}`, 1)
+  expect(await total(page)).toBe(thuy)
+  expect((await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent('cá dĩa')}`, 1)).map(h => h.href)).toContain('/ca/ca-dia/')
+  // On the test content that holds the discus's name with d (a guide there has "dĩa" in its text, so the marks aren't let
+  // go), and the check above holds the marks: every page there with "ca" and "dia" has "cá dĩa" too. Live, far fewer do.
+  if (LIVE) {
+    const dia = await total(page)
+    await siteSearch(page, '/tim-kiem/?q=ca+dia', 1)
+    expect(await total(page)).toBeGreaterThan(dia)
+  }
+  expect(errors).toEqual([])
+})
+
 test('a site search by scientific name finds the species first', async ({ page }) => {
   const hits = await siteSearch(page, '/tim-kiem/?q=Paracheirodon+axelrodi', 1)
   expect(hits[0]?.href).toBe('/ca/ca-neon-vua/')
+})
+
+test('site search shows the short description and confirms matches beyond its end', async ({ page }) => {
+  const url = '/huong-dan/setup-be-thuy-sinh-dau-tien/'
+  const title = 'Bể thủy sinh đầu tiên'
+  const description = 'Chọn nơi đặt bể và chuẩn bị cây thủy sinh.'
+  const result = {
+    url, content: '', locations: [], excerpt: 'Cách pha nước khi thay nước cho bể.',
+    meta: { title, description, full_description: `${description} ${'Lắp đèn và giữ nền ẩm trước khi thêm nước. '.repeat(4)}Đo lượng khoáng.` },
+  }
+  // Keep the search hit's title and matching locations fixed so the second query can match only the full description.
+  await page.route('**/pagefind/pagefind.js', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: `export const options = async () => {}; export const search = async () => ({results: [{id: 'hit', data: async () => (${JSON.stringify(result)})}]});`,
+  }))
+
+  await page.goto(`/tim-kiem/?q=${encodeURIComponent(title)}`)
+  await expect(page.locator('[data-hits] li p')).toHaveText(description)
+
+  await page.goto('/tim-kiem/?q=kho%C3%A1ng')
+  await expect(page.locator('[data-status]')).toContainText('1 kết quả')
+  await expect(page.locator('[data-hits] li a')).toHaveAttribute('href', url)
+  await expect(page.locator('[data-hits] li p')).toHaveText(result.excerpt)
+  await expect(page.locator('[data-none]')).toBeHidden()
+})
+
+test('Pagefind retrieves the Indonesian tank tool for a term that occurs only in its full description', async ({ page }) => {
+  await page.goto('/id/cari/?q=ketebalan+kaca+disarankan+galon')
+  await expect(page.locator('[data-hits] a[href="/id/alat/volume-akuarium/"]')).toBeVisible()
+  await expect(page.locator('[data-none]')).toBeHidden()
 })
 
 for (const [path, all] of [['/tim-kiem/', '/ca/'], ['/id/cari/', '/id/ikan/'], ['/th/search/', '/th/fish/'], ['/ms/cari/', '/ms/ikan/']] as const) {

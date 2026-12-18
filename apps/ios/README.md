@@ -82,7 +82,8 @@ page one tap away. iOS 18 or later; iOS 17 keeps the old look, without the switc
 
 The site's owner signed in sees one more row in "Bể của tôi", **Bảng điều khiển**: the owner's dashboard (the site's
 /_ab/ pages), drawn by the app from the site's JSON (`protocols/owner-dashboard.openapi.json`) with the account's
-session: the overview's to-dos, area cards and "Mấy ngày qua", and each section's charts, tables, photos and buttons,
+session: the first screen's five cards (what needs the owner, new pages by kind with their last seven days, readers, what
+shipped, the cost; each one tap into its page) and every page under them, and each section's charts, tables, photos and buttons,
 its form and switch. The server drives it, so a new section, block or button needs no app release. Only the account the
 overview answers 200 sees the row; its photos stay in memory, never on the phone's storage. At the overview's top,
 "Nhận thông báo báo cáo trên máy này" brings the 07:00 daily report to this phone as a notification (`OwnerPush`,
@@ -294,6 +295,8 @@ Debug builds, so they don't see it.
 
 ## The flows on CI
 
+The handbook flows check mixed searches in Tìm. Each kind shows up to three matches, with videos counted separately from written guides. “Xem tất cả” selects that kind and returns to its chip and first result, including long lists at the largest text size. A kind’s full list still loads a page at a time.
+
 `ios.yml` runs the UI flows in two tiers:
 
 - **A pull request** runs the smoke set, ten flows across the app's main journeys (the app starts and its tabs open, a
@@ -314,9 +317,11 @@ Debug builds, so they don't see it.
   and waits for one of GitHub's five Macs; the run's notice "Flows by job" names what each ran. Job `perf` (with the kit's tests and the translations) runs on every ready
   pull request; job `kit` runs the kit's tests nightly, when `perf` doesn't. Until 2026-11-05 a pull request also ran
   every flow its change could reach, one to two and a half hours of GitHub's Macs: the owner chose this instead.
+  The species-page flows cover credit placement and its jump to Sources, missing fish and plant documents, the browser
+  menu, and a chat link that keeps its heading in the web fallback.
 - **Every flow** runs on main after merges, every night at 02:30 Vietnam time on main (without `perf`: each change was
   measured by its pull request's run), by hand (Actions → "iOS app: build and tests" → Run workflow), and on a pull
-  request labelled `ios-full`: in nine jobs, packed by their time, and `flows-to-run.py --test` fails when one would hold
+  request labelled `ios-full`: in ten jobs, packed by their time, and `flows-to-run.py --test` fails when one would hold
   more than 75 minutes of flows (about 85 with its build; GitHub stops a job at 120). Job `app (2)` runs every flow the
   others don't name, so a test or a class the script's reading of the files misses still runs. Adding a label runs the pull request again, in place of its run in progress: `ios-full`
   with every flow, any other label as a push would. A main run that started is never cancelled; of those waiting for

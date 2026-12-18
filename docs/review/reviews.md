@@ -8,39 +8,39 @@ under `<lang>/<path>`.
 
 | Kind | Pages reviewed | Under the bar | With notes |
 | --- | --- | --- | --- |
-| video-guide | 1103 | 782 (vi 782) | 782 |
-| translation | 2397 | 357 (vi 357) | 357 |
-| vi-rewrite | 425 | 43 (vi 43) | 43 |
-| reader-rewrite | 49 | 0 | 0 |
-| title | 27 | 0 | 0 |
+| video-guide | 1212 | 843 (vi 843) | 843 |
+| translation | 2663 | 369 (vi 369) | 369 |
+| vi-rewrite | 439 | 43 (vi 43) | 43 |
+| reader-rewrite | 51 | 0 | 0 |
+| title | 32 | 0 | 0 |
 | breed | 27 | 3 (ms 3) | 3 |
 | topic | 142 | 9 (id 1, ms 1, th 6, vi 1) | 9 |
-| product | 31 | 2 (vi 2) | 2 |
-| product-reviews | 24 | 0 | 0 |
-| summary | 2824 | 168 (vi 168) | 168 |
-| localize | 2909 | 842 (id 358, ms 69, th 415) | 842 |
+| product | 36 | 2 (vi 2) | 2 |
+| product-reviews | 28 | 0 | 0 |
+| summary | 2985 | 167 (vi 167) | 167 |
+| localize | 2986 | 821 (id 351, ms 70, th 400) | 821 |
 | glossary | 40 | 0 | 0 |
-| places | 7752 | 4709 (id 1625, ms 1617, th 1368, vi 99) | 1439 |
+| places | 7931 | 4844 (id 1670, ms 1662, th 1413, vi 99) | 1504 |
 | equipment | 5 | 0 | 0 |
 | planting | 32 | 0 | 0 |
-| species | 30 | 0 | 0 |
+| species | 35 | 0 | 0 |
 | material | 2 | 0 | 0 |
 
 ## video-guide: Vietnamese guides written from YouTube videos, against the transcript
 
-782 of 1103 pages under the bar.
+843 of 1212 pages under the bar.
 
 | Fault | Pages | Notes |
 | --- | --- | --- |
-| States as certain what the source hedges, or what garbled captions only hint at | 685 | 2000 |
-| Other | 682 | 1728 |
-| Says what the source doesn't (invented, added) | 563 | 1316 |
-| Wording: unnatural, literal, stiff or chatty | 333 | 470 |
-| A number, unit, dose or price | 247 | 356 |
-| Repeats itself (intro, summary, steps and FAQ) | 158 | 185 |
-| Meaning changed or wrong | 135 | 154 |
-| Leaves out what the source says | 55 | 57 |
-| Hobby terms and names | 55 | 57 |
+| States as certain what the source hedges, or what garbled captions only hint at | 734 | 2105 |
+| Other | 730 | 1818 |
+| Says what the source doesn't (invented, added) | 594 | 1360 |
+| Wording: unnatural, literal, stiff or chatty | 351 | 493 |
+| A number, unit, dose or price | 269 | 386 |
+| Repeats itself (intro, summary, steps and FAQ) | 162 | 190 |
+| Meaning changed or wrong | 145 | 165 |
+| Leaves out what the source says | 58 | 60 |
+| Hobby terms and names | 58 | 60 |
 | Names or points to the video, channel, creator or source | 35 | 39 |
 | Copied from the transcript or source | 27 | 29 |
 | Off the title's topic | 27 | 27 |
@@ -126,20 +126,20 @@ under `<lang>/<path>`.
 
 ## translation: source pages translated into Vietnamese, against the English
 
-357 of 2397 pages under the bar.
+369 of 2663 pages under the bar.
 
 | Fault | Pages | Notes |
 | --- | --- | --- |
-| Other | 337 | 962 |
-| Says what the source doesn't (invented, added) | 301 | 575 |
-| Wording: unnatural, literal, stiff or chatty | 262 | 475 |
-| Meaning changed or wrong | 220 | 326 |
-| Hobby terms and names | 178 | 240 |
+| Other | 347 | 979 |
+| Says what the source doesn't (invented, added) | 309 | 587 |
+| Wording: unnatural, literal, stiff or chatty | 272 | 484 |
+| Meaning changed or wrong | 226 | 337 |
+| Hobby terms and names | 182 | 245 |
 | Leaves out what the source says | 118 | 160 |
-| Text left in another language | 116 | 143 |
-| States as certain what the source hedges, or what garbled captions only hint at | 96 | 112 |
-| A number, unit, dose or price | 79 | 102 |
-| Repeats itself (intro, summary, steps and FAQ) | 63 | 74 |
+| Text left in another language | 117 | 144 |
+| States as certain what the source hedges, or what garbled captions only hint at | 98 | 114 |
+| A number, unit, dose or price | 81 | 104 |
+| Repeats itself (intro, summary, steps and FAQ) | 67 | 78 |
 | Names or points to the video, channel, creator or source | 10 | 11 |
 | Copied from the transcript or source | 3 | 3 |
 | Off the title's topic | 1 | 1 |
@@ -222,7 +222,7 @@ under `<lang>/<path>`.
 
 ## vi-rewrite: older Vietnamese rewritten in the site's style
 
-43 of 425 pages under the bar.
+43 of 439 pages under the bar.
 
 | Fault | Pages | Notes |
 | --- | --- | --- |
@@ -304,11 +304,11 @@ under `<lang>/<path>`.
 
 ## reader-rewrite: parts the reader step rewrote with its findings
 
-0 of 49 pages under the bar.
+0 of 51 pages under the bar.
 
 ## title: titles rewritten to promise only what the text has
 
-0 of 27 pages under the bar.
+0 of 32 pages under the bar.
 
 ## breed: breed pages, against their research
 
@@ -392,7 +392,7 @@ under `<lang>/<path>`.
 
 ## product: product pages, against their research
 
-2 of 31 pages under the bar.
+2 of 36 pages under the bar.
 
 | Fault | Pages | Notes |
 | --- | --- | --- |
@@ -432,19 +432,19 @@ under `<lang>/<path>`.
 
 ## product-reviews: product pages' review summaries (the code's checks: 1 pass, 0 fail)
 
-0 of 24 pages under the bar.
+0 of 28 pages under the bar.
 
 ## summary: species' quick summaries (the numbers and claims check: 1 pass, 0 fail)
 
-168 of 2824 pages under the bar.
+167 of 2985 pages under the bar.
 
 | Fault | Pages | Notes |
 | --- | --- | --- |
-| Says what the source doesn't (invented, added) | 85 | 102 |
-| States as certain what the source hedges, or what garbled captions only hint at | 65 | 73 |
-| Other | 57 | 65 |
-| Leaves out what the source says | 15 | 16 |
-| Meaning changed or wrong | 13 | 14 |
+| Says what the source doesn't (invented, added) | 85 | 103 |
+| States as certain what the source hedges, or what garbled captions only hint at | 61 | 67 |
+| Other | 56 | 66 |
+| Meaning changed or wrong | 17 | 18 |
+| Leaves out what the source says | 14 | 15 |
 | A number, unit, dose or price | 12 | 13 |
 | Wording: unnatural, literal, stiff or chatty | 2 | 2 |
 | Off the title's topic | 1 | 1 |
@@ -460,26 +460,26 @@ under `<lang>/<path>`.
 ### States as certain what the source hedges, or what garbled captions only hint at
 
 - "chủ yếu hoạt động về đêm" is stated as fact about this species. The page hedges it ("có vẻ chủ yếu hoạt động về đêm") and says it about Acrochordonichthys species in general, so the hedge became a certainty. — vi/species/acrochordonichthys-septentrionalis, 0.00
+- "EU cấm buôn bán loài này từ tháng 5 năm 2022" and "EU cấm buôn bán từ tháng 5 năm 2022": the page hedges this with "Trừ khi lại có phép màu" (unless a miracle happens) and says the EU "sẽ cấm" (will ban). The summary states the ban as a c… — vi/species/ameiurus-melas, 0.00
 - "chỉ nuôi với cá họ chép, cá da trơn, cichlid hoặc cá chạch sông": the page says only that these tank mates "thường nuôi chung được" if they are of suitable size and the tank is wide enough. It never says they are the only suitable ones, a… — vi/species/anabas-testudineus, 0.00
-- "nếu không cá đẻ kém và sống ngắn hơn": the page hedges this ("chắc là sẽ đẻ kém đi và sống ngắn hơn", i.e. probably). The summary turns the hedge into a certainty. — vi/species/anatolichthys-sureyanus, 0.00
 
 ### Other
 
 - "Đừng để nước đứng; nên tạo dòng chảy": the page only says the species lives in fast-flowing streams and rivers. It gives no aquarium advice about water flow, so this fix is advice the page doesn't give. It also conflicts with the summary'… — vi/species/amblyceps-arunachalense, 0.00
 - "nên cần cho ăn đúng loại mồi giun": the page only says that in the tank they "thích" (prefer) worms such as frozen bloodworm and white worms. It does not say that feeding must be exactly worms, or that their frantic feeding is the reason.… — vi/species/amblyceps-tenuispinis, 0.00
-- "hợp với người thích cá lạ và chịu tự tìm hiểu thêm" says who the species suits. The page doesn't state or imply this. — vi/species/ammoglanis-multidentatus, 0.00
+- "hãy kiểm tra luật nơi mình ở trước" and "mang cá đi": the page gives no advice to check local rules and says nothing about transporting the fish. This is advice the page doesn't give. — vi/species/ameiurus-melas, 0.00
+
+### Meaning changed or wrong
+
+- "tuyệt đối giữ cá trong nhà": the page says the fish may be kept in a garden pond ("thả hồ ngoài vườn đều được"). It only says never to release them into the wild. "Trong nhà" (indoors) contradicts this. — vi/species/ameiurus-melas, 0.00
+- "đèn sáng" listed as a mistake and "đèn khá tối" as the fix: the page only says the most popular tanks tend to have fairly dim light. It gives no rule that bright light is wrong, so this is advice the page doesn't give. — vi/species/anabas-testudineus, 0.00
+- Mistake 3, "Dựng đá và bày bể kín chỗ", treats building rock structures as an error. The page only says "Bể không cần dựng đá" and adds that rocks can still be arranged if tank mates live around rocks. "Not needed" has become "a mistake", … — vi/species/buccochromis-lepturus, 0.00
 
 ### Leaves out what the source says
 
 - "Cá sống ở các hệ thống nước ngọt Bắc Mỹ": the page says the fish lives "chủ yếu ở các hệ thống nước ngọt" (mainly in freshwater systems). The summary drops the hedge "chủ yếu" and states it as fully freshwater, so a hedge becomes a certai… — vi/species/ariopsis-assimilis, 0.00
 - "dòng chảy mạnh hơn các loài Badis khác": the page says the flow should be stronger than for "phần lớn các loài Badis khác" (most other Badis), and only "đôi chút" (slightly) stronger. The summary drops that hedge and implies all other Bad… — vi/species/badis-kyar, 0.00
 - The page says male black lancers "có thể rất hung hăng giữ lãnh thổ" (can be very aggressive). The summary drops the hedge: "cá đực hung hăng giữ lãnh thổ". — vi/species/bagrichthys-hypselopterus, 0.00
-
-### Meaning changed or wrong
-
-- "đèn sáng" listed as a mistake and "đèn khá tối" as the fix: the page only says the most popular tanks tend to have fairly dim light. It gives no rule that bright light is wrong, so this is advice the page doesn't give. — vi/species/anabas-testudineus, 0.00
-- Mistake 3, "Dựng đá và bày bể kín chỗ", treats building rock structures as an error. The page only says "Bể không cần dựng đá" and adds that rocks can still be arranged if tank mates live around rocks. "Not needed" has become "a mistake", … — vi/species/buccochromis-lepturus, 0.00
-- The mistake "Để bể trống, ít chỗ núp… nên có đá lớn có gầm cho cá chui và nằm lên" gives aquarium set-up advice. The page only describes wild habitat and behaviour. It never advises how to furnish a tank. The summary also says the page giv… — vi/species/congoglanis-alula, 0.00
 
 ### A number, unit, dose or price
 
@@ -506,21 +506,21 @@ under `<lang>/<path>`.
 
 ## localize: species and plant pages in Indonesian and Thai, against the English
 
-842 of 2909 pages under the bar.
+821 of 2986 pages under the bar.
 
 | Fault | Pages | Notes |
 | --- | --- | --- |
-| Other | 759 | 2058 |
-| Wording: unnatural, literal, stiff or chatty | 694 | 1369 |
-| Says what the source doesn't (invented, added) | 479 | 675 |
-| A number, unit, dose or price | 462 | 588 |
-| Meaning changed or wrong | 457 | 688 |
-| Hobby terms and names | 415 | 554 |
-| Text left in another language | 280 | 360 |
-| Leaves out what the source says | 235 | 275 |
-| Repeats itself (intro, summary, steps and FAQ) | 226 | 249 |
-| States as certain what the source hedges, or what garbled captions only hint at | 179 | 202 |
-| Copied from the transcript or source | 18 | 18 |
+| Other | 731 | 1984 |
+| Wording: unnatural, literal, stiff or chatty | 665 | 1303 |
+| Says what the source doesn't (invented, added) | 462 | 658 |
+| Meaning changed or wrong | 446 | 676 |
+| A number, unit, dose or price | 445 | 567 |
+| Hobby terms and names | 401 | 536 |
+| Text left in another language | 283 | 362 |
+| Leaves out what the source says | 232 | 282 |
+| Repeats itself (intro, summary, steps and FAQ) | 213 | 233 |
+| States as certain what the source hedges, or what garbled captions only hint at | 176 | 198 |
+| Copied from the transcript or source | 19 | 19 |
 | Off the title's topic | 2 | 2 |
 
 ### Other
@@ -539,19 +539,19 @@ under `<lang>/<path>`.
 
 - Item 7: 'membuat paku ini mati bagian atasnya' adds 'bagian atasnya'; the English says 'die back'. Use 'mati merana' or 'layu dan mati'. — id/plants/azolla, 0.20
 - Item 4: 'millimetre-sized' became 'bersaiz beberapa milimeter'. This adds 'beberapa' (a few), which isn't in the source. Use 'bersaiz milimeter'. — ms/plants/micranthemum-callitrichoides, 0.20
-- Item 2: 'lakukan perawatan akuarium dengan hati-hati' is fine, but the item adds/omits content relative to the item 3 source (e.g. 'tách thành từng cụm' and 'phủ kín' are not in the English); confirm the correct source. — id/plants/littorella-uniflora, 0.30
-
-### A number, unit, dose or price
-
-- Item 4: 'minimal 40 liter' is fine, but 'Fairy moss' is rendered as 'Azolla' throughout while the common name stays elsewhere. Keep the term consistent. — id/plants/azolla, 0.20
-- Item 6: '5 gallons (about 19 litres)' is fine, but item 7: '45 × 30 cm' is original metric; no issue.  — th/species/betta-persephone, 0.30
-- Item 1: '0.8 in standard length (about 1 in total length)' was converted to 'ประมาณ 2 ซม. (…2.5 ซม.)'. 0.8 in is about 2 cm and 1 in is about 2.5 cm, so this is fine. No fix needed there. — th/species/danio-margaritatus, 0.30
+- Item 2: the translation doesn't match the English. It drops 'Described in 2005' and 'Origin: wild caught' is only partly kept. It adds facts that belong to items 3 and 18 (very large, red fins, teal fins with copper coating) — id/species/betta-pallifina, 0.20
 
 ### Meaning changed or wrong
 
 - Item 7: 'Air payau ... bersalinitas rendah (>8,4 g/l)' keeps the English's odd '>' sign. Verify against the original (probably <8.4 g/l) rather than copying a likely error. — id/plants/azolla, 0.20
+- Item 12: the pH is changed from 6.5–7.5 to 5,0–7,5, a wrong number. The English paragraph is also turned into a list — id/species/betta-pallifina, 0.20
 - Item 2: the English source is actually Vietnamese, not English. The translation is faithful to it, but flag the source-language mismatch to the pipeline owner. Fix the source text if this is an error. — id/plants/microsorum-pteropus-narrow, 0.30
-- Item 3: 'silver sharks' rendered as 'ปลาหางไหม้' — wrong fish. Silver shark (Balantiocheilos melanopterus) is ปลากระพงเงิน/ปลาตะเพียนเงิน/'ปลาฉลามเงิน'; ปลาหางไหม้ is a different species. Change it. — th/species/clarias-insolitus, 0.30
+
+### A number, unit, dose or price
+
+- Item 4: 'minimal 40 liter' is fine, but 'Fairy moss' is rendered as 'Azolla' throughout while the common name stays elsewhere. Keep the term consistent. — id/plants/azolla, 0.20
+- Item 9: omits 'Recommended 1 pair per 40 litres, or 80 litres for breeding'. Also '3+ inches (about 7.5 cm)' becomes 'lebih dari 7,5 cm', which is roughly fine — id/species/betta-pallifina, 0.20
+- Item 6: '5 gallons (about 19 litres)' is fine, but item 7: '45 × 30 cm' is original metric; no issue.  — th/species/betta-persephone, 0.30
 
 ### Hobby terms and names
 
@@ -568,8 +568,8 @@ under `<lang>/<path>`.
 ### Leaves out what the source says
 
 - Item 4: 'creeps over the bottom' is fine, but 'akarnya akan mati' drops the 'causing root death' cause-and-effect link. Rephrase as 'menyebabkan akar mati'. — ms/plants/micranthemum-callitrichoides, 0.20
+- Item 3: translation missing (left out); the quarantine, species-only tank and beginner advice are all omitted — id/species/betta-pallifina, 0.20
 - Item 4: 'was given to Tropica by Thomas Barr' is changed to 'diperoleh daripada Thomas Barr'. The Tropica link is dropped, so a fact is omitted. Say it was given to Tropica by Thomas Barr from the USA. — ms/plants/eleocharis-pusilla, 0.30
-- Item 1: 'SL (วัดความยาวมาตรฐาน ไม่รวมครีบหาง)' is fine, but the English '5.5"' was dropped correctly; no change needed here. — th/species/clarias-insolitus, 0.30
 
 ### Repeats itself (intro, summary, steps and FAQ)
 
@@ -587,7 +587,7 @@ under `<lang>/<path>`.
 
 - Item 8: Thai adds a translator's note '(หมายเหตุ: ข้อมูลส่วนนี้ขัดกับ...21–24 °C)'. This fact is not in the source, so remove it. Also, 'ชอบอุณหภูมิค่อนข้างสูง' copies the source's contradictory statement; keep it faithful but without the … — th/species/corydoras-loxozonus, 0.40
 - Item 31: the English text is truncated ('known as sneakers,' / 'for months,'); the Indonesian copies the truncation and leaves unfinished sentences. Flag or complete them. — id/species/xiphophorus-hellerii, 0.50
-- Item 6: English says about 72 litres for 80 × 30 cm base; Thai copies 72 ลิตร, which is fine, so no change needed there. Skip. — th/species/corydoras-melini, 0.55
+- Item 1: the English mixes Channa cf. barca and C. stewartii; the Thai copies this faithfully, no change. — th/species/channa-stewartii, 0.55
 
 ### Off the title's topic
 
@@ -600,17 +600,17 @@ under `<lang>/<path>`.
 
 ## places: place names in Indonesian and Thai (reviewed in batches)
 
-4709 of 7752 pages under the bar.
+4844 of 7931 pages under the bar.
 
 | Fault | Pages | Notes |
 | --- | --- | --- |
-| Other | 1288 | 1384 |
-| Leaves out what the source says | 79 | 79 |
-| Meaning changed or wrong | 72 | 72 |
+| Other | 1343 | 1440 |
+| Leaves out what the source says | 90 | 90 |
+| Meaning changed or wrong | 78 | 78 |
 | Wording: unnatural, literal, stiff or chatty | 27 | 27 |
 | Hobby terms and names | 12 | 12 |
+| Text left in another language | 9 | 9 |
 | States as certain what the source hedges, or what garbled captions only hint at | 9 | 9 |
-| Text left in another language | 8 | 8 |
 | Repeats itself (intro, summary, steps and FAQ) | 4 | 4 |
 
 ### Other
@@ -621,9 +621,9 @@ under `<lang>/<path>`.
 
 ### Leaves out what the source says
 
-- The source labels with Vietnamese text are not Malay; the target outputs given are mostly fine except missing 'Sungai' for river entries — ms/places/cachira-river, 0.30
-- 'เจ้าพระยา' for 'chao-praya': the region/river type is missing and the form is incomplete; 'แม่น้ำเจ้าพระยา' is standard. — th/places/chao-praya, 0.30
-- The source labels with Vietnamese text are not Malay; the target outputs given are mostly fine except missing 'Sungai' for river entries — ms/places/chapada-diamantina, 0.30
+- Ouémé, Pirara, Sanaga, Ucayali: the output drops 'Sungai', so river names are incomplete — ms/places/oueme-river, 0.10
+- Ouémé, Pirara, Sanaga, Ucayali: the output drops 'Sungai', so river names are incomplete — ms/places/pirara-river, 0.10
+- Ouémé, Pirara, Sanaga, Ucayali: the output drops 'Sungai', so river names are incomplete — ms/places/sanaga-river, 0.10
 
 ### Meaning changed or wrong
 
@@ -643,17 +643,17 @@ under `<lang>/<path>`.
 - Many entries omit the Malay generic term: Malay atlases write 'Sungai Orinoco' etc., but these are given as bare names for rivers (e.g. 'Orinoco', 'Sadong', 'Sambas', 'Tocantins', 'Congo') — missing 'Sungai' — ms/places/rio-orinoco, 0.30
 - Many entries omit the Malay generic term: Malay atlases write 'Sungai Orinoco' etc., but these are given as bare names for rivers (e.g. 'Orinoco', 'Sadong', 'Sambas', 'Tocantins', 'Congo') — missing 'Sungai' — ms/places/river-congo, 0.30
 
+### Text left in another language
+
+- Stanley Pool → Stanley Pool (left in English; Malay atlases write "Kolam Stanley" or use the current name "Malebo Pool"/"Kolam Malebo") — ms/places/stanley-pool, 0.20
+- Red: this is an English word left untranslated. It is not a Malay name, and it is probably a fragment of a longer name such as "Sungai Merah". — ms/places/red, 0.45
+- "Wet Tropics": left in English. A Malay atlas would more likely write "Tropika Basah", so this is probably wrong. — ms/places/wet-tropics, 0.60
+
 ### States as certain what the source hedges, or what garbled captions only hint at
 
 - The task asks for Thai place names, and the Thai names themselves are mostly plausible. But every source name is Vietnamese (e.g. 'hồ Barapani', 'sông Kabini', 'đảo Likoma'), and the labels are also Vietnamese. The mapping is therefore unc… — th/places/barapani-lake, 0.30
 - The task asks for Thai place names, and the Thai names themselves are mostly plausible. But every source name is Vietnamese (e.g. 'hồ Barapani', 'sông Kabini', 'đảo Likoma'), and the labels are also Vietnamese. The mapping is therefore unc… — th/places/kabini-river, 0.30
 - The task asks for Thai place names, and the Thai names themselves are mostly plausible. But every source name is Vietnamese (e.g. 'hồ Barapani', 'sông Kabini', 'đảo Likoma'), and the labels are also Vietnamese. The mapping is therefore unc… — th/places/likoma-island, 0.30
-
-### Text left in another language
-
-- Stanley Pool → Stanley Pool (left in English; Malay atlases write "Kolam Stanley" or use the current name "Malebo Pool"/"Kolam Malebo") — ms/places/stanley-pool, 0.20
-- Red: this is an English word left untranslated. It is not a Malay name, and it is probably a fragment of a longer name such as "Sungai Merah". — ms/places/red, 0.45
-- Hoa Creek → Hoa Creek (the English "Creek" is left untranslated, so it should be Malay, e.g. "Sungai Hoa") — ms/places/hoa-creek, 0.70
 
 ### Repeats itself (intro, summary, steps and FAQ)
 
@@ -671,7 +671,7 @@ under `<lang>/<path>`.
 
 ## species: species pages AquaTome writes from research, and what a species video adds to a page, against their research or video
 
-0 of 30 pages under the bar.
+0 of 35 pages under the bar.
 
 ## material: hobby materials' pages (lũa, đá, nền), against their research
 

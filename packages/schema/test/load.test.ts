@@ -2,8 +2,8 @@ import { copyFile, cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, test } from 'vitest'
-import { cardShownIn, loadAll, type Section, type Translation } from '../src/index'
+import { expect, test, vi } from 'vitest'
+import { cardShownIn, loadAll, UNJUDGED_DEAD_LIMIT, UNREAD_FACES_LIMIT, type Section, type Translation } from '../src/index'
 import { oneVoice, withLocalNote } from '../src/load'
 
 const root = fileURLToPath(new URL('./fixtures/store', import.meta.url))
@@ -259,6 +259,231 @@ test('a public build shows no photo from a host that sets third-party cookies; a
   const urls = async (publicBuild: boolean) => (await loadAll({ root: store, lang: 'vi', publicBuild })).species.find(s => s.id === 'alpha')!.photos.map(p => p.url)
   expect(await urls(true)).not.toContain('https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/A.jpg/960px-A.jpg')
   expect(await urls(false)).toContain('https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/A.jpg/960px-A.jpg')
+})
+
+test("a public build shows no new photo the dead-fish screen still owes a look: it waits on a page, in an album and by address, and shows by itself once off the list", async () => {
+  const { mkdir } = await import('node:fs/promises')
+  const site = await mkdtemp(join(tmpdir(), 'aq-dead-owed-'))
+  const store = join(site, 'content')
+  await cp(root, store, { recursive: true })
+  const photo = (name: string) => ({ url: `https://media.test/${name}.webp`, width: 960, height: 640, licence: 'CC BY 4.0', author: 'A', sourceUrl: `https://x/${name}` })
+  const file = join(store, 'species', 'alpha', 'entity.json')
+  const e = JSON.parse(await readFile(file, 'utf8'))
+  e.photos = [photo('commons/judged'), photo('commons/owed')]
+  await writeFile(file, JSON.stringify(e))
+  await mkdir(join(store, 'gallery'))
+  await writeFile(join(store, 'gallery/alpha.json'), JSON.stringify({ id: 'alpha', seen: 2, updatedAt: '2026-11-21', photos: [photo('commons/album-owed'), photo('commons/album')] }))
+  // The watermark screen has read every one, with no text on any: only the dead-fish screen's list holds them.
+  await mkdir(join(site, 'engine-state'))
+  const all = ['commons/judged', 'commons/owed', 'commons/album-owed', 'commons/album']
+  await writeFile(join(site, 'engine-state', '_photo-watermarks.json'), JSON.stringify(Object.fromEntries(all.map(n => [`https://media.test/${n}.webp`, { ocr: [] }]))))
+  const owedFile = join(site, 'engine-state', '_photo-dead-owed.json')
+  await writeFile(owedFile, JSON.stringify({ 'https://media.test/commons/owed.webp': '2026-11-21', 'https://media.test/commons/album-owed.webp': '2026-11-21' }))
+  const shown = async (publicBuild: boolean) => {
+    const c = await loadAll({ root: store, lang: 'vi', publicBuild })
+    const short = (u: string) => u.replace('https://media.test/', '').replace('.webp', '')
+    return { own: c.species.find(s => s.id === 'alpha')!.photos.map(p => short(p.url)), album: (c.galleries.alpha ?? []).map(p => short(p.url)) }
+  }
+  expect(await shown(true)).toEqual({ own: ['commons/judged'], album: ['commons/album'] })
+  // The engine's own reads see every photo: it is in content, waiting, not refused.
+  expect(await shown(false)).toEqual({ own: ['commons/judged', 'commons/owed'], album: ['commons/album-owed', 'commons/album'] })
+  // By address too (the calendar), a thumb's and a larger copy's.
+  const c = await loadAll({ root: store, lang: 'vi', publicBuild: true })
+  expect(['commons/owed', 'commons/owed-480', 'commons/owed-large', 'commons/judged'].filter(n => c.photoWaits!(`https://media.test/${n}.webp`)))
+    .toEqual(['commons/owed', 'commons/owed-480', 'commons/owed-large'])
+  // Off the list (a faces step found it judged by the screen or the check): each shows by itself in the next build.
+  await writeFile(owedFile, '{}')
+  expect(await shown(true)).toEqual({ own: ['commons/judged', 'commons/owed'], album: ['commons/album-owed', 'commons/album'] })
+})
+
+test("a public build shows no own photo of a species or plant page that no look has judged for a dead fish, owed or not: it waits there, in an album and by address; the site's build counts them, fails past the limit and without the screen's record", async () => {
+  // The chief of staff, 22 Nov 2026: 111 photos from a run begun before the screen reached the face finder's record
+  // unowed, and only a list put them right. The build holds the line by the looks themselves.
+  const { mkdir, rm } = await import('node:fs/promises')
+  const site = await mkdtemp(join(tmpdir(), 'aq-dead-look-'))
+  const store = join(site, 'content')
+  await cp(root, store, { recursive: true })
+  const photo = (name: string) => ({ url: `https://media.test/${name}.webp`, width: 960, height: 640, licence: 'CC BY 4.0', author: 'A', sourceUrl: `https://x/${name}` })
+  const write = (file: string, x: unknown) => writeFile(join(store, file), JSON.stringify(x))
+  const alpha = JSON.parse(await readFile(join(store, 'species', 'alpha', 'entity.json'), 'utf8'))
+  const alphaVi = JSON.parse(await readFile(join(store, 'species', 'alpha', 'vi.json'), 'utf8'))
+  await write('species/alpha/entity.json', { ...alpha, photos: [photo('by-screen'), photo('by-check'), photo('by-person'), photo('by-none')] })
+  await mkdir(join(store, 'plants', 'moss'), { recursive: true })
+  await write('plants/moss/entity.json', { id: 'moss', scientificName: 'Mossus testus', difficulty: 1, light: 'low', co2: 'none', growth: 'slow', placement: ['foreground'], sections: alpha.sections, photos: [photo('plant-none')], productSlots: [], updatedAt: '2026-11-21' })
+  await write('plants/moss/vi.json', { ...alphaVi, slug: 'trang-moss' })
+  await mkdir(join(store, 'gallery'))
+  // An album's own photos aren't this rule's yet: only a page's own copy makes one wait.
+  await write('gallery/alpha.json', { id: 'alpha', seen: 2, updatedAt: '2026-11-21', photos: [photo('by-none'), photo('album')] })
+  const all = ['by-screen', 'by-check', 'by-person', 'by-none', 'plant-none', 'album']
+  const state = (f: string, x: unknown) => writeFile(join(site, 'engine-state', f), JSON.stringify(x))
+  await mkdir(join(site, 'engine-state'))
+  // The watermark screen and the face finder have read every one; nothing is on the owed list.
+  await state('_photo-watermarks.json', Object.fromEntries(all.map(n => [`https://media.test/${n}.webp`, { ocr: [] }])))
+  await state('_photo-faces.json', Object.fromEntries(all.map(n => [`https://media.test/${n}.webp`, 0])))
+  await state('_photo-dead-owed.json', {})
+  // Judged: by the screen, by the photo check (a verdict that asked about dead fish has `logo`), by a person's clear.
+  await state('_dead-screen.json', { 'https://media.test/by-screen.webp': { dead: false } })
+  await state('_photo-subjects.json', { 'https://media.test/by-check.webp': { alpha: { ok: 'yes', logo: false } }, 'https://media.test/by-none.webp': { alpha: { logo: false } } })
+  await state('_photo-second-look.json', { 'https://media.test/by-person.webp': { why: 'x', step: 'the watermark screen', pages: ['species/alpha'], at: '2026-11-20', look: { said: 'clear', by: 'the chief of staff', on: '2026-11-21' } } })
+  const short = (u: string) => u.replace('https://media.test/', '').replace('.webp', '')
+  const shown = async (publicBuild: boolean) => {
+    const c = await loadAll({ root: store, lang: 'vi', publicBuild })
+    return { fish: c.species.find(x => x.id === 'alpha')!.photos.map(p => short(p.url)), plant: c.plants.find(x => x.id === 'moss')!.photos.map(p => short(p.url)), album: (c.galleries.alpha ?? []).map(p => short(p.url)) }
+  }
+  expect(await shown(true)).toEqual({ fish: ['by-screen', 'by-check', 'by-person'], plant: [], album: ['album'] })
+  // The engine's own reads see every photo.
+  expect(await shown(false)).toEqual({ fish: ['by-screen', 'by-check', 'by-person', 'by-none'], plant: ['plant-none'], album: ['by-none', 'album'] })
+  // By address too, a thumb's and a larger copy's.
+  const c = await loadAll({ root: store, lang: 'vi', publicBuild: true })
+  expect(['by-none', 'by-none-480', 'by-none-large', 'by-screen'].filter(n => c.photoWaits!(`https://media.test/${n}.webp`))).toEqual(['by-none', 'by-none-480', 'by-none-large'])
+  // The site's build says how many wait, and fails past the limit.
+  const said = vi.spyOn(console, 'log').mockImplementation(() => {})
+  try {
+    await loadAll({ root: store, lang: 'vi', publicBuild: true, photoScreen: 'required' })
+    expect(said.mock.calls.map(a => String(a[0])).filter(l => l.includes('dead fish'))).toEqual(['vi: 2 own photos of species and plant pages wait, no look has judged them for a dead fish'])
+    const many = Array.from({ length: UNJUDGED_DEAD_LIMIT - 1 }, (_, i) => photo(`many-${i}`))
+    const named = [...all, ...many.map(p => short(p.url))]
+    await state('_photo-watermarks.json', Object.fromEntries(named.map(n => [`https://media.test/${n}.webp`, { ocr: [] }])))
+    await state('_photo-faces.json', Object.fromEntries(named.map(n => [`https://media.test/${n}.webp`, 0])))
+    await write('species/alpha/entity.json', { ...alpha, photos: [photo('by-screen'), photo('by-check'), photo('by-person'), photo('by-none'), ...many] })
+    await expect(loadAll({ root: store, lang: 'vi', publicBuild: true, photoScreen: 'required' })).rejects.toThrow(`vi: ${UNJUDGED_DEAD_LIMIT + 1} own photos of species and plant pages that no look has judged for a dead fish`)
+    // A rejection already recorded across the queue keeps the entry off without adding to the build limit.
+    await state('_photo-rejected.json', Object.fromEntries(many.map(p => [p.url, 'people: rejected'])))
+    const allowed = await loadAll({ root: store, lang: 'vi', publicBuild: true, photoScreen: 'required' })
+    expect(allowed.species.find(p => p.id === 'alpha')!.photos.map(p => short(p.url))).toEqual(['by-screen', 'by-check', 'by-person'])
+    await state('_photo-rejected.json', {})
+    // At the limit it builds.
+    await write('species/alpha/entity.json', { ...alpha, photos: [photo('by-screen'), photo('by-check'), photo('by-person'), photo('by-none'), ...many.slice(1)] })
+    await loadAll({ root: store, lang: 'vi', publicBuild: true, photoScreen: 'required' })
+  } finally {
+    said.mockRestore()
+  }
+  // Judged (a faces step has run): each shows by itself in the next build.
+  await write('species/alpha/entity.json', { ...alpha, photos: [photo('by-screen'), photo('by-check'), photo('by-person'), photo('by-none')] })
+  await state('_dead-screen.json', { 'https://media.test/by-screen.webp': { dead: false }, 'https://media.test/by-none.webp': { dead: false }, 'https://media.test/plant-none.webp': { dead: false } })
+  expect(await shown(true)).toEqual({ fish: ['by-screen', 'by-check', 'by-person', 'by-none'], plant: ['plant-none'], album: ['by-none', 'album'] })
+  // With no screen record beside the real content the site's build fails; a root with none (the fixture build) has no rule.
+  await rm(join(site, 'engine-state', '_dead-screen.json'))
+  await expect(loadAll({ root: store, lang: 'vi', publicBuild: true, photoScreen: 'required' })).rejects.toThrow("the dead-fish screen's record is missing")
+  expect((await shown(true)).fish).toEqual(['by-screen', 'by-check', 'by-person', 'by-none'])
+})
+
+test("a public build shows no own photo of a species, plant or guide page the face finder has never read: it waits there, in an album and by address, shows once read, and the site's build counts them and fails past the limit", async () => {
+  const { mkdir } = await import('node:fs/promises')
+  const site = await mkdtemp(join(tmpdir(), 'aq-unread-'))
+  const store = join(site, 'content')
+  await cp(root, store, { recursive: true })
+  const photo = (name: string) => ({ url: `https://media.test/${name}.webp`, width: 960, height: 640, licence: 'CC BY 4.0', author: 'A', sourceUrl: `https://x/${name}` })
+  const write = (file: string, x: unknown) => writeFile(join(store, file), JSON.stringify(x))
+  const alphaFile = join(store, 'species', 'alpha', 'entity.json')
+  const alpha = JSON.parse(await readFile(alphaFile, 'utf8'))
+  const alphaVi = JSON.parse(await readFile(join(store, 'species', 'alpha', 'vi.json'), 'utf8'))
+  await write('species/alpha/entity.json', { ...alpha, photos: [photo('fish-read'), photo('fish-unread')] })
+  await mkdir(join(store, 'gallery'))
+  // An album's own photos aren't the face finder's (they wait for the photo check): only a page's own copy makes one wait.
+  await write('gallery/alpha.json', { id: 'alpha', seen: 2, updatedAt: '2026-11-21', photos: [photo('fish-unread'), photo('album')] })
+  for (const [kind, id, e] of [
+    ['plants', 'moss', { id: 'moss', scientificName: 'Mossus testus', difficulty: 1, light: 'low', co2: 'none', growth: 'slow', placement: ['foreground'], sections: alpha.sections, photos: [photo('plant-unread')], productSlots: [], updatedAt: '2026-11-21' }],
+    ['guides', 'g', { id: 'g', kind: 'care', source: alpha.sections[0].source, sourceUrl: 'https://x/g', html: '<p>x</p>', photos: [photo('guide-read'), photo('guide-unread')], mentions: [], updatedAt: '2026-11-21' }],
+    // The face finder doesn't read a breed's photos: they don't wait for it.
+    ['breeds', 'b', { id: 'b', kind: 'hybrid', parents: [], care: {}, photos: [photo('breed')], sources: [], updatedAt: '2026-11-21' }],
+  ] as const) {
+    await mkdir(join(store, kind, id), { recursive: true })
+    await write(`${kind}/${id}/entity.json`, e)
+    await write(`${kind}/${id}/vi.json`, { ...alphaVi, slug: `trang-${id}` })
+  }
+  // The watermark screen has read every one, with no text: only the face finder's record holds them. A record of no
+  // face is a read.
+  const all = ['fish-read', 'fish-unread', 'album', 'plant-unread', 'guide-read', 'guide-unread', 'breed']
+  await mkdir(join(site, 'engine-state'))
+  await writeFile(join(site, 'engine-state', '_photo-watermarks.json'), JSON.stringify(Object.fromEntries(all.map(n => [`https://media.test/${n}.webp`, { ocr: [] }]))))
+  // And the dead-fish screen has judged every one: only the face finder's record holds them here.
+  const judgedAll = (names: string[]) => writeFile(join(site, 'engine-state', '_dead-screen.json'), JSON.stringify(Object.fromEntries(names.map(n => [`https://media.test/${n}.webp`, { dead: false }]))))
+  await judgedAll(all)
+  const facesFile = join(site, 'engine-state', '_photo-faces.json')
+  await writeFile(facesFile, JSON.stringify({ 'https://media.test/fish-read.webp': 0, 'https://media.test/guide-read.webp': 0 }))
+  const short = (u: string) => u.replace('https://media.test/', '').replace('.webp', '')
+  const shown = async (publicBuild: boolean) => {
+    const c = await loadAll({ root: store, lang: 'vi', publicBuild })
+    const own = (xs: { id: string; photos: { url: string }[] }[], id: string) => xs.find(x => x.id === id)!.photos.map(p => short(p.url))
+    return { fish: own(c.species, 'alpha'), album: (c.galleries.alpha ?? []).map(p => short(p.url)), plant: own(c.plants, 'moss'), guide: own(c.guides, 'g'), breed: own(c.breeds, 'b') }
+  }
+  expect(await shown(true)).toEqual({ fish: ['fish-read'], album: ['album'], plant: [], guide: ['guide-read'], breed: ['breed'] })
+  // The engine's own reads see every photo.
+  expect(await shown(false)).toEqual({ fish: ['fish-read', 'fish-unread'], album: ['fish-unread', 'album'], plant: ['plant-unread'], guide: ['guide-read', 'guide-unread'], breed: ['breed'] })
+  // By address too (the calendar), a thumb's and a larger copy's.
+  const c = await loadAll({ root: store, lang: 'vi', publicBuild: true })
+  expect(['fish-unread', 'fish-unread-480', 'fish-unread-large', 'fish-read', 'breed'].filter(n => c.photoWaits!(`https://media.test/${n}.webp`)))
+    .toEqual(['fish-unread', 'fish-unread-480', 'fish-unread-large'])
+  // The site's build (the real content) says how many wait.
+  const said = vi.spyOn(console, 'log').mockImplementation(() => {})
+  try {
+    await loadAll({ root: store, lang: 'vi', publicBuild: true, photoScreen: 'required' })
+    expect(said.mock.calls.map(a => String(a[0])).filter(l => l.includes('face finder'))).toEqual(['vi: 3 own photos of species, plant and guide pages wait, the face finder has never read them'])
+    // Past the limit it is a lost or damaged record: the site's build fails. An engine step's public read still hides them.
+    const many = Array.from({ length: UNREAD_FACES_LIMIT - 2 }, (_, i) => photo(`many-${i}`))
+    await write('species/alpha/entity.json', { ...alpha, photos: [photo('fish-read'), photo('fish-unread'), ...many] })
+    await writeFile(join(site, 'engine-state', '_photo-watermarks.json'), JSON.stringify(Object.fromEntries([...all, ...many.map(p => short(p.url))].map(n => [`https://media.test/${n}.webp`, { ocr: [] }]))))
+    await judgedAll([...all, ...many.map(p => short(p.url))])
+    await expect(loadAll({ root: store, lang: 'vi', publicBuild: true, photoScreen: 'required' })).rejects.toThrow(`vi: ${UNREAD_FACES_LIMIT + 1} own photos of species, plant and guide pages the face finder has never read`)
+    expect((await shown(true)).fish).toEqual(['fish-read'])
+    // A listed URL cannot be retried by faces and still stays off the page.
+    const rejectedFile = join(site, 'engine-state', '_photo-rejected.json')
+    await writeFile(rejectedFile, JSON.stringify({ [many[0]!.url]: 'dead: withheld' }))
+    const retryable = await loadAll({ root: store, lang: 'vi', publicBuild: true, photoScreen: 'required' })
+    expect(retryable.photoWaits!(many[0]!.url)).toBe(true)
+    const { rm } = await import('node:fs/promises')
+    await rm(rejectedFile)
+    // At the limit it builds.
+    await write('species/alpha/entity.json', { ...alpha, photos: [photo('fish-read'), photo('fish-unread'), ...many.slice(1)] })
+    await loadAll({ root: store, lang: 'vi', publicBuild: true, photoScreen: 'required' })
+  } finally {
+    said.mockRestore()
+  }
+  // After the face step, the cached positive result keeps its photo off both the page and its album.
+  await write('species/alpha/entity.json', { ...alpha, photos: [photo('fish-read'), photo('fish-unread')] })
+  await writeFile(facesFile, JSON.stringify(Object.fromEntries(['fish-read', 'fish-unread', 'plant-unread', 'guide-read', 'guide-unread'].map(n => [`https://media.test/${n}.webp`, n === 'fish-unread' ? 2 : 0]))))
+  expect(await shown(true)).toEqual({ fish: ['fish-read'], album: ['album'], plant: ['plant-unread'], guide: ['guide-read', 'guide-unread'], breed: ['breed'] })
+  // With no record beside the real content, the site's build fails: it can't tell a read photo from one never read.
+  const { rm } = await import('node:fs/promises')
+  await rm(facesFile)
+  await expect(loadAll({ root: store, lang: 'vi', publicBuild: true, photoScreen: 'required' })).rejects.toThrow("the face finder's record is missing")
+})
+
+test("an own photo the face finder has never read waits wherever it shows, whatever its page's translations say: in an album in a language its page has no text in, and its page held back", async () => {
+  const { mkdir } = await import('node:fs/promises')
+  const site = await mkdtemp(join(tmpdir(), 'aq-unread-owner-'))
+  const store = join(site, 'content')
+  await cp(root, store, { recursive: true })
+  const photo = (name: string) => ({ url: `https://media.test/${name}.webp`, width: 960, height: 640, licence: 'CC BY 4.0', author: 'A', sourceUrl: `https://x/${name}` })
+  const write = (file: string, x: unknown) => writeFile(join(store, file), JSON.stringify(x))
+  const alpha = JSON.parse(await readFile(join(store, 'species', 'alpha', 'entity.json'), 'utf8'))
+  const alphaVi = JSON.parse(await readFile(join(store, 'species', 'alpha', 'vi.json'), 'utf8'))
+  // alpha has Vietnamese and Indonesian text. Its album shows a photo each of two other pages' own and one of its own.
+  await write('species/alpha/id.json', { ...alphaVi, slug: 'ikan-alpha' })
+  await mkdir(join(store, 'gallery'))
+  await write('gallery/alpha.json', { id: 'alpha', seen: 3, updatedAt: '2026-11-22', photos: [photo('vi-only'), photo('held'), photo('album')] })
+  // vionly has Vietnamese text only; heldback is held back in Vietnamese, its only language.
+  for (const [id, own, t] of [['vionly', 'vi-only', alphaVi], ['heldback', 'held', { ...alphaVi, held: { checks: ['harm'], at: '2026-11-20' } }]] as const) {
+    await mkdir(join(store, 'species', id), { recursive: true })
+    await write(`species/${id}/entity.json`, { ...alpha, id, scientificName: `Testus ${id}`, photos: [photo(own)] })
+    await write(`species/${id}/vi.json`, { ...t, slug: `ca-${id}` })
+  }
+  const names = ['vi-only', 'held', 'album']
+  await mkdir(join(site, 'engine-state'))
+  await writeFile(join(site, 'engine-state', '_photo-watermarks.json'), JSON.stringify(Object.fromEntries(names.map(n => [`https://media.test/${n}.webp`, { ocr: [] }]))))
+  const facesFile = join(site, 'engine-state', '_photo-faces.json')
+  await writeFile(facesFile, '{}')
+  const short = (u: string) => u.replace('https://media.test/', '').replace('.webp', '')
+  const shown = async (lang: 'vi' | 'id') => {
+    const c = await loadAll({ root: store, lang, publicBuild: true, leaveOutHeld: true })
+    return { album: (c.galleries.alpha ?? []).map(p => short(p.url)), waits: names.filter(n => c.photoWaits!(`https://media.test/${n}.webp`)) }
+  }
+  expect(await shown('id')).toEqual({ album: ['album'], waits: ['vi-only', 'held'] })
+  expect(await shown('vi')).toEqual({ album: ['album'], waits: ['vi-only', 'held'] })
+  // Read: each shows.
+  await writeFile(facesFile, JSON.stringify({ 'https://media.test/vi-only.webp': 0, 'https://media.test/held.webp': 0 }))
+  expect(await shown('id')).toEqual({ album: names, waits: [] })
 })
 
 test('a public build shows no photo the watermark screen still owes a look: it waits, and shows by itself once judged', async () => {

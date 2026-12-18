@@ -37,7 +37,7 @@ struct V2Photo: View {
   @State private var again = 0
 
   /// What this address shows: what was decoded here, or what's in memory at any size, the full photo first, so a page
-  /// zooming out of a card has it in its first frame.
+  /// opened from a card has it in its first frame.
   private var image: UIImage? {
     if let picture, picture.src == src { return picture.image }
     return src.flatMap { PageImages.cached(V2Photo.full($0)) ?? PageImages.cached($0) }
@@ -461,16 +461,18 @@ struct ClearUnderTopBar: ViewModifier {
 }
 
 /// `ClearUnderTopBar` for a screen with iOS's large title: the band comes once the title has gone up into the bar, when the
-/// page's words are under the bar. Before that it would stand over the title (10 Nov). iOS 17 has no edge to replace.
+/// page's words are under the bar. A screen starting inline needs the band as soon as it scrolls. iOS 17 has no edge to replace.
 struct ClearUnderLargeTitle: ViewModifier {
   var ground = Color(.systemBackground)
+  var startsInline = false
   @State private var titleGone = false
   @ScaledMetric(relativeTo: .largeTitle) private var titleHeight: CGFloat = 44
 
   func body(content: Content) -> some View {
     if #available(iOS 18, *) {
+      let scrollBeforeFade: CGFloat = startsInline ? 1 : min(titleHeight, V2Fade.largeTitleAtMost)
       content
-        .onScrollGeometryChange(for: Bool.self) { [titleHeight] in $0.contentOffset.y + $0.contentInsets.top > min(titleHeight, V2Fade.largeTitleAtMost) } action: { _, gone in titleGone = gone }
+        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > scrollBeforeFade } action: { _, gone in titleGone = gone }
         .modifier(ClearUnderTopBar(shown: titleGone, ground: ground))
     } else {
       content

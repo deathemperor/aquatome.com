@@ -27,6 +27,7 @@ final class FakeServer {
   private let slowPost: Bool
   private let slowSession: Bool
   private let sessionFails: Bool
+  private let hasGates: Bool
   private let file = FileManager.default.temporaryDirectory.appendingPathComponent("fake-accounts.json")
   private let slowFishId: Bool
   private let fishIdRefusesSession: Bool
@@ -38,6 +39,7 @@ final class FakeServer {
     slowPost = args.contains("-slow-post")
     slowSession = args.contains("-slow-session")
     sessionFails = args.contains("-session-fails")
+    hasGates = args.contains("-test-gates")
     fake.accountsOn = args.firstIndex(of: "-fake-accounts").map { $0 + 1 < args.count && args[$0 + 1] == "on" } ?? false
     if args.contains("-seed-passkey") { fake.addPasskey(FakePasskeySignIn.credentialId, to: "ui-apple") }
     if let i = args.firstIndex(of: "-fake-owner"), i + 1 < args.count {
@@ -46,6 +48,8 @@ final class FakeServer {
       let vectors = repo.appending(path: "protocols/owner-dashboard-vectors.json")
       guard let v = try? JSON.parse(Data(contentsOf: vectors)) else { fatalError("-fake-owner: can't read \(vectors.path)") }
       fake.owner = FakeOwner(vectors: v, owners: [args[i + 1]])
+      if args.contains("-owner-readers-return-visits") { fake.owner?.includeReadersReturnVisits() }
+      if args.contains("-owner-readers-ranked-neon") { fake.owner?.includeReadersRankedNeon() }
       // The sample's two waiting photos, as the site's checks serve them (apps/site/e2e/dashboard-charts.spec.ts).
       for (id, file) in [("a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d", "koi"), ("b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "halfmoon")] {
         let photo = repo.appending(path: "apps/site/e2e/photos/reader-photo-\(file).webp")
@@ -54,7 +58,11 @@ final class FakeServer {
       }
       fake.owner?.sessionEndsAtNextSection = args.contains("-owner-session-ends")
       fake.owner?.storageDownAtNextSection = args.contains("-owner-storage-down")
-      if let j = args.firstIndex(of: "-owner-overview"), j + 1 < args.count { fake.owner?.overview = args[j + 1] }
+      if let name = ProcessInfo.processInfo.environment["AQ_OWNER_OVERVIEW"] {
+        fake.owner?.overview = name
+      } else if let j = args.firstIndex(of: "-owner-overview"), j + 1 < args.count {
+        fake.owner?.overview = args[j + 1]
+      }
     }
     if let i = args.firstIndex(of: "-fish-id-used"), i + 1 < args.count, let n = Int(args[i + 1]) { fake.fishIdUsedBefore = n }
     if args.contains("-fish-id-busy") { fake.fishIdSiteLeft = 0 }
@@ -81,6 +89,13 @@ final class FakeServer {
   func send(_ r: URLRequest) async throws -> (Data, HTTPURLResponse) {
     // As URLSession: a request from a cancelled task fails.
     if Task.isCancelled { throw URLError(.cancelled) }
+    if hasGates, r.url?.path == "/api/owner/dashboard", TestGate.isOpen("owner-dashboard-offline") {
+      throw URLError(.notConnectedToInternet)
+    }
+    if hasGates, let url = r.url, url.path == "/api/owner/sections/doc-gia",
+       TestGate.isOpen("owner-readers-not-found") {
+      return (Data(#"{"error":"not_found"}"#.utf8), HTTPURLResponse(url: url, statusCode: 404, httpVersion: nil, headerFields: nil)!)
+    }
     if r.httpMethod == "POST", r.url?.path == "/api/fish-id" {
       if slowFishId {
         try await TestGate.wait("fish-id-answer", or: .seconds(40))

@@ -1,5 +1,5 @@
 import { aeSql, COUNTED, EVENTS, eventsSql, READERS_FROM, SINCE_RESET, WHO, WHO_RANK } from './admin/ae'
-import { localDay } from './admin/time'
+import { localDay, mondayOf } from './admin/time'
 import { withoutVi } from './paths'
 
 /**
@@ -40,16 +40,23 @@ const num = (x: number | string) => Number(x) || 0
 export const isReader = (s: Pick<Session, 't' | 'scroll'>) => num(s.scroll) >= 50 || num(s.t) >= 30
 const top = <T>(m: Map<string, T>, by: (x: T) => number, n: number) => [...m].sort((a, b) => by(b[1]) - by(a[1]) || a[0].localeCompare(b[0])).slice(0, n)
 
+const AI_CHAT_HOSTS = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'claude.ai', 'copilot.microsoft.com', 'gemini.google.com']
+const isAiChat = (host: string) => {
+  const h = host.replace(/\.$/, '')
+  return AI_CHAT_HOSTS.some(domain => h === domain || h.endsWith(`.${domain}`))
+}
+
 /** Where a visit came from: a search engine or site by name, "(direct)" without a referrer or from one of our pages ('='). */
 export function sourceOf(host: string): string {
   const h = host.replace(/^www\./, '')
   if (!h || h === '=') return '(direct)'
-  const m = h.match(/(?:^|\.)(google|bing|duckduckgo|yahoo|coccoc|facebook|zalo|youtube|tiktok|reddit|chatgpt|perplexity)\.[a-z.]+$/)
+  if (isAiChat(h)) return 'AI chats'
+  const m = h.match(/(?:^|\.)(google|bing|duckduckgo|yahoo|coccoc|facebook|zalo|youtube|tiktok|reddit)\.[a-z.]+$/)
   return m ? m[1]! : h
 }
 
 /** A search engine's address (www.google.com.vn, the Google app's com.google.android.googlequicksearchbox). Chat assistants are not search. */
-export const isSearch = (host: string) => /(?:^|\.)(?:google|bing|duckduckgo|yahoo|coccoc|yandex|baidu|ecosia|brave|naver)\.[a-z.]+$/.test(host)
+export const isSearch = (host: string) => !isAiChat(host) && /(?:^|\.)(?:google|bing|duckduckgo|yahoo|coccoc|yandex|baidu|ecosia|brave|naver)\.[a-z.]+$/.test(host)
 
 const at = (first: string) => Date.parse(`${first.replace(' ', 'T')}Z`)
 /**
@@ -118,6 +125,8 @@ export function summariseAppReads(rows: AppSession[], storeFrom = APP_STORE_FROM
  * days. A visitor is a browser, not a person: a reader on a phone and a computer is two, and one who cleared their
  * browser's storage starts again.
  */
+type RevisitWeek = { monday: string; visitors: number; returning: number }
+
 export type Revisits = {
   /** Browsers with a code. */
   visitors: number
@@ -129,6 +138,8 @@ export type Revisits = {
   noCode: number
   /** The pages returning visitors first landed on: what brings people back. */
   pages: { path: string; visitors: number }[]
+  /** Browsers seen each week, and those seen that week on a later day than their first in the window. */
+  weekly: RevisitWeek[]
 }
 export function revisitsOf(sessions: Session[], tz = 'UTC'): Revisits | undefined {
   const by = new Map<string, Session[]>()
@@ -142,8 +153,17 @@ export function revisitsOf(sessions: Session[], tz = 'UTC'): Revisits | undefine
   let returning = 0
   const gaps: number[] = []
   const pages = new Map<string, number>()
+  const weekly = new Map<string, RevisitWeek>()
   for (const list of by.values()) {
     const days = [...new Set(list.map(s => localDay(s.first, tz)))].sort()
+    // A browser counts once per week. Any visit after its first day makes it a return that week.
+    const weeks = new Map(days.map((day, i) => [mondayOf(day), i > 0] as const))
+    for (const [monday, returned] of weeks) {
+      const week = weekly.get(monday) ?? { monday, visitors: 0, returning: 0 }
+      week.visitors++
+      if (returned) week.returning++
+      weekly.set(monday, week)
+    }
     if (days.length < 2) continue
     returning++
     gaps.push(Math.round((Date.parse(days[1]!) - Date.parse(days[0]!)) / 86_400_000))
@@ -154,6 +174,7 @@ export function revisitsOf(sessions: Session[], tz = 'UTC'): Revisits | undefine
   return {
     visitors: by.size, returning, gapDays: gaps.length ? gaps[Math.floor((gaps.length - 1) / 2)]! : null,
     noCode: sessions.filter(s => !s.u).length, pages: top(pages, x => x, 10).map(([path, visitors]) => ({ path, visitors })),
+    weekly: [...weekly.values()].sort((a, b) => b.monday.localeCompare(a.monday)),
   }
 }
 

@@ -3,6 +3,9 @@
     "Headstander": "written twice: \"Ikan headstander\", 2026-11-05",
     "Marbled headstander": "its name, 2026-11-05"
   },
+  "id/acanthicus-hystrix": {
+    "Acanthicus hystrix": "its scientific name, 2026-11-22"
+  },
   "id/acanthocobitis-zonalternans": {
     "Acanthocobitis zonalternans": "its scientific name, 2026-11-04"
   },
@@ -23,6 +26,9 @@
   },
   "id/acestrorhynchus-microlepis": {
     "Acestrorhynchus microlepis": "its scientific name, 2026-11-05"
+  },
+  "id/acestrorhynchus-minimus": {
+    "Acestrorhynchus minimus": "its scientific name, 2026-11-22"
   },
   "id/acheilognathus-macropterus": {
     "Acheilognathus macropterus": "its scientific name, 2026-11-05"
@@ -80,6 +86,9 @@
   },
   "id/alestopetersius-hilgendorfi": {
     "Alestopetersius hilgendorfi": "its scientific name, 2026-11-06"
+  },
+  "id/alestopetersius-leopoldianus": {
+    "Alestopetersius leopoldianus": "its scientific name, 2026-11-23"
   },
   "id/alestopetersius-nigropterus": {
     "Alestopetersius nigropterus": "its scientific name, 2026-11-06"
@@ -277,6 +286,9 @@
   },
   "id/aspidoras-pauciradiatus": {
     "Aspidoras pauciradiatus": "its scientific name, 2026-11-06"
+  },
+  "id/asterophysus-batrachus": {
+    "Asterophysus batrachus": "its scientific name, 2026-11-23"
   },
   "id/astroblepus-bellezaensis": {
     "Astroblepus bellezaensis": "its scientific name, 2026-11-22"
@@ -629,6 +641,9 @@
   },
   "id/copella-arnoldi": {
     "Copella arnoldi": "its scientific name, 2026-11-10"
+  },
+  "id/copella-meinkeni": {
+    "Copella meinkeni": "its scientific name, 2026-11-23"
   },
   "id/copella-nattereri": {
     "Copella nattereri": "its scientific name, 2026-11-10"
@@ -994,7 +1009,8 @@
     "Lepidocephalichthys furcatus": "its scientific name, 2026-11-04"
   },
   "id/lepidocephalichthys-hasselti": {
-    "Lepidocephalichthys hasselti": "its scientific name, 2026-11-04"
+    "Lepidocephalichthys hasselti": "its scientific name, 2026-11-04",
+    "Hasselt loach": "written twice: \"Hasselt's loach\", 2026-12-18"
   },
   "id/luciocephalus-aura": {
     "Luciocephalus aura": "its scientific name, 2026-11-09"
@@ -1553,6 +1569,9 @@
   "ms/apteronotus-albifrons": {
     "Ikan black ghost": "its name, 2026-11-21"
   },
+  "ms/arius-maculatus": {
+    "Duri": "written twice: \"Ikan duri\", 2026-11-23"
+  },
   "ms/astronotus-ocellatus": {
     "Ikan Oscar": "its name, 2026-11-06",
     "Oscar": "its name, 2026-11-10"
@@ -1701,6 +1720,10 @@
   "th/acestrorhynchus-heterolepis": {
     "บาราคูด้าน้ำจืด": "its name, 2026-11-19"
   },
+  "th/acestrorhynchus-minimus": {
+    "บาราคูด้าเตตร้า": "its name, 2026-11-22",
+    "Acestrorhynchus minimus": "its scientific name, 2026-11-22"
+  },
   "th/acheilognathus-tonkinensis": {
     "เรนโบว์ บิทเทอร์ลิ่ง": "its name, 2026-11-05"
   },
@@ -1751,6 +1774,9 @@
   },
   "th/akysis-vespertinus": {
     "Akysis vespertinus": "its scientific name, 2026-11-05"
+  },
+  "th/alestopetersius-leopoldianus": {
+    "Alestopetersius leopoldianus": "its scientific name, 2026-11-23"
   },
   "th/alestopetersius-nigropterus": {
     "Alestopetersius nigropterus": "its scientific name, 2026-11-06"
@@ -2795,6 +2821,9 @@
   "th/corydoras-delphax": {
     "Corydoras delphax": "its scientific name, 2026-11-10"
   },
+  "th/corydoras-desana": {
+    "Corydoras desana": "its scientific name, 2026-11-23"
+  },
   "th/corydoras-diphyes": {
     "Corydoras diphyes": "its scientific name, 2026-11-10",
     "ปลาแพะไดไฟส์": "its name, 2026-11-16"
@@ -3321,6 +3350,11 @@
   "th/lentipes-ikeae": {
     "Lentipes ikeae": "its scientific name, 2026-11-04"
   },
+  "th/lepidocephalichthys-hasselti": {
+    "ปลาอีด": "a species' name: species/Lepidocephalichthys sp. 'LE1' (no page), 2026-12-18",
+    "Spiny loach": "a species' name: species/Lepidocephalichthys sp. 'LE1' (no page), 2026-12-18",
+    "ปลารากกล้วยเล็ก": "a species' name: species/Lepidocephalichthys sp. 'LE1' (no page), 2026-12-18"
+  },
   "th/macrotocinclus-affinis": {
     "ออตโต้": "its name, 2026-11-14"
   },
@@ -3419,7 +3453,8 @@
     "คาร์ดินัลเตตร้า": "its name, 2026-11-09"
   },
   "th/paracheirodon-innesi": {
-    "นีออน": "its name, 2026-11-04"
+    "นีออน": "its name, 2026-11-04",
+    "นีออนเตตร้า": "written twice: \"ปลานีออนเตตร้า\", 2026-11-23"
   },
   "th/paracheirodon-simulans": {
     "นีออนเขียว": "written twice: \"ปลานีออนเขียว\", 2026-11-04"
@@ -4021,7 +4056,8 @@
     "cá mắt ngọc": "written twice: \"Cá mắt ngọc\", 2026-11-04"
   },
   "vi/breeds/crystal-red-shrimp": {
-    "Tép ong đỏ (CRS)": "written twice: \"Tép ong đỏ / CRS\", 2026-11-04"
+    "Tép ong đỏ (CRS)": "written twice: \"Tép ong đỏ / CRS\", 2026-11-04",
+    "Red bee shrimp": "a species' name: species/caridina-cantonensis, 2026-11-22"
   },
   "vi/breeds/halfmoon-betta": {
     "Cá xiêm": "a species' name: species/betta-splendens, 2026-11-04",
@@ -4164,6 +4200,10 @@
     "Cá chuột ba sọc": "a species' name: species/corydoras-trilineatus, 2026-11-13",
     "Three-lined Cory": "a species' name: species/corydoras-trilineatus, 2026-11-13"
   },
+  "vi/corydoras-kanei": {
+    "Cá chuột cổ vàng": "a species' name: species/Corydoras cf. kanei, 'C142' (no page), 2026-12-18",
+    "Golden neck cory": "a species' name: species/Corydoras cf. kanei, 'C142' (no page), 2026-12-18"
+  },
   "vi/corydoras-panda": {
     "Corydoras panda": "its scientific name, 2026-11-04",
     "Panda Cory": "written twice: \"Panda cory\", 2026-11-04",
@@ -4213,7 +4253,9 @@
     "Cá penguin flying fox": "written twice: \"Penguin flying fox\", 2026-11-04"
   },
   "vi/ctenopoma-kingsleyae": {
-    "Cá ctenopoma kingsleyae": "its scientific name, 2026-11-04"
+    "Cá ctenopoma kingsleyae": "its scientific name, 2026-11-04",
+    "Cá Ctenopoma xám": "a species' name: species/Ctenopoma breviventrale, 'Grey Ocellatum' (no page), 2026-12-18",
+    "Grey Ocellatum": "a species' name: species/Ctenopoma breviventrale, 'Grey Ocellatum' (no page), 2026-12-18"
   },
   "vi/cyphotilapia-frontosa": {
     "Frontosa": "its name, 2026-11-04",
@@ -4376,6 +4418,9 @@
   "vi/hemiancistrus-subviridis": {
     "Green Phantom Plec": "written twice: \"Green phantom plec\", 2026-11-04"
   },
+  "vi/hemichromis-bimaculatus": {
+    "Red cichlid": "a species' name: species/Hemichromis cf. cristatus 'Benue' (no page), 2026-12-18"
+  },
   "vi/hemigrammus-bleheri": {
     "Cá mũi đỏ Platinum": "a variety's name, 2026-11-04",
     "Platinum rummynose tetra": "a variety's name, 2026-11-04"
@@ -4386,6 +4431,10 @@
   "vi/hemigrammus-hyanuary": {
     "Cá neon Costello": "written twice: \"Neon Costello\", 2026-11-04",
     "Cá Hemigrammus hyanuary": "its scientific name, 2026-11-04"
+  },
+  "vi/herichthys-cyanoguttatus": {
+    "Cá ngọc trai": "a species' name: species/herichthys-carpintis, 2026-12-18",
+    "Pearl cichlid": "a species' name: species/herichthys-carpintis, 2026-12-18"
   },
   "vi/heros-severus": {
     "Cichlid mắt đốm": "its name, 2026-11-04",
@@ -4500,6 +4549,11 @@
   "vi/laubuka-dadiburjori": {
     "Cá laubuka dadiburjori": "its scientific name, 2026-11-04"
   },
+  "vi/lepidocephalichthys-hasselti": {
+    "Cá chạch lợn Việt Nam": "a species' name: species/Lepidocephalichthys sp. 'LE1' (no page), 2026-12-18",
+    "Cá chạch mặt lợn vân cẩm thạch Việt Nam": "a species' name: species/Lepidocephalichthys sp. 'LE1' (no page), 2026-12-18",
+    "Vietnamese Marbled Hog-faced Loach": "a species' name: species/Lepidocephalichthys sp. 'LE1' (no page), 2026-12-18"
+  },
   "vi/leporacanthicus-joselimai": {
     "L264": "written twice: \"Cá L264\", 2026-11-04",
     "L263": "written twice: \"Cá L263\", 2026-11-04"
@@ -4556,7 +4610,12 @@
     "Kubotai Rasbora": "written twice: \"Kubotai rasbora\", 2026-11-04"
   },
   "vi/microrasbora-rubescens": {
-    "Red Dwarf 'Rasbora'": "written twice: \"Red dwarf rasbora\", 2026-11-04"
+    "Red Dwarf 'Rasbora'": "written twice: \"Red dwarf rasbora\", 2026-11-04",
+    "Cá rasbora lửa đỏ": "a species' name: species/Microrasbora cf. rubescens (no page), 2026-12-18",
+    "Cá rasbora cardinal châu Á": "a species' name: species/Microrasbora cf. rubescens (no page), 2026-12-18",
+    "Cá rasbora đỏ lửa": "a species' name: species/Microrasbora cf. rubescens (no page), 2026-12-18",
+    "Flame Red 'Rasbora'": "a species' name: species/Microrasbora cf. rubescens (no page), 2026-12-18",
+    "Asian Cardinal Rasbora": "a species' name: species/Microrasbora cf. rubescens (no page), 2026-12-18"
   },
   "vi/mikrogeophagus-ramirezi": {
     "Ram": "written twice: \"Cá ram\", 2026-11-04"
@@ -4780,6 +4839,11 @@
     "Cá tứ vân albino": "a variety's name, 2026-11-04",
     "Tiger Barb": "written twice: \"Tiger barb\", 2026-11-04"
   },
+  "vi/puntius-puntio": {
+    "Cá barb môi son": "a species' name: species/pethia-erythromycter, 2026-12-18",
+    "Cá barb ria mép đỏ": "a species' name: species/pethia-erythromycter, 2026-12-18",
+    "Lipstick barb": "a species' name: species/pethia-erythromycter, 2026-12-18"
+  },
   "vi/puntius-titteya": {
     "Cá Cherry barb Super Red": "a variety's name, 2026-11-04",
     "Super Red Cherry barb": "a variety's name, 2026-11-04",
@@ -4848,6 +4912,15 @@
   },
   "vi/scatophagus-argus": {
     "Scat": "written twice: \"Cá scat\", 2026-11-04"
+  },
+  "vi/schistura-balteata": {
+    "Cá sumo II": "a species' name: species/Schistura cf. balteata, 'Sumo Loach II' (no page), 2026-12-18",
+    "Sumo Loach II": "a species' name: species/Schistura cf. balteata, 'Sumo Loach II' (no page), 2026-12-18",
+    "Cá chạch sumo II": "a species' name: species/Schistura cf. balteata, 'Sumo Loach II' (no page), 2026-12-18",
+    "Cá chạch ba vạch": "a species' name: species/Schistura cf. balteata, 'Sumo Loach II' (no page), 2026-12-18",
+    "Cá chạch mập": "a species' name: species/Schistura cf. balteata, 'Sumo Loach II' (no page), 2026-12-18",
+    "Tri-band sumo loach": "a species' name: species/Schistura cf. balteata, 'Sumo Loach II' (no page), 2026-12-18",
+    "Chubby loach": "a species' name: species/Schistura cf. balteata, 'Sumo Loach II' (no page), 2026-12-18"
   },
   "vi/schistura-denisoni": {
     "Schistura denisoni": "its scientific name, 2026-11-04"

@@ -612,7 +612,7 @@
       "key": "quickFacts",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/wallago-attu",
-      "html": "<ul><li>Difficulty: Difficult. Rated difficult because it needs a tank at least 2 m long.</li></ul>"
+      "html": "<ul><li>Difficulty: Difficult.</li></ul>"
     },
     {
       "key": "quickFacts",
@@ -648,7 +648,8 @@
       "key": "aquariumSize",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/wallago-attu",
-      "html": "<p>Standard length: 240 cm SL. Aquarium base: 360 × 120 cm. Volume: ~5184 litres.</p><p>An adult fish would require a truly enormous aquarium or better still, pond. Minimum size would be something in the region of 360 × 120 × 120 cm - ~5184 litres. Even this may not be large enough for an old fish.</p>"
+      "html": "<p>Standard length: 240 cm SL. Aquarium base: 360 × 120 cm. Volume: ~5184 litres.</p><p>An adult fish would require a truly enormous aquarium or better still, pond. One source gives something in the region of 360 × 120 × 120 cm (~5184 litres) for this fish, which reaches 240 cm. Even this may not be large enough for an old fish.</p>",
+      "fixed": true
     },
     {
       "key": "maintenance",

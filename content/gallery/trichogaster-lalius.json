@@ -364,9 +364,74 @@
       "caption": "Cá sặc gấm màu cam đỏ trong bể nuôi chung",
       "best": false,
       "kind": "form"
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/341628000.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/341628000-480.webp",
+      "width": 1024,
+      "height": 712,
+      "licence": "CC BY-NC",
+      "author": "Rahul kumar",
+      "sourceUrl": "https://www.inaturalist.org/photos/341628000",
+      "caption": "Cá sặc gấm đực màu cam xanh bơi trong bể kính",
+      "best": true,
+      "kind": "male",
+      "setup": false
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/333186032.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/333186032-480.webp",
+      "width": 1024,
+      "height": 1024,
+      "licence": "CC BY-NC",
+      "author": "ARNAB KUMAR SAMANTA",
+      "sourceUrl": "https://www.inaturalist.org/photos/333186032",
+      "caption": "Cá sặc gấm cái thân bạc trong hộp nhựa",
+      "best": true,
+      "kind": "female",
+      "setup": true
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/151970950.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/151970950-480.webp",
+      "width": 1024,
+      "height": 768,
+      "licence": "CC BY-NC",
+      "author": "szeszeliu",
+      "sourceUrl": "https://www.inaturalist.org/photos/151970950",
+      "caption": "Cá sặc gấm đực màu đỏ cam ở môi trường tự nhiên",
+      "best": true,
+      "kind": "habitat",
+      "setup": false
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/341628021.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/341628021-480.webp",
+      "width": 804,
+      "height": 1024,
+      "licence": "CC BY-NC",
+      "author": "Rahul kumar",
+      "sourceUrl": "https://www.inaturalist.org/photos/341628021",
+      "caption": "Cá sặc gấm đực màu xanh lam cam giữa cây thủy sinh",
+      "best": true,
+      "kind": "male",
+      "setup": false
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/333185528.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/333185528-480.webp",
+      "width": 1024,
+      "height": 768,
+      "licence": "CC BY-NC",
+      "author": "ARNAB KUMAR SAMANTA",
+      "sourceUrl": "https://www.inaturalist.org/photos/333185528",
+      "caption": "Cá sặc gấm cái màu bạc nhạt trong hộp nhựa trong",
+      "best": false,
+      "kind": "female",
+      "setup": true
     }
   ],
-  "seen": 73,
-  "updatedAt": "2026-11-08",
-  "builtAt": "2026-11-08"
+  "seen": 121,
+  "updatedAt": "2026-11-23",
+  "builtAt": "2026-11-23"
 }

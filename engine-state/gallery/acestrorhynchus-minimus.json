@@ -1,7 +1,8 @@
 {
  "queue": [],
  "judged": [
-  "File:Acestrorhynchus minimus.jpg"
+  "File:Acestrorhynchus minimus.jpg",
+  "flickr:5807039790"
  ],
  "hashes": {
   "https://media.aquatome.com/glaser/b45e10fbff43d47b.webp": "48420d03a0a41f5e",
@@ -25,5 +26,9 @@
  "inatNc": {
   "after": 0,
   "done": true
- }
+ },
+ "openverse": {
+  "next": null
+ },
+ "exhausted": "2026-11-24"
 }

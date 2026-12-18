@@ -1,4 +1,5 @@
 import { FIRST_GUIDES, type Content, type GuideEntity, type Localized } from '@aq/schema'
+import { parse } from 'node-html-parser'
 import { expect, test } from 'vitest'
 import { appGuideImage, appIndex } from '../src/lib/app-index'
 import { guideDoc, listedPaths } from '../src/lib/app-page'
@@ -6,7 +7,19 @@ import { getContent } from '../src/lib/content'
 import { coverStyle } from '../src/lib/cover-style'
 import { guideParts } from '../src/lib/guide-page'
 import { leadGuides } from '../src/lib/home'
-import { guideImage } from '../src/lib/mentions'
+import { borrowedGuidePhotoName, guideImage } from '../src/lib/mentions'
+
+test("the video's web poster uses the guide cover and keeps its section's play-from-here control", async () => {
+  const c = await getContent('vi')
+  const guide = c.guides.find(g => g.video?.youtubeId === 'vl1Lx9iWDYU')!
+  const parts = guideParts('vi', c, guide, { showVideoCover: true })
+  expect(parts.poster?.url).toBe('https://media.aquatome.com/video/vl1Lx9iWDYU/at95-hd.webp')
+  expect(parts.poster?.url).toBe(appGuideImage(c, guide)?.url)
+  const button = parse(parts.prose).querySelector('button.moment[data-t="95"]')
+  expect(button?.getAttribute('data-vp-for')).toBe(guide.video!.youtubeId)
+  expect(button?.querySelector('img')).toBeNull()
+  expect(parse(guideParts('vi', c, guide).prose).querySelector('button.moment[data-t="95"] img')).not.toBeNull()
+})
 
 // The Design Lead's board, 15 Nov 2026: a guide with no picture draws a cover whose rings and tone come from its address,
 // so no two in a list are alike, and the browser's card (scripts/guide-card.ts) draws the one the server does.
@@ -92,3 +105,15 @@ test("the app's copy of a guide page reads next only guides with a picture, unde
   expect(has(nextReads(bare, one), 'phan-hai')).toBe(false)
   expect(nextReads(bare, one)?.title ?? 'Bài tiếp theo').toBe('Bài tiếp theo')
 }, 120_000)
+
+test('a guide lead borrowed from a fish page names that fish for screen readers', async () => {
+  const c = await getContent('vi')
+  const source = c.guides.find(x => !x.video)!
+  const fish = c.species.find(s => s.id === 'paracheirodon-axelrodi')!
+  const g = { ...source, id: 'test-seo-borrowed-lead', photos: [], t: { ...source.t, name: `Cách nuôi ${fish.t.name}` } }
+  const lead = guideImage(c, g)
+  expect(lead).toBe(fish.photos[0])
+  expect(borrowedGuidePhotoName(c, g, lead!)).toBe(fish.t.name)
+  const own = { ...g, photos: [{ ...lead!, caption: 'Source caption' }] }
+  expect(borrowedGuidePhotoName(c, own, guideImage(c, own)!)).toBeUndefined()
+})

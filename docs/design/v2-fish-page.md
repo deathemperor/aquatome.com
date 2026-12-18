@@ -1,7 +1,7 @@
 # v2's fish page (iOS)
 
 The owner chose this on 2026-11-09, from the four screens below. The v2 Lab builds it in the whole-page PR (#921), with
-the iOS content lead's photo grid (#760, [photo-grid.md](photo-grid.md)). The chat entry comes with the chat
+the iOS content lead's photo grid (#760, [photo-grid.md](photo-grid.md)). For videos in the fish's photo strip, album grid, and gallery viewer, see [album-videos.md](album-videos.md). The chat entry comes with the chat
 ([chat.md](chat.md)). Before the owner gets a build, the design lead records the betta's page and sets the recording
 beside these four screens.
 

@@ -1039,6 +1039,12 @@
   "n": 1,
   "rule": 3
  },
+ "vi/species/acanthopsoides-robertsi": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "881b4eeabbab4d0f",
+  "n": 2,
+  "rule": 3
+ },
  "vi/species/acantopsis-rungthipae": {
   "at": "2026-11-18T06:21:24.479Z",
   "hash": "e4378a18f5955c63",
@@ -1099,6 +1105,12 @@
   "n": 1,
   "rule": 3
  },
+ "vi/species/aequidens-superomaculatum": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "eede5138e256759e",
+  "n": 2,
+  "rule": 3
+ },
  "vi/species/ageneiosus-magoi": {
   "at": "2026-11-20T12:09:57.448Z",
   "hash": "240ee330526ebb74",
@@ -1150,6 +1162,12 @@
  "vi/species/ameiurus-brunneus": {
   "at": "2026-11-20T17:57:15.353Z",
   "hash": "ed46e00df176ca96",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/ameiurus-melas": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "6486772ffaa95c40",
   "n": 1,
   "rule": 3
  },
@@ -1321,6 +1339,12 @@
   "n": 1,
   "rule": 3
  },
+ "vi/species/apistogramma-barlowi": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "3331ca793cfdef17",
+  "n": 1,
+  "rule": 3
+ },
  "vi/species/apistogramma-bitaeniata": {
   "at": "2026-11-21T01:37:28.696Z",
   "hash": "7f006629ef59dbfa",
@@ -1396,6 +1420,12 @@
  "vi/species/apistogramma-velifera": {
   "at": "2026-11-16T17:49:54.187Z",
   "hash": "bcceb7193ed9b0f7",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/apricaphanius-saourensis": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "42c52d2a3ea37d1f",
   "n": 1,
   "rule": 3
  },
@@ -1498,6 +1528,12 @@
  "vi/species/auchenipterichthys-punctatus": {
   "at": "2026-11-21T13:30:24.305Z",
   "hash": "78b0a3000a8dd7ec",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/auchenipterichthys-thoracatus": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "5268158e06fd4083",
   "n": 1,
   "rule": 3
  },
@@ -1682,21 +1718,21 @@
   "rule": 3
  },
  "vi/species/betta-imbellis": {
-  "at": "2026-11-22T00:50:27.789Z",
-  "hash": "cd39136cc7e6abeb",
-  "n": 1,
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "b865d5b116f069d7",
+  "n": 2,
   "rule": 3
  },
  "vi/species/betta-kuehnei": {
-  "at": "2026-11-22T00:50:27.789Z",
-  "hash": "6a1fbf7e0efbb2b7",
-  "n": 1,
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "2fcefed8fa74699e",
+  "n": 2,
   "rule": 3
  },
  "vi/species/betta-macrostoma": {
-  "at": "2026-11-22T00:50:27.789Z",
-  "hash": "8f3cd2dede989fe3",
-  "n": 1,
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "71ecd6fa9baf9096",
+  "n": 2,
   "rule": 3
  },
  "vi/species/betta-mahachaiensis": {
@@ -1712,33 +1748,33 @@
   "rule": 3
  },
  "vi/species/betta-ocellata": {
-  "at": "2026-11-22T00:50:27.789Z",
-  "hash": "031adf5e55878218",
-  "n": 1,
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "9a676d059ef45853",
+  "n": 2,
   "rule": 3
  },
  "vi/species/betta-pallida": {
-  "at": "2026-11-22T00:50:27.789Z",
-  "hash": "e0b305a49708df29",
-  "n": 1,
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "7894b820167414dc",
+  "n": 2,
   "rule": 3
  },
  "vi/species/betta-pallifina": {
-  "at": "2026-11-22T00:50:27.789Z",
-  "hash": "9e0a7a8550c286d9",
-  "n": 1,
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "b7414a8cc3b6eab5",
+  "n": 2,
   "rule": 3
  },
  "vi/species/betta-pardalotos": {
-  "at": "2026-11-22T00:50:27.789Z",
-  "hash": "05ed111eaf36130a",
-  "n": 1,
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "8156af9f924519a8",
+  "n": 2,
   "rule": 3
  },
  "vi/species/betta-patoti": {
-  "at": "2026-11-22T00:50:27.789Z",
-  "hash": "ea27cf2030d93836",
-  "n": 1,
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "553c68c5b38d1271",
+  "n": 2,
   "rule": 3
  },
  "vi/species/betta-picta": {
@@ -1754,9 +1790,9 @@
   "rule": 3
  },
  "vi/species/betta-pulchra": {
-  "at": "2026-11-22T00:50:27.789Z",
-  "hash": "726edfdbd590a99d",
-  "n": 1,
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "4d143a4880ffa892",
+  "n": 2,
   "rule": 3
  },
  "vi/species/betta-raja": {
@@ -1768,6 +1804,42 @@
  "vi/species/betta-renata": {
   "at": "2026-11-22T00:50:27.789Z",
   "hash": "1286e1663db237c4",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/betta-rutilans": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "fdf97b4689e830dc",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/betta-siamorientalis": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "afa67e6b3ecdaf5f",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/betta-spilotogena": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "77924dc38a9ee91b",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/betta-stigmosa": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "34e57ca7b28dac18",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/betta-stiktos": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "fbe4d1479701b909",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/betta-taeniata": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "6700af6a8ffc7f32",
   "n": 1,
   "rule": 3
  },
@@ -1870,6 +1942,12 @@
  "vi/species/chelonodon-patoca": {
   "at": "2026-11-18T01:14:31.664Z",
   "hash": "5b8eaa9ff95c2a9e",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/chelonodontops-bengalensis": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "397d9d06fc0511a1",
   "n": 1,
   "rule": 3
  },
@@ -2092,6 +2170,12 @@
   "n": 1,
   "rule": 3
  },
+ "vi/species/gasterosteus-aculeatus": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "a67504f1ea4d95f3",
+  "n": 2,
+  "rule": 3
+ },
  "vi/species/gelasimus-vocans": {
   "at": "2026-11-15T00:39:00.140Z",
   "hash": "0ec8cc54008e7b25",
@@ -2170,6 +2254,18 @@
   "n": 1,
   "rule": 3
  },
+ "vi/species/hymenochirus-curtipes": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "e490d2d6c7a1c020",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/hyphessobrycon-amandae": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "bb06373aedbf2aa1",
+  "n": 1,
+  "rule": 3
+ },
  "vi/species/hyphessobrycon-elachys": {
   "at": "2026-11-19T19:05:28.486Z",
   "hash": "a4c1c294d85c1542",
@@ -2188,9 +2284,21 @@
   "n": 2,
   "rule": 3
  },
+ "vi/species/hyphessobrycon-moniliger": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "62e31fa19d6734d7",
+  "n": 1,
+  "rule": 3
+ },
  "vi/species/hyphessobrycon-pando": {
   "at": "2026-11-16T17:49:54.187Z",
   "hash": "a8e820b89a6d89bd",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/hyphessobrycon-procyon": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "3ce39929ac7c0d0c",
   "n": 1,
   "rule": 3
  },
@@ -2215,6 +2323,12 @@
  "vi/species/ichthyborus-ornatus": {
   "at": "2026-11-16T17:49:54.187Z",
   "hash": "6a1f279ffb81f312",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/iguanodectes-purusii": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "daeeb9f71456680a",
   "n": 1,
   "rule": 3
  },
@@ -2326,6 +2440,12 @@
   "n": 2,
   "rule": 3
  },
+ "vi/species/loricaria-lata": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "641822688c854943",
+  "n": 1,
+  "rule": 3
+ },
  "vi/species/loricaria-lentiginosa": {
   "at": "2026-11-17T00:32:51.111Z",
   "hash": "9e92addf9f99a3d3",
@@ -2356,6 +2476,12 @@
   "n": 1,
   "rule": 3
  },
+ "vi/species/macrobrachium-lanchesteri": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "1398d40ef9ffbccd",
+  "n": 1,
+  "rule": 3
+ },
  "vi/species/manarma-moeschii": {
   "at": "2026-11-17T12:01:21.731Z",
   "hash": "2ee91edd070b18d0",
@@ -2373,6 +2499,12 @@
   "at": "2026-11-18T12:43:15.401Z",
   "hash": "ac759c6c16ea2d70",
   "n": 2,
+  "rule": 3
+ },
+ "vi/species/mayaheros-beani": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "6a0e7a148b4f0fa4",
+  "n": 1,
   "rule": 3
  },
  "vi/species/megalops-atlanticus": {
@@ -2471,6 +2603,12 @@
   "n": 1,
   "rule": 3
  },
+ "vi/species/moenkhausia-rubra": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "32a2075866384695",
+  "n": 1,
+  "rule": 3
+ },
  "vi/species/moenkhausia-sanctaefilomenae": {
   "at": "2026-11-20T12:09:57.448Z",
   "hash": "2df2d07cd4ff76c3",
@@ -2498,6 +2636,12 @@
  "vi/species/monostichodus-mesmaekersi": {
   "at": "2026-11-18T06:21:24.479Z",
   "hash": "d36adc9442462ee1",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/mylesinus-paucisquamatus": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "fc42358dbb6e398c",
   "n": 1,
   "rule": 3
  },
@@ -2657,6 +2801,12 @@
   "n": 1,
   "rule": 3
  },
+ "vi/species/paracheirodon-innesi": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "da16389b74e8a52f",
+  "n": 1,
+  "rule": 3
+ },
  "vi/species/paracheirodon-simulans": {
   "at": "2026-11-20T07:28:14.872Z",
   "hash": "b80d2d77b4a9654f",
@@ -2723,6 +2873,18 @@
   "n": 1,
   "rule": 3
  },
+ "vi/species/phallichthys-quadripunctatus": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "8254ae3b872157ad",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/phenacogrammus-taeniatus": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "afcec29e16080740",
+  "n": 1,
+  "rule": 3
+ },
  "vi/species/phoxinus-phoxinus": {
   "at": "2026-11-18T06:21:24.479Z",
   "hash": "46f79290c2b23ead",
@@ -2771,10 +2933,22 @@
   "n": 2,
   "rule": 3
  },
+ "vi/species/platysilurus-mucosus": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "3e550d325501ae50",
+  "n": 1,
+  "rule": 3
+ },
  "vi/species/poecilia-caucana": {
   "at": "2026-11-17T05:36:30.195Z",
   "hash": "b3ce9628dbfca87b",
   "n": 1,
+  "rule": 3
+ },
+ "vi/species/poecilia-reticulata": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "bbbab35c27ae30e2",
+  "n": 2,
   "rule": 3
  },
  "vi/species/pomacea-bridgesii": {
@@ -2895,6 +3069,12 @@
  "vi/species/rhamphichthys-rostratus": {
   "at": "2026-11-21T13:30:24.305Z",
   "hash": "32f271c3daeed263",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/rhinelepis-strigosa": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "8b4a2aed131893a7",
   "n": 1,
   "rule": 3
  },
@@ -3174,6 +3354,12 @@
   "n": 1,
   "rule": 3
  },
+ "vi/species/wertheimeria-maculata": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "e748c0a25efc1a9d",
+  "n": 1,
+  "rule": 3
+ },
  "vi/species/xenopus-laevis": {
   "at": "2026-11-17T00:32:51.111Z",
   "hash": "7299c5c684ee0a4f",
@@ -3184,6 +3370,24 @@
   "at": "2026-11-17T00:32:51.111Z",
   "hash": "301899590fd14ba8",
   "n": 2,
+  "rule": 3
+ },
+ "vi/species/xenopus-tropicalis": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "d95f1229c51a6dd3",
+  "n": 2,
+  "rule": 3
+ },
+ "vi/species/xenotoca-doadrioi": {
+  "at": "2026-11-23T02:07:19.376Z",
+  "hash": "77c087a59464cbea",
+  "n": 1,
+  "rule": 3
+ },
+ "vi/species/xiphophorus-nezahualcoyotl": {
+  "at": "2026-11-22T13:06:07.755Z",
+  "hash": "e5a5d3b562bf0648",
+  "n": 1,
   "rule": 3
  },
  "vi/species/xiphophorus-variatus": {

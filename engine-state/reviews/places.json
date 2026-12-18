@@ -9,6 +9,20 @@
       "kept": true
     }
   ],
+  "id/places/abanga-river": [
+    {
+      "at": "2026-11-23T01:04:20Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [
+        "Abanga"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/abuna": [
     {
       "at": "2026-11-06T12:35:46Z",
@@ -2400,6 +2414,18 @@
       "kept": true
     }
   ],
+  "id/places/canhotinho": [
+    {
+      "at": "2026-11-22T12:19:40Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.3,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/canhotinho-river": [
     {
       "at": "2026-11-17T04:48:41Z",
@@ -2421,6 +2447,20 @@
       "score": 0.3,
       "notes": [
         "sông Cape Fear (Vietnamese)"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/cape-ngombo": [
+    {
+      "at": "2026-11-22T12:19:40Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.3,
+      "notes": [
+        "mũi Ngombo → source is Vietnamese; Indonesian is Tanjung Ngombo"
       ],
       "attempt": "first",
       "kept": true
@@ -3770,6 +3810,20 @@
       "kept": true
     }
   ],
+  "id/places/dagua-river": [
+    {
+      "at": "2026-11-23T01:04:20Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [
+        "Dagua"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/daly": [
     {
       "at": "2026-11-08T05:19:46Z",
@@ -4372,6 +4426,18 @@
       "kept": true
     }
   ],
+  "id/places/ewaso-nyiro": [
+    {
+      "at": "2026-11-23T01:04:20Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/fergana-mountain-range": [
     {
       "at": "2026-11-08T12:08:48Z",
@@ -4602,6 +4668,20 @@
       "model": "sonnet",
       "score": 0.3,
       "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/gambia-river": [
+    {
+      "at": "2026-11-23T01:04:20Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [
+        "Gambia"
+      ],
       "attempt": "first",
       "kept": true
     }
@@ -5238,6 +5318,18 @@
       "kept": true
     }
   ],
+  "id/places/hawaiian-islands": [
+    {
+      "at": "2026-11-23T01:04:20Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/he-jiang": [
     {
       "at": "2026-11-08T08:48:27Z",
@@ -5303,6 +5395,18 @@
       "at": "2026-11-11T01:41:42Z",
       "model": "sonnet",
       "score": 0.2,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/hong-kong-island": [
+    {
+      "at": "2026-11-23T01:04:20Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -6210,12 +6314,54 @@
       "kept": true
     }
   ],
+  "id/places/juba-river": [
+    {
+      "at": "2026-11-23T01:04:20Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [
+        "Juba"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/jumna": [
     {
       "at": "2026-11-08T05:20:20Z",
       "model": "sonnet",
       "score": 0.3,
       "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/jurua-river": [
+    {
+      "at": "2026-11-23T01:04:20Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [
+        "Juruá"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/jutai-river": [
+    {
+      "at": "2026-11-23T01:04:20Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [
+        "Jutaí"
+      ],
       "attempt": "first",
       "kept": true
     }
@@ -6283,6 +6429,18 @@
       "score": 0.4,
       "notes": [],
       "attempt": "recheck",
+      "kept": true
+    }
+  ],
+  "id/places/kagoshima-prefecture": [
+    {
+      "at": "2026-11-23T01:04:20Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [],
+      "attempt": "first",
       "kept": true
     }
   ],
@@ -7296,6 +7454,18 @@
       "kept": true
     }
   ],
+  "id/places/kwanza": [
+    {
+      "at": "2026-11-22T12:19:40Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.3,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/kye": [
     {
       "at": "2026-11-08T20:40:33Z",
@@ -7433,6 +7603,18 @@
       "at": "2026-11-10T01:37:16Z",
       "model": "sonnet",
       "score": 0.3,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/lago-manacapuru": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -8808,6 +8990,18 @@
       "kept": true
     }
   ],
+  "id/places/luangwa": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/luapula": [
     {
       "at": "2026-11-13T23:33:10Z",
@@ -9960,6 +10154,20 @@
       "kept": true
     }
   ],
+  "id/places/masinje-rocks": [
+    {
+      "at": "2026-11-22T12:19:40Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.3,
+      "notes": [
+        "bãi đá Masinje → Vietnamese; Indonesian Bebatuan Masinje"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/masparro": [
     {
       "at": "2026-11-20T06:29:02Z",
@@ -10861,6 +11069,20 @@
       "kept": true
     }
   ],
+  "id/places/mundau": [
+    {
+      "at": "2026-11-22T12:19:40Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.3,
+      "notes": [
+        "Mundau → Mundaú inconsistent diacritic"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/mundau-river": [
     {
       "at": "2026-11-17T04:48:41Z",
@@ -11306,6 +11528,20 @@
       "score": 0.6,
       "notes": [
         "Nanpan / Nan-pan: \"sông Nam Bàn\" is Vietnamese, not Indonesian; Indonesian atlas would write \"Sungai Nanpan\""
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/nanay-river": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [
+        "Nanay"
       ],
       "attempt": "first",
       "kept": true
@@ -12092,6 +12328,18 @@
       "kept": true
     }
   ],
+  "id/places/orosa": [
+    {
+      "at": "2026-11-22T12:19:40Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.3,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/oshun-river": [
     {
       "at": "2026-11-17T17:07:37Z",
@@ -12124,6 +12372,34 @@
       "model": "sonnet",
       "score": 0.1,
       "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/oueme-river": [
+    {
+      "at": "2026-11-22T12:19:40Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.3,
+      "notes": [
+        "sông Ouémé → Vietnamese 'sông'; Indonesian would be Sungai Ouémé"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/oyapoc": [
+    {
+      "at": "2026-11-22T12:19:40Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.3,
+      "notes": [
+        "Oyapoc → Oyapock is the usual form; inconsistent with source"
+      ],
       "attempt": "first",
       "kept": true
     }
@@ -12628,6 +12904,18 @@
       "kept": true
     }
   ],
+  "id/places/pebas": [
+    {
+      "at": "2026-11-22T12:19:40Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.3,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/pegu-bago-yoma": [
     {
       "at": "2026-11-08T05:20:56Z",
@@ -12861,6 +13149,20 @@
       "kept": true
     }
   ],
+  "id/places/pirara-river": [
+    {
+      "at": "2026-11-22T12:19:40Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.3,
+      "notes": [
+        "sông Pirara → Vietnamese; Indonesian would be Sungai Pirara"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/pisqui": [
     {
       "at": "2026-11-14T23:44:10Z",
@@ -12920,6 +13222,18 @@
       "ran": "claude-sonnet-5-5",
       "cli": "2.1.322",
       "score": 0.5,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/pongolo": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -13166,6 +13480,20 @@
       "score": 0.4,
       "notes": [],
       "attempt": "recheck",
+      "kept": true
+    }
+  ],
+  "id/places/purus-river": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [
+        "Purus"
+      ],
+      "attempt": "first",
       "kept": true
     }
   ],
@@ -14001,6 +14329,20 @@
       "score": 0.2,
       "notes": [
         "Atesu, Luapula, Lufira, Ruzizi, Marah, Cana, Chio, Cuyuni, das Almas, Guamá, Gurupi, Huacamayo, Jacuhy, Yuruá, Japurá: rivers lacking 'Sungai'"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/rio-chucuri": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [
+        "Chucurí"
       ],
       "attempt": "first",
       "kept": true
@@ -16097,6 +16439,18 @@
       "kept": true
     }
   ],
+  "id/places/roraima": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/ross-river": [
     {
       "at": "2026-11-13T16:24:39Z",
@@ -16150,6 +16504,18 @@
       "at": "2026-11-08T05:21:30Z",
       "model": "sonnet",
       "score": 0.1,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/rukwa": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -16417,6 +16783,18 @@
       "kept": true
     }
   ],
+  "id/places/salgado": [
+    {
+      "at": "2026-11-22T12:19:40Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.3,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/salgado-river": [
     {
       "at": "2026-11-17T04:48:41Z",
@@ -16553,6 +16931,18 @@
       "kept": true
     }
   ],
+  "id/places/san-blas": [
+    {
+      "at": "2026-11-22T12:19:41Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.3,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/san-jorge": [
     {
       "at": "2026-11-08T20:40:33Z",
@@ -16589,6 +16979,20 @@
       "model": "sonnet",
       "score": 0.6,
       "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/sanaga-river": [
+    {
+      "at": "2026-11-22T12:19:41Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.3,
+      "notes": [
+        "sông Sanaga → Vietnamese; Indonesian would be Sungai Sanaga"
+      ],
       "attempt": "first",
       "kept": true
     }
@@ -17833,6 +18237,18 @@
       "kept": true
     }
   ],
+  "id/places/sumatera": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/sunda-islands": [
     {
       "at": "2026-11-14T05:11:44Z",
@@ -18168,6 +18584,20 @@
       "score": 0.3,
       "notes": [
         "Tamshuei → Tamsui (acceptable spelling but differs from source)"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/tana-river": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [
+        "Tana"
       ],
       "attempt": "first",
       "kept": true
@@ -18741,6 +19171,18 @@
       "kept": true
     }
   ],
+  "id/places/tigre-river": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/tigris": [
     {
       "at": "2026-11-06T12:35:53Z",
@@ -19147,6 +19589,18 @@
       "kept": true
     }
   ],
+  "id/places/uatuma-river": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/ubangi-river-basin": [
     {
       "at": "2026-11-21T18:09:04Z",
@@ -19154,6 +19608,32 @@
       "ran": "claude-sonnet-5-5",
       "cli": "2.1.322",
       "score": 0.3,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/ucayali-river": [
+    {
+      "at": "2026-11-22T12:19:41Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.3,
+      "notes": [
+        "sông Ucayali → Vietnamese; Indonesian would be Sungai Ucayali"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/uebi-shebeli": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -19505,6 +19985,18 @@
       "kept": true
     }
   ],
+  "id/places/wabi-shebele": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "id/places/waccasassa": [
     {
       "at": "2026-11-10T17:42:34Z",
@@ -19636,6 +20128,18 @@
       "notes": [
         "Western Ghats → Ghats Barat: more usual in Indonesian is \"Ghat Barat\" or \"Pegunungan Ghat Barat\""
       ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "id/places/wet-tropics": [
+    {
+      "at": "2026-11-23T01:04:21Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.55,
+      "notes": [],
       "attempt": "first",
       "kept": true
     }
@@ -20165,6 +20669,23 @@
       "notes": [],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "ms/places/abanga-river": [
+    {
+      "at": "2026-11-23T01:28:50Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "ms/places/abuna": [
@@ -23331,6 +23852,18 @@
       "kept": true
     }
   ],
+  "ms/places/canhotinho": [
+    {
+      "at": "2026-11-22T12:35:29Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.1,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "ms/places/canhotinho-river": [
     {
       "at": "2026-11-17T05:06:35Z",
@@ -23351,6 +23884,20 @@
       "model": "sonnet",
       "score": 0.4,
       "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "ms/places/cape-ngombo": [
+    {
+      "at": "2026-11-22T12:35:29Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.1,
+      "notes": [
+        "mũi Ngombo (Vietnamese, not Malay; the Malay name given in the arrow is fine but the source label is Vietnamese)"
+      ],
       "attempt": "first",
       "kept": true
     }
@@ -24601,6 +25148,23 @@
       "kept": true
     }
   ],
+  "ms/places/dagua-river": [
+    {
+      "at": "2026-11-23T01:28:50Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "ms/places/daly": [
     {
       "at": "2026-11-08T12:44:35Z",
@@ -25126,6 +25690,23 @@
       "kept": true
     }
   ],
+  "ms/places/ewaso-nyiro": [
+    {
+      "at": "2026-11-23T01:28:50Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "ms/places/fergana-mountain-range": [
     {
       "at": "2026-11-08T12:44:35Z",
@@ -25307,6 +25888,23 @@
       "notes": [],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "ms/places/gambia-river": [
+    {
+      "at": "2026-11-23T01:28:50Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "ms/places/gambie-river": [
@@ -26179,6 +26777,23 @@
       "kept": true
     }
   ],
+  "ms/places/hawaiian-islands": [
+    {
+      "at": "2026-11-23T01:28:50Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "ms/places/he-jiang": [
     {
       "at": "2026-11-08T12:44:35Z",
@@ -26301,6 +26916,25 @@
       "notes": [],
       "attempt": "recheck",
       "kept": true
+    }
+  ],
+  "ms/places/hong-kong-island": [
+    {
+      "at": "2026-11-23T01:28:50Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "Hong Kong island: \"Pulau Hong Kong\" is fine in Malay, but the Malay atlas form is usually \"Pulau Hong Kong\" so this is OK. The real issues are below."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "ms/places/hongshuihe-river": [
@@ -27499,6 +28133,23 @@
       "kept": true
     }
   ],
+  "ms/places/juba-river": [
+    {
+      "at": "2026-11-23T01:28:50Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "ms/places/jumna": [
     {
       "at": "2026-11-08T12:44:36Z",
@@ -27517,6 +28168,40 @@
       "notes": [],
       "attempt": "recheck",
       "kept": true
+    }
+  ],
+  "ms/places/jurua-river": [
+    {
+      "at": "2026-11-23T01:28:50Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
+  "ms/places/jutai-river": [
+    {
+      "at": "2026-11-23T01:28:50Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "ms/places/k-z-l": [
@@ -27605,6 +28290,25 @@
       "notes": [],
       "attempt": "recheck",
       "kept": true
+    }
+  ],
+  "ms/places/kagoshima-prefecture": [
+    {
+      "at": "2026-11-23T01:28:50Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "\"Wilayah Kagoshima\": Malaysian usage for Japanese prefectures is \"Wilayah\" or \"Prefektur\". \"Prefektur Kagoshima\" is more standard."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "ms/places/kahajan": [
@@ -28720,6 +29424,18 @@
       "kept": true
     }
   ],
+  "ms/places/kwanza": [
+    {
+      "at": "2026-11-22T12:35:29Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.1,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "ms/places/kye": [
     {
       "at": "2026-11-09T00:52:34Z",
@@ -28866,6 +29582,25 @@
       "notes": [],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "ms/places/lago-manacapuru": [
+    {
+      "at": "2026-11-23T01:28:50Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "\"Tasik Manacapuru\": the Portuguese name \"Lago Manacapuru\" is normally kept, or written \"Tasik Manacapuru\". This is acceptable but uncertain."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "ms/places/lago-maracaibo": [
@@ -30093,6 +30828,23 @@
       "kept": true
     }
   ],
+  "ms/places/luangwa": [
+    {
+      "at": "2026-11-23T01:28:50Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "ms/places/luapula": [
     {
       "at": "2026-11-14T00:01:48Z",
@@ -31174,6 +31926,21 @@
       "kept": true
     }
   ],
+  "ms/places/masinje-rocks": [
+    {
+      "at": "2026-11-22T12:35:29Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.1,
+      "notes": [
+        "bãi đá Masinje (Vietnamese, not Malay)",
+        "Masinje: should be something like Batu Karang Masinje, not just Masinje"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "ms/places/masparro": [
     {
       "at": "2026-11-20T06:50:25Z",
@@ -32005,6 +32772,18 @@
       "kept": true
     }
   ],
+  "ms/places/mundau": [
+    {
+      "at": "2026-11-22T12:35:29Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.1,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "ms/places/mundau-river": [
     {
       "at": "2026-11-17T05:06:36Z",
@@ -32465,6 +33244,23 @@
       ],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "ms/places/nanay-river": [
+    {
+      "at": "2026-11-23T01:28:50Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "ms/places/nangun-river": [
@@ -33234,6 +34030,18 @@
       "kept": true
     }
   ],
+  "ms/places/orosa": [
+    {
+      "at": "2026-11-22T12:35:29Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.1,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "ms/places/oshun-river": [
     {
       "at": "2026-11-17T17:37:28Z",
@@ -33265,6 +34073,33 @@
       "at": "2026-11-08T12:45:46Z",
       "model": "sonnet",
       "score": 0.3,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "ms/places/oueme-river": [
+    {
+      "at": "2026-11-22T12:35:29Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.1,
+      "notes": [
+        "sông Ouémé (Vietnamese; Malay would be Sungai Ouémé)",
+        "Ouémé, Pirara, Sanaga, Ucayali: the output drops 'Sungai', so river names are incomplete"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "ms/places/oyapoc": [
+    {
+      "at": "2026-11-22T12:35:30Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.1,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -33810,6 +34645,18 @@
       "kept": true
     }
   ],
+  "ms/places/pebas": [
+    {
+      "at": "2026-11-22T12:35:30Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.1,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "ms/places/pegu-bago-yoma": [
     {
       "at": "2026-11-08T12:45:46Z",
@@ -34106,6 +34953,21 @@
       "kept": true
     }
   ],
+  "ms/places/pirara-river": [
+    {
+      "at": "2026-11-22T12:35:30Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.1,
+      "notes": [
+        "sông Pirara (Vietnamese; Malay would be Sungai Pirara)",
+        "Ouémé, Pirara, Sanaga, Ucayali: the output drops 'Sungai', so river names are incomplete"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "ms/places/pisqui": [
     {
       "at": "2026-11-15T00:09:09Z",
@@ -34178,6 +35040,23 @@
       "notes": [],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "ms/places/pongolo": [
+    {
+      "at": "2026-11-23T01:28:50Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "ms/places/pookode-lake": [
@@ -34462,6 +35341,23 @@
       "notes": [],
       "attempt": "recheck",
       "kept": true
+    }
+  ],
+  "ms/places/purus-river": [
+    {
+      "at": "2026-11-23T01:28:51Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "ms/places/putumayo": [
@@ -35495,6 +36391,23 @@
       ],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "ms/places/rio-chucuri": [
+    {
+      "at": "2026-11-23T01:28:51Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "ms/places/rio-cinaruco": [
@@ -37863,6 +38776,23 @@
       ]
     }
   ],
+  "ms/places/roraima": [
+    {
+      "at": "2026-11-23T01:28:51Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "ms/places/ross-river": [
     {
       "at": "2026-11-13T16:37:01Z",
@@ -37917,6 +38847,23 @@
       "notes": [],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "ms/places/rukwa": [
+    {
+      "at": "2026-11-23T01:28:51Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "ms/places/rungan-river": [
@@ -38253,6 +39200,18 @@
       "kept": true
     }
   ],
+  "ms/places/salgado": [
+    {
+      "at": "2026-11-22T12:35:30Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.1,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "ms/places/salgado-river": [
     {
       "at": "2026-11-17T05:06:36Z",
@@ -38377,6 +39336,18 @@
       "kept": true
     }
   ],
+  "ms/places/san-blas": [
+    {
+      "at": "2026-11-22T12:35:30Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.1,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "ms/places/san-jorge": [
     {
       "at": "2026-11-09T00:52:35Z",
@@ -38414,6 +39385,21 @@
       "score": 0.8,
       "notes": [
         "\"San Salvador Island\" → \"Pulau San Salvador\" fine"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "ms/places/sanaga-river": [
+    {
+      "at": "2026-11-22T12:35:30Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.1,
+      "notes": [
+        "sông Sanaga (Vietnamese; Malay would be Sungai Sanaga)",
+        "Ouémé, Pirara, Sanaga, Ucayali: the output drops 'Sungai', so river names are incomplete"
       ],
       "attempt": "first",
       "kept": true
@@ -39594,6 +40580,25 @@
       "kept": true
     }
   ],
+  "ms/places/sumatera": [
+    {
+      "at": "2026-11-23T01:28:51Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "\"Sumatera\": the source name is \"Sumatra\" but Malay writes \"Sumatera\", so this is correct."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "ms/places/sunda-islands": [
     {
       "at": "2026-11-14T05:31:12Z",
@@ -39936,6 +40941,23 @@
       "notes": [],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "ms/places/tana-river": [
+    {
+      "at": "2026-11-23T01:28:51Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "ms/places/tanganyika": [
@@ -40472,6 +41494,23 @@
       "kept": true
     }
   ],
+  "ms/places/tigre-river": [
+    {
+      "at": "2026-11-23T01:28:51Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "ms/places/timor": [
     {
       "at": "2026-11-12T13:20:46Z",
@@ -40988,6 +42027,23 @@
       "kept": true
     }
   ],
+  "ms/places/uatuma-river": [
+    {
+      "at": "2026-11-23T01:28:51Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "ms/places/uaupes": [
     {
       "at": "2026-11-08T03:37:14Z",
@@ -41028,6 +42084,38 @@
       "notes": [],
       "attempt": "recheck",
       "kept": true
+    }
+  ],
+  "ms/places/ucayali-river": [
+    {
+      "at": "2026-11-22T12:35:30Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.1,
+      "notes": [
+        "sông Ucayali (Vietnamese; Malay would be Sungai Ucayali)",
+        "Ouémé, Pirara, Sanaga, Ucayali: the output drops 'Sungai', so river names are incomplete"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "ms/places/uebi-shebeli": [
+    {
+      "at": "2026-11-23T01:28:51Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "ms/places/uganda": [
@@ -41523,6 +42611,23 @@
       "kept": true
     }
   ],
+  "ms/places/wabi-shebele": [
+    {
+      "at": "2026-11-23T01:28:51Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "ms/places/waccasassa": [
     {
       "at": "2026-11-12T13:20:46Z",
@@ -41665,6 +42770,25 @@
       ],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "ms/places/wet-tropics": [
+    {
+      "at": "2026-11-23T01:28:51Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "\"Wet Tropics\": left in English. A Malay atlas would more likely write \"Tropika Basah\", so this is probably wrong."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "ms/places/white-cloud-mountain": [
@@ -42310,6 +43434,23 @@
       "notes": [],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "th/places/abanga-river": [
+    {
+      "at": "2026-11-23T01:09:11Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "th/places/abuna": [
@@ -44856,6 +45997,20 @@
       "kept": true
     }
   ],
+  "th/places/canhotinho": [
+    {
+      "at": "2026-11-22T12:21:55Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "Canhotinho → คานโยชินโญ (should be กานโยชีนโย / คานฮอชิญู; transliteration is poor)"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "th/places/canhotinho-river": [
     {
       "at": "2026-11-17T04:51:37Z",
@@ -44873,6 +46028,18 @@
       "at": "2026-11-09T00:10:26Z",
       "model": "sonnet",
       "score": 0.8,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "th/places/cape-ngombo": [
+    {
+      "at": "2026-11-22T12:21:55Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -46352,6 +47519,23 @@
       "kept": true
     }
   ],
+  "th/places/dagua-river": [
+    {
+      "at": "2026-11-23T01:09:11Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "th/places/daly": [
     {
       "at": "2026-11-08T05:27:08Z",
@@ -46964,6 +48148,25 @@
       "kept": true
     }
   ],
+  "th/places/ewaso-nyiro": [
+    {
+      "at": "2026-11-23T01:09:11Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "เอวาโซเนียโร (Ewaso Nyiro): the usual form is เอวาโซ นีโร. Doubtful."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "th/places/fergana-mountain-range": [
     {
       "at": "2026-11-08T12:10:04Z",
@@ -47230,6 +48433,25 @@
       "notes": [],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "th/places/gambia-river": [
+    {
+      "at": "2026-11-23T01:09:11Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "แกมเบีย is the standard Thai name of the Gambia River, but it is written without the river prefix. The usual form is แม่น้ำแกมเบีย, so it is ambiguous. Treated as minor."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "th/places/gambie-river": [
@@ -47901,6 +49123,23 @@
       "kept": true
     }
   ],
+  "th/places/hawaiian-islands": [
+    {
+      "at": "2026-11-23T01:09:11Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "th/places/he-jiang": [
     {
       "at": "2026-11-08T08:57:32Z",
@@ -47980,6 +49219,23 @@
       "notes": [],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "th/places/hong-kong-island": [
+    {
+      "at": "2026-11-23T01:09:11Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "th/places/hongshuihe-river": [
@@ -48958,6 +50214,25 @@
       "kept": true
     }
   ],
+  "th/places/juba-river": [
+    {
+      "at": "2026-11-23T01:09:11Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "จูบา (Juba River), จูรูอา, จูไตอี, นาไน, ปูรุส, ทานา, ติเกร and the other river names are given without แม่น้ำ. This is acceptable as a transliteration, but not as a full name."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "th/places/jumna": [
     {
       "at": "2026-11-08T05:27:55Z",
@@ -48966,6 +50241,44 @@
       "notes": [],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "th/places/jurua-river": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "จูบา (Juba River), จูรูอา, จูไตอี, นาไน, ปูรุส, ทานา, ติเกร and the other river names are given without แม่น้ำ. This is acceptable as a transliteration, but not as a full name."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
+  "th/places/jutai-river": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "จูบา (Juba River), จูรูอา, จูไตอี, นาไน, ปูรุส, ทานา, ติเกร and the other river names are given without แม่น้ำ. This is acceptable as a transliteration, but not as a full name."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "th/places/ka-dat-chaung": [
@@ -49032,6 +50345,23 @@
       "notes": [],
       "attempt": "recheck",
       "kept": true
+    }
+  ],
+  "th/places/kagoshima-prefecture": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "th/places/kahajan": [
@@ -50109,6 +51439,20 @@
       "kept": true
     }
   ],
+  "th/places/kwanza": [
+    {
+      "at": "2026-11-22T12:21:55Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "Kwanza → ควันซา (standard Thai is กวันซา / แม่น้ำกวนซา)"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "th/places/kye": [
     {
       "at": "2026-11-08T20:47:48Z",
@@ -50276,6 +51620,23 @@
       "notes": [],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "th/places/lago-manacapuru": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "th/places/lago-maracaibo": [
@@ -51702,6 +53063,25 @@
       "kept": true
     }
   ],
+  "th/places/luangwa": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "ลวงกวา (Luangwa): the usual Thai form is ลวงวา or ลัวงกวา. The ง+ก doubling is doubtful."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "th/places/luapula": [
     {
       "at": "2026-11-13T23:43:48Z",
@@ -52890,6 +54270,18 @@
       "kept": true
     }
   ],
+  "th/places/masinje-rocks": [
+    {
+      "at": "2026-11-22T12:21:55Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "th/places/masparro": [
     {
       "at": "2026-11-20T06:39:30Z",
@@ -53856,6 +55248,18 @@
       "kept": true
     }
   ],
+  "th/places/mundau": [
+    {
+      "at": "2026-11-22T12:21:55Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "th/places/mundau-river": [
     {
       "at": "2026-11-17T04:51:38Z",
@@ -54340,6 +55744,25 @@
       "score": 0.6,
       "notes": [
         "Nan-pan / Nanpan-jiang → หนานผาน: acceptable for Nanpan River (หนานผานเจียง), though the river is usually written แม่น้ำหนานผาน"
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
+  "th/places/nanay-river": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "จูบา (Juba River), จูรูอา, จูไตอี, นาไน, ปูรุส, ทานา, ติเกร and the other river names are given without แม่น้ำ. This is acceptable as a transliteration, but not as a full name."
       ],
       "attempt": "first",
       "kept": true,
@@ -55233,6 +56656,18 @@
       "kept": true
     }
   ],
+  "th/places/orosa": [
+    {
+      "at": "2026-11-22T12:21:55Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "th/places/oshun-river": [
     {
       "at": "2026-11-17T17:18:41Z",
@@ -55269,6 +56704,34 @@
       "score": 0.6,
       "notes": [
         "เวเม (Ouémé): doubtful; the usual Thai would be อูเอเม"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "th/places/oueme-river": [
+    {
+      "at": "2026-11-22T12:21:55Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "Oueme River → เวเม (incomplete, missing แม่น้ำ; should be เวเมหรือเวเม/อูเอเม)"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "th/places/oyapoc": [
+    {
+      "at": "2026-11-22T12:21:55Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "Oyapoc → โอยาป็อก (usually โอยาโปก)"
       ],
       "attempt": "first",
       "kept": true
@@ -55786,6 +57249,18 @@
       "kept": true
     }
   ],
+  "th/places/pebas": [
+    {
+      "at": "2026-11-22T12:21:55Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "th/places/pegu-bago-yoma": [
     {
       "at": "2026-11-08T05:28:40Z",
@@ -56041,6 +57516,20 @@
       "kept": true
     }
   ],
+  "th/places/pirara-river": [
+    {
+      "at": "2026-11-22T12:21:55Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "Pirara → ปีรารา (river lacks แม่น้ำ; minor)"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "th/places/pisqui": [
     {
       "at": "2026-11-14T23:49:56Z",
@@ -56116,6 +57605,25 @@
         0.7,
         0.9,
         0.8
+      ]
+    }
+  ],
+  "th/places/pongolo": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "ปองโกโล (Pongolo): the usual Thai form is ปงโกโล or ปอนโกโล. Doubtful."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
       ]
     }
   ],
@@ -56386,6 +57894,25 @@
       "notes": [],
       "attempt": "recheck",
       "kept": true
+    }
+  ],
+  "th/places/purus-river": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "จูบา (Juba River), จูรูอา, จูไตอี, นาไน, ปูรุส, ทานา, ติเกร and the other river names are given without แม่น้ำ. This is acceptable as a transliteration, but not as a full name."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "th/places/puyango": [
@@ -57277,6 +58804,25 @@
       "notes": [],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "th/places/rio-chucuri": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "ชูกูรี (Chucurí) is plausible, but the name is rare in Thai sources."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "th/places/rio-cinaruco": [
@@ -59522,6 +61068,23 @@
       "kept": true
     }
   ],
+  "th/places/roraima": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "th/places/ross-river": [
     {
       "at": "2026-11-13T16:28:08Z",
@@ -59577,6 +61140,23 @@
       "notes": [],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "th/places/rukwa": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "th/places/rungan-river": [
@@ -59844,6 +61424,18 @@
       "kept": true
     }
   ],
+  "th/places/salgado": [
+    {
+      "at": "2026-11-22T12:21:55Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "th/places/salgado-river": [
     {
       "at": "2026-11-17T04:51:38Z",
@@ -59974,6 +61566,20 @@
       "kept": true
     }
   ],
+  "th/places/san-blas": [
+    {
+      "at": "2026-11-22T12:21:55Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "San Blas → ซานบลัส (usually ซานบลาส)"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "th/places/san-jorge": [
     {
       "at": "2026-11-08T20:47:48Z",
@@ -60010,6 +61616,20 @@
       "model": "sonnet",
       "score": 0.62,
       "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "th/places/sanaga-river": [
+    {
+      "at": "2026-11-22T12:21:55Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "Sanaga → ซานากา (river lacks แม่น้ำ; minor)"
+      ],
       "attempt": "first",
       "kept": true
     }
@@ -61339,6 +62959,23 @@
       "kept": true
     }
   ],
+  "th/places/sumatera": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "th/places/sunda-islands": [
     {
       "at": "2026-11-14T05:18:31Z",
@@ -61729,6 +63366,25 @@
       ],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "th/places/tana-river": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "จูบา (Juba River), จูรูอา, จูไตอี, นาไน, ปูรุส, ทานา, ติเกร and the other river names are given without แม่น้ำ. This is acceptable as a transliteration, but not as a full name."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "th/places/tanganyika": [
@@ -62334,6 +63990,25 @@
       "kept": true
     }
   ],
+  "th/places/tigre-river": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "จูบา (Juba River), จูรูอา, จูไตอี, นาไน, ปูรุส, ทานา, ติเกร and the other river names are given without แม่น้ำ. This is acceptable as a transliteration, but not as a full name."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "th/places/tigris": [
     {
       "at": "2026-11-06T12:36:07Z",
@@ -62784,6 +64459,25 @@
       "kept": true
     }
   ],
+  "th/places/uatuma-river": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "วาตูมา (Uatumã): the usual form is อัวตูมา or อูอาตูมา. The initial วา is doubtful."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "th/places/ubangi-river-basin": [
     {
       "at": "2026-11-21T18:16:41Z",
@@ -62797,6 +64491,39 @@
       "reads": [
         0.8,
         0.9,
+        0.6
+      ]
+    }
+  ],
+  "th/places/ucayali-river": [
+    {
+      "at": "2026-11-22T12:21:55Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "Ucayali → อูกายาลี (river lacks แม่น้ำ; minor)"
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "th/places/uebi-shebeli": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "เวบีเชเบลี (Uebi Shebeli) and วาบีเชเบเล (Wabi Shebele) are inconsistent with each other for the same river, which suggests one is wrong."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
         0.6
       ]
     }
@@ -63179,6 +64906,25 @@
       "kept": true
     }
   ],
+  "th/places/wabi-shebele": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [
+        "เวบีเชเบลี (Uebi Shebeli) and วาบีเชเบเล (Wabi Shebele) are inconsistent with each other for the same river, which suggests one is wrong."
+      ],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
+    }
+  ],
   "th/places/waccasassa": [
     {
       "at": "2026-11-10T17:43:57Z",
@@ -63314,6 +65060,23 @@
       ],
       "attempt": "first",
       "kept": true
+    }
+  ],
+  "th/places/wet-tropics": [
+    {
+      "at": "2026-11-23T01:09:12Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.322",
+      "score": 0.6,
+      "notes": [],
+      "attempt": "first",
+      "kept": true,
+      "reads": [
+        0.7,
+        0.6,
+        0.6
+      ]
     }
   ],
   "th/places/white-cloud-mountain": [
@@ -63845,6 +65608,17 @@
       "notes": [
         "No entry points to the wrong place. Every name is either a form Vietnamese readers use or the source spelling with its generic word in Vietnamese."
       ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/abanga-river": [
+    {
+      "at": "2026-11-23T01:00:06Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [],
       "attempt": "first",
       "kept": true
     }
@@ -66917,6 +68691,19 @@
       "kept": true
     }
   ],
+  "vi/places/canhotinho": [
+    {
+      "at": "2026-11-22T12:18:30Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.96,
+      "notes": [
+        "All 14 names point to the right places. Each one either keeps the source's spelling or puts the generic word into Vietnamese (sông, mũi, bãi đá)."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/canhotinho-river": [
     {
       "at": "2026-11-17T04:48:03Z",
@@ -66937,6 +68724,19 @@
       "score": 0.95,
       "notes": [
         "All 50 names point to the right place. None is a literal word-by-word translation, and none leaves a generic word in another language."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/cape-ngombo": [
+    {
+      "at": "2026-11-22T12:18:30Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.96,
+      "notes": [
+        "All 14 names point to the right places. Each one either keeps the source's spelling or puts the generic word into Vietnamese (sông, mũi, bãi đá)."
       ],
       "attempt": "first",
       "kept": true
@@ -68495,6 +70295,17 @@
       "kept": true
     }
   ],
+  "vi/places/dagua-river": [
+    {
+      "at": "2026-11-23T01:00:06Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/daly": [
     {
       "at": "2026-11-07T20:34:11Z",
@@ -69161,6 +70972,19 @@
       "kept": true
     }
   ],
+  "vi/places/ewaso-nyiro": [
+    {
+      "at": "2026-11-23T01:00:06Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [
+        "All the other entries are right. Where the source name is kept as is (Ewaso Nyiro, Luangwa, Pongolo, Roraima, Rukwa, Uebi Shebeli, Wabi Shebele), that is acceptable. Sumatra and quần đảo Hawaii are the usual Vietnamese names."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/fergana-mountain-range": [
     {
       "at": "2026-11-08T12:08:20Z",
@@ -69415,6 +71239,17 @@
       "at": "2026-11-07T20:34:11Z",
       "model": "sonnet",
       "score": 0.93,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/gambia-river": [
+    {
+      "at": "2026-11-23T01:00:06Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -70246,6 +72081,19 @@
       "kept": true
     }
   ],
+  "vi/places/hawaiian-islands": [
+    {
+      "at": "2026-11-23T01:00:06Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [
+        "All the other entries are right. Where the source name is kept as is (Ewaso Nyiro, Luangwa, Pongolo, Roraima, Rukwa, Uebi Shebeli, Wabi Shebele), that is acceptable. Sumatra and quần đảo Hawaii are the usual Vietnamese names."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/he-jiang": [
     {
       "at": "2026-11-08T08:45:14Z",
@@ -70336,6 +72184,17 @@
       "at": "2026-11-07T20:34:11Z",
       "model": "sonnet",
       "score": 0.93,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/hong-kong-island": [
+    {
+      "at": "2026-11-23T01:00:06Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -71417,6 +73276,17 @@
       "kept": true
     }
   ],
+  "vi/places/juba-river": [
+    {
+      "at": "2026-11-23T01:00:06Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/jumna": [
     {
       "at": "2026-11-07T20:35:05Z",
@@ -71434,6 +73304,28 @@
       "at": "2026-11-07T20:35:05Z",
       "model": "sonnet",
       "score": 0.92,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/jurua-river": [
+    {
+      "at": "2026-11-23T01:00:06Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/jutai-river": [
+    {
+      "at": "2026-11-23T01:00:06Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -71518,6 +73410,17 @@
       "at": "2026-11-07T20:35:05Z",
       "model": "sonnet",
       "score": 0.92,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/kagoshima-prefecture": [
+    {
+      "at": "2026-11-23T01:00:06Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -72859,6 +74762,19 @@
       "kept": true
     }
   ],
+  "vi/places/kwanza": [
+    {
+      "at": "2026-11-22T12:18:30Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.96,
+      "notes": [
+        "All 14 names point to the right places. Each one either keeps the source's spelling or puts the generic word into Vietnamese (sông, mũi, bãi đá)."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/kye": [
     {
       "at": "2026-11-08T20:36:09Z",
@@ -73011,6 +74927,17 @@
       "at": "2026-11-10T01:34:32Z",
       "model": "sonnet",
       "score": 0.96,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/lago-manacapuru": [
+    {
+      "at": "2026-11-23T01:00:06Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -74767,6 +76694,19 @@
       "kept": true
     }
   ],
+  "vi/places/luangwa": [
+    {
+      "at": "2026-11-23T01:00:06Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [
+        "All the other entries are right. Where the source name is kept as is (Ewaso Nyiro, Luangwa, Pongolo, Roraima, Rukwa, Uebi Shebeli, Wabi Shebele), that is acceptable. Sumatra and quần đảo Hawaii are the usual Vietnamese names."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/luapula": [
     {
       "at": "2026-11-13T23:30:20Z",
@@ -76081,6 +78021,20 @@
       "kept": true
     }
   ],
+  "vi/places/masinje-rocks": [
+    {
+      "at": "2026-11-22T12:18:30Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.96,
+      "notes": [
+        "All 14 names point to the right places. Each one either keeps the source's spelling or puts the generic word into Vietnamese (sông, mũi, bãi đá).",
+        "\"bãi đá Masinje\" is an acceptable Vietnamese form of \"Masinje Rocks\"."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/masparro": [
     {
       "at": "2026-11-20T06:21:23Z",
@@ -77156,6 +79110,19 @@
       "kept": true
     }
   ],
+  "vi/places/mundau": [
+    {
+      "at": "2026-11-22T12:18:30Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.96,
+      "notes": [
+        "All 14 names point to the right places. Each one either keeps the source's spelling or puts the generic word into Vietnamese (sông, mũi, bãi đá)."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/mundau-river": [
     {
       "at": "2026-11-17T04:48:03Z",
@@ -77674,6 +79641,17 @@
       "at": "2026-11-07T20:36:54Z",
       "model": "sonnet",
       "score": 0.72,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/nanay-river": [
+    {
+      "at": "2026-11-23T01:00:07Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -78679,6 +80657,19 @@
       "kept": true
     }
   ],
+  "vi/places/orosa": [
+    {
+      "at": "2026-11-22T12:18:30Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.96,
+      "notes": [
+        "All 14 names point to the right places. Each one either keeps the source's spelling or puts the generic word into Vietnamese (sông, mũi, bãi đá)."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/oshima": [
     {
       "at": "2026-11-07T20:37:55Z",
@@ -78728,6 +80719,33 @@
       "model": "sonnet",
       "score": 0.9,
       "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/oueme-river": [
+    {
+      "at": "2026-11-22T12:18:30Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.96,
+      "notes": [
+        "All 14 names point to the right places. Each one either keeps the source's spelling or puts the generic word into Vietnamese (sông, mũi, bãi đá)."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/oyapoc": [
+    {
+      "at": "2026-11-22T12:18:30Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.96,
+      "notes": [
+        "All 14 names point to the right places. Each one either keeps the source's spelling or puts the generic word into Vietnamese (sông, mũi, bãi đá).",
+        "\"Oyapoc\" keeps the source's spelling. The more common spelling is \"Oyapock\", but keeping the source's spelling isn't wrong."
+      ],
       "attempt": "first",
       "kept": true
     }
@@ -79383,6 +81401,19 @@
       "kept": true
     }
   ],
+  "vi/places/pebas": [
+    {
+      "at": "2026-11-22T12:18:30Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.96,
+      "notes": [
+        "All 14 names point to the right places. Each one either keeps the source's spelling or puts the generic word into Vietnamese (sông, mũi, bãi đá)."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/pegu-bago-yoma": [
     {
       "at": "2026-11-07T20:37:55Z",
@@ -79670,6 +81701,19 @@
       "kept": true
     }
   ],
+  "vi/places/pirara-river": [
+    {
+      "at": "2026-11-22T12:18:30Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.96,
+      "notes": [
+        "All 14 names point to the right places. Each one either keeps the source's spelling or puts the generic word into Vietnamese (sông, mũi, bãi đá)."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/pisqui": [
     {
       "at": "2026-11-14T23:43:41Z",
@@ -79724,6 +81768,19 @@
       "score": 0.95,
       "notes": [
         "\"Pondicherry\": keeps the source spelling, which is acceptable. Vietnamese also uses 'Puducherry'."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/pongolo": [
+    {
+      "at": "2026-11-23T01:00:07Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [
+        "All the other entries are right. Where the source name is kept as is (Ewaso Nyiro, Luangwa, Pongolo, Roraima, Rukwa, Uebi Shebeli, Wabi Shebele), that is acceptable. Sumatra and quần đảo Hawaii are the usual Vietnamese names."
       ],
       "attempt": "first",
       "kept": true
@@ -79990,6 +82047,17 @@
       "at": "2026-11-07T20:38:46Z",
       "model": "sonnet",
       "score": 0.95,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/purus-river": [
+    {
+      "at": "2026-11-23T01:00:07Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -81005,6 +83073,17 @@
       "model": "sonnet",
       "cli": "2.1.322",
       "score": 0.92,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/rio-chucuri": [
+    {
+      "at": "2026-11-23T01:00:07Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -83396,6 +85475,19 @@
       "kept": true
     }
   ],
+  "vi/places/roraima": [
+    {
+      "at": "2026-11-23T01:00:07Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [
+        "All the other entries are right. Where the source name is kept as is (Ewaso Nyiro, Luangwa, Pongolo, Roraima, Rukwa, Uebi Shebeli, Wabi Shebele), that is acceptable. Sumatra and quần đảo Hawaii are the usual Vietnamese names."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/ross-river": [
     {
       "at": "2026-11-13T16:24:24Z",
@@ -83454,6 +85546,19 @@
       "score": 0.96,
       "notes": [
         "Every name refers to the right place. Generic words (river, Río/Rio, Islands, mountain range) are put into Vietnamese as sông, quần đảo and dãy, and the proper names keep the source spelling."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/rukwa": [
+    {
+      "at": "2026-11-23T01:00:07Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [
+        "All the other entries are right. Where the source name is kept as is (Ewaso Nyiro, Luangwa, Pongolo, Roraima, Rukwa, Uebi Shebeli, Wabi Shebele), that is acceptable. Sumatra and quần đảo Hawaii are the usual Vietnamese names."
       ],
       "attempt": "first",
       "kept": true
@@ -83792,6 +85897,19 @@
       "kept": true
     }
   ],
+  "vi/places/salgado": [
+    {
+      "at": "2026-11-22T12:18:30Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.96,
+      "notes": [
+        "All 14 names point to the right places. Each one either keeps the source's spelling or puts the generic word into Vietnamese (sông, mũi, bãi đá)."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/salgado-river": [
     {
       "at": "2026-11-17T04:48:03Z",
@@ -83982,6 +86100,19 @@
       "kept": true
     }
   ],
+  "vi/places/san-blas": [
+    {
+      "at": "2026-11-22T12:18:30Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.96,
+      "notes": [
+        "All 14 names point to the right places. Each one either keeps the source's spelling or puts the generic word into Vietnamese (sông, mũi, bãi đá)."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/san-jorge": [
     {
       "at": "2026-11-08T20:36:09Z",
@@ -84057,6 +86188,19 @@
       "score": 0.96,
       "notes": [
         "Every name refers to the right place. Generic words (river, Río/Rio, Islands, mountain range) are put into Vietnamese as sông, quần đảo and dãy, and the proper names keep the source spelling."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/sanaga-river": [
+    {
+      "at": "2026-11-22T12:18:30Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.96,
+      "notes": [
+        "All 14 names point to the right places. Each one either keeps the source's spelling or puts the generic word into Vietnamese (sông, mũi, bãi đá)."
       ],
       "attempt": "first",
       "kept": true
@@ -85558,6 +87702,19 @@
       "kept": true
     }
   ],
+  "vi/places/sumatera": [
+    {
+      "at": "2026-11-23T01:00:07Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [
+        "All the other entries are right. Where the source name is kept as is (Ewaso Nyiro, Luangwa, Pongolo, Roraima, Rukwa, Uebi Shebeli, Wabi Shebele), that is acceptable. Sumatra and quần đảo Hawaii are the usual Vietnamese names."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/sumatra": [
     {
       "at": "2026-11-07T20:40:25Z",
@@ -85997,6 +88154,17 @@
       "model": "sonnet",
       "cli": "2.1.322",
       "score": 0.86,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/tana-river": [
+    {
+      "at": "2026-11-23T01:00:07Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
       "notes": [],
       "attempt": "first",
       "kept": true
@@ -86715,6 +88883,17 @@
       "kept": true
     }
   ],
+  "vi/places/tigre-river": [
+    {
+      "at": "2026-11-23T01:00:07Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/tigris": [
     {
       "at": "2026-11-07T20:40:25Z",
@@ -87244,6 +89423,17 @@
       "kept": true
     }
   ],
+  "vi/places/uatuma-river": [
+    {
+      "at": "2026-11-23T01:00:07Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
   "vi/places/uaupes": [
     {
       "at": "2026-11-07T20:41:17Z",
@@ -87283,6 +89473,32 @@
       "model": "sonnet",
       "score": 0.95,
       "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/ucayali-river": [
+    {
+      "at": "2026-11-22T12:18:30Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.96,
+      "notes": [
+        "All 14 names point to the right places. Each one either keeps the source's spelling or puts the generic word into Vietnamese (sông, mũi, bãi đá)."
+      ],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/uebi-shebeli": [
+    {
+      "at": "2026-11-23T01:00:07Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [
+        "All the other entries are right. Where the source name is kept as is (Ewaso Nyiro, Luangwa, Pongolo, Roraima, Rukwa, Uebi Shebeli, Wabi Shebele), that is acceptable. Sumatra and quần đảo Hawaii are the usual Vietnamese names."
+      ],
       "attempt": "first",
       "kept": true
     }
@@ -87675,6 +89891,19 @@
       "model": "sonnet",
       "score": 0.93,
       "notes": [],
+      "attempt": "first",
+      "kept": true
+    }
+  ],
+  "vi/places/wabi-shebele": [
+    {
+      "at": "2026-11-23T01:00:07Z",
+      "model": "sonnet",
+      "cli": "2.1.322",
+      "score": 0.9,
+      "notes": [
+        "All the other entries are right. Where the source name is kept as is (Ewaso Nyiro, Luangwa, Pongolo, Roraima, Rukwa, Uebi Shebeli, Wabi Shebele), that is acceptable. Sumatra and quần đảo Hawaii are the usual Vietnamese names."
+      ],
       "attempt": "first",
       "kept": true
     }

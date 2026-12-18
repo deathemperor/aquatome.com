@@ -1,5 +1,5 @@
 {
- "day": "2026-11-22",
+ "day": "2026-11-25",
  "baseline": {
   "day": "2026-11-08",
   "pct": {
@@ -11,32 +11,32 @@
  },
  "langs": {
   "vi": {
-   "pages": 5097,
-   "read": 4436,
-   "wrong": 1614,
+   "pages": 5476,
+   "read": 5454,
+   "wrong": 1993,
    "pct": 37,
-   "held": 616
+   "held": 730
   },
   "id": {
-   "pages": 1708,
-   "read": 1565,
-   "wrong": 429,
+   "pages": 1709,
+   "read": 1709,
+   "wrong": 463,
    "pct": 27,
-   "held": 175
+   "held": 176
   },
   "th": {
-   "pages": 1706,
-   "read": 1557,
-   "wrong": 404,
+   "pages": 1707,
+   "read": 1707,
+   "wrong": 447,
    "pct": 26,
-   "held": 160
+   "held": 161
   },
   "ms": {
-   "pages": 578,
-   "read": 536,
-   "wrong": 148,
+   "pages": 589,
+   "read": 589,
+   "wrong": 163,
    "pct": 28,
-   "held": 102
+   "held": 103
   }
  },
  "labels": {
@@ -59,35 +59,40 @@
  "sample": [
   {
    "lang": "vi",
-   "path": "/vi/ca/ca-nheo-guitar-nho/",
-   "url": "https://aquatome.com/ca/ca-nheo-guitar-nho/",
-   "title": "Cá nheo guitar nhỏ",
-   "wrong": []
+   "path": "/vi/ca/ca-bangana-devdevi/",
+   "url": "https://aquatome.com/ca/ca-bangana-devdevi/",
+   "title": "Cá Bangana devdevi",
+   "wrong": [
+    {
+     "check": "words",
+     "quote": "ghi nhận"
+    }
+   ]
   },
   {
-   "lang": "id",
-   "path": "/id/peralatan/test-nuoc/",
-   "url": "https://aquatome.com/id/peralatan/test-nuoc/",
-   "title": "Test kit air",
+   "lang": "vi",
+   "path": "/vi/ca/ca-tropheus-moorii/",
+   "url": "https://aquatome.com/ca/ca-tropheus-moorii/",
+   "title": "Cá Tropheus moorii",
    "wrong": []
   },
   {
    "lang": "vi",
-   "path": "/vi/huong-dan/xu-ly-reu-toc-o-be-thuy-sinh-ha-lan-moi-set/",
-   "url": "https://aquatome.com/huong-dan/xu-ly-reu-toc-o-be-thuy-sinh-ha-lan-moi-set/",
-   "title": "Xử lý rêu tóc ở bể thủy sinh Hà Lan mới set",
+   "path": "/vi/huong-dan/tu-lam-tran-pvc-cho-be-ca-khong-can-khoan-kinh/",
+   "url": "https://aquatome.com/huong-dan/tu-lam-tran-pvc-cho-be-ca-khong-can-khoan-kinh/",
+   "title": "Tự làm tràn PVC cho bể cá, không cần khoan kính",
    "wrong": [
     {
-     "check": "source",
-     "quote": "Bể Hà Lan 60 cm này trồng toàn các loại cây cắt cắm phổ biến."
+     "check": "price",
+     "quote": "10 USD"
     },
     {
-     "check": "source",
-     "quote": "Bể 60 cm này chỉ dùng hai đèn giá rẻ."
+     "check": "price",
+     "quote": "15 USD"
     },
     {
-     "check": "words",
-     "quote": "Một cách tự nhiên"
+     "check": "price",
+     "quote": "chỉ tốn khoảng 10 USD vật tư"
     }
    ]
   }

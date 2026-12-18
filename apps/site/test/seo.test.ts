@@ -3,11 +3,17 @@ import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { robotsTxt } from '../src/lib/seo'
 import { createHash } from 'node:crypto'
+import { parse } from 'node-html-parser'
 import { DIST, page, sitemapText } from './dist'
-import { missingAddresses } from '../scripts/check-addresses'
+import { missingAddresses, unlinkedSitemapPages } from '../scripts/check-addresses'
 import { VI_SECTIONS } from '../worker/paths'
 import { LANGS } from '@aq/schema/langs'
 import { APP_PAGES, APP_STATE } from '../src/lib/app'
+import { getContent } from '../src/lib/content'
+import { OFF_LIST_GROUPS } from '../src/lib/format'
+import { localizePath } from '../src/lib/i18n'
+import { sitemapEntries } from '../src/lib/sitemap'
+import { CATALOGUE_PATH } from '../src/lib/catalogue'
 
 const htmlFiles = (dir: string): string[] =>
   readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? htmlFiles(p) : p.endsWith('.html') ? [p] : [] })
@@ -32,10 +38,43 @@ test('every page has one non-empty h1', () => {
   expect(bad.map(f => f.slice(DIST.length))).toEqual([])
 })
 
+test('search descriptions fit 160 characters in all served languages', () => {
+  for (const file of LANGS.flatMap(langFiles)) {
+    const dom = parse(readFileSync(file, 'utf8'))
+    const description = dom.querySelector('meta[name="description"]')?.getAttribute('content')
+    if (description) expect([...description].length, file).toBeLessThanOrEqual(160)
+  }
+})
+
 test('sitemap lists indexable pages and omits noindex ones', () => {
   const xml = sitemapText()
   expect(xml).toContain('/ca/ca-neon-vua/')
   expect(xml).not.toContain('/ca/ca-boraras-do/')
+})
+
+test('the Vietnamese Fish ID tool is in the canonical manifest used by IndexNow', async () => {
+  const { readIndexNowManifest } = await import('../scripts/indexnow.mjs')
+  const path = '/cong-cu/nhan-dien-ca/'
+  const canonical = page(path).dom.querySelector('link[rel="canonical"]')?.getAttribute('href')
+  expect(canonical).toBeDefined()
+  const url = new URL(canonical!)
+  expect(url.pathname).toBe(path)
+  expect(readIndexNowManifest(DIST, url.origin)[url.href]).toMatch(/^[a-f0-9]{64}$/)
+})
+
+test('the sitemap lists the fish groups offered to search in each language', async () => {
+  const entries = await sitemapEntries()
+  const paths = new Set(entries.filter(e => e.kind === 'other').map(e => e.path))
+  for (const lang of LANGS) {
+    const content = await getContent(lang)
+    for (const group of OFF_LIST_GROUPS) expect(paths.has(localizePath(lang, `/vi/nhom/${group}/`))).toBe(false)
+    for (const group of new Set(content.species.map(s => s.group))) {
+      const path = localizePath(lang, `/vi/nhom/${group}/`)
+      expect(paths.has(path), path).toBe(!OFF_LIST_GROUPS.includes(group))
+    }
+  }
+  expect(paths.has('/phan-loai/')).toBe(true)
+  expect(paths.has('/nguon-goc/')).toBe(true)
 })
 const sheet = (kind: string) => readFileSync(join(DIST, `sitemap-${kind}.xml`), 'utf8')
 const dateIn = (xml: string, path: string) => new RegExp(`<loc>https?://[^/]+${path}</loc>(?:<lastmod>([^<]+)</lastmod>)?`).exec(xml)
@@ -63,6 +102,18 @@ test('every page a sitemap lists, and every redirect target, is a page the build
   expect(missingAddresses(DIST)).toEqual({ sitemap: [], redirects: [] })
 })
 
+test('every sitemap address has an ordinary link from the HTML catalogue', () => {
+  expect(unlinkedSitemapPages(DIST)).toEqual([])
+})
+
+test('the fish list links to the HTML catalogue in its page content in every language', () => {
+  for (const lang of LANGS) {
+    const path = localizePath(lang, '/vi/ca/')
+    const link = page(path).dom.querySelector(`main a[href="${CATALOGUE_PATH}"]`)
+    expect(link?.text.trim(), path).toBeTruthy()
+  }
+})
+
 // The dates are the fixture's page-dates.json, all in the past: a page's own files, the latest of them.
 test('a page\'s last-changed date is the latest of its own files, never the build\'s; a page with no files of its own has none', () => {
   expect(dateIn(sheet('fish'), '/ca/ca-neon-vua/')?.[1], 'entity, vi and summary: the summary is the latest').toBe('2026-11-04')
@@ -75,17 +126,40 @@ test('a page\'s last-changed date is the latest of its own files, never the buil
   expect([...dates].sort()).toEqual(['2026-10-31', '2026-11-04'])
 })
 
-test('robots: production points to the sitemap, staging blocks everything', () => {
-  expect(robotsTxt(false, 'https://example.com')).toBe('User-agent: *\nContent-Signal: ai-train=no, search=yes, ai-input=yes\nAllow: /\nDisallow: /go/\n\nSitemap: https://example.com/sitemap.xml\n')
+test('robots: named search crawlers share the public rules, staging blocks everything', () => {
+  const publicRules = ['Content-Signal: ai-train=no, search=yes, ai-input=yes', 'Allow: /', 'Disallow: /go/']
+  expect(robotsTxt(false, 'https://example.com')).toBe([
+    'User-agent: *', ...publicRules, '',
+    'User-agent: Claude-SearchBot', 'User-agent: DuckAssistBot',
+    'User-agent: OAI-SearchBot', 'User-agent: PerplexityBot', ...publicRules, '',
+    'Sitemap: https://example.com/sitemap.xml', '',
+  ].join('\n'))
   expect(robotsTxt(true, 'https://x.huuloc.com')).toBe('User-agent: *\nDisallow: /\n')
   expect(readFileSync(join(DIST, 'robots.txt'), 'utf8')).toContain('Sitemap:')
 })
-test('search index is built and pages carry an accent-free search alias', () => {
+
+test('only the content-hashed Astro directory gets immutable caching', () => {
+  const rules = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8').trim().split(/\r?\n\r?\n/)
+  expect(rules.filter(rule => /\bimmutable\b/.test(rule))).toEqual([
+    '/_astro/*\n  Cache-Control: public, max-age=31536000, immutable',
+  ])
+})
+
+test('the immutable Astro directory is reserved for generated files', () => {
+  expect(existsSync(new URL('../public/_astro', import.meta.url)), 'public/_astro would bypass content hashing').toBe(false)
+})
+
+test('every file in the Astro asset directory has a content hash in its name', () => {
+  const files = readdirSync(join(DIST, '_astro'), { recursive: true, withFileTypes: true }).filter(file => file.isFile())
+  expect(files.length).toBeGreaterThan(0)
+  expect(files.map(f => f.name).filter(name => !/[.-][A-Za-z0-9_-]{8}\.[a-z0-9]+$/i.test(name))).toEqual([])
+})
+test('search index is built and a page whose name has đ carries it with d, for who types "cá dĩa" or "ca dia"', () => {
   expect(existsSync(join(DIST, 'pagefind', 'pagefind.js'))).toBe(true)
   const { dom } = page('/ca/ca-dia/')
   expect(dom.querySelector('main[data-pagefind-body]')).not.toBeNull()
   // Searched (Pagefind metadata), never shown in a result's excerpt.
-  expect(dom.querySelector('h1[data-pagefind-meta="aka[data-aka]"]')?.getAttribute('data-aka')).toContain('ca dia')
+  expect(dom.querySelector('h1[data-pagefind-meta="aka[data-aka]"]')?.getAttribute('data-aka')).toContain('Cá dĩa')
   expect(() => page('/tim-kiem/')).not.toThrow()
 })
 test('search leaves out reference lists, old names and other names lists', () => {
@@ -142,17 +216,113 @@ test('markdown for agents: every page has index.md — front matter, headings, f
   // The app page has none while it's the owner's (worker/app-switch.ts).
   const owners = APP_STATE === 'owner' ? APP_PAGES.map(p => join(DIST, p, 'index.html')) : []
   expect(langFiles('vi').filter(f => !owners.includes(f)).every(f => existsSync(f.replace(/\.html$/, '.md')))).toBe(true)
+  // Tool pages' Markdown copies keep their full localized description and drop hidden client states.
+  const chihirosMd = readFileSync(join(DIST, 'cong-cu', 'den-chihiros', 'index.md'), 'utf8')
+  const chihirosFull = page('/cong-cu/den-chihiros/').dom.querySelector('meta[name="description"]')?.getAttribute('data-full-description')
+  expect(chihirosFull).toBeTruthy()
+  expect(chihirosMd).toContain(`description: ${JSON.stringify(chihirosFull)}\n`)
+  expect(chihirosMd).not.toContain('Trình duyệt này chưa kết nối được đèn')
+  expect(chihirosMd).not.toContain('Đang kết nối…')
+  const myTanksMd = readFileSync(join(DIST, 'cong-cu', 'be-cua-toi', 'index.md'), 'utf8')
+  expect(myTanksMd).not.toContain('Bể này vừa bị xóa ở một thẻ khác')
+  expect(myTanksMd).not.toContain('Đang mở các bể đã lưu…')
+  expect(myTanksMd).not.toContain('Xóa tài khoản')
+  const glossaryMd = readFileSync(join(DIST, 'thuat-ngu', 'index.md'), 'utf8')
+  expect(glossaryMd).not.toContain('Không thấy thuật ngữ nào.')
+  // Fact cards, care-needs breakdown, companion links, product reviews/prices, video lists and hub cards stay readable.
+  const galaxyMd = readFileSync(join(DIST, 'ca', 'ca-galaxy', 'index.md'), 'utf8')
+  expect(galaxyMd).toContain('**Bể tối thiểu (Các nguồn ghi khác nhau):**')
+  expect(galaxyMd).toContain('Nguồn và độ tin cậy — Các nguồn ghi khác nhau')
+  expect(galaxyMd).not.toContain('Bể tối thiểuCác nguồn')
+  expect(galaxyMd).not.toContain('tin cậyCác nguồn')
+  const neonMd = readFileSync(join(DIST, 'ca', 'ca-neon-vua', 'index.md'), 'utf8')
+  expect(neonMd).toMatch(/^\s*-\s+\*\*Không gian:\*\* /m)
+  expect(neonMd).not.toContain('![](http')
+  // Its photo row has thumbnails shown whole on their blurred ground (fish-frames.spec.ts): the photo once, with its words.
+  const laHanMd = readFileSync(join(DIST, 'ca', 'ca-la-han', 'index.md'), 'utf8')
+  expect(laHanMd).toMatch(/!\[[^\]]+\]\(https:[^)]*Breed4\.jpg\)/)
+  expect(laHanMd).not.toContain('![](http')
+  expect(neonMd).not.toContain('Xem đủ bảng')
+  expect(neonMd).not.toContain('Vì sao?')
+  expect(neonMd).toContain('## Nguồn')
+  expect(neonMd).not.toMatch(/^\d+ nguồn(?: và tài liệu tham khảo)?$/m)
+  const caMd = readFileSync(join(DIST, 'ca', 'index.md'), 'utf8')
+  expect(caMd).toMatch(/^\[Mục lục\]\(https?:\/\/[^)]+\/kham-pha\/muc-luc\/\)$/m)
+  expect(caMd).not.toMatch(/Lọc theo bể và nước(?! của bạn)/)
+  expect(readFileSync(join(DIST, 'cay', 'index.md'), 'utf8')).not.toContain('Lọc theo bể của bạn')
+  expect(readFileSync(join(DIST, 'thiet-bi', 'loc', 'index.md'), 'utf8')).not.toContain('Gợi ý mua hay gặp')
+  const caDanMd = readFileSync(join(DIST, 'thuat-ngu', 'ca-dan', 'index.md'), 'utf8')
+  expect(caDanMd).toMatch(/\[Cá neon\]\(https?:\/\/[^)]+\/thuat-ngu\/ca-dan\/#loai-ca-neon\) \(neon tetra\) — /)
+  expect(caDanMd).toMatch(/\[Cá trân châu\]\(https?:\/\/[^)]+\/thuat-ngu\/ca-dan\/#loai-ca-tran-chau\) \(celestial pearl danio\) — /)
+  expect(caDanMd).not.toContain('Cá neonneon tetra')
+  expect(caDanMd).not.toContain('1 / 2')
+  expect(caDanMd).not.toContain('[](http')
+  const luaMd = readFileSync(join(DIST, 'thuat-ngu', 'lua', 'index.md'), 'utf8')
+  expect(luaMd).not.toContain('Xem cả 7 nguồn')
+  expect(luaMd).toContain('[Preparing driftwood](https://www.thesprucepets.com/driftwood)')
+  const videoGuideMd = readFileSync(join(DIST, 'huong-dan', 'cach-han-che-reu-hai-trong-be-thuy-sinh', 'index.md'), 'utf8')
+  expect(videoGuideMd).toContain('Các đoạn trong video (3)')
+  expect(videoGuideMd).toContain('0:00 Giới thiệu')
+  expect(videoGuideMd).toContain('1:31 Giờ thay nước hợp lý')
+  const slimMd = readFileSync(join(DIST, 'san-pham', 'chihiros-wrgb-ii-slim', 'index.md'), 'utf8')
+  expect(slimMd).toContain('Một bài review thấy gần như không nghe tiếng quạt.')
+  expect(slimMd).toContain('Bài còn lại nghe rõ tiếng quạt khi chạy hết công suất trong phòng yên tĩnh.')
+  const oaseMd = readFileSync(join(DIST, 'san-pham', 'oase-biomaster-350', 'index.md'), 'utf8')
+  expect(oaseMd).toContain('[Shop A](https://shop-a.example/oase-350) · BioMaster 350 · 4.200.000 ₫')
+  expect(oaseMd).toContain('[Shop B](https://shop-b.example/oase-350) · 4.550.000 ₫')
+  const homeMd = readFileSync(join(DIST, 'index.md'), 'utf8')
+  expect(homeMd).not.toMatch(/\[\*\*/)
+  expect(homeMd).not.toContain('![](http')
+  const toolsMd = readFileSync(join(DIST, 'cong-cu', 'index.md'), 'utf8')
+  expect(toolsMd).toMatch(/^-\s+\[[^\]]+\]\(https?:\/\/[^)]+\/cong-cu\/nuoi-chung\/\) — /m)
+  const videoMd = readFileSync(join(DIST, 'video', 'index.md'), 'utf8')
+  expect(videoMd).not.toMatch(/^-\s+-\s+\[/m)
+  const seriesMd = readFileSync(join(DIST, 'video', 'reu-hai-tu-a-den-z', 'index.md'), 'utf8')
+  expect(seriesMd).not.toContain('![](http')
+  expect(seriesMd).toMatch(/^1\.\s+\[[^\]]+\]\(https?:\/\/[^)]+\/huong-dan\/[^)]+\)/m)
 })
 test('agent discovery files: llms.txt, OpenAPI, skills index whose digest matches the SKILL.md bytes', () => {
-  expect(readFileSync(join(DIST, 'llms.txt'), 'utf8')).toMatch(/^# AquaTome\n\n> /)
-  expect(JSON.parse(readFileSync(join(DIST, 'openapi.json'), 'utf8')).openapi).toBe('3.1.0')
+  const llms = readFileSync(join(DIST, 'llms.txt'), 'utf8')
+  expect(llms).toMatch(/^# AquaTome\n\n> /)
+  const languages = llms.split('\n## Languages\n')[1]?.split('\n## ')[0] ?? ''
+  const links = [...languages.matchAll(/\]\(([^)]+)\)/g)].map(m => m[1]!)
+  expect(links).toHaveLength(7 * LANGS.length)
+  const sections = llms.split('\n## Vietnamese sections and tools\n')[1]?.split('\n## ')[0] ?? ''
+  const sectionLinks = [...sections.matchAll(/\]\(([^)]+)\)/g)].map(m => m[1]!)
+  expect(sectionLinks.map(href => new URL(href).pathname)).toEqual(expect.arrayContaining([
+    '/video/',
+    '/cong-cu/nhan-dien-ca/',
+    '/cong-cu/be-cua-toi/',
+  ]))
+  for (const href of [...links, ...sectionLinks]) {
+    const path = new URL(href).pathname
+    const { dom } = page(path)
+    expect(dom.querySelector('link[rel="canonical"]')?.getAttribute('href'), path).toBe(href)
+    const md = readFileSync(join(DIST, path, 'index.md'), 'utf8')
+    expect(md, path).toContain(`url: ${JSON.stringify(href)}\nlang: ${JSON.stringify(dom.querySelector('html')?.getAttribute('lang'))}\n`)
+  }
+  const api = JSON.parse(readFileSync(join(DIST, 'openapi.json'), 'utf8'))
+  expect(api.openapi).toBe('3.1.0')
+  expect(api.info.description).toContain('Vietnamese, Indonesian, Thai and Malay')
+  expect(api.paths['/.well-known/agent-skills/index.json']).toBeDefined()
   const index = JSON.parse(readFileSync(join(DIST, '.well-known', 'agent-skills', 'index.json'), 'utf8'))
   expect(index.$schema).toBe('https://schemas.agentskills.io/discovery/0.2.0/schema.json')
   const [skill] = index.skills
   expect(skill).toMatchObject({ name: 'aquatome-species', type: 'skill-md' })
+  expect(skill.description).toContain('Vietnamese, Indonesian, Thai and Malay')
   const md = readFileSync(join(DIST, '.well-known', 'agent-skills', 'aquatome-species', 'SKILL.md'))
   expect(skill.digest).toBe(`sha256:${createHash('sha256').update(md).digest('hex')}`)
   expect(skill.url).toMatch(/\/\.well-known\/agent-skills\/aquatome-species\/SKILL\.md$/)
+  const skillText = md.toString('utf8')
+  const origin = new URL(skill.url).origin
+  for (const lang of LANGS) {
+    for (const raw of ['/vi/', '/vi/ca/', '/vi/cay/', '/vi/cong-cu/nuoi-chung/']) {
+      const path = localizePath(lang, raw)
+      const href = new URL(path, origin).href
+      expect(skillText, path).toContain(raw === '/vi/' ? `, ${href}):` : href)
+      expect(page(path).dom.querySelector('link[rel="canonical"]')?.getAttribute('href'), path).toBe(href)
+    }
+  }
 })
 test('about, privacy and contact pages exist, are linked from the footer and listed in the sitemap', () => {
   const xml = sitemapText()
@@ -179,11 +349,11 @@ test('glossary title asks the question; its description is the definition', () =
   expect(g.querySelector('title')?.text).toMatch(/ là gì\? — AquaTome$/)
   expect(g.querySelector('meta[name="description"]')?.getAttribute('content')?.length).toBeGreaterThan(20)
 })
-test('excerpt skips captions and credits, cuts at a word', async () => {
-  const { excerpt } = await import('../src/lib/meta')
+test('guide description skips captions and credits, and the snippet cuts at a word', async () => {
+  const { descriptionForSearch, guideDescription } = await import('../src/lib/meta')
   const html = '<figure><figcaption>Ảnh © Ai đó</figcaption></figure><p>Ngắn.</p><p>Ảnh © Nonn Panitvong, dạng vây đỏ của loài cá chạch này rất hiếm gặp</p><p>Từng bị xem nhẹ như đội dọn dẹp của bể cộng đồng, nhóm cá này thật ra có tập tính xã hội phức tạp và thú vị hơn nhiều người nghĩ, đặc biệt khi nuôi theo đàn lớn.</p>'
-  const e = excerpt(html, 80)
+  const e = descriptionForSearch('vi', guideDescription(html), 80)
   expect(e.startsWith('Từng bị xem nhẹ')).toBe(true)
-  expect(e.endsWith('…')).toBe(true)
-  expect(e.length).toBeLessThanOrEqual(81)
+  expect(e.endsWith('…')).toBe(false)
+  expect(e.length).toBeLessThanOrEqual(80)
 })

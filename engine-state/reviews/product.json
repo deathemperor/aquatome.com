@@ -97,6 +97,40 @@
       "kept": true
     }
   ],
+  "vi/products/aquario-neo-flow": [
+    {
+      "at": "2026-11-22T04:44:56Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.329",
+      "score": 0.82,
+      "notes": [
+        "\"có shop báo hết cả bản Normal lẫn Premium\": the facts only say Greendeal and Cửa Hàng Thủy Sinh show it as out of stock. They don't say which versions, so Normal and Premium both being out is unsupported.",
+        "\"bộ ống in out bằng nhựa PETG trong suốt\": the facts say the PETG looks cloudy out of the box and turns clear underwater. Calling it plainly transparent in the intro is a small simplification."
+      ],
+      "attempt": "rewrite",
+      "kept": true
+    },
+    {
+      "at": "2026-11-22T04:44:56Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.329",
+      "score": 0.78,
+      "notes": [
+        "\"cắt rồi thì không nối lại được\" - facts only say pipes can be cut shorter; the claim that cut pipes can't be rejoined is invented.",
+        "\"nhựa có thể nứt nếu tháo lắp mạnh tay\" / \"Lúc rút đầu ống hay ráp khớp thì làm nhẹ tay\" - facts say retailers warn of cracking with too much force, but not specifically during disassembly or joint assembly.",
+        "\"Nếu bể đang hay bị váng mặt nước thì nên cân nhắc bản Premium\" - an unsupported recommendation, not stated in the facts.",
+        "\"Nối dây lọc vào ống\" as step 3 and the ordering of steps are not in the facts (minor).",
+        "\"shop ghi là không bảo hành\" - facts say warranty listed as \"Không\"; fine, but \"shop\" attribution is a mild assumption.",
+        "\"Shop còn liệt kê thêm các lọc lắp được như UNS Delta 60/90...\" - facts say 'retailers', ok; but \"nhìn gọn trong bể thủy sinh\" is an unsupported aesthetic claim.",
+        "\"Trên một shop ở châu Âu, bộ này được trung bình khoảng 4.7/5\" - ok; \"Đánh giá trái chiều về chất nhựa\" framing is a mild stretch since the average is 4.7/5 with one critic.",
+        "The Chihiros entry omits the EU price, which is fine; \"Ống làm bằng inox 304, có sẵn lọc váng, nên không trầy hay nứt như nhựa\" for Aqua Thanh Xuân is supported."
+      ],
+      "attempt": "first",
+      "kept": false
+    }
+  ],
   "vi/products/aquario-neo-soil": [
     {
       "at": "2026-11-09T10:46:42Z",
@@ -194,6 +228,45 @@
         "\"Đèn này hợp bể trồng dày cây, đèn mạnh, có châm CO2\" matches the facts.",
         "\"Nếu không cần RGB thì đây là lựa chọn ngang hàng, đơn giản hơn\" is a mild rewording of \"simple step sideways\", so it is acceptable.",
         "\"Bảo hành 6 tháng qua nhà phân phối trong nước\" matches the facts."
+      ],
+      "attempt": "first",
+      "kept": false
+    }
+  ],
+  "vi/products/chihiros-a-ii": [
+    {
+      "at": "2026-11-22T10:45:24Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.329",
+      "score": 0.82,
+      "notes": [
+        "\"Hai shop Việt Nam có nói khác nhau một chút, nhưng cả hai đều cho là đèn nuôi được từ rêu, dương xỉ đến cây cắt cắm\" - the facts do not say both shops agree on that; shop 1 mentions Bucephalandra/Rotala/stem plants at full brightness and moss/ferns when dimmed, so the summary is a loose generalisation.",
+        "\"Shop có bán chân nâng riêng\" - the facts say shops sell riser legs separately; this is fine, but \"Vì vậy không phải mua thêm bộ điều khiển riêng như đời trước\" slightly overstates, though it is supported.",
+        "\"Week Aqua M Series Pro ... giá tương đương\" - the facts say similarly priced, but no A II price is given, so the comparison is only loosely supported.",
+        "\"Cứ theo chiều dài bể mà chọn. Mỗi bản ứng với một cỡ bể\" - the facts support this for most sizes, but \"Mỗi bản\" glosses over 351/361 sharing a variant; the page then handles it correctly.",
+        "\"Chân đi kèm không gắn vừa kính 12 mm\" is stated as a general fact, but it is attributed to Aquasabi support only and about the stock mount; the page drops the attribution.",
+        "\"Aquasabi says it is made for\" is turned into a flat claim (\"Đèn làm cho bể...\", \"Không nên chạy đèn dưới nắp bể\") with no attribution to Aquasabi; this is minor."
+      ],
+      "attempt": "rewrite",
+      "kept": true
+    },
+    {
+      "at": "2026-11-22T10:45:24Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.329",
+      "score": 0.7,
+      "notes": [
+        "\"chiều ngang đèn tính cả chân đúng bằng chiều dài bể\" – facts only give widths with legs for 30, 40, 60 cm; \"đúng bằng\" generalizes, and without legs widths are smaller.",
+        "\"bể high-tech (bể châm CO2, đèn mạnh)\" – CO2 injection is not in the facts.",
+        "\"cả hai đều không nhận đèn bị rơi hay vào nước\" – facts say drops/water damage excluded for Quới Decor (1 month); the exclusion for the 6-month shop is not stated (only manufacturer defects only), and the facts' issue lumps them but source is ambiguous.",
+        "\"Cẩn thận lúc thay nước, chăm cây dưới đèn\" – advice not supported by the facts.",
+        "\"Nếu bể của bạn có nắp kín thì nên tìm loại khác\" – recommendation not in facts (though inferred from the lid statement).",
+        "\"giá ngang A II\" for Week Aqua – facts say 'similarly priced', but no A II price is given; acceptable but unverified.",
+        "\"mã 401 có nơi dùng cho cả bản 45 cm\" – fine; \"Hỏi lại shop cho chắc cỡ\" is mild advice.",
+        "\"Muốn đèn cao hơn mặt nước thì shop có bán chân nâng riêng\" – facts say riser legs are sold by shops; 'cao hơn mặt nước' is a slight embellishment.",
+        "\"giá đắt hơn nhiều\" for WRGB II – supported by the facts ('costs far more')."
       ],
       "attempt": "first",
       "kept": false
@@ -507,6 +580,43 @@
       "kept": true
     }
   ],
+  "vi/products/fluval-fx4": [
+    {
+      "at": "2026-11-25T01:44:32Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.329",
+      "score": 0.9,
+      "notes": [
+        "\"Bảng phía trên có cả hai con số\" refers to a table that is not in the page or the facts; it is an unsupported reference.",
+        "\"FX2 và FX4 chứa cùng một lượng vật liệu lọc\" is supported (both 3.9 L), so it is fine. \"Dòng FX có ba cỡ\" is a small generalization, since the facts list only FX2, FX4 and FX6.",
+        "\"Bể dưới 750 L thì dùng FX2 được\" and \"bể đến 1500 L thì phải lên FX6\" are supported, but \"FX4 lo cho bể đến 1000 L\" is stated more firmly than the facts' 400–1000 L range.",
+        "\"Máy đắt hơn FX4\" for the FX6 is supported (about 2.1 million VND more), but the page leaves out the amount. This is not an error.",
+        "\"Có người chơi gặp tiếng rung và bơm yếu dần sau khoảng hai năm\" merges two separate owner reports. The vibration report gave no age, and the weak pump was a unit about two years old."
+      ],
+      "attempt": "rewrite",
+      "kept": true
+    },
+    {
+      "at": "2026-11-25T01:44:32Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.329",
+      "score": 0.8,
+      "notes": [
+        "\"Nhà sản xuất ghi bể đến 1000 L\" / \"nhà sản xuất ghi 36 × 36 × 42 cm\": the facts give source 0 as a shop listing, not the manufacturer. The page also attributes the 40×40×42 figure to a different shop.",
+        "\"Lúc đó máy đang xả khí chứ không phải hỏng, không cần lo\": the facts say the pump stops to purge air. The reassurance is mild embellishment.",
+        "\"Nếu tủ bể chật thì đo theo con số lớn hơn cho chắc\": advice that is not in the facts.",
+        "\"FX6 có thùng cao hơn\": the facts only give FX6 dimensions of 40×40×53, so this is an inference.",
+        "\"hai máy khác nhau chủ yếu ở bơm\": FX2 and FX4 differ in more than the pump (tank size, power, dimensions). This is a small overgeneralisation.",
+        "\"nhà sản xuất ghi cho bể khoảng 475 L và lưu lượng 2000 L/h\" (SUNSUN): the facts say \"rated\" and do not name the manufacturer as the source.",
+        "\"Dùng cho bể nước mặn được không? Được... bể nước lợ\": brackish is treated as supporting evidence for saltwater. This is a minor stretch.",
+        "\"Bể nhỏ hơn mức đó thì nhìn sang FX2 hoặc các dòng lọc nhỏ hơn\": the facts only say tanks under 750 L can use the FX2."
+      ],
+      "attempt": "first",
+      "kept": false
+    }
+  ],
   "vi/products/fluval-fx6": [
     {
       "at": "2026-11-13T22:59:47Z",
@@ -573,6 +683,40 @@
       ],
       "attempt": "first",
       "kept": false
+    }
+  ],
+  "vi/products/jbl-aquabasic-plus": [
+    {
+      "at": "2026-11-23T01:44:25Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.329",
+      "score": 0.88,
+      "notes": [
+        "\"Lớp trên có thể là sỏi hoặc cát trơ... soil\" is supported; but the intro says the base can sit under \"phân nền dạng soil\" – fine.",
+        "\"Hãng chỉ bán nó cho bể nước ngọt, vì vậy đừng dùng cho bể nước mặn\" – facts say marketed only for freshwater, advice not to use in marine is a mild inference.",
+        "\"Mỗi hộp dùng cho bể khoảng 100 l, ... dùng được hơn 3 năm\" for Florapol – facts say \"3+ year life\", fine.",
+        "\"Dennerle ... phân lót khoáng cùng tầm\" – facts say comparable premium mineral base; fine.",
+        "\"vì vậy có thể phải tìm ở vài nơi\" – small unsupported generalisation beyond sold-out badges on two shop pages.",
+        "\"Lượng phân dùng tùy theo thể tích bể\" – supported by usage fact, but \"hãy so lại với hướng dẫn của chính JBL\" is supported by issues.",
+        "\"vài người đánh giá thấy còn quá sớm... có xứng với giá\" – facts say worth the money; acceptable."
+      ],
+      "attempt": "rewrite",
+      "kept": false
+    },
+    {
+      "at": "2026-11-23T01:44:25Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.329",
+      "score": 0.88,
+      "notes": [
+        "\"Hai cách tính này lệch nhau gần gấp đôi\": this is the page's own comparison. The facts only list the figures. 64–100 l against 180 l, and 200 l against 300 l, are not consistently about double.",
+        "\"Lớp lót dày khoảng 2 cm là đủ\": the facts say to make the base layer about 2 cm deep. They don't say that is enough.",
+        "\"Bể đang chạy có thêm vào được không? Lớp này phải rải dưới đáy bể trống...\": this answer is inferred from the facts. It is not stated directly for running tanks."
+      ],
+      "attempt": "first",
+      "kept": true
     }
   ],
   "vi/products/jbl-e902": [
@@ -696,6 +840,41 @@
       "kept": true
     }
   ],
+  "vi/products/oase-biomaster-350": [
+    {
+      "at": "2026-11-23T04:45:18Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.329",
+      "score": 0.82,
+      "notes": [
+        "\"Cả hai bên đều không bảo hành phụ kiện tháo rời\" is supported (both shops exclude detachable parts), so no issue there.",
+        "\"Một số bộ phận phải mở khóa theo đúng thứ tự\" is used as a reason the unit may not suit beginners. The facts give the beginner concern and the unlock order separately, and don't connect them.",
+        "\"Trong một lần đo trên bản Thermo\": the facts only say 'one test' with 300 gph at 5.9 ft head (source 5, the Thermo rating). Linking it to the Thermo is plausible but is inferred.",
+        "\"Nếu đây là bể đầu tiên của bạn thì nên tính trước chuyện này\" is a mild recommendation that goes beyond the facts.",
+        "\"Máy chỉ kèm mút, bông lọc và vật liệu lọc cơ bản\" is mostly supported. \"Bản thường không kèm sưởi\" is supported by 'heater not included'.",
+        "\"Thùng đầy nước trong chưa tới một phút\" and \"bấm khoảng 5–6 lần\" are supported by the test facts. The page does not say which model was tested, and the test is in source 5, which may be the Thermo.",
+        "\"Eheim Classic 2215... đã chạy bền qua nhiều năm\" is a loose paraphrase of 'long-proven'. This is acceptable."
+      ],
+      "attempt": "rewrite",
+      "kept": true
+    },
+    {
+      "at": "2026-11-23T04:45:18Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.329",
+      "score": 0.8,
+      "notes": [
+        "\"Rửa sạch màng vi sinh ở cánh quạt ... thì có người đã hết\": the facts say biofilm can make the filter noisier and that some owners fixed the hum with a soft spacer. They do not say anyone cured the hum by cleaning biofilm.",
+        "\"nên rửa sạch chỗ này trước\": cleaning the impeller area first is the page's own advice. The facts only say Oase advises removing and cleaning the impeller.",
+        "\"Ai đặt bể trong phòng ngủ thì nên để ý chuyện này\": the bedroom noise advice is not in the facts. It is a small unsupported generalisation.",
+        "\"số trong tên máy gần đúng với số lít bể tối đa\": this general rule is the page's own inference from the variant list, not a stated fact."
+      ],
+      "attempt": "first",
+      "kept": false
+    }
+  ],
   "vi/products/oase-biomaster-600-thermo": [
     {
       "at": "2026-11-18T19:46:50Z",
@@ -770,6 +949,39 @@
       ],
       "attempt": "first",
       "kept": false
+    }
+  ],
+  "vi/products/oase-biomaster-850-thermo": [
+    {
+      "at": "2026-11-23T19:47:17Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.329",
+      "score": 0.82,
+      "notes": [
+        "\"Máy mạnh ở chỗ bỏ được cây sưởi trong bể\" is a mild promotional framing, but the facts support it.",
+        "\"ống lọc thô cho nước qua dễ hơn\" is a paraphrase of \"more permeable pre-filter tube\". It is acceptable.",
+        "\"thân lọc và lưu lượng giống hệt bản Thermo\" overstates the facts. They say \"same filter body and flow\", not \"identical\".",
+        "\"có bán trong nước\" for the non-Thermo 850 is supported by \"sold locally\". The page leaves out the 10–12 million VND price, which is only an omission.",
+        "\"Máy kêu ù lúc khởi động\" is listed in the intro as a common complaint of this model. The facts say only some Thermo 600/850 owners report it and others find the units quiet.",
+        "\"Eheim ... rẻ hơn nhiều\" is supported. The page's statement that the Eheim has \"không có sưởi\" is also supported.",
+        "\"Bể trưng lớn hay bể thủy sinh cần nhìn gọn mắt thì hợp với kiểu này\" is supported."
+      ],
+      "attempt": "rewrite",
+      "kept": false
+    },
+    {
+      "at": "2026-11-23T19:47:17Z",
+      "model": "sonnet",
+      "ran": "claude-sonnet-5-5",
+      "cli": "2.1.329",
+      "score": 0.88,
+      "notes": [
+        "\"tiệm ở Việt Nam không bảo hành các bộ phận tháo rời được\": the facts give this exclusion only for a Vietnamese shop's non-Thermo 850. The page states it as a general rule for the Thermo 850, and the intro and warranty section do the same. It is a small overgeneralization.",
+        "\"Vì vậy, những món hay mòn như cánh quạt và gioăng có thể sẽ không được bảo hành\": the facts support this only as a hedged inference, and only for that shop's non-Thermo warranty. The page does not say that."
+      ],
+      "attempt": "first",
+      "kept": true
     }
   ],
   "vi/products/oase-filtosmart-100-thermo": [

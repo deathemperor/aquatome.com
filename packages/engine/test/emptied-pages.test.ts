@@ -8,7 +8,7 @@ import { LANGS, PHOTO_SCREEN_FILE } from '@aq/schema'
 import { expect, test } from 'vitest'
 import { GALLERY_MIN } from '../../../apps/site/src/lib/gallery'
 import { albumOf, hasAlbum } from '../../../apps/site/src/lib/photo-page'
-import { EMPTIED_FILE, listEmptied, LOADER_FILES, showingPhotos, SITE_GALLERY_MIN } from '../src/emptied-pages'
+import { diskOwners, EMPTIED_FILE, listEmptied, LOADER_FILES, showingPhotos, SITE_GALLERY_MIN } from '../src/emptied-pages'
 import { priorityFish } from '../src/priority-fish'
 
 // A fish page our removals left with no photo goes first for new photos, and stops at its first shown photo (the chief
@@ -55,7 +55,7 @@ test("the engine's rule is the site's: a page shows a photo when the loader leav
   await put('content/species/thai/th.json', vi('pla-thai'))
   await put(`engine-state/${PHOTO_SCREEN_FILE}`, { ...JSON.parse(await readFile(join(r, 'engine-state', PHOTO_SCREEN_FILE), 'utf8')), [url('hd1')]: judged, [url('t1')]: judged })
   const refs = ['species/own', 'species/waits', 'species/album', 'species/none', 'species/closed', 'species/hushed', 'species/held', 'species/thai', 'breeds/with-one', 'breeds/with-none']
-  const engine = await showingPhotos(refs, disk(r))
+  const engine = await showingPhotos(refs, disk(r), diskOwners(r))
   // The site's own content, as its public build loads it (apps/site/src/lib/content.ts).
   const env = { CONTENT_ROOT: process.env.CONTENT_ROOT, PUBLIC_BUILD: process.env.PUBLIC_BUILD, HIDDEN_FILE: process.env.HIDDEN_FILE }
   Object.assign(process.env, { CONTENT_ROOT: join(r, 'content'), PUBLIC_BUILD: '1', HIDDEN_FILE: join(r, 'no-hidden.json') })
@@ -120,6 +120,121 @@ test('a run that leaves a fish page with no photo lists it, dated; one emptied b
   // Not a repository: nothing to compare with.
   const { r: bare } = await store({ species: { x: [] } })
   expect(await listEmptied(bare, '2026-11-21')).toEqual([])
+})
+
+test("an album photo that another page owns and the face finder hasn't read shows on neither, before the run or after: the page that owns it is read too", async () => {
+  // y1 and y2 own u1 and u2, which the face finder hasn't read, and which x1's and x2's albums show. Neither y changes.
+  const { r, put } = await store({ species: { x1: [], y1: ['u1'], x2: [], y2: ['u2'] }, albums: { x1: ['p1', 'u1'], x2: ['u2'] } })
+  await put(`engine-state/${schema.FACES_FILE}`, {})
+  const git = (...a: string[]) => execFileSync('git', a, { cwd: r, encoding: 'utf8' })
+  git('init', '-q', '-b', 'main'); git('config', 'user.email', 't@example.org'); git('config', 'user.name', 'Sample Tester')
+  git('add', '.'); git('commit', '-qm', 'pages')
+  // x1's album loses the photo that showed: what is left waits, so it is emptied now. x2's album showed nothing before
+  // (its one photo waited) and is empty now: not emptied by this run.
+  await put('content/gallery/x1.json', { id: 'x1', photos: [photo('u1')], seen: 1, updatedAt: '2026-11-01' })
+  await put('content/gallery/x2.json', { id: 'x2', photos: [], seen: 0, updatedAt: '2026-11-01' })
+  expect(await listEmptied(r, '2026-11-22')).toEqual(['species/x1'])
+  // Read by the face finder: x1 shows its photo again.
+  await put(`engine-state/${schema.FACES_FILE}`, { [url('u1')]: 0, [url('u2')]: 0 })
+  expect(await showingPhotos(['species/x1'], disk(r), diskOwners(r))).toEqual(new Map([['species/x1', true]]))
+})
+
+test("an album photo that another page owns and no look has judged for a dead fish shows on neither: the page that owns it is read too", async () => {
+  // y owns u, which the face finder has read and no look has judged for a dead fish; x's album shows u and p.
+  const { r, put } = await store({ species: { x: [], y: ['u'] }, albums: { x: ['p', 'u'] } })
+  await put(`engine-state/${schema.FACES_FILE}`, { [url('u')]: 0, [url('p')]: 0 })
+  await put(`engine-state/${schema.DEAD_SCREEN_FILE}`, { [url('p')]: { dead: false } })
+  // x's album loses p, the photo that showed: u waits, so x shows nothing, as the site would.
+  await put('content/gallery/x.json', { id: 'x', photos: [photo('u')], seen: 1, updatedAt: '2026-11-01' })
+  expect(await showingPhotos(['species/x'], disk(r), diskOwners(r))).toEqual(new Map([['species/x', false]]))
+  // Judged by the screen: x shows it.
+  await put(`engine-state/${schema.DEAD_SCREEN_FILE}`, { [url('p')]: { dead: false }, [url('u')]: { dead: false } })
+  expect(await showingPhotos(['species/x'], disk(r), diskOwners(r))).toEqual(new Map([['species/x', true]]))
+})
+
+test('the working tree and Git replay keep a separately judged mirror visible', async () => {
+  const { r, put } = await store({ species: { x: [], y: [] }, albums: { x: [] } })
+  const source = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Replay.jpg/1280px-Replay.jpg'
+  const mirrored = `https://media.aquatome.com/${schema.mirrorPlan(source)!.key}`
+  const file = 'content/species/y/entity.json'
+  const entity = JSON.parse(await readFile(join(r, file), 'utf8'))
+  await put(file, { ...entity, photos: [{ ...photo('sample'), url: source }] })
+  await put('content/gallery/x.json', { id: 'x', photos: [{ ...photo('sample'), url: mirrored }], seen: 1, updatedAt: '2026-11-01' })
+  await put(`engine-state/${schema.PHOTO_SCREEN_FILE}`, { [source]: { ocr: [] }, [mirrored]: { ocr: [] } })
+  await put(`engine-state/${schema.FACES_FILE}`, { [source]: 0, [mirrored]: 0 })
+  await put(`engine-state/${schema.DEAD_SCREEN_FILE}`, { [mirrored]: { dead: false } })
+  expect(await showingPhotos(['species/x'], disk(r), diskOwners(r))).toEqual(new Map([['species/x', true]]))
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: r, encoding: 'utf8' })
+  git('init', '-q', '-b', 'main'); git('config', 'user.email', 't@example.org'); git('config', 'user.name', 'Sample Tester')
+  git('add', '.'); git('commit', '-qm', 'the mirror has its own judgment')
+  await put('content/gallery/x.json', { id: 'x', photos: [], seen: 0, updatedAt: '2026-11-01' })
+  expect(await listEmptied(r, '2026-11-26')).toEqual(['species/x'])
+})
+
+test.each(['own photo', 'album'])('a rejection alone queues a page that loses the original from its %s', async place => {
+  const { r, put } = await store({ species: { x: [] }, albums: { x: [] } })
+  const original = photo('original')
+  const wrapper = {
+    ...photo('wrapper'),
+    altered: [{ method: 'lanczos3-upscale', date: '2026-11-26', originalHash: 'a'.repeat(64) }],
+    original: { url: original.url, width: original.width, height: original.height },
+  }
+  const file = place === 'album' ? 'content/gallery/x.json' : 'content/species/x/entity.json'
+  const record = JSON.parse(await readFile(join(r, file), 'utf8'))
+  await put(file, { ...record, photos: [wrapper] })
+  await put(`engine-state/${schema.PHOTO_SCREEN_FILE}`, { [original.url]: { ocr: [] }, [wrapper.url]: { ocr: [] } })
+  await put(`engine-state/${schema.FACES_FILE}`, { [original.url]: 0, [wrapper.url]: 0 })
+  await put(`engine-state/${schema.DEAD_SCREEN_FILE}`, { [original.url]: { dead: false }, [wrapper.url]: { dead: false } })
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: r, encoding: 'utf8' })
+  git('init', '-q', '-b', 'main'); git('config', 'user.email', 't@example.org'); git('config', 'user.name', 'Sample Tester')
+  git('add', '.'); git('commit', '-qm', 'visible original')
+  expect(await showingPhotos(['species/x'], disk(r), diskOwners(r))).toEqual(new Map([['species/x', true]]))
+
+  await put(`engine-state/${schema.PHOTO_REJECTED_FILE}`, { [original.url]: 'dead: withheld' })
+  expect(git('diff', '--name-only', '--', 'content')).toBe('')
+  expect(await listEmptied(r, '2026-11-26')).toEqual(['species/x'])
+})
+
+test('the sweep notices a fish page whose bare original is hidden by a credit hold elsewhere', async () => {
+  const { r, put } = await store({ species: { x: ['original'] } })
+  const original = photo('original')
+  const wrapper = { ...photo('wrapper'), original }
+  await put(`engine-state/${schema.PHOTO_SCREEN_FILE}`, { [original.url]: { ocr: [] } })
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: r, encoding: 'utf8' })
+  git('init', '-q', '-b', 'main'); git('config', 'user.email', 't@example.org'); git('config', 'user.name', 'Sample Tester')
+  git('add', '.'); git('commit', '-qm', 'visible original')
+
+  await put(`engine-state/${schema.CREDIT_HOLD_FILE}`, { [wrapper.url]: { places: [{ photo: wrapper }] } })
+  expect(git('diff', '--name-only', '--', 'content')).toBe('')
+  expect(await listEmptied(r, '2026-11-26')).toEqual(['species/x'])
+})
+
+test('the replay locates a different page whose fallback original has a face verdict', async () => {
+  const { r, put } = await store({ species: { x: [], y: [] }, albums: { x: ['u'] } })
+  const file = 'content/species/y/entity.json'
+  const entity = JSON.parse(await readFile(join(r, file), 'utf8'))
+  await put(file, { ...entity, photos: [{
+    ...photo('alt'), altered: [{ method: 'lanczos3-upscale', date: '2026-11-10', originalHash: 'a'.repeat(64) }],
+    original: { url: url('u'), width: 1200, height: 800 },
+  }] })
+  await put(`engine-state/${schema.FACES_FILE}`, { [url('u')]: 1, [url('alt')]: 0 })
+  await put(`engine-state/${schema.DEAD_SCREEN_FILE}`, { [url('alt')]: { dead: false }, [url('u')]: { dead: false } })
+  expect(await showingPhotos(['species/x'], disk(r), diskOwners(r))).toEqual(new Map([['species/x', false]]))
+})
+
+test('the replay finds the owner of the original an album alteration would show', async () => {
+  const { r, put } = await store({ species: { x: [], y: ['u'] }, albums: { x: ['alt'] } })
+  const altered = {
+    ...photo('alt'),
+    altered: [{ method: 'lanczos3-upscale', date: '2026-11-10', originalHash: 'a'.repeat(64) }],
+    original: { url: url('u'), width: 1200, height: 800 },
+  }
+  await put('content/gallery/x.json', { id: 'x', photos: [altered], seen: 1, updatedAt: '2026-11-01' })
+  await put(`engine-state/${schema.FACES_FILE}`, { [url('u')]: 0, [url('alt')]: 0 })
+  await put(`engine-state/${schema.DEAD_SCREEN_FILE}`, { [url('alt')]: { dead: false } })
+  expect(await showingPhotos(['species/x'], disk(r), diskOwners(r))).toEqual(new Map([['species/x', false]]))
+  await put(`engine-state/${schema.DEAD_SCREEN_FILE}`, { [url('alt')]: { dead: false }, [url('u')]: { dead: false } })
+  expect(await showingPhotos(['species/x'], disk(r), diskOwners(r))).toEqual(new Map([['species/x', true]]))
 })
 
 test("a page emptied by this run's removal and main's together is listed on main as it is now, after the run caught up", async () => {

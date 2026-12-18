@@ -28,7 +28,7 @@ const pics = pagePictures(c)
 const newestCovers = newest.map(g => pics.take(guideImages(c, g)) ?? null)
 const rowCovers = new Map(groups.flatMap(x => x.rows).map(r => [r, pics.take(r.guides.flatMap(g => guideImages(c, g))) ?? null]))
 ---
-<Browse title={t('Video hướng dẫn')} heading={t('Video hướng dẫn')}
+<Browse title={t('Video hướng dẫn')} heading={t('Video hướng dẫn')} structuredBreadcrumb
   intro={t('Bài hướng dẫn của AquaTome viết từ những video hay của các kênh nuôi cá và thủy sinh. Mỗi bài có video gốc, phụ đề tiếng Việt và các đoạn để nhảy tới phần cần xem.')}
   credits={creditsFor([...newestCovers, ...rowCovers.values()].map(p => p ?? undefined))}>
   {all.length === 0 && <p>{t('Chưa có video hướng dẫn nào.')}</p>}

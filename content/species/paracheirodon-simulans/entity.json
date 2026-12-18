@@ -22,8 +22,7 @@
       ],
       "regions": [
         "Rio Negro",
-        "Orinoco",
-        "Río Orinoco"
+        "Orinoco"
       ],
       "sources": [
         "bwaquatics",
@@ -43,14 +42,6 @@
           "regions": [
             "Rio Negro",
             "Orinoco"
-          ]
-        },
-        {
-          "source": "seriouslyfish",
-          "quote": "Known from the middle-to-upper rio Negro drainage, Brazil upstream of the mouth of its principal tributary the rio Branco, plus the Río Orinoco system in the border region of Venezuela and Colombia, between San Fernando de Atabapo and the mouth of the Río Meta.",
-          "countries": [],
-          "regions": [
-            "Río Orinoco"
           ]
         }
       ]
@@ -313,6 +304,13 @@
       "source": "bwaquatics",
       "sourceUrl": "https://bwaquatics.com/products/paracheirodon-simulans-green-neon-tetra",
       "html": "<p>Tank: mature, planted tank with minimal current, subdued light, driftwood, botanicals and leaf litter.</p>"
+    },
+    {
+      "key": "aquariumSize",
+      "source": "glaser",
+      "sourceUrl": "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/paracheirodon_simulans_en/",
+      "html": "<p>It is a good idea to stock a nano tank with these shimmering jewels.</p>",
+      "was": true
     },
     {
       "key": "maintenance",

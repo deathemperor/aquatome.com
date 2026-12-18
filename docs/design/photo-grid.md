@@ -2,6 +2,7 @@
 
 Approved by the owner on 2026-11-07: "list all images in gallery in grid as it shows the richness of photo contents".
 The iOS content lead builds the app's, the site lead the website's. The v2 fish page opens the same screen.
+For approved YouTube clips and AquaTome loops in the fish strip, the `Video` section of this grid, and `GalleryViewer`, see [album-videos.md](album-videos.md).
 
 Readers' photos in the mockups are stand-ins from the gallery, and their count is invented: the page has none yet.
 

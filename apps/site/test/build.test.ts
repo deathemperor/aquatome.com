@@ -34,11 +34,12 @@ describe('species page', () => {
     expect(html).not.toContain('nguồn khác nhau')
   })
   // Answer first, in reading order (a screen reader's too): the name and key facts, the full card (closed on a phone, under
-  // its own heading), the summary, then the photo (design critique, 2026-11-06: the summary was 2.7 screens down).
-  test('the name and four key facts, the card, the summary, then the photo, from the data card\'s own values', () => {
+  // its own heading), the photo, then the summary (design critique, 2026-11-06: the summary was 2.7 screens down; the
+  // Design Lead, 17 Nov: the photo, under the summary, was 1,378 px down on a phone).
+  test('the name and four key facts, the card, the photo, then the summary, from the data card\'s own values', () => {
     const top = dom.querySelector('header.top')!
     const order = (el: typeof top) => el.childNodes.filter(n => n.nodeType === 1).map(n => (n as typeof top).getAttribute('class')?.split(' ')[0])
-    expect(order(top)).toEqual(['id', 'facts', 'qs', 'side'])
+    expect(order(top)).toEqual(['id', 'facts', 'side', 'qs'])
     expect(order(top.querySelector('.id')!).slice(-2)).toEqual(['alt', 'keyfacts'])
     expect(top.querySelector('.facts > h2')?.text).toBe('Bảng dữ liệu')
     expect(top.querySelector('.facts > details.full > summary')?.text).toBe('Xem đủ bảng')
@@ -557,6 +558,18 @@ test('species pages carry a hidden reader-photo section (gallery + upload form) 
   expect(s.querySelector('input[name="consent"][required]')).toBeTruthy()
 })
 
+test('a video guide without an approved cover keeps a playable frame without a thumbnail', () => {
+  const { html, dom } = page('/huong-dan/bon-phan-cho-cay-thuy-sinh/')
+  const facade = dom.querySelector('figure[data-vp="r53ZQW0m8VM"] button.facade')
+  expect(facade?.getAttribute('aria-label')).toBe('Phát video “How To Supercharge Your Aquarium Plants With Fertilizers”')
+  expect(facade?.getAttribute('data-t')).toBe('0')
+  expect(facade?.querySelector('.play')).not.toBeNull()
+  expect(facade?.querySelectorAll('picture, img').length).toBe(0)
+  expect(dom.querySelector('head link[rel="preconnect"][href="https://i.ytimg.com"]')).toBeNull()
+  expect(dom.querySelector('#nguon li.video a[href="https://www.youtube.com/watch?v=r53ZQW0m8VM"]')).not.toBeNull()
+  expect(html).not.toContain('<iframe')
+})
+
 describe('video guide', () => {
   const { html, dom } = page('/huong-dan/cach-han-che-reu-hai-trong-be-thuy-sinh/')
   // No channel or video named in the reader's way (PRODUCT.md, the owner, 2026-11-06): the line under the title says it is
@@ -574,10 +587,13 @@ describe('video guide', () => {
     expect(dom.querySelector('.ahead')?.text).not.toContain('MJ Aquascaping')
     expect(dom.querySelector('.art .prose')?.text).not.toContain('MJ Aquascaping')
   })
-  test('the thumbnail is fast to show: phones get the 640 px one, and the connection opens from the head', () => {
-    expect(dom.querySelector('.facade picture source[media="(max-width: 480px)"]')?.getAttribute('srcset')).toBe('https://i.ytimg.com/vi/vl1Lx9iWDYU/sddefault.jpg')
-    expect(dom.querySelector('.facade picture img')?.getAttribute('src')).toBe('https://i.ytimg.com/vi/vl1Lx9iWDYU/maxresdefault.jpg')
-    expect(dom.querySelector('head link[rel="preconnect"][href="https://i.ytimg.com"]')).not.toBeNull()
+  test("the player opens on the guide cover with a smaller copy and no connection to YouTube's thumbnails", () => {
+    const poster = dom.querySelector('.facade picture img')!
+    expect(poster.getAttribute('src')).toBe('https://media.aquatome.com/video/vl1Lx9iWDYU/at95-hd.webp')
+    expect(poster.getAttribute('srcset')).toBe('https://media.aquatome.com/video/vl1Lx9iWDYU/at95-hd-480.webp 480w, https://media.aquatome.com/video/vl1Lx9iWDYU/at95-hd.webp 1200w')
+    expect(poster.getAttribute('fetchpriority')).toBe('high')
+    expect(dom.querySelector('.facade picture source')).toBeNull()
+    expect(dom.querySelector('head link[rel="preconnect"][href="https://i.ytimg.com"]')).toBeNull()
   })
   test('chapters in Vietnamese seek the video, in a closed list; summary and FAQ shown', () => {
     expect(dom.querySelector('details.chapters')?.hasAttribute('open')).toBe(false)
@@ -596,6 +612,7 @@ describe('video guide', () => {
     expect(m?.getAttribute('data-t')).toBe('95')
     expect(m?.getAttribute('data-vp-for')).toBe('vl1Lx9iWDYU')
     expect(m?.querySelector('.mc')?.text).toBe('Bể mới set với <đá> và cây.')
+    expect(m?.querySelector('img')).toBeNull() // this still is already the poster
     // Named by what it shows (voice control: "click 1:35"), with a spoken-only prefix; ▶ is decoration.
     expect(m?.hasAttribute('aria-label')).toBe(false)
     expect(m?.querySelector('.visually-hidden')?.text).toBe('Xem video từ')

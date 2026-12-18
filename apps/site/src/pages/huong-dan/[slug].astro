@@ -9,9 +9,12 @@ import GlossaryTip from '../../components/GlossaryTip.astro'
 import GuideCard from '../../components/GuideCard.astro'
 import Comments from '../../components/Comments.astro'
 import { getContent } from '../../lib/content'
+import { lastChanged, pageDateFiles } from '../../lib/page-dates'
 import { GUIDE_KIND_LABELS } from '../../lib/format'
 import { creditsFor } from '../../lib/credits'
-import { excerpt } from '../../lib/meta'
+import { descriptionForSearch, guideDescription } from '../../lib/meta'
+import { widthSrcset } from '../../lib/img'
+import { borrowedGuidePhotoName } from '../../lib/mentions'
 import GearList from '../../components/GearList.astro'
 import { categoryLabel } from '../../lib/format'
 import VideoPlayer from '../../components/VideoPlayer.astro'
@@ -20,6 +23,7 @@ import BackToTop from '../../components/BackToTop.astro'
 import { guideParts } from '../../lib/guide-page'
 import { i18n, langOf, isVietnameseTitle } from '../../lib/i18n'
 import { alternatesOf } from '../../lib/alternates'
+import { articleLd, breadcrumbLd, firstPublished, guideCitations } from '../../lib/structured-data'
 
 export async function getStaticPaths({ routePattern }: { routePattern: string }) {
   const c = await getContent(langOf(routePattern))
@@ -31,11 +35,24 @@ const c = await getContent(lang)
 // Every picture on the page, none twice, chosen in page order (lib/guide-page.ts): the cards get theirs from there.
 // A page of cards for the fish and plants the guide names, fish first: a listicle names a hundred or more (2026-11-01,
 // one was 2,203 page elements). The text links each by name.
-const { m, species, plants, ph, lead, gear, toc, prose, minutes, series, inSeries, pos, next, refs, covers, cardSpecies, cardPlants, speciesPhotos, plantPhotos, credited } = guideParts(lang, c, g)
+const { m, species, plants, ph, lead, poster, gear, toc, prose, minutes, series, inSeries, pos, next, refs, covers, cardSpecies, cardPlants, speciesPhotos, plantPhotos, credited } = guideParts(lang, c, g, { showVideoCover: true })
+const srcset = lead && widthSrcset(lead)
+const leadAlt = !g.video && lead ? borrowedGuidePhotoName(c, g, lead) ?? '' : ''
 const uncarded = species.length + plants.length - cardSpecies.length - cardPlants.length
 const v = g.video
-const description = excerpt(g.t.body ?? '')
-const jsonld: object[] = []
+const fullDescription = guideDescription(g.t.body ?? '', g.t.summary) || g.t.name
+const description = descriptionForSearch(lang, fullDescription)
+const back: [string, string] = g.kind === 'discovery' ? ['/vi/kham-pha/', t('Khám phá')] : ['/vi/huong-dan/', t('Hướng dẫn')]
+const crumbs: [string, string][] = v ? [['/vi/video/', t('Video')]] : [back]
+if (v && series) crumbs.push([`/vi/video/${series.vi.slug}/`, series.vi.name])
+const cites = guideCitations(g.source, g.sourceUrl, v ? watchUrl(v.youtubeId) : undefined, refs)
+const jsonld: object[] = [
+  articleLd(Astro.site!, lang, Astro.url.pathname, {
+    headline: g.t.name, datePublished: firstPublished(c.changelog, lang, 'guide', g.id), dateModified: lastChanged(c.pageDates, pageDateFiles('guides', g.id, lang)),
+    image: ph?.url, description, citation: cites,
+  }),
+  breadcrumbLd(Astro.site!, lang, [...crumbs, [Astro.url.pathname, g.t.name]]),
+]
 if (v) {
   jsonld.push({
     '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title, description, thumbnailUrl: [ph?.url ?? videoPhoto(v).url], ...(v.publishedAt ? { uploadDate: v.publishedAt } : {}),
@@ -43,18 +60,11 @@ if (v) {
     author: { '@type': 'Person', name: v.channel, url: v.channelUrl },
     ...(guideChapters(v, g.t.chapters).length > 1 ? { hasPart: guideChapters(v, g.t.chapters).map(ch => ({ '@type': 'Clip', name: ch.title, startOffset: ch.start, endOffset: ch.end, url: watchUrl(v.youtubeId, ch.start) })) } : {}),
   })
-} else {
-  // A written guide: an article in the page's language, citing the pages its facts come from.
-  const cites = refs?.map(r => r.url)
-  jsonld.push({ '@context': 'https://schema.org', '@type': 'Article', headline: g.t.name, inLanguage: lang, dateModified: g.updatedAt, image: ph?.url, mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href, description, ...(cites?.length ? { citation: cites } : {}) })
 }
 if (g.t.faq?.length) jsonld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.t.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) })
 const alternates = await alternatesOf('guides', g.id)
-const back = g.kind === 'discovery' ? ['/vi/kham-pha/', t('Khám phá')] : ['/vi/huong-dan/', t('Hướng dẫn')]
 ---
-<Base title={`${g.t.name} — AquaTome`} description={description} image={ph?.url} jsonld={jsonld} noindex={!g.t.quality.indexable} alternates={alternates} credits={creditsFor(credited)}>
-  {/* The video's thumbnail is the page's largest image: open the connection while the page is still arriving. */}
-  {v && <link slot="head" rel="preconnect" href="https://i.ytimg.com" />}
+<Base title={`${g.t.name} — AquaTome`} description={fullDescription} image={ph?.url} jsonld={jsonld} noindex={!g.t.quality.indexable} alternates={alternates} credits={creditsFor(credited)}>
   <Nav slot="header" current={v ? '/vi/video/' : undefined} />
   <article class="wrap art">
     <header class="ahead">
@@ -62,7 +72,7 @@ const back = g.kind === 'discovery' ? ['/vi/kham-pha/', t('Khám phá')] : ['/vi
       <p class="kind">{t(GUIDE_KIND_LABELS[g.kind])} · {v && <>{t('video {time}', { time: clock(v.durationSec) })} · </>}{t('đọc khoảng {n} phút', { n: minutes })}{series && pos >= 0 && <> · {t('phần {i}/{n}', { i: pos + 1, n: inSeries.length })}</>}</p>
       <h1>{g.t.name}</h1>
       <SourceCredit source={g.source} url={g.sourceUrl} sources={c.sources} video={v} refs={refs} />
-      {v ? <VideoPlayer video={v} chapters={g.t.chapters} cover={g.t.cover} /> : lead && <img class="lead" src={lead.url} width={lead.width} height={lead.height} alt="" />}
+      {v ? <VideoPlayer video={v} chapters={g.t.chapters} cover={g.t.cover} poster={poster} /> : lead && <img class="lead" src={lead.url} srcset={srcset} sizes={srcset ? 'min(calc(100vw - 3rem), 640px)' : undefined} width={lead.width} height={lead.height} alt={leadAlt} />}
       {g.t.summary && g.t.summary.length > 0 && (
         <section class="takeaways" aria-labelledby="sum-h">
           <h2 id="sum-h">{t('Tóm tắt nhanh')}</h2>
@@ -170,7 +180,7 @@ const back = g.kind === 'discovery' ? ['/vi/kham-pha/', t('Khám phá')] : ['/vi
   .prose :global(.moments) { border-top: 1px solid var(--c-rule); padding-top: var(--space-2); }
   .prose :global(.moments .mh) { font: 600 0.75rem var(--f-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-ink-soft); margin: 0 0 var(--space-2); }
   .prose :global(.moments ul) { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--space-3); }
-  .prose :global(.moment) { display: grid; gap: 4px; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: var(--c-ink); }
+  .prose :global(.moment) { display: grid; gap: 4px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: var(--c-ink); }
   .prose :global(.moment img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
   .prose :global(.moment .mt) { font-size: 0.8rem; font-weight: 600; color: var(--c-cardinal); font-variant-numeric: tabular-nums; }
   .prose :global(.moment .mc) { font-size: 0.85rem; line-height: 1.4; color: var(--c-ink-soft); }

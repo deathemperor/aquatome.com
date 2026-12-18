@@ -473,6 +473,24 @@ test('a species\' tank search is the card\'s minimum tank as shops sell it, neve
   expect((await sweep(root)).tanks).toEqual([])
 })
 
+test('a heading given to one source loses its line once that source has no part there, so the check on the lines never stops a cycle', async () => {
+  // 18 Dec 2026: 78 pages' water went to Seriously Fish alone. A later read of it without that part, or a cut to one line,
+  // would have left a line naming a part that isn't there.
+  const root = await store()
+  const file = join(root, 'content/one-voice.json')
+  const voices = {
+    'corydoras-adolfoi': { habitat: 'seriouslyfish', waterConditions: 'seriouslyfish' },
+    'gymnocorymbus-ternetzi': { waterConditions: 'seriouslyfish' },
+    'folded-away': { habitat: 'seriouslyfish' },
+    'channa-africana': { aquariumSize: false },
+  }
+  await writeFile(file, JSON.stringify(voices, null, 2))
+  const r = await sweep(root)
+  expect(JSON.parse(await readFile(file, 'utf8'))).toEqual({ 'corydoras-adolfoi': { habitat: 'seriouslyfish' }, 'channa-africana': { aquariumSize: false } })
+  expect(r.voices).toEqual(['corydoras-adolfoi: waterConditions (seriouslyfish)', 'gymnocorymbus-ternetzi: waterConditions (seriouslyfish)', 'folded-away: habitat (seriouslyfish)'])
+  expect((await sweep(root)).voices).toEqual([])
+})
+
 test('a shop\'s own talk and a page about one variety leave a species page, in every language; never all a page has', async () => {
   // The betta's page (design critique 2026-11-06): BW Aquatics' Copper Alien product page gave it a quick fact about the
   // hybrid, the shop's note on picking fish for its customers, and card figures; Aquarium Glaser its stock-list line.
@@ -513,6 +531,21 @@ test('a shop\'s own talk and a page about one variety leave a species page, in e
   expect(r.summaries).toContain('corydoras-adolfoi')
   expect(JSON.parse(await readFile(file('gymnocorymbus-ternetzi', 'entity.json'), 'utf8')).sections).toHaveLength(1)
   expect((await sweep(root)).files).toEqual([])
+})
+
+// The chief of staff, 18 Dec 2026: a dealer's one line is better than an empty page.
+test('a page whose every part is the shop\'s own talk keeps them, listed for the chief of staff', async () => {
+  const root = await store()
+  const file = (f: string) => join(root, 'content/species/corydoras-adolfoi', f)
+  const e = JSON.parse(await readFile(file('entity.json'), 'utf8'))
+  const talk = ['beforeYouBuy', 'notes'].map(key => ({ key, source: 'bwaquatics', sourceUrl: 'https://bwaquatics.com/x', html: '<p>We always pick the best fish for our customers.</p>' }))
+  await writeFile(file('entity.json'), JSON.stringify({ ...e, sections: talk }, null, 1))
+  const t = JSON.parse(await readFile(file('vi.json'), 'utf8'))
+  await writeFile(file('vi.json'), JSON.stringify({ ...t, sections: Object.fromEntries(talk.map(s => [`${s.key}:bwaquatics`, '<p>Chúng tôi luôn chọn con đẹp nhất cho khách hàng.</p>'])) }, null, 1))
+  const r = await sweep(root)
+  expect(JSON.parse(await readFile(file('entity.json'), 'utf8')).sections).toHaveLength(2)
+  expect(r.dealerOnly).toEqual(expect.arrayContaining(['species/corydoras-adolfoi: beforeYouBuy:bwaquatics', 'species/corydoras-adolfoi: notes:bwaquatics']))
+  expect(r.shop).toEqual([])
 })
 
 // The chief of staff, 13 Nov 2026: a shop's part that is wholly its notice of a current batch or stock comes off when its
@@ -884,6 +917,29 @@ test('a Seriously Fish quick-facts line that gives its count of measures takes t
   expect((await json(root, `${at}/id.json`)).sections['quickFacts:seriouslyfish']).toContain('Tingkat kesulitan: 6 dari 8 (sulit)')
   expect(await json(root, 'content/summaries/corydoras-sterbai.json')).toMatchObject({ review: 'approved' })
   expect(r.text['sf-count']).toEqual(['species/corydoras-sterbai/en', 'species/corydoras-sterbai/vi', 'species/corydoras-sterbai/id'])
+  expect((await sweep(root)).files).toEqual([])
+})
+
+test('a line saying the fish needs a tank under twice its card\'s adult goes, in English and every language; a longer one stays', async () => {
+  const root = await store()
+  await sweep(root)
+  const at = 'content/species/corydoras-sterbai'
+  const e = await json(root, `${at}/entity.json`)
+  const quick = { key: 'quickFacts', source: 'seriouslyfish', sourceUrl: 'https://www.seriouslyfish.com/x', html: '<ul><li>Max size: 130 cm</li><li>Difficulty: 6 of 8 (difficult), because it needs a tank at least 2 m long</li></ul>' }
+  const t = await json(root, `${at}/vi.json`)
+  const put = async (cm: number) => {
+    await writeFile(join(root, `${at}/entity.json`), `${JSON.stringify({ ...e, dataCard: { sizeCm: [{ source: 'seriouslyfish', value: cm }] }, sections: [...e.sections, quick] }, null, 2)}\n`)
+    await writeFile(join(root, `${at}/vi.json`), `${JSON.stringify({ ...t, sections: { ...t.sections, 'quickFacts:seriouslyfish': '<ul><li>Kích thước: 130 cm</li><li>Cần bể dài ít nhất 2 m</li></ul>' } }, null, 2)}\n`)
+    await writeFile(join(root, `${at}/id.json`), `${JSON.stringify(vi('Corydoras sterbai', { 'quickFacts:seriouslyfish': '<ul><li>Ukuran: 130 cm</li><li>Tingkat kesulitan: 6 dari 8 (sulit, karena butuh akuarium dengan panjang minimal 2 m)</li></ul>' }), null, 2)}\n`)
+  }
+  await put(100)
+  expect((await sweep(root)).text['tank-line']).toBeUndefined()
+  await put(130)
+  const r = await sweep(root)
+  expect(r.text['tank-line']).toEqual(['species/corydoras-sterbai/en', 'species/corydoras-sterbai/vi', 'species/corydoras-sterbai/id'])
+  expect((await json(root, `${at}/entity.json`)).sections.at(-1).html).toBe('<ul><li>Max size: 130 cm</li><li>Difficulty: 6 of 8 (difficult)</li></ul>')
+  expect((await json(root, `${at}/vi.json`)).sections['quickFacts:seriouslyfish']).toBe('<ul><li>Kích thước: 130 cm</li></ul>')
+  expect((await json(root, `${at}/id.json`)).sections['quickFacts:seriouslyfish']).toBe('<ul><li>Ukuran: 130 cm</li><li>Tingkat kesulitan: 6 dari 8 (sulit)</li></ul>')
   expect((await sweep(root)).files).toEqual([])
 })
 
@@ -1536,4 +1592,27 @@ test("a head the calendar holds off cards stays behind the photo the lead step p
   await expect(readAvoid(root)).rejects.toThrow()
   await chmod(join(c, 'curation.json'), 0o644)
   expect(await readAvoid(await mkdtemp(join(tmpdir(), 'sweep-')))).toEqual({})
+})
+
+test('a fresh plate refusal follows a bare original after the sweep removes its wrapper', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'sweep-plate-original-'))
+  const content = join(root, 'content')
+  const put = async (path: string, data: unknown) => {
+    await mkdir(join(root, path, '..'), { recursive: true })
+    await writeFile(join(root, path), JSON.stringify(data))
+  }
+  await mkdir(content, { recursive: true })
+  await copyFile(new URL('../../../content/sources.json', import.meta.url), join(content, 'sources.json'))
+  await put('engine-state/_photo-rejected.json', {})
+  const original = photo('https://media.aquatome.com/commons/plate-original.webp', 'Sample')
+  const plate = { ...photo('https://media.aquatome.com/commons/plate-altered.webp', 'Figure 1; (a) the whole fish, (b) its scales'),
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Paper_Figure_1.jpg', altered: [{ method: 'lanczos3-upscale', date: '2026-11-26', originalHash: 'a'.repeat(64) }], original }
+  const { altered: _altered, original: _original, ...barePlate } = plate
+  const live = photo('https://media.aquatome.com/commons/plate-sibling.webp', 'Adult male')
+  await put('content/species/plate-fish/entity.json', species('plate-fish', 'Plate fish', { photos: [barePlate, plate, live] }))
+  await put('content/species/plate-fish/vi.json', vi('Cá chạch suối', { 'distribution:seriouslyfish': '<p>Lào.</p>' }))
+  await put('content/gallery/plate-fish.json', { id: 'plate-fish', photos: [original], seen: 1, updatedAt: '2026-11-01' })
+  await sweep(root)
+  expect((await json(root, 'content/species/plate-fish/entity.json')).photos.map((p: { url: string }) => p.url)).toEqual([live.url])
+  expect((await json(root, 'engine-state/_photo-rejected.json'))[original.url]).toBeDefined()
 })

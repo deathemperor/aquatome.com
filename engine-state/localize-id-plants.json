@@ -1215,26 +1215,25 @@
     ]
   },
   "glossostigma-elatinoides": {
-    "at": "2026-11-15",
+    "at": "2026-11-23",
     "from": "2026-11-14",
     "name": "Glossostigma",
     "confidence": "high",
     "score": 0.75,
-    "notes": [],
+    "notes": [
+      "\"menyiklus substrat\" (cycles the substrate) is awkward; use something like \"mematangkan substrat (siklus nitrogen)\".",
+      "\"lopseed family\" is dropped in the family description; it could be kept, e.g. \"famili Phrymaceae (lopseed)\".",
+      "\"Tanaman ini\" begins two consecutive sentences in the first paragraph of item 2, and again in item 5. Vary the wording."
+    ],
     "parts": {
       "quickFacts:tropica": "df2d730f4a3c",
       "maintenance:tropica": "a05a85abd59f",
-      "notes:tropica": "1561001f69cd"
-    },
-    "failed": {
-      "at": "2026-11-15T23:31:12.033Z",
-      "parts": {
-        "quickFacts:aquariumbreeder": "5fdf59697245",
-        "distribution:aquariumbreeder": "ff51df00aaf4",
-        "habitat:aquariumbreeder": "47f628bc0309",
-        "maintenance:aquariumbreeder": "d7d6768a820d",
-        "notes:aquariumbreeder": "89c3e687f6b8"
-      }
+      "notes:tropica": "1561001f69cd",
+      "quickFacts:aquariumbreeder": "5fdf59697245",
+      "distribution:aquariumbreeder": "ff51df00aaf4",
+      "habitat:aquariumbreeder": "47f628bc0309",
+      "maintenance:aquariumbreeder": "d7d6768a820d",
+      "notes:aquariumbreeder": "89c3e687f6b8"
     }
   },
   "gratiola-viscidula": {
@@ -2693,8 +2692,8 @@
     ]
   },
   "taxiphyllum-barbieri": {
-    "at": "2026-11-20",
-    "from": "2026-11-19",
+    "at": "2026-11-22",
+    "from": "2026-11-21",
     "name": "Java Moss",
     "confidence": "high",
     "score": 0.85,
@@ -2706,10 +2705,14 @@
       "maintenance:tropica": "4befc7c3a8b4",
       "behaviour:aquariumcoop": "3182b3661432",
       "notes:aquariumcoop": "d3c5728b46a4",
-      "notes:tropica": "a1cf404c400e"
+      "notes:tropica": "a1cf404c400e",
+      "maintenance:aquatome": "3ead3871d7f1",
+      "waterConditions:aquatome": "e2f626ca7f2e",
+      "behaviour:aquatome": "71fd2966f390",
+      "notes:aquatome": "acd298e8992f"
     },
     "failed": {
-      "at": "2026-11-20T01:01:11.280Z",
+      "at": "2026-11-23T01:01:40.736Z",
       "parts": {
         "quickFacts:aquariumbreeder": "8f8ea319e177",
         "beforeYouBuy:aquariumbreeder": "ad1fdd4b10fc",

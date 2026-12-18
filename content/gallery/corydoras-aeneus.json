@@ -290,53 +290,49 @@
       "caption": "Cá chuột đồng bơi sát đáy cát, đầu ánh cam",
       "best": true,
       "kind": "other",
-      "setup": false,
-      "unchecked": true
+      "setup": false
     },
     {
-      "url": "https://media.aquatome.com/inaturalist/359315087.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/359315087-480.webp",
-      "width": 1024,
-      "height": 683,
-      "licence": "CC BY-NC",
-      "author": "EmhartVuletich",
-      "sourceUrl": "https://www.inaturalist.org/photos/359315087",
-      "caption": "Cá chuột đồng nhìn nghiêng trên nền trắng",
-      "best": true,
-      "kind": "other",
-      "setup": true,
-      "unchecked": true
-    },
-    {
-      "url": "https://media.aquatome.com/inaturalist/359543010.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/359543010-480.webp",
+      "url": "https://media.aquatome.com/inaturalist/664383707.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/664383707-480.webp",
       "width": 1024,
       "height": 768,
       "licence": "CC BY-NC",
-      "author": "EmhartVuletich",
-      "sourceUrl": "https://www.inaturalist.org/photos/359543010",
-      "caption": "Cá chuột đồng cạnh thước đo, thân ánh xanh lục",
+      "author": "Jérémy Delolme",
+      "sourceUrl": "https://www.inaturalist.org/photos/664383707",
+      "caption": "Cá chuột đồng màu xanh ánh đồng bơi sát kính trong bể",
       "best": true,
       "kind": "other",
-      "setup": true,
-      "unchecked": true
+      "setup": false
     },
     {
-      "url": "https://media.aquatome.com/inaturalist/360535099.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/360535099-480.webp",
+      "url": "https://media.aquatome.com/inaturalist/726382061.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/726382061-480.webp",
       "width": 1024,
-      "height": 768,
+      "height": 949,
       "licence": "CC BY-NC",
-      "author": "EmhartVuletich",
-      "sourceUrl": "https://www.inaturalist.org/photos/360535099",
-      "caption": "Cá chuột đồng trong khay chụp cạnh thước",
+      "author": "martind",
+      "sourceUrl": "https://www.inaturalist.org/photos/726382061",
+      "caption": "Cá chuột đồng Corydoras aeneus trong hộp nhựa nhỏ, chụp ngoài thực địa",
+      "best": true,
+      "kind": "other",
+      "setup": true
+    },
+    {
+      "url": "https://media.aquatome.com/inaturalist/595861274.webp",
+      "thumb": "https://media.aquatome.com/inaturalist/595861274-480.webp",
+      "width": 1024,
+      "height": 771,
+      "licence": "CC BY-NC",
+      "author": "Maria Eduarda Carmo dos Santos",
+      "sourceUrl": "https://www.inaturalist.org/photos/595861274",
+      "caption": "Cá chuột đồng đứng trên đá trong bể nhỏ",
       "best": false,
       "kind": "other",
-      "setup": true,
-      "unchecked": true
+      "setup": true
     }
   ],
-  "seen": 109,
-  "updatedAt": "2026-11-20",
-  "builtAt": "2026-11-20"
+  "seen": 137,
+  "updatedAt": "2026-11-22",
+  "builtAt": "2026-11-22"
 }

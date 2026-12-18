@@ -214,6 +214,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/02-living-fossils/lepisosteus-oculatus-metallic-2/": {
+    "lastmod": "2022-09-05T10:31:43+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T01:23:13.032Z",
+    "hash": "7da98a5be67ee72c2974a2719bf62b490077e0b164949020b7b1ff78619fff5f",
+    "processedHash": "7da98a5be67ee72c2974a2719bf62b490077e0b164949020b7b1ff78619fff5f",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/02-living-fossils/phractolaemus-ansorgii-2/": {
     "lastmod": "2017-04-10T16:30:00+00:00",
     "entityIds": [
@@ -284,6 +293,17 @@
     "updatedAt": "2026-11-18T01:23:09.027Z",
     "hash": "8c57785738eec9d36dec0088faabcb81583b71f3deee121719106625c540a09b",
     "processedHash": "8c57785738eec9d36dec0088faabcb81583b71f3deee121719106625c540a09b",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/02-living-fossils/polypterus-mokelembembe-3/": {
+    "lastmod": "2021-12-22T12:00:06+00:00",
+    "entityIds": [
+      "species/polypterus-mokelembembe"
+    ],
+    "updatedAt": "2026-11-22T03:44:59.707Z",
+    "hash": "836c1a972951ea643c36e9e6184d8df3b7697b7e6374e3c6cb9cf3def3de676a",
+    "processedHash": "836c1a972951ea643c36e9e6184d8df3b7697b7e6374e3c6cb9cf3def3de676a",
     "status": "processed",
     "attempts": 0
   },
@@ -631,6 +651,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/06-herrings-relationship/denticeps-clupeoides-2/": {
+    "lastmod": "2022-02-11T11:06:00+00:00",
+    "entityIds": [
+      "species/denticeps-clupeoides"
+    ],
+    "updatedAt": "2026-11-22T04:20:53.591Z",
+    "hash": "30bdd0899ece55f6272b03cef8d5f96457b2eebedba308bbe8d84ee36d591f85",
+    "processedHash": "30bdd0899ece55f6272b03cef8d5f96457b2eebedba308bbe8d84ee36d591f85",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/07-carp-like-fishes-1-loaches/a_new_ornate_hillstream_loach_en/": {
     "lastmod": "2016-11-21T15:57:36+00:00",
     "entityIds": [
@@ -639,6 +670,28 @@
     "updatedAt": "2026-10-29T04:28:28.801Z",
     "hash": "d93ff8be246e8d629626d3c1791214b2711144b444075af75e5466292ece773a",
     "processedHash": "d93ff8be246e8d629626d3c1791214b2711144b444075af75e5466292ece773a",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/07-carp-like-fishes-1-loaches/acanthopsoides-robertsi-2/": {
+    "lastmod": "2021-12-24T16:23:19+00:00",
+    "entityIds": [
+      "species/acanthopsoides-robertsi"
+    ],
+    "updatedAt": "2026-11-22T03:46:50.116Z",
+    "hash": "56974ac80cf69741d98237d8ad601e77a1ebbcb253b39329cddb2330d6cc63c3",
+    "processedHash": "56974ac80cf69741d98237d8ad601e77a1ebbcb253b39329cddb2330d6cc63c3",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/07-carp-like-fishes-1-loaches/acantopsis-dialuzona-2/": {
+    "lastmod": "2022-03-09T11:48:00+00:00",
+    "entityIds": [
+      "species/acantopsis-dialuzona"
+    ],
+    "updatedAt": "2026-11-22T04:31:32.048Z",
+    "hash": "6a6a80470888b26d47ec92c45759a6a80644b687f9877a6d84ae93c69c2f5aea",
+    "processedHash": "6a6a80470888b26d47ec92c45759a6a80644b687f9877a6d84ae93c69c2f5aea",
     "status": "processed",
     "attempts": 0
   },
@@ -703,6 +756,28 @@
     "updatedAt": "2026-11-20T19:20:33.456Z",
     "hash": "7f86e110b17bef352016c22672c7669b4fa4fc6af44ce99c65c34d73357a889b",
     "processedHash": "7f86e110b17bef352016c22672c7669b4fa4fc6af44ce99c65c34d73357a889b",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/07-carp-like-fishes-1-loaches/bhavania-australis-2/": {
+    "lastmod": "2022-11-28T11:37:24+00:00",
+    "entityIds": [
+      "species/bhavania-australis"
+    ],
+    "updatedAt": "2026-11-23T04:37:17.189Z",
+    "hash": "aa2292a659f24021edd36012d079447d16325d61a33663b991561173746e6d4b",
+    "processedHash": "aa2292a659f24021edd36012d079447d16325d61a33663b991561173746e6d4b",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/07-carp-like-fishes-1-loaches/botia-kubotai-2/": {
+    "lastmod": "2022-05-27T10:42:53+00:00",
+    "entityIds": [
+      "species/botia-kubotai"
+    ],
+    "updatedAt": "2026-11-22T10:28:17.003Z",
+    "hash": "c7082dd685ade93c2cc09801e94b8cfa4165664a25ed2b5a4f24a4ea2e459904",
+    "processedHash": "c7082dd685ade93c2cc09801e94b8cfa4165664a25ed2b5a4f24a4ea2e459904",
     "status": "processed",
     "attempts": 0
   },
@@ -1010,6 +1085,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/07-carp-like-fishes-1-loaches/paracanthocobitis-botia-2/": {
+    "lastmod": "2022-11-18T11:42:00+00:00",
+    "entityIds": [
+      "species/acanthocobitis-botia"
+    ],
+    "updatedAt": "2026-11-23T04:28:43.598Z",
+    "hash": "c4d982833c0b117d5b6a1e8fc0b425b1748bc215f6fd794e2ab6e1e260383c3f",
+    "processedHash": "c4d982833c0b117d5b6a1e8fc0b425b1748bc215f6fd794e2ab6e1e260383c3f",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/07-carp-like-fishes-1-loaches/paracanthocobitis-rubidipinnis-2/": {
     "lastmod": "2019-08-21T13:06:47+00:00",
     "entityIds": [
@@ -1094,6 +1180,17 @@
     "status": "skipped",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/07-carp-like-fishes-1-loaches/schistura-cf-balteata-4/": {
+    "lastmod": "2022-12-09T09:05:44+00:00",
+    "entityIds": [
+      "species/schistura-balteata"
+    ],
+    "updatedAt": "2026-11-23T19:19:08.714Z",
+    "hash": "6cce6ad8b655212f4fa71217aca3322b7e4a9e2452e85f2fc0a919c464ca10f8",
+    "processedHash": "6cce6ad8b655212f4fa71217aca3322b7e4a9e2452e85f2fc0a919c464ca10f8",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/07-carp-like-fishes-1-loaches/schistura-cf-jarutanini/": {
     "lastmod": "2017-01-09T15:59:54+00:00",
     "entityIds": [
@@ -1102,6 +1199,28 @@
     "updatedAt": "2026-11-17T07:25:26.498Z",
     "hash": "76781731b8d029823177ed154352ab8dcd843c6d1693d983aa4a4ffcf1ca0076",
     "processedHash": "76781731b8d029823177ed154352ab8dcd843c6d1693d983aa4a4ffcf1ca0076",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/07-carp-like-fishes-1-loaches/schistura-cf-quasimodo-2/": {
+    "lastmod": "2022-12-28T06:27:47+00:00",
+    "entityIds": [
+      "species/schistura-quasimodo"
+    ],
+    "updatedAt": "2026-11-23T19:30:34.106Z",
+    "hash": "4a1adb7c0957ad8b67c6ef05e3d86562c8d267d4d5a58c60e1a0552c2d5e5591",
+    "processedHash": "4a1adb7c0957ad8b67c6ef05e3d86562c8d267d4d5a58c60e1a0552c2d5e5591",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/07-carp-like-fishes-1-loaches/schistura-savona-2/": {
+    "lastmod": "2022-04-19T10:34:13+00:00",
+    "entityIds": [
+      "species/schistura-savona"
+    ],
+    "updatedAt": "2026-11-22T10:09:17.962Z",
+    "hash": "d7ec54ada5dcfbde814c58f21e4957f26930fafface03c410da6b7bfef7dc3e4",
+    "processedHash": "d7ec54ada5dcfbde814c58f21e4957f26930fafface03c410da6b7bfef7dc3e4",
     "status": "processed",
     "attempts": 0
   },
@@ -1936,6 +2055,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/danio-nigrofasciatus-2/": {
+    "lastmod": "2023-01-11T11:57:33+00:00",
+    "entityIds": [
+      "species/danio-nigrofasciatus"
+    ],
+    "updatedAt": "2026-11-25T01:18:30.880Z",
+    "hash": "9727624490a6d6ef9daa1bb12bb4cf426d83dcd4f6eb10729ba93d670357208c",
+    "processedHash": "9727624490a6d6ef9daa1bb12bb4cf426d83dcd4f6eb10729ba93d670357208c",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/danio-sp-hikari-blue-yellow-2/": {
     "lastmod": "2017-03-08T14:15:52+00:00",
     "entityIds": [],
@@ -2125,6 +2255,17 @@
     "updatedAt": "2026-10-31T09:05:12.823Z",
     "hash": "7c0335dded78bb2dff356416510c77c2005f69c002e8daebbff298371e81f7fd",
     "processedHash": "7c0335dded78bb2dff356416510c77c2005f69c002e8daebbff298371e81f7fd",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/desmopuntius-rhomboocellatus-2/": {
+    "lastmod": "2021-12-24T16:17:58+00:00",
+    "entityIds": [
+      "species/desmopuntius-rhomboocellatus"
+    ],
+    "updatedAt": "2026-11-22T03:46:02.485Z",
+    "hash": "85dee2fb237a33bb27bdee97fe18e23c793b9dc2a61e2c1fa8d2ee5069f55add",
+    "processedHash": "85dee2fb237a33bb27bdee97fe18e23c793b9dc2a61e2c1fa8d2ee5069f55add",
     "status": "processed",
     "attempts": 0
   },
@@ -2415,6 +2556,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/horadandia-brittani-a-dwarf-from-india-2/": {
+    "lastmod": "2022-11-23T11:39:00+00:00",
+    "entityIds": [
+      "species/horadandia-brittani"
+    ],
+    "updatedAt": "2026-11-23T04:32:48.333Z",
+    "hash": "472aa86caf8611d97a28c52ec02a7e47af9249de208558e0f3451b2635b82125",
+    "processedHash": "472aa86caf8611d97a28c52ec02a7e47af9249de208558e0f3451b2635b82125",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/hypselobarbus-jerdoni-2/": {
     "lastmod": "2024-02-07T11:51:31+00:00",
     "entityIds": [
@@ -2686,6 +2838,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/oranda-red-cap-2/": {
+    "lastmod": "2023-01-03T18:42:41+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T19:34:20.768Z",
+    "hash": "63542d1ae3b9da22eb24b9830328e52ed8dd743888f1096ae8fea2b17d0f7451",
+    "processedHash": "63542d1ae3b9da22eb24b9830328e52ed8dd743888f1096ae8fea2b17d0f7451",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/oreichthys-parvus-2/": {
     "lastmod": "2020-10-07T18:01:59+00:00",
     "entityIds": [
@@ -2756,6 +2917,17 @@
     "updatedAt": "2026-11-02T19:40:12.513Z",
     "hash": "d31f21182a234544c8ae3519b7c73650b6583e618d60d3900f9caccdc23fd818",
     "processedHash": "d31f21182a234544c8ae3519b7c73650b6583e618d60d3900f9caccdc23fd818",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/pethia-gelius-2/": {
+    "lastmod": "2022-01-12T19:02:06+00:00",
+    "entityIds": [
+      "species/pethia-gelius"
+    ],
+    "updatedAt": "2026-11-22T03:57:24.248Z",
+    "hash": "2367e5546343e65cbdf4d9efe9c6b724b4ac6d0f6065668b3af5e709b0e2e3e1",
+    "processedHash": "2367e5546343e65cbdf4d9efe9c6b724b4ac6d0f6065668b3af5e709b0e2e3e1",
     "status": "processed",
     "attempts": 0
   },
@@ -2880,6 +3052,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/puntigrus-tetrazona-the-true-tiger-barb/": {
+    "lastmod": "2022-02-22T11:46:43+00:00",
+    "entityIds": [
+      "species/puntigrus-tetrazona"
+    ],
+    "updatedAt": "2026-11-22T04:26:12.520Z",
+    "hash": "3230384faf5348327e906d6ce2f94c086175eb5824702e8c9253a4a3afb1e596",
+    "processedHash": "3230384faf5348327e906d6ce2f94c086175eb5824702e8c9253a4a3afb1e596",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/puntioplites-falcifer-2/": {
     "lastmod": "2020-03-06T08:10:00+00:00",
     "entityIds": [
@@ -2908,6 +3091,17 @@
     "updatedAt": "2026-11-20T18:51:42.548Z",
     "hash": "826075821c0db30470ed04215dc6be4d6b48376286844eec614dddeb6a17b942",
     "processedHash": "826075821c0db30470ed04215dc6be4d6b48376286844eec614dddeb6a17b942",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/rasbora-einthovenii-2/": {
+    "lastmod": "2022-09-30T10:44:00+00:00",
+    "entityIds": [
+      "species/rasbora-einthovenii"
+    ],
+    "updatedAt": "2026-11-23T01:32:52.602Z",
+    "hash": "24d036dd714e2b9bc610d0fd5917388c1d89ee944fd8f700408b86f1258bdf31",
+    "processedHash": "24d036dd714e2b9bc610d0fd5917388c1d89ee944fd8f700408b86f1258bdf31",
     "status": "processed",
     "attempts": 0
   },
@@ -3109,6 +3303,17 @@
     "updatedAt": "2026-11-13T22:36:25.906Z",
     "hash": "e2952b3f72a3a9037d4810caa602bf23996e8df60388c580786df69f55c01571",
     "processedHash": "e2952b3f72a3a9037d4810caa602bf23996e8df60388c580786df69f55c01571",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/08-carp-like-fishes-2-barbs-minnows-carps-goldfish-etc/striuntius-lineatus-2/": {
+    "lastmod": "2022-02-07T11:25:00+00:00",
+    "entityIds": [
+      "species/striuntius-lineatus"
+    ],
+    "updatedAt": "2026-11-22T04:18:21.827Z",
+    "hash": "2c3e4c25937d0794dffb72a3b3f17bb0cc01deb7e78696ec5d1fbd69607946e8",
+    "processedHash": "2c3e4c25937d0794dffb72a3b3f17bb0cc01deb7e78696ec5d1fbd69607946e8",
     "status": "processed",
     "attempts": 0
   },
@@ -3689,6 +3894,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/aphyoditeinae-gen-sp-morse-tetra-2/": {
+    "lastmod": "2023-02-17T11:32:00+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-25T01:33:16.809Z",
+    "hash": "b3c55cc1617b4ff8b6d8ed9c6c1cf33a41464ce6b4d5c6cedcbb9fa7694b24e9",
+    "processedHash": "b3c55cc1617b4ff8b6d8ed9c6c1cf33a41464ce6b4d5c6cedcbb9fa7694b24e9",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/argonectes-longiceps-2/": {
     "lastmod": "2019-11-08T14:02:38+00:00",
     "entityIds": [
@@ -3719,6 +3933,17 @@
     "updatedAt": "2026-11-17T07:14:32.936Z",
     "hash": "2dc01ef6540dd86a020118548d7400324b888e764f0d2ba1d63a115ee041d045",
     "processedHash": "2dc01ef6540dd86a020118548d7400324b888e764f0d2ba1d63a115ee041d045",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/axelrodia-stigmatias-2/": {
+    "lastmod": "2022-03-11T11:54:00+00:00",
+    "entityIds": [
+      "species/axelrodia-stigmatias"
+    ],
+    "updatedAt": "2026-11-22T04:35:50.518Z",
+    "hash": "03c8867fff903ca997d321e7d2f2ba276da0e2ec72c7d83d7383a776ba34e18e",
+    "processedHash": "03c8867fff903ca997d321e7d2f2ba276da0e2ec72c7d83d7383a776ba34e18e",
     "status": "processed",
     "attempts": 0
   },
@@ -3874,6 +4099,46 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/carnegiella-strigata-vesca-2/": {
+    "lastmod": "2022-08-24T14:51:43+00:00",
+    "entityIds": [
+      "species/carnegiella-strigata"
+    ],
+    "updatedAt": "2026-11-22T19:39:44.919Z",
+    "hash": "cb53d1e597344c8d92bbe22a8cd7dc3a4b6f85a099b1aa1a40d588e4325b5944",
+    "processedHash": "cb53d1e597344c8d92bbe22a8cd7dc3a4b6f85a099b1aa1a40d588e4325b5944",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/catoprion-mento-2/": {
+    "lastmod": "2022-01-25T10:35:23+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T04:09:14.879Z",
+    "hash": "44e613de1bbeaba404a50b67789ab3f315b63f9037f92a852f4e27a49d4e2aed",
+    "processedHash": "44e613de1bbeaba404a50b67789ab3f315b63f9037f92a852f4e27a49d4e2aed",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/catoprion-mento-4/": {
+    "lastmod": "2022-01-25T10:33:40+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T04:09:04.820Z",
+    "hash": "44e613de1bbeaba404a50b67789ab3f315b63f9037f92a852f4e27a49d4e2aed",
+    "processedHash": "44e613de1bbeaba404a50b67789ab3f315b63f9037f92a852f4e27a49d4e2aed",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/catoprion-mento-6/": {
+    "lastmod": "2022-02-02T11:10:00+00:00",
+    "entityIds": [
+      "species/catoprion-mento"
+    ],
+    "updatedAt": "2026-11-22T04:15:10.108Z",
+    "hash": "41e27e155cf36d11144af2b51ae4d94143585deec590db5a9acff0ff0eadcfe4",
+    "processedHash": "41e27e155cf36d11144af2b51ae4d94143585deec590db5a9acff0ff0eadcfe4",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/chalceus-erythrurus/": {
     "lastmod": "2016-11-21T15:58:41+00:00",
     "entityIds": [
@@ -3932,6 +4197,17 @@
     "hash": "584bca9100aa50f044c174af59a6f48b917cfa63461e824707acc080003e37ba",
     "processedHash": "584bca9100aa50f044c174af59a6f48b917cfa63461e824707acc080003e37ba",
     "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/charax-cf-michaeli-2/": {
+    "lastmod": "2022-11-16T11:36:00+00:00",
+    "entityIds": [
+      "species/charax-michaeli"
+    ],
+    "updatedAt": "2026-11-23T04:29:36.348Z",
+    "hash": "9c1c51f03251ae236cc29975ee25241045dfa1ee244a1898ca2dc686ed723f0b",
+    "processedHash": "9c1c51f03251ae236cc29975ee25241045dfa1ee244a1898ca2dc686ed723f0b",
+    "status": "processed",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/charax_stenopterus_en/": {
@@ -3996,6 +4272,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/copella-meinkeni-2/": {
+    "lastmod": "2022-01-26T11:03:00+00:00",
+    "entityIds": [
+      "species/copella-meinkeni"
+    ],
+    "updatedAt": "2026-11-22T04:09:21.969Z",
+    "hash": "09bf79d1c8ffcc1fe61449d80101cd945deedaf0feafd76b245a75ebb59979d9",
+    "processedHash": "09bf79d1c8ffcc1fe61449d80101cd945deedaf0feafd76b245a75ebb59979d9",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/copella-nattereri-2/": {
     "lastmod": "2019-04-12T05:11:32+00:00",
     "entityIds": [
@@ -4038,6 +4325,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/curimatopsis-evelynae-2/": {
+    "lastmod": "2022-10-14T10:49:03+00:00",
+    "entityIds": [
+      "species/curimatopsis-evelynae"
+    ],
+    "updatedAt": "2026-11-23T04:10:31.181Z",
+    "hash": "5f1df8ea3eab5dd2a5f80f799f1b1ba425cd21a9e8fa33ea8ede1b3ecc1ce0c4",
+    "processedHash": "5f1df8ea3eab5dd2a5f80f799f1b1ba425cd21a9e8fa33ea8ede1b3ecc1ce0c4",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/curimatopsis-macrolepis-3/": {
     "lastmod": "2021-03-01T11:23:18+00:00",
     "entityIds": [
@@ -4046,6 +4344,17 @@
     "updatedAt": "2026-11-21T12:59:51.950Z",
     "hash": "d3749587fd75793cee371020e2475979402495754a1cf3d730197579a15b2220",
     "processedHash": "d3749587fd75793cee371020e2475979402495754a1cf3d730197579a15b2220",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/cynodon_gibbus_en/": {
+    "lastmod": "2022-07-04T09:52:00+00:00",
+    "entityIds": [
+      "species/cynodon-gibbus"
+    ],
+    "updatedAt": "2026-11-22T12:58:42.947Z",
+    "hash": "7c271e71eb30f5263f13c0bbe2d7632277533e90880b240a2a8890fb76d191cc",
+    "processedHash": "7c271e71eb30f5263f13c0bbe2d7632277533e90880b240a2a8890fb76d191cc",
     "status": "processed",
     "attempts": 0
   },
@@ -4068,6 +4377,17 @@
     "updatedAt": "2026-11-14T04:23:12.208Z",
     "hash": "e7be214590ab978fff2891ad15d41aec695e2eb3a10e7b4515152498fcebd73c",
     "processedHash": "e7be214590ab978fff2891ad15d41aec695e2eb3a10e7b4515152498fcebd73c",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/cyphocharax-multilineatus-4/": {
+    "lastmod": "2022-12-15T19:01:24+00:00",
+    "entityIds": [
+      "species/cyphocharax-multilineatus"
+    ],
+    "updatedAt": "2026-11-23T19:22:00.631Z",
+    "hash": "9bc1e7fcf85e3488b5745152d6171f4e5aed52c842bc51a19d3f654111453647",
+    "processedHash": "9bc1e7fcf85e3488b5745152d6171f4e5aed52c842bc51a19d3f654111453647",
     "status": "processed",
     "attempts": 0
   },
@@ -4282,6 +4602,17 @@
     "updatedAt": "2026-11-03T06:22:04.145Z",
     "hash": "6822145b30ab1cf6576d66bf9814bba0507ecff7b23f279687ad11a8013bed77",
     "processedHash": "6822145b30ab1cf6576d66bf9814bba0507ecff7b23f279687ad11a8013bed77",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/gymnocorymbus-bondi-formerly-g-socolofi/": {
+    "lastmod": "2022-08-19T10:46:55+00:00",
+    "entityIds": [
+      "species/gymnocorymbus-bondi"
+    ],
+    "updatedAt": "2026-11-22T19:37:02.955Z",
+    "hash": "94d606842716948650c79b0575da0e38373d775f45681974915ecb9783952252",
+    "processedHash": "94d606842716948650c79b0575da0e38373d775f45681974915ecb9783952252",
     "status": "processed",
     "attempts": 0
   },
@@ -4597,6 +4928,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hoplocharax-goethei-4/": {
+    "lastmod": "2022-12-23T11:32:00+00:00",
+    "entityIds": [
+      "species/hoplocharax-goethei"
+    ],
+    "updatedAt": "2026-11-23T19:27:15.851Z",
+    "hash": "778896f7cdf01a21f79e8dc5cd12d3ff5c147874b04fecac8e696e86824c7908",
+    "processedHash": "778896f7cdf01a21f79e8dc5cd12d3ff5c147874b04fecac8e696e86824c7908",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hydrocynus-vittatus-2/": {
     "lastmod": "2018-06-16T16:43:09+00:00",
     "entityIds": [
@@ -4714,6 +5056,28 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon-cyanotaenia-extra-pretty-wild-catches/": {
+    "lastmod": "2022-04-14T17:52:51+00:00",
+    "entityIds": [
+      "species/hyphessobrycon-cyanotaenia"
+    ],
+    "updatedAt": "2026-11-22T10:08:45.650Z",
+    "hash": "c17516ac9b48c760321ffc43886b0b87b447c15d15b90621f2ec94fe9964f9c1",
+    "processedHash": "c17516ac9b48c760321ffc43886b0b87b447c15d15b90621f2ec94fe9964f9c1",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon-dorsalis-2/": {
+    "lastmod": "2022-01-21T08:15:41+00:00",
+    "entityIds": [
+      "species/hyphessobrycon-dorsalis"
+    ],
+    "updatedAt": "2026-11-22T04:03:21.245Z",
+    "hash": "27d31c807a29b7c13279faefb4823f510d2963d8df43818267b37d4c86bc90b6",
+    "processedHash": "27d31c807a29b7c13279faefb4823f510d2963d8df43818267b37d4c86bc90b6",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon-dorsalis-formerly-determined-as-h-minor/": {
     "lastmod": "2016-11-21T15:58:41+00:00",
     "entityIds": [
@@ -4822,14 +5186,14 @@
     "status": "processed",
     "attempts": 0
   },
-  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon-melanostichos-2/": {
-    "lastmod": "2017-04-28T15:51:25+00:00",
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon-melanostichos-4/": {
+    "lastmod": "2022-02-16T11:02:00+00:00",
     "entityIds": [
       "species/hyphessobrycon-melanostichos"
     ],
-    "updatedAt": "2026-11-17T15:52:30.703Z",
-    "hash": "0f6d084c4affb44a7550f9258d59d88abb1a1519efb51e52ba4b011a523a5a64",
-    "processedHash": "0f6d084c4affb44a7550f9258d59d88abb1a1519efb51e52ba4b011a523a5a64",
+    "updatedAt": "2026-11-22T04:23:14.087Z",
+    "hash": "20a20928974879d4a0f81ec1fb3fbbdbcc872b961d3b286568bc1a2e6919a572",
+    "processedHash": "20a20928974879d4a0f81ec1fb3fbbdbcc872b961d3b286568bc1a2e6919a572",
     "status": "processed",
     "attempts": 0
   },
@@ -4842,6 +5206,15 @@
     "hash": "5e3d675a77024a05f6f6c1d19111c0e15818d7a63aeec7421df3a73711c8e194",
     "processedHash": "5e3d675a77024a05f6f6c1d19111c0e15818d7a63aeec7421df3a73711c8e194",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon-micropterus-4/": {
+    "lastmod": "2022-06-24T09:18:00+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T12:56:18.633Z",
+    "hash": "b61ffe3fa54d7c0153a69c5e0cc3e8655685f26f9cfe2699ffadda8503a61ca9",
+    "processedHash": "b61ffe3fa54d7c0153a69c5e0cc3e8655685f26f9cfe2699ffadda8503a61ca9",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon-moniliger-2/": {
@@ -4864,6 +5237,15 @@
     "hash": "f4c7f45061ed16d65e1694b68e5e6a741afc2391fa80719c080675229e842b9a",
     "processedHash": "f4c7f45061ed16d65e1694b68e5e6a741afc2391fa80719c080675229e842b9a",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon-notidanos-red-devil-2/": {
+    "lastmod": "2022-04-01T10:33:58+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T10:01:27.688Z",
+    "hash": "d5d8e82de4fc9ad7103c11381beea82280326ea1da8ffb83b5b9d6b9f19f2193",
+    "processedHash": "d5d8e82de4fc9ad7103c11381beea82280326ea1da8ffb83b5b9d6b9f19f2193",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon-ornatus-white-fin-2/": {
@@ -4917,6 +5299,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon-procyon-2/": {
+    "lastmod": "2022-04-08T10:49:54+00:00",
+    "entityIds": [
+      "species/hyphessobrycon-procyon"
+    ],
+    "updatedAt": "2026-11-22T10:04:37.182Z",
+    "hash": "312e215d009560da427483184f7ee88cdffc08bc4a679d8f763235b9640971fb",
+    "processedHash": "312e215d009560da427483184f7ee88cdffc08bc4a679d8f763235b9640971fb",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon-pyrrhonotus-2/": {
     "lastmod": "2023-07-28T10:52:27+00:00",
     "entityIds": [
@@ -4947,6 +5340,26 @@
     "updatedAt": "2026-10-31T13:29:59.933Z",
     "hash": "c827ff0e814a55ba1680172b44d7fc246c8052ef2d6af27aa565b3e5c0ee6707",
     "processedHash": "c827ff0e814a55ba1680172b44d7fc246c8052ef2d6af27aa565b3e5c0ee6707",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon-socolofi-var-green-2/": {
+    "lastmod": "2022-06-20T17:26:30+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T10:40:20.111Z",
+    "hash": "01b89640b05f7e3bc7ed0595ab371257aa21deb04741f229ef3422098e9a721d",
+    "processedHash": "01b89640b05f7e3bc7ed0595ab371257aa21deb04741f229ef3422098e9a721d",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon-sp-aff-bifasciatus-ghost-and-h-bifasciatus-red-fin-wild/": {
+    "lastmod": "2022-06-03T13:04:47+00:00",
+    "entityIds": [
+      "species/hyphessobrycon-bifasciatus"
+    ],
+    "updatedAt": "2026-11-22T10:32:50.413Z",
+    "hash": "2f9a1f6b271ebf33abfcad25bc04fe030328fbd74b788d27aeeef9f3454d60e8",
+    "processedHash": "2f9a1f6b271ebf33abfcad25bc04fe030328fbd74b788d27aeeef9f3454d60e8",
     "status": "processed",
     "attempts": 0
   },
@@ -5200,6 +5613,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hypomasticus-julii-2/": {
+    "lastmod": "2022-10-07T10:14:16+00:00",
+    "entityIds": [
+      "species/hypomasticus-julii"
+    ],
+    "updatedAt": "2026-11-23T01:37:47.120Z",
+    "hash": "4e28ad92a578c7cc743accc7f3cab428b518de3ddf4e05b17f3c4c1cf00a7de2",
+    "processedHash": "4e28ad92a578c7cc743accc7f3cab428b518de3ddf4e05b17f3c4c1cf00a7de2",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/ichthyborus_ornatus_en/": {
     "lastmod": "2017-01-05T15:13:51+00:00",
     "entityIds": [
@@ -5208,6 +5632,17 @@
     "updatedAt": "2026-11-16T13:02:02.286Z",
     "hash": "95a0011f0627ed67b6bc9916256425adaf44d6ff7c4da3f3dddbda8f8dc3ed02",
     "processedHash": "95a0011f0627ed67b6bc9916256425adaf44d6ff7c4da3f3dddbda8f8dc3ed02",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/iguanodectes-purusii-2/": {
+    "lastmod": "2022-08-03T10:48:46+00:00",
+    "entityIds": [
+      "species/iguanodectes-purusii"
+    ],
+    "updatedAt": "2026-11-22T19:33:29.439Z",
+    "hash": "8056658d40e1f9c93b4a8e6bda218784f4100b86b68863577d48bb098d161bce",
+    "processedHash": "8056658d40e1f9c93b4a8e6bda218784f4100b86b68863577d48bb098d161bce",
     "status": "processed",
     "attempts": 0
   },
@@ -5280,6 +5715,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/lebiasina-cf-multimaculata-2/": {
+    "lastmod": "2023-02-06T18:48:21+00:00",
+    "entityIds": [
+      "species/lebiasina-multimaculata"
+    ],
+    "updatedAt": "2026-11-25T01:28:03.435Z",
+    "hash": "821fdc8d01dbcabbc20c8cc22b6573ab2fa7dd98d0005e99b253eace718d6d49",
+    "processedHash": "821fdc8d01dbcabbc20c8cc22b6573ab2fa7dd98d0005e99b253eace718d6d49",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/lepidarchus_adonis_en/": {
     "lastmod": "2016-11-21T15:59:23+00:00",
     "entityIds": [],
@@ -5331,6 +5777,15 @@
     "hash": "9ec27905b536ab8dcc43e2fd427e5b73611e6514317c4798f00d888ae1137f6b",
     "processedHash": "9ec27905b536ab8dcc43e2fd427e5b73611e6514317c4798f00d888ae1137f6b",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/leporinus-sp-strawberry-bred/": {
+    "lastmod": "2022-06-22T11:01:41+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T12:55:38.221Z",
+    "hash": "196448c8073c730e59b4e4b0723e05cb77fa0d1ac4112c43462069ff6b226c4b",
+    "processedHash": "196448c8073c730e59b4e4b0723e05cb77fa0d1ac4112c43462069ff6b226c4b",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/leporinus-steyermarki-2/": {
@@ -5708,6 +6163,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/moenkhausia-pittieri-2/": {
+    "lastmod": "2022-07-21T09:26:37+00:00",
+    "entityIds": [
+      "species/moenkhausia-pittieri"
+    ],
+    "updatedAt": "2026-11-22T19:23:15.649Z",
+    "hash": "8bbb6ed67f8c3a7e2af3557bae4577dcf0f174f9dde74193d681b02bb7221bfc",
+    "processedHash": "8bbb6ed67f8c3a7e2af3557bae4577dcf0f174f9dde74193d681b02bb7221bfc",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/moenkhausia-rubra-2/": {
     "lastmod": "2021-07-16T16:44:23+00:00",
     "entityIds": [
@@ -5885,6 +6351,17 @@
     "status": "skipped",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/myloplus-torquatus-2/": {
+    "lastmod": "2022-01-21T08:52:20+00:00",
+    "entityIds": [
+      "species/myloplus-torquatus"
+    ],
+    "updatedAt": "2026-11-22T04:04:18.325Z",
+    "hash": "cb6f63bb1e2b8dbef09344db03ae0a91514683536ba07337189d93d5a9d22986",
+    "processedHash": "cb6f63bb1e2b8dbef09344db03ae0a91514683536ba07337189d93d5a9d22986",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/mylossoma-aureum-2/": {
     "lastmod": "2020-10-23T07:30:00+00:00",
     "entityIds": [
@@ -5960,6 +6437,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/nannostomus-eques-peru-2/": {
+    "lastmod": "2022-10-24T16:02:52+00:00",
+    "entityIds": [
+      "species/nannostomus-eques"
+    ],
+    "updatedAt": "2026-11-23T04:17:57.712Z",
+    "hash": "3803fe1a3371f5c4b2d89ce34d24a751335bae59142825c35c3f9914b405bdaa",
+    "processedHash": "3803fe1a3371f5c4b2d89ce34d24a751335bae59142825c35c3f9914b405bdaa",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/nannostomus-harrisoni-2/": {
     "lastmod": "2018-03-19T09:14:56+00:00",
     "entityIds": [
@@ -6023,6 +6511,17 @@
     "updatedAt": "2026-11-03T10:02:02.187Z",
     "hash": "89a1278e4a38fc6161b9b50bff0a0fc18ed84c3fc415580c91b096ece63488d2",
     "processedHash": "89a1278e4a38fc6161b9b50bff0a0fc18ed84c3fc415580c91b096ece63488d2",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/nematobrycon-lacortei-2/": {
+    "lastmod": "2022-01-21T09:00:16+00:00",
+    "entityIds": [
+      "species/nematobrycon-lacortei"
+    ],
+    "updatedAt": "2026-11-22T04:05:19.422Z",
+    "hash": "1589e7a5a2dd66c960d6a3dea862c6cba40dda0062f0e32bb138adfed0942fee",
+    "processedHash": "1589e7a5a2dd66c960d6a3dea862c6cba40dda0062f0e32bb138adfed0942fee",
     "status": "processed",
     "attempts": 0
   },
@@ -6121,6 +6620,17 @@
     "status": "skipped",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/paracheirodon-innesi-wild-2/": {
+    "lastmod": "2022-07-06T10:23:00+00:00",
+    "entityIds": [
+      "species/paracheirodon-innesi"
+    ],
+    "updatedAt": "2026-11-22T12:59:47.662Z",
+    "hash": "d5b5e96ca64697924c539801092f96d6ba04ac4d6f41b5b3d9fb9426f254b542",
+    "processedHash": "d5b5e96ca64697924c539801092f96d6ba04ac4d6f41b5b3d9fb9426f254b542",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/paracheirodon-simulans-2/": {
     "lastmod": "2021-08-05T17:06:25+00:00",
     "entityIds": [
@@ -6162,6 +6672,17 @@
     "updatedAt": "2026-11-17T01:10:50.081Z",
     "hash": "aa05ef4674eccdf099e33cd4fcee69ba669dce0a98c4d3d58868c036b3a04f7e",
     "processedHash": "aa05ef4674eccdf099e33cd4fcee69ba669dce0a98c4d3d58868c036b3a04f7e",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/phenacogrammus-cf-taeniatus-2/": {
+    "lastmod": "2022-01-28T11:46:00+00:00",
+    "entityIds": [
+      "species/phenacogrammus-taeniatus"
+    ],
+    "updatedAt": "2026-11-22T04:10:58.921Z",
+    "hash": "fdf1fcbade3b3bc16ddddb13834d4efbe5b30aad6967ac4eabb50c471c937389",
+    "processedHash": "fdf1fcbade3b3bc16ddddb13834d4efbe5b30aad6967ac4eabb50c471c937389",
     "status": "processed",
     "attempts": 0
   },
@@ -6448,6 +6969,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/pygocentrus-ternetzi-2/": {
+    "lastmod": "2022-07-08T10:36:00+00:00",
+    "entityIds": [
+      "species/pygocentrus-nattereri"
+    ],
+    "updatedAt": "2026-11-22T13:00:54.201Z",
+    "hash": "1ec8da880f4e35751e4dabb5e0d346d894f99acd40816a045fa9a68bc9c14a1e",
+    "processedHash": "1ec8da880f4e35751e4dabb5e0d346d894f99acd40816a045fa9a68bc9c14a1e",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/pygocentrus_nattereri_small_spots_en/": {
     "lastmod": "2016-11-21T15:58:42+00:00",
     "entityIds": [
@@ -6467,17 +6999,6 @@
     "updatedAt": "2026-11-03T10:09:44.490Z",
     "hash": "2da6bcaca75270f26ae62217d998acf0cbe08ad3136757a4760bfed92fec3633",
     "processedHash": "2da6bcaca75270f26ae62217d998acf0cbe08ad3136757a4760bfed92fec3633",
-    "status": "processed",
-    "attempts": 0
-  },
-  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/pyrrhulina-brevis-2/": {
-    "lastmod": "2020-10-26T14:56:03+00:00",
-    "entityIds": [
-      "species/pyrrhulina-brevis"
-    ],
-    "updatedAt": "2026-10-31T13:48:44.488Z",
-    "hash": "e19ba495be9812ea924949b8facb369ffee451c0ce564dc481ec815741c2014b",
-    "processedHash": "e19ba495be9812ea924949b8facb369ffee451c0ce564dc481ec815741c2014b",
     "status": "processed",
     "attempts": 0
   },
@@ -6683,6 +7204,17 @@
     "updatedAt": "2026-11-03T06:47:45.150Z",
     "hash": "60acb61ae9c589b07177eec26973215f8aa65324e72aba2506dca1a26178a69d",
     "processedHash": "60acb61ae9c589b07177eec26973215f8aa65324e72aba2506dca1a26178a69d",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/sartor-respectus-2/": {
+    "lastmod": "2022-01-04T18:05:44+00:00",
+    "entityIds": [
+      "species/sartor-respectus"
+    ],
+    "updatedAt": "2026-11-22T03:54:42.304Z",
+    "hash": "31e5805b890322f8b6a4bcc57aa1e965185c6c083b4b9cd272db59410e188169",
+    "processedHash": "31e5805b890322f8b6a4bcc57aa1e965185c6c083b4b9cd272db59410e188169",
     "status": "processed",
     "attempts": 0
   },
@@ -6935,6 +7467,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/thayeria-obliqua-4/": {
+    "lastmod": "2022-09-28T10:33:00+00:00",
+    "entityIds": [
+      "species/thayeria-obliqua"
+    ],
+    "updatedAt": "2026-11-23T01:31:24.408Z",
+    "hash": "afdcb36719ef11a6daad2ff2b5b7619197afa100240d557cd4ecc18a66a25b78",
+    "processedHash": "afdcb36719ef11a6daad2ff2b5b7619197afa100240d557cd4ecc18a66a25b78",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/the-latest-golden-nugget-nematobrycon-palmeri/": {
     "lastmod": "2016-11-21T15:58:41+00:00",
     "entityIds": [
@@ -6998,6 +7541,17 @@
     "updatedAt": "2026-11-20T18:59:24.951Z",
     "hash": "185be7b13b40c78cc53d6007b274c1aba746a17406ee9fb7e7246fccbba2c200",
     "processedHash": "185be7b13b40c78cc53d6007b274c1aba746a17406ee9fb7e7246fccbba2c200",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/triportheus-rotundatus-2/": {
+    "lastmod": "2022-05-13T08:12:00+00:00",
+    "entityIds": [
+      "species/triportheus-rotundatus"
+    ],
+    "updatedAt": "2026-11-22T10:23:55.333Z",
+    "hash": "34cdbaba5f5efd2644b569504ee16aea1166908014a454f691e457d5564c0bb3",
+    "processedHash": "34cdbaba5f5efd2644b569504ee16aea1166908014a454f691e457d5564c0bb3",
     "status": "processed",
     "attempts": 0
   },
@@ -8979,6 +9533,15 @@
     "status": "skipped",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/10b-catfishes-suckermouths-plecos-and-l-numbers/l501-hypanacistrus-sp-mitu-2/": {
+    "lastmod": "2022-02-25T18:41:47+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T04:29:36.568Z",
+    "hash": "3e7fa9d304ccfcb754e68607fb2f28684c12b279a7c74dfaf5837b9e7aff08de",
+    "processedHash": "3e7fa9d304ccfcb754e68607fb2f28684c12b279a7c74dfaf5837b9e7aff08de",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/10b-catfishes-suckermouths-plecos-and-l-numbers/l56x_parancistrus_sp_2_color_en/": {
     "lastmod": "2016-11-22T08:51:12+00:00",
     "entityIds": [
@@ -8987,6 +9550,17 @@
     "updatedAt": "2026-11-04T15:41:43.089Z",
     "hash": "8885a6a841b1ff2dbcd3056f97067c93543a37845b0d9395351d214ad6000d4d",
     "processedHash": "8885a6a841b1ff2dbcd3056f97067c93543a37845b0d9395351d214ad6000d4d",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/10b-catfishes-suckermouths-plecos-and-l-numbers/l92-l194-lasiancistrus-tentaculatus-2/": {
+    "lastmod": "2022-04-07T08:15:20+00:00",
+    "entityIds": [
+      "species/lasiancistrus-tentaculatus"
+    ],
+    "updatedAt": "2026-11-22T10:02:42.843Z",
+    "hash": "c920713294caf9b11ecc0483b4f778bc1be252ab3c72759dc8ac4fdd54f958c6",
+    "processedHash": "c920713294caf9b11ecc0483b4f778bc1be252ab3c72759dc8ac4fdd54f958c6",
     "status": "processed",
     "attempts": 0
   },
@@ -10725,6 +11299,17 @@
     "status": "skipped",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/acanthicus-adonis-2/": {
+    "lastmod": "2022-05-06T10:13:00+00:00",
+    "entityIds": [
+      "species/acanthicus-adonis"
+    ],
+    "updatedAt": "2026-11-22T10:20:35.797Z",
+    "hash": "afab0e78485b3d312d737103de73820e7f8820b28e3a54aa9312cbbf167c1a96",
+    "processedHash": "afab0e78485b3d312d737103de73820e7f8820b28e3a54aa9312cbbf167c1a96",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/acanthicus-sp-l155-furo-maguari-2/": {
     "lastmod": "2021-08-13T09:42:19+00:00",
     "entityIds": [
@@ -10733,6 +11318,17 @@
     "updatedAt": "2026-11-21T21:35:37.182Z",
     "hash": "f87f61167006f879f959b09a75d97594878b225d4aca1fc0667e7ecc8553c14a",
     "processedHash": "f87f61167006f879f959b09a75d97594878b225d4aca1fc0667e7ecc8553c14a",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/acestridium-dichromum-2/": {
+    "lastmod": "2022-01-24T14:29:35+00:00",
+    "entityIds": [
+      "guides/glaser-en-10-catfishes-acestridium-dichromum-2"
+    ],
+    "updatedAt": "2026-11-22T04:07:17.486Z",
+    "hash": "e69072490bd51e7dfa03f66ef96e7f5019f61dde896ee08b3233411aee4012a3",
+    "processedHash": "e69072490bd51e7dfa03f66ef96e7f5019f61dde896ee08b3233411aee4012a3",
     "status": "processed",
     "attempts": 0
   },
@@ -10778,6 +11374,26 @@
     "hash": "e1ee2f47363ae40d72b9b0c8ec609db376fa5f852ab19bc3138e02d2c3ad2858",
     "processedHash": "e1ee2f47363ae40d72b9b0c8ec609db376fa5f852ab19bc3138e02d2c3ad2858",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/ameiurus-nebulosus/": {
+    "lastmod": "2022-05-06T10:02:00+00:00",
+    "entityIds": [
+      "species/ameiurus-melas"
+    ],
+    "updatedAt": "2026-11-22T10:19:14.898Z",
+    "hash": "accc771373cc151d44f001644efea1f363f851866d07cec0d1a47b0320fa781e",
+    "processedHash": "accc771373cc151d44f001644efea1f363f851866d07cec0d1a47b0320fa781e",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/ancistomus-cf-sabaji-l75-offspring/": {
+    "lastmod": "2023-01-06T15:19:06+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T19:38:38.238Z",
+    "hash": "d46e1f47e4de6d6ea7e6f0a7918425e390d8ffd3d9e0735cf7d5db63e914094a",
+    "processedHash": "d46e1f47e4de6d6ea7e6f0a7918425e390d8ffd3d9e0735cf7d5db63e914094a",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/10-catfishes/ancistrus-claro-2/": {
@@ -10833,6 +11449,26 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/ancistrus-sp-bushmouth-lda-72-2/": {
+    "lastmod": "2022-12-09T09:16:08+00:00",
+    "entityIds": [
+      "species/ancistrus-triradiatus"
+    ],
+    "updatedAt": "2026-11-23T19:20:30.906Z",
+    "hash": "e35ad1577d445aa3cb91523e996f79551ef140999b3a060acda5ca232196fb70",
+    "processedHash": "e35ad1577d445aa3cb91523e996f79551ef140999b3a060acda5ca232196fb70",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/ancistrus-sp-l184-l107-2/": {
+    "lastmod": "2022-03-18T11:14:36+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T09:58:19.671Z",
+    "hash": "aca07b1bb310186ed13e13e07a981cda4efab575fdbd06d9917032a82dec40ed",
+    "processedHash": "aca07b1bb310186ed13e13e07a981cda4efab575fdbd06d9917032a82dec40ed",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/ancistrus-sp-paraguay-2/": {
     "lastmod": "2019-08-28T17:01:59+00:00",
     "entityIds": [],
@@ -10861,6 +11497,28 @@
     "updatedAt": "2026-11-21T07:16:20.384Z",
     "hash": "f68b4977da5c6abd1f2486aeefca4743692dfae95366fa4342c8a145fd6c380d",
     "processedHash": "f68b4977da5c6abd1f2486aeefca4743692dfae95366fa4342c8a145fd6c380d",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/aspidoras-raimundi-ceara-2/": {
+    "lastmod": "2022-11-18T11:51:00+00:00",
+    "entityIds": [
+      "species/aspidoras-raimundi"
+    ],
+    "updatedAt": "2026-11-23T04:31:23.067Z",
+    "hash": "b42c6595d55b02c6d16166866cecd35387726bc4e91367ba6fe6cb51f3f44058",
+    "processedHash": "b42c6595d55b02c6d16166866cecd35387726bc4e91367ba6fe6cb51f3f44058",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/astroblepus-from-colombia/": {
+    "lastmod": "2022-11-25T11:32:47+00:00",
+    "entityIds": [
+      "guides/glaser-en-10-catfishes-astroblepus-from-colombia"
+    ],
+    "updatedAt": "2026-11-23T04:34:17.941Z",
+    "hash": "05605c0d91323c68b52ac9b330dc4427f303ec550a9f8bbd2cbf6ac2cb50a998",
+    "processedHash": "05605c0d91323c68b52ac9b330dc4427f303ec550a9f8bbd2cbf6ac2cb50a998",
     "status": "processed",
     "attempts": 0
   },
@@ -10908,6 +11566,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/bagrichthys-macracanthus-4/": {
+    "lastmod": "2022-08-26T10:33:33+00:00",
+    "entityIds": [
+      "species/bagrichthys-macracanthus"
+    ],
+    "updatedAt": "2026-11-23T01:17:28.194Z",
+    "hash": "d5e242e273bb3f496bea5ad129866938250d6cdd62096d1668a656c8a5a5c9c0",
+    "processedHash": "d5e242e273bb3f496bea5ad129866938250d6cdd62096d1668a656c8a5a5c9c0",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/balroglanis-schultzi-formerly-centromochlus-s/": {
     "lastmod": "2020-08-03T17:55:56+00:00",
     "entityIds": [
@@ -10917,6 +11586,15 @@
     "hash": "01a969b9b2d773f39d53287bebb4d08a630507aa2dd89fb3f697306995035f95",
     "processedHash": "01a969b9b2d773f39d53287bebb4d08a630507aa2dd89fb3f697306995035f95",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/baryancistrus-sp-snowflake-lda-33-l142-2/": {
+    "lastmod": "2022-01-07T16:45:48+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T03:56:28.077Z",
+    "hash": "0aa62966c932e7a5100bb784039eae5460e68194c4c9d386739774c27d390d99",
+    "processedHash": "0aa62966c932e7a5100bb784039eae5460e68194c4c9d386739774c27d390d99",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/10-catfishes/baryancistrus-xanthellus-l18-l81-l81n-l177-2/": {
@@ -10938,6 +11616,17 @@
     "updatedAt": "2026-11-03T09:48:44.292Z",
     "hash": "66733acbfd1206638be63c48c1881c5ead29c076d72b34658bc4a3354002061f",
     "processedHash": "66733acbfd1206638be63c48c1881c5ead29c076d72b34658bc4a3354002061f",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/batrochoglanis-sp-venezuela-2/": {
+    "lastmod": "2022-03-28T10:55:37+00:00",
+    "entityIds": [
+      "species/cephalosilurus-apurensis"
+    ],
+    "updatedAt": "2026-11-22T09:59:37.983Z",
+    "hash": "cb5dfba7d253ab5051e0fa320476002d194c39129381c774c89b19111e0c3a50",
+    "processedHash": "cb5dfba7d253ab5051e0fa320476002d194c39129381c774c89b19111e0c3a50",
     "status": "processed",
     "attempts": 0
   },
@@ -11082,6 +11771,17 @@
     "status": "skipped",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/chandramara-chandramara-2/": {
+    "lastmod": "2022-07-25T10:57:59+00:00",
+    "entityIds": [
+      "species/chandramara-chandramara"
+    ],
+    "updatedAt": "2026-11-22T19:26:41.506Z",
+    "hash": "295d585c358ebbb90e66120fd8b7ec66b17f22d8ff747b5e5fce0fa50e92fd94",
+    "processedHash": "295d585c358ebbb90e66120fd8b7ec66b17f22d8ff747b5e5fce0fa50e92fd94",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/clarias-gariepinus-2/": {
     "lastmod": "2018-09-03T08:26:51+00:00",
     "entityIds": [
@@ -11111,6 +11811,17 @@
     "hash": "60f844448f1702488bb11ac2eea8ab2e6d812c1ee9e5f3f8c93545bfe7b09607",
     "processedHash": "60f844448f1702488bb11ac2eea8ab2e6d812c1ee9e5f3f8c93545bfe7b09607",
     "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/corydoras-armatus-2/": {
+    "lastmod": "2022-06-17T10:44:31+00:00",
+    "entityIds": [
+      "species/corydoras-armatus"
+    ],
+    "updatedAt": "2026-11-22T10:39:18.334Z",
+    "hash": "0046348c7cdd0b1a1f4e18d75ef1c3a6f84a521737dbb152ed958cf124d6f17a",
+    "processedHash": "0046348c7cdd0b1a1f4e18d75ef1c3a6f84a521737dbb152ed958cf124d6f17a",
+    "status": "processed",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/10-catfishes/corydoras-aurofrenatus-2/": {
@@ -11188,6 +11899,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/corydoras-cf-brevirostris-cw-27-highfin-2/": {
+    "lastmod": "2022-10-12T10:38:40+00:00",
+    "entityIds": [
+      "species/corydoras-brevirostris"
+    ],
+    "updatedAt": "2026-11-23T04:08:32.910Z",
+    "hash": "789d58725112a9e171798ebc77129ebdbc287bacbf31d952a32198b1ca45e3c0",
+    "processedHash": "789d58725112a9e171798ebc77129ebdbc287bacbf31d952a32198b1ca45e3c0",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/corydoras-cf-imitator-c140-red-spot-2/": {
     "lastmod": "2020-05-08T10:19:50+00:00",
     "entityIds": [],
@@ -11205,6 +11927,17 @@
     "updatedAt": "2026-11-19T00:55:28.472Z",
     "hash": "47e5583340470c58d4f3338b41f76b8178edd9502d7ca2edec24a5bd6d84b75c",
     "processedHash": "47e5583340470c58d4f3338b41f76b8178edd9502d7ca2edec24a5bd6d84b75c",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/corydoras-condiscipulus-2/": {
+    "lastmod": "2023-01-18T15:02:41+00:00",
+    "entityIds": [
+      "species/corydoras-condiscipulus"
+    ],
+    "updatedAt": "2026-11-25T01:21:34.901Z",
+    "hash": "3b7fe39d8abc37b636b6441c1189121433d35982fd3b074424346282e1c358b0",
+    "processedHash": "3b7fe39d8abc37b636b6441c1189121433d35982fd3b074424346282e1c358b0",
     "status": "processed",
     "attempts": 0
   },
@@ -11227,6 +11960,17 @@
     "updatedAt": "2026-11-19T01:09:35.772Z",
     "hash": "c8287bdf8dc768ec597e3e89b95b0cc22ed600195852fd67fae6d490fb09d201",
     "processedHash": "c8287bdf8dc768ec597e3e89b95b0cc22ed600195852fd67fae6d490fb09d201",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/corydoras-desana-2/": {
+    "lastmod": "2022-07-22T10:29:29+00:00",
+    "entityIds": [
+      "species/corydoras-desana"
+    ],
+    "updatedAt": "2026-11-22T19:25:49.443Z",
+    "hash": "507dd4f37b1fc5d730c751ffc6376c36071b2dbb3dbbe3a6d02e83432b693fda",
+    "processedHash": "507dd4f37b1fc5d730c751ffc6376c36071b2dbb3dbbe3a6d02e83432b693fda",
     "status": "processed",
     "attempts": 0
   },
@@ -11340,6 +12084,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/corydoras-leucomelas-2/": {
+    "lastmod": "2022-09-02T13:34:41+00:00",
+    "entityIds": [
+      "species/corydoras-leucomelas"
+    ],
+    "updatedAt": "2026-11-23T01:22:08.578Z",
+    "hash": "9335b3aa17c5a6c105b8ae03dc1162c0b9ae13e8d2cc2069e57a26ded716e0d0",
+    "processedHash": "9335b3aa17c5a6c105b8ae03dc1162c0b9ae13e8d2cc2069e57a26ded716e0d0",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/corydoras-longipinnis-2/": {
     "lastmod": "2018-02-12T11:51:34+00:00",
     "entityIds": [
@@ -11359,6 +12114,39 @@
     "updatedAt": "2026-11-21T21:48:31.515Z",
     "hash": "82667cc7744319ce8e440e15adf08f908aebdb1e6335782a54091e3de1822f1c",
     "processedHash": "82667cc7744319ce8e440e15adf08f908aebdb1e6335782a54091e3de1822f1c",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/corydoras-loxozonus/": {
+    "lastmod": "2022-08-11T10:29:51+00:00",
+    "entityIds": [
+      "species/corydoras-loxozonus"
+    ],
+    "updatedAt": "2026-11-22T19:34:36.197Z",
+    "hash": "f4ded72ec04a3714fd236b9f59fccf1fe9056aef2ff58550fdd486f76771543d",
+    "processedHash": "f4ded72ec04a3714fd236b9f59fccf1fe9056aef2ff58550fdd486f76771543d",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/corydoras-melanotaenia-2/": {
+    "lastmod": "2022-09-09T14:33:38+00:00",
+    "entityIds": [
+      "species/corydoras-melanotaenia"
+    ],
+    "updatedAt": "2026-11-23T01:24:54.366Z",
+    "hash": "1e8a47246bf5fc3dbdcdab6948fbe107ac1148c1e9c51d7abf70fa165b9debeb",
+    "processedHash": "1e8a47246bf5fc3dbdcdab6948fbe107ac1148c1e9c51d7abf70fa165b9debeb",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/corydoras-narcissus-and-corydoras-bethanea-c-sp-narcissus-ii-cw6-2/": {
+    "lastmod": "2022-07-29T10:38:40+00:00",
+    "entityIds": [
+      "species/corydoras-narcissus"
+    ],
+    "updatedAt": "2026-11-22T19:28:52.010Z",
+    "hash": "7dba4bc46d9c31f26d07d41e3cd35838d556e6acf926a3cf4ce431a6cbf429d0",
+    "processedHash": "7dba4bc46d9c31f26d07d41e3cd35838d556e6acf926a3cf4ce431a6cbf429d0",
     "status": "processed",
     "attempts": 0
   },
@@ -11559,6 +12347,15 @@
     "status": "skipped",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/corydoras-sp-ogawae-cw86-cf-armatus-2/": {
+    "lastmod": "2022-03-25T08:32:38+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T09:59:03.933Z",
+    "hash": "75f96ce950ddb5e23a380f8e0139c6c99f9568eb0bc8a0f29d9b241d57c57988",
+    "processedHash": "75f96ce950ddb5e23a380f8e0139c6c99f9568eb0bc8a0f29d9b241d57c57988",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/corydoras-sp-peru-2/": {
     "lastmod": "2020-07-27T10:44:42+00:00",
     "entityIds": [],
@@ -11585,6 +12382,17 @@
     "updatedAt": "2026-10-30T21:08:13.235Z",
     "hash": "bf362bc1b0a193c0b9bb59a6b1736ac3acf8f4684144548ac4e8f66164b43dda",
     "processedHash": "bf362bc1b0a193c0b9bb59a6b1736ac3acf8f4684144548ac4e8f66164b43dda",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/corydoras-treitlii-2/": {
+    "lastmod": "2023-02-08T11:58:55+00:00",
+    "entityIds": [
+      "species/corydoras-treitlii"
+    ],
+    "updatedAt": "2026-11-25T01:29:21.972Z",
+    "hash": "0c5f9b24eaf6f08ed0b10cc2229563714e293d7a7b2953a434842afbc31d1021",
+    "processedHash": "0c5f9b24eaf6f08ed0b10cc2229563714e293d7a7b2953a434842afbc31d1021",
     "status": "processed",
     "attempts": 0
   },
@@ -11783,6 +12591,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/glyptoperichthys-parnaibae-2/": {
+    "lastmod": "2022-05-25T10:12:54+00:00",
+    "entityIds": [
+      "species/pterygoplichthys-parnaibae"
+    ],
+    "updatedAt": "2026-11-22T10:27:08.081Z",
+    "hash": "b9f9d2e4e18c9e478d1e736fba85c541415141fef4e96ca8a0dc996cfb63a5ce",
+    "processedHash": "b9f9d2e4e18c9e478d1e736fba85c541415141fef4e96ca8a0dc996cfb63a5ce",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/glyptoperichthys-scrophus-2/": {
     "lastmod": "2017-08-04T15:23:56+00:00",
     "entityIds": [
@@ -11869,6 +12688,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/hoplomyzon-sexpapilostoma-2/": {
+    "lastmod": "2022-08-26T10:44:10+00:00",
+    "entityIds": [
+      "species/hoplomyzon-sexpapilostoma"
+    ],
+    "updatedAt": "2026-11-23T01:18:44.161Z",
+    "hash": "3972275928d3a6d4a8b62200984ad8031a4331a7fd9748ae07bb36447817e249",
+    "processedHash": "3972275928d3a6d4a8b62200984ad8031a4331a7fd9748ae07bb36447817e249",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/hypancistrus-contradens-l201a-big-spots-2/": {
     "lastmod": "2022-03-04T11:41:00+00:00",
     "entityIds": [
@@ -11927,15 +12757,13 @@
     "status": "processed",
     "attempts": 0
   },
-  "https://www.aquariumglaser.de/en/10-catfishes/hypoptopoma-psilogaster-2/": {
-    "lastmod": "2017-09-01T12:34:47+00:00",
-    "entityIds": [
-      "species/hypoptopoma-psilogaster"
-    ],
-    "updatedAt": "2026-11-17T18:58:31.040Z",
-    "hash": "db4e13d78b9638d484fb1d6702f3e7d530957ce3ae6c4609ec0e89b18fc95881",
-    "processedHash": "db4e13d78b9638d484fb1d6702f3e7d530957ce3ae6c4609ec0e89b18fc95881",
-    "status": "processed",
+  "https://www.aquariumglaser.de/en/10-catfishes/hypoptopoma-sp-ucayali-2/": {
+    "lastmod": "2022-04-04T10:56:14+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T10:02:06.345Z",
+    "hash": "395942275c8c7f80002c652e1bbe2507340b4ac0b468c7335e8daa73f7765e1c",
+    "processedHash": "395942275c8c7f80002c652e1bbe2507340b4ac0b468c7335e8daa73f7765e1c",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/10-catfishes/hypostomus-rhantos-l242-2/": {
@@ -11957,6 +12785,17 @@
     "updatedAt": "2026-11-21T22:20:26.653Z",
     "hash": "639cf1d82dc5cea1115b30a02c4d6d2b81c1c9ed05931195abd6bb982ad582a8",
     "processedHash": "639cf1d82dc5cea1115b30a02c4d6d2b81c1c9ed05931195abd6bb982ad582a8",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/hypostomus-sertanejo-2/": {
+    "lastmod": "2022-10-26T10:06:01+00:00",
+    "entityIds": [
+      "species/hypostomus-sertanejo"
+    ],
+    "updatedAt": "2026-11-23T04:19:19.912Z",
+    "hash": "bb06abdddbb0debffedeae58041ffca5d84f7cc8b1e541a4d06b820a1454bdd7",
+    "processedHash": "bb06abdddbb0debffedeae58041ffca5d84f7cc8b1e541a4d06b820a1454bdd7",
     "status": "processed",
     "attempts": 0
   },
@@ -12245,6 +13084,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/oxydoras-niger-2/": {
+    "lastmod": "2022-06-29T10:14:02+00:00",
+    "entityIds": [
+      "species/oxydoras-niger"
+    ],
+    "updatedAt": "2026-11-22T12:56:25.660Z",
+    "hash": "719f4861e2b53043a7a110627ef544a3b72ef2313bfc1f7ed0e8ece12c7dbf05",
+    "processedHash": "719f4861e2b53043a7a110627ef544a3b72ef2313bfc1f7ed0e8ece12c7dbf05",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/panaqolus-albomaculatus-lda-31-venezuela/": {
     "lastmod": "2018-05-09T07:21:18+00:00",
     "entityIds": [
@@ -12316,6 +13166,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/parancistrus-sp-rio-araguaia-l56n-lda46-2/": {
+    "lastmod": "2022-11-02T11:40:00+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T04:21:50.269Z",
+    "hash": "6d94d9923c229906389a6ac049b51c105fde6e17d57c60071dadcfbacf236764",
+    "processedHash": "6d94d9923c229906389a6ac049b51c105fde6e17d57c60071dadcfbacf236764",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/parauchenoglanis-punctatus-2/": {
     "lastmod": "2017-11-17T16:43:49+00:00",
     "entityIds": [
@@ -12327,6 +13186,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/parotocinclus-bahiensis-and-p-cearensis/": {
+    "lastmod": "2023-01-06T15:12:21+00:00",
+    "entityIds": [
+      "guides/glaser-en-10-catfishes-parotocinclus-bahiensis-and-p-cearensis"
+    ],
+    "updatedAt": "2026-11-23T19:36:06.450Z",
+    "hash": "650166839e381c095cddd5cf40369fddde405bc05af274d5fe644d2c1b2bd9f2",
+    "processedHash": "650166839e381c095cddd5cf40369fddde405bc05af274d5fe644d2c1b2bd9f2",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/parotocinclus-eppleyi-2/": {
     "lastmod": "2020-11-06T08:00:00+00:00",
     "entityIds": [
@@ -12335,6 +13205,17 @@
     "updatedAt": "2026-11-21T01:34:53.108Z",
     "hash": "d9978439c05b74f0cf526bc5fae40781787cffdd7b0e3f73c06db537134792da",
     "processedHash": "d9978439c05b74f0cf526bc5fae40781787cffdd7b0e3f73c06db537134792da",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/parotocinclus-jumbo-lda25-now-available-as-german-bred/": {
+    "lastmod": "2022-09-24T11:05:38+00:00",
+    "entityIds": [
+      "species/parotocinclus-jumbo"
+    ],
+    "updatedAt": "2026-11-23T01:30:57.540Z",
+    "hash": "a43d6d56587383f553e1b58acee2913750901b60e22c961e6ec94054223587d4",
+    "processedHash": "a43d6d56587383f553e1b58acee2913750901b60e22c961e6ec94054223587d4",
     "status": "processed",
     "attempts": 0
   },
@@ -12356,6 +13237,17 @@
     "hash": "8ce252d8de9e72912aed3a127d2cd288a493440395bcbccecd8fc2c6f1e4e0de",
     "processedHash": "8ce252d8de9e72912aed3a127d2cd288a493440395bcbccecd8fc2c6f1e4e0de",
     "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/physopyxis-lyra-2/": {
+    "lastmod": "2022-10-07T10:07:45+00:00",
+    "entityIds": [
+      "species/physopyxis-lyra"
+    ],
+    "updatedAt": "2026-11-23T01:36:41.525Z",
+    "hash": "7519446fc4a3a0367dde442fb884c998ef5d148f3ba04348690b998a51ca2069",
+    "processedHash": "7519446fc4a3a0367dde442fb884c998ef5d148f3ba04348690b998a51ca2069",
+    "status": "processed",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/10-catfishes/pimelodina-flavipinnis-2/": {
@@ -12380,6 +13272,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/pimelodus-pictus-2/": {
+    "lastmod": "2023-01-09T16:29:05+00:00",
+    "entityIds": [
+      "species/pimelodus-pictus"
+    ],
+    "updatedAt": "2026-11-23T19:39:37.632Z",
+    "hash": "ed4f94e6bf329c01c8c88b8602ae434c04655bc3c06cff6c891e1e6bfe2f862a",
+    "processedHash": "ed4f94e6bf329c01c8c88b8602ae434c04655bc3c06cff6c891e1e6bfe2f862a",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/planiloricaria-cryptodon-2/": {
     "lastmod": "2024-02-07T11:04:20+00:00",
     "entityIds": [
@@ -12388,6 +13291,28 @@
     "updatedAt": "2026-11-02T20:21:38.205Z",
     "hash": "060326e643e04f57052c8501726a9a1295fd94291b13d4e2048a56eb13309fc0",
     "processedHash": "060326e643e04f57052c8501726a9a1295fd94291b13d4e2048a56eb13309fc0",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/platydoras-armatulus-2/": {
+    "lastmod": "2022-05-20T13:26:20+00:00",
+    "entityIds": [
+      "species/platydoras-armatulus"
+    ],
+    "updatedAt": "2026-11-22T10:25:15.438Z",
+    "hash": "c4cb94b045288500bf7928e084a887dc1b00166cf26c22ae80cb9b3f934f8669",
+    "processedHash": "c4cb94b045288500bf7928e084a887dc1b00166cf26c22ae80cb9b3f934f8669",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/platysilurus-mucosus-2/": {
+    "lastmod": "2022-06-15T14:12:08+00:00",
+    "entityIds": [
+      "species/platysilurus-mucosus"
+    ],
+    "updatedAt": "2026-11-22T10:37:07.427Z",
+    "hash": "225df462e449d45d023bd3803d98c5c7a14e9b7a137323d65c7f4f7cdb4992a8",
+    "processedHash": "225df462e449d45d023bd3803d98c5c7a14e9b7a137323d65c7f4f7cdb4992a8",
     "status": "processed",
     "attempts": 0
   },
@@ -12424,12 +13349,30 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/pseudacanthicus-sp-l185-bred/": {
+    "lastmod": "2022-02-18T18:44:55+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T04:23:53.941Z",
+    "hash": "39e9d24c3c519983967fa2399f8d872fce466ec10700178a07db33d4ed138a6c",
+    "processedHash": "39e9d24c3c519983967fa2399f8d872fce466ec10700178a07db33d4ed138a6c",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/pseudacanthicus-sp-l273-titanic-2/": {
     "lastmod": "2021-11-12T18:20:31+00:00",
     "entityIds": [],
     "updatedAt": "2026-11-21T22:17:39.185Z",
     "hash": "e37e10f73e9e1a5cbe8983bacb10241650ca6a416b65ebdea5498ed2bc33efe7",
     "processedHash": "e37e10f73e9e1a5cbe8983bacb10241650ca6a416b65ebdea5498ed2bc33efe7",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/pseudacanthicus-sp-l600-2/": {
+    "lastmod": "2022-11-04T11:57:00+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T04:22:46.389Z",
+    "hash": "bf478333c286f0587a82cec8a3d291f1ad18154dae0f397eb57673dd9cb833b9",
+    "processedHash": "bf478333c286f0587a82cec8a3d291f1ad18154dae0f397eb57673dd9cb833b9",
     "status": "skipped",
     "attempts": 0
   },
@@ -12450,6 +13393,17 @@
     "updatedAt": "2026-11-02T13:55:19.655Z",
     "hash": "192826c18a0a2f0a51f34ed080128241b10073cafa8d03f3260741be1afa2f4c",
     "processedHash": "192826c18a0a2f0a51f34ed080128241b10073cafa8d03f3260741be1afa2f4c",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/pseudeutropius-moolenburghae-2/": {
+    "lastmod": "2023-02-20T11:41:50+00:00",
+    "entityIds": [
+      "species/pseudeutropius-moolenburghae"
+    ],
+    "updatedAt": "2026-11-25T01:35:03.420Z",
+    "hash": "848b0864fb188798d46427c9adaf76adf99e7827cd7c0b19acc0ba66ab89a872",
+    "processedHash": "848b0864fb188798d46427c9adaf76adf99e7827cd7c0b19acc0ba66ab89a872",
     "status": "processed",
     "attempts": 0
   },
@@ -12524,6 +13478,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/rhinelepis-cf-strigosa-2/": {
+    "lastmod": "2022-04-14T17:46:00+00:00",
+    "entityIds": [
+      "species/rhinelepis-strigosa"
+    ],
+    "updatedAt": "2026-11-22T10:06:28.642Z",
+    "hash": "0f62bdae1ee1da9ac8020ca1ca8325535ab5b863b432b58df20e5791485f4ab6",
+    "processedHash": "0f62bdae1ee1da9ac8020ca1ca8325535ab5b863b432b58df20e5791485f4ab6",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/rineloricaria-heteroptera-2/": {
     "lastmod": "2021-04-09T15:38:49+00:00",
     "entityIds": [
@@ -12535,6 +13500,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/rineloricaria-lanceolata-red-dun-2/": {
+    "lastmod": "2022-03-11T11:55:00+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T04:34:17.534Z",
+    "hash": "da4f6021cab3cc0998bf0d8ef2d3d922d71459dc0e74bd6a76efb00dcce69c3d",
+    "processedHash": "da4f6021cab3cc0998bf0d8ef2d3d922d71459dc0e74bd6a76efb00dcce69c3d",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/rineloricaria-parva-2/": {
     "lastmod": "2021-11-25T18:03:25+00:00",
     "entityIds": [
@@ -12543,6 +13517,17 @@
     "updatedAt": "2026-11-21T22:23:43.647Z",
     "hash": "113a8b48c39010717c2090eef7060a4e5b49246fd3585496db1f763f9003209e",
     "processedHash": "113a8b48c39010717c2090eef7060a4e5b49246fd3585496db1f763f9003209e",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/rineloricaria-teffeana-2/": {
+    "lastmod": "2022-09-24T11:04:52+00:00",
+    "entityIds": [
+      "species/rineloricaria-teffeana"
+    ],
+    "updatedAt": "2026-11-23T01:29:50.484Z",
+    "hash": "328f114b7807e607ed7b38c0c5d5e214ac7caa3eec362c32f27c3de52a875a1f",
+    "processedHash": "328f114b7807e607ed7b38c0c5d5e214ac7caa3eec362c32f27c3de52a875a1f",
     "status": "processed",
     "attempts": 0
   },
@@ -12586,6 +13571,17 @@
     "hash": "d22d357a3ce63bd2211a60b2ecdec47d74dafa04ae981cec5daa7ee063175580",
     "processedHash": "d22d357a3ce63bd2211a60b2ecdec47d74dafa04ae981cec5daa7ee063175580",
     "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/soon-available-rineloricaria-aurata/": {
+    "lastmod": "2023-01-13T11:45:27+00:00",
+    "entityIds": [
+      "species/rineloricaria-aurata"
+    ],
+    "updatedAt": "2026-11-25T01:19:33.155Z",
+    "hash": "92a877a2decb8e121d83bc7fa43a057fdcc22285bc8b1c97f97c6f2d61b8d368",
+    "processedHash": "92a877a2decb8e121d83bc7fa43a057fdcc22285bc8b1c97f97c6f2d61b8d368",
+    "status": "processed",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/10-catfishes/sorubim-lima-2/": {
@@ -12643,6 +13639,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/sturisomatichthys-sp-colombia-ii/": {
+    "lastmod": "2023-01-20T11:32:51+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-25T01:22:32.040Z",
+    "hash": "bbead510cf11f1a9b9373fdc49507687c20e18435f1da4f7f53b619314f90a02",
+    "processedHash": "bbead510cf11f1a9b9373fdc49507687c20e18435f1da4f7f53b619314f90a02",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/synodontis-batensoda-3/": {
     "lastmod": "2017-06-26T14:34:17+00:00",
     "entityIds": [
@@ -12665,6 +13670,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/synodontis-polli-white-2/": {
+    "lastmod": "2022-02-25T18:38:34+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T04:28:30.762Z",
+    "hash": "80db5873b5e35b580804ee24e3997c1facf33c0d8bf30569bfbf0af26f6a4748",
+    "processedHash": "80db5873b5e35b580804ee24e3997c1facf33c0d8bf30569bfbf0af26f6a4748",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/synodontis-soloni-2/": {
     "lastmod": "2018-02-23T16:31:03+00:00",
     "entityIds": [
@@ -12685,6 +13699,17 @@
     "status": "skipped",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/10-catfishes/tatia-galaxias-2/": {
+    "lastmod": "2022-02-11T11:08:00+00:00",
+    "entityIds": [
+      "species/tatia-galaxias"
+    ],
+    "updatedAt": "2026-11-22T04:22:06.766Z",
+    "hash": "65d4952c1d3c58c6fa359dd0937065c364bdc1d0bd59178a1e178cdf85556e3a",
+    "processedHash": "65d4952c1d3c58c6fa359dd0937065c364bdc1d0bd59178a1e178cdf85556e3a",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/10-catfishes/tatia-intermedia-2/": {
     "lastmod": "2022-08-12T10:52:12+00:00",
     "entityIds": [
@@ -12693,6 +13718,39 @@
     "updatedAt": "2026-11-10T15:33:01.853Z",
     "hash": "7963abb582ac98f5ab28cf0e02996d3972be47f5b6736f0d21bd8bf0536a9d28",
     "processedHash": "7963abb582ac98f5ab28cf0e02996d3972be47f5b6736f0d21bd8bf0536a9d28",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/tetranematichthys-wallacei-2/": {
+    "lastmod": "2022-12-16T13:20:48+00:00",
+    "entityIds": [
+      "species/tetranematichthys-wallacei"
+    ],
+    "updatedAt": "2026-11-23T19:24:50.130Z",
+    "hash": "5d49342a9520f4cad036cb499ade97cc3c3832df0e59a254c775e8d718f03d98",
+    "processedHash": "5d49342a9520f4cad036cb499ade97cc3c3832df0e59a254c775e8d718f03d98",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/the-real-corydoras-melini/": {
+    "lastmod": "2021-12-31T09:00:00+00:00",
+    "entityIds": [
+      "guides/glaser-en-10-catfishes-the-real-corydoras-melini"
+    ],
+    "updatedAt": "2026-11-22T03:52:11.438Z",
+    "hash": "45c2371f620d73a456814f19b5791ba8b21b5a24218db8cba53302b6e1b9ff43",
+    "processedHash": "45c2371f620d73a456814f19b5791ba8b21b5a24218db8cba53302b6e1b9ff43",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/10-catfishes/the-sturgeon-catfishes-of-paraguay-sturisoma-barbatum-or-s-robustum/": {
+    "lastmod": "2022-01-14T11:16:21+00:00",
+    "entityIds": [
+      "species/sturisoma-barbatum"
+    ],
+    "updatedAt": "2026-11-22T03:58:36.091Z",
+    "hash": "4724280f771a66756a12d4d59268ebff0fed441f92571532c3c79e359681314d",
+    "processedHash": "4724280f771a66756a12d4d59268ebff0fed441f92571532c3c79e359681314d",
     "status": "processed",
     "attempts": 0
   },
@@ -12859,6 +13917,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/11-gymnotiformes-knifefishes-of-the-new-world/brachyhypopomus-brevirostris-2/": {
+    "lastmod": "2022-12-19T11:17:18+00:00",
+    "entityIds": [
+      "species/brachyhypopomus-brevirostris"
+    ],
+    "updatedAt": "2026-11-23T19:26:03.070Z",
+    "hash": "08924905be4157382e97083caab2c225b92d98d5254496ba327f8d0f609a0b98",
+    "processedHash": "08924905be4157382e97083caab2c225b92d98d5254496ba327f8d0f609a0b98",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/11-gymnotiformes-knifefishes-of-the-new-world/compsaraia-samueli-rn/": {
     "lastmod": "2016-12-20T13:53:00+00:00",
     "entityIds": [
@@ -12980,6 +14049,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/11-gymnotiformes-knifefishes-of-the-new-world/steatogenys-duidae-2/": {
+    "lastmod": "2022-01-28T11:53:00+00:00",
+    "entityIds": [
+      "species/steatogenys-duidae"
+    ],
+    "updatedAt": "2026-11-22T04:12:48.672Z",
+    "hash": "d114c7877d0c6be7e69fbfae9e75357ed5676208fac5c2d5ac4cab361be0e360",
+    "processedHash": "d114c7877d0c6be7e69fbfae9e75357ed5676208fac5c2d5ac4cab361be0e360",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/11-gymnotiformes-knifefishes-of-the-new-world/steatogenys-elegans-2/": {
     "lastmod": "2020-01-20T18:56:50+00:00",
     "entityIds": [
@@ -13068,6 +14148,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/craterocephalus-stercusmuscarum-2/": {
+    "lastmod": "2022-12-30T06:38:00+00:00",
+    "entityIds": [
+      "species/craterocephalus-stercusmuscarum"
+    ],
+    "updatedAt": "2026-11-23T19:32:08.457Z",
+    "hash": "870edb54136fcdc3dcad57e12f629159ec2cb6018d3b785327e680651e7364d5",
+    "processedHash": "870edb54136fcdc3dcad57e12f629159ec2cb6018d3b785327e680651e7364d5",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/glossolepis-incisus-2/": {
     "lastmod": "2019-10-11T06:01:44+00:00",
     "entityIds": [
@@ -13077,6 +14168,15 @@
     "hash": "d0f88094a82003cd322c96523df87788f020c040a6554fed7db3a4b7fa7789eb",
     "processedHash": "d0f88094a82003cd322c96523df87788f020c040a6554fed7db3a4b7fa7789eb",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/glossolepis-spec-gidomen-village-2/": {
+    "lastmod": "2022-12-30T06:45:00+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T19:33:37.118Z",
+    "hash": "6697b6da1d3dec264e7b65aa510184a2ff09c851268e83269954e31c896a9a91",
+    "processedHash": "6697b6da1d3dec264e7b65aa510184a2ff09c851268e83269954e31c896a9a91",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/glossolepis_dorityi_lake_nenggwambu__en/": {
@@ -13176,6 +14276,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/pseudomugil-gertrudae-2/": {
+    "lastmod": "2023-02-15T11:44:00+00:00",
+    "entityIds": [
+      "species/pseudomugil-gertrudae"
+    ],
+    "updatedAt": "2026-11-25T01:32:12.163Z",
+    "hash": "516382a5ca161b7ae23455df02406caef92bee5cfb784391ad1ee06b5988eb75",
+    "processedHash": "516382a5ca161b7ae23455df02406caef92bee5cfb784391ad1ee06b5988eb75",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/pseudomugil-ivantsoffi-2/": {
     "lastmod": "2024-02-07T11:49:19+00:00",
     "entityIds": [
@@ -13187,6 +14298,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/pseudomugil-luminatus-blue-2/": {
+    "lastmod": "2023-01-13T15:18:45+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-25T01:20:49.849Z",
+    "hash": "78fff4b30c05e9551cea2a8f7c7f9359f8cc3b05a960c299f727d28ebf9f7357",
+    "processedHash": "78fff4b30c05e9551cea2a8f7c7f9359f8cc3b05a960c299f727d28ebf9f7357",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/pseudomugil-sp-paskai-red-neon-has-been-described-scientifically/": {
     "lastmod": "2016-11-22T08:55:21+00:00",
     "entityIds": [
@@ -13196,6 +14316,24 @@
     "hash": "edf09d9898bc9bd4d5f136208de70e4b18a48aeccf3ffd362d42f197db6ee8e2",
     "processedHash": "edf09d9898bc9bd4d5f136208de70e4b18a48aeccf3ffd362d42f197db6ee8e2",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/pseudomugil_cf_paskai_en/": {
+    "lastmod": "2022-11-29T10:40:18+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T04:38:32.306Z",
+    "hash": "1b7d94e08d1175ae1d47a43899132e25854733ea22c0a489f070a5a435bc9c4a",
+    "processedHash": "1b7d94e08d1175ae1d47a43899132e25854733ea22c0a489f070a5a435bc9c4a",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/pseudomugil_cf_paskai_red_neon_en/": {
+    "lastmod": "2022-11-29T10:37:26+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T04:38:13.235Z",
+    "hash": "13b5781953f4571b2d209d3f06a900bd67eca30a025ddf9df3bf6f2bcd981526",
+    "processedHash": "13b5781953f4571b2d209d3f06a900bd67eca30a025ddf9df3bf6f2bcd981526",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/17-rainbow-fishes-and-co/pseudomugil_pellucidus_en/": {
@@ -13335,6 +14473,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/aphyosemion-chromaphyosemion-bivittatum-funge-2/": {
+    "lastmod": "2022-09-16T14:13:28+00:00",
+    "entityIds": [
+      "species/aphyosemion-bivittatum"
+    ],
+    "updatedAt": "2026-11-23T01:28:50.930Z",
+    "hash": "bf99479673904d7482adfb900f278545fad7c9f243188e2edf87792a8db5b91d",
+    "processedHash": "bf99479673904d7482adfb900f278545fad7c9f243188e2edf87792a8db5b91d",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/aphyosemion-gabunense-marginatum-2/": {
     "lastmod": "2018-01-26T13:57:46+00:00",
     "entityIds": [
@@ -13385,6 +14534,17 @@
     "updatedAt": "2026-11-08T01:40:02.054Z",
     "hash": "2a59a17a7259af6692a869e154a618f643a727652d394e56a283869defee2f30",
     "processedHash": "2a59a17a7259af6692a869e154a618f643a727652d394e56a283869defee2f30",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/aphyosemion_striatum_en/": {
+    "lastmod": "2022-05-04T08:40:15+00:00",
+    "entityIds": [
+      "species/aphyosemion-striatum"
+    ],
+    "updatedAt": "2026-11-22T10:15:44.572Z",
+    "hash": "ea01a8b733197bd9ef433375d6a89ade4c7a51b0594554c728cb678e188f1d87",
+    "processedHash": "ea01a8b733197bd9ef433375d6a89ade4c7a51b0594554c728cb678e188f1d87",
     "status": "processed",
     "attempts": 0
   },
@@ -13745,6 +14905,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/fundulopanchax-scheeli-4/": {
+    "lastmod": "2022-04-27T10:43:19+00:00",
+    "entityIds": [
+      "species/fundulopanchax-scheeli"
+    ],
+    "updatedAt": "2026-11-22T10:12:27.697Z",
+    "hash": "b0a037522fe70d378243a55ba65c0cfcd397e89996d55edf0c5afc825c5b32f6",
+    "processedHash": "b0a037522fe70d378243a55ba65c0cfcd397e89996d55edf0c5afc825c5b32f6",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/fundulopanchax-spoorenbergi-2/": {
     "lastmod": "2019-06-14T14:39:21+00:00",
     "entityIds": [
@@ -13829,6 +15000,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/guppy-endler-bengal-tiger-2/": {
+    "lastmod": "2022-03-07T11:43:32+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T04:31:03.353Z",
+    "hash": "265a3e1ce4f8d3c80120470f2ce017e3d50845c686be23d4a0e6e594168007d4",
+    "processedHash": "265a3e1ce4f8d3c80120470f2ce017e3d50845c686be23d4a0e6e594168007d4",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/guppy-endler-black-bar-2/": {
     "lastmod": "2018-02-02T09:52:29+00:00",
     "entityIds": [],
@@ -13862,6 +15042,15 @@
     "updatedAt": "2026-11-18T18:50:57.533Z",
     "hash": "fe2c267479c77a667fddc2f07b8d25c9b875e3cc68bb7cbab6ad5b21e0b2c664",
     "processedHash": "fe2c267479c77a667fddc2f07b8d25c9b875e3cc68bb7cbab6ad5b21e0b2c664",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/guppy-endler-smoky-mary-2/": {
+    "lastmod": "2022-08-17T10:37:53+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T19:36:26.509Z",
+    "hash": "5d37ed5c76b8f48e81f10f69a585c82c966c0b965f242eab9bc2168e629fba11",
+    "processedHash": "5d37ed5c76b8f48e81f10f69a585c82c966c0b965f242eab9bc2168e629fba11",
     "status": "skipped",
     "attempts": 0
   },
@@ -14111,6 +15300,24 @@
     "status": "skipped",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/micropoecilia-picta-red-surinam-2/": {
+    "lastmod": "2022-11-11T11:17:00+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T04:28:15.719Z",
+    "hash": "1c033cf57ff41de846cca6f609c3678d1afe7d3d7922ab9b508f9a0923216e0c",
+    "processedHash": "1c033cf57ff41de846cca6f609c3678d1afe7d3d7922ab9b508f9a0923216e0c",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/micropoecilia-picta-trinidad-2/": {
+    "lastmod": "2023-02-17T11:37:00+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-25T01:34:07.276Z",
+    "hash": "d40413382cc0c13f280d38988e0eea9e25ec38d35e1de86fa4c8fac3b90e36df",
+    "processedHash": "d40413382cc0c13f280d38988e0eea9e25ec38d35e1de86fa4c8fac3b90e36df",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/micropoecilia_parae_red_tiger_en/": {
     "lastmod": "2016-11-22T08:55:42+00:00",
     "entityIds": [
@@ -14295,6 +15502,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/nothobranchius-patrizii-2/": {
+    "lastmod": "2022-06-01T16:37:18+00:00",
+    "entityIds": [
+      "species/nothobranchius-patrizii"
+    ],
+    "updatedAt": "2026-11-22T10:31:16.552Z",
+    "hash": "e815c22b21a53b2b565091925c157fa4d978f6c17bfe5bc7900acfe56c9719f3",
+    "processedHash": "e815c22b21a53b2b565091925c157fa4d978f6c17bfe5bc7900acfe56c9719f3",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/nothobranchius-pienaari-en/": {
     "lastmod": "2017-01-04T15:21:57+00:00",
     "entityIds": [
@@ -14315,6 +15533,15 @@
     "hash": "fa6de65565e446bc80710bda737c52320242eb77c1807a4aeafbd7789d4ef747",
     "processedHash": "fa6de65565e446bc80710bda737c52320242eb77c1807a4aeafbd7789d4ef747",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/nothobranchius-rachovii-albino-2/": {
+    "lastmod": "2022-07-11T10:34:36+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T13:01:45.092Z",
+    "hash": "380955ce24bae5aa0ccb3ad1efe377d728f6cf809f759ad66b92f6bb103541eb",
+    "processedHash": "380955ce24bae5aa0ccb3ad1efe377d728f6cf809f759ad66b92f6bb103541eb",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/nothobranchius-ruudwildekampi-2/": {
@@ -14514,6 +15741,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/pachypanchax-playfairii-2/": {
+    "lastmod": "2023-02-10T11:16:35+00:00",
+    "entityIds": [
+      "species/pachypanchax-playfairii"
+    ],
+    "updatedAt": "2026-11-25T01:30:13.544Z",
+    "hash": "3204c0b6537123033148bccfa1728146ff780d2b9ab48fda9eb35bf88fdf6fed",
+    "processedHash": "3204c0b6537123033148bccfa1728146ff780d2b9ab48fda9eb35bf88fdf6fed",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/pachypanchax-sakaramyi-one-of-the-rarest-fish-in-the-world/": {
     "lastmod": "2018-11-02T14:43:06+00:00",
     "entityIds": [
@@ -14542,6 +15780,17 @@
     "updatedAt": "2026-11-07T03:15:48.035Z",
     "hash": "09115decd31835c6f31a9134ab21eba36cb953ad61eb13c2e0f0d39565c2eff0",
     "processedHash": "09115decd31835c6f31a9134ab21eba36cb953ad61eb13c2e0f0d39565c2eff0",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/phallichthys-quadripunctatus-2/": {
+    "lastmod": "2022-04-29T10:00:35+00:00",
+    "entityIds": [
+      "species/phallichthys-quadripunctatus"
+    ],
+    "updatedAt": "2026-11-22T10:13:30.529Z",
+    "hash": "5d888a3c0a98ea3f15102b780edd020c29a273c96d0de70808cc58ab9e7a5ffa",
+    "processedHash": "5d888a3c0a98ea3f15102b780edd020c29a273c96d0de70808cc58ab9e7a5ffa",
     "status": "processed",
     "attempts": 0
   },
@@ -14683,6 +15932,33 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/poecilia-mollienesia-sphenops-marble-ancient-2/": {
+    "lastmod": "2022-10-19T08:40:00+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T04:12:17.447Z",
+    "hash": "5232b819bb79d34426cffc7f08d8427bce628c0d324c15bbe5d03047638c5e03",
+    "processedHash": "5232b819bb79d34426cffc7f08d8427bce628c0d324c15bbe5d03047638c5e03",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/poecilia-mollienesia-sphenops-red-2/": {
+    "lastmod": "2022-09-09T14:47:33+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T01:26:54.371Z",
+    "hash": "aefbde3aec9427ce785dd7a3949a94b197ab968d2a7d689ab3ec4070eb6b651f",
+    "processedHash": "aefbde3aec9427ce785dd7a3949a94b197ab968d2a7d689ab3ec4070eb6b651f",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/poecilia-reticulata-guppy-galaxy-koi-2/": {
+    "lastmod": "2023-01-30T11:48:13+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-25T01:25:26.907Z",
+    "hash": "ae530283a806e49f6b90c720c53c09b5e3bea9c58bfa9033421b2014fa0975fe",
+    "processedHash": "ae530283a806e49f6b90c720c53c09b5e3bea9c58bfa9033421b2014fa0975fe",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/poecilia-reticulata-guppy-kohaku-koi-2/": {
     "lastmod": "2018-05-18T16:51:38+00:00",
     "entityIds": [],
@@ -14707,6 +15983,15 @@
     "updatedAt": "2026-11-20T19:23:33.927Z",
     "hash": "38ea16d90703191406661bff7fc548c97412a6facbccb7890186702cee0f2719",
     "processedHash": "38ea16d90703191406661bff7fc548c97412a6facbccb7890186702cee0f2719",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/poecilia-velifera-blood-red-2/": {
+    "lastmod": "2022-03-01T11:06:03+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T04:30:14.612Z",
+    "hash": "5a1aa1561e664d14ae6730323153051e1b5c7b3e82700cee3761c01592db8cc8",
+    "processedHash": "5a1aa1561e664d14ae6730323153051e1b5c7b3e82700cee3761c01592db8cc8",
     "status": "skipped",
     "attempts": 0
   },
@@ -15201,6 +16486,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/xenotoca-doadrioi-2/": {
+    "lastmod": "2022-07-01T09:32:56+00:00",
+    "entityIds": [
+      "species/xenotoca-doadrioi"
+    ],
+    "updatedAt": "2026-11-22T12:57:25.564Z",
+    "hash": "7c371d60b5e6a3b1f3543e070616fe3502548712c25e4d0f06166645559e05cb",
+    "processedHash": "7c371d60b5e6a3b1f3543e070616fe3502548712c25e4d0f06166645559e05cb",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/xenotoca_eiseni_san_marcos_en-2/": {
     "lastmod": "2016-11-22T08:55:40+00:00",
     "entityIds": [],
@@ -15296,6 +16592,15 @@
     "hash": "71160bcf5d587475543178ff6c814f845fbde298860a4b236ea01051a8a6d6de",
     "processedHash": "71160bcf5d587475543178ff6c814f845fbde298860a4b236ea01051a8a6d6de",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/xiphophorus-hellerii-jalapa-2/": {
+    "lastmod": "2022-01-05T18:30:23+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T03:55:42.979Z",
+    "hash": "3283bfbc4e8eccf0cbf54b9a0b35f1bcdbf546ddc51de75f7277bfd7e03be31b",
+    "processedHash": "3283bfbc4e8eccf0cbf54b9a0b35f1bcdbf546ddc51de75f7277bfd7e03be31b",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/xiphophorus-hellerii-king-lyratail-2/": {
@@ -15397,6 +16702,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/xiphophorus-meyeri-update-2/": {
+    "lastmod": "2023-02-03T15:41:44+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-25T01:25:49.476Z",
+    "hash": "847b6b361632cd9acb51975677cfe6743310b89e9b4cb984023a11c29449a5c0",
+    "processedHash": "847b6b361632cd9acb51975677cfe6743310b89e9b4cb984023a11c29449a5c0",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/xiphophorus-montezumae-2/": {
     "lastmod": "2020-12-04T09:01:29+00:00",
     "entityIds": [
@@ -15405,6 +16719,17 @@
     "updatedAt": "2026-11-21T07:21:57.539Z",
     "hash": "1deb25135b720be7329f1a5961eac979f951331549670c360b5c2666648b0a47",
     "processedHash": "1deb25135b720be7329f1a5961eac979f951331549670c360b5c2666648b0a47",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/xiphophorus-nezahualcoyotl-2/": {
+    "lastmod": "2021-12-20T11:59:36+00:00",
+    "entityIds": [
+      "species/xiphophorus-nezahualcoyotl"
+    ],
+    "updatedAt": "2026-11-22T03:43:44.759Z",
+    "hash": "71079824283616c2a35cc63ce374e9e43d41407b82eab8ad7efaacd385aa2d1c",
+    "processedHash": "71079824283616c2a35cc63ce374e9e43d41407b82eab8ad7efaacd385aa2d1c",
     "status": "processed",
     "attempts": 0
   },
@@ -15427,6 +16752,17 @@
     "updatedAt": "2026-11-21T21:52:27.535Z",
     "hash": "752ff5ca9860cc828120a3a78919372630e5bd99bc3caf37f4956d6be7af727c",
     "processedHash": "752ff5ca9860cc828120a3a78919372630e5bd99bc3caf37f4956d6be7af727c",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/xiphophorus-signum-5/": {
+    "lastmod": "2022-08-12T10:51:40+00:00",
+    "entityIds": [
+      "species/xiphophorus-signum"
+    ],
+    "updatedAt": "2026-11-22T19:35:30.727Z",
+    "hash": "789a8be37358b490cbf1574024cb15ab56f808951fd3328e35a3222ba3b47acd",
+    "processedHash": "789a8be37358b490cbf1574024cb15ab56f808951fd3328e35a3222ba3b47acd",
     "status": "processed",
     "attempts": 0
   },
@@ -15786,6 +17122,17 @@
     "updatedAt": "2026-11-09T10:07:14.921Z",
     "hash": "43ad32936abbb3195c24d675e940681516f1f9a688fbdf6b444de84cd1a750f3",
     "processedHash": "43ad32936abbb3195c24d675e940681516f1f9a688fbdf6b444de84cd1a750f3",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/20-sticklebacks/gasterosteus-aculeatus-three-spined-stickleback/": {
+    "lastmod": "2022-06-07T10:57:56+00:00",
+    "entityIds": [
+      "species/gasterosteus-aculeatus"
+    ],
+    "updatedAt": "2026-11-22T10:34:14.757Z",
+    "hash": "2ca4ab8a00d321780aca5575b0589a5beb35b90a9b1e5ff2c30371b4bbf66864",
+    "processedHash": "2ca4ab8a00d321780aca5575b0589a5beb35b90a9b1e5ff2c30371b4bbf66864",
     "status": "processed",
     "attempts": 0
   },
@@ -18365,17 +19712,6 @@
     "status": "processed",
     "attempts": 0
   },
-  "https://www.aquariumglaser.de/en/25-perchlike-fishes/25d-perchlike-fishes-4-south-american-dwarf-cichlids/biotoecus-opercularis-3/": {
-    "lastmod": "2016-11-22T10:08:19+00:00",
-    "entityIds": [
-      "species/biotoecus-opercularis"
-    ],
-    "updatedAt": "2026-11-09T16:21:01.341Z",
-    "hash": "2234076c5bde2c24eff8d23adeeb63b4cca5c3fe01174534af909057fd294410",
-    "processedHash": "2234076c5bde2c24eff8d23adeeb63b4cca5c3fe01174534af909057fd294410",
-    "status": "processed",
-    "attempts": 0
-  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/25d-perchlike-fishes-4-south-american-dwarf-cichlids/biotoecus_dicentrarchus_en-2/": {
     "lastmod": "2016-11-22T10:08:21+00:00",
     "entityIds": [],
@@ -19102,17 +20438,6 @@
     "updatedAt": "2026-11-09T22:32:39.103Z",
     "hash": "3fb4d41d76fa4b8bc124af314c2ce79d33512b9add5a467c643bf9a9faa218ad",
     "processedHash": "3fb4d41d76fa4b8bc124af314c2ce79d33512b9add5a467c643bf9a9faa218ad",
-    "status": "processed",
-    "attempts": 0
-  },
-  "https://www.aquariumglaser.de/en/25-perchlike-fishes/25e-perchlike-fishes-5-remaining-cichlids-from-south-and-central-america/crenicichla_regani_alenquer_en/": {
-    "lastmod": "2016-11-22T10:08:56+00:00",
-    "entityIds": [
-      "species/crenicichla-regani"
-    ],
-    "updatedAt": "2026-11-09T22:13:55.444Z",
-    "hash": "69bc3b27a675353a924ab495e5746c886f4db3eac16b79393b5ae82cd50d1e6a",
-    "processedHash": "69bc3b27a675353a924ab495e5746c886f4db3eac16b79393b5ae82cd50d1e6a",
     "status": "processed",
     "attempts": 0
   },
@@ -20034,17 +21359,6 @@
     "updatedAt": "2026-11-02T14:18:29.907Z",
     "hash": "7fa5e0287931a0eb19ee208800e2209ce31e1a4fbed89d7ed8347fbb0e910fdb",
     "processedHash": "7fa5e0287931a0eb19ee208800e2209ce31e1a4fbed89d7ed8347fbb0e910fdb",
-    "status": "processed",
-    "attempts": 0
-  },
-  "https://www.aquariumglaser.de/en/25-perchlike-fishes/25e-perchlike-fishes-5-remaining-cichlids-from-south-and-central-america/satanoperca_jurupari_tocantins_en/": {
-    "lastmod": "2016-11-22T10:08:58+00:00",
-    "entityIds": [
-      "species/satanoperca-jurupari"
-    ],
-    "updatedAt": "2026-10-31T00:30:13.775Z",
-    "hash": "756eb9330bd2d2b3c5bbcf9b80abb130cc9af45fbaf31526fb8f8d9457f0cfb0",
-    "processedHash": "756eb9330bd2d2b3c5bbcf9b80abb130cc9af45fbaf31526fb8f8d9457f0cfb0",
     "status": "processed",
     "attempts": 0
   },
@@ -21010,6 +22324,17 @@
     "status": "skipped",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/aequidens-superomaculatum-2/": {
+    "lastmod": "2022-03-14T11:55:43+00:00",
+    "entityIds": [
+      "species/aequidens-superomaculatum"
+    ],
+    "updatedAt": "2026-11-22T04:37:41.776Z",
+    "hash": "8e1685b1ae8b09da6201054ed27793dbc075f8098717882e15ec46de00d92751",
+    "processedHash": "8e1685b1ae8b09da6201054ed27793dbc075f8098717882e15ec46de00d92751",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/amatitlania-formerly-cichlasoma-nigrofasciata-marble/": {
     "lastmod": "2021-08-09T10:02:28+00:00",
     "entityIds": [],
@@ -21017,6 +22342,17 @@
     "hash": "4b9b7c5b06237036f110d388d5102093f082f9b62151759da1499c862c24b666",
     "processedHash": "4b9b7c5b06237036f110d388d5102093f082f9b62151759da1499c862c24b666",
     "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/amatitlania-nigrofasciata-2/": {
+    "lastmod": "2022-04-25T15:13:39+00:00",
+    "entityIds": [
+      "species/amatitlania-nigrofasciata"
+    ],
+    "updatedAt": "2026-11-22T10:11:32.228Z",
+    "hash": "e3b930767c7872cdb7f229854d6419f3b867680fbb8ddd578b447d5773f1eeca",
+    "processedHash": "e3b930767c7872cdb7f229854d6419f3b867680fbb8ddd578b447d5773f1eeca",
+    "status": "processed",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/amatitlania-sajica-2/": {
@@ -21112,6 +22448,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/apistogramma-barlowi-sp-mouthbrooder/": {
+    "lastmod": "2022-05-04T09:57:38+00:00",
+    "entityIds": [
+      "species/apistogramma-barlowi"
+    ],
+    "updatedAt": "2026-11-22T10:17:02.982Z",
+    "hash": "7ed1299c8461c74143c6f24410818d6e5df357c211e39954d78df2acad7362bc",
+    "processedHash": "7ed1299c8461c74143c6f24410818d6e5df357c211e39954d78df2acad7362bc",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/apistogramma-bitaenata-brazil/": {
     "lastmod": "2020-06-08T10:18:36+00:00",
     "entityIds": [
@@ -21154,6 +22501,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/apistogramma-diplotaenia-german-bred/": {
+    "lastmod": "2022-03-16T11:58:45+00:00",
+    "entityIds": [
+      "species/apistogramma-diplotaenia"
+    ],
+    "updatedAt": "2026-11-22T04:39:57.265Z",
+    "hash": "bb7a519a3c74611fe9e5bd860517377ab6c2cdfb056867ecd85ab32864a78d87",
+    "processedHash": "bb7a519a3c74611fe9e5bd860517377ab6c2cdfb056867ecd85ab32864a78d87",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/apistogramma-elizabethae-4/": {
     "lastmod": "2020-12-23T09:49:00+00:00",
     "entityIds": [],
@@ -21161,6 +22519,17 @@
     "hash": "a2ed004c1d2c7df98031f4f98bc689e2408afec0dcf1713d27ac140949eb3169",
     "processedHash": "a2ed004c1d2c7df98031f4f98bc689e2408afec0dcf1713d27ac140949eb3169",
     "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/apistogramma-eremnopyge-2/": {
+    "lastmod": "2022-10-14T10:41:33+00:00",
+    "entityIds": [
+      "species/apistogramma-eremnopyge"
+    ],
+    "updatedAt": "2026-11-23T04:09:27.489Z",
+    "hash": "7ce728ba475484825b8bb1b80f88f07ed7bcf060bd8c2f47e28fba19f30367da",
+    "processedHash": "7ce728ba475484825b8bb1b80f88f07ed7bcf060bd8c2f47e28fba19f30367da",
+    "status": "processed",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/apistogramma-gephyra-wild-2/": {
@@ -21218,6 +22587,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/apistogramma-panduro-2/": {
+    "lastmod": "2022-10-28T10:56:51+00:00",
+    "entityIds": [
+      "species/apistogramma-panduro"
+    ],
+    "updatedAt": "2026-11-23T04:21:15.169Z",
+    "hash": "47698df3ba04a22ba7138a729e4e3a8254ef96d9b0facd35d6688c342e5419f1",
+    "processedHash": "47698df3ba04a22ba7138a729e4e3a8254ef96d9b0facd35d6688c342e5419f1",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/apistogramma-pantalone-2/": {
     "lastmod": "2019-05-29T17:45:22+00:00",
     "entityIds": [
@@ -21251,6 +22631,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/apistogramma-sp-amaya/": {
+    "lastmod": "2023-01-27T14:39:30+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-25T01:24:02.535Z",
+    "hash": "bfd9aa5641009fb688db09548ea2b2a67870be3d33abb1c124c7ab1615bd1359",
+    "processedHash": "bfd9aa5641009fb688db09548ea2b2a67870be3d33abb1c124c7ab1615bd1359",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/apistogramma-sp-oregon-2/": {
     "lastmod": "2021-02-12T11:54:00+00:00",
     "entityIds": [],
@@ -21282,6 +22671,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/astatheros-macracanthus-formerly-cichlasoma-m/": {
+    "lastmod": "2022-02-18T18:51:27+00:00",
+    "entityIds": [
+      "species/astatheros-macracanthus"
+    ],
+    "updatedAt": "2026-11-22T04:25:10.526Z",
+    "hash": "6fcf85303776ef55a17f395aaf7f92e705ba2e88077f6854615e438b08da15ea",
+    "processedHash": "6fcf85303776ef55a17f395aaf7f92e705ba2e88077f6854615e438b08da15ea",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/astronotus-cf-crassipinnis-bumble-bee-2/": {
     "lastmod": "2020-06-19T07:30:00+00:00",
     "entityIds": [
@@ -21290,6 +22690,17 @@
     "updatedAt": "2026-11-21T00:45:09.065Z",
     "hash": "51cb248275fc96d1c721b5c71a877f5b8110eb61fdd5fb7ef7fcb65da10fb6eb",
     "processedHash": "51cb248275fc96d1c721b5c71a877f5b8110eb61fdd5fb7ef7fcb65da10fb6eb",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/astronotus-mikoljii-2/": {
+    "lastmod": "2022-07-29T10:51:28+00:00",
+    "entityIds": [
+      "species/astronotus-mikoljii"
+    ],
+    "updatedAt": "2026-11-22T19:30:12.203Z",
+    "hash": "b61f0ebfacf711ea4fcdef354de7dc6c825b234fe178a96c2d3d635fa604d9e5",
+    "processedHash": "b61f0ebfacf711ea4fcdef354de7dc6c825b234fe178a96c2d3d635fa604d9e5",
     "status": "processed",
     "attempts": 0
   },
@@ -21311,6 +22722,15 @@
     "hash": "683a3ca7b026e86984d069cfb05b5c9f3144cb66d0a44c769b4be68542ce633b",
     "processedHash": "683a3ca7b026e86984d069cfb05b5c9f3144cb66d0a44c769b4be68542ce633b",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/astronotus-sp-new-zebra-tapajos-2/": {
+    "lastmod": "2022-10-17T10:56:39+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T04:11:26.744Z",
+    "hash": "fe7853e345ab2251d71cb9a021c32eaa01bf0069e8bd82767a79b186ac3624d2",
+    "processedHash": "fe7853e345ab2251d71cb9a021c32eaa01bf0069e8bd82767a79b186ac3624d2",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/aulonocara-dragon-blood-2/": {
@@ -21362,6 +22782,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/badis-assamensis-and-badis-blosyrus/": {
+    "lastmod": "2022-04-29T10:12:02+00:00",
+    "entityIds": [
+      "species/badis-assamensis"
+    ],
+    "updatedAt": "2026-11-22T10:14:38.879Z",
+    "hash": "f87525debecdde90f8244c8784d22444af4cf023e4dbd2b0b72973d89160856d",
+    "processedHash": "f87525debecdde90f8244c8784d22444af4cf023e4dbd2b0b72973d89160856d",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/badis-autumnum-2/": {
     "lastmod": "2017-08-21T12:43:44+00:00",
     "entityIds": [
@@ -21381,6 +22812,17 @@
     "updatedAt": "2026-11-19T00:56:39.966Z",
     "hash": "7412e2d409154667ef3facbe65853aa9ca8765b07ceaab151af77dd5a3a996b7",
     "processedHash": "7412e2d409154667ef3facbe65853aa9ca8765b07ceaab151af77dd5a3a996b7",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/badis-pallidus-2/": {
+    "lastmod": "2022-11-09T12:01:33+00:00",
+    "entityIds": [
+      "species/badis-pallidus"
+    ],
+    "updatedAt": "2026-11-23T04:25:09.112Z",
+    "hash": "0c935c9fe6a775180b219f2460c409ec468e69e2e8e71c2b48033abbf34206b2",
+    "processedHash": "0c935c9fe6a775180b219f2460c409ec468e69e2e8e71c2b48033abbf34206b2",
     "status": "processed",
     "attempts": 0
   },
@@ -21458,6 +22900,17 @@
     "updatedAt": "2026-11-19T01:17:56.106Z",
     "hash": "38daaa90ed45c50df5dadf127887864e3b54c002649eb48ab26ed7c28b0ad12c",
     "processedHash": "38daaa90ed45c50df5dadf127887864e3b54c002649eb48ab26ed7c28b0ad12c",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/betta-imbellis-2/": {
+    "lastmod": "2022-02-04T11:18:00+00:00",
+    "entityIds": [
+      "species/betta-imbellis"
+    ],
+    "updatedAt": "2026-11-22T04:16:47.705Z",
+    "hash": "4ccfe5197f6dea2dc2b79c1104bbae78a26ae29dd5a5ce27cd9fda6be0fcc8a3",
+    "processedHash": "4ccfe5197f6dea2dc2b79c1104bbae78a26ae29dd5a5ce27cd9fda6be0fcc8a3",
     "status": "processed",
     "attempts": 0
   },
@@ -21557,6 +23010,15 @@
     "status": "skipped",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/betta-splendens-real-fighter-pla-kat-luk-maw-2/": {
+    "lastmod": "2023-02-22T11:47:00+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-25T01:36:20.132Z",
+    "hash": "ad25b98d642581f6e65c012f484189a12b8f26824146248d0cea63b41c51b4af",
+    "processedHash": "ad25b98d642581f6e65c012f484189a12b8f26824146248d0cea63b41c51b4af",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/betta-splendens-veiltail/": {
     "lastmod": "2020-08-24T10:54:19+00:00",
     "entityIds": [],
@@ -21577,6 +23039,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/betta-stohi-2/": {
+    "lastmod": "2023-02-11T10:04:01+00:00",
+    "entityIds": [
+      "species/betta-strohi"
+    ],
+    "updatedAt": "2026-11-25T01:30:58.575Z",
+    "hash": "e844320b2bd3ffdcf79f182ea453fd730391e6218dfb730ee031ae1925a0e6a9",
+    "processedHash": "e844320b2bd3ffdcf79f182ea453fd730391e6218dfb730ee031ae1925a0e6a9",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/biotodoma-cupido-peru-3/": {
     "lastmod": "2020-02-10T11:41:39+00:00",
     "entityIds": [
@@ -21585,6 +23058,17 @@
     "updatedAt": "2026-11-20T10:20:34.909Z",
     "hash": "e37b84d5c59b4ea5f6f60b03100002f64cf9f0779349bc10c4525c79dbbb885e",
     "processedHash": "e37b84d5c59b4ea5f6f60b03100002f64cf9f0779349bc10c4525c79dbbb885e",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/biotodoma-cupido-peru-5/": {
+    "lastmod": "2022-11-11T11:12:00+00:00",
+    "entityIds": [
+      "species/biotodoma-cupido"
+    ],
+    "updatedAt": "2026-11-23T04:27:27.446Z",
+    "hash": "748cd62463857d0476ec0422c0b552b61e7ebdaf64179064945f235e14e7622c",
+    "processedHash": "748cd62463857d0476ec0422c0b552b61e7ebdaf64179064945f235e14e7622c",
     "status": "processed",
     "attempts": 0
   },
@@ -21597,6 +23081,15 @@
     "hash": "4be5d15835c1d20f517a3aac176a64f3d0efd97159360430346c104976a0e233",
     "processedHash": "4be5d15835c1d20f517a3aac176a64f3d0efd97159360430346c104976a0e233",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/blue-dempsey-cichlids/": {
+    "lastmod": "2022-11-25T11:23:51+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T04:33:40.638Z",
+    "hash": "c0059c84e47437bb2378948b8774724009872ac24e83cee9dc270de3621156ba",
+    "processedHash": "c0059c84e47437bb2378948b8774724009872ac24e83cee9dc270de3621156ba",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/brachygobius-doriae-2/": {
@@ -21640,6 +23133,17 @@
     "updatedAt": "2026-11-20T01:27:47.167Z",
     "hash": "e34278e2d68f593d8e520e122653cf32d3768e515e2b5115bdece0934d942912",
     "processedHash": "e34278e2d68f593d8e520e122653cf32d3768e515e2b5115bdece0934d942912",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/channa-aurantimaculata-wild-2/": {
+    "lastmod": "2022-11-07T11:42:44+00:00",
+    "entityIds": [
+      "species/channa-aurantimaculata"
+    ],
+    "updatedAt": "2026-11-23T04:24:02.810Z",
+    "hash": "5a0ee69bc1d5e82303258240066ccb0cbc3789f432ffbcadc303fc4edc19dfac",
+    "processedHash": "5a0ee69bc1d5e82303258240066ccb0cbc3789f432ffbcadc303fc4edc19dfac",
     "status": "processed",
     "attempts": 0
   },
@@ -21791,6 +23295,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/chlamydogobius-eremius-2/": {
+    "lastmod": "2022-12-08T15:03:59+00:00",
+    "entityIds": [
+      "species/chlamydogobius-eremius"
+    ],
+    "updatedAt": "2026-11-23T19:17:14.363Z",
+    "hash": "ad98083a5cf4b99342ec7b5a5442f5a7a0aff9f9049b4c2ed3b19ff2220700e9",
+    "processedHash": "ad98083a5cf4b99342ec7b5a5442f5a7a0aff9f9049b4c2ed3b19ff2220700e9",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/cichlasoma-boliviense-2/": {
     "lastmod": "2020-02-12T18:56:22+00:00",
     "entityIds": [
@@ -21844,6 +23359,15 @@
     "status": "skipped",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/colisa-labiosa-ruby-red-2/": {
+    "lastmod": "2022-01-19T11:41:27+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T04:02:08.738Z",
+    "hash": "9e2ddab0c5dd9aece769e6b9e56d91c838d1ae7aff3c21765f11e909feedef65",
+    "processedHash": "9e2ddab0c5dd9aece769e6b9e56d91c838d1ae7aff3c21765f11e909feedef65",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/colisa-lalia-2/": {
     "lastmod": "2019-01-28T09:52:01+00:00",
     "entityIds": [
@@ -21862,6 +23386,17 @@
     "hash": "57e1a4268e64389ef6353d91b88451fe2ac47c1d7d0a575f4361e5eec339f739",
     "processedHash": "57e1a4268e64389ef6353d91b88451fe2ac47c1d7d0a575f4361e5eec339f739",
     "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/colisa-lalia-now-trichogaster-fasciata/": {
+    "lastmod": "2022-10-21T09:53:32+00:00",
+    "entityIds": [
+      "guides/glaser-en-25-perchlike-fishes-colisa-lalia-now-trichogaster-fasciata"
+    ],
+    "updatedAt": "2026-11-23T04:13:48.694Z",
+    "hash": "a96b6bbd4a09ea8abd06c0a8bbdbddf5e87fdd80b02a935c9c903d959d149760",
+    "processedHash": "a96b6bbd4a09ea8abd06c0a8bbdbddf5e87fdd80b02a935c9c903d959d149760",
+    "status": "processed",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/congochromis-sabinae-and-c-sp-green-speckle/": {
@@ -21914,6 +23449,26 @@
     "updatedAt": "2026-11-20T19:05:56.155Z",
     "hash": "1cef3ac6c2c96adbc86d0dc9bb9ecc0c60eb981869288cf6eabb0ce4923ab7d2",
     "processedHash": "1cef3ac6c2c96adbc86d0dc9bb9ecc0c60eb981869288cf6eabb0ce4923ab7d2",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/crenicichla-sp-tapajos-i-cobra-pike-2/": {
+    "lastmod": "2022-09-30T10:59:00+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T01:35:59.477Z",
+    "hash": "5c71dc02606a5d0e2a214e19151a87111650d4bde04b6268eff963b423311137",
+    "processedHash": "5c71dc02606a5d0e2a214e19151a87111650d4bde04b6268eff963b423311137",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/cryptoheros-myrnae-rio-sarapiqui-2/": {
+    "lastmod": "2023-02-24T11:33:00+00:00",
+    "entityIds": [
+      "species/amatitlania-myrnae"
+    ],
+    "updatedAt": "2026-11-25T01:39:00.037Z",
+    "hash": "f50271dc1945bce7fc05efd4422da300d7cc0213eeceed419c102acceb138747",
+    "processedHash": "f50271dc1945bce7fc05efd4422da300d7cc0213eeceed419c102acceb138747",
     "status": "processed",
     "attempts": 0
   },
@@ -21970,6 +23525,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/dario-tigris-the-black-tiger-was-scientifically-described/": {
+    "lastmod": "2022-05-27T10:50:47+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T10:29:07.823Z",
+    "hash": "9b2d3dfcf4aeffb85e2382bf3d5f583ba0fc5367056ad27cf2f5934b2c62e168",
+    "processedHash": "9b2d3dfcf4aeffb85e2382bf3d5f583ba0fc5367056ad27cf2f5934b2c62e168",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/datnioides-microlepis-2/": {
     "lastmod": "2020-04-23T10:58:17+00:00",
     "entityIds": [
@@ -21978,6 +23542,17 @@
     "updatedAt": "2026-11-20T19:16:54.973Z",
     "hash": "2f61a55015a7acb6d73b5209c6043bd079c1832116183315155fdf51a047527a",
     "processedHash": "2f61a55015a7acb6d73b5209c6043bd079c1832116183315155fdf51a047527a",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/datnioides-polota-2/": {
+    "lastmod": "2022-12-16T13:10:45+00:00",
+    "entityIds": [
+      "species/datnioides-polota"
+    ],
+    "updatedAt": "2026-11-23T19:23:28.998Z",
+    "hash": "84fa8eed802ee07ed9c2a602b6d960fbbf9d57c6f704a3e543e52c88d9440da1",
+    "processedHash": "84fa8eed802ee07ed9c2a602b6d960fbbf9d57c6f704a3e543e52c88d9440da1",
     "status": "processed",
     "attempts": 0
   },
@@ -22107,6 +23682,37 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/geophagus-sp-caqueta-2/": {
+    "lastmod": "2022-08-26T10:28:40+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T01:16:06.393Z",
+    "hash": "22d82598e8ef18e15423921ea6a1bc49c633c3e09456f5a58f10202af08c08cd",
+    "processedHash": "22d82598e8ef18e15423921ea6a1bc49c633c3e09456f5a58f10202af08c08cd",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/geophagus-steindachneri-2/": {
+    "lastmod": "2022-12-02T10:15:23+00:00",
+    "entityIds": [
+      "species/geophagus-steindachneri"
+    ],
+    "updatedAt": "2026-11-23T04:38:59.775Z",
+    "hash": "b65bda8be789753246dd4a801cf82648b500a496e0969835de5f485686bc5fdf",
+    "processedHash": "b65bda8be789753246dd4a801cf82648b500a496e0969835de5f485686bc5fdf",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/glossamia-aprion-2/": {
+    "lastmod": "2023-02-03T16:04:06+00:00",
+    "entityIds": [
+      "species/glossamia-aprion"
+    ],
+    "updatedAt": "2026-11-25T01:26:48.629Z",
+    "hash": "3b27049d631e3e2f9547ac64558ec45b18787e7e1cce4d911732e48c9ee360f8",
+    "processedHash": "3b27049d631e3e2f9547ac64558ec45b18787e7e1cce4d911732e48c9ee360f8",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/gobiopterus-chuno-2/": {
     "lastmod": "2020-06-05T15:36:58+00:00",
     "entityIds": [
@@ -22171,6 +23777,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/hemichromis-sp-ankasa-2/": {
+    "lastmod": "2022-07-18T10:33:04+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T19:22:22.972Z",
+    "hash": "45c8a8d27ce49a3c6c6f6d60dd6695aba4a78446f55cc5786682461842da83b6",
+    "processedHash": "45c8a8d27ce49a3c6c6f6d60dd6695aba4a78446f55cc5786682461842da83b6",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/hemichromis-sp-red-gabon/": {
     "lastmod": "2020-12-07T11:55:28+00:00",
     "entityIds": [
@@ -22179,6 +23794,17 @@
     "updatedAt": "2026-11-21T07:23:50.587Z",
     "hash": "2bf90e76bdd539ba25a4cfafc718d54712fd7d9f814651438944e0becbd71c96",
     "processedHash": "2bf90e76bdd539ba25a4cfafc718d54712fd7d9f814651438944e0becbd71c96",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/herichthys-carpinte-2/": {
+    "lastmod": "2022-07-27T10:44:20+00:00",
+    "entityIds": [
+      "species/herichthys-cyanoguttatus"
+    ],
+    "updatedAt": "2026-11-22T19:27:41.683Z",
+    "hash": "979779f9d1f5f22eb25b70b8ae0acbddda72c523e4c2db10824e8340a1ce6d3b",
+    "processedHash": "979779f9d1f5f22eb25b70b8ae0acbddda72c523e4c2db10824e8340a1ce6d3b",
     "status": "processed",
     "attempts": 0
   },
@@ -22191,6 +23817,15 @@
     "hash": "f5050c61e499b2688574e273636d1aa01e8c534cd1b90454b7f186ec7de0c3d7",
     "processedHash": "f5050c61e499b2688574e273636d1aa01e8c534cd1b90454b7f186ec7de0c3d7",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/heros-sp-curare-bred/": {
+    "lastmod": "2022-02-09T11:40:00+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T04:20:19.733Z",
+    "hash": "44cd6c16e61bd8caac8df60dc8def10bf7d0d725eb9b79d5110b1ccf13d83901",
+    "processedHash": "44cd6c16e61bd8caac8df60dc8def10bf7d0d725eb9b79d5110b1ccf13d83901",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/heros-sp-madeira-2/": {
@@ -22255,6 +23890,15 @@
     "hash": "b4585c4230a82ce96ab89fb0780b3113a805fb2cb923e6069ad1561776003d71",
     "processedHash": "b4585c4230a82ce96ab89fb0780b3113a805fb2cb923e6069ad1561776003d71",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/labidochromis-sp-mbamba-2/": {
+    "lastmod": "2023-01-23T11:56:38+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-25T01:23:12.080Z",
+    "hash": "24e0134677a255a173a8097e24050318dbc340111fedbd419af5638ba99d6a93",
+    "processedHash": "24e0134677a255a173a8097e24050318dbc340111fedbd419af5638ba99d6a93",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/laetacara-araguaiae-2/": {
@@ -22392,6 +24036,26 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/mayaheros-beani-formerly-cichlasoma-b/": {
+    "lastmod": "2021-12-28T08:09:30+00:00",
+    "entityIds": [
+      "species/mayaheros-beani"
+    ],
+    "updatedAt": "2026-11-22T03:48:25.489Z",
+    "hash": "706d249abac247bbee484504ce3938bec00438617ddacf56f8e8b48ccb273ce1",
+    "processedHash": "706d249abac247bbee484504ce3938bec00438617ddacf56f8e8b48ccb273ce1",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/maylandia-estherae-red-red-2/": {
+    "lastmod": "2022-08-19T10:47:26+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T19:37:51.008Z",
+    "hash": "d393d3b352813650552ebc027ce06c2c8e9a5744fe110309724095a72b877e6d",
+    "processedHash": "d393d3b352813650552ebc027ce06c2c8e9a5744fe110309724095a72b877e6d",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/maylandia-greshakei-2/": {
     "lastmod": "2017-11-10T17:40:28+00:00",
     "entityIds": [
@@ -22487,6 +24151,28 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/mugilogobius-chulae-2/": {
+    "lastmod": "2022-09-14T12:50:41+00:00",
+    "entityIds": [
+      "species/mugilogobius-chulae"
+    ],
+    "updatedAt": "2026-11-23T01:28:12.636Z",
+    "hash": "fc9b7520ac739f8ca844bf8db08ecc731c5026fcc5bdad9037388c62112791c5",
+    "processedHash": "fc9b7520ac739f8ca844bf8db08ecc731c5026fcc5bdad9037388c62112791c5",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/mugilogobius-mertoni-2/": {
+    "lastmod": "2022-09-14T12:43:04+00:00",
+    "entityIds": [
+      "species/mugilogobius-mertoni"
+    ],
+    "updatedAt": "2026-11-23T01:27:24.363Z",
+    "hash": "43a679bd82188e976048ed810695fdf2fd8ee553fcee35c65799b21ba640abb4",
+    "processedHash": "43a679bd82188e976048ed810695fdf2fd8ee553fcee35c65799b21ba640abb4",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/nandus-nebulosus-2/": {
     "lastmod": "2017-09-28T16:14:43+00:00",
     "entityIds": [
@@ -22529,6 +24215,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/nanochromis-cf-teugelsi-2/": {
+    "lastmod": "2022-01-17T11:15:37+00:00",
+    "entityIds": [
+      "species/nanochromis-teugelsi"
+    ],
+    "updatedAt": "2026-11-22T04:01:13.560Z",
+    "hash": "88d1d9e90e1a1ab3087e89cd045da932922df4eebf0f38b3f55df2c2a86494ad",
+    "processedHash": "88d1d9e90e1a1ab3087e89cd045da932922df4eebf0f38b3f55df2c2a86494ad",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/nanochromis-parilus-wild-2/": {
     "lastmod": "2021-07-28T10:13:16+00:00",
     "entityIds": [
@@ -22559,6 +24256,17 @@
     "updatedAt": "2026-11-19T01:28:40.545Z",
     "hash": "2d5708bf750461cc04ae28122643c3cfe29833e910d8d45d5b0c9094bf02d39a",
     "processedHash": "2d5708bf750461cc04ae28122643c3cfe29833e910d8d45d5b0c9094bf02d39a",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/neolamprologus-pulcher-n-brichardi-2/": {
+    "lastmod": "2022-05-10T05:31:58+00:00",
+    "entityIds": [
+      "species/neolamprologus-pulcher"
+    ],
+    "updatedAt": "2026-11-22T10:21:28.681Z",
+    "hash": "8459267d877a159dd791fb78ac0d6b98da870ddf04db1d8e8140912f69f05f59",
+    "processedHash": "8459267d877a159dd791fb78ac0d6b98da870ddf04db1d8e8140912f69f05f59",
     "status": "processed",
     "attempts": 0
   },
@@ -22658,6 +24366,28 @@
     "updatedAt": "2026-11-17T19:05:17.472Z",
     "hash": "373a0aec8e5572a9296684fba9b2cdd989bc2def95a2a039288353c80b49d89b",
     "processedHash": "373a0aec8e5572a9296684fba9b2cdd989bc2def95a2a039288353c80b49d89b",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/pandaka-rouxi-2/": {
+    "lastmod": "2022-09-07T10:11:55+00:00",
+    "entityIds": [
+      "species/pandaka-rouxi"
+    ],
+    "updatedAt": "2026-11-23T01:23:56.681Z",
+    "hash": "7c6df788cfe7e8e683cb90e0b8448f31b18436ec68a234342c9f894f94066f71",
+    "processedHash": "7c6df788cfe7e8e683cb90e0b8448f31b18436ec68a234342c9f894f94066f71",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/paracyprichromis-nigripinnis-blue-neon-2/": {
+    "lastmod": "2022-08-22T10:25:58+00:00",
+    "entityIds": [
+      "species/paracyprichromis-nigripinnis"
+    ],
+    "updatedAt": "2026-11-22T19:38:43.608Z",
+    "hash": "b21e298ff793faa69328563dc50568e81a05cd0c370a9bd86f3a815e04fc43f8",
+    "processedHash": "b21e298ff793faa69328563dc50568e81a05cd0c370a9bd86f3a815e04fc43f8",
     "status": "processed",
     "attempts": 0
   },
@@ -22809,6 +24539,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/pterophyllum-manacapuru-redback/": {
+    "lastmod": "2022-06-10T10:54:00+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T10:35:46.283Z",
+    "hash": "5299bf7aeab5e3f4e2ecd0de5595d7a8dc9c0c591a10c10626ba86900fd6d684",
+    "processedHash": "5299bf7aeab5e3f4e2ecd0de5595d7a8dc9c0c591a10c10626ba86900fd6d684",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/pterophyllum-santa-isabel-2/": {
     "lastmod": "2018-12-14T16:15:36+00:00",
     "entityIds": [
@@ -22862,6 +24601,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/pterophyllum-sp-guyana-red-dragon-2/": {
+    "lastmod": "2022-06-13T10:41:00+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T10:36:33.251Z",
+    "hash": "89bd4a8ca6177b5f6662d11703acb9441c37489eb35e0d0f181445ff7992de85",
+    "processedHash": "89bd4a8ca6177b5f6662d11703acb9441c37489eb35e0d0f181445ff7992de85",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/ptychochromis-oligacanthus-2/": {
     "lastmod": "2023-08-02T10:35:49+00:00",
     "entityIds": [
@@ -22880,6 +24628,28 @@
     "hash": "20870175b45dcb33b441cabf693d752e13a930b499444ce9fc91a5061ee9b5ee",
     "processedHash": "20870175b45dcb33b441cabf693d752e13a930b499444ce9fc91a5061ee9b5ee",
     "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/rocio-octofasciata-2/": {
+    "lastmod": "2022-10-28T10:51:40+00:00",
+    "entityIds": [
+      "species/rocio-octofasciata"
+    ],
+    "updatedAt": "2026-11-23T04:20:16.913Z",
+    "hash": "25610aa6aa71c63fb6cecd0bb26f5a0f9634f7fbda7c0400183a2b689a932140",
+    "processedHash": "25610aa6aa71c63fb6cecd0bb26f5a0f9634f7fbda7c0400183a2b689a932140",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/rubricatochromis-a-new-genus-name-for-the-red-jewel-cichlids/": {
+    "lastmod": "2022-12-23T11:41:00+00:00",
+    "entityIds": [
+      "guides/glaser-en-25-perchlike-fishes-rubricatochromis-a-new-genus-name-for-the-red-jewel-cichlids"
+    ],
+    "updatedAt": "2026-11-23T19:28:17.575Z",
+    "hash": "53ac2eb6bc2b3d813d5e35035ff1316380755e0ad0fc23ddb371ac56af69bc12",
+    "processedHash": "53ac2eb6bc2b3d813d5e35035ff1316380755e0ad0fc23ddb371ac56af69bc12",
+    "status": "processed",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/satanoperca-lilith-2/": {
@@ -22901,6 +24671,17 @@
     "updatedAt": "2026-11-21T07:39:12.537Z",
     "hash": "17df664ffd34849d956caeeee628d8d1aa66559890673ddc56b11e1b692366e8",
     "processedHash": "17df664ffd34849d956caeeee628d8d1aa66559890673ddc56b11e1b692366e8",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/scalare-leopoldi-red-spots-peru-2/": {
+    "lastmod": "2023-02-27T11:55:00+00:00",
+    "entityIds": [
+      "species/pterophyllum-leopoldi"
+    ],
+    "updatedAt": "2026-11-25T01:40:10.690Z",
+    "hash": "8264e7d8ae0326017cb81be1e28aa72e70eab5828eab1155a81c217f8c2b9ae6",
+    "processedHash": "8264e7d8ae0326017cb81be1e28aa72e70eab5828eab1155a81c217f8c2b9ae6",
     "status": "processed",
     "attempts": 0
   },
@@ -23012,6 +24793,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/steatocranus-tinanti-2/": {
+    "lastmod": "2022-07-13T10:59:18+00:00",
+    "entityIds": [
+      "species/steatocranus-tinanti"
+    ],
+    "updatedAt": "2026-11-22T19:20:32.029Z",
+    "hash": "2964614f6c79b38aa0cd7e22c80e978cc77f61b43e651df11e0fc92cee436a48",
+    "processedHash": "2964614f6c79b38aa0cd7e22c80e978cc77f61b43e651df11e0fc92cee436a48",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/stiphodon-ornatus-2/": {
     "lastmod": "2020-08-28T16:01:08+00:00",
     "entityIds": [
@@ -23032,6 +24824,15 @@
     "hash": "98e5d0239bd46bf0b6e393654a920d7547bd9f7f427d81e59b7cea410b00b9e6",
     "processedHash": "98e5d0239bd46bf0b6e393654a920d7547bd9f7f427d81e59b7cea410b00b9e6",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/symphysodon-blue-diamond-2/": {
+    "lastmod": "2022-08-29T10:29:32+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T01:19:51.111Z",
+    "hash": "60e66d7f28fc5f84a0daefc0bb9b0f1f27d9dfb3df90f7417acbb1286daafbd7",
+    "processedHash": "60e66d7f28fc5f84a0daefc0bb9b0f1f27d9dfb3df90f7417acbb1286daafbd7",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/symphysodon-discus-2/": {
@@ -23062,6 +24863,42 @@
     "updatedAt": "2026-11-18T06:48:05.653Z",
     "hash": "2d6bd0f1fb47d574aa00942a7bca8b4949e16b7cc38d031e98101e58b237b1c8",
     "processedHash": "2d6bd0f1fb47d574aa00942a7bca8b4949e16b7cc38d031e98101e58b237b1c8",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/symphysodon-marlboro-red-2/": {
+    "lastmod": "2022-08-29T10:34:49+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T01:20:21.181Z",
+    "hash": "38d17d2515710a1f1b50b217eea9d87bca254c3ca3c071e17a0a45827349c046",
+    "processedHash": "38d17d2515710a1f1b50b217eea9d87bca254c3ca3c071e17a0a45827349c046",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/symphysodon-pidgeon-blood-panda-2/": {
+    "lastmod": "2022-08-31T10:13:58+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T01:20:54.168Z",
+    "hash": "72d959188d712d6b59dd871d29f3216dcd63e00e56a6dbe10b07994f50887e04",
+    "processedHash": "72d959188d712d6b59dd871d29f3216dcd63e00e56a6dbe10b07994f50887e04",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/symphysodon-super-red-turqoise-2/": {
+    "lastmod": "2022-08-31T10:19:50+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T01:21:30.296Z",
+    "hash": "0103ce1826f5a2a3035d0e47c799efe0ce011f58f5421f31e432d0cea46c7e0c",
+    "processedHash": "0103ce1826f5a2a3035d0e47c799efe0ce011f58f5421f31e432d0cea46c7e0c",
+    "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/symphysodon-wild-nanay-green-2/": {
+    "lastmod": "2022-12-05T13:06:43+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T04:39:57.467Z",
+    "hash": "72ea503c452d3aeb2bacbefadf59358af1ddc5b5ba5c69202073377a698a4165",
+    "processedHash": "72ea503c452d3aeb2bacbefadf59358af1ddc5b5ba5c69202073377a698a4165",
     "status": "skipped",
     "attempts": 0
   },
@@ -23175,6 +25012,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/trichogaster-leerii-gold-2/": {
+    "lastmod": "2022-07-22T10:22:42+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T19:24:17.408Z",
+    "hash": "e45a0ed4b7d2cf61a63e3eac338cb6b3a0bab723722e743fd78ab5b2512b635b",
+    "processedHash": "e45a0ed4b7d2cf61a63e3eac338cb6b3a0bab723722e743fd78ab5b2512b635b",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/25-perchlike-fishes/trichogaster-leerii-wild-2/": {
     "lastmod": "2017-06-30T10:11:33+00:00",
     "entityIds": [
@@ -23256,6 +25102,28 @@
     "updatedAt": "2026-11-03T06:19:18.868Z",
     "hash": "96e8e6149e478ad391f8cc9259eaf2aff12d32a9c2b58b122468e54a40fde42d",
     "processedHash": "96e8e6149e478ad391f8cc9259eaf2aff12d32a9c2b58b122468e54a40fde42d",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/25-perchlike-fishes/vieja-breidohri-2/": {
+    "lastmod": "2023-02-24T11:53:00+00:00",
+    "entityIds": [
+      "species/vieja-breidohri"
+    ],
+    "updatedAt": "2026-11-25T01:37:58.723Z",
+    "hash": "e742b2fe59d6fcb2cc5c8997da594204247975b3022538e2c12a0e070ccfbcc2",
+    "processedHash": "e742b2fe59d6fcb2cc5c8997da594204247975b3022538e2c12a0e070ccfbcc2",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/26-flatfishes/apionichthys-nattereri-2/": {
+    "lastmod": "2022-10-10T10:26:31+00:00",
+    "entityIds": [
+      "species/apionichthys-nattereri"
+    ],
+    "updatedAt": "2026-11-23T01:39:09.207Z",
+    "hash": "92231aada23234a81def89a16b9ef075caa498a053d4820d2446cee78042abc6",
+    "processedHash": "92231aada23234a81def89a16b9ef075caa498a053d4820d2446cee78042abc6",
     "status": "processed",
     "attempts": 0
   },
@@ -23387,6 +25255,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/27-puffers/chelonodontops-bengalensis-2/": {
+    "lastmod": "2022-04-01T10:28:11+00:00",
+    "entityIds": [
+      "species/chelonodontops-bengalensis"
+    ],
+    "updatedAt": "2026-11-22T10:00:16.422Z",
+    "hash": "fc56c788495528798b614b1b5546cf30230df6fd8fa171f5bdd45148a4656597",
+    "processedHash": "fc56c788495528798b614b1b5546cf30230df6fd8fa171f5bdd45148a4656597",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/27-puffers/dichotomyctere-ocellatus-formerly-tetraodon-biocellatus/": {
     "lastmod": "2019-03-29T14:58:03+00:00",
     "entityIds": [
@@ -23431,6 +25310,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/27-puffers/pao-abei-formerly-tetraodon-abei/": {
+    "lastmod": "2022-06-17T10:35:43+00:00",
+    "entityIds": [
+      "species/pao-abei"
+    ],
+    "updatedAt": "2026-11-22T10:38:12.718Z",
+    "hash": "86432e035603f48656358036bc0cfbeb605e7b97dc69e5a488f9abb3c27f1da5",
+    "processedHash": "86432e035603f48656358036bc0cfbeb605e7b97dc69e5a488f9abb3c27f1da5",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/27-puffers/pao-abei-formerly-tetraodon-or-monotrete-abei/": {
     "lastmod": "2021-12-10T16:19:57+00:00",
     "entityIds": [
@@ -23451,6 +25341,15 @@
     "hash": "7f8231545d39427706bd0b87827e3b474b75c61a1d4fa86c6a2e07979aae9272",
     "processedHash": "7f8231545d39427706bd0b87827e3b474b75c61a1d4fa86c6a2e07979aae9272",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/27-puffers/pao-sp-chao-phraya-2/": {
+    "lastmod": "2022-01-14T11:32:33+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-22T04:00:16.512Z",
+    "hash": "8904b124383e8c83597e25cc3accd7430ac66d11f28db3bb460db6903b9eeb0e",
+    "processedHash": "8904b124383e8c83597e25cc3accd7430ac66d11f28db3bb460db6903b9eeb0e",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/27-puffers/pao-suvattii-tetraodon-suvattii-2/": {
@@ -23721,6 +25620,17 @@
     "updatedAt": "2026-11-15T19:33:17.223Z",
     "hash": "236872eb5f47fbf0a64c4c40a9786a90058644e125c3e31e54d41f7217ed3848",
     "processedHash": "236872eb5f47fbf0a64c4c40a9786a90058644e125c3e31e54d41f7217ed3848",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/30-amphibians-and-reptiles/xenopus-tropicalis-2/": {
+    "lastmod": "2021-12-29T08:21:00+00:00",
+    "entityIds": [
+      "species/xenopus-tropicalis"
+    ],
+    "updatedAt": "2026-11-22T03:50:19.981Z",
+    "hash": "e843f7a2aaa744fb266fc40118a88295bca89a9d8e70e266a7f0fc932789e6f9",
+    "processedHash": "e843f7a2aaa744fb266fc40118a88295bca89a9d8e70e266a7f0fc932789e6f9",
     "status": "processed",
     "attempts": 0
   },
@@ -24026,6 +25936,17 @@
     "updatedAt": "2026-11-17T19:29:47.640Z",
     "hash": "eba5fd14326a5910dfcfc771b263ab36e8694547d46c87890469ebecd2880ca7",
     "processedHash": "eba5fd14326a5910dfcfc771b263ab36e8694547d46c87890469ebecd2880ca7",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/31-crayfishes-shrimps-crabs-snails-mussels/cherax-peknyi-4/": {
+    "lastmod": "2022-08-01T10:01:41+00:00",
+    "entityIds": [
+      "species/cherax-peknyi"
+    ],
+    "updatedAt": "2026-11-22T19:32:19.159Z",
+    "hash": "ca3a4e988b8ff343413f11b015df2021793e6a58c4214b74ab0ffe34d12a4550",
+    "processedHash": "ca3a4e988b8ff343413f11b015df2021793e6a58c4214b74ab0ffe34d12a4550",
     "status": "processed",
     "attempts": 0
   },
@@ -24887,6 +26808,17 @@
     "status": "skipped",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/31-crayfishes-shrimps-crabs-snails-mussels/tylomelania-towutensis-2/": {
+    "lastmod": "2022-09-30T10:50:00+00:00",
+    "entityIds": [
+      "species/tylomelania-towutensis"
+    ],
+    "updatedAt": "2026-11-23T01:35:02.484Z",
+    "hash": "a48b620673816e9aa14ad11b76dda42dd30bc772dc043c92f43332da859e3bb1",
+    "processedHash": "a48b620673816e9aa14ad11b76dda42dd30bc772dc043c92f43332da859e3bb1",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/31-crayfishes-shrimps-crabs-snails-mussels/tylomelania_sp_pure_orange__en/": {
     "lastmod": "2016-11-22T10:14:01+00:00",
     "entityIds": [],
@@ -24948,6 +26880,17 @@
     "updatedAt": "2026-11-17T01:39:43.887Z",
     "hash": "21be31240721121947b498aec2f54dffc9fb608ee5cd053dca5f46146ba47a98",
     "processedHash": "21be31240721121947b498aec2f54dffc9fb608ee5cd053dca5f46146ba47a98",
+    "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/31-crayfishes-shrimps-crabs-snails-mussels/vitta-virginea-neritina-virginea-2/": {
+    "lastmod": "2022-09-09T14:41:11+00:00",
+    "entityIds": [
+      "species/vitta-virginea"
+    ],
+    "updatedAt": "2026-11-23T01:25:53.076Z",
+    "hash": "594cb3a2f25e5e1beae3512de411f7bb74c026178f835423b75d529a19f95fae",
+    "processedHash": "594cb3a2f25e5e1beae3512de411f7bb74c026178f835423b75d529a19f95fae",
     "status": "processed",
     "attempts": 0
   },
@@ -25031,6 +26974,15 @@
     "hash": "cc8a11b02ffdb7a0f78a36da9d335eac0d01c6da4824578acc71e5e2457d7e26",
     "processedHash": "cc8a11b02ffdb7a0f78a36da9d335eac0d01c6da4824578acc71e5e2457d7e26",
     "status": "processed",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/32-all-the-rest/dear-ornamental-fish-friends-around-the-world/": {
+    "lastmod": "2022-12-23T11:49:24+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-23T19:30:24.366Z",
+    "hash": "e313146a5996a889ec5586d3129b98cfbdec027b82a0d57335142a9149656466",
+    "processedHash": "e313146a5996a889ec5586d3129b98cfbdec027b82a0d57335142a9149656466",
+    "status": "skipped",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/32-all-the-rest/drought-in-singapore-and-malaysia/": {
@@ -25707,6 +27659,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/fisharchive/hyphessobrycon-peugeotorum-h-peugeoti-2/": {
+    "lastmod": "2025-06-20T08:52:47+00:00",
+    "entityIds": [
+      "species/hyphessobrycon-peugeotorum"
+    ],
+    "updatedAt": "2026-11-25T01:16:35.063Z",
+    "hash": "6e46d91801d9d2c115995dacf83feb7ffc12dc42a1cc7a62232f8c25f9ac58e7",
+    "processedHash": "6e46d91801d9d2c115995dacf83feb7ffc12dc42a1cc7a62232f8c25f9ac58e7",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/fisharchive/hyphessobrycon-pulchripinnis-2/": {
     "lastmod": "2025-04-04T09:01:04+00:00",
     "entityIds": [
@@ -26081,6 +28044,15 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/fisharchive/panaque-sp-l191-2/": {
+    "lastmod": "2023-01-27T14:49:10+00:00",
+    "entityIds": [],
+    "updatedAt": "2026-11-25T01:24:46.502Z",
+    "hash": "474da4f504a644c2388a5ed503fb78190a550f0776506c83b11715672b12cebc",
+    "processedHash": "474da4f504a644c2388a5ed503fb78190a550f0776506c83b11715672b12cebc",
+    "status": "skipped",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/fisharchive/pangio-myersi-2/": {
     "lastmod": "2026-10-09T07:24:10+00:00",
     "entityIds": [
@@ -26334,6 +28306,17 @@
     "status": "processed",
     "attempts": 0
   },
+  "https://www.aquariumglaser.de/en/fisharchive/sundadanio-cf-axelrodi-blue-rasbora-sp-aff-axelrodi-blue-2/": {
+    "lastmod": "2022-11-04T11:40:52+00:00",
+    "entityIds": [
+      "species/sundadanio-axelrodi"
+    ],
+    "updatedAt": "2026-11-23T04:22:54.017Z",
+    "hash": "c7a08716ff0e77841119f15266a3e6122e24fb652d5328e8ba300baadb068409",
+    "processedHash": "c7a08716ff0e77841119f15266a3e6122e24fb652d5328e8ba300baadb068409",
+    "status": "processed",
+    "attempts": 0
+  },
   "https://www.aquariumglaser.de/en/fisharchive/synodontis-flavitaeniatus-2/": {
     "lastmod": "2025-11-21T08:34:20+00:00",
     "entityIds": [
@@ -26495,6 +28478,17 @@
     "hash": "71e2ace80ad0b9f041f81606beb9215cf7176c03987c072e85b16e19353e5002",
     "processedHash": "71e2ace80ad0b9f041f81606beb9215cf7176c03987c072e85b16e19353e5002",
     "status": "skipped",
+    "attempts": 0
+  },
+  "https://www.aquariumglaser.de/en/general/botia-dario-2/": {
+    "lastmod": "2022-02-23T11:57:15+00:00",
+    "entityIds": [
+      "species/botia-dario"
+    ],
+    "updatedAt": "2026-11-22T04:27:10.938Z",
+    "hash": "a4795edd7b95f6d7cd7251fd7c360653b21d7d55b60e9b570aefcb93f9edfacb",
+    "processedHash": "a4795edd7b95f6d7cd7251fd7c360653b21d7d55b60e9b570aefcb93f9edfacb",
+    "status": "processed",
     "attempts": 0
   },
   "https://www.aquariumglaser.de/en/general/callichthys_spec_new_en/": {

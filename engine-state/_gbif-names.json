@@ -529,6 +529,14 @@
     "genus": "Andinoacara",
     "matchType": "EXACT"
   },
+  "Aequidens superomaculatum": {
+    "canonicalName": "Aequidens superomaculatum",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Aequidens",
+    "matchType": "EXACT"
+  },
   "Aequidens tetramerus": {
     "canonicalName": "Aequidens tetramerus",
     "order": "Perciformes",
@@ -538,6 +546,15 @@
   },
   "Aeromonas hydrophila": {
     "canonicalName": "Aeromonas hydrophila",
+    "order": "Enterobacterales",
+    "family": "Aeromonadaceae",
+    "genus": "Aeromonas",
+    "matchType": "EXACT"
+  },
+  "Aeromonas veronii": {
+    "canonicalName": "Aeromonas veronii",
+    "phylum": "Proteobacteria",
+    "class": "Gammaproteobacteria",
     "order": "Enterobacterales",
     "family": "Aeromonadaceae",
     "genus": "Aeromonas",
@@ -614,6 +631,14 @@
     "genus": "Garra",
     "matchType": "EXACT"
   },
+  "Ageneiosus intrusus": {
+    "canonicalName": "Ageneiosus intrusus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Auchenipteridae",
+    "genus": "Ageneiosus",
+    "matchType": "EXACT"
+  },
   "Ageneiosus lineatus": {
     "canonicalName": "Ageneiosus lineatus",
     "phylum": "Chordata",
@@ -631,6 +656,22 @@
   },
   "Ageneiosus marmoratus": {
     "canonicalName": "Ageneiosus marmoratus",
+    "order": "Siluriformes",
+    "family": "Auchenipteridae",
+    "genus": "Ageneiosus",
+    "matchType": "EXACT"
+  },
+  "Ageneiosus militaris": {
+    "canonicalName": "Ageneiosus militaris",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Auchenipteridae",
+    "genus": "Ageneiosus",
+    "matchType": "EXACT"
+  },
+  "Ageneiosus pardalis": {
+    "canonicalName": "Ageneiosus pardalis",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Auchenipteridae",
     "genus": "Ageneiosus",
@@ -761,6 +802,14 @@
     "genus": "Akysis",
     "matchType": "EXACT"
   },
+  "Akysis leucorhynchus": {
+    "canonicalName": "Pseudobagarius leucorhynchus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Akysidae",
+    "genus": "Pseudobagarius",
+    "matchType": "EXACT"
+  },
   "Akysis longifilis": {
     "canonicalName": "Akysis longifilis",
     "order": "Siluriformes",
@@ -777,6 +826,14 @@
   },
   "Akysis microps": {
     "canonicalName": "Akysis microps",
+    "order": "Siluriformes",
+    "family": "Akysidae",
+    "genus": "Akysis",
+    "matchType": "EXACT"
+  },
+  "Akysis pictus": {
+    "canonicalName": "Akysis pictus",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Akysidae",
     "genus": "Akysis",
@@ -1155,6 +1212,14 @@
     "genus": "Liobagrus",
     "matchType": "EXACT"
   },
+  "Amblyceps marginatus": {
+    "canonicalName": "Liobagrus marginatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Amblycipitidae",
+    "genus": "Liobagrus",
+    "matchType": "EXACT"
+  },
   "Amblyceps mucronatum": {
     "canonicalName": "Amblyceps caecutiens",
     "order": "Siluriformes",
@@ -1302,6 +1367,7 @@
   "Amoniac chuy": null,
   "Amoniac gia": null,
   "Amoniac kho": null,
+  "Amoniac mua": null,
   "Amoniac nguy": null,
   "Amoniac trong": null,
   "Amphiarius phrygiatus": {
@@ -1520,6 +1586,22 @@
     "genus": "Amblydoras",
     "matchType": "EXACT"
   },
+  "Anaspidoglanis akiri": {
+    "canonicalName": "Notoglanidium akiri",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Notoglanidium",
+    "matchType": "EXACT"
+  },
+  "Anaspidoglanis boutchangai": {
+    "canonicalName": "Notoglanidium boutchangai",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Notoglanidium",
+    "matchType": "EXACT"
+  },
   "Anatolichthys anatoliae": {
     "canonicalName": "Anatolichthys anatoliae",
     "order": "Cyprinodontiformes",
@@ -1608,6 +1690,14 @@
     "matchType": "EXACT"
   },
   "Ancistrus canensis": null,
+  "Ancistrus chagresi": {
+    "canonicalName": "Ancistrus chagresi",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Ancistrus",
+    "matchType": "EXACT"
+  },
   "Ancistrus cirrhosus": {
     "canonicalName": "Ancistrus cirrhosus",
     "order": "Siluriformes",
@@ -1653,6 +1743,14 @@
   },
   "Ancistrus macrophthalmus": {
     "canonicalName": "Ancistrus macrophthalmus",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Ancistrus",
+    "matchType": "EXACT"
+  },
+  "Ancistrus maracasae": {
+    "canonicalName": "Ancistrus maracasae",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Loricariidae",
     "genus": "Ancistrus",
@@ -2973,6 +3071,14 @@
     "genus": "Asolene",
     "matchType": "FUZZY"
   },
+  "Aspidoras depinnai": {
+    "canonicalName": "Aspidoras depinnai",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Callichthyidae",
+    "genus": "Aspidoras",
+    "matchType": "EXACT"
+  },
   "Aspidoras fuscoguttatus": {
     "canonicalName": "Aspidoras fuscoguttatus",
     "order": "Siluriformes",
@@ -2997,6 +3103,14 @@
   },
   "Aspidoras raimundi": {
     "canonicalName": "Aspidoras raimundi",
+    "order": "Siluriformes",
+    "family": "Callichthyidae",
+    "genus": "Aspidoras",
+    "matchType": "EXACT"
+  },
+  "Aspidoras rochai": {
+    "canonicalName": "Aspidoras rochai",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Callichthyidae",
     "genus": "Aspidoras",
@@ -3055,6 +3169,14 @@
     "order": "Decapoda",
     "family": "Parastacidae",
     "genus": "Astacopsis",
+    "matchType": "EXACT"
+  },
+  "Astatheros macracanthus": {
+    "canonicalName": "Astatheros macracanthus",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Astatheros",
     "matchType": "EXACT"
   },
   "Astatotilapia burtoni": {
@@ -3221,6 +3343,14 @@
     "genus": "Astroblepus",
     "matchType": "EXACT"
   },
+  "Astroblepus trifasciatus": {
+    "canonicalName": "Astroblepus trifasciatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Astroblepidae",
+    "genus": "Astroblepus",
+    "matchType": "EXACT"
+  },
   "Astroblepus verai": {
     "canonicalName": "Astroblepus verai",
     "phylum": "Chordata",
@@ -3244,6 +3374,14 @@
     "matchType": "EXACT"
   },
   "Astronotus has": null,
+  "Astronotus mikoljii": {
+    "canonicalName": "Astronotus mikoljii",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Astronotus",
+    "matchType": "EXACT"
+  },
   "Astronotus ocellatus": {
     "canonicalName": "Astronotus ocellatus",
     "order": "Perciformes",
@@ -3435,6 +3573,15 @@
     "genus": "Atyopsis",
     "matchType": "EXACT"
   },
+  "Atyaephyra desmarestii": {
+    "canonicalName": "Atyaephyra desmarestii",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Atyidae",
+    "genus": "Atyaephyra",
+    "matchType": "EXACT"
+  },
   "Atyoida pilipes": {
     "canonicalName": "Atyoida pilipes",
     "order": "Decapoda",
@@ -3458,6 +3605,14 @@
     "genus": "Atyopsis",
     "matchType": "EXACT"
   },
+  "Auchenaspis biscutatus": {
+    "canonicalName": "Auchenoglanis biscutatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Auchenoglanis",
+    "matchType": "EXACT"
+  },
   "Auchenipterichthys coracoideus": {
     "canonicalName": "Auchenipterichthys coracoideus",
     "order": "Siluriformes",
@@ -3473,6 +3628,7 @@
     "genus": "Auchenipterichthys",
     "matchType": "EXACT"
   },
+  "Auchenipterichthys includes": null,
   "Auchenipterichthys longimanus": {
     "canonicalName": "Auchenipterichthys longimanus",
     "order": "Siluriformes",
@@ -3487,8 +3643,32 @@
     "genus": "Auchenipterichthys",
     "matchType": "EXACT"
   },
+  "Auchenipterichthys thoracatus": {
+    "canonicalName": "Auchenipterichthys thoracatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Auchenipteridae",
+    "genus": "Auchenipterichthys",
+    "matchType": "EXACT"
+  },
   "Auchenipterus ambyiacus": {
     "canonicalName": "Auchenipterus ambyiacus",
+    "order": "Siluriformes",
+    "family": "Auchenipteridae",
+    "genus": "Auchenipterus",
+    "matchType": "EXACT"
+  },
+  "Auchenipterus demerarae": {
+    "canonicalName": "Auchenipterus demerarae",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Auchenipteridae",
+    "genus": "Auchenipterus",
+    "matchType": "EXACT"
+  },
+  "Auchenipterus dentatus": {
+    "canonicalName": "Auchenipterus dentatus",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Auchenipteridae",
     "genus": "Auchenipterus",
@@ -3499,6 +3679,14 @@
     "order": "Siluriformes",
     "family": "Auchenipteridae",
     "genus": "Trachelyopterus",
+    "matchType": "EXACT"
+  },
+  "Auchenipterus menezesi": {
+    "canonicalName": "Auchenipterus menezesi",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Auchenipteridae",
+    "genus": "Auchenipterus",
     "matchType": "EXACT"
   },
   "Auchenipterus nigripinnis": {
@@ -3531,6 +3719,14 @@
     "genus": "Trachycorystes",
     "matchType": "EXACT"
   },
+  "Auchenoglanis altipinnis": {
+    "canonicalName": "Parauchenoglanis altipinnis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Parauchenoglanis",
+    "matchType": "EXACT"
+  },
   "Auchenoglanis biscutatus": {
     "canonicalName": "Auchenoglanis biscutatus",
     "phylum": "Chordata",
@@ -3539,11 +3735,27 @@
     "genus": "Auchenoglanis",
     "matchType": "EXACT"
   },
+  "Auchenoglanis ngamensis": {
+    "canonicalName": "Parauchenoglanis ngamensis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Parauchenoglanis",
+    "matchType": "EXACT"
+  },
   "Auchenoglanis occidentalis": {
     "canonicalName": "Auchenoglanis occidentalis",
     "order": "Siluriformes",
     "family": "Claroteidae",
     "genus": "Auchenoglanis",
+    "matchType": "EXACT"
+  },
+  "Auchenoglanis pantherinus": {
+    "canonicalName": "Parauchenoglanis pantherinus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Parauchenoglanis",
     "matchType": "EXACT"
   },
   "Auchenoglanis punctatus": {
@@ -3892,6 +4104,14 @@
     "matchType": "EXACT"
   },
   "Badis originates": null,
+  "Badis pallidus": {
+    "canonicalName": "Badis pallidus",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Badidae",
+    "genus": "Badis",
+    "matchType": "EXACT"
+  },
   "Badis pyema": {
     "canonicalName": "Badis pyema",
     "order": "Perciformes",
@@ -4383,6 +4603,14 @@
     "genus": "Barbonymus",
     "matchType": "EXACT"
   },
+  "Barbonymus schwanfeldii": {
+    "canonicalName": "Barbonymus schwanefeldii",
+    "phylum": "Chordata",
+    "order": "Cypriniformes",
+    "family": "Cyprinidae",
+    "genus": "Barbonymus",
+    "matchType": "FUZZY"
+  },
   "Barbronia weberi": {
     "canonicalName": "Barbronia weberi",
     "order": "Euhirudinea",
@@ -4566,6 +4794,14 @@
     "matchType": "FUZZY"
   },
   "Barbus schuberti": null,
+  "Barbus schwanefeldi": {
+    "canonicalName": "Barbonymus schwanenfeldii",
+    "phylum": "Chordata",
+    "order": "Cypriniformes",
+    "family": "Cyprinidae",
+    "genus": "Barbonymus",
+    "matchType": "EXACT"
+  },
   "Barbus semifasciolatus": {
     "canonicalName": "Barbodes semifasciolatus",
     "order": "Cypriniformes",
@@ -4762,6 +4998,14 @@
     "genus": "Baryancistrus",
     "matchType": "EXACT"
   },
+  "Basidiobolus ranarum": {
+    "canonicalName": "Basidiobolus ranarum",
+    "phylum": "Zygomycota",
+    "order": "Basidiobolales",
+    "family": "Basidiobolaceae",
+    "genus": "Basidiobolus",
+    "matchType": "EXACT"
+  },
   "Bastar garua": null,
   "Batanga lebretonis": {
     "canonicalName": "Dormitator lebretonis",
@@ -4862,6 +5106,14 @@
     "order": "Characiformes",
     "family": "Alestidae",
     "genus": "Bathyaethiops",
+    "matchType": "EXACT"
+  },
+  "Bathycetopsis oliveirai": {
+    "canonicalName": "Cetopsis oliveirai",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Cetopsidae",
+    "genus": "Cetopsis",
     "matchType": "EXACT"
   },
   "Bathyclarias nyasensis": {
@@ -4995,6 +5247,7 @@
     "matchType": "EXACT"
   },
   "Behavioural routines": null,
+  "Bekanntmachung geeigneten": null,
   "Belitung lies": null,
   "Belodontichthys dinema": {
     "canonicalName": "Belodontichthys dinema",
@@ -5308,6 +5561,7 @@
     "genus": "Bolbitis",
     "matchType": "FUZZY"
   },
+  "Bollettino dei": null,
   "Bombina bombina": {
     "canonicalName": "Bombina bombina",
     "order": "Anura",
@@ -5813,6 +6067,7 @@
     "matchType": "FUZZY"
   },
   "Branco has": null,
+  "Brasilia aequatoriali": null,
   "Brasiliae centralis": null,
   "Brasiliam annos": null,
   "Brasilien mit": null,
@@ -5891,6 +6146,14 @@
   },
   "Britz described": null,
   "Britz released": null,
+  "Brochiloricaria macrodon": {
+    "canonicalName": "Brochiloricaria macrodon",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Brochiloricaria",
+    "matchType": "EXACT"
+  },
   "Brochis agassizii": null,
   "Brochis amandajanea": null,
   "Brochis ambiacus": null,
@@ -6270,6 +6533,15 @@
     "genus": "Goeppertia",
     "matchType": "EXACT"
   },
+  "Calcinus laevimanus": {
+    "canonicalName": "Calcinus laevimanus",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Diogenidae",
+    "genus": "Calcinus",
+    "matchType": "EXACT"
+  },
   "Calcinus tibicen": {
     "canonicalName": "Calcinus tibicen",
     "phylum": "Arthropoda",
@@ -6493,8 +6765,26 @@
     "genus": "Caridina",
     "matchType": "EXACT"
   },
+  "Caridina brevirostris": {
+    "canonicalName": "Atyoida pilipes",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Atyidae",
+    "genus": "Atyoida",
+    "matchType": "EXACT"
+  },
   "Caridina cantonensis": {
     "canonicalName": "Caridina cantonensis",
+    "order": "Decapoda",
+    "family": "Atyidae",
+    "genus": "Caridina",
+    "matchType": "EXACT"
+  },
+  "Caridina celebensis": {
+    "canonicalName": "Caridina celebensis",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
     "order": "Decapoda",
     "family": "Atyidae",
     "genus": "Caridina",
@@ -6507,6 +6797,15 @@
     "genus": "Caridina",
     "matchType": "EXACT"
   },
+  "Caridina fernandoi": {
+    "canonicalName": "Caridina fernandoi",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Atyidae",
+    "genus": "Caridina",
+    "matchType": "EXACT"
+  },
   "Caridina gracilirostris": {
     "canonicalName": "Caridina gracilirostris",
     "order": "Decapoda",
@@ -6514,6 +6813,7 @@
     "genus": "Caridina",
     "matchType": "EXACT"
   },
+  "Caridina kho": null,
   "Caridina kutchi": {
     "canonicalName": "Caridina kutchi",
     "phylum": "Arthropoda",
@@ -6525,6 +6825,15 @@
   },
   "Caridina logemanni": {
     "canonicalName": "Caridina logemanni",
+    "order": "Decapoda",
+    "family": "Atyidae",
+    "genus": "Caridina",
+    "matchType": "EXACT"
+  },
+  "Caridina mahalona": {
+    "canonicalName": "Caridina mahalona",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
     "order": "Decapoda",
     "family": "Atyidae",
     "genus": "Caridina",
@@ -6572,9 +6881,37 @@
     "genus": "Caridina",
     "matchType": "EXACT"
   },
+  "Caridina serratirostris": {
+    "canonicalName": "Caridina serratirostris",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Atyidae",
+    "genus": "Caridina",
+    "matchType": "EXACT"
+  },
   "Caridina shrimplets": null,
+  "Caridina spongicola": {
+    "canonicalName": "Caridina spongicola",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Atyidae",
+    "genus": "Caridina",
+    "matchType": "EXACT"
+  },
   "Caridina trifasciata": {
     "canonicalName": "Caridina trifasciata",
+    "order": "Decapoda",
+    "family": "Atyidae",
+    "genus": "Caridina",
+    "matchType": "EXACT"
+  },
+  "Caridina trong": null,
+  "Caridina woltereckae": {
+    "canonicalName": "Caridina woltereckae",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
     "order": "Decapoda",
     "family": "Atyidae",
     "genus": "Caridina",
@@ -6788,6 +7125,31 @@
     "genus": "Centrodoras",
     "matchType": "EXACT"
   },
+  "Centrodoras hasemani": {
+    "canonicalName": "Centrodoras hasemani",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Doradidae",
+    "genus": "Centrodoras",
+    "matchType": "EXACT"
+  },
+  "Centrolepis drummondiana": {
+    "canonicalName": "Centrolepis drummondiana",
+    "phylum": "Tracheophyta",
+    "class": "Liliopsida",
+    "order": "Poales",
+    "family": "Restionaceae",
+    "genus": "Centrolepis",
+    "matchType": "EXACT"
+  },
+  "Centromochlus akwe": {
+    "canonicalName": "Centromochlus akwe",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Auchenipteridae",
+    "genus": "Centromochlus",
+    "matchType": "EXACT"
+  },
   "Centromochlus aulopygius": {
     "canonicalName": "Tatia aulopygia",
     "order": "Siluriformes",
@@ -6795,8 +7157,32 @@
     "genus": "Tatia",
     "matchType": "EXACT"
   },
+  "Centromochlus existimatus": {
+    "canonicalName": "Centromochlus existimatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Auchenipteridae",
+    "genus": "Centromochlus",
+    "matchType": "EXACT"
+  },
   "Centromochlus heckelii": {
     "canonicalName": "Centromochlus heckelii",
+    "order": "Siluriformes",
+    "family": "Auchenipteridae",
+    "genus": "Centromochlus",
+    "matchType": "EXACT"
+  },
+  "Centromochlus macracanthus": {
+    "canonicalName": "Centromochlus macracanthus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Auchenipteridae",
+    "genus": "Centromochlus",
+    "matchType": "EXACT"
+  },
+  "Centromochlus schultzi": {
+    "canonicalName": "Centromochlus schultzi",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Auchenipteridae",
     "genus": "Centromochlus",
@@ -6880,8 +7266,40 @@
   "Ceratogarra fasciacauda": null,
   "Cerekang shares": null,
   "Cerotophyllum dermersum": null,
+  "Cetopsidium minutum": {
+    "canonicalName": "Cetopsidium minutum",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Cetopsidae",
+    "genus": "Cetopsidium",
+    "matchType": "EXACT"
+  },
   "Cetopsis coecutiens": {
     "canonicalName": "Cetopsis coecutiens",
+    "order": "Siluriformes",
+    "family": "Cetopsidae",
+    "genus": "Cetopsis",
+    "matchType": "EXACT"
+  },
+  "Cetopsis oliveirai": {
+    "canonicalName": "Cetopsis oliveirai",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Cetopsidae",
+    "genus": "Cetopsis",
+    "matchType": "EXACT"
+  },
+  "Cetopsis plumbea": {
+    "canonicalName": "Cetopsis plumbea",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Cetopsidae",
+    "genus": "Cetopsis",
+    "matchType": "EXACT"
+  },
+  "Cetopsis sandrae": {
+    "canonicalName": "Cetopsis sandrae",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Cetopsidae",
     "genus": "Cetopsis",
@@ -6931,6 +7349,14 @@
     "family": "Chaetocerotaceae",
     "genus": "Chaetoceros",
     "matchType": "FUZZY"
+  },
+  "Chaetostoma aburrense": {
+    "canonicalName": "Chaetostoma aburrense",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Chaetostoma",
+    "matchType": "EXACT"
   },
   "Chaetostoma dorsale": {
     "canonicalName": "Chaetostoma dorsale",
@@ -7001,6 +7427,14 @@
     "order": "Siluriformes",
     "family": "Loricariidae",
     "genus": "Hemiancistrus",
+    "matchType": "EXACT"
+  },
+  "Chaetostomus heteracanthus": {
+    "canonicalName": "Lasiancistrus heteracanthus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Lasiancistrus",
     "matchType": "EXACT"
   },
   "Chaetostomus leucomelas": {
@@ -7087,6 +7521,14 @@
     "family": "Ambassidae",
     "genus": "Parambassis",
     "matchType": "FUZZY"
+  },
+  "Chandramara chandramara": {
+    "canonicalName": "Chandramara chandramara",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Bagridae",
+    "genus": "Chandramara",
+    "matchType": "EXACT"
   },
   "Channa andrao": {
     "canonicalName": "Channa andrao",
@@ -7336,6 +7778,14 @@
     "genus": "Characidium",
     "matchType": "EXACT"
   },
+  "Characidium fasciadorsale": {
+    "canonicalName": "Characidium zebra",
+    "phylum": "Chordata",
+    "order": "Characiformes",
+    "family": "Crenuchidae",
+    "genus": "Characidium",
+    "matchType": "EXACT"
+  },
   "Characidium fasciatum": {
     "canonicalName": "Characidium fasciatum",
     "order": "Characiformes",
@@ -7409,6 +7859,14 @@
     "genus": "Charax",
     "matchType": "EXACT"
   },
+  "Charax michaeli": {
+    "canonicalName": "Charax michaeli",
+    "phylum": "Chordata",
+    "order": "Characiformes",
+    "family": "Characidae",
+    "genus": "Charax",
+    "matchType": "EXACT"
+  },
   "Charax stenopterus": {
     "canonicalName": "Charax stenopterus",
     "order": "Characiformes",
@@ -7463,6 +7921,14 @@
     "genus": "Chelonodon",
     "matchType": "EXACT"
   },
+  "Chelonodontops bengalensis": {
+    "canonicalName": "Chelonodontops bengalensis",
+    "phylum": "Chordata",
+    "order": "Tetraodontiformes",
+    "family": "Tetraodontidae",
+    "genus": "Chelonodontops",
+    "matchType": "EXACT"
+  },
   "Chelonoidis denticulatus": {
     "canonicalName": "Chelonoidis denticulatus",
     "phylum": "Chordata",
@@ -7509,6 +7975,15 @@
   },
   "Cherax lorentzi": {
     "canonicalName": "Cherax lorentzi",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Parastacidae",
+    "genus": "Cherax",
+    "matchType": "EXACT"
+  },
+  "Cherax misolicus": {
+    "canonicalName": "Cherax misolicus",
     "phylum": "Arthropoda",
     "class": "Malacostraca",
     "order": "Decapoda",
@@ -7684,6 +8159,7 @@
     "genus": "Chitala",
     "matchType": "EXACT"
   },
+  "Chitala ocellata": null,
   "Chitala ornata": {
     "canonicalName": "Chitala ornata",
     "order": "Osteoglossiformes",
@@ -7743,6 +8219,7 @@
     "matchType": "EXACT"
   },
   "Chonlatee jaturonrusmee": null,
+  "Christobal empties": null,
   "Chromaphyosemion bivittatum": null,
   "Chromidotilapia finleyi": {
     "canonicalName": "Benitochromis finleyi",
@@ -7829,6 +8306,14 @@
     "genus": "Chrysichthys",
     "matchType": "EXACT"
   },
+  "Chrysichthys wagenaari": {
+    "canonicalName": "Chrysichthys wagenaari",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Chrysichthys",
+    "matchType": "EXACT"
+  },
   "Chu thu": null,
   "Chung quy": null,
   "Cichla hoang": null,
@@ -7872,6 +8357,14 @@
     "order": "Perciformes",
     "family": "Cichlidae",
     "genus": "Cichlasoma",
+    "matchType": "EXACT"
+  },
+  "Cichlasoma biocellatum": {
+    "canonicalName": "Rocio octofasciata",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Rocio",
     "matchType": "EXACT"
   },
   "Cichlasoma boliviense": {
@@ -7918,6 +8411,14 @@
     "family": "Cichlidae",
     "genus": "Cichlasoma",
     "matchType": "EXACT"
+  },
+  "Cichlasoma macracanthus": {
+    "canonicalName": "Astatheros macracanthus",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Astatheros",
+    "matchType": "FUZZY"
   },
   "Cichlasoma meeki": null,
   "Cichlasoma nicaraguense": {
@@ -7976,6 +8477,7 @@
     "genus": "Maskaheros",
     "matchType": "EXACT"
   },
+  "Cichlasoma relatives": null,
   "Cichlasoma sajica": {
     "canonicalName": "Amatitlania sajica",
     "order": "Perciformes",
@@ -8237,6 +8739,14 @@
     "genus": "Clarotes",
     "matchType": "EXACT"
   },
+  "Clarotes tarabinii": {
+    "canonicalName": "Pardiglanis tarabinii",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Pardiglanis",
+    "matchType": "EXACT"
+  },
   "Claudius angustatus": {
     "canonicalName": "Claudius angustatus",
     "family": "Kinosternidae",
@@ -8291,6 +8801,7 @@
   },
   "Clo trong": null,
   "Cloramin trong": null,
+  "Clorua cao": null,
   "Clou und": null,
   "Clupeichthys aesamensis": {
     "canonicalName": "Clupeichthys aesarnensis",
@@ -8593,6 +9104,14 @@
     "genus": "Conium",
     "matchType": "EXACT"
   },
+  "Conorhynchos nelsoni": {
+    "canonicalName": "Potamarius nelsoni",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Ariidae",
+    "genus": "Potamarius",
+    "matchType": "EXACT"
+  },
   "Conta conta": {
     "canonicalName": "Conta conta",
     "order": "Siluriformes",
@@ -8837,6 +9356,14 @@
     "order": "Siluriformes",
     "family": "Callichthyidae",
     "genus": "Scleromystax",
+    "matchType": "EXACT"
+  },
+  "Corydoras bethanae": {
+    "canonicalName": "Corydoras bethanae",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Callichthyidae",
+    "genus": "Corydoras",
     "matchType": "EXACT"
   },
   "Corydoras bifasciatus": {
@@ -9092,6 +9619,14 @@
   },
   "Corydoras guapore": {
     "canonicalName": "Corydoras guapore",
+    "order": "Siluriformes",
+    "family": "Callichthyidae",
+    "genus": "Corydoras",
+    "matchType": "EXACT"
+  },
+  "Corydoras guianensis": {
+    "canonicalName": "Corydoras guianensis",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Callichthyidae",
     "genus": "Corydoras",
@@ -9511,6 +10046,14 @@
     "genus": "Corydoras",
     "matchType": "EXACT"
   },
+  "Corydoras treitlii": {
+    "canonicalName": "Corydoras treitlii",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Callichthyidae",
+    "genus": "Corydoras",
+    "matchType": "EXACT"
+  },
   "Corydoras trilineatus": {
     "canonicalName": "Corydoras trilineatus",
     "order": "Siluriformes",
@@ -9588,6 +10131,22 @@
     "order": "Siluriformes",
     "family": "Callichthyidae",
     "genus": "Corydoras",
+    "matchType": "EXACT"
+  },
+  "Corymbophanes andersoni": {
+    "canonicalName": "Corymbophanes andersoni",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Corymbophanes",
+    "matchType": "EXACT"
+  },
+  "Corymbophanes kaiei": {
+    "canonicalName": "Corymbophanes kaiei",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Corymbophanes",
     "matchType": "EXACT"
   },
   "Corynopoma riisei": {
@@ -9875,11 +10434,27 @@
     "genus": "Crossocheilus",
     "matchType": "FUZZY"
   },
+  "Crossoloricaria bahuaja": {
+    "canonicalName": "Rhadinoloricaria bahuaja",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Rhadinoloricaria",
+    "matchType": "EXACT"
+  },
   "Crossoloricaria rhami": {
     "canonicalName": "Rhadinoloricaria rhami",
     "order": "Siluriformes",
     "family": "Loricariidae",
     "genus": "Rhadinoloricaria",
+    "matchType": "EXACT"
+  },
+  "Crossoloricaria venezuelae": {
+    "canonicalName": "Crossoloricaria venezuelae",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Crossoloricaria",
     "matchType": "EXACT"
   },
   "Crossostoma lacustre": {
@@ -10733,6 +11308,7 @@
     "genus": "Dario",
     "matchType": "EXACT"
   },
+  "Darrang dist": null,
   "Datnioides campbelli": {
     "canonicalName": "Datnioides campbelli",
     "order": "Perciformes",
@@ -10901,6 +11477,22 @@
     "genus": "Dekeyseria",
     "matchType": "FUZZY"
   },
+  "Delturus angulicauda": {
+    "canonicalName": "Delturus angulicauda",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Delturus",
+    "matchType": "EXACT"
+  },
+  "Delturus parahybae": {
+    "canonicalName": "Delturus parahybae",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Delturus",
+    "matchType": "EXACT"
+  },
   "Denariusa bandata": {
     "canonicalName": "Denariusa australis",
     "order": "Perciformes",
@@ -10920,8 +11512,24 @@
   "Denkschriften der": null,
   "Dennerle aquasoil": null,
   "Dennerle nano": null,
+  "Denticetopsis iwokrama": {
+    "canonicalName": "Denticetopsis iwokrama",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Cetopsidae",
+    "genus": "Denticetopsis",
+    "matchType": "EXACT"
+  },
   "Denticetopsis macilenta": {
     "canonicalName": "Denticetopsis macilenta",
+    "order": "Siluriformes",
+    "family": "Cetopsidae",
+    "genus": "Denticetopsis",
+    "matchType": "EXACT"
+  },
+  "Denticetopsis sauli": {
+    "canonicalName": "Denticetopsis sauli",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Cetopsidae",
     "genus": "Denticetopsis",
@@ -11318,6 +11926,14 @@
     "genus": "Diplomystes",
     "matchType": "EXACT"
   },
+  "Diplomystes viedmensis": {
+    "canonicalName": "Olivaichthys viedmensis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Diplomystidae",
+    "genus": "Olivaichthys",
+    "matchType": "EXACT"
+  },
   "Discherodontus ashmeadi": {
     "canonicalName": "Discherodontus ashmeadi",
     "order": "Cypriniformes",
@@ -11481,6 +12097,14 @@
     "genus": "Duncanopsammia",
     "matchType": "EXACT"
   },
+  "Duopalatinus goeldii": {
+    "canonicalName": "Platysilurus mucosus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Pimelodidae",
+    "genus": "Platysilurus",
+    "matchType": "EXACT"
+  },
   "Duopalatinus malarmo": {
     "canonicalName": "Platysilurus malarmo",
     "order": "Siluriformes",
@@ -11637,6 +12261,7 @@
     "matchType": "EXACT"
   },
   "Eheim eco": null,
+  "Eheim thu": null,
   "Ehirava fluviatilis": {
     "canonicalName": "Ehirava fluviatilis",
     "order": "Clupeiformes",
@@ -11659,6 +12284,7 @@
     "matchType": "FUZZY"
   },
   "Eigenmann described": null,
+  "Eigenmann describes": null,
   "Eigenmann trong": null,
   "Eigenmannia trilineata": {
     "canonicalName": "Eigenmannia trilineata",
@@ -11787,6 +12413,16 @@
     "genus": "Eleocharis",
     "matchType": "EXACT"
   },
+  "Ellobiopsis chattoni": {
+    "canonicalName": "Ellobiopsis chattoni",
+    "phylum": "Myzozoa",
+    "class": "Ellobiopsea",
+    "order": "Ellobiopsida",
+    "family": "Ellobiopsidae",
+    "genus": "Ellobiopsis",
+    "matchType": "EXACT"
+  },
+  "Ellobiopsis nhi": null,
   "Elopichthys has": null,
   "Empetrichthys latos": {
     "canonicalName": "Empetrichthys latos",
@@ -11900,6 +12536,14 @@
     "order": "Siluriformes",
     "family": "Auchenipteridae",
     "genus": "Entomocorus",
+    "matchType": "EXACT"
+  },
+  "Epactionotus aky": {
+    "canonicalName": "Hisonotus aky",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Hisonotus",
     "matchType": "EXACT"
   },
   "Epalzeorhynchos bicolor": {
@@ -12229,6 +12873,7 @@
     "matchType": "EXACT"
   },
   "Especies acu": null,
+  "Estes gom": null,
   "Etroplus canarensis": {
     "canonicalName": "Etroplus canarensis",
     "order": "Perciformes",
@@ -12249,6 +12894,14 @@
     "order": "Perciformes",
     "family": "Cichlidae",
     "genus": "Etroplus",
+    "matchType": "EXACT"
+  },
+  "Euanemus colymbetes": {
+    "canonicalName": "Auchenipterus dentatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Auchenipteridae",
+    "genus": "Auchenipterus",
     "matchType": "EXACT"
   },
   "Euchilichthys guentheri": {
@@ -12280,6 +12933,7 @@
     "genus": "Eulamprus",
     "matchType": "EXACT"
   },
+  "Euphrates has": null,
   "Euphyllia divisa": {
     "canonicalName": "Fimbriaphyllia divisa",
     "order": "Scleractinia",
@@ -12337,6 +12991,14 @@
     "genus": "Pareutropius",
     "matchType": "EXACT"
   },
+  "Eutropiellus mandevillei": {
+    "canonicalName": "Pareutropius mandevillei",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Schilbeidae",
+    "genus": "Pareutropius",
+    "matchType": "EXACT"
+  },
   "Eutropiichthys britzi": {
     "canonicalName": "Eutropiichthys britzi",
     "order": "Siluriformes",
@@ -12371,6 +13033,14 @@
     "order": "Siluriformes",
     "family": "Schilbeidae",
     "genus": "Pseudeutropius",
+    "matchType": "EXACT"
+  },
+  "Eviota sigillata": {
+    "canonicalName": "Eviota sigillata",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Gobiidae",
+    "genus": "Eviota",
     "matchType": "EXACT"
   },
   "Exastilithoxus fimbriatus": {
@@ -12417,6 +13087,14 @@
   "Familie der": null,
   "Farlowella amazonum": {
     "canonicalName": "Farlowella amazonum",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Farlowella",
+    "matchType": "EXACT"
+  },
+  "Farlowella hahni": {
+    "canonicalName": "Farlowella hahni",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Loricariidae",
     "genus": "Farlowella",
@@ -12706,6 +13384,14 @@
   },
   "Gagata gagata": {
     "canonicalName": "Gagata gagata",
+    "order": "Siluriformes",
+    "family": "Sisoridae",
+    "genus": "Gagata",
+    "matchType": "EXACT"
+  },
+  "Gagata sexualis": {
+    "canonicalName": "Gagata sexualis",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Sisoridae",
     "genus": "Gagata",
@@ -13400,6 +14086,14 @@
     "genus": "Girardinus",
     "matchType": "EXACT"
   },
+  "Girardinus guppyi": {
+    "canonicalName": "Poecilia reticulata",
+    "phylum": "Chordata",
+    "order": "Cyprinodontiformes",
+    "family": "Poeciliidae",
+    "genus": "Poecilia",
+    "matchType": "FUZZY"
+  },
   "Girardinus metallicus": {
     "canonicalName": "Girardinus metallicus",
     "order": "Cyprinodontiformes",
@@ -13413,6 +14107,7 @@
   "Giun grindal": null,
   "Giun huy": null,
   "Giun mua": null,
+  "Giun ngoe": null,
   "Giun nhi": null,
   "Giun nightcrawler": null,
   "Glanidium leopardus": {
@@ -13530,6 +14225,14 @@
     "genus": "Pterygoplichthys",
     "matchType": "EXACT"
   },
+  "Glyptoperichthys parnaibae": {
+    "canonicalName": "Pterygoplichthys parnaibae",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Pterygoplichthys",
+    "matchType": "EXACT"
+  },
   "Glyptoperichthys punctatus": {
     "canonicalName": "Pterygoplichthys punctatus",
     "order": "Siluriformes",
@@ -13555,6 +14258,14 @@
   "Glyptosternum tiong": null,
   "Glyptothorax annandalei": {
     "canonicalName": "Glyptothorax annandalei",
+    "order": "Siluriformes",
+    "family": "Sisoridae",
+    "genus": "Glyptothorax",
+    "matchType": "EXACT"
+  },
+  "Glyptothorax cous": {
+    "canonicalName": "Glyptothorax cous",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Sisoridae",
     "genus": "Glyptothorax",
@@ -13654,6 +14365,14 @@
     "order": "Siluriformes",
     "family": "Erethistidae",
     "genus": "Pseudolaguvia",
+    "matchType": "EXACT"
+  },
+  "Glyptothorax silviae": {
+    "canonicalName": "Glyptothorax silviae",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Sisoridae",
+    "genus": "Glyptothorax",
     "matchType": "EXACT"
   },
   "Glyptothorax telchitta": {
@@ -14002,6 +14721,7 @@
   "Hai ngu": null,
   "Hai nguy": null,
   "Hai nhu": null,
+  "Hai phe": null,
   "Hai thanh": null,
   "Hai thao": null,
   "Hai thay": null,
@@ -14185,6 +14905,14 @@
     "genus": "Harttia",
     "matchType": "EXACT"
   },
+  "Harttia guianensis": {
+    "canonicalName": "Harttia guianensis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Harttia",
+    "matchType": "EXACT"
+  },
   "Harttia honours": null,
   "Harttia kronei": {
     "canonicalName": "Harttia kronei",
@@ -14198,6 +14926,14 @@
     "order": "Siluriformes",
     "family": "Loricariidae",
     "genus": "Harttia",
+    "matchType": "EXACT"
+  },
+  "Harttia maculata": {
+    "canonicalName": "Cteniloricaria maculata",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Cteniloricaria",
     "matchType": "EXACT"
   },
   "Harttia nijsseni": {
@@ -14245,6 +14981,14 @@
     "matchType": "EXACT"
   },
   "Hasemania negodagua": null,
+  "Haustor ochoterenai": {
+    "canonicalName": "Ictalurus ochoterenai",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Ictaluridae",
+    "genus": "Ictalurus",
+    "matchType": "EXACT"
+  },
   "Hawksbill turtles": null,
   "Hazar toothcarp": null,
   "Heaterstat inline": null,
@@ -14522,8 +15266,24 @@
     "genus": "Denticetopsis",
     "matchType": "EXACT"
   },
+  "Hemichromis angolensis": {
+    "canonicalName": "Hemichromis angolensis",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Hemichromis",
+    "matchType": "EXACT"
+  },
   "Hemichromis bimaculatus": {
     "canonicalName": "Hemichromis bimaculatus",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Hemichromis",
+    "matchType": "EXACT"
+  },
+  "Hemichromis camerounensis": {
+    "canonicalName": "Hemichromis camerounensis",
+    "phylum": "Chordata",
     "order": "Perciformes",
     "family": "Cichlidae",
     "genus": "Hemichromis",
@@ -14545,6 +15305,14 @@
   },
   "Hemichromis exsul": {
     "canonicalName": "Hemichromis exsul",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Hemichromis",
+    "matchType": "EXACT"
+  },
+  "Hemichromis fasciatus": {
+    "canonicalName": "Hemichromis fasciatus",
     "phylum": "Chordata",
     "order": "Perciformes",
     "family": "Cichlidae",
@@ -15031,6 +15799,14 @@
     "genus": "Hemisilurus",
     "matchType": "EXACT"
   },
+  "Hemisilurus mekongensis": {
+    "canonicalName": "Hemisilurus mekongensis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Siluridae",
+    "genus": "Hemisilurus",
+    "matchType": "EXACT"
+  },
   "Hemisilurus moolenburghi": {
     "canonicalName": "Hemisilurus moolenburghi",
     "order": "Siluriformes",
@@ -15188,6 +15964,14 @@
     "genus": "Heteranthera",
     "matchType": "EXACT"
   },
+  "Heterobranchus bidorsalis": {
+    "canonicalName": "Heterobranchus bidorsalis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Clariidae",
+    "genus": "Heterobranchus",
+    "matchType": "EXACT"
+  },
   "Heterobranchus longifilis": {
     "canonicalName": "Heterobranchus longifilis",
     "order": "Siluriformes",
@@ -15241,6 +16025,14 @@
     "order": "Syngnathiformes",
     "family": "Syngnathidae",
     "genus": "Hippichthys",
+    "matchType": "EXACT"
+  },
+  "Hisonotus aky": {
+    "canonicalName": "Hisonotus aky",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Hisonotus",
     "matchType": "EXACT"
   },
   "Hisonotus hungy": {
@@ -15466,6 +16258,7 @@
   "Hoplisoma metae": null,
   "Hoplisoma nattereri": null,
   "Hoplisoma oiapoquense": null,
+  "Hoplisoma ortegai": null,
   "Hoplisoma paleatum": null,
   "Hoplisoma paragua": null,
   "Hoplisoma petracinii": null,
@@ -15476,7 +16269,16 @@
   "Hoplisoma sipaliwini": null,
   "Hoplisoma sterbai": null,
   "Hoplisoma trilineatum": null,
+  "Hoplisoma weitzmani": null,
   "Hoplisoma xinguense": null,
+  "Hoplocharax goethei": {
+    "canonicalName": "Hoplocharax goethei",
+    "phylum": "Chordata",
+    "order": "Characiformes",
+    "family": "Acestrorhynchidae",
+    "genus": "Hoplocharax",
+    "matchType": "EXACT"
+  },
   "Hoplomyzon papillatus": {
     "canonicalName": "Hoplomyzon papillatus",
     "phylum": "Chordata",
@@ -15544,6 +16346,14 @@
   },
   "Horadandia atukorali": {
     "canonicalName": "Horadandia atukorali",
+    "order": "Cypriniformes",
+    "family": "Cyprinidae",
+    "genus": "Horadandia",
+    "matchType": "EXACT"
+  },
+  "Horadandia brittani": {
+    "canonicalName": "Horadandia brittani",
+    "phylum": "Chordata",
     "order": "Cypriniformes",
     "family": "Cyprinidae",
     "genus": "Horadandia",
@@ -15728,6 +16538,7 @@
     "genus": "Hymenochirus",
     "matchType": "EXACT"
   },
+  "Hymenochirus has": null,
   "Hypancistrus contradens": {
     "canonicalName": "Hypancistrus contradens",
     "order": "Siluriformes",
@@ -15751,6 +16562,14 @@
   },
   "Hypancistrus lunaorum": {
     "canonicalName": "Hypancistrus lunaorum",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Hypancistrus",
+    "matchType": "EXACT"
+  },
+  "Hypancistrus zebra": {
+    "canonicalName": "Hypancistrus zebra",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Loricariidae",
     "genus": "Hypancistrus",
@@ -16089,6 +16908,22 @@
     "genus": "Hyphessobrycon",
     "matchType": "EXACT"
   },
+  "Hyphessobrycon peugeoti": {
+    "canonicalName": "Hyphessobrycon peugeoti",
+    "phylum": "Chordata",
+    "order": "Characiformes",
+    "family": "Characidae",
+    "genus": "Hyphessobrycon",
+    "matchType": "EXACT"
+  },
+  "Hyphessobrycon peugeotorum": {
+    "canonicalName": "Hyphessobrycon peugeotorum",
+    "phylum": "Chordata",
+    "order": "Characiformes",
+    "family": "Characidae",
+    "genus": "Hyphessobrycon",
+    "matchType": "EXACT"
+  },
   "Hyphessobrycon pulchripinnis": {
     "canonicalName": "Hyphessobrycon pulchripinnis",
     "order": "Characiformes",
@@ -16356,6 +17191,14 @@
     "genus": "Hypostomus",
     "matchType": "EXACT"
   },
+  "Hypostomus borellii": {
+    "canonicalName": "Hypostomus borellii",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Hypostomus",
+    "matchType": "EXACT"
+  },
   "Hypostomus boulengeri": {
     "canonicalName": "Hypostomus boulengeri",
     "order": "Siluriformes",
@@ -16365,6 +17208,14 @@
   },
   "Hypostomus cochliodon": {
     "canonicalName": "Hypostomus cochliodon",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Hypostomus",
+    "matchType": "EXACT"
+  },
+  "Hypostomus cordovae": {
+    "canonicalName": "Hypostomus paranensis",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Loricariidae",
     "genus": "Hypostomus",
@@ -16420,6 +17271,14 @@
     "genus": "Hypostomus",
     "matchType": "EXACT"
   },
+  "Hypostomus kuarup": {
+    "canonicalName": "Hypostomus kuarup",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Hypostomus",
+    "matchType": "EXACT"
+  },
   "Hypostomus luteus": {
     "canonicalName": "Hypostomus luteus",
     "order": "Siluriformes",
@@ -16444,6 +17303,14 @@
   },
   "Hypostomus oculeus": {
     "canonicalName": "Hypostomus oculeus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Hypostomus",
+    "matchType": "EXACT"
+  },
+  "Hypostomus paranensis": {
+    "canonicalName": "Hypostomus paranensis",
     "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Loricariidae",
@@ -16509,6 +17376,14 @@
     "genus": "Hypostomus",
     "matchType": "EXACT"
   },
+  "Hypostomus robinii": {
+    "canonicalName": "Hypostomus robinii",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Hypostomus",
+    "matchType": "EXACT"
+  },
   "Hypostomus roseopunctatus": {
     "canonicalName": "Hypostomus roseopunctatus",
     "phylum": "Chordata",
@@ -16519,6 +17394,14 @@
   },
   "Hypostomus sculpodon": {
     "canonicalName": "Hypostomus sculpodon",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Hypostomus",
+    "matchType": "EXACT"
+  },
+  "Hypostomus sertanejo": {
+    "canonicalName": "Hypostomus sertanejo",
     "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Loricariidae",
@@ -16675,6 +17558,22 @@
     "genus": "Ictalurus",
     "matchType": "EXACT"
   },
+  "Ictalurus ochoterenai": {
+    "canonicalName": "Ictalurus ochoterenai",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Ictaluridae",
+    "genus": "Ictalurus",
+    "matchType": "EXACT"
+  },
+  "Ictalurus pricei": {
+    "canonicalName": "Ictalurus pricei",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Ictaluridae",
+    "genus": "Ictalurus",
+    "matchType": "EXACT"
+  },
   "Ictalurus serracanthus": {
     "canonicalName": "Ameiurus serracanthus",
     "order": "Siluriformes",
@@ -16689,6 +17588,7 @@
     "genus": "Ictiobus",
     "matchType": "EXACT"
   },
+  "Idanoi thu": null,
   "Iguanodectes adujai": {
     "canonicalName": "Iguanodectes adujai",
     "order": "Characiformes",
@@ -16772,6 +17672,14 @@
     "order": "Cyprinodontiformes",
     "family": "Goodeidae",
     "genus": "Ilyodon",
+    "matchType": "EXACT"
+  },
+  "Imparfinis minutus": {
+    "canonicalName": "Imparfinis minutus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Heptapteridae",
+    "genus": "Imparfinis",
     "matchType": "EXACT"
   },
   "Imparfinis mirini": {
@@ -16915,6 +17823,22 @@
     "genus": "Isorineloricaria",
     "matchType": "EXACT"
   },
+  "Ituglanis amazonicus": {
+    "canonicalName": "Ituglanis amazonicus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Trichomycteridae",
+    "genus": "Ituglanis",
+    "matchType": "EXACT"
+  },
+  "Ituglanis metae": {
+    "canonicalName": "Ituglanis metae",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Trichomycteridae",
+    "genus": "Ituglanis",
+    "matchType": "EXACT"
+  },
   "Ivanacara adoketa": {
     "canonicalName": "Nannacara adoketa",
     "order": "Perciformes",
@@ -16933,6 +17857,7 @@
   "Iwagumi thanh": null,
   "Iwagumi trong": null,
   "Iwagumi truy": null,
+  "Iwokrama rainforest": null,
   "Ixinandria steinbachi": {
     "canonicalName": "Ixinandria steinbachi",
     "order": "Siluriformes",
@@ -17075,6 +18000,7 @@
   "Keo lem": null,
   "Keo nguy": null,
   "Keo trong": null,
+  "Kepayang drainages": null,
   "Kerala states": null,
   "Kerang floodplain": null,
   "Kessil khi": null,
@@ -17098,9 +18024,11 @@
   "Khi khay": null,
   "Khi kho": null,
   "Khi khoan": null,
+  "Khi khoang": null,
   "Khi khung": null,
   "Khi khuy": null,
   "Khi lau": null,
+  "Khi magie": null,
   "Khi mua": null,
   "Khi ngh": null,
   "Khi nghi": null,
@@ -17131,6 +18059,7 @@
   "Khi tranh": null,
   "Khi treo": null,
   "Khi trong": null,
+  "Khi tuy": null,
   "Khi xem": null,
   "Khi xoay": null,
   "Khi xong": null,
@@ -17508,6 +18437,14 @@
     "genus": "Labiobarbus",
     "matchType": "EXACT"
   },
+  "Lacantunia enigmatica": {
+    "canonicalName": "Lacantunia enigmatica",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Lacantuniidae",
+    "genus": "Lacantunia",
+    "matchType": "EXACT"
+  },
   "Lactuca sativa": {
     "canonicalName": "Lactuca sativa",
     "order": "Asterales",
@@ -17665,6 +18602,14 @@
     "genus": "Lamprologus",
     "matchType": "EXACT"
   },
+  "Lamprologus crassus": {
+    "canonicalName": "Neolamprologus crassus",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Neolamprologus",
+    "matchType": "EXACT"
+  },
   "Lamprologus elongatus": {
     "canonicalName": "Lamprologus elongatus",
     "order": "Perciformes",
@@ -17752,6 +18697,14 @@
     "family": "Loricariidae",
     "genus": "Guyanancistrus",
     "matchType": "FUZZY"
+  },
+  "Lasiancistrus brevispinis": {
+    "canonicalName": "Guyanancistrus brevispinis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Guyanancistrus",
+    "matchType": "EXACT"
   },
   "Lasiancistrus caucanus": {
     "canonicalName": "Lasiancistrus caucanus",
@@ -17900,11 +18853,27 @@
     "genus": "Liobagrus",
     "matchType": "EXACT"
   },
+  "Leiocassis albomarginatus": {
+    "canonicalName": "Pseudobagrus albomarginatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Bagridae",
+    "genus": "Pseudobagrus",
+    "matchType": "EXACT"
+  },
   "Leiocassis armatus": {
     "canonicalName": "Nanobagrus armatus",
     "order": "Siluriformes",
     "family": "Bagridae",
     "genus": "Nanobagrus",
+    "matchType": "EXACT"
+  },
+  "Leiocassis crassilabris": {
+    "canonicalName": "Pseudobagrus crassilabris",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Bagridae",
+    "genus": "Pseudobagrus",
     "matchType": "EXACT"
   },
   "Leiocassis micropogon": {
@@ -17935,6 +18904,14 @@
     "genus": "Pseudobagrus",
     "matchType": "EXACT"
   },
+  "Leiocassis truncatus": {
+    "canonicalName": "Pseudobagrus truncatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Bagridae",
+    "genus": "Pseudobagrus",
+    "matchType": "EXACT"
+  },
   "Lemna minor": {
     "canonicalName": "Lemna minor",
     "order": "Alismatales",
@@ -17957,6 +18934,15 @@
     "matchType": "EXACT"
   },
   "Leonell xem": null,
+  "Leopardus wiedii": {
+    "canonicalName": "Leopardus wiedii",
+    "phylum": "Chordata",
+    "class": "Mammalia",
+    "order": "Carnivora",
+    "family": "Felidae",
+    "genus": "Leopardus",
+    "matchType": "EXACT"
+  },
   "Lepidiolamprologus attenuatus": {
     "canonicalName": "Lepidiolamprologus attenuatus",
     "order": "Perciformes",
@@ -18285,6 +19271,14 @@
     "order": "Characiformes",
     "family": "Anostomidae",
     "genus": "Synaptolaemus",
+    "matchType": "EXACT"
+  },
+  "Leporinus mormyrops": {
+    "canonicalName": "Hypomasticus mormyrops",
+    "phylum": "Chordata",
+    "order": "Characiformes",
+    "family": "Anostomidae",
+    "genus": "Hypomasticus",
     "matchType": "EXACT"
   },
   "Leporinus muyscorum": {
@@ -18629,6 +19623,15 @@
     "genus": "Limnopilos",
     "matchType": "EXACT"
   },
+  "Lindernia rotundifolia": {
+    "canonicalName": "Lindernia rotundifolia",
+    "phylum": "Tracheophyta",
+    "class": "Magnoliopsida",
+    "order": "Lamiales",
+    "family": "Linderniaceae",
+    "genus": "Lindernia",
+    "matchType": "EXACT"
+  },
   "Liniparhomaloptera disparis": {
     "canonicalName": "Liniparhomaloptera disparis",
     "order": "Cypriniformes",
@@ -18729,6 +19732,14 @@
     "order": "Siluriformes",
     "family": "Amblycipitidae",
     "genus": "Xiurenbagrus",
+    "matchType": "EXACT"
+  },
+  "Liocassis crassilabris": {
+    "canonicalName": "Pseudobagrus crassilabris",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Bagridae",
+    "genus": "Pseudobagrus",
     "matchType": "EXACT"
   },
   "Lionhead trong": null,
@@ -18842,6 +19853,7 @@
     "matchType": "EXACT"
   },
   "Loei provinces": null,
+  "Lollies ngon": null,
   "Lomariopsis lineata": {
     "canonicalName": "Lomariopsis lineata",
     "order": "Polypodiales",
@@ -18872,13 +19884,46 @@
     "matchType": "EXACT"
   },
   "Lophiobagrus described": null,
+  "Lophiosilurus apurensis": null,
   "Lophiosilurus fowleri": null,
   "Lophiosilurus nigricauda": null,
+  "Loricaria barbata": {
+    "canonicalName": "Sturisoma barbatum",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Sturisoma",
+    "matchType": "EXACT"
+  },
+  "Loricaria catamarcensis": {
+    "canonicalName": "Rineloricaria catamarcensis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Rineloricaria",
+    "matchType": "EXACT"
+  },
+  "Loricaria laticeps": {
+    "canonicalName": "Pseudohemiodon laticeps",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Pseudohemiodon",
+    "matchType": "EXACT"
+  },
   "Loricaria lentiginosa": {
     "canonicalName": "Loricaria lentiginosa",
     "order": "Siluriformes",
     "family": "Loricariidae",
     "genus": "Loricaria",
+    "matchType": "EXACT"
+  },
+  "Loricaria macrodon": {
+    "canonicalName": "Brochiloricaria macrodon",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Brochiloricaria",
     "matchType": "EXACT"
   },
   "Loricaria macromystax": {
@@ -18908,6 +19953,14 @@
     "order": "Siluriformes",
     "family": "Loricariidae",
     "genus": "Fonchiiichthys",
+    "matchType": "EXACT"
+  },
+  "Loricaria variegata": {
+    "canonicalName": "Crossoloricaria variegata",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Crossoloricaria",
     "matchType": "EXACT"
   },
   "Loricariichthys maculatus": {
@@ -19224,6 +20277,15 @@
     "genus": "Macrobrachium",
     "matchType": "FUZZY"
   },
+  "Macrobrachium dayanam": {
+    "canonicalName": "Macrobrachium dayanum",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Palaemonidae",
+    "genus": "Macrobrachium",
+    "matchType": "FUZZY"
+  },
   "Macrobrachium dayanum": {
     "canonicalName": "Macrobrachium dayanum",
     "order": "Decapoda",
@@ -19231,6 +20293,7 @@
     "genus": "Macrobrachium",
     "matchType": "EXACT"
   },
+  "Macrobrachium ehemals": null,
   "Macrobrachium eriocheirum": {
     "canonicalName": "Macrobrachium dienbienphuense",
     "phylum": "Arthropoda",
@@ -19242,6 +20305,16 @@
   },
   "Macrobrachium idae": {
     "canonicalName": "Macrobrachium idae",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Palaemonidae",
+    "genus": "Macrobrachium",
+    "matchType": "EXACT"
+  },
+  "Macrobrachium kho": null,
+  "Macrobrachium lamarrei": {
+    "canonicalName": "Macrobrachium lamarrei",
     "phylum": "Arthropoda",
     "class": "Malacostraca",
     "order": "Decapoda",
@@ -19269,6 +20342,15 @@
   },
   "Macrobrachium scabriculum": {
     "canonicalName": "Macrobrachium scabriculum",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Palaemonidae",
+    "genus": "Macrobrachium",
+    "matchType": "EXACT"
+  },
+  "Macrobrachium spinipes": {
+    "canonicalName": "Macrobrachium spinipes",
     "phylum": "Arthropoda",
     "class": "Malacostraca",
     "order": "Decapoda",
@@ -19464,6 +20546,7 @@
   "Malaysia localities": null,
   "Malaysia regurgitated": null,
   "Malaysia symaptric": null,
+  "Malaysia trong": null,
   "Malpulutta kretseri": {
     "canonicalName": "Malpulutta kretseri",
     "order": "Perciformes",
@@ -19634,6 +20717,14 @@
   },
   "Matano kho": null,
   "Mavaca drainages": null,
+  "Mayaheros beani": {
+    "canonicalName": "Mayaheros beani",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Mayaheros",
+    "matchType": "EXACT"
+  },
   "Mayaheros urophthalmus": {
     "canonicalName": "Mayaheros urophthalmus",
     "order": "Perciformes",
@@ -19676,7 +20767,16 @@
     "genus": "Maylandia",
     "matchType": "EXACT"
   },
+  "Maylandia zebra": {
+    "canonicalName": "Maylandia zebra",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Maylandia",
+    "matchType": "EXACT"
+  },
   "Mbo has": null,
+  "Mbu trao": null,
   "Mchenga flavimanus": {
     "canonicalName": "Mchenga flavimanus",
     "order": "Perciformes",
@@ -19773,6 +20873,7 @@
     "genus": "Megalonema",
     "matchType": "EXACT"
   },
+  "Meghna drainages": null,
   "Megupsilon aporus": {
     "canonicalName": "Megupsilon aporus",
     "order": "Cyprinodontiformes",
@@ -20104,6 +21205,15 @@
     "genus": "Metaloricaria",
     "matchType": "EXACT"
   },
+  "Metapenaeus ensis": {
+    "canonicalName": "Metapenaeus ensis",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Penaeidae",
+    "genus": "Metapenaeus",
+    "matchType": "EXACT"
+  },
   "Metasesarma aubryi": {
     "canonicalName": "Metasesarma aubryi",
     "order": "Decapoda",
@@ -20113,6 +21223,14 @@
   },
   "Metriaclima callainos": {
     "canonicalName": "Maylandia callainos",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Maylandia",
+    "matchType": "EXACT"
+  },
+  "Metriaclima estherae": {
+    "canonicalName": "Maylandia estherae",
+    "phylum": "Chordata",
     "order": "Perciformes",
     "family": "Cichlidae",
     "genus": "Maylandia",
@@ -20424,6 +21542,14 @@
     "order": "Syngnathiformes",
     "family": "Syngnathidae",
     "genus": "Doryichthys",
+    "matchType": "EXACT"
+  },
+  "Microphis leiaspis": {
+    "canonicalName": "Microphis leiaspis",
+    "phylum": "Chordata",
+    "order": "Syngnathiformes",
+    "family": "Syngnathidae",
+    "genus": "Microphis",
     "matchType": "EXACT"
   },
   "Microphis lineatus": {
@@ -20912,7 +22038,17 @@
   "Mua nhi": null,
   "Mua online": null,
   "Mua thi": null,
+  "Mua xanh": null,
   "Mua xong": null,
+  "Mugilogobius comprises": null,
+  "Mugilogobius mertoni": {
+    "canonicalName": "Mugilogobius mertoni",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Gobiidae",
+    "genus": "Mugilogobius",
+    "matchType": "EXACT"
+  },
   "Mulm trong": null,
   "Muna lies": null,
   "Mundakayam lies": null,
@@ -21009,6 +22145,7 @@
     "genus": "Mylopharyngodon",
     "matchType": "EXACT"
   },
+  "Myloplus aylan": null,
   "Myloplus rubripinnis": {
     "canonicalName": "Myloplus rubripinnis",
     "order": "Characiformes",
@@ -21018,6 +22155,14 @@
   },
   "Myloplus schomburgkii": {
     "canonicalName": "Myloplus schomburgkii",
+    "order": "Characiformes",
+    "family": "Serrasalmidae",
+    "genus": "Myloplus",
+    "matchType": "EXACT"
+  },
+  "Myloplus torquatus": {
+    "canonicalName": "Myloplus torquatus",
+    "phylum": "Chordata",
     "order": "Characiformes",
     "family": "Serrasalmidae",
     "genus": "Myloplus",
@@ -21277,6 +22422,14 @@
     "genus": "Mystus",
     "matchType": "EXACT"
   },
+  "Mystus wolffii": {
+    "canonicalName": "Mystus wolffii",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Bagridae",
+    "genus": "Mystus",
+    "matchType": "EXACT"
+  },
   "Myxocyprinus asiaticus": {
     "canonicalName": "Myxocyprinus asiaticus",
     "order": "Cypriniformes",
@@ -21297,6 +22450,7 @@
   "Nai drainages": null,
   "Nakhon provinces": null,
   "Nalbant separated": null,
+  "Nalua thu": null,
   "Nanay drainages": null,
   "Nandus nebulosus": {
     "canonicalName": "Nandus nebulosus",
@@ -21529,6 +22683,14 @@
     "order": "Perciformes",
     "family": "Cichlidae",
     "genus": "Congochromis",
+    "matchType": "EXACT"
+  },
+  "Nanochromis teugelsi": {
+    "canonicalName": "Nanochromis teugelsi",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Nanochromis",
     "matchType": "EXACT"
   },
   "Nanochromis transvestitus": {
@@ -21939,6 +23101,7 @@
     "genus": "Sciades",
     "matchType": "EXACT"
   },
+  "Neocaridina cao": null,
   "Neocaridina chung": null,
   "Neocaridina davidi": {
     "canonicalName": "Neocaridina davidi",
@@ -21955,7 +23118,9 @@
     "matchType": "EXACT"
   },
   "Neocaridina gracilirostris": null,
+  "Neocaridina ngo": null,
   "Neocaridina nhi": null,
+  "Neocaridina serrata": null,
   "Neocaridina trong": null,
   "Neocaridina xanh": null,
   "Neochela dadiburjori": {
@@ -22328,7 +23493,9 @@
   "Ngay sau": null,
   "Ngay trong": null,
   "Nghe nhi": null,
+  "Nghe tuy": null,
   "Nha ngh": null,
+  "Nickerie dist": null,
   "Nieuwe bijdrage": null,
   "Nieuwe tientallen": null,
   "Niger drainages": null,
@@ -22375,6 +23542,7 @@
   "Nitrat cao": null,
   "Nitrat kho": null,
   "Nitrat trong": null,
+  "Nitrit cao": null,
   "Nitrit sau": null,
   "Nitrospira moscoviensis": {
     "canonicalName": "Nitrospira moscoviensis",
@@ -22511,6 +23679,14 @@
     "matchType": "EXACT"
   },
   "Nothobranchius ngo": null,
+  "Nothobranchius patrizii": {
+    "canonicalName": "Nothobranchius patrizii",
+    "phylum": "Chordata",
+    "order": "Cyprinodontiformes",
+    "family": "Nothobranchiidae",
+    "genus": "Nothobranchius",
+    "matchType": "EXACT"
+  },
   "Nothobranchius rachovii": {
     "canonicalName": "Nothobranchius rachovii",
     "order": "Cyprinodontiformes",
@@ -22761,6 +23937,14 @@
     "order": "Cypriniformes",
     "family": "Cyprinidae",
     "genus": "Oliotius",
+    "matchType": "EXACT"
+  },
+  "Olivaichthys viedmensis": {
+    "canonicalName": "Olivaichthys viedmensis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Diplomystidae",
+    "genus": "Olivaichthys",
     "matchType": "EXACT"
   },
   "Olyra burmanica": {
@@ -23612,6 +24796,14 @@
     "genus": "Cyperus",
     "matchType": "EXACT"
   },
+  "Oxydoras amazonum": {
+    "canonicalName": "Centrodoras brachiatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Doradidae",
+    "genus": "Centrodoras",
+    "matchType": "EXACT"
+  },
   "Oxydoras niger": {
     "canonicalName": "Oxydoras niger",
     "order": "Siluriformes",
@@ -23649,12 +24841,21 @@
     "genus": "Oxygaster",
     "matchType": "EXACT"
   },
+  "Oxyloricaria barbata": null,
   "Oxyloricaria leightoni": {
     "canonicalName": "Sturisomatichthys leightoni",
     "order": "Siluriformes",
     "family": "Loricariidae",
     "genus": "Sturisomatichthys",
     "matchType": "EXACT"
+  },
+  "Oxyloricaria robustum": {
+    "canonicalName": "Sturisoma robustum",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Sturisoma",
+    "matchType": "FUZZY"
   },
   "Oxyura leucocephala": {
     "canonicalName": "Oxyura leucocephala",
@@ -23758,6 +24959,24 @@
     "matchType": "EXACT"
   },
   "Pahang states": null,
+  "Palaemonetes argentinus": {
+    "canonicalName": "Palaemon argentinus",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Palaemonidae",
+    "genus": "Palaemon",
+    "matchType": "EXACT"
+  },
+  "Palaemonetes kadiakensis": {
+    "canonicalName": "Palaemon kadiakensis",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Palaemonidae",
+    "genus": "Palaemon",
+    "matchType": "EXACT"
+  },
   "Palaemonetes paludosus": {
     "canonicalName": "Palaemon paludosus",
     "phylum": "Arthropoda",
@@ -23769,6 +24988,15 @@
   },
   "Palaemonetes sinensis": {
     "canonicalName": "Palaemon sinensis",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Palaemonidae",
+    "genus": "Palaemon",
+    "matchType": "EXACT"
+  },
+  "Palaemonetes varians": {
+    "canonicalName": "Palaemon varians",
     "phylum": "Arthropoda",
     "class": "Malacostraca",
     "order": "Decapoda",
@@ -23878,11 +25106,28 @@
     "matchType": "EXACT"
   },
   "Panchax takes": null,
+  "Pandaka pygmea": {
+    "canonicalName": "Pandaka pygmaea",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Gobiidae",
+    "genus": "Pandaka",
+    "matchType": "FUZZY"
+  },
   "Pandaka rouxi": {
     "canonicalName": "Pandaka rouxi",
     "order": "Perciformes",
     "family": "Gobiidae",
     "genus": "Pandaka",
+    "matchType": "EXACT"
+  },
+  "Pandalus platyceros": {
+    "canonicalName": "Pandalus platyceros",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Pandalidae",
+    "genus": "Pandalus",
     "matchType": "EXACT"
   },
   "Pandinoides cavimanus": {
@@ -24186,6 +25431,14 @@
   },
   "Pao suvattii": {
     "canonicalName": "Pao suvattii",
+    "order": "Tetraodontiformes",
+    "family": "Tetraodontidae",
+    "genus": "Pao",
+    "matchType": "EXACT"
+  },
+  "Pao turgidus": {
+    "canonicalName": "Pao turgidus",
+    "phylum": "Chordata",
     "order": "Tetraodontiformes",
     "family": "Tetraodontidae",
     "genus": "Pao",
@@ -24620,11 +25873,27 @@
     "genus": "Parasphaerichthys",
     "matchType": "FUZZY"
   },
+  "Parasturisoma maculata": {
+    "canonicalName": "Cteniloricaria maculata",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Cteniloricaria",
+    "matchType": "EXACT"
+  },
   "Parathelphusa pantherina": {
     "canonicalName": "Parathelphusa pantherina",
     "order": "Decapoda",
     "family": "Gecarcinucidae",
     "genus": "Parathelphusa",
+    "matchType": "EXACT"
+  },
+  "Paratheraps breidohri": {
+    "canonicalName": "Vieja breidohri",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Vieja",
     "matchType": "EXACT"
   },
   "Paratilapia polleni": {
@@ -24657,6 +25926,54 @@
     "genus": "Trachelyopterus",
     "matchType": "EXACT"
   },
+  "Parauchenoglanis altipinnis": {
+    "canonicalName": "Parauchenoglanis altipinnis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Parauchenoglanis",
+    "matchType": "EXACT"
+  },
+  "Parauchenoglanis balayi": {
+    "canonicalName": "Parauchenoglanis balayi",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Parauchenoglanis",
+    "matchType": "EXACT"
+  },
+  "Parauchenoglanis buettikoferi": {
+    "canonicalName": "Parauchenoglanis buettikoferi",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Parauchenoglanis",
+    "matchType": "EXACT"
+  },
+  "Parauchenoglanis longiceps": {
+    "canonicalName": "Parauchenoglanis longiceps",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Parauchenoglanis",
+    "matchType": "EXACT"
+  },
+  "Parauchenoglanis ngamensis": {
+    "canonicalName": "Parauchenoglanis ngamensis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Parauchenoglanis",
+    "matchType": "EXACT"
+  },
+  "Parauchenoglanis pantherinus": {
+    "canonicalName": "Parauchenoglanis pantherinus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Parauchenoglanis",
+    "matchType": "EXACT"
+  },
   "Parauchenoglanis punctatus": {
     "canonicalName": "Parauchenoglanis punctatus",
     "order": "Siluriformes",
@@ -24676,6 +25993,14 @@
     "order": "Cypriniformes",
     "family": "Cyprinidae",
     "genus": "Parazacco",
+    "matchType": "EXACT"
+  },
+  "Pardiglanis tarabinii": {
+    "canonicalName": "Pardiglanis tarabinii",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Pardiglanis",
     "matchType": "EXACT"
   },
   "Pareiodon microps": {
@@ -24763,6 +26088,14 @@
   },
   "Pareutropius debauwi": {
     "canonicalName": "Pareutropius debauwi",
+    "order": "Siluriformes",
+    "family": "Schilbeidae",
+    "genus": "Pareutropius",
+    "matchType": "EXACT"
+  },
+  "Pareutropius mandevillei": {
+    "canonicalName": "Pareutropius mandevillei",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Schilbeidae",
     "genus": "Pareutropius",
@@ -24949,6 +26282,14 @@
     "genus": "Parosphromenus",
     "matchType": "EXACT"
   },
+  "Parotocinclus bahiensis": {
+    "canonicalName": "Parotocinclus bahiensis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Parotocinclus",
+    "matchType": "EXACT"
+  },
   "Parotocinclus combines": null,
   "Parotocinclus described": null,
   "Parotocinclus eppleyi": {
@@ -25004,6 +26345,14 @@
   },
   "Peckoltia brevis": {
     "canonicalName": "Peckoltia brevis",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Peckoltia",
+    "matchType": "EXACT"
+  },
+  "Peckoltia capitulata": {
+    "canonicalName": "Peckoltia capitulata",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Loricariidae",
     "genus": "Peckoltia",
@@ -25082,6 +26431,15 @@
     "genus": "Catalaphyllia",
     "matchType": "EXACT"
   },
+  "Pediococcus acidilactici": {
+    "canonicalName": "Pediococcus acidilactici",
+    "phylum": "Firmicutes",
+    "class": "Bacilli",
+    "order": "Lactobacillales",
+    "family": "Lactobacillaceae",
+    "genus": "Pediococcus",
+    "matchType": "EXACT"
+  },
   "Pegu yomas": null,
   "Pellaea rotundifolia": {
     "canonicalName": "Pellaea rotundifolia",
@@ -25111,6 +26469,14 @@
     "order": "Perciformes",
     "family": "Cichlidae",
     "genus": "Pelmatochromis",
+    "matchType": "EXACT"
+  },
+  "Pelteobagrus crassilabris": {
+    "canonicalName": "Pseudobagrus crassilabris",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Bagridae",
+    "genus": "Pseudobagrus",
     "matchType": "EXACT"
   },
   "Pelteobagrus nitidus": {
@@ -25169,6 +26535,14 @@
     "genus": "Pelvicachromis",
     "matchType": "EXACT"
   },
+  "Pelvicachromis silviae": {
+    "canonicalName": "Pelvicachromis silviae",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Pelvicachromis",
+    "matchType": "EXACT"
+  },
   "Pelvicachromis subocellatus": {
     "canonicalName": "Pelvicachromis subocellatus",
     "order": "Perciformes",
@@ -25181,6 +26555,15 @@
     "order": "Perciformes",
     "family": "Cichlidae",
     "genus": "Pelvicachromis",
+    "matchType": "EXACT"
+  },
+  "Penaeus indicus": {
+    "canonicalName": "Penaeus indicus",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Penaeidae",
+    "genus": "Penaeus",
     "matchType": "EXACT"
   },
   "Penaeus vannamei": {
@@ -25536,6 +26919,8 @@
   "Pfeffer described": null,
   "Pha epoxy": null,
   "Pha hai": null,
+  "Pha kho": null,
+  "Pha nhi": null,
   "Pha thu": null,
   "Phalacronotus bleekeri": {
     "canonicalName": "Phalacronotus bleekeri",
@@ -25620,6 +27005,14 @@
   },
   "Phenacogrammus interruptus": {
     "canonicalName": "Phenacogrammus interruptus",
+    "order": "Characiformes",
+    "family": "Alestidae",
+    "genus": "Phenacogrammus",
+    "matchType": "EXACT"
+  },
+  "Phenacogrammus taeniatus": {
+    "canonicalName": "Phenacogrammus taeniatus",
+    "phylum": "Chordata",
     "order": "Characiformes",
     "family": "Alestidae",
     "genus": "Phenacogrammus",
@@ -25862,11 +27255,20 @@
     "genus": "Pimelodina",
     "matchType": "EXACT"
   },
+  "Pimelodus angelicus": null,
   "Pimelodus batasio": {
     "canonicalName": "Batasio batasio",
     "order": "Siluriformes",
     "family": "Bagridae",
     "genus": "Batasio",
+    "matchType": "EXACT"
+  },
+  "Pimelodus biscutatus": {
+    "canonicalName": "Auchenoglanis biscutatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Claroteidae",
+    "genus": "Auchenoglanis",
     "matchType": "EXACT"
   },
   "Pimelodus blochii": {
@@ -25888,6 +27290,14 @@
     "order": "Siluriformes",
     "family": "Sisoridae",
     "genus": "Gagata",
+    "matchType": "EXACT"
+  },
+  "Pimelodus chandramara": {
+    "canonicalName": "Chandramara chandramara",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Bagridae",
+    "genus": "Chandramara",
     "matchType": "EXACT"
   },
   "Pimelodus clade": null,
@@ -26046,6 +27456,7 @@
     "matchType": "EXACT"
   },
   "Plata drainages": null,
+  "Plata pha": null,
   "Platichthys flesus": {
     "canonicalName": "Platichthys flesus",
     "order": "Pleuronectiformes",
@@ -26098,6 +27509,14 @@
     "genus": "Xiphophorus",
     "matchType": "EXACT"
   },
+  "Platysilurus mucosus": {
+    "canonicalName": "Platysilurus mucosus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Pimelodidae",
+    "genus": "Platysilurus",
+    "matchType": "EXACT"
+  },
   "Platystacus cotylephorus": {
     "canonicalName": "Platystacus cotylephorus",
     "order": "Siluriformes",
@@ -26141,6 +27560,22 @@
     "matchType": "EXACT"
   },
   "Pleco bristlenose": null,
+  "Plecostomus angulicauda": {
+    "canonicalName": "Delturus angulicauda",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Delturus",
+    "matchType": "EXACT"
+  },
+  "Plecostomus borellii": {
+    "canonicalName": "Hypostomus borellii",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Hypostomus",
+    "matchType": "EXACT"
+  },
   "Plecostomus gymnorhynchus": {
     "canonicalName": "Hypostomus gymnorhynchus",
     "order": "Siluriformes",
@@ -26170,6 +27605,14 @@
     "matchType": "EXACT"
   },
   "Plecostomus microps": null,
+  "Plecostomus regani": {
+    "canonicalName": "Hypostomus regani",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Hypostomus",
+    "matchType": "EXACT"
+  },
   "Plecostomus wertheimeri": {
     "canonicalName": "Pogonopoma wertheimeri",
     "phylum": "Chordata",
@@ -26264,6 +27707,7 @@
     "genus": "Poecilia",
     "matchType": "EXACT"
   },
+  "Poecilia derives": null,
   "Poecilia formosa": {
     "canonicalName": "Poecilia formosa",
     "phylum": "Chordata",
@@ -26525,6 +27969,15 @@
     "genus": "Pomacea",
     "matchType": "EXACT"
   },
+  "Pomacea paludosa": {
+    "canonicalName": "Pomacea paludosa",
+    "phylum": "Mollusca",
+    "class": "Gastropoda",
+    "order": "Architaenioglossa",
+    "family": "Ampullariidae",
+    "genus": "Pomacea",
+    "matchType": "EXACT"
+  },
   "Pontchartrain drainages": null,
   "Pontederia cordata": {
     "canonicalName": "Pontederia cordata",
@@ -26617,6 +28070,14 @@
     "order": "Cypriniformes",
     "family": "Cyprinidae",
     "genus": "Poropuntius",
+    "matchType": "EXACT"
+  },
+  "Potamarius nelsoni": {
+    "canonicalName": "Potamarius nelsoni",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Ariidae",
+    "genus": "Potamarius",
     "matchType": "EXACT"
   },
   "Potamocypoda parapugil": {
@@ -27022,6 +28483,14 @@
     "genus": "Pseudancistrus",
     "matchType": "EXACT"
   },
+  "Pseudancistrus brevispinis": {
+    "canonicalName": "Guyanancistrus brevispinis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Guyanancistrus",
+    "matchType": "EXACT"
+  },
   "Pseudancistrus corantijniensis": {
     "canonicalName": "Pseudancistrus corantijniensis",
     "order": "Siluriformes",
@@ -27172,6 +28641,14 @@
     "genus": "Pseudeutropius",
     "matchType": "EXACT"
   },
+  "Pseudeutropius moolenburghae": {
+    "canonicalName": "Pseudeutropius moolenburghae",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Schilbeidae",
+    "genus": "Pseudeutropius",
+    "matchType": "EXACT"
+  },
   "Pseudexostoma brachysoma": {
     "canonicalName": "Pseudexostoma brachysoma",
     "phylum": "Chordata",
@@ -27216,6 +28693,22 @@
     "genus": "Pseudobagarius",
     "matchType": "EXACT"
   },
+  "Pseudobagrus albomarginatus": {
+    "canonicalName": "Pseudobagrus albomarginatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Bagridae",
+    "genus": "Pseudobagrus",
+    "matchType": "EXACT"
+  },
+  "Pseudobagrus crassilabris": {
+    "canonicalName": "Pseudobagrus crassilabris",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Bagridae",
+    "genus": "Pseudobagrus",
+    "matchType": "EXACT"
+  },
   "Pseudobagrus nitidus": {
     "canonicalName": "Tachysurus nitidus",
     "order": "Siluriformes",
@@ -27232,6 +28725,14 @@
   },
   "Pseudobagrus trilineatus": {
     "canonicalName": "Pseudobagrus trilineatus",
+    "order": "Siluriformes",
+    "family": "Bagridae",
+    "genus": "Pseudobagrus",
+    "matchType": "EXACT"
+  },
+  "Pseudobagrus truncatus": {
+    "canonicalName": "Pseudobagrus truncatus",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Bagridae",
     "genus": "Pseudobagrus",
@@ -27432,6 +28933,14 @@
     "genus": "Pseudolaguvia",
     "matchType": "EXACT"
   },
+  "Pseudolais pleurotaenia": {
+    "canonicalName": "Pseudolais pleurotaenia",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Pangasiidae",
+    "genus": "Pseudolais",
+    "matchType": "EXACT"
+  },
   "Pseudolithoxus dumus": {
     "canonicalName": "Pseudolithoxus dumus",
     "order": "Siluriformes",
@@ -27534,6 +29043,14 @@
     "genus": "Pseudomystus",
     "matchType": "EXACT"
   },
+  "Pseudomystus flavipinnis": {
+    "canonicalName": "Pseudomystus flavipinnis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Bagridae",
+    "genus": "Pseudomystus",
+    "matchType": "EXACT"
+  },
   "Pseudomystus funebris": {
     "canonicalName": "Pseudomystus funebris",
     "phylum": "Chordata",
@@ -27585,11 +29102,27 @@
     "genus": "Pseudomystus",
     "matchType": "EXACT"
   },
+  "Pseudomystus stenogrammus": {
+    "canonicalName": "Pseudomystus stenogrammus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Bagridae",
+    "genus": "Pseudomystus",
+    "matchType": "EXACT"
+  },
   "Pseudomystus stenomus": {
     "canonicalName": "Pseudomystus stenomus",
     "order": "Siluriformes",
     "family": "Bagridae",
     "genus": "Pseudomystus",
+    "matchType": "EXACT"
+  },
+  "Pseudopimelodus apurensis": {
+    "canonicalName": "Cephalosilurus apurensis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Pseudopimelodidae",
+    "genus": "Cephalosilurus",
     "matchType": "EXACT"
   },
   "Pseudopimelodus bufonius": {
@@ -27853,6 +29386,7 @@
     "genus": "Psilorhynchus",
     "matchType": "EXACT"
   },
+  "Psuedograstromyzon myersi": null,
   "Pterapogon kauderni": {
     "canonicalName": "Pterapogon kauderni",
     "order": "Perciformes",
@@ -27976,6 +29510,14 @@
   },
   "Pterygoplichthys pardalis": {
     "canonicalName": "Pterygoplichthys pardalis",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Pterygoplichthys",
+    "matchType": "EXACT"
+  },
+  "Pterygoplichthys parnaibae": {
+    "canonicalName": "Pterygoplichthys parnaibae",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Loricariidae",
     "genus": "Pterygoplichthys",
@@ -28561,6 +30103,8 @@
     "genus": "Pyxicephalus",
     "matchType": "EXACT"
   },
+  "Quanh chuy": null,
+  "Quanh trung": null,
   "Quen thu": null,
   "Quy chu": null,
   "Rachovii originates": null,
@@ -29098,6 +30642,14 @@
     "genus": "Rhadinocentrus",
     "matchType": "EXACT"
   },
+  "Rhadinoloricaria bahuaja": {
+    "canonicalName": "Rhadinoloricaria bahuaja",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Rhadinoloricaria",
+    "matchType": "EXACT"
+  },
   "Rhadinoloricaria macromystax": {
     "canonicalName": "Rhadinoloricaria macromystax",
     "order": "Siluriformes",
@@ -29124,6 +30676,14 @@
     "order": "Siluriformes",
     "family": "Heptapteridae",
     "genus": "Rhamdia",
+    "matchType": "EXACT"
+  },
+  "Rhamdioglanis transfasciatus": {
+    "canonicalName": "Rhamdioglanis transfasciatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Heptapteridae",
+    "genus": "Rhamdioglanis",
     "matchType": "EXACT"
   },
   "Rhamphichthys rostratus": {
@@ -29154,12 +30714,28 @@
     "genus": "Rhinecanthus",
     "matchType": "EXACT"
   },
+  "Rhinelepis aspera": {
+    "canonicalName": "Rhinelepis aspera",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Rhinelepis",
+    "matchType": "EXACT"
+  },
   "Rhinelepis parahybae": {
     "canonicalName": "Pogonopoma parahybae",
     "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Loricariidae",
     "genus": "Pogonopoma",
+    "matchType": "EXACT"
+  },
+  "Rhinelepis strigosa": {
+    "canonicalName": "Rhinelepis strigosa",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Rhinelepis",
     "matchType": "EXACT"
   },
   "Rhinichthys cataractae": {
@@ -29174,6 +30750,14 @@
     "order": "Cypriniformes",
     "family": "Cyprinidae",
     "genus": "Rhinichthys",
+    "matchType": "EXACT"
+  },
+  "Rhinodoras amazonum": {
+    "canonicalName": "Centrodoras brachiatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Doradidae",
+    "genus": "Centrodoras",
     "matchType": "EXACT"
   },
   "Rhinodoras boehlkei": {
@@ -29395,6 +30979,7 @@
     "matchType": "EXACT"
   },
   "Rhopalurus junceus": null,
+  "Rhyacoglanis pulcher": null,
   "Rhynchocinetes durbanensis": {
     "canonicalName": "Rhynchocinetes durbanensis",
     "phylum": "Arthropoda",
@@ -29474,6 +31059,14 @@
     "genus": "Rineloricaria",
     "matchType": "EXACT"
   },
+  "Rineloricaria catamarcensis": {
+    "canonicalName": "Rineloricaria catamarcensis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Rineloricaria",
+    "matchType": "EXACT"
+  },
   "Rineloricaria daraha": {
     "canonicalName": "Rineloricaria daraha",
     "order": "Siluriformes",
@@ -29532,6 +31125,14 @@
   },
   "Rineloricaria platyura": {
     "canonicalName": "Rineloricaria platyura",
+    "order": "Siluriformes",
+    "family": "Loricariidae",
+    "genus": "Rineloricaria",
+    "matchType": "EXACT"
+  },
+  "Rineloricaria stewarti": {
+    "canonicalName": "Rineloricaria stewarti",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Loricariidae",
     "genus": "Rineloricaria",
@@ -29649,7 +31250,14 @@
   },
   "Rottweiler trong": null,
   "Rubricatochromis bimaculatus": null,
+  "Rubricatochromis cerasogaster": null,
+  "Rubricatochromis cristatus": null,
+  "Rubricatochromis exsul": null,
   "Rubricatochromis guttatus": null,
+  "Rubricatochromis letourneuxi": null,
+  "Rubricatochromis lifalili": null,
+  "Rubricatochromis paynei": null,
+  "Rubricatochromis stellifer": null,
   "Rudbeckia hirta": {
     "canonicalName": "Rudbeckia hirta",
     "order": "Asterales",
@@ -29679,6 +31287,7 @@
   "Sakarya toothcarp": null,
   "Salda has": null,
   "Salda toothcarp": null,
+  "Sali drainages": null,
   "Salminus brasiliensis": {
     "canonicalName": "Salminus brasiliensis",
     "order": "Characiformes",
@@ -29876,6 +31485,14 @@
   },
   "Schaumnest und": null,
   "Schaumnestbau der": null,
+  "Schilbe mandibularis": {
+    "canonicalName": "Schilbe mandibularis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Schilbeidae",
+    "genus": "Schilbe",
+    "matchType": "EXACT"
+  },
   "Schilbe marmoratus": {
     "canonicalName": "Schilbe marmoratus",
     "order": "Siluriformes",
@@ -30181,6 +31798,14 @@
   },
   "Schistura robertsi": {
     "canonicalName": "Schistura robertsi",
+    "order": "Cypriniformes",
+    "family": "Nemacheilidae",
+    "genus": "Schistura",
+    "matchType": "EXACT"
+  },
+  "Schistura savona": {
+    "canonicalName": "Schistura savona",
+    "phylum": "Chordata",
     "order": "Cypriniformes",
     "family": "Nemacheilidae",
     "genus": "Schistura",
@@ -30778,6 +32403,15 @@
   "Shistura savona": null,
   "Shistura scaturigina": null,
   "Siamopaludina martensi": null,
+  "Sicyonia ingentis": {
+    "canonicalName": "Sicyonia ingentis",
+    "phylum": "Arthropoda",
+    "class": "Malacostraca",
+    "order": "Decapoda",
+    "family": "Sicyoniidae",
+    "genus": "Sicyonia",
+    "matchType": "EXACT"
+  },
   "Sicyopterus fasciatus": {
     "canonicalName": "Sicyopterus fasciatus",
     "order": "Perciformes",
@@ -30807,6 +32441,14 @@
     "matchType": "EXACT"
   },
   "Sicyopterus punctatus": null,
+  "Sicyopus auxilimentus": {
+    "canonicalName": "Sicyopus auxilimentus",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Gobiidae",
+    "genus": "Sicyopus",
+    "matchType": "EXACT"
+  },
   "Sicyopus cebuensis": {
     "canonicalName": "Sicyopus cebuensis",
     "order": "Perciformes",
@@ -30831,6 +32473,14 @@
   "Sicyopus has": null,
   "Sicyopus jonklaasi": {
     "canonicalName": "Sicyopus jonklaasi",
+    "order": "Perciformes",
+    "family": "Gobiidae",
+    "genus": "Sicyopus",
+    "matchType": "EXACT"
+  },
+  "Sicyopus rubicundus": {
+    "canonicalName": "Sicyopus rubicundus",
+    "phylum": "Chordata",
     "order": "Perciformes",
     "family": "Gobiidae",
     "genus": "Sicyopus",
@@ -30871,6 +32521,15 @@
     "order": "Siluriformes",
     "family": "Schilbeidae",
     "genus": "Silonia",
+    "matchType": "EXACT"
+  },
+  "Silurana tropicalis": {
+    "canonicalName": "Xenopus tropicalis",
+    "phylum": "Chordata",
+    "class": "Amphibia",
+    "order": "Anura",
+    "family": "Pipidae",
+    "genus": "Xenopus",
     "matchType": "EXACT"
   },
   "Silurichthys hasseltii": {
@@ -31106,6 +32765,14 @@
     "matchType": "EXACT"
   },
   "Spezies mit": null,
+  "Sphaeramia nematoptera": {
+    "canonicalName": "Sphaeramia nematoptera",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Apogonidae",
+    "genus": "Sphaeramia",
+    "matchType": "EXACT"
+  },
   "Sphaerichthys acrostoma": {
     "canonicalName": "Sphaerichthys acrostoma",
     "order": "Perciformes",
@@ -31387,6 +33054,7 @@
     "genus": "Stiphodon",
     "matchType": "EXACT"
   },
+  "Stiphodon chuy": null,
   "Stiphodon elegans": {
     "canonicalName": "Stiphodon elegans",
     "phylum": "Chordata",
@@ -31422,6 +33090,14 @@
     "family": "Gobiidae",
     "genus": "Stiphodon",
     "matchType": "EXACT"
+  },
+  "Stiphodon percneopterygionus": {
+    "canonicalName": "Stiphodon percnopterygionus",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Gobiidae",
+    "genus": "Stiphodon",
+    "matchType": "FUZZY"
   },
   "Stiphodon percnopterygionus": {
     "canonicalName": "Stiphodon percnopterygionus",
@@ -31473,6 +33149,7 @@
     "genus": "Stomatepia",
     "matchType": "EXACT"
   },
+  "Strain argentina": null,
   "Striuntius lateristriga": {
     "canonicalName": "Barbodes lateristriga",
     "order": "Cypriniformes",
@@ -31571,6 +33248,9 @@
     "genus": "Halopteris",
     "matchType": "EXACT"
   },
+  "Sulawesi atyid": null,
+  "Sulawesi freshwater": null,
+  "Sulawezi garnalen": null,
   "Sundadanio axelrodi": {
     "canonicalName": "Sundadanio axelrodi",
     "order": "Cypriniformes",
@@ -31621,6 +33301,7 @@
   "Suriname has": null,
   "Suriname kho": null,
   "Suy dinh": null,
+  "Suy ngh": null,
   "Symmeria paniculata": {
     "canonicalName": "Symmeria paniculata",
     "order": "Caryophyllales",
@@ -31729,6 +33410,14 @@
     "genus": "Synodontis",
     "matchType": "EXACT"
   },
+  "Synodontis albolineata": {
+    "canonicalName": "Synodontis albolineatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "FUZZY"
+  },
   "Synodontis albolineatus": {
     "canonicalName": "Synodontis albolineatus",
     "order": "Siluriformes",
@@ -31738,6 +33427,14 @@
   },
   "Synodontis angelicus": {
     "canonicalName": "Synodontis angelicus",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
+  "Synodontis annectens": {
+    "canonicalName": "Synodontis annectens",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Mochokidae",
     "genus": "Synodontis",
@@ -31786,6 +33483,14 @@
     "genus": "Synodontis",
     "matchType": "EXACT"
   },
+  "Synodontis centralis": {
+    "canonicalName": "Synodontis centralis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
   "Synodontis clarias": {
     "canonicalName": "Synodontis clarias",
     "order": "Siluriformes",
@@ -31795,6 +33500,14 @@
   },
   "Synodontis contractus": {
     "canonicalName": "Synodontis contractus",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
+  "Synodontis cuangoanus": {
+    "canonicalName": "Synodontis cuangoanus",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Mochokidae",
     "genus": "Synodontis",
@@ -31814,8 +33527,24 @@
     "genus": "Synodontis",
     "matchType": "EXACT"
   },
+  "Synodontis depauwi": {
+    "canonicalName": "Synodontis depauwi",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
   "Synodontis dhonti": {
     "canonicalName": "Synodontis dhonti",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
+  "Synodontis dorsomaculatus": {
+    "canonicalName": "Synodontis dorsomaculatus",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Mochokidae",
     "genus": "Synodontis",
@@ -31849,6 +33578,22 @@
     "genus": "Synodontis",
     "matchType": "EXACT"
   },
+  "Synodontis fuelleborni": {
+    "canonicalName": "Synodontis fuelleborni",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
+  "Synodontis geledensis": {
+    "canonicalName": "Synodontis geledensis",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
   "Synodontis granulosus": {
     "canonicalName": "Synodontis granulosus",
     "order": "Siluriformes",
@@ -31858,6 +33603,22 @@
   },
   "Synodontis greshoffi": {
     "canonicalName": "Synodontis greshoffi",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
+  "Synodontis guttatus": {
+    "canonicalName": "Synodontis guttatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
+  "Synodontis iturii": {
+    "canonicalName": "Synodontis iturii",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Mochokidae",
     "genus": "Synodontis",
@@ -31874,6 +33635,54 @@
   },
   "Synodontis lucipinnis": {
     "canonicalName": "Synodontis lucipinnis",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
+  "Synodontis lufirae": {
+    "canonicalName": "Synodontis lufirae",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
+  "Synodontis macrophthalmus": {
+    "canonicalName": "Synodontis macrophthalmus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
+  "Synodontis macrostigma": {
+    "canonicalName": "Synodontis macrostigma",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
+  "Synodontis marmorata": {
+    "canonicalName": "Synodontis marmoratus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "FUZZY"
+  },
+  "Synodontis marmoratus": {
+    "canonicalName": "Synodontis marmoratus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
+  "Synodontis matthesi": {
+    "canonicalName": "Synodontis matthesi",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Mochokidae",
     "genus": "Synodontis",
@@ -32033,8 +33842,32 @@
     "genus": "Synodontis",
     "matchType": "EXACT"
   },
+  "Synodontis velifer": {
+    "canonicalName": "Synodontis velifer",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
+  "Synodontis voltae": {
+    "canonicalName": "Synodontis voltae",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
   "Synodontis waterloti": {
     "canonicalName": "Synodontis waterloti",
+    "order": "Siluriformes",
+    "family": "Mochokidae",
+    "genus": "Synodontis",
+    "matchType": "EXACT"
+  },
+  "Synodontis zambezensis": {
+    "canonicalName": "Synodontis zambezensis",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Mochokidae",
     "genus": "Synodontis",
@@ -32098,8 +33931,17 @@
     "genus": "Barbodes",
     "matchType": "EXACT"
   },
+  "Tachysurus albomarginatus": null,
   "Tachysurus argentivittatus": {
     "canonicalName": "Tachysurus argentivittatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Bagridae",
+    "genus": "Tachysurus",
+    "matchType": "EXACT"
+  },
+  "Tachysurus crassilabris": {
+    "canonicalName": "Tachysurus crassilabris",
     "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Bagridae",
@@ -32163,6 +34005,14 @@
     "order": "Siluriformes",
     "family": "Bagridae",
     "genus": "Tachysurus",
+    "matchType": "EXACT"
+  },
+  "Tachysurus truncatus": {
+    "canonicalName": "Cryptarius truncatus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Ariidae",
+    "genus": "Cryptarius",
     "matchType": "EXACT"
   },
   "Tachysurus venosus": {
@@ -32277,6 +34127,14 @@
   },
   "Tatia aulopygia": {
     "canonicalName": "Tatia aulopygia",
+    "order": "Siluriformes",
+    "family": "Auchenipteridae",
+    "genus": "Tatia",
+    "matchType": "EXACT"
+  },
+  "Tatia carolae": {
+    "canonicalName": "Tatia carolae",
+    "phylum": "Chordata",
     "order": "Siluriformes",
     "family": "Auchenipteridae",
     "genus": "Tatia",
@@ -32555,6 +34413,15 @@
   "Thailand houses": null,
   "Thailand including": null,
   "Thailand using": null,
+  "Thalassomyces marsupii": {
+    "canonicalName": "Thalassomyces marsupi",
+    "phylum": "Ciliophora",
+    "class": "Oligohymenophorea",
+    "order": "Peritrichida",
+    "family": "Ellobiophryidae",
+    "genus": "Thalassomyces",
+    "matchType": "FUZZY"
+  },
   "Thalassophryne amazonica": {
     "canonicalName": "Thalassophryne amazonica",
     "order": "Batrachoidiformes",
@@ -32949,6 +34816,7 @@
     "genus": "Tramitichromis",
     "matchType": "EXACT"
   },
+  "Tranh dinh": null,
   "Trapa natans": {
     "canonicalName": "Trapa natans",
     "phylum": "Tracheophyta",
@@ -32993,6 +34861,7 @@
     "genus": "Trichodactylus",
     "matchType": "EXACT"
   },
+  "Trichogaster bejeus": null,
   "Trichogaster chuna": {
     "canonicalName": "Trichogaster chuna",
     "order": "Perciformes",
@@ -33001,12 +34870,21 @@
     "matchType": "EXACT"
   },
   "Trichogaster fasciata": null,
+  "Trichogaster fasciatus": null,
   "Trichogaster labiosa": {
     "canonicalName": "Trichogaster labiosa",
     "order": "Perciformes",
     "family": "Osphronemidae",
     "genus": "Trichogaster",
     "matchType": "EXACT"
+  },
+  "Trichogaster lalia": {
+    "canonicalName": "Trichogaster lalius",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Osphronemidae",
+    "genus": "Trichogaster",
+    "matchType": "FUZZY"
   },
   "Trichogaster lalius": {
     "canonicalName": "Trichogaster lalius",
@@ -33064,6 +34942,14 @@
     "genus": "Trichomycterus",
     "matchType": "EXACT"
   },
+  "Trichomycterus amazonicus": {
+    "canonicalName": "Ituglanis amazonicus",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Trichomycteridae",
+    "genus": "Ituglanis",
+    "matchType": "EXACT"
+  },
   "Trichomycterus auroguttatus": {
     "canonicalName": "Trichomycterus auroguttatus",
     "order": "Siluriformes",
@@ -33106,6 +34992,14 @@
     "genus": "Trichomycterus",
     "matchType": "EXACT"
   },
+  "Trichomycterus mondolfi": {
+    "canonicalName": "Trichomycterus mondolfi",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Trichomycteridae",
+    "genus": "Trichomycterus",
+    "matchType": "EXACT"
+  },
   "Trichomycterus spegazzinii": {
     "canonicalName": "Trichomycterus spegazzinii",
     "order": "Siluriformes",
@@ -33118,6 +35012,14 @@
     "order": "Siluriformes",
     "family": "Trichomycteridae",
     "genus": "Trichomycterus",
+    "matchType": "EXACT"
+  },
+  "Trichopodus bejeus": {
+    "canonicalName": "Trichogaster fasciata",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Osphronemidae",
+    "genus": "Trichogaster",
     "matchType": "EXACT"
   },
   "Trichopodus gouramy": null,
@@ -33272,11 +35174,28 @@
     "genus": "Triportheus",
     "matchType": "EXACT"
   },
+  "Triportheus rotundatus": {
+    "canonicalName": "Triportheus rotundatus",
+    "phylum": "Chordata",
+    "order": "Characiformes",
+    "family": "Triportheidae",
+    "genus": "Triportheus",
+    "matchType": "EXACT"
+  },
   "Triportheus trifurcatus": {
     "canonicalName": "Triportheus trifurcatus",
     "order": "Characiformes",
     "family": "Triportheidae",
     "genus": "Triportheus",
+    "matchType": "EXACT"
+  },
+  "Trithuria lanterna": {
+    "canonicalName": "Trithuria lanterna",
+    "phylum": "Tracheophyta",
+    "class": "Magnoliopsida",
+    "order": "Nymphaeales",
+    "family": "Hydatellaceae",
+    "genus": "Trithuria",
     "matchType": "EXACT"
   },
   "Trochilocharax ornatus": {
@@ -33307,6 +35226,7 @@
   "Trong paludarium": null,
   "Trong tanin": null,
   "Trong thi": null,
+  "Trong truy": null,
   "Tropheops macrophthalmus": {
     "canonicalName": "Tropheops macrophthalmus",
     "order": "Perciformes",
@@ -33374,6 +35294,14 @@
     "order": "Perciformes",
     "family": "Cichlidae",
     "genus": "Tylochromis",
+    "matchType": "EXACT"
+  },
+  "Tylomelania towutensis": {
+    "canonicalName": "Tylomelania towutensis",
+    "phylum": "Mollusca",
+    "class": "Gastropoda",
+    "family": "Pachychilidae",
+    "genus": "Tylomelania",
     "matchType": "EXACT"
   },
   "Tympanopleura atronasus": {
@@ -33453,7 +35381,16 @@
   "Ucayali located": null,
   "Ueber eine": null,
   "Ueber zwei": null,
+  "Uegitglanis zammaranoi": {
+    "canonicalName": "Uegitglanis zammaranoi",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Clariidae",
+    "genus": "Uegitglanis",
+    "matchType": "EXACT"
+  },
   "Uittreksel uit": null,
+  "Ultrastructural features": null,
   "Umbra pygmaea": {
     "canonicalName": "Umbra pygmaea",
     "order": "Esociformes",
@@ -33647,6 +35584,14 @@
     "genus": "Vieja",
     "matchType": "EXACT"
   },
+  "Vieja breidohri": {
+    "canonicalName": "Vieja breidohri",
+    "phylum": "Chordata",
+    "order": "Perciformes",
+    "family": "Cichlidae",
+    "genus": "Vieja",
+    "matchType": "EXACT"
+  },
   "Vieja chung": null,
   "Vieja duy": null,
   "Vieja fenestrata": {
@@ -33760,6 +35705,7 @@
   },
   "Vogt described": null,
   "Volz owed": null,
+  "Waianapanapa caves": null,
   "Wallaceochromis humilis": {
     "canonicalName": "Pelvicachromis humilis",
     "order": "Perciformes",
@@ -33816,6 +35762,7 @@
   "Walstad khuy": null,
   "Wanam has": null,
   "Wanam rainbowfish": null,
+  "Wertheimeria honours": null,
   "Wertheimeria maculata": {
     "canonicalName": "Wertheimeria maculata",
     "order": "Siluriformes",
@@ -33892,6 +35839,14 @@
     "order": "Perciformes",
     "family": "Cichlidae",
     "genus": "Xenotilapia",
+    "matchType": "EXACT"
+  },
+  "Xenotoca doadrioi": {
+    "canonicalName": "Xenotoca doadrioi",
+    "phylum": "Chordata",
+    "order": "Cyprinodontiformes",
+    "family": "Goodeidae",
+    "genus": "Xenotoca",
     "matchType": "EXACT"
   },
   "Xenotoca eiseni": {

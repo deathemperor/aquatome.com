@@ -1,6 +1,6 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { HTMLElement, parse, TextNode } from 'node-html-parser'
+import { HTMLElement, type Node, parse, TextNode } from 'node-html-parser'
 import { headingRoles, imperialLeft, LANGS, ownNumber, WRITTEN_LANGS, type DataCardField, type Lang, type WrittenLang } from '@aq/schema'
 import { tidyName } from './alt-names'
 import { showsLNumber, withLNumber } from './l-numbers'
@@ -11,6 +11,7 @@ import { dropEmptyBlocks, fishThaiLai, tidyHeadings, tidyHtml, unescapePlain, un
 import { LANG_NAME, pageUrl, type Page, type PageKind } from './pages'
 import { FISH_NAMES, renamings, SWAPPED } from './names'
 import { PHRASES, phraseSlips } from './phrases'
+import { adultCm, cutTankLine, shortTanks } from './tank-fit'
 import { unfitCommons } from './photos'
 
 /**
@@ -46,19 +47,66 @@ const REFS_HEADING = /^(tài liệu tham khảo|tham khảo|nguồn tham khảo|
  * a reference list (under a "Tài liệu tham khảo" heading, or a list whose items carry years), written in the papers' own
  * language.
  */
-export function blocks(html: string): { tag: string; text: string; refs: boolean }[] {
+export function blocks(html: string, { includeLooseText = false, tableRows = false } = {}): { tag: string; text: string; refs: boolean }[] {
   const root = parse(html)
   const refLists = root.querySelectorAll('ul, ol').filter(l => l.querySelectorAll('li').filter(li => YEAR.test(li.text)).length >= 2)
-  const inside = (el: HTMLElement, l: HTMLElement) => { for (let n: HTMLElement | null = el; n; n = n.parentNode) if (n === l) return true; return false }
+  const inside = (el: Node, l: HTMLElement) => { for (let n: Node | null = el; n; n = n.parentNode) if (n === l) return true; return false }
   let underRefs = false
-  return root.querySelectorAll('h3, p, li, td, th')
-    .filter(el => !el.querySelector('h3, p, li, td, th, ul, ol'))
-    .map(el => {
-      const t = el.text.replace(/\s+/g, ' ').trim()
-      if (el.rawTagName === 'h3') underRefs = REFS_HEADING.test(t)
-      return { tag: el.rawTagName, text: t, refs: underRefs || refLists.some(l => inside(el, l)) }
-    })
-    .filter(b => b.text)
+  const elements = root.querySelectorAll(tableRows ? 'h3, p, li, tr' : 'h3, p, li, td, th')
+    .filter(el => el.rawTagName === 'tr' ||
+      ((!tableRows || !el.closest('tr')) && !el.querySelector('h3, p, li, td, th, ul, ol')))
+  const parts: { node: Node; tag: string; text: string }[] = []
+  const cellText = (cell: HTMLElement) => {
+    if (!cell.querySelector('table')) return cell.text
+    const outer = parse(cell.innerHTML)
+    outer.querySelectorAll('table').forEach(table => table.remove())
+    return outer.text
+  }
+  const addElement = (node: HTMLElement) => {
+    const tag = node.rawTagName
+    const text = tag === 'tr'
+      ? node.querySelectorAll('td, th').filter(cell => cell.closest('tr') === node)
+        .map(cell => cellText(cell).replace(/\s+/g, ' ').trim()).join(' | ')
+      : node.text
+    parts.push({ node, tag, text })
+  }
+  if (includeLooseText) {
+    const marked = new Set(elements)
+    let first: TextNode | undefined, text = ''
+    const flush = () => {
+      if (first) parts.push({ node: first, tag: '', text })
+      first = undefined
+      text = ''
+    }
+    const read = (node: Node) => {
+      if (node instanceof TextNode) {
+        first ??= node
+        text += node.text
+      } else if (node instanceof HTMLElement && !/^(script|style|template|noscript)$/i.test(node.rawTagName)) {
+        if (marked.has(node)) {
+          flush()
+          addElement(node)
+          // The outer row excludes nested tables. Check their captions and rows separately.
+          if (node.rawTagName === 'tr') node.querySelectorAll('caption, tr').forEach(addElement)
+          return
+        }
+        // Inline markup does not divide words or numbers. Block boundaries still separate their text.
+        const boundary = /^(h[1-6]|p|div|ul|ol|li|dl|dt|dd|br|hr|table|tr|td|th|caption|address|article|aside|blockquote|details|figure|figcaption|footer|header|main|nav|pre|section|summary)$/i.test(node.rawTagName)
+        if (boundary) flush()
+        node.childNodes.forEach(read)
+        if (boundary) flush()
+      }
+    }
+    read(root)
+    flush()
+  } else {
+    elements.forEach(addElement)
+  }
+  return parts.map(({ node, tag, text }) => {
+    const t = text.replace(/\s+/g, ' ').trim()
+    if (tag === 'h3') underRefs = REFS_HEADING.test(t)
+    return { tag, text: t, refs: underRefs || refLists.some(l => inside(node, l)) }
+  }).filter(b => b.text)
 }
 /** A field's text, one block a line. */
 const lines = (html: string) => blocks(html).map(b => b.text).join('\n')
@@ -838,6 +886,45 @@ export function unwellOff(p: Pick<Page, 'kind' | 'captions' | 'album' | 'own' | 
   const kept = picked || shown.some(u => !bad.has(u)) ? undefined : unwell.find(x => x.url === shown.find(u => bad.has(u)))
   return { off: unwell.filter(x => x !== kept && x !== picked), ...(kept ? { kept } : {}), ...(picked ? { picked } : {}) }
 }
+/**
+ * Water set out for mosquitoes to lay in, as fish food: mosquitoes or their larvae, a container and outdoors in two
+ * sentences running (Thai, which ends no sentence with a mark: in one paragraph), or waiting for mosquitoes to come. Words
+ * side by side, not what they say: a line on fish eating the larvae in an outdoor tub is found too.
+ */
+const MOSQUITO: Record<WrittenLang, { larvae: RegExp; container: RegExp; outside: RegExp; wait: RegExp }> = {
+  vi: { larvae: /lo?ăng quăng|bọ gậy|muỗi/iu, container: /(?<!\p{L})(?:xô|chậu|thùng|thau|lu)(?!\p{L})/iu, outside: /ngoài (?:trời|sân|vườn)/iu, wait: /chờ (?:cho )?muỗi/iu },
+  id: { larvae: /jentik|nyamuk/iu, container: /(?<!\p{L})(?:ember|baskom|bak|tong|wadah)(?!\p{L})/iu, outside: /(?:di|ke) luar|halaman/iu, wait: /(?:tunggu|menunggu)(?: sampai)? nyamuk/iu },
+  ms: { larvae: /jentik|nyamuk/iu, container: /(?<!\p{L})(?:baldi|besen|tong|bekas)(?!\p{L})/iu, outside: /(?:di|ke) luar|halaman/iu, wait: /(?:tunggu|menunggu)(?: sehingga)? nyamuk/iu },
+  th: { larvae: /ลูกน้ำ|ยุง/u, container: /ถัง|กะละมัง|อ่าง/u, outside: /กลางแจ้ง|นอกบ้าน|ข้างนอก/u, wait: /รอ(?:ให้)?ยุง/u },
+}
+export function mosquitoWater(text: string, lang: WrittenLang): string[] {
+  const { larvae, container, outside, wait } = MOSQUITO[lang]
+  return !larvae.test(text) ? [] : text.split('\n').flatMap(line => {
+    const said = line.split(/(?<=[.!?])\s+/u)
+    const i = said.findIndex((x, n) => { const two = `${said[n - 1] ?? ''} ${x}`; return wait.test(x) || [larvae, container, outside].every(r => r.test(two)) })
+    return i < 0 ? [] : [said.slice(Math.max(0, i - 1), i + 1).join(' ')]
+  })
+}
+
+/**
+ * A water's salinity in percent, several times the sea's (about 3.5%): the source typed "%" where it means "‰", so what
+ * lives in it would die ("độ mặn 34,0–35,0%"). Salinity, then a figure of 5% or more in the same sentence, unless it's a
+ * share of seawater, a change (of the salinity or the water), or the sentence gives the sea's own percentage.
+ */
+const SALINITY_IN: Record<WrittenLang, RegExp> = {
+  vi: /độ mặn|nước lợ(?=\s*\()/iu, id: /salinitas|air payau(?=\s*\()/iu, ms: /kemasinan|saliniti|air payau(?=\s*\()/iu, th: /ความเค็ม|น้ำกร่อย(?=\s*\()/u,
+}
+const SALT_CHANGE = /thay|đổi|giảm|hạ|tăng|ganti|turun|naik|tukar|kurang|เปลี่ยน|ลด|เพิ่ม/iu
+export function salinityPercent(text: string, lang: WrittenLang): string[] {
+  return text.split(/\n|(?<=[.!?])\s+/u).filter(x => {
+    const at = x.search(SALINITY_IN[lang])
+    if (at < 0 || /3[.,]5\s*%/.test(x)) return false
+    const m = /^([^%]*?)(\d+(?:[.,]\d+)?)\s*%(?!\s*(?:độ mặn|của|nước|dari|daripada|air laut|ของ|น้ำ))/iu.exec(x.slice(at))
+    const n = m ? Number(m[2]!.replace(',', '.')) : 0
+    return !!m && n >= 5 && n < 100 && m[1]!.length <= 60 && !SALT_CHANGE.test(m[1]!)
+  })
+}
+
 /** An ad video's title as a photo's caption ("video of: African Chop"): its poster, taken from an ad player in a source's article. */
 export const isAdPoster = (caption: string) => /^video of:/i.test(caption.trim())
 
@@ -892,7 +979,7 @@ export const RATCHETED: Readonly<Record<string, readonly PageKind[]>> = {
   name: NAMED_KINDS,
   wording: SWEPT_KINDS,
   caption: ['species', 'plants'], unwell: ['species', 'breeds'], card: ['species', 'breeds'], imperial: METRIC_KINDS as readonly PageKind[],
-  'sf-count': ['species'], 'l-number': ['species'],
+  'sf-count': ['species'], 'tank-line': ['species'], 'l-number': ['species'],
 }
 /** The findings the real-content test holds at zero. */
 export const ratcheted = (findings: Finding[]) => findings.filter(f => RATCHETED[f.rule]?.includes(f.page.kind))
@@ -1020,6 +1107,16 @@ export const RULES: Rule[] = [
     check: p => (p.kind !== 'species' || showsLNumber(p.title, p.family, p.lNumber) ? [] : [`"${p.title}" → "${withLNumber(p.title, p.family, p.lNumber)}"`]),
   },
   {
+    id: 'mosquito-water', title: 'Water that may be set out for mosquitoes to breed in',
+    about: 'Mosquitoes or their larvae, a container and outdoors said together: a page never tells a reader to set out water for mosquitoes to lay in, as live food (they carry dengue where our readers live; the chief of staff, 2026-11-20). Four guides did until 2026-12-18. Listed, for a person to read: a line on fish that eat the larvae in an outdoor tub is found too, and is fine.',
+    check: p => [...prose(p).map(f => lines(f.html)), ...p.lines.map(l => l.text)].flatMap(t => mosquitoWater(t, p.lang)).map(s => `"${clip(s, 120)}"`),
+  },
+  {
+    id: 'salinity-percent', title: 'A salinity in percent that can only be per mille',
+    about: 'A water\'s salinity given as 5% or more, when the sea is about 3.5%: the source typed "%" for "‰", and a reader who mixes it kills what lives in it. Three open pages and two held ones said so on 2026-12-18. Listed, for a person to read against the source: the figure comes out or takes the source\'s own right unit.',
+    check: p => [...prose(p).map(f => lines(f.html)), ...p.lines.map(l => l.text)].flatMap(t => salinityPercent(t, p.lang)).map(s => `"${clip(s, 120)}"`),
+  },
+  {
     id: 'phrasing', title: 'Words hobbyists rarely write',
     about: 'Words and turns the engine writes far more often than the language\'s hobbyists do, each with what they write instead (packages/engine/src/phrases.ts; docs/review/phrases.md has the counts). The writers\' prompts carry the list, and the style rewrite takes the pages that have them up a batch a cycle. Counted, never held: only a model can mend one in its sentence.',
     tally: true,
@@ -1091,6 +1188,22 @@ export const RULES: Rule[] = [
       const score = p.card.find(c => c.field === 'difficulty' && c.source === 'seriouslyfish')?.value
       const f = p.fields.find(x => x.field === 'sections.quickFacts:seriouslyfish')
       return typeof score === 'number' && f && sfScoreFixed(f.html, p.lang, score) !== f.html ? [`the line's count against the card's ${score}/8`] : []
+    },
+  },
+  {
+    id: 'tank-line', title: 'A tank under twice the adult fish given as what it needs',
+    about: 'A fish page\'s line saying the fish needs a tank at least so long ("khó, vì cần bể dài ít nhất 2 m", a line Seriously Fish gives a 1.2 m fish and a 3 m one alike) when that is under twice the adult length its card shows; up to 5% short is let stand. The sweep cuts the line, in English and every language, and leaves the rating before it.',
+    check: p => {
+      const adult = p.kind === 'species' ? adultCm(p.card) : undefined
+      return adult === undefined ? [] : p.fields.filter(f => cutTankLine(f.html, p.lang, adult) !== f.html).map(f => `${f.field.replace('sections.', '')}: for a fish of ${adult} cm`)
+    },
+  },
+  {
+    id: 'tank-size', title: 'A source\'s own tank size, under twice the adult fish, given as what it needs',
+    about: 'A fish page\'s sentence giving a tank by its sides ("Bể tối thiểu 180 × 60 × 60 cm") as a need, when the longest is more than 5% under twice the adult length its card shows; a line for young fish is left out. Listed, not mended: a person writes the sentence again as what one source gives, beside the adult\'s length, and fixes the part.',
+    check: p => {
+      const adult = p.kind === 'species' ? adultCm(p.card) : undefined
+      return adult === undefined ? [] : p.fields.flatMap(f => shortTanks(f.html, p.lang, adult)).map(s => `for a fish of ${adult} cm: "${clip(s, 120)}"`)
     },
   },
 ]

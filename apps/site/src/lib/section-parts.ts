@@ -6,7 +6,7 @@ import { isRange } from './format'
 import { translator, type Lang } from './i18n'
 import { mentionIndex } from './mentions'
 import { rangeParts, type RangeParts } from './range'
-import { DISPLAY_ORDER } from './sections'
+import { CARE_SECTIONS, DISPLAY_ORDER } from './sections'
 
 /** The words before each figure in the note after a block whose figure is far from the card's (Vietnamese: the page shows them through t()). */
 export const OFF_LABELS: Partial<Record<DataCardField, string>> = { tempC: 'nhiệt độ', ph: 'pH', gh: 'độ cứng', sizeCm: 'kích thước', tankCm: 'bể tối thiểu' }
@@ -14,15 +14,29 @@ export const OFF_LABELS: Partial<Record<DataCardField, string>> = { tempC: 'nhi�
 const TANK_KEYS = new Set(['quickFacts', 'aquariumSize'])
 
 /**
+ * How far past either end of the card's water a block's may reach before its note says so, though the two overlap: a
+ * keeper who follows "18–28 °C" warms a fish the card keeps at 18–24. A narrower range inside the card's is advice and
+ * says nothing (the owner's report of 10 Nov, one page with two waters).
+ */
+const OUTSIDE: Partial<Record<DataCardField, number>> = { tempC: 2, ph: 0.5 }
+const reachesOutside = (field: DataCardField, own: Range | number, card: Range | number) => {
+  const least = OUTSIDE[field]
+  if (least === undefined) return false
+  const [a, c] = [own, card].map(v => (isRange(v) ? v : { min: v, max: v })) as [Range, Range]
+  return Math.max(c.min - a.min, a.max - c.max) >= least - 1e-9
+}
+
+/**
  * What a block's note gives: the card's figure for each field where the block's own is as far from it as the card's dot
- * asks (gapMatters). Nearer than that the sources only round differently, and each one's figure is a tap away under the
- * card. A tank in litres is read as the ready-made tank that holds it, so it's measured against the card's length.
+ * asks (gapMatters), or its water reaches well outside the card's (OUTSIDE). Nearer than that the sources only round
+ * differently, and each one's figure is a tap away under the card. A tank in litres is read as the ready-made tank that
+ * holds it, so it's measured against the card's length.
  */
 export function farFromCard(off: { field: DataCardField | 'tankL'; own: Range | number; card: Range | number }[]): { field: DataCardField; card: Range | number }[] {
   const far = off.flatMap(o => {
     const field = o.field === 'tankL' ? 'tankCm' : o.field
     const own = o.field === 'tankL' ? tankLengthFor(isRange(o.own) ? o.own.min : o.own)! : o.own
-    return gapMatters(field, [{ value: own }, { value: o.card }]) ? [{ field, card: o.card }] : []
+    return gapMatters(field, [{ value: own }, { value: o.card }]) || reachesOutside(field, own, o.card) ? [{ field, card: o.card }] : []
   })
   return far.filter((o, i) => far.findIndex(x => x.field === o.field) === i)
 }
@@ -43,7 +57,7 @@ const RANGE_BEFORE = DISPLAY_ORDER.indexOf('distribution')
  * numbered sources. `card`: a species' data card, whose figures are the page's own (@aq/schema card-facts). `co2`: a plant's, for its quick facts (`dropLowCo2`). `wild`: its
  * "Phân bố tự nhiên", when it has a range, shown before group `wildAt`, its sources numbered there in the page's order.
  */
-export function sectionParts(lang: Lang, c: Content, { sections, t, self, selfNames = [], figures = [], card, co2, range, refs: researched = [] }: SectionProps) {
+export function sectionParts(lang: Lang, c: Content, { sections, t, self, selfNames = [], figures = [], card, co2, range, refs: researched = [] }: SectionProps, { figuresAfterCare = false } = {}) {
   const targets = mentionIndex(c).targets
   // Other species, plants, taxa, groups, places, glossary terms and equipment: first mention on the page, never the page's own names.
   const linked = new Set<string>(self ? [self] : [])
@@ -85,8 +99,15 @@ export function sectionParts(lang: Lang, c: Content, { sections, t, self, selfNa
   // Every page researched is listed, a figure's on the card too, after those the text cites.
   for (const r of researched) refNo(r.title, r.url)
   const wildAt = groups.filter(g => DISPLAY_ORDER.indexOf(g.key) < RANGE_BEFORE).length
-  // Extra photos go between sections, spread evenly (never after the last one).
-  const figAfter = new Map(figures.slice(0, Math.max(0, groups.length - 1)).map((f, k, all) => [Math.floor(((k + 1) * groups.length) / (all.length + 1)) - 1, f] as const))
+  // Spread extra photos between sections. On the fish web page, move any early figures past the first care answer.
+  const firstCare = figuresAfterCare ? groups.findIndex(g => CARE_SECTIONS.includes(g.key)) : -1
+  const figAfter = new Map<number, Figure[]>()
+  figures.slice(0, Math.max(0, groups.length - 1)).forEach((f, k, all) => {
+    const at = Math.max(firstCare, Math.floor(((k + 1) * groups.length) / (all.length + 1)) - 1)
+    const there = figAfter.get(at)
+    if (there) there.push(f)
+    else figAfter.set(at, [f])
+  })
   // The source list's note: translated text, or AquaTome's own written from research as well.
   const note = fromResearch ? tr('Các phần trên dịch hoặc tổng hợp từ những nguồn này. Mỗi đoạn ghi số nguồn của nó.') : tr('Các phần trên dịch từ những nguồn này. Mỗi đoạn ghi số nguồn của nó.')
   return { groups, refs, note, figAfter, wild, wildAt }

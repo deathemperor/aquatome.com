@@ -1,48 +1,53 @@
 ---
-url: https://www.planetcatfish.com/common/species.php?species_id=1422
-title: PlanetCatfish.com - Pseudolaguvia foveolata (SISORIDAE) Cat-eLog
-fetchedAt: 2026-11-21T07:08:45.556Z
-capturedAt: 2026-02-20T14:18:41.000Z
-hash: 82a508e2cd056105a229e407abee3a22391651f8655fdbadf4f8ac3b873c23e9
+url: https://www.planetcatfish.com/common/species.php?species_id=1565
+title: Hypoptopoma sp. (4) • Loricariidae • Cat-eLog - PlanetCatfish.com
+fetchedAt: 2026-11-25T01:14:05.815Z
+capturedAt: 2019-12-06T04:18:34.000Z
+hash: 795df747a68085ca1a81c6c3ad008b2f5842d36c76e9a15a7a874b02801b253c
 ---
 
-- Dorsal view
-- Habitat: Flowing larger river with rocky substrate.
-- Thoracic adhesive apparatus
+<!DOCTYPE html>
+Hypoptopoma sp. (4) • Loricariidae • Cat-eLog - PlanetCatfish.com
+- CotM This month By year 2018 2017 2016 2015 2014 2013 2012 2011 2010 2009 2008 2007 2006 2005 2004 2003 2002 2001 2000 1999 1998 1997 1996 By family Akysidae Amphiliidae Ariidae Aspredinidae Auchenipteridae Bagridae Callichthyidae Cetopsidae Chacidae Clariidae Claroteidae Doradidae Heptapteridae Ictaluridae Loricariidae Malapteruridae Mochokidae Pangasiidae Pimelodidae Plotosidae Pseudopimelodidae Schilbeidae Siluridae Sisoridae Trichomycteridae By popularity
+- Cat-eLog Cat-eLog search Interactive All species kept All species bred All wishes All spots All My Aquaria users All My Cats users Families Akysidae Ailiidae Amblycipitidae Amphiliidae Anchariidae †Andinichthyidae Ariidae Aspredinidae †Astephidae Astroblepidae Auchenipteridae Austroglanididae Bagridae Callichthyidae Cetopsidae Chacidae Clariidae Claroteidae Cranoglanididae Diplomystidae Doradidae Heptapteridae Horabagridae †Hypsidoridae Ictaluridae Kryptoglanidae Lacantuniidae Loricariidae Malapteruridae Mochokidae Nematogenyidae Pangasiidae Phreatobiidae Pimelodidae Plotosidae Pseudopimelodidae Schilbeidae Scoloplacidae Siluridae Sisoridae Trichomycteridae Numbers C-numbers CW-numbers L-numbers LDA-numbers Big Lists Families Common names Contributors Image captions Genera Synonyms Other Stuff IBAMA positive list IUCN red list Random species Updates Recent image updates Recent species updates
+- Shane's World Articles on "catfishology" Articles on geography Articles on reproduction Articles on species Articles by popularity
+- Forum Search What is my catfish? Taxonomy & science news African catfishes Asian catfishes South American catfish (Corys et al) South American catfish (Plecos et al) South American catfishes (Everything else) Other catfishes Travellers notebook Speak easy Tank talk Wanted & For Sale Site announcements Bugs & suggestions Rules FAQ RSS Feeds
+- Books All book reviews Reviews by popularity
+- About Articles about the site Fun stuff Shop Hall of fame Contribute PlanetXingu: You Did It!!!
+- Help Reset Password Catfish FAQ Forum FAQ Convertors Glossary Catfish anatomy Site map Report bugs
+- Search Species Search Forum Search Site Search
+- Quick links Unanswered topics Active topics Search
+- FAQ
+- Login
+- Register
+- Home Forum index
+- Search
+- Ventral view
 | Cat-eLog Data Sheet |
-| Scientific Name | Pseudolaguvia foveolata Ng, 2005 |
+| Scientific Name | Hypoptopoma sp. (4) |
 | Common Name | |
-| Type Locality | Tista River at Tista barrage, 26°45'10"N, 88°34'11"E, West Bengal, India. |
-| Synonym(s) | |
-| Pronunciation | sue doh lah GOO vee ah |
-| Etymology | |
-| Articles | |
+| Pronunciation | hi POP toe po mah |
+| Etymology | Hypoptopoma is derived from hypos (low position, below). piptein (depressed). poma (cheek) |
 | Species Information |
-| Size | 30mm or 1.2" SL. Find near, nearer or same sized spp. |
-| Identification | Members of the genus Pseudolaguvia are small erethistid catfishes inhabiting hill streams and large rivers in the area bordered by the Ganges River drainage (northern India) to the west and the Sittang River drainage (east-central Myanmar) to the east. They can be distinguished from other sisorids by their small size,a combination of a thoracic adhesive apparatus with a median depression and prominent postcoracoid processes. Members of the genus Pseudolaguvia are small erethistid catfishes inhabiting hill streams and large rivers in the area bordered by the Ganges River drainage (northern India) to the west and the Sittang River drainage (east-central Myanmar) to the east. They can be distinguished from other sisorids by their small size,a combination of a thoracic adhesive apparatus with a median depression and prominent postcoracoid processes. |
-| Habitat Information |
-| Distribution | Asia Indian waters, North Eastern India Waters, Padma, Jamuna, Brahmaputra, Tista (click on these areas to find other species found there) Indian waters, North Eastern India Waters, Padma, Jamuna, Brahmaputra, Torsha (click on these areas to find other species found there) Login to view the map. |
-| IUCN Red List Category | Data Deficient, a distribution map is available on the IUCN species page. Last assessed 2009. |
-| pH | 6.0 - 7.0 |
-| Temperature | 23.0-24.0°C or 73.4-75.2°F (Show species within this range) |
-| Other Parameters | Needs well oxygenated water. |
+| Identification | Hypoptopoma are small(ish) loricariids with a stocky body with a wide, flattened, head with the eyes on the side of the head and a concave profile, with a normal (not extremely thin) tail. |
 | Husbandry Information |
-| Feeding | Known to take only live food like blood worms, frozen brine shrimp etc. Spot feeding will help in case tank mates are voracious feeders. User data. |
-| Compatibility | A peaceful species suitable for a hillstream biotope. Extreme care should be taken while choosing their tankmates as these fish are extremely poor at competing for food. |
-| Suggested Tankmates | Cyprinids like Barilius and Danio and Balitorine loaches like Homaloptera species. |
-| Breeding | Unreported in the aquarium. |
+| Breeding | Unreported. |
 | Breeding Reports | There is no breeding report. |
 | Further Information |
-| Reference | Ichthyological Exploration of Freshwaters v. 16 (no. 2), pp 174, Figs. 1-2, 4A. |
-| Registered Keepers | There is but a single registered keeper, view all "my cats" data. |
+| Registered Keepers | Keeping this species? Why not . There are 2 registered keepers, view all "my cats" data. |
 | Wishlists | Love this species? Click the heart to add it to your wish list. There is no wish to keep this species. |
-| Spotters | Spotted this species somewhere? Click the binoculars! There are 2 records of this fish being seen, view them all. |
-| More Resources |
-| Forum BBCode | |
-| | Search for P. foveolata |
-| | Look up P. foveolata on AquaticRepublic.com |
-| | Look up P. foveolata on Fishbase |
-| | Look up P. foveolata on Encyclopedia of Life |
-| | Look up P. foveolata on Global Biodiversity Information Facility |
-| | LFS label creator ARN ref:1.20.292.1422 |
-| Last Update | 13 Oct 2014, 13:08 (Species record created: 01 Jan 1970, 01:00) |
+| Spotters | Spotted this species somewhere? Click the binoculars! There is no record of this fish being seen. |
+More on
+Hypoptopoma
+sp. (4)
+| | Look up Hypoptopoma sp. (4) on AquaticRepublic.com |
+| BBCode | (use in forum posts) |
+| | (species permalink) |
+| | Get or print a QR code for this species profile, or try our LFS label creator. |
+| Hits | 6188 hits. |
+| Last Update | 2007 Sep 24 22:32 (species record created: 2007 Sep 24 22:30) |
+Has this page been useful? Please donate to our monthly hosting costs and keep us free for everyone to enjoy! Explore our YouTube channel, Facebook page or follow us on Twitter.
+© 1996 - 2019 PlanetCatfish.com, part of the Aquatic Republic Network group of websites. All Rights Reserved. Cite this website. By accessing this site you agree to our Terms and Conditions of Use. Our Privacy Policy.
+- Home Forum index
+- All times are UTC
+- Delete cookies
