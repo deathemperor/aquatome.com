@@ -34,7 +34,8 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     type Search = { options: (o: object) => Promise<void>; search: (q: string) => Promise<{ results: Hit[] }> }
 
     const PAGE = 10
-    // The index holds Thai cut into words (thai-words.ts): what is shown, and a name compared with the words typed, is as the page has it.
+    // The index holds Thai cut into words (thai-words.ts), as the steps below compare it. What is shown, and a name compared
+    // whole with the words typed, is as the page has it.
     const asWritten = (d: Doc): Doc => document.documentElement.lang !== 'th' ? d
       : { ...d, excerpt: uncutThai(d.excerpt), meta: Object.fromEntries(Object.entries(d.meta).map(([k, v]) => [k, v && uncutThai(v)])) }
     const form = document.querySelector<HTMLFormElement>('[data-search]')!
@@ -111,20 +112,20 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     }
 
     function item(d: Doc, terms: string[]): HTMLLIElement {
-      const li = document.createElement('li')
-      if (d.meta.image) {
+      const li = document.createElement('li'), { excerpt, meta } = asWritten(d)
+      if (meta.image) {
         const img = document.createElement('img')
-        img.src = d.meta.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 160; img.height = 120
+        img.src = meta.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 160; img.height = 120
         li.append(img)
       }
       const body = document.createElement('div')
       const a = document.createElement('a')
-      a.href = d.url; a.textContent = d.meta.title ?? d.url
+      a.href = d.url; a.textContent = meta.title ?? d.url
       const p = document.createElement('p')
       // A page about what was searched for (its title or other names say so) shows its own summary; a page that only
       // mentions it shows where, with the words marked.
-      if (d.meta.description && spells(terms, metaWords(d))) p.textContent = d.meta.description
-      else p.innerHTML = d.excerpt // Pagefind's excerpt: the page's text, HTML-escaped, with <mark> around the matches
+      if (meta.description && spells(terms, metaWords(d))) p.textContent = meta.description
+      else p.innerHTML = excerpt // Pagefind's excerpt: the page's text, HTML-escaped, with <mark> around the matches
       body.append(a, p)
       li.append(body)
       return li
@@ -168,8 +169,8 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
         const results = await find(q, me)
         if (me !== run) return
         // Each result's data read once; of the best ones, the pages named what was searched for go first (namedFirst).
-        const once: Hit[] = results.map(h => { let p: Promise<Doc> | undefined; return { ...h, data: () => (p ??= h.data().then(asWritten)) } })
-        const best = await Promise.all(once.slice(0, NAMED_WINDOW).map(async h => ({ h, meta: (await h.data()).meta })))
+        const once: Hit[] = results.map(h => { let p: Promise<Doc> | undefined; return { ...h, data: () => (p ??= h.data()) } })
+        const best = await Promise.all(once.slice(0, NAMED_WINDOW).map(async h => ({ h, meta: asWritten(await h.data()).meta })))
         if (me !== run) return
         hits = [...namedFirst(q, best).map(x => x.h), ...once.slice(NAMED_WINDOW)]
         terms = words(q)

@@ -8,7 +8,7 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 import { slow } from '@aq/schema/test-time'
 import { addPages, closeIndexers, ok, SEARCH_FILE, searchIndex, writeSearch } from '../scripts/search-index'
 import { namedFirst } from '../src/scripts/search-rank'
-import { uncutThai } from '../src/scripts/thai-words'
+import { cutThai, uncutThai } from '../src/scripts/thai-words'
 import { openSearch, type Search } from './search-node'
 
 // The search files are one Pagefind release's and the index another's, which Pagefind doesn't promise to work
@@ -53,6 +53,7 @@ test('the built Thai search finds every page Pagefind 1.5.2 alone finds that has
   const [site, reference] = [await openSearch(BUILT, 'th'), await openSearch(whole, 'th')]
   for (const q of ['ปลา', 'ตู้ปลา', 'น้ำ', 'ไม้น้ำ', 'ไฟ', 'เครื่องมือ', 'สายพันธุ์']) {
     const [a, b] = [new Map((await found(site, q)).map(x => [x.url, x])), await found(reference, q)]
+    expect(b.filter(x => x.content.includes(q)).length, `"${q}" on the test content`).toBeGreaterThan(0)
     for (const x of b) {
       const mine = a.get(x.url)
       if (x.content.includes(q)) expect(mine, `"${q}": ${x.url}`).toBeDefined()
@@ -64,6 +65,21 @@ test('the built Thai search finds every page Pagefind 1.5.2 alone finds that has
   }
 })
 
+// Pagefind puts spaces and full stops of its own at tags, which cutThai follows (SPACED and ENDS there).
+test('Thai text reads the same cut or not, whatever tags are in it', async () => {
+  const fragments = ['<p>น้ำ</p><p>ไฟ</p>', '<p>น้ำ </p><p>ไฟ</p>', '<p>น้ำ</p> <p>ไฟ</p>', '<p>น้ำ<br>ไฟ</p>', '<ul><li>น้ำ</li><li>ไฟ</li></ul>', 'น้ำ<div></div>ไฟ', 'น้ำ<h5>ไฟ</h5>ตู้', '<table><thead><tr><th>น้ำ</th><th>ไฟ</th></tr></thead><tbody><tr><th>ตู้</th><td>ปลา</td><td>กุ้ง</td></tr></tbody></table>',
+    '<button>น้ำ</button><button>ไฟ</button><button id="x">ตู้</button>', '<p>เลี้ยง<a href="/x/">ปลานีออน</a>และ<b>กุ้ง</b> หอย</p>', '<p>น้ำ&nbsp;ไฟ</p>', '<p>ตู้60ลิตร pH 7 ๆ</p><p>ไฟ</p>', '<p>ปลา < 2 ตัว isn\'t</p><p>น้ำ</p>', '<p>น้ำ<!-- ปลา -->ไฟ</p>', '<dl><dt>น้ำ</dt><dd>ไฟ</dd></dl>']
+  const text = async (language: string, html: (s: string) => string) => {
+    const index = await searchIndex(createIndex), dir = await scratch()
+    for (const [i, f] of fragments.entries()) ok(await index.addHTMLFile({ url: `/${i}/`, content: `<!doctype html><html lang="${language}"><body><main data-pagefind-body><h1>xyz</h1>${html(f)}</main></body></html>` }))
+    ok(await index.writeFiles({ outputPath: dir }))
+    return new Map((await found(await openSearch(dir, language), 'xyz')).map(x => [fragments[Number(x.url.slice(1, -1))]!, x.content]))
+  }
+  const [plain, cut] = [await text('th', f => f), await text('tha', cutThai)]
+  expect(cut.size).toBe(fragments.length)
+  expect(Object.fromEntries([...cut].map(([f, c]) => [f, uncutThai(c)]))).toEqual(Object.fromEntries([...plain].map(([f, c]) => [f, c.replaceAll('\u200B', '')])))
+})
+
 test('every file the site searches with is the new release\'s', async () => {
   const one = await searchIndex(newSearch)
   for (const language of ['vi', 'id']) ok(await one.addCustomRecord({ url: `/${language}/`, content: 'x', language }))
@@ -73,12 +89,20 @@ test('every file the site searches with is the new release\'s', async () => {
   for (const f of files) expect((await readFile(join(BUILT, f))).equals(its.get(f)!), f).toBe(true)
 })
 
-test('the build stops with no pages, or with a search file the new release doesn\'t have', async () => {
+test('the index has every language\'s pages, as many as Pagefind 1.5.2 alone', async () => {
+  const pages = async (dir: string) => Object.fromEntries(Object.entries((JSON.parse(await readFile(join(dir, 'pagefind-entry.json'), 'utf8')) as { languages: Record<string, { page_count: number }> }).languages).map(([l, x]) => [l, x.page_count]))
+  expect(await pages(BUILT)).toEqual(await pages(whole))
+})
+
+test('the build stops with no pages, a Thai page uncut, or a search file the new release doesn\'t have', async () => {
   await expect(addPages(await searchIndex(), await scratch())).rejects.toThrow('no pages')
   const index = await searchIndex(), dir = await scratch()
   ok(await index.addCustomRecord({ url: '/', content: 'x', language: 'vi' }))
   await writeFile(join(dir, 'wasm.xx.pagefind'), '')
   await expect(writeSearch(index, dir)).rejects.toThrow('wasm.xx.pagefind')
+  const thai = await searchIndex()
+  ok(await thai.addCustomRecord({ url: '/th/', content: 'น้ำ', language: 'th' }))
+  await expect(writeSearch(thai, await scratch())).rejects.toThrow('uncut')
 })
 
 // Thai, which neither release finds well by itself (src/scripts/thai-words.ts). On 18 December 1.5.2's own index missed over

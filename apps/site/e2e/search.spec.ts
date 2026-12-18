@@ -117,17 +117,25 @@ test('a word two ways of writing share finds the same pages: "thuỷ" and "thủ
 })
 
 // The search index holds Thai with a space between its words (src/scripts/thai-words.ts), which the page takes out again, as
-// Thai has none: no result shows a space where its page has the same words without one.
+// Thai has none: no result shows a space where its page has the same words without one, however its tags are read.
 test('a Thai result reads as its page does, no spaces between its words', async ({ page, errors }) => {
   for (const q of ['ตู้ปลา', 'ปลาสวยงาม']) {
     const hits = await siteSearch(page, `/th/search/?q=${encodeURIComponent(q)}`, 1)
     expect(hits.length, `"${q}"`).toBeGreaterThan(0)
     for (const h of hits) {
-      const html = await (await page.request.get(h.href)).text()
-      const spaces = [...`${h.title}. ${h.text}`.matchAll(/([\u0E00-\u0E7F]+) (?=([\u0E00-\u0E7F]+))/g)]
-      expect(spaces.filter(([, a, b]) => html.includes(`${a}${b}`) && !html.includes(`${a} ${b}`)).map(([, a, b]) => `${a} ${b}`), `"${q}": ${h.href}`).toEqual([])
+      const html = (await (await page.request.get(h.href)).text()).replace(/<(script|style)\b.*?<\/\1>/gs, '')
+      const itsText = [html, html.replace(/<[^>]*>/g, ''), html.replace(/<[^>]*>/g, ' ')].map(t => t.replace(/(?:\s|&nbsp;)+/g, ' '))
+      const spaces = [...`${h.title}. ${h.text}`.matchAll(/([\u0E00-\u0E7F]+) (?=([\u0E00-\u0E7F]+))/g)].map(([, a, b]) => [`${a} ${b}`, `${a}${b}`] as const)
+      expect(spaces.filter(([apart, joined]) => itsText.some(t => t.includes(joined)) && !itsText.some(t => t.includes(apart))).map(([apart]) => apart), `"${q}": ${h.href}`).toEqual([])
     }
   }
+  expect(errors).toEqual([])
+})
+
+// The test content has "ฮาล์ฟมูน" (halfmoon) in one page's description alone, inside "ปลากัดฮาล์ฟมูน": the page was found, and
+// the reader told nothing was, as its names and description were compared as one long word.
+test('a Thai word inside a longer one finds the page whose description has it', async ({ page, errors }) => {
+  expect((await siteSearch(page, `/th/search/?q=${encodeURIComponent('ฮาล์ฟมูน')}`, 1)).length).toBeGreaterThan(0)
   expect(errors).toEqual([])
 })
 

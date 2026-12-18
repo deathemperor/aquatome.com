@@ -28,7 +28,7 @@ export const searchIndex = async (make: typeof createIndex = createIndex) => ok(
  * page in `th` by its own word list, and takes the words of one in `tha` as they stand.
  */
 export async function addPages(index: PagefindIndex, dist: string): Promise<number> {
-  const others = (await readdir(dist, { withFileTypes: true })).filter(d => d.isDirectory() && d.name !== 'th').map(d => `${d.name}/**/*.html`)
+  const others = (await readdir(dist, { withFileTypes: true })).filter(d => d.isDirectory() && d.name !== 'th' && !d.name.startsWith('.')).map(d => `${d.name}/**/*.html`)
   let { page_count } = ok(await index.addDirectory({ path: dist, glob: `{${['*.html', ...others].join(',')}}` }))
   for await (const sourcePath of glob('th/**/*.html', { cwd: dist })) {
     const html = await readFile(join(dist, sourcePath), 'utf8')
@@ -42,11 +42,12 @@ export async function addPages(index: PagefindIndex, dist: string): Promise<numb
 /** Writes an index to a folder, then over its maker's own search files those of the release that searches it. */
 export async function writeSearch(index: PagefindIndex, outputPath: string): Promise<void> {
   ok(await index.writeFiles({ outputPath }))
+  const entry = join(outputPath, 'pagefind-entry.json'), made = JSON.parse(await readFile(entry, 'utf8')) as { languages: Record<string, unknown> }
   // A page in `th` asks for the index in `th`, and Pagefind cuts the words typed there as the browser does.
-  const entry = join(outputPath, 'pagefind-entry.json')
-  await writeFile(entry, (await readFile(entry, 'utf8')).replace('"tha":', '"th":'))
+  if (made.languages.th) throw new Error('pagefind: a Thai page went in uncut')
+  const languages = made.languages = Object.fromEntries(Object.entries(made.languages).map(([l, x]) => [l === 'tha' ? 'th' : l, x]))
+  await writeFile(entry, JSON.stringify(made))
   // A release hands its files out only beside an index, a language's own among them: one word in each language.
-  const { languages } = JSON.parse(await readFile(entry, 'utf8')) as { languages: Record<string, unknown> }
   const one = await searchIndex(newSearch)
   for (const language of Object.keys(languages)) ok(await one.addCustomRecord({ url: `/${language}/`, content: 'x', language }))
   const files = ok(await one.getFiles()).files.filter(f => SEARCH_FILE.test(f.path))

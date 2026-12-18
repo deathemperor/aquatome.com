@@ -16,8 +16,10 @@ const oneRun = (a: string, b: string) => WORD.test(a) && WORD.test(b) && (THAI.t
 
 /** Tags Pagefind puts a space for where the page has none, any with an id among them. At others (a button's) the words meet. */
 const SPACED = /^<(?:(?:article|br|div|h[1-6]|li|p|section|td|ul)\b|[^/].*?\sid=)/is
+/** Tags it ends a sentence at, with a full stop after a word: nothing after one meets what came before. */
+const ENDS = /^<\/(?:article|div|h[1-6]|li|p|section|td|ul)\b/i
 /** A script or a style whole, a comment, a tag with its attributes, or the text between. */
-const PARTS = /<(script|style)\b[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->|<(?:"[^"]*"|'[^']*'|[^'">])*>|[^<]+|</gi
+const PARTS = /<(script|style)\b[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->|<[/!?a-z](?:"[^"]*"|'[^']*'|[^'">])*>|[^<]+|</gi
 
 /** A page's HTML with its Thai cut into words, in its text and its attributes, for the index alone. */
 export function cutThai(html: string): string {
@@ -34,8 +36,8 @@ export function cutThai(html: string): string {
   // The last letter before here and, if a space came since, where it is in `out`: a word may go on past a tag.
   let last = '', space = -1
   const text = (s: string) => {
-    for (const part of s.match(/\s+|\S+/g) ?? []) {
-      if (/^\s/.test(part)) { if (space < 0) space = out.length; out.push(part); continue }
+    for (const part of s.split(/((?:\s|&nbsp;)+)/).filter(Boolean)) {
+      if (/^(?:\s|&nbsp;)/.test(part)) { if (space < 0) space = out.length; out.push(part); continue }
       if (last && oneRun(last, part[0]!)) { if (space < 0) out.push(' '); else out[space] = ` ${OWN_SPACE} ` }
       out.push(THAI.test(part) ? cut(part) : part)
       last = part.at(-1)!; space = -1
@@ -43,13 +45,14 @@ export function cutThai(html: string): string {
   }
   for (const [part, raw] of html.matchAll(PARTS)) {
     if (raw || part.startsWith('<!')) out.push(part)
-    else if (part[0] !== '<') text(part)
+    else if (part[0] !== '<' || part === '<') text(part)
     else {
       const before = [last, space] as const
       last = ''; space = -1
       if (THAI.test(part)) text(part); else out.push(part)
       ;[last, space] = before
       if (space < 0 && SPACED.test(part)) { space = out.length; out.push('') }
+      if (space < 0 && ENDS.test(part)) last = ''
     }
   }
   return out.join('')
