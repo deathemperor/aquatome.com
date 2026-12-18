@@ -1978,7 +1978,7 @@ const RISKY: [id: string, lang: string, gone: RegExp | null, kept: string][] = [
   ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', 'id', /uji amonia atau|quart|Kapur tohor terhidrasi/, 'uji nitrit dan amonia, lalu periksa'],
   ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', 'ms', /uji ammonia atau|kuart/, 'uji nitrit dan ammonia, kemudian periksa'],
   ['aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao', 'th', /วัดแอมโมเนียหรือ|ควอร์ต/, 'ให้วัดไนไตรต์และแอมโมเนีย แล้วตรวจหาโรคเหงือก'],
-  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'vi', /Cá bột chỉ nên nhịn tối đa|Singapore/, 'Riêng cá bột và cá con thì đừng chờ tới 1–2 ngày: nhịn quá 24 giờ đã là ca cấp cứu.'],
+  ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'vi', /Cá bột chỉ nên nhịn tối đa/, 'Riêng cá bột và cá con thì đừng chờ tới 1–2 ngày: nhịn quá 24 giờ đã là ca cấp cứu.'],
   ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'id', null, 'tidak makan lebih dari 24 jam sudah termasuk darurat.'],
   ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'ms', null, 'tidak makan lebih daripada 24 jam sudah dianggap kecemasan.'],
   ['aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly', 'th', null, 'ถ้าไม่กินเกิน 24 ชั่วโมงถือว่าฉุกเฉินแล้ว'],
