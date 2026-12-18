@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { vi } from 'vitest'
 
 export type Hit = { id: string; data: () => Promise<Record<string, unknown> & { url: string }> }
-export type Search = { options(o: object): Promise<void>; preload(q: string): Promise<void>; search(q: string): Promise<{ results: Hit[] }> }
+export type Search = { options(o: object): Promise<void>; preload(q: string): Promise<void>; search(q: string | null, o?: object): Promise<{ results: Hit[] }> }
 
 /**
  * The search files in a folder (scripts/search-index.ts), asked in `lang`: without the worker a browser runs them in

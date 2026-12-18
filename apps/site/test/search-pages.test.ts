@@ -7,7 +7,7 @@ import { createIndex } from 'pagefind-index'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 import { slow } from '@aq/schema/test-time'
 import { addPages, closeIndexers, ok, SEARCH_FILE, searchIndex, writeIndex, writeSearch } from '../scripts/search-index'
-import { namedFirst } from '../src/scripts/search-rank'
+import { NAMED_WINDOW, namedFirst, nameFilter, pagesNamed, withinReach } from '../src/scripts/search-rank'
 import { cutThai, uncutThai } from '../src/scripts/thai-words'
 import { openSearch, type Search } from './search-node'
 
@@ -142,4 +142,39 @@ test('a Thai page comes first when its own name is searched', async () => {
   // As the search page shows them: a page named what was searched for before one that only has the words.
   const first = await Promise.all(Object.keys(pages).map(async name => [name, namedFirst(name, (await found(s, name)).map(x => ({ meta: { title: uncutThai(x.meta.title!) } })))[0]?.meta.title ?? 'nothing found']))
   expect(Object.fromEntries(first)).toEqual(Object.fromEntries(Object.keys(pages).map(name => [name, name])))
+})
+
+// On 19 December "ตู้ปลา" (fish tank) had its own page 40th, under tetras, and "tép" (shrimp) its list 46th: past the best
+// results the search page looks at.
+test('a page named exactly what was searched for is first, however far down the search has it', async () => {
+  const dist = await scratch(), put = async (path: string, lang: string, name: string, text: string, filter = '') => {
+    await mkdir(join(dist, path), { recursive: true })
+    await writeFile(join(dist, path, 'index.html'), `<!doctype html><html lang="${lang}"><body><main data-pagefind-body><h1${filter}>${name}</h1><p>${text}</p></main></body></html>`)
+  }
+  const named = (name: string) => ` data-pagefind-filter="name[data-name]" data-name="${nameFilter(name)}"` // as layouts/Browse.astro
+  for (let i = 0; i < NAMED_WINDOW + 5; i++) {
+    await put(`huong-dan/${i}`, 'vi', `Thức ăn ${i}`, 'Thức ăn cho cá')
+    await put(`th/guides/${i}`, 'th', `ตู้ปลา ${i}`, 'ตู้ปลา')
+  }
+  await put('thiet-bi/thuc-an', 'vi', 'Thức ăn', 'Cám viên, trùn chỉ. '.repeat(80), named('Thức ăn'))
+  await put('th/equipment/be-ca', 'th', 'ตู้ปลา', 'กระจก อะคริลิก '.repeat(80), named('ตู้ปลา'))
+  const dir = await scratch(), index = await searchIndex()
+  await addPages(index, dist); await writeSearch(index, dir)
+  for (const [lang, name, url] of [['vi', 'thức ăn', '/thiet-bi/thuc-an/'], ['th', 'ตู้ปลา', '/th/equipment/be-ca/']] as const) {
+    const s = await openSearch(dir, lang), { results } = await s.search(name), ids = await pagesNamed(s, name)
+    const urls = (hits: typeof results) => Promise.all(hits.map(async h => (await h.data()).url))
+    expect((await urls(results)).indexOf(url), `"${name}" as the search has it`).toBeGreaterThanOrEqual(NAMED_WINDOW)
+    expect((await urls(withinReach(results, ids).slice(0, NAMED_WINDOW))).at(-1), `"${name}"`).toBe(url)
+    expect((await pagesNamed(s, 'cá neon')).size).toBe(0)
+  }
+})
+
+test("the built lists, terms and kinds of equipment can be asked for by their names", async () => {
+  const s = await openSearch(BUILT, 'vi')
+  for (const dir of ['thuat-ngu', 'thiet-bi']) for (const slug of (await readdir(join(DIST, dir), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name)) {
+    const name = /<h1[^>]*>(.*?)<\/h1>/s.exec(await readFile(join(DIST, dir, slug, 'index.html'), 'utf8'))![1]!.replace(/<[^>]*>/g, '').trim(), ids = await pagesNamed(s, name)
+    const urls = await Promise.all((await s.search(null, { filters: { name: nameFilter(name) } })).results.map(async h => (await h.data()).url))
+    expect(urls, name).toContain(`/${dir}/${slug}/`)
+    expect(ids.size, name).toBeGreaterThan(0)
+  }
 })

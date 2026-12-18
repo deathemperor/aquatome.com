@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro'
 import type { Credit } from '../lib/credits'
 import { i18n, type Lang } from '../lib/i18n'
 import { breadcrumbLd } from '../lib/structured-data'
+import { nameFilter } from '../scripts/search-rank'
 interface Props { title: string; heading: string; intro?: string; crumbs?: [string, string][]; currentCrumb?: string; structuredBreadcrumb?: boolean; noindex?: boolean; credits?: Credit[]; creditsLater?: boolean; description?: string; jsonld?: object[]; image?: string; alternates?: Partial<Record<Lang, string>>; search?: boolean; ads?: boolean }
 const { title, heading, intro, crumbs = [], currentCrumb, structuredBreadcrumb, noindex, credits, creditsLater, description, jsonld = [], image, alternates, search, ads } = Astro.props
 const { t, lang } = i18n(Astro.url)
@@ -15,7 +16,7 @@ const data = structuredBreadcrumb
   <Nav slot="header" />
   <div class="wrap page">
     {crumbs.length > 0 && <nav class="crumb" aria-label={t('Đường dẫn')}>{crumbs.map(([href, label], i) => <>{i > 0 && (currentCrumb ? ' › ' : ' / ')}<a href={href}>{label}</a></>)}{currentCrumb && <> › <span aria-current="page">{currentCrumb}</span></>}</nav>}
-    <h1><slot name="heading">{heading}</slot></h1>
+    <h1 data-pagefind-filter="name[data-name]" data-name={nameFilter(heading)}><slot name="heading">{heading}</slot></h1>
     {intro && <p class="intro">{intro}</p>}
     <slot />
   </div>

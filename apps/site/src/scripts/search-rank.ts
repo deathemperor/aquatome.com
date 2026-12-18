@@ -38,3 +38,22 @@ export function namedFirst<T extends { meta: Record<string, string | undefined> 
     : 2
   return [0, 1, 2].flatMap(r => docs.filter(d => rank(d) === r))
 }
+
+/** A name as the index's filter has it (layouts/Browse.astro): in plain letters, as Thai ones would be cut into words (thai-words.ts). */
+export const nameFilter = (name: string) => encodeURIComponent(nameKey(name))
+/**
+ * Which pages' own name is what was searched for, wherever the search has them: the pages of Browse.astro, which are lists,
+ * terms and kinds of equipment. Such a page is long or has its name once, and comes far behind the fish that share a word:
+ * on 19 December "tép" (shrimp) had its own list 46th, "corydoras" 57th and "ตู้ปลา" (fish tank) 40th.
+ */
+export async function pagesNamed(pagefind: { search: (q: null, o: object) => Promise<{ results: { id: string }[] }> }, query: string): Promise<Set<string>> {
+  return new Set((await pagefind.search(null, { filters: { name: nameFilter(query) } })).results.map(r => r.id))
+}
+/**
+ * The results with the pages in `named` among the best that namedFirst looks at: last there, so a fish of that name in
+ * Pagefind's best stays before them ("betta" is the fish, and its genus's list too).
+ */
+export function withinReach<T extends { id: string }>(hits: T[], named: Set<string>): T[] {
+  const late = hits.slice(NAMED_WINDOW).filter(h => named.has(h.id)).slice(0, 5), near = NAMED_WINDOW - late.length
+  return [...hits.slice(0, near), ...late, ...hits.slice(near).filter(h => !late.includes(h))]
+}
