@@ -28,9 +28,13 @@ const toned = (w: string) => TONE.test(w.normalize('NFD'))
 /**
  * What to ask the exact-marks search: the toned words as typed, then with each tone on the other vowel where it has one,
  * every mix of them, as a page has its own ("hoà" typed beside "thủy"): for the first three such words, so eight at most.
+ *
+ * "cá" is on nearly every page: 250,000 places to list, 2 s on a Mac, to leave out 15 pages of 6,473. So it is asked only
+ * where it helps rank, among other words all with their tone ("cá cảnh"), not for "cá neon" or "thức ăn cho cá".
  */
 export function markedQueries(query: string): string[] {
-  const ws = wordsOf(query).filter(toned).map(w => w.normalize('NFC'))
+  const typed = wordsOf(query).map(w => w.normalize('NFC'))
+  const ws = typed.filter(w => toned(w) && (w.toLowerCase() !== 'cá' || (typed.length > 1 && typed.every(toned))))
   let qs = ws.length ? [[] as string[]] : []
   for (const w of ws) {
     const other = qs.length < 8 ? otherPlacement(w) : undefined

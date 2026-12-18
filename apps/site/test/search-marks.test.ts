@@ -9,6 +9,9 @@ test('the words typed with their tone are asked for as written; the rest let the
   expect(markedQueries('betta rồng')).toEqual(['rồng'])
   // Still being typed, or typed without marks: the old search alone.
   for (const q of ['nươc', 'đia', 'bê', 'rong', 'loc', 'neon 60', '']) expect(markedQueries(q), q).toEqual([])
+  // "cá" is on nearly every page: asked alone it costs seconds and leaves nothing out.
+  for (const q of ['cá neon', 'Cá', 'cá'.normalize('NFD')]) expect(markedQueries(q), q).toEqual([])
+  expect(markedQueries('thức ăn cho cá')).toEqual(['thức'])
   // However the letters are stored.
   expect(markedQueries('rồng'.normalize('NFD'))).toEqual([nfc('rồng')])
 })

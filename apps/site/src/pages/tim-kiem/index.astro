@@ -31,7 +31,6 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     type Doc = { url: string; excerpt: string; content: string; locations: number[]; meta: Record<string, string | undefined> }
     type Hit = { id: string; score: number; data: () => Promise<Doc> }
     type Search = { options: (o: object) => Promise<void>; search: (q: string) => Promise<{ results: Hit[] }> }
-    type Pagefind = Search & { createInstance: (o?: object) => Search }
 
     const PAGE = 10
     const form = document.querySelector<HTMLFormElement>('[data-search]')!
@@ -48,20 +47,29 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     // ăn…"), which would lift every species for "thức ăn".
     const ranking = { metaWeights: { title: 5, aka: 5, description: 0, full_description: 0 } }
     const src = '/pagefind/pagefind.js'
-    const lib = () => import(/* @vite-ignore */ src) as Promise<Pagefind>
     let pagefind: Promise<Search> | undefined
-    const load = () => (pagefind ??= lib().then(async pf => { await pf.options({ excerptLength: 24, ranking }); return pf }))
-    // Words typed with their tone, found written so (scripts/search-marks.ts): a search of its own, as the setting is the
-    // whole search's, started beside the other and asked only for such words. If it can't be had, the marks are let go.
-    let exact: Promise<Search> | undefined
-    const loadExact = () => (exact ??= lib().then(async pf => { const x = pf.createInstance(); await x.options({ exactDiacritics: true, ranking }); return x }))
-    const findMarked = async (q: string): Promise<Hit[][]> => {
-      const asked = markedQueries(q)
-      if (!asked.length) return []
-      try {
-        const x = await loadExact()
-        return (await Promise.all(asked.map(m => x.search(m)))).map(r => r.results)
-      } catch { exact = undefined; return [] }
+    const load = () => (pagefind ??= import(/* @vite-ignore */ src).then(async (pf: Search) => { await pf.options({ excerptLength: 24, ranking, exactDiacritics: false }); return pf }))
+    // The pages found, held to the marks typed (scripts/search-marks.ts). Whether marks count is set for the whole search,
+    // so it is asked again with them on, and one search waits for the last. A second Pagefind instance won't do: started
+    // beside the first, its engine can replace the first one's, which then ranks without our weights (4 of 170 tries).
+    let turn: Promise<unknown> = Promise.resolve()
+    const find = (q: string, me: number): Promise<Hit[]> => {
+      const found = turn.then(async () => {
+        if (me !== run) return []
+        const pf = await load()
+        const { results } = await pf.search(q)
+        if (me !== run) return []
+        const marked: Hit[][] = []
+        const asked = markedQueries(q)
+        if (asked.length) {
+          await pf.options({ exactDiacritics: true })
+          for (const m of asked) marked.push((await pf.search(m)).results)
+          await pf.options({ exactDiacritics: false })
+        }
+        return keepMarked(q, results, marked)
+      })
+      turn = found.catch(() => {})
+      return found
     }
 
     const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
@@ -153,9 +161,8 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
       if (!q) { hits = []; list.replaceChildren(); more.hidden = true; state(q, 'idle'); return }
       try {
         if (!list.childElementCount) state(q, 'busy')
-        const [r, marked] = await Promise.all([load().then(pf => pf.search(q)), findMarked(q)])
+        const results = await find(q, me)
         if (me !== run) return
-        const results = keepMarked(q, r.results, marked)
         // Each result's data read once; of the best ones, the pages named what was searched for go first (namedFirst).
         const once: Hit[] = results.map(h => { let p: Promise<Doc> | undefined; return { ...h, data: () => (p ??= h.data()) } })
         const best = await Promise.all(once.slice(0, NAMED_WINDOW).map(async h => ({ h, meta: (await h.data()).meta })))

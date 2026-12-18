@@ -51,6 +51,9 @@ async function siteSearch(page: import('@playwright/test').Page, path: string, p
   return page.$$eval('[data-hits] li', lis => lis.map(li => ({ href: li.querySelector('a')!.getAttribute('href')!, title: li.querySelector('a')!.textContent!, text: li.querySelector('p')!.textContent! })))
 }
 
+/** The number of results the page says it found. */
+const total = async (page: import('@playwright/test').Page) => Number((await page.locator('[data-status]').textContent())!.match(/\d+/)![0])
+
 test('a site search for a name lists that species first, without photo galleries', async ({ page, errors }) => {
   const hits = await siteSearch(page, '/tim-kiem/?q=neon', 3)
   expect(hits.length).toBeGreaterThan(1)
@@ -76,10 +79,13 @@ test('site search excerpts carry no alias lists, redirect notes or lightbox butt
 // so; without marks, all of them. (Fixture: "trứng", eggs, against China's page, "Trung Quốc".)
 test('a word typed with its marks finds the pages written so; typed without, every page', async ({ page, errors }) => {
   const word = LIVE ? 'lọc' : 'trứng'
-  const total = async () => Number((await page.locator('[data-status]').textContent())!.match(/\d+/)![0])
+  const engines: string[] = []
+  page.on('request', r => { if (r.url().includes('/pagefind/wasm.')) engines.push(r.url()) })
   const hits = await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent(word)}`, 1)
   expect(hits.length).toBeGreaterThan(0)
-  const marked = await total()
+  // Two started at once, and the first one's ranking could be lost: one search in 40 came in another order.
+  expect(engines, 'search engines the page started').toHaveLength(1)
+  const marked = await total(page)
   for (const h of hits) {
     const html = await (await page.request.get(h.href)).text()
     // What the search reads of a page: its text, and its description.
@@ -89,26 +95,18 @@ test('a word typed with its marks finds the pages written so; typed without, eve
   // A snakehead's page has a filter among its shop links: what comes first says more than what is listed.
   if (LIVE) expect(hits[0]!.title.normalize('NFC').toLowerCase(), 'the first result for "lọc"').toContain(word)
   await siteSearch(page, `/tim-kiem/?q=${fold(word)}`, 1)
-  expect(await total(), `pages with "${fold(word)}" in any marks`).toBeGreaterThan(marked)
+  expect(await total(page), `pages with "${fold(word)}" in any marks`).toBeGreaterThan(marked)
   expect(errors).toEqual([])
 })
 
 test('a word two ways of writing share finds the same pages: "thuỷ" and "thủy"; and "cá dĩa", as the South writes it, the discus', async ({ page, errors }) => {
-  const thuy = await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent('thủy sinh')}`, 1)
-  expect(thuy.length).toBeGreaterThan(0)
-  expect(await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent('thuỷ sinh')}`, 1)).toEqual(thuy)
+  expect((await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent('thủy sinh')}`, 1)).length).toBeGreaterThan(0)
+  const thuy = await total(page)
+  // As many, not in the same order: pages written as typed rank a little higher.
+  await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent('thuỷ sinh')}`, 1)
+  expect(await total(page)).toBe(thuy)
   expect((await siteSearch(page, `/tim-kiem/?q=${encodeURIComponent('cá dĩa')}`, 1)).map(h => h.href)).toContain('/ca/ca-dia/')
   expect(errors).toEqual([])
-})
-
-test('the search for words as typed can\'t start: the results come as before, marks let go', async ({ page }) => {
-  const result = { url: '/ca/ca-dia/', content: '', locations: [], excerpt: 'Cá đĩa', meta: { title: 'Cá đĩa' } }
-  await page.route('**/pagefind/pagefind.js', route => route.fulfill({
-    contentType: 'text/javascript',
-    body: `export const options = async () => {}; export const search = async () => ({results: [{id: 'hit', data: async () => (${JSON.stringify(result)})}]}); export const createInstance = () => { throw new Error('no second search') };`,
-  }))
-  await page.goto(`/tim-kiem/?q=${encodeURIComponent('cá đĩa')}`)
-  await expect(page.locator('[data-hits] li a')).toHaveAttribute('href', '/ca/ca-dia/')
 })
 
 test('a site search by scientific name finds the species first', async ({ page }) => {
@@ -127,7 +125,7 @@ test('site search shows the short description and confirms matches beyond its en
   // Keep the search hit's title and matching locations fixed so the second query can match only the full description.
   await page.route('**/pagefind/pagefind.js', route => route.fulfill({
     contentType: 'text/javascript',
-    body: `export const options = async () => {}; export const search = async () => ({results: [{id: 'hit', data: async () => (${JSON.stringify(result)})}]}); export const createInstance = () => ({options, search});`,
+    body: `export const options = async () => {}; export const search = async () => ({results: [{id: 'hit', data: async () => (${JSON.stringify(result)})}]});`,
   }))
 
   await page.goto(`/tim-kiem/?q=${encodeURIComponent(title)}`)
