@@ -79,6 +79,10 @@
   "aquatome-cach-chon-va-lap-may-loc-cho-be-ca-loc-thung-loc-treo-loc-tran-loc-day": [
     {
       "in": "body",
+      "now": "Rút phích lọc thác trước khi thay tấm lọc bằng mút. Cũng theo người này, lọc thác dùng tấm lọc gần như không có lọc vi sinh, thay tấm lọc bằng mút thì tốt hơn."
+    },
+    {
+      "in": "body",
       "gone": "<li>Bỏ than hoạt tính ra khỏi lọc.</li>",
       "now": "<li>Rút phích lọc loại chạy điện trước khi bỏ than hoạt tính ra khỏi lọc. Bỏ than hoạt tính ra khỏi lọc.</li>"
     },
