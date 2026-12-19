@@ -1480,6 +1480,18 @@ test('seven more Indonesian guides say to unplug a filter, pump or lamp at each 
   expect(Object.keys(fixture)).toHaveLength(7)
 })
 
+// 20 Dec 2026 (the chief of staff, the whole read's borderlines sorted in, a guide's own unplug held to the four tests, acts on a
+// plugged device during a power cut, and the pH page's mistake item mended): the unplug form in Indonesian, seventh draft. Eleven
+// Indonesian texts had a hand take media from another tank's filter, move a spare filter, take Purigen or carbon out, change a
+// sponge, floss or chemical media on its own condition, arrange a canister's media, or take a filter or its media out during a cut,
+// with no line covering it; four mistakes that skip the act end on ours (test/fixtures/unplug-id7-1219.json). Id batch 3's row for
+// the pH page now holds the mended item.
+test('eleven more Indonesian guides say to unplug a filter or canister before its media come out, are changed or arranged', () => {
+  handFixesHold('unplug-id7-1219.json', '', 'id')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-id7-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(11)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's sixth batch, Page Recovery's batch 10 (its Vietnamese rows) and every other step
 // of the kind in those five guides: a hand opens a hang-on's lid, stuffs floss into a canister, or takes a sponge out of a running
 // filter, each now with "Rút phích {thiết bị} trước khi {việc}."; and a tank drained to plant, with a heater, carries the
