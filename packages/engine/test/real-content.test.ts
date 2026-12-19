@@ -2084,6 +2084,15 @@ test('four more Thai guides say to unplug a filter, a lamp or a heater before a 
   expect(Object.keys(fixture)).toHaveLength(4)
 })
 
+// 20 Dec 2026 (the chief of staff: then the 24 not shown, and ruling (fc)): the unplug form on Malay texts not shown on the site.
+// Three held texts from Page Recovery's list: the white-faeces guide, the cloudy-water guide (an act skipped, ours last) and the
+// filter-choosing guide, whose power-cut soak under its own condition takes a line (test/fixtures/unplug-notshown-ms-1220.json).
+test('three Malay texts not shown on the site say to unplug the filter before its carbon or media come out, go in or are rinsed', () => {
+  handFixesHold('unplug-notshown-ms-1220.json', '', 'ms')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-notshown-ms-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(3)
+})
+
 // 19 Dec 2026 (the chief of staff, the piles ruling of 14:41): the unplug form in Thai, eighth draft. Five Thai texts had a
 // one-line order to wash or service a filter, or to take media out of a running tank's filter, with nothing said of its power: the
 // guide's line stays whole and ours follows it. The gill-flukes guide empties its treated tank and now says to unplug the filter
