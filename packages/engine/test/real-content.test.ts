@@ -1653,6 +1653,18 @@ test('eight more Vietnamese guides say to unplug a filter or other equipment bef
   expect(Object.keys(fixture)).toHaveLength(8)
 })
 
+// 19 Dec 2026 (the chief of staff, 20:37): the unplug form's twenty-fourth Vietnamese batch, Page Recovery's plain, borderline and
+// whole-read rows for pages that already carry a line. A later step on another occasion says it again: a how-often section, a
+// when-to-change list, the right way told beside a mistake, a step for when the power is back, another filter's own section, a way
+// offered or a put-in offered, a weekly wash, and each summary item and answer that orders such a step. Ours goes ahead of the act,
+// as its own sentence before a sentence that carries a soft word, a purpose or its own "trước khi"
+// (test/fixtures/unplug-batch24-1219.json).
+test('eight more Vietnamese guides say to unplug a filter or pump at each later step that opens it, washes it or changes its media', () => {
+  handFixesHold('unplug-batch24-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch24-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(8)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's twelfth Vietnamese batch, with one pump row and one filter-alone row and
 // Page Recovery's second places for its texts. A paludarium drained after its pumps' test run says to unplug them before the water
 // goes down, and a dark start's tank emptied after three weeks says it of its filter. A hand cleans a pump hidden in the hardscape,
