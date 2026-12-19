@@ -1453,6 +1453,16 @@ test('ten video guides name their keeper in full first, and by one name', () => 
   }
 })
 
+// 19 Dec 2026 (the chief of staff, ruling cc and the gate of 11:09): the unplug form in Indonesian, "Cabut steker {alat} sebelum
+// {tindakan}.", first draft, its fills written by a fresh Indonesian keeper. Five Indonesian texts had a hand clean a pump's
+// impeller, take carbon out of a filter, rinse a filter's sponge or take media from a running filter, with nothing said of power;
+// one also changes 30–50% of a heated tank's water (test/fixtures/unplug-id1-1219.json). Each id.json is bodyFixed.
+test('five Indonesian guides say to unplug a pump or a filter before a hand opens it, washes it or takes media out', () => {
+  handFixesHold('unplug-id1-1219.json', '', 'id')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-id1-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(5)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's second batch from Page Recovery's sheet. Four guides had a hand take out,
 // open or wash a pump or a filter with its own plug on a running tank: a bottle filter built round a pump, an internal filter
 // stuffed with floss while it clears the water (unplugged before, plugged in after, as ruled for the sponge on a motor filter),

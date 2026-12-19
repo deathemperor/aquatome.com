@@ -1,0 +1,47 @@
+{
+  "aquatome-giu-be-ca-mat-trong-mua-nong": [
+    {
+      "in": "body",
+      "gone": "Periksa dan bersihkan impeller pompa supaya tidak menambah panas.",
+      "now": "Cabut steker pompa sebelum memeriksa dan membersihkan impeller-nya, supaya pompa tidak menambah panas."
+    }
+  ],
+  "aquatome-benh-nhung-velvet-benh-bui-vang-o-ca-canh-nhan-biet-va-cach-chua": [
+    {
+      "in": "body",
+      "gone": "<li>Ganti 30–50% air,",
+      "now": "<li>Cabut steker heater sebelum permukaan air turun sampai ke heater, jangan biarkan heater menyala saat tidak lagi terendam air. Ganti 30–50% air,"
+    },
+    {
+      "in": "body",
+      "gone": "Keluarkan karbon aktif dari filter supaya obat tidak ikut terserap.",
+      "now": "Cabut steker filter bertenaga listrik sebelum mengeluarkan karbon aktifnya, supaya obat tidak ikut terserap."
+    },
+    {
+      "in": "summary",
+      "gone": "keluarkan karbon aktif dari filter, lalu naikkan",
+      "now": "cabut steker filter bertenaga listrik sebelum mengeluarkan karbon aktifnya, lalu naikkan"
+    }
+  ],
+  "aquatome-cach-ly-ca-moi-mua-be-cach-ly-va-quy-trinh": [
+    {
+      "in": "body",
+      "gone": "<li>Angkat karbon aktif dan matikan",
+      "now": "<li>Cabut steker filter bertenaga listrik sebelum mengangkat karbon aktifnya. Angkat karbon aktif dan matikan"
+    }
+  ],
+  "aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao": [
+    {
+      "in": "body",
+      "gone": "dan bilas busa atau kapas filter.",
+      "now": "dan cabut steker filter bertenaga listrik sebelum membilas busa atau kapasnya."
+    }
+  ],
+  "aquatome-cach-tao-vi-sinh-va-dung-men-vi-sinh-cho-ho-ca": [
+    {
+      "in": "body",
+      "gone": "<li>Pancing akuarium baru dengan media filter yang sudah matang",
+      "now": "<li>Cabut steker filter bertenaga listrik di akuarium sehat sebelum mengambil media filternya. Pancing akuarium baru dengan media filter yang sudah matang"
+    }
+  ]
+}
