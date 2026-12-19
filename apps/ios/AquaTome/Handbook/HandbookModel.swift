@@ -26,6 +26,8 @@ final class HandbookModel {
   /// Counts the reads begun: a read lets go of `reading` as it ends, unless a newer one has it.
   @ObservationIgnored private var reads = 0
   private(set) var count = 0
+  /// Unsplash photo credits carried by the index (`AppIndex.credits`), keyed by photo URL.
+  private(set) var credits: [String: PageDoc.Image.Credit] = [:]
   /// The query, the kind picked and what they find (SearchState): searched once a change, not on every redraw.
   private(set) var searching = SearchState(HandbookSearch([]), page: HandbookModel.searchPage())
   var query: String { get { searching.query } set { searching.query = newValue } }
@@ -444,6 +446,7 @@ final class HandbookModel {
       #if DEBUG
       if ix.latest != nil { whatsNew = HandbookIndex.fixtureLatest }
       #endif
+      fetched = true
       return
     }
     let file = Self.cacheFile(lang)
@@ -491,6 +494,7 @@ final class HandbookModel {
     dropKeptOfOtherCounts()
     shelves = HandbookShelves(ix)
     labels = ix.labels
+    credits = ix.credits
     count = ix.items.count
     status = s
     settle()
@@ -532,6 +536,7 @@ final class HandbookModel {
       if args.contains("-kit") { items += HandbookIndex.fixtureKits }
       // `-crab`: a crab among the fish pages, as the site lists about 90 that aren't fish (`fixtureCrab`).
       if args.contains("-crab") { items.append(HandbookIndex.fixtureCrab) }
+      if args.contains("-glossary-related") { items += HandbookIndex.fixtureRelatedTerms }
       if args.contains("-tank-sea-slug") {
         items.append(.init(kind: .fish, contentId: "costasiella-kuroshimae", name: "Sên biển cừu lá",
                            path: "/vi/ca/sen-bien-cuu-la/", group: "other", tax: ["", "Costasiellidae", "Costasiella"]))
@@ -555,6 +560,8 @@ final class HandbookModel {
                 path: "/vi/huong-dan/loc-nuoc-\(n)/", video: 238)
         }
       }
+      // `-glossary-term`: two terms drawn from their parts (`fixtureTerms`, HandbookFixtureTerm.swift).
+      if args.contains("-glossary-term") { items += HandbookIndex.fixtureTerms }
       // `-plan`: the editors have planned Hôm nay's days (`fixtureDays`).
       var home = f.home
       // `-no-chips`: an index from before the site's chips, as a phone's kept one can be (Khám phá with no row).
@@ -598,10 +605,15 @@ final class HandbookModel {
         home?.browse = browse
       }
       if args.contains("-plan") { home?.days = HandbookIndex.fixtureDays }
+      var credits = f.credits
+      if args.contains("-today-cards") {
+        home?.days = HandbookIndex.fixtureTodayCardDays
+        credits.merge(HandbookIndex.fixtureTodayCardCredits) { _, new in new }
+      }
       // `-site-telemetry`: the site takes the app's anonymous telemetry (the fixed index says nothing of it otherwise).
       return .fixed(HandbookIndex(lang: f.lang, items: items, home: home, labels: f.labels, pages: pages, places: f.places,
                                   telemetry: args.contains("-site-telemetry"),
-                                  latest: latest))
+                                  latest: latest, credits: credits))
     }
     #endif
     return .site
@@ -622,14 +634,17 @@ final class HandbookModel {
         : launch.contains("-long-part") ? HandbookIndex.fixturePagesWithLongParts
         : launch.contains("-long-guide") ? HandbookIndex.fixturePagesWithALongGuide
         : launch.contains("-lead-in-gallery") ? HandbookIndex.fixturePagesLeadInGallery
+        : launch.contains("-glossary-related") ? HandbookIndex.fixturePagesWithRelatedTerms
         : launch.contains("-crab") ? HandbookIndex.fixturePagesWithACrab : HandbookIndex.fixturePages
       // `-slow-pages`: a page that takes its time to be read.
       let slow = launch.contains("-slow-pages")
       // `-equipment` adds an equipment shard alongside the usual pages.
       let includeEquipment = launch.contains("-equipment")
+      let terms = launch.contains("-glossary-term")
       return PageCache(dir: dir, site: site, fetch: { url in
         if slow { try? await Task.sleep(for: .seconds(4)) }
         if includeEquipment && url.lastPathComponent.hasPrefix("equipment-") { return HandbookIndex.fixtureKitPages }
+        if terms && url.lastPathComponent.hasPrefix("glossary-") { return HandbookIndex.fixturePagesWithTerms }
         return pages
       })
     }
@@ -768,6 +783,143 @@ extension HandbookIndex {
     .init(kind: .fish, contentId: "pigeon-blood-discus", name: "Cá đĩa Pigeon Blood", path: "/vi/ca/ca-dia-pigeon-blood/",
           of: "symphysodon-aequifasciatus",
           card: .init(tempC: .init(min: 28, max: 30), ph: .init(min: 5.5, max: 7), sizeCm: 15, tankCm: 120, difficulty: 7)),
+  ]
+
+  /// UI tests' related glossary terms (`-glossary-related`): two terms with published definitions (one wrapping to two
+  /// lines, one short) and one without a definition linked from `Đệm pH`'s `Xem thêm` panel.
+  static let fixtureRelatedTerms: [Item] = [
+    Item(kind: .glossary, name: "Độ kiềm", path: "/vi/thuat-ngu/do-kiem/",
+         definition: "Khả năng trung hòa axit của nước, giúp pH trong bể không tụt đột ngột khi có thêm axit hoặc tanin."),
+    Item(kind: .glossary, name: "Lũa", path: "/vi/thuat-ngu/lua/",
+         definition: "Gỗ tự nhiên dùng tạo bố cục, buộc rêu và rỉ tanin."),
+    Item(kind: .glossary, name: "GH", path: "/vi/thuat-ngu/gh/"),
+  ]
+  static let fixturePagesWithRelatedTerms: Data = {
+    var all = try! JSONSerialization.jsonObject(with: fixturePages) as! [String: Any]
+    var pages = all["pages"] as! [String: [String: Any]]
+    let path = "/vi/thuat-ngu/dem-ph/"
+    var blocks = pages[path]!["blocks"] as! [[String: Any]]
+    blocks.append(["t": "pages", "title": "Xem thêm", "paths": fixtureRelatedTerms.map(\.path)])
+    pages[path]!["blocks"] = blocks
+    let en = [
+      "/vi/thuat-ngu/do-kiem/": "Tiếng Anh: Alkalinity",
+      "/vi/thuat-ngu/lua/": "Tiếng Anh: Driftwood",
+      "/vi/thuat-ngu/gh/": "Tiếng Anh: General Hardness",
+    ]
+    for term in fixtureRelatedTerms {
+      var termBlocks: [[String: Any]] = [["t": "p", "c": [en[term.path] ?? ""]]]
+      if let definition = term.definition { termBlocks.append(["t": "p", "c": [definition]]) }
+      pages[term.path] = ["v": 1, "kind": "glossary", "path": term.path, "title": term.name, "blocks": termBlocks]
+    }
+    all["pages"] = pages
+    return try! JSONSerialization.data(withJSONObject: all)
+  }()
+
+  /// UI tests' editorial Hôm nay cards (`-today-cards`, docs/design/today-cards.md): planned days covering all five card
+  /// types (photographed trivia with `about`, no-photo event with empty `about`, new-species, product, trend, and Unsplash).
+  static let fixtureTodayCardDays: [Home.Day] = [
+    Home.Day(
+      date: "2026-12-14",
+      fish: "/vi/ca/ca-neon/",
+      guide: "/vi/huong-dan/nuoi-ca-neon/",
+      card: TodayCard(
+        id: "trivia-climbing-perch-land",
+        type: .trivia,
+        eyebrow: "Chuyện ít ai biết",
+        title: "Cá rô đồng bò trên cạn bằng nắp mang",
+        body: "<p>Khi lên cạn, cá rô đồng (<em>Anabas testudineus</em>) chống hai nắp mang xuống đất làm điểm tựa, còn thân thì uốn sang hai bên để đẩy mình tới (theo Li và cộng sự, Journal of Experimental Biology, 2024). Nhóm nghiên cứu Việt – Nga đo được hormone căng thẳng tăng cao sau 20 phút trên cạn.</p>",
+        sources: [
+          .init(title: "Terrestrial locomotion characteristics of climbing perch (Anabas testudineus)", publisher: "Journal of Experimental Biology", date: "2024-06", url: "https://doi.org/10.1242/jeb.247238"),
+          .init(title: "Stress and Energy Mobilization Responses of Climbing Perch", publisher: "Stresses", date: "2025-07-23", url: "https://doi.org/10.3390/stresses5030045"),
+        ],
+        about: ["/vi/ca/ca-neon/"],
+        photo: .init(url: "https://media.aquatome.com/commons/perch-large.webp", width: 1600, height: 1200,
+                     licence: "CC BY-SA 4.0", author: "Abu Hamas",
+                     sourceUrl: "https://commons.wikimedia.org/wiki/File:Anabas_testudineus_52464343.jpg")
+      )
+    ),
+    Home.Day(
+      date: "2026-12-15",
+      fish: "/vi/ca/ca-neon/",
+      guide: "/vi/huong-dan/nuoi-ca-neon/",
+      card: TodayCard(
+        id: "event-malaysia-aquatic-expo-2026",
+        type: .event,
+        eyebrow: "Sự kiện",
+        title: "Triển lãm cá cảnh ở Kuala Lumpur, 18–20/12",
+        body: "<p>Malaysia Aquatic Expo lần thứ 3 diễn ra từ thứ Sáu 18/12 đến Chủ nhật 20/12/2026 ở tầng 5 Pavilion Bukit Jalil (khu Pink Zone), Kuala Lumpur. Vé bán tại cửa, 5 ringgit; trẻ dưới 12 tuổi và người từ 60 tuổi miễn phí.</p>",
+        sources: [
+          .init(title: "Malaysia Aquatic Expo | December 2026", publisher: "Jom Events", date: "2026", url: "https://jomevents.com/calendar-of-events/malaysia-aquatic-expo/"),
+          .init(title: "3rd Malaysia International Ornamental Fish Expo", publisher: "EverydayOnSales", date: "2026", url: "https://www.everydayonsales.com/malaysia-aquatic-expo/"),
+        ],
+        about: [],
+        event: .init(start: "2026-12-18", end: "2026-12-20", place: "Pavilion Bukit Jalil, Kuala Lumpur", country: "MY", organiser: "Murni Ekspo Sdn Bhd")
+      )
+    ),
+    Home.Day(
+      date: "2026-12-16",
+      fish: "/vi/ca/ca-neon/",
+      card: TodayCard(
+        id: "new-species-nanosphronemus-gemma",
+        type: .newSpecies,
+        eyebrow: "Loài mới được mô tả",
+        title: "Cá sặc tí hon của Việt Nam có hẳn một chi riêng",
+        body: "<p>Loài cá sặc nhỏ <em>Nanosphronemus gemma</em> vừa được mô tả trong một chi mới dựa trên mẫu thu thập tại miền Trung Việt Nam.</p>",
+        sources: [.init(title: "A new genus of miniature osphronemid", publisher: "Ichthyological Exploration", date: "2026-10", url: "https://example.com/nanosphronemus")],
+        about: []
+      )
+    ),
+    Home.Day(
+      date: "2026-12-17",
+      fish: "/vi/ca/ca-neon/",
+      card: TodayCard(
+        id: "product-chihiros-clock-power-cut",
+        type: .product,
+        eyebrow: "Thiết bị",
+        title: "Đèn Chihiros WRGB II Slim: sau khi mất điện, đồng hồ trong đèn về 0",
+        body: "<p>Sau khi mất điện, đồng hồ nội bộ trên đèn Chihiros WRGB II Slim quay về 00:00 và cần đồng bộ lại giờ để lịch hẹn chạy đúng.</p>",
+        sources: [.init(title: "Aquarium device control: hands-on results", publisher: "AquaTome", date: "2026-10-31", url: "https://aquatome.com")],
+        about: []
+      )
+    ),
+    Home.Day(
+      date: "2026-12-18",
+      fish: "/vi/ca/ca-neon/",
+      card: TodayCard(
+        id: "trend-blackwater-nano",
+        type: .trend,
+        eyebrow: "Xu hướng",
+        title: "Bể nước đen lá bàng đang được nhiều người mới chọn cho bàn làm việc",
+        body: "<p>Kiểu bể nước đen ít đèn, nhiều lá khô và lũa giúp cá nhỏ bớt nhát và giảm rêu hại đáng kể.</p>",
+        sources: [.init(title: "Blackwater biotope trends", publisher: "AquaTome", date: "2026-11", url: "https://aquatome.com")],
+        about: ["/vi/ca/ca-neon/"]
+      )
+    ),
+    Home.Day(
+      date: "2026-12-19",
+      fish: "/vi/ca/ca-neon/",
+      card: TodayCard(
+        id: "trivia-glass-catfish-unsplash",
+        type: .trivia,
+        eyebrow: "Chuyện ít ai biết",
+        title: "Cá thủy tinh bị gọi nhầm tên suốt 80 năm",
+        body: "<p>Cá thủy tinh nuôi cảnh vốn được bán dưới tên <em>Kryptopterus bicirrhis</em> suốt nhiều thập kỷ trước khi được định danh lại là <em>Kryptopterus vitreolus</em>.</p>",
+        sources: [.init(title: "Identity of the glass catfish", publisher: "Zootaxa", date: "2013", url: "https://example.com/glass-catfish")],
+        about: [],
+        photo: .init(url: "https://media.aquatome.com/unsplash/glass-catfish-large.webp", width: 1500, height: 1000,
+                     licence: "Unsplash License", author: "Minh Tran",
+                     authorUrl: "https://unsplash.com/@minhtran?utm_source=aquatome&utm_medium=referral",
+                     sourceUrl: "https://unsplash.com/photos/glass-catfish?utm_source=aquatome&utm_medium=referral")
+      )
+    ),
+  ]
+
+  static let fixtureTodayCardCredits: [String: PageDoc.Image.Credit] = [
+    "https://media.aquatome.com/unsplash/glass-catfish-large.webp": PageDoc.Image.Credit(
+      text: "Ảnh: Minh Tran trên Unsplash", licence: "Unsplash License",
+      url: "https://unsplash.com/photos/glass-catfish?utm_source=aquatome&utm_medium=referral",
+      author: "Minh Tran", authorUrl: "https://unsplash.com/@minhtran?utm_source=aquatome&utm_medium=referral"
+    ),
   ]
 
   /// UI tests' crab among the fish pages (`-crab`; the owner's report of 15 Nov, the fiddler crab's page): its order a

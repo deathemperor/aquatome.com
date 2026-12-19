@@ -1,6 +1,6 @@
 import type { Content, Localized, PlantEntity } from '@aq/schema'
-import { APP_GALLERY_MIN, GALLERY_STRIP } from './gallery'
-import { albumOf, hasAlbum } from './photo-page'
+import { APP_GALLERY_MIN } from './gallery'
+import { albumOf, hasAlbum, stripOf } from './photo-page'
 import type { Lang } from './i18n'
 import { guideImages, guidesMentioning } from './mentions'
 import { pagePictures, takeEach } from './pictures'
@@ -15,12 +15,13 @@ export function plantParts(lang: Lang, c: Content, p: Localized<PlantEntity>, o:
   const pics = pagePictures(c)
   pics.add(p.photos[0]?.url)
   // Its album's first photos, once there are enough for one: each opens the viewer over the page.
-  const gallery = albumOf(c, 'plants', p)
+  const lead = o.app ? undefined : p.photos[0]
+  const gallery = albumOf(c, 'plants', p, lead)
   // The app's gallery still links the album's old address (app-page.ts galleryBlock), which forwards to this page; the app
   // doesn't open it, and protocols/page-vectors.json holds it until the protocols next change.
   const galleryPath = `/vi/cay/${p.t.slug}/anh/`
   // The app shows the strip only from six photos (APP_GALLERY_MIN): under that its copy takes no photo for one.
-  const strip = (o.app ? gallery.length >= APP_GALLERY_MIN : hasAlbum(gallery)) ? gallery.slice(0, GALLERY_STRIP).map(x => pics.take([x]) ?? null) : []
+  const strip = (o.app ? gallery.length >= APP_GALLERY_MIN : hasAlbum(gallery)) ? stripOf(pics, gallery, lead) : []
   const figures = p.photos.slice(1).filter(x => pics.take([x]))
   const mentioning = guidesMentioning(c, `plant:${p.id}`)
   const videoGuides = mentioning.filter(g => g.video)

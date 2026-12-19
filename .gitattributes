@@ -9,6 +9,7 @@ engine-state/_gbif-synonyms.json merge=jsonmap
 engine-state/_wikidata-names.json merge=jsonmap
 engine-state/_names-off.json merge=jsonmap
 engine-state/_kind-fallbacks.json merge=jsonmap
+engine-state/_waiting-pages.json merge=jsonmap
 engine-state/_breed-links.json merge=jsonmap
 engine-state/_sources.json merge=jsonmap
 engine-state/_unsplash.json merge=jsonmap
@@ -27,6 +28,8 @@ content/species/*/*.json merge=entity
 content/plants/*/*.json merge=entity
 content/places/*/*.json merge=entity
 engine-state/_topic-check.json merge=jsonmap
+# Written by hand only, one read per language file (packages/engine/src/safety-read.ts): parallel drafts each add theirs.
+engine-state/safety-read.json merge=jsonmap
 engine-state/_reader.json merge=jsonmap
 # The style rewrite's record, a page to its record: the pass's commit, marks and all, and a daily run meet in it (rewrite-marks.ts).
 engine-state/vi-rewrite.json merge=jsonmap
@@ -35,6 +38,7 @@ engine-state/_depth-search.json merge=jsonmap
 engine-state/_product-reviews.json merge=jsonmap
 engine-state/_video-stills.json merge=jsonmap
 engine-state/_dead-screen.json merge=jsonmap
+engine-state/_photo-album-dead-retry.json merge=jsonmap
 engine-state/_video-rejected.json merge=jsonmap
 engine-state/youtube.json merge=jsonmap
 engine-state/reviews/*.json merge=jsonmap

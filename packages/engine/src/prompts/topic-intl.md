@@ -17,6 +17,7 @@ Rules:
 - A medicine the facts give no dose for: by its label; never a dose of your own, and never say the facts or a source lack one.
 - Each dose goes with its own schedule (in a table, one row a method). A dose the facts give no schedule for is left out; never give one source's schedule with another's dose.
 - Each source's kind is in `sources`, by the facts' source numbers. Name a source as its kind, in {{LANG}}, never by a guess from the fact and never by the page's name: {{SOURCE_KINDS}}.
+- {{MAINS_EN}}
 - Don't diagnose for the reader: say which signs look like which disease and how to tell them apart when the facts do.
 - When sources differ, say so and give both.
 - Never mention a writer, channel, video or "the author". No prices.

@@ -294,6 +294,10 @@ Debug builds, so they don't see it.
 
 The handbook flows check mixed searches in Tìm. Each kind shows up to three matches, with videos counted separately from written guides. “Xem tất cả” selects that kind and returns to its chip and first result, including long lists at the largest text size. A kind’s full list still loads a page at a time.
 
+The glossary flows verify that related terms in `Xem thêm` show their published meanings (wrapping up to two lines at standard sizes and unwrapped at accessibility sizes, omitting generic labels when a definition is absent) and push their native pages.
+
+The Hôm nay editorial card flows (`TodayCardsFlowTests`) verify all five planned card types (`trivia`, `new-species`, `trend`, `event`, `product`) in feed and opened-post views, whole-photo framing, Unsplash feed credits, offline fallback to words-only, event metadata cards, `Liên quan trong cẩm nang` push/return, and `Nguồn` links.
+
 `ios.yml` runs the UI flows in two tiers:
 
 - **A pull request** runs the smoke set, ten flows across the app's main journeys (the app starts and its tabs open, a

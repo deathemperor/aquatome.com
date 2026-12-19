@@ -94,7 +94,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/18-toothcarps-killis-and-livebearers/xiphophorus_milleri_en/",
-      "html": "<p>Although the water temperature in the lake hardly ever falls below 20°C, it has proven a good idea to keep X. milleri at room temperature, without an additional heater. Otherwise the species becomes ailing over generations.</p>"
+      "html": "<p>Although the water temperature in the lake hardly ever falls below 20°C, it has proven a good idea to keep X. milleri cool, without an additional heater. Kept too warm, the species becomes ailing over generations.</p>",
+      "fixed": true
     },
     {
       "key": "dimorphism",

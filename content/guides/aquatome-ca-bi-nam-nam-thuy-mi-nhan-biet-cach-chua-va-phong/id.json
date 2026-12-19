@@ -27,7 +27,7 @@
     },
     {
       "q": "Perlukah karbon aktif dilepas saat mengobati?",
-      "a": "Perlu. Karbon aktif menyerap obat, jadi kalau tetap terpasang, obatnya ikut hilang dan pengobatan tidak bekerja."
+      "a": "Perlu. Cabut steker filter bertenaga listrik sebelum melepas karbon aktif dari filter itu. Karbon aktif menyerap obat, jadi kalau tetap terpasang, obatnya ikut hilang dan pengobatan tidak bekerja."
     }
   ],
   "refs": [
@@ -63,5 +63,7 @@
   "quality": {
     "score": 0.86,
     "indexable": true
-  }
+  },
+  "faqFixed": true,
+  "bodyFixed": true
 }

@@ -77,11 +77,13 @@ test('a page that goes beyond the facts is rewritten once with the notes; the be
   const llm: Llm = async <T,>(a: { prompt: string; schema: object }) => {
     if ('score' in ((a.schema as { properties: object }).properties)) return { score: scores.shift(), notes: ['"cứ lấy mốc 40–50 cm" is not in the facts'] } as T
     prompts.push(a.prompt)
-    return { name: `Lần ${prompts.length}`, summary: ['x'], body: '<p>x</p>', faq: [], labels: {} } as T
+    return { name: `Lần ${prompts.length}`, summary: ['x'], body: '<p>Máy chạy êm, dù vậy hơi to.</p>', faq: [], labels: {} } as T
   }
   const r = await makeProduct(root, { research: (async () => facts) as Llm, llm, get, now: () => new Date('2026-10-30T00:00:00Z') }, { brand: 'Sunsun', model: 'HBL-802', category: 'loc', kind: 'Lọc treo' })
   expect(r).toMatchObject({ score: 0.85 })
   expect(prompts[1]).toContain('"cứ lấy mốc 40–50 cm" is not in the facts')
+  // With it, the first draft's words keepers rarely write (phrases.ts wordNotes).
+  expect(prompts[1]).toMatch(/^- Chữ người chơi Việt ít khi viết.*"dù vậy"/m)
   expect(JSON.parse(await readFile(join(root, 'products/sunsun-hbl-802/vi.json'), 'utf8')).name).toBe('Lần 2')
 })
 

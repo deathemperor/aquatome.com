@@ -243,6 +243,11 @@ struct PostList: Hashable {
   let browse: Browse
 }
 
+/// An editorial card post opened from Hôm nay (`docs/design/today-cards.md`, §4).
+struct CardPost: Hashable {
+  let card: TodayCard
+}
+
 /// Hôm nay's posts: whether one is open.
 struct Posts {
   var open: Binding<Bool>
@@ -275,6 +280,15 @@ private struct Destinations: ViewModifier {
         } else {
           list
             .background(PostBack())
+            .modifier(ClosesPost(posts: posts, always: true))
+            .onAppear { posts?.open.wrappedValue = true }
+        }
+      }
+      .navigationDestination(for: CardPost.self) { post in
+        if posts == nil {
+          TodayCardPostView(card: post.card)
+        } else {
+          TodayCardPostView(card: post.card)
             .modifier(ClosesPost(posts: posts, always: true))
             .onAppear { posts?.open.wrappedValue = true }
         }

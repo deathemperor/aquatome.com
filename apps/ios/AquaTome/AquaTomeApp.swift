@@ -64,6 +64,11 @@ struct AquaTomeApp: App {
       try? FileManager.default.removeItem(at: TelemetryModel.file)
       try? FileManager.default.removeItem(at: ChatModel.file)
     }
+    // `-seed-old-look-preference`: the choice the old look's switch stored, still on the phones that had it, which nothing
+    // reads now (TodayCardsFlowTests).
+    if ProcessInfo.processInfo.arguments.contains("-seed-old-look-preference") {
+      UserDefaults.standard.set(false, forKey: "v2")
+    }
     TanksModel.prepareForTests(ProcessInfo.processInfo.arguments)
     // `-drop-kept-account`: the account kept on the phone is gone (unreadable after an update) while its token stays.
     if ProcessInfo.processInfo.arguments.contains("-drop-kept-account") { UserDefaults.standard.removeObject(forKey: "account.user") }

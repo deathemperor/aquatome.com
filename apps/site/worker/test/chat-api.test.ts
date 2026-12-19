@@ -1379,10 +1379,36 @@ test('read_tanks reads the whole saved tank: plants, substrate, notes, days sinc
   const told = (JSON.parse(String(((c.bodies[1]!.messages as { content: unknown }[]).at(-1)!.content as { content: string }[])[0]!.content)) as Record<string, unknown>[])[0]!
   expect(told).toMatchObject({
     substrate: 'soil', savedDaysAgo: 10, readerNotes: 'Thay 30% nước mỗi tuần.',
-    lights: ['chihiros WRGB II: 13:00–21:00, 8 h lit, ramp 30 min, levels 80/70/60/50%', 'Đèn phụ: no schedule running, last set by hand to 50%'],
+    lights: ['Chihiros WRGB II: 13:00–21:00, 8 h lit, ramp 30 min, levels 80/70/60/50%', 'Đèn phụ: no schedule running, last set by hand to 50%'],
     plugsPower: ['co2', 'heater', 'Quạt'],
   })
   expect((told.plants as string[]).length).toBe(1)
+})
+
+// 2026-12-19: a light the reader hadn't named was "loveecology Love Ecology" or "weekaqua Week Aqua 5746", the record's key
+// for its maker, and Claude could repeat it in an answer.
+test('read_tanks names a light as the reader named it, else by its maker\'s written name and its model, the maker said once', async () => {
+  const { e, db } = env()
+  const me = await signIn(db)
+  const now = new Date(), at = now.toISOString()
+  const tankId = 'a1b2c3d4-0000-4000-8000-000000000003'
+  const lights = [
+    { brand: 'chihiros', model: 'WRGB II Slim' },
+    { brand: 'chihiros' },
+    { brand: 'weekaqua', model: 'Week Aqua 5746' }, // the app writes the maker in the model
+    { brand: 'loveecology', model: 'Love Ecology' },
+    { brand: 'chihiros', model: 'C II', nickname: 'Đèn tép' },
+    { brand: 'newmaker', model: 'One' }, // a maker from a newer app: as it's kept
+    {},
+  ]
+  await syncStore(db, me.id, {
+    v: 1, tanks: [{ id: tankId, name: 'Bể đèn', species: [], plants: [], createdAt: at, updatedAt: at }],
+    devices: lights.map((l, i) => ({ id: `b1b2c3d4-0000-4000-8000-00000000001${i}`, tankId, kind: 'light', ...l, schedules: [], createdAt: at, updatedAt: at })),
+  }, now)
+  const c = claude([() => msg([{ type: 'tool_use', id: 't1', name: 'read_tanks', input: {} }], 'tool_use'), () => answers({})])
+  await run(ask(bearer(me.token), { question: 'Bể của tôi có những đèn nào?' }), e, deps(c.fetch))
+  const told = (JSON.parse(String(((c.bodies[1]!.messages as { content: unknown }[]).at(-1)!.content as { content: string }[])[0]!.content)) as { lights: string[] }[])[0]!
+  expect(told.lights.map(l => l.replace(': no schedule running', '')).sort()).toEqual(['Chihiros', 'Chihiros WRGB II Slim', 'Love Ecology', 'Week Aqua 5746', 'light', 'newmaker One', 'Đèn tép'].sort())
 })
 
 test('the daily cron sweeps retries\' answers a day old, and nothing else of the chat\'s, every page of them', async () => {

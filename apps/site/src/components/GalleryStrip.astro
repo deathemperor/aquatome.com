@@ -3,7 +3,7 @@ import type { Photo } from '@aq/schema'
 import AiPhotoLabel from './AiPhotoLabel.astro'
 import { albumJson, albumPhotos } from '../lib/album'
 import { GALLERY_STRIP, seeAll } from '../lib/gallery'
-import { smallSrc } from '../lib/img'
+import { smallSrc, tileFrame } from '../lib/img'
 import { i18n } from '../lib/i18n'
 /**
  * `photos`: the whole album (lib/photo-page.ts albumOf). A thumb opens its photo in the viewer over the page, which steps
@@ -18,6 +18,8 @@ import { i18n } from '../lib/i18n'
  * On a phone the column is a single row under the photo, a thumbnail high: `shown`, which swipes sideways, and the
  * album's link beside it. It had gone after the care text, to keep the first care question within three screens;
  * one row keeps it there, and the owner asked twice (4 and 8 November) why the gallery was at the bottom.
+ * A thumb frames its fish as the list's cards do (lib/img.ts tileFrame): the crop moved onto it, or the photo whole on
+ * itself blurred, or on the plate. The photo comes before its blurred ground, as the viewer grows from a thumb's first picture.
  */
 interface Props { photos: Photo[]; name: string; shown?: (Photo | null)[]; column?: boolean; more?: (Photo | null)[] }
 const { t } = i18n(Astro.url)
@@ -38,17 +40,19 @@ const data = albumJson({ name, ai: t('Ảnh do AI tạo'), altered: t('Ảnh đ�
   {count > 0 && <>
   <div class="head"><h2 id="gal-h">{t('Ảnh {name}', { name })}</h2>{(all || measure) && <button type="button" class="see" data-all data-fits={!all ? '' : undefined} aria-haspopup="dialog">{see}</button>}</div>
   <ul style={column ? `--rows: ${Math.ceil(count / 4)}` : undefined}>
-    {[...shown, ...more].map((p, i) => p && (
-      <li class={i >= shown.length ? 'more' : undefined}><a href={p.url} data-i={i}><img src={smallSrc(p)} alt={p.caption ?? name} width={p.width} height={p.height} loading="lazy" decoding="async" /><AiPhotoLabel photo={p} /></a></li>
-    ))}
+    {[...shown, ...more].map((p, i) => {
+      if (!p) return
+      const f = tileFrame(p)
+      return <li class={i >= shown.length ? 'more' : undefined}><a href={p.url} data-i={i}><img class={f.whole && 'whole'} src={smallSrc(p)} alt={p.caption ?? name} width={p.width} height={p.height} loading="lazy" decoding="async" style={f.pos && `object-position: ${f.pos}`} />{f.whole && !f.mat && <img class="ground" src={smallSrc(p)} alt="" aria-hidden="true" width={p.width} height={p.height} loading="lazy" decoding="async" />}<AiPhotoLabel photo={p} /></a></li>
+    })}
   </ul>
   {column && measure && <button type="button" class="all" data-all data-fits={!all ? '' : undefined} aria-haspopup="dialog">{see}</button>}
   </>}
-  {/* A thumb or "Xem tất cả" tapped before the album's script has run (a slow phone): its photo's address, #aN, which
-      that script opens once it runs, in place of the bare photo; a second tap takes the first one's entry, so one Back
-      still closes it. What was tapped is marked with its address (data-tapped), for focus to go back to, until the
-      address moves on (Back). Once the script runs (data-ready), its own handler takes the taps. */}
-  <script is:inline>document.currentScript.parentElement.addEventListener('click',function(e){var a=e.target.closest('a[data-i],[data-all]');if(!a||this.hasAttribute('data-ready')||a.tagName=='A'&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return;e.preventDefault();var h='#a'+(+(a.dataset.i||0)+1),o=this.querySelector('[data-tapped]');if(o)o.removeAttribute('data-tapped');a.setAttribute('data-tapped',h);if(/^#a\d+$/.test(location.hash))location.replace(h);else location.hash=h});addEventListener('hashchange',function(){var t=document.querySelector('[data-album] [data-tapped]');if(t&&t.getAttribute('data-tapped')!=location.hash)t.removeAttribute('data-tapped')})</script>
+  {/* A thumb, "Xem tất cả" or the page's big photo tapped before the album's script has run (a slow phone): its photo's
+      address, #aN, which that script opens once it runs, in place of the bare photo. A second tap takes the first one's
+      entry, so one Back still closes it. What was tapped is marked with its address (data-tapped), for focus to go back
+      to, until the address moves on (Back). Once the script runs (data-ready), its own handler takes the taps. */}
+  <script is:inline>(function(s){document.addEventListener('click',function(e){var a=e.target.closest('a[data-i],.plate[data-i],[data-all]');if(!a||s.hasAttribute('data-ready')||a.tagName=='A'&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return;e.preventDefault();var h='#a'+(+(a.dataset.i||0)+1),o=document.querySelector('[data-tapped]');if(o)o.removeAttribute('data-tapped');a.setAttribute('data-tapped',h);if(/^#a\d+$/.test(location.hash))location.replace(h);else location.hash=h})})(document.currentScript.parentElement);addEventListener('hashchange',function(){var t=document.querySelector('[data-tapped]');if(t&&t.getAttribute('data-tapped')!=location.hash)t.removeAttribute('data-tapped')})</script>
   <script type="application/json" set:html={data}></script>
   <script>
     import '../scripts/album'
@@ -67,9 +71,15 @@ const data = albumJson({ name, ai: t('Ảnh do AI tạo'), altered: t('Ảnh đ�
   /* Each column its share (minmax(0, 1fr)), never its content's width: a photo that doesn't load shows its alt text in its
      place, and a long word in it widened the row past a phone's edge (13 November). */
   ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
-  li a { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--c-plate); }
+  li a { position: relative; isolation: isolate; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--c-plate); }
   img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
   li a:hover img { transform: scale(1.04); }
+  .whole { object-fit: contain; }
+  li a:hover .whole { transform: none; } /* enlarged, the frame would cut it */
+  /* Under the photo, and past the thumb's edges, where the blur fades to the plate. Less blurred than the card's
+     (SpeciesCard.astro), for a thumb this small: more needs more enlarging, and the strips take the fish's colour in
+     place of the photo's edge (the Design Lead, 18 Dec). */
+  li a .ground, li a:hover .ground { position: absolute; inset: 0; z-index: -1; filter: blur(4px); transform: scale(1.25); }
   .column { padding-bottom: 0; }
   .more, .all { display: none; }
   @media (min-width: 861px) {

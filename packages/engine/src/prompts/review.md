@@ -7,4 +7,6 @@ Score 0–1:
 
 The translator is told to do these, so they are correct, not errors: converting US/imperial units to metric (°F → °C, inches → cm, gallons → litres) with sensible rounding, and leaving the imperial figure out, also where the English gives both; writing the source's "we"/"I" and "the author" neutrally, without naming the author or the source; dropping author bylines and bios and shop talk (our products, buy from us, discount codes); using established Vietnamese common names; {{INVERTEBRATES}}. Judge a converted number by whether the conversion is right; for a tank, right is this table ({{TANKS_EN}}).
 
+{{MAINS_REVIEW}}
+
 notes: up to 10 short, concrete fixes (in English) a translator should apply — quote the problem phrase. Empty if none.

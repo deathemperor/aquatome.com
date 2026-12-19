@@ -25,6 +25,8 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
   /// What's new on the site (Latest): its file's path ("/app/latest/vi.json"), where the language's site has the page;
   /// nil from one without it.
   public let latest: String?
+  /// Unsplash photo credits carried by the index (`AppIndex.credits`), keyed by photo URL.
+  public let credits: [String: PageDoc.Image.Credit]
 
   /// `video`: a series of video guides (its page lists them). `equipment`: a kind of kit (filters, lights), the site's
   /// /vi/thiet-bi/<category>/. `taxon`, `origin`: a taxon page (/vi/phan-loai/…) or an origin page (/vi/nguon-goc/…),
@@ -98,7 +100,9 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
     /// A tool's short name, as its card on the site's tools page has it: what Tìm's tool tiles say. None from a site older
     /// than that, nor for the tools page itself.
     public var short: String? { rare?.short }
-    /// `of`, `card` and `short`, behind one reference: only breeds and tools have them, and every item is copied as a list
+    /// A glossary term's plain definition, as the site's index (`def`) and related-term rows give it.
+    public var definition: String? { rare?.definition }
+    /// Infrequent fields (`of`, `card`, `short`, `definition`) behind one reference: every item is copied as a list
     /// scrolls, so held in each item they cost a fling through the fish about 2 MB (perf-budgets.json).
     private let rare: Rare?
     public var id: String { path }
@@ -109,16 +113,24 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
     /// A video guide belongs to both kinds in reading lists.
     public func `is`(_ kind: Kind) -> Bool { self.kind == kind || (kind == .video && video != nil) }
 
-    enum CodingKeys: String, CodingKey { case kind, contentId = "id", name, sub, aka, path, img, imgBox, section, about, group, plant, video, parts, words, tax, from, of, card, short }
+    enum CodingKeys: String, CodingKey {
+      case kind, contentId = "id", name, sub, aka, path, img, imgBox, section, about, group, plant, video, parts, words, tax, from, of, card, short
+      case definition = "def"
+    }
+
+    private static func trimmed(_ value: String?) -> String? {
+      guard let text = value?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+      return text
+    }
 
     public init(kind: Kind, contentId: String? = nil, name: String, sub: String? = nil, aka: [String]? = nil, path: String, img: String? = nil,
                 imgBox: PhotoBox? = nil, facts: Facts = Facts(), section: String? = nil, about: [String] = [], group: String? = nil, plant: Plant? = nil,
                 video: Int? = nil, parts: Int? = nil, words: [String] = [], tax: [String]? = nil, from: [String] = [],
-                of: String? = nil, card: Facts? = nil, short: String? = nil) {
+                of: String? = nil, card: Facts? = nil, short: String? = nil, definition: String? = nil) {
       self.kind = kind; self.contentId = contentId; self.name = name; self.sub = sub; self.aka = aka; self.path = path; self.img = img
       box = PhotoBox.pack(imgBox); self.facts = facts; self.section = section; self.about = about; self.group = group; self.plant = plant
       self.video = video; self.parts = parts; self.words = words; self.tax = tax; self.from = from
-      self.rare = Rare(of: of, card: card, short: short)
+      self.rare = Rare(of: of, card: card, short: short, definition: Self.trimmed(definition))
     }
 
     public init(from decoder: any Decoder) throws {
@@ -145,7 +157,8 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
       from = ((try? c.decodeIfPresent([String].self, forKey: .from)) ?? nil) ?? []
       rare = Rare(of: (try? c.decodeIfPresent(String.self, forKey: .of)) ?? nil,
                   card: (try? c.decodeIfPresent(Facts.self, forKey: .card)) ?? nil,
-                  short: (try? c.decodeIfPresent(String.self, forKey: .short)) ?? nil)
+                  short: (try? c.decodeIfPresent(String.self, forKey: .short)) ?? nil,
+                  definition: Self.trimmed((try? c.decodeIfPresent(String.self, forKey: .definition)) ?? nil))
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -170,22 +183,24 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
       try c.encodeIfPresent(of, forKey: .of)
       try c.encodeIfPresent(card, forKey: .card)
       try c.encodeIfPresent(short, forKey: .short)
+      try c.encodeIfPresent(definition, forKey: .definition)
       try facts.encode(to: encoder)
     }
 
-    /// What a breed's or a tool's item has that others don't: none for an item with none of it.
+    /// Data present on breeds, tools and glossary terms: none for an item with none of it.
     final class Rare: Sendable, Hashable {
       let of: String?
       let card: Facts?
       let short: String?
+      let definition: String?
 
-      init?(of: String?, card: Facts?, short: String?) {
-        guard of != nil || card != nil || short != nil else { return nil }
-        self.of = of; self.card = card; self.short = short
+      init?(of: String?, card: Facts?, short: String?, definition: String?) {
+        guard of != nil || card != nil || short != nil || definition != nil else { return nil }
+        self.of = of; self.card = card; self.short = short; self.definition = definition
       }
 
-      static func == (a: Rare, b: Rare) -> Bool { a.of == b.of && a.card == b.card && a.short == b.short }
-      func hash(into h: inout Hasher) { h.combine(of); h.combine(card); h.combine(short) }
+      static func == (a: Rare, b: Rare) -> Bool { a.of == b.of && a.card == b.card && a.short == b.short && a.definition == b.definition }
+      func hash(into h: inout Hasher) { h.combine(of); h.combine(card); h.combine(short); h.combine(definition) }
     }
   }
 
@@ -271,12 +286,16 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
       /// Where the fish is in `guideImg`.
       public var guideImgBox: PhotoBox?
       public var story: Story?
+      /// Optional short editorial card for Hôm nay's planned slot 3 (`AppCard`, docs/design/today-cards.md).
+      public var card: TodayCard?
 
-      public init(date: String, fish: String? = nil, img: String? = nil, guide: String? = nil, guideImg: String? = nil, story: Story? = nil) {
+      public init(date: String, fish: String? = nil, img: String? = nil, guide: String? = nil, guideImg: String? = nil,
+                  story: Story? = nil, card: TodayCard? = nil) {
         self.date = date; self.fish = fish; self.img = img; self.guide = guide; self.guideImg = guideImg; self.story = story
+        self.card = card
       }
 
-      enum CodingKeys: String, CodingKey { case date, fish, img, imgBox, guide, guideImg, guideImgBox, story }
+      enum CodingKeys: String, CodingKey { case date, fish, img, imgBox, guide, guideImg, guideImgBox, story, card }
 
       public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -284,6 +303,7 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
         date = try c.decode(String.self, forKey: .date)
         fish = read(.fish); img = read(.img); guide = read(.guide); guideImg = read(.guideImg); story = read(.story)
         imgBox = (read(.imgBox) as PhotoBox?)?.valid; guideImgBox = (read(.guideImgBox) as PhotoBox?)?.valid
+        card = read(.card)
       }
 
       /// A date as the calendar names it, on the reader's clock: always the Gregorian year, as a Thai phone's own
@@ -496,10 +516,11 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
   }
 
   public init(version: Int = 1, lang: String, items: [Item], home: Home? = nil, labels: Labels = Labels(), pages: [String: Int] = [:],
-              places: [Place] = [], telemetry: Bool = false, latest: String? = nil) {
+              places: [Place] = [], telemetry: Bool = false, latest: String? = nil, credits: [String: PageDoc.Image.Credit] = [:]) {
     self.version = version; self.lang = lang; self.items = items; self.home = home; self.labels = labels; self.pages = pages
     self.places = places; self.telemetry = telemetry
     self.latest = latest
+    self.credits = credits
   }
 
   /// The index format this app reads. A site that changes it on purpose bumps `version`; the app then keeps its copy.
@@ -535,6 +556,8 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
     self.places = places
     telemetry = ((try? c.decodeIfPresent(Bool.self, forKey: .telemetry)) ?? nil) ?? false
     latest = (try? c.decodeIfPresent(String.self, forKey: .latest)) ?? nil
+    let rawCredits = ((try? c.decodeIfPresent([String: Lenient<PageDoc.Image.Credit>].self, forKey: .credits)) ?? nil) ?? [:]
+    credits = rawCredits.compactMapValues(\.value)
   }
 
   public func encode(to encoder: any Encoder) throws {
@@ -548,10 +571,11 @@ public struct HandbookIndex: Codable, Sendable, Equatable {
     if !places.isEmpty { try c.encode(places, forKey: .places) }
     if telemetry { try c.encode(telemetry, forKey: .telemetry) }
     try c.encodeIfPresent(latest, forKey: .latest)
+    if !credits.isEmpty { try c.encode(credits, forKey: .credits) }
   }
 
   // The copy kept on the phone writes `pages` alone: the kinds this app draws, already chosen.
-  private enum CodingKeys: String, CodingKey { case version, lang, items, home, labels, pages, shards, places, telemetry, latest }
+  private enum CodingKeys: String, CodingKey { case version, lang, items, home, labels, pages, shards, places, telemetry, latest, credits }
   private struct Skipped: Decodable { init(from decoder: any Decoder) {} }
   /// The kinds an app knowing `level` draws itself, of the site's `shards`, with their shard counts: those at that level
   /// or a lower one (protocols/page-vectors.json, `levels`).

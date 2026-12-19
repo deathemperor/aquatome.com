@@ -31,6 +31,17 @@ export const CHIHIROS_MODELS: [string[], LightModel][] = [
 export const CHIHIROS_LINES = CHIHIROS_MODELS.map(([, m]) => m.name)
 
 /**
+ * The makers of the lights a tank keeps, as they write their names: a record has the maker's key (tanks.ts, KNOWN.brand).
+ * A name here doesn't say AquaTome controls the light: `controlOf` does.
+ */
+export const LIGHT_MAKERS = new Map([['chihiros', 'Chihiros'], ['weekaqua', 'Week Aqua'], ['loveecology', 'Love Ecology']])
+/** A saved light's maker, to write beside its model; none where the model begins with it, as the app writes "Week Aqua 5746". */
+export function lightMaker(d: { brand?: string; model?: string }): string | undefined {
+  const maker = d.brand && (LIGHT_MAKERS.get(d.brand) ?? d.brand)
+  return maker && !d.model?.startsWith(maker) ? maker : undefined
+}
+
+/**
  * Plug makers the app switches: one per `PlugSource` in apps/ios/AquaTomeKit/Sources/Plugs (a test holds the two together).
  * Only the app does; the site's "Bể của tôi" doesn't show plugs yet (docs/smart-plugs.md). eWeLink (Sonoff) joins when it
  * has a `PlugSource`.

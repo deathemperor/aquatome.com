@@ -45,6 +45,9 @@ export type Page = {
   picked?: string
   /** Guides from a video: its chapters as the page names them, which a title's count may stand on (content-rules countMismatch). */
   chapters?: string[]
+  /** Guides: the words the site prints over a video's thumbnail (VideoPlayer.astro), and the titles of the page's source links and its note's, which the safety read's hash pins (safety-read.ts). */
+  cover?: string
+  refTitles?: string[]
   /** Species, plants, breeds and guides: a person chose the name (`nameFixed`), and the engine leaves it as it is. */
   nameFixed?: boolean
   /** Species and plants: the Latin name, and the other Latin names the page goes by. */
@@ -60,6 +63,8 @@ export type Page = {
   origin?: { source: string; url: string }
   /** The channels whose videos the page is written from: a video guide's, a product's reviews'. */
   credited?: string[]
+  /** Fish: its texts that stay in the file but off the page, as `fields` names them (offPage below). */
+  offPage?: string[]
   /** Products: whether AquaTome controls it (@aq/schema controlOf). */
   control?: boolean
 }
@@ -91,6 +96,11 @@ export const sectionFields = (sections: Record<string, string>) => Object.entrie
   .map(([k, html]) => ({ field: `sections.${k}`, html }))
 
 type Extra = { body?: string; definition?: string; summary?: string[]; faq?: { q: string; a: string }[] }
+type Shown = { cover?: string; refs?: { title: string }[]; localNote?: { refs: { title: string }[] } }
+const shownOf = (t: Shown) => {
+  const refTitles = [...(t.refs ?? []), ...(t.localNote?.refs ?? [])].map(r => r.title)
+  return { ...(t.cover ? { cover: t.cover } : {}), ...(refTitles.length ? { refTitles } : {}) }
+}
 const textOf = (t: Extra, sections: Record<string, string> = {}) => ({
   fields: [
     ...sectionFields(sections),
@@ -154,6 +164,15 @@ export const reviewLines = (t: Pick<Translation, 'reviews' | 'tested'>) => [
   ...(t.tested ?? []).map((x, i) => ({ field: `tested.${i}`, text: x.text })),
 ]
 
+/**
+ * A fish's texts in the file that its page doesn't show: their heading is given to another source (content/one-voice.json),
+ * their source has no permission to publish, or their English part is gone.
+ */
+const offPage = (s: Content['species'][number]) => {
+  const shown = new Set(s.sections.map(x => `${x.key}:${x.source}`)), off = Object.keys(s.t.sections).filter(k => !shown.has(k)).map(k => `sections.${k}`)
+  return off.length ? { offPage: off } : {}
+}
+
 /** Every published page in a language, from the content a public build reads (loadAll), in a stable order. */
 export function pagesOf(lang: Lang, c: Content, publication = false): Page[] {
   const base = (kind: SitePageKind, id: string, slug: string, title: string) => ({ lang, kind, id, title, path: pagePath(lang, kind, slug) })
@@ -163,7 +182,7 @@ export function pagesOf(lang: Lang, c: Content, publication = false): Page[] {
     ...c.species.map(s => ({
       ...base('species', s.id, s.t.slug, s.t.name), ...textOf(s.t, s.t.sections), ...(s.t.nameFixed ? { nameFixed: true } : {}),
       captions: captionsOf([...s.photos, ...(c.galleries[s.id] ?? [])]), own: s.photos.map(x => x.url), gallery: (c.galleries[s.id] ?? []).map(x => x.url), sci: s.scientificName, latinNames: latin(s.t.altNames), card: card(s.dataCard),
-      family: s.family, ...(s.lNumber ? { lNumber: s.lNumber } : {}),
+      family: s.family, ...(s.lNumber ? { lNumber: s.lNumber } : {}), ...offPage(s),
       en: Object.fromEntries(s.sections.map(x => [`sections.${x.key}:${x.source}`, x.html])),
       ...(publication ? { publicFields: publicSpeciesFields(lang, s) } : {}),
     })),
@@ -174,7 +193,7 @@ export function pagesOf(lang: Lang, c: Content, publication = false): Page[] {
       ...(publication ? { publicFields: publicFields(p.t, p.sections,
         (section, html) => p.co2 ? dropLowCo2(section.html, html, p.co2) : html) } : {}),
     })),
-    ...c.guides.map(g => ({ ...base('guides', g.id, g.t.slug, g.t.name), ...textOf(g.t), ...(g.t.nameFixed ? { nameFixed: true } : {}), ...(g.t.chapters?.length ? { chapters: g.t.chapters } : {}), captions: captionsOf(g.photos), latinNames: [], card: [], origin: { source: g.source, url: g.sourceUrl }, ...(g.video ? { credited: [g.video.channel] } : {}) })),
+    ...c.guides.map(g => ({ ...base('guides', g.id, g.t.slug, g.t.name), ...textOf(g.t), ...(g.t.nameFixed ? { nameFixed: true } : {}), ...(g.t.chapters?.length ? { chapters: g.t.chapters } : {}), ...shownOf(g.t), captions: captionsOf(g.photos), latinNames: [], card: [], origin: { source: g.source, url: g.sourceUrl }, ...(g.video ? { credited: [g.video.channel] } : {}) })),
     ...c.breeds.map(b => ({
       ...base('breeds', b.id, b.t.slug, b.t.name), ...textOf(b.t), ...(b.t.nameFixed ? { nameFixed: true } : {}), captions: captionsOf(b.photos), album: captionsOf(c.galleries[b.id] ?? []).map(({ url, caption }) => ({ url, caption })), own: b.photos.map(x => x.url), gallery: (c.galleries[b.id] ?? []).map(x => x.url), latinNames: [],
       card: Object.entries(b.care).flatMap(([field, vs]) => (vs ?? []).map(v => ({ field: field as DataCardField, source: `source ${v.source + 1}`, value: v.value }))),
