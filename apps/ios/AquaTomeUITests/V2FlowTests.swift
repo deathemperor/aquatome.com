@@ -2116,6 +2116,7 @@ final class V2FlowTests: XCTestCase {
     chip("Tetra").tap()
     let page = app.descendants(matching: .any)["v2-chip-page"]
     XCTAssertTrue(page.waitForExistence(timeout: 5), "the chip's page didn't open")
+    XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "v2-chip-page").count, 1, "the chip's page's name is on more than the page")
     XCTAssertTrue(app.navigationBars["Tetra"].exists, "the chip's page isn't under its name")
     XCTAssertTrue(app.pageBack.exists, "no back button on the chip's page")
     XCTAssertTrue(app.staticTexts["1 trang · 1 bài viết"].exists, "the chip's page doesn't say what it holds")
@@ -2287,6 +2288,7 @@ final class V2FlowTests: XCTestCase {
     more?.tap()
     let list = app.descendants(matching: .any)["recent"]
     XCTAssertTrue(list.waitForExistence(timeout: 5), "its list didn't open")
+    XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "recent").count, 1, "the list's name is on more than the list")
     let rows = list.descendants(matching: .any).matching(identifier: "item")
     XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5), "an empty list")
     // Newest first, from the top.

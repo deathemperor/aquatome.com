@@ -93,11 +93,12 @@ struct ChipPage: View {
         .navigationBarTitleDisplayMode(.large)
       }
     }
+    // Its name on the page alone, before what is drawn with it.
+    .accessibilityIdentifier("v2-chip-page")
     .modifier(ClearUnderLargeTitle())
     // Back from a fish's page at its top, as it was left (Design, 17 Nov).
     .background(OpensAtTop())
     .navigationTitle(shelf.chip.name)
-    .accessibilityIdentifier("v2-chip-page")
     .onAppear { ownScreen(ChipRoute(shelf: shelf)) }
   }
 

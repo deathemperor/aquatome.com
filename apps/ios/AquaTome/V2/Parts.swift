@@ -576,7 +576,6 @@ private struct BigTitleBand: View, Animatable {
     }
     .ignoresSafeArea()
     .allowsHitTesting(false)
-    .accessibilityHidden(true)
   }
 }
 
