@@ -1983,6 +1983,15 @@ test('six more Thai guides say to unplug a filter before a hand washes it, servi
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
+// 20 Dec 2026 (the chief of staff, applying the ruling that a mistake skipping an act takes a line opened with ให้): Thai batch 12
+// of the unplug form. The gasping page's mistake of running a long-stopped canister on without washing it ends on our line, opened
+// with ให้ so it can't read as more of the mistake (test/fixtures/unplug-th12-1220.json).
+test('the Thai gasping guide says to unplug the canister before washing it, after the mistake of restarting it unwashed', () => {
+  handFixesHold('unplug-th12-1220.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th12-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(1)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form on the equipment pages, in all four languages. The filter page's canister
 // pick, its list of mistakes and its answer have a hand clean a filter or change its media, and the substrate page's answer puts
 // activated carbon into a filter, with nothing said of its power: each now says to unplug it first. The CO2 page's bottle pick
