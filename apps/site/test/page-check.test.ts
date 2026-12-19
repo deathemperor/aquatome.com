@@ -178,7 +178,12 @@ test('a big photo that opens another photo, or over its source\'s words', () => 
   expect(found(html)).toEqual([])
   expect(found(html.replace('"c":"Cá neon xanh bơi trong bể cây"', '"c":"Neon tetras (Paracheirodon innesi)"'))).toEqual([{ check: 'words', detail: 'Neon tetras (Paracheirodon innesi)' }])
   // Words no content has (the live site, some hours older), and each other language's own.
-  const says = (path: string, words: string) => found(html.replace('"c":"Cá neon xanh bơi trong bể cây"', `"c":"${words}"`), path).map(p => p.detail)
+  type Album = { photos: { u: string; c?: string }[] }
+  const withAlbum = (photos: (was: Album['photos']) => Album['photos']) => html.replace(/(<script type="application\/json"[^>]*>)(\{[^<]*"photos":[\s\S]*?)(<\/script>)/, (_, open, json, close) => {
+    const a = JSON.parse(json) as Album
+    return open + JSON.stringify({ ...a, photos: photos(a.photos) }) + close
+  })
+  const says = (path: string, words: string) => found(withAlbum(([first, ...rest]) => [{ ...first!, c: words }, ...rest.map(({ c: _, ...p }) => p)]), path).map(p => p.detail)
   expect(says(at, 'A school of neon tetras')).toEqual(['A school of neon tetras'])
   for (const [path, ours, theirs] of [
     ['/th/fish/x/', 'ปลานีออนว่ายในตู้ไม้น้ำ', 'A school of neon tetras'], ['/th/fish/x/', 'ปลานีออน', 'Cá neon xanh bơi trong bể cây'],
@@ -187,6 +192,13 @@ test('a big photo that opens another photo, or over its source\'s words', () => 
     facts.sourceWords.ms!.add('Neon tetras (Paracheirodon innesi)') // the test content has no neon in Malay
     expect([says(path, ours), says(path, theirs)], path).toEqual([[], [theirs]])
   }
+  // Every other photo of the album too: a partner's file name stood under three fish's until 19 Dec 2026.
+  const second = (c: string, path = at) => found(withAlbum(all => all.map(({ c: _, ...p }, i) => (i === 1 ? { ...p, c } : p))), path)
+  expect(second('Hoa trên thân cây')).toEqual([])
+  expect(second('ปลานีออน', '/th/fish/x/')).toEqual([])
+  for (const c of ['451802-brevibora-schwarm', 'Brevibora dorsiocellata', 'Süßwasserfisch im Tiergarten Schönbrunn']) for (const path of [at, '/th/fish/x/']) expect(second(c, path), path).toEqual([{ check: 'words', detail: c }])
+  // Ours left untranslated, by its small words alone, on the other languages' pages.
+  for (const path of ['/id/ikan/x/', '/ms/ikan/x/', '/th/fish/x/']) expect(second('Hoa trên thân cây', path), path).toEqual([{ check: 'words', detail: 'Hoa trên thân cây' }])
   const big = /<button[^>]*\bplate\b[\s\S]*?<img src="([^"]+)"/.exec(html)![1]!
   expect(found(html.replace(`"photos":[{"u":"${big}"`, '"photos":[{"u":"https://media.aquatome.com/x/1.webp"'))).toEqual([{ check: 'album', detail: `the big photo shows ${big}, opens https://media.aquatome.com/x/1.webp` }])
 })

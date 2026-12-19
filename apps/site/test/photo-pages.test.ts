@@ -78,6 +78,9 @@ test('a big photo opens with the album\'s words for that picture, else its own, 
   expect(says(ours)).toBe(ours)
   expect(says(theirs)).toBeUndefined()
   expect(says('Male specimen from Đồng Tháp province, southern Vietnam.')).toBeUndefined()
+  // Ours in letters other languages share, told by a small word: the album's copy, or the photo's own.
+  expect(says(theirs, 'Hoa trên thân cây')).toBe('Hoa trên thân cây')
+  expect(says('Hoa trên thân cây')).toBe('Hoa trên thân cây')
   // The album's own words may be a source's too, and then the photo's, if those are ours.
   expect(says(ours, 'Captive-raised juvenile.')).toBe(ours)
   expect(says(undefined, 'Captive-raised juvenile.')).toBeUndefined()
@@ -86,6 +89,27 @@ test('a big photo opens with the album\'s words for that picture, else its own, 
   expect(says(theirs, malay, { captions })).toBe(malay)
   expect(says(malay, undefined, { captions })).toBe(malay)
   expect(says(theirs, undefined, { captions })).toBeUndefined()
+})
+
+// Until 19 Dec 2026 three fish's albums said "451802-brevibora-schwarm" and the like: a partner's photo comes with its file's
+// name. And six of our captions stood in Vietnamese on Malay pages, not translated yet.
+test('an album\'s other photos say our words in the page\'s language, or nothing: the app\'s copy too', () => {
+  const plant = base.plants.find(p => p.id === PLANT)!, { caption: _, ...bare } = plant.photos[0]!
+  const photo = (caption: string, i: number, source?: 'glaser') => ({ ...bare, url: `https://media.aquatome.com/x/${i}.webp`, caption, ...(source ? { source } : {}) })
+  const words = ['451802-brevibora-schwarm', 'Brevibora dorsiocellata', 'Specimen from the Río Nanay, Peru.']
+  const gallery = [...words.map((w, i) => photo(w, i, 'glaser')), photo('Süßwasserfisch im Tiergarten Schönbrunn', 3), photo('Hoa trên thân cây', 4), photo('Tép đỏ', 5), photo('Bunga di batang', 6)]
+  const says = (captions?: Set<string>, lead?: typeof bare) => albumOf({ galleries: { [PLANT]: gallery }, pictureHashes: {}, ...(captions ? { captions } : {}) }, 'plants', plant, lead).map(p => p.caption)
+  const none = [undefined, undefined, undefined, undefined]
+  expect(says()).toEqual([...none, 'Hoa trên thân cây', 'Tép đỏ', undefined])
+  expect(says(new Set(['Bunga di batang']))).toEqual([...none, undefined, undefined, 'Bunga di batang'])
+  expect(says(undefined, bare)).toEqual([undefined, ...none, 'Hoa trên thân cây', 'Tép đỏ', undefined])
+  // The six of ours that only small words tell, and an English line that names a place of ours.
+  const six = ['Hai bông hoa tím trên cành Bacopa caroliniana', 'Lá chia thùy và hoa Rau má Brazil', 'Hai bông hoa vàng Ludwigia lá kim cùng lá xanh', 'Hoa Murdannia keisak trên lá dài', 'Lá và hoa Nymphoides hydrophylla trong ao', 'Lá tròn và bông hoa Peperomia prostrata trên thân cây']
+  const keeps = (words: string[]) => albumOf({ galleries: { [PLANT]: words.map((w, i) => photo(w, i)) }, pictureHashes: {} }, 'plants', plant).map(p => p.caption)
+  expect(keeps(six)).toEqual(six)
+  for (const w of ['bông', 'cành', 'cùng', 'trong', 'và', 'trên', 'cây']) expect(keeps([`Hoa ${w} la`]), w).toEqual([`Hoa ${w} la`])
+  expect(keeps(['Male specimen from Đồng Tháp province, southern Vietnam.'])).toEqual([undefined])
+  expect(albumOf({ galleries: { [PLANT]: gallery }, pictureHashes: {} }, 'plants', plant)[0]).toMatchObject({ author: bare.author, licence: bare.licence, source: 'glaser' }) // its credit stays
 })
 
 test('another language\'s content says which captions are ours, translated; Vietnamese content needs no list', async () => {
@@ -111,7 +135,7 @@ test('an album keeps its gallery\'s order, a marked Glaser photo first included'
   const clean = base.galleries[PLANT]![0]!
   const marked = { ...base.galleries[PLANT]![1]!, source: 'glaser' as const }
   const content = { ...base, galleries: { [PLANT]: [marked, clean] }, pictureHashes: {} }
-  expect(albumOf(content, 'plants', { id: PLANT })).toEqual([marked, clean])
+  expect(albumOf(content, 'plants', { id: PLANT }).map(p => p.url)).toEqual([marked.url, clean.url])
 })
 
 test('the browser fixtures have a two-photo album with its lead and a lead-only album', async () => {
