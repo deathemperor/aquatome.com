@@ -51,7 +51,7 @@
   "th/co2.json": [
     {
       "in": "types",
-      "now": "และปิดพร้อมกับไฟ ส่วนที่ต้องต่อไฟ 220 V ให้ช่างไฟฟ้าทำ ถอดปลั๊กก่อนเอามือลงน้ำ"
+      "now": "และปิดพร้อมกับไฟ ส่วนที่ต้องต่อสายไฟ 220 V ให้ช่างไฟฟ้าทำ ถอดปลั๊กก่อนจุ่มมือลงในน้ำ"
     }
   ],
   "id/loc.json": [
@@ -80,7 +80,7 @@
   "id/co2.json": [
     {
       "in": "types",
-      "now": "matikan bersamaan dengan lampu. Bagian yang harus disambung ke listrik 220 V serahkan kepada tukang listrik. Cabut steker sebelum memasukkan tangan ke air."
+      "now": "matikan bersamaan dengan lampu. Bagian yang harus disambung ke listrik 220 V, serahkan kepada tukang listrik. Cabut steker sebelum memasukkan tangan ke dalam air."
     }
   ],
   "ms/loc.json": [
@@ -109,7 +109,7 @@
   "ms/co2.json": [
     {
       "in": "types",
-      "now": "matikan serentak dengan lampu. Bahagian yang perlu disambung ke elektrik 220 V, serahkan kepada juruelektrik. Cabut plag sebelum memasukkan tangan ke dalam air."
+      "now": "matikan serentak dengan lampu. Bahagian yang perlu disambung ke bekalan elektrik 220 V, serahkan kepada juruelektrik. Cabut plag sebelum memasukkan tangan ke dalam air."
     }
   ]
 }
