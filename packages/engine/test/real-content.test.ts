@@ -1427,6 +1427,17 @@ test('six more guides say to unplug a filter, a pump or a UV lamp before a hand 
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
+// 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
+// form's thirty-fourth Vietnamese batch. Thirteen Vietnamese texts had a hand take a donor filter's media or sponge out, put coral
+// rubble, nitrate pads or a plant's roots in a filter, change its pads or sponge, open a canister, wash a filter on a schedule,
+// or drain most of the water with the filter left running, with no line anywhere on the page
+// (test/fixtures/unplug-batch34-1220.json).
+test('thirteen more Vietnamese guides say to unplug a filter before its media come out, go in or are changed, or the water goes down', () => {
+  handFixesHold('unplug-batch34-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch34-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(13)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Indonesian, second draft, its fills written by a fresh Indonesian keeper and
 // read by another. Six Indonesian texts had a hand rinse a canister's media, open it when the power comes back, clean its impeller,
 // rinse a filter's media, change its floss or take carbon out, with nothing said of its power; two that lower the water to half or
