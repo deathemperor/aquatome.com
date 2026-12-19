@@ -1417,6 +1417,16 @@ test('fifteen guides say to unplug a device before a hand takes it out, opens it
   expect(Object.keys(fixture)).toHaveLength(15)
 })
 
+// 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
+// form's thirty-third Vietnamese batch. Eleven Vietnamese texts had a hand wash a filter's bio balls or floss, change its carbon,
+// take its Purigen out to regenerate, put peat or bio balls in, look inside a canister, or a one-line order to clean a filter or a
+// powerhead, with no line anywhere on the page (test/fixtures/unplug-batch33-1220.json).
+test('eleven more Vietnamese guides say to unplug a filter or powerhead before its media are washed, changed or put in', () => {
+  handFixesHold('unplug-batch33-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch33-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(11)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's third batch, Page Recovery's batch 07 and every other step of the kind in
 // those six guides: a hand lines or rinses a filter's floss, takes chemical media out, lifts out a pump-driven bottle, changes a
 // UV lamp's bulb or a filter's cartridge, each now after "Rút phích {thiết bị} trước khi {việc}."
@@ -1751,16 +1761,6 @@ test('thirteen more Vietnamese guides say to unplug a filter before its media co
   handFixesHold('unplug-batch28-1219.json', '')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch28-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(13)
-})
-
-// 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
-// form's thirty-third Vietnamese batch. Eleven Vietnamese texts had a hand wash a filter's bio balls or floss, change its carbon,
-// take its Purigen out to regenerate, put peat or bio balls in, look inside a canister, or a one-line order to clean a filter or a
-// powerhead, with no line anywhere on the page (test/fixtures/unplug-batch33-1220.json).
-test('eleven more Vietnamese guides say to unplug a filter or powerhead before its media are washed, changed or put in', () => {
-  handFixesHold('unplug-batch33-1220.json', '')
-  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch33-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
-  expect(Object.keys(fixture)).toHaveLength(11)
 })
 
 // 20 Dec 2026 (the chief of staff, the sample's and the whole read's places sorted in, a guide's own unplug held to the four tests,
