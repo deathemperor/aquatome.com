@@ -1515,6 +1515,16 @@ test('five Thai guides say to unplug a device before a hand takes it out, opens 
   expect(Object.keys(fixture)).toHaveLength(5)
 })
 
+// 19 Dec 2026 (the chief of staff, the Thai gate of 11:09): the unplug form in Thai, second draft. Five Thai texts had a hand wash
+// filter media, open a canister when the power comes back, wash its impeller, take carbon out before dosing or put coral sand into a
+// filter, with nothing said of its power; one also changes 30–50% of a heated tank's water and gets the bared-heater sentence
+// (test/fixtures/unplug-th2-1219.json). Each th.json is bodyFixed, the nano tank's faqFixed too.
+test('five more Thai guides say to unplug a filter before a hand opens it, washes its media or puts something in it', () => {
+  handFixesHold('unplug-th2-1219.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th2-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(5)
+})
+
 // The morning check of 20 Nov 2026 found four things the night's steps took from guides (the Endlers guide's condition and
 // another's hedge, which the cutter took; the rummynose guide's warning, which the topic check took; the egg scatterers'
 // frame step, which the reader-fit rewrite took). They came back as they stood, then in the Writing Lead's words of the
