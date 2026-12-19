@@ -31,8 +31,8 @@
     },
     {
       "in": "body",
-      "gone": "Cho lượng than vừa đủ vào túi rồi đặt vào lọc.</p>",
-      "now": "Cho lượng than vừa đủ vào túi rồi đặt vào lọc. Rút phích lọc loại chạy điện trước khi đặt túi vào.</p>"
+      "gone": "Cần một túi lọc hoặc túi lưới. Cho lượng than",
+      "now": "Rút phích lọc loại chạy điện trước khi đặt túi than vào lọc. Cho lượng than vừa đủ vào túi rồi đặt vào lọc."
     },
     {
       "in": "body",
@@ -46,8 +46,8 @@
     },
     {
       "in": "body",
-      "gone": "<p>Nếu test nước thấy phosphat cao",
-      "now": "<p>Rút phích lọc loại chạy điện trước khi thay hay lấy than ra. Nếu test nước thấy phosphat cao"
+      "gone": "phosphat cao thì đổi sang",
+      "now": "Nếu test nước thấy phosphat cao thì rút phích lọc loại chạy điện trước khi đổi sang hãng than khác hoặc bỏ hẳn than ra."
     }
   ],
   "youtube-O5kuU_-xMzo": [

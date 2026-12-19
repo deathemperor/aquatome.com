@@ -3,7 +3,7 @@
     {
       "in": "body",
       "gone": "Cách giữ chúng là xả hết nước ra khỏi lọc, cho vật liệu lọc trở lại thùng lọc rồi đóng kín.",
-      "now": "Cách giữ chúng là rút phích lọc thùng trước khi xả hết nước ra khỏi lọc, cho vật liệu lọc trở lại thùng lọc rồi đóng kín."
+      "now": "Rút phích lọc thùng trước khi xả hết nước ra khỏi lọc, cho vật liệu lọc trở lại thùng lọc rồi đóng kín. Cách giữ vi sinh là xả hết nước ra khỏi lọc, cho vật liệu lọc trở lại thùng lọc rồi đóng kín."
     },
     {
       "in": "summary",
@@ -33,7 +33,12 @@
     {
       "in": "body",
       "gone": "<p>Nếu test nước thấy phosphat cao thì đổi sang hãng than khác, hoặc bỏ hẳn than ra cho tới khi xử lý xong. Rút phích lọc loại chạy điện trước khi thay hay lấy than ra.</p>",
-      "now": "<p>Rút phích lọc loại chạy điện trước khi thay hay lấy than ra. Nếu test nước thấy phosphat cao thì đổi sang hãng than khác, hoặc bỏ hẳn than ra cho tới khi xử lý xong.</p>"
+      "now": "<p>Nếu test nước thấy phosphat cao thì rút phích lọc loại chạy điện trước khi đổi sang hãng than khác hoặc bỏ hẳn than ra. Đổi sang hãng than khác, hoặc bỏ hẳn than ra cho tới khi xử lý xong.</p>"
+    },
+    {
+      "in": "body",
+      "gone": "Cho lượng than vừa đủ vào túi rồi đặt vào lọc. Rút phích lọc loại chạy điện trước khi đặt túi vào.",
+      "now": "Rút phích lọc loại chạy điện trước khi đặt túi than vào lọc. Cho lượng than vừa đủ vào túi rồi đặt vào lọc."
     },
     {
       "in": "body",
@@ -140,7 +145,8 @@
   "aquariumbreeder-uv-sterilizer-in-aquarium": [
     {
       "in": "body",
-      "now": "nên cần thay bóng sau 6 tháng chạy liên tục để đèn luôn chạy tốt nhất. Rút phích đèn UV trước khi thay bóng."
+      "gone": "Bóng công suất cao phát nhiều UV hơn. Bóng càng cũ thì phát càng yếu,",
+      "now": "Bóng công suất cao phát nhiều UV hơn. Rút phích đèn UV trước khi thay bóng. Bóng càng cũ thì phát càng yếu,"
     },
     {
       "in": "body",
@@ -157,7 +163,7 @@
     {
       "in": "summary",
       "gone": "Vệ sinh lọc chỉ cần tắt bơm, rút phích bơm trước khi rút bông cũ ra và nhét bông mới vào.",
-      "now": "Rút phích bơm trước khi lấy bông cũ ra, nhét bông mới vào và rửa vật liệu vi sinh. Vệ sinh lọc chỉ cần tắt bơm, rút bông cũ ra và nhét bông mới vào."
+      "now": "Rút phích bơm trước khi lấy bông cũ ra, nhét bông mới vào và rửa vật liệu vi sinh. Vệ sinh lọc thì tắt bơm, rút bông cũ ra và nhét bông mới vào."
     },
     {
       "in": "summary",
@@ -171,7 +177,12 @@
     {
       "in": "body",
       "gone": "là do khe quá nhỏ. Cắt khe rộng hơn hoặc cắt thêm khe.",
-      "now": "là do khe quá nhỏ. Rút phích bơm trước khi lấy bộ lọc ra cắt khe. Cắt khe rộng hơn hoặc cắt thêm khe."
+      "now": "là do khe quá nhỏ. Rút phích bơm trước khi lấy bộ lọc ra để cắt khe rộng hơn hoặc cắt thêm khe. Cắt khe rộng hơn hoặc cắt thêm khe."
+    },
+    {
+      "in": "faq",
+      "gone": "Không nên. Rút phích bơm trước khi rửa vật liệu lọc.",
+      "now": "Không nên dùng nước máy. Rút phích bơm trước khi rửa vật liệu lọc."
     }
   ],
   "youtube-9WaC5d14Ij0": [
