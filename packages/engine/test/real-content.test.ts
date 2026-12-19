@@ -1454,6 +1454,16 @@ test('four more guides say to unplug a device before a hand takes it out, opens 
   expect(Object.keys(fixture)).toHaveLength(4)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's sixth batch, Page Recovery's batch 10 (its Vietnamese rows) and every other step
+// of the kind in those five guides: a hand opens a hang-on's lid, stuffs floss into a canister, or takes a sponge out of a running
+// filter, each now with "Rút phích {thiết bị} trước khi {việc}."; and a tank drained to plant, with a heater, carries the
+// bared-heater sentence (test/fixtures/unplug-batch6-1219.json).
+test('five more guides say to unplug a filter before a hand opens it or takes its sponge out, and one the heater before draining', () => {
+  handFixesHold('unplug-batch6-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch6-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(5)
+})
+
 // 19 Dec 2026 (the chief of staff): a guide can't take it that its reader saw the video. Six guides pointed at the tank on the
 // screen ("bể này", "hồ này", "ở đây"), at the day it was filmed or at "this time"; they say "bể trong bài" or "hồ trong bài",
 // the house form, or nothing (test/fixtures/video-tank-1219.json). None of the six has one of those phrases anywhere in its text.
