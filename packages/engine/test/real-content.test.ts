@@ -1417,6 +1417,16 @@ test('fifteen guides say to unplug a device before a hand takes it out, opens it
   expect(Object.keys(fixture)).toHaveLength(15)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's third batch, Page Recovery's batch 07 and every other step of the kind in
+// those six guides: a hand lines or rinses a filter's floss, takes chemical media out, lifts out a pump-driven bottle, changes a
+// UV lamp's bulb or a filter's cartridge, each now after "Rút phích {thiết bị} trước khi {việc}."
+// (test/fixtures/unplug-batch3-1219.json).
+test('six more guides say to unplug a filter, a pump or a UV lamp before a hand opens it, takes it out or changes its parts', () => {
+  handFixesHold('unplug-batch3-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch3-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(6)
+})
+
 // The Writing Lead's eight live sentences of 20 Nov 2026 on six video guides, each checked against the video's own words,
 // put in by hand as written: four that could cost fish (fish added the next day, the first water change, the bag left
 // to warm, the new shrimp colony) and four that said more than the video; and the nano tank's summary line, which made
@@ -1455,12 +1465,23 @@ test('four more guides say to unplug a device before a hand takes it out, opens 
 })
 
 // 19 Dec 2026 (the chief of staff): the unplug form's fifth batch, Page Recovery's batch 09 inside the edge and every other step
-// of the kind in those six guides: a hand takes carbon or media out of a filter or puts it back, rinses a filter, takes out a heater
-// or a pump, each now with "Rút phích {thiết bị} trước khi {việc}."; and three big water changes in a guide that names a heater
-// carry the bared-heater sentence right before them (test/fixtures/unplug-batch5-1219.json).
-test('six more guides say to unplug a filter, a pump or a heater before a hand takes it or its media out, and one the heater before big water changes', () => {
+// of the kind in those five guides: a hand takes carbon or media out of a filter or puts it back, rinses a filter, takes out a
+// heater or a pump, each now with "Rút phích {thiết bị} trước khi {việc}."; and three big water changes in a guide that names a
+// heater carry the bared-heater sentence right before them (test/fixtures/unplug-batch5-1219.json). The sick-fish guide's row
+// waits: its text names three medicines sold abroad, and a text a person fixed may not.
+test('five more guides say to unplug a filter, a pump or a heater before a hand takes it or its media out, and one the heater before big water changes', () => {
   handFixesHold('unplug-batch5-1219.json', '')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch5-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(5)
+})
+
+// 19 Dec 2026 (the chief of staff): the unplug form's fourth batch, Page Recovery's batch 08 and every other step of the kind in
+// those six guides: a hand cleans a skimmer's tray, takes a filter out to soak or move it, lifts out a bottle on a powerhead,
+// takes a cartridge from a running filter or a box of pumps out, each now with "Rút phích {thiết bị} trước khi {việc}."
+// (test/fixtures/unplug-batch4-1219.json).
+test('six more guides say to unplug a filter, a skimmer or a pump before a hand takes it out or opens it', () => {
+  handFixesHold('unplug-batch4-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch4-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
