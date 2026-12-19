@@ -1406,6 +1406,16 @@ const handFixesHold = (fixture: string, prefix = 'youtube-', lang = 'vi') => {
 }
 test('the hand fixes to the 17 held video guides hold: each cut line is gone, each rewrite or care fact put back is there', () => handFixesHold('held-video-fixes.json'))
 
+// 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
+// form's thirty-second Vietnamese batch. Twelve Vietnamese texts had a one-line care order to clean a filter, change its media, flush
+// its sludge or add fine floss, or the right way to wash it in tank water, with no line anywhere on the page
+// (test/fixtures/unplug-batch32-1220.json).
+test('twelve more Vietnamese guides say to unplug a filter before a care order cleans it or changes its media', () => {
+  handFixesHold('unplug-batch32-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch32-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(12)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's first batch from Page Recovery's sheet. Fifteen guides had a hand take
 // out, open or wash a filter, a pump or a lamp with its own plug on a running tank, or put media into a running filter, with
 // nothing said about its power: each such step now says "Rút phích {thiết bị} trước khi {việc}." Two of them drain half the water
@@ -1415,6 +1425,16 @@ test('fifteen guides say to unplug a device before a hand takes it out, opens it
   handFixesHold('unplug-batch1-1219.json', '')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch1-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(15)
+})
+
+// 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
+// form's thirty-third Vietnamese batch. Eleven Vietnamese texts had a hand wash a filter's bio balls or floss, change its carbon,
+// take its Purigen out to regenerate, put peat or bio balls in, look inside a canister, or a one-line order to clean a filter or a
+// powerhead, with no line anywhere on the page (test/fixtures/unplug-batch33-1220.json).
+test('eleven more Vietnamese guides say to unplug a filter or powerhead before its media are washed, changed or put in', () => {
+  handFixesHold('unplug-batch33-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch33-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(11)
 })
 
 // 19 Dec 2026 (the chief of staff): the unplug form's third batch, Page Recovery's batch 07 and every other step of the kind in
@@ -1761,6 +1781,16 @@ test('thirteen more Vietnamese guides say to unplug a filter before its media co
   handFixesHold('unplug-batch28-1219.json', '')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch28-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(13)
+})
+
+// 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
+// form's thirty-first Vietnamese batch. Eleven Vietnamese texts had a one-line order to clean a filter or change its media, a hang-on
+// filter's pad pulled and its box tipped out, a canister carried off and opened, or a donor filter's sludge squeezed out, with no line
+// anywhere on the page (test/fixtures/unplug-batch31-1220.json).
+test('eleven more Vietnamese guides say to unplug a filter before a one-line order cleans it or changes its media', () => {
+  handFixesHold('unplug-batch31-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch31-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(11)
 })
 
 // 20 Dec 2026 (the chief of staff, the sample's and the whole read's places sorted in, a guide's own unplug held to the four tests,
@@ -3169,6 +3199,28 @@ const PRODUCTS_OUT: Record<string, { gone: string[]; said: string[] }> = {
   'youtube-9w1aF7SgDsk': { gone: ['Easy Green', 'H2O Plants'], said: ['loại tất cả trong một dễ dùng'] },
   'youtube-I_KBOUM1RXM': { gone: ['Easy Carbo'], said: ['giống hệt Seachem Excel.'] },
   'youtube-YXhZnSTaUW0': { gone: ['EasyCarbo', 'Easy Life'], said: ['như Masterline Carbo hay Seachem Excel.'] },
+  // 20 Dec 2026: eighteen more, found by a count of every shown guide by name, not by the saved reads that made the 39 (the
+  // fry food's six and the sponge filter's and fertiliser's three by that count's readers). The source's own calcium tablets,
+  // planter ornament, fry food, root tabs, sponge filter and fertiliser go; the kind of thing, or the list's other items,
+  // stay (the chief of staff).
+  'aquariumcoop-blogs-aquarium-10-holiday-gift-ideas-for-your-favorite-fish-keeper': { gone: ['Easy Shrimp'], said: ['có thể họ sẽ thích một hộp viên nén bổ sung canxi, dưỡng chất và các khoáng chất thiết yếu.'] },
+  'aquariumcoop-blogs-aquarium-algae-eaters': { gone: ['Easy Shrimp'], said: ['vào khẩu phần ăn (bằng thức ăn có thêm canxi)'] },
+  'aquariumcoop-blogs-aquarium-fish-food-types': { gone: ['Easy Fry', 'Easy Shrimp'], said: ['Hikari First Bites và Magic Small Fish Feed.', 'bạn dùng loại viên lâu tan trong nước hơn.'] },
+  'aquariumcoop-blogs-aquarium-goldfish-plants': { gone: ['Easy Planter'], said: ['một món trang trí rỗng giả đá để cá không húc đổ cây', 'vào trong một món trang trí rỗng giả đá.'] },
+  'aquariumcoop-blogs-aquarium-how-to-plant': { gone: ['Easy Planter'], said: ['đặt nguyên chậu vào một vật trang trí rỗng giả đá.', 'thả cả chậu vào một vật trang trí rỗng giả đá.', 'vào vật trang trí rỗng đó, cá sẽ', 'một vật trang trí rỗng giả đá để cá không nhổ bật gốc.'] },
+  'aquariumcoop-blogs-aquarium-top-10-rainbowfish': { gone: ['Easy Shrimp'], said: ['châm thêm khoáng như Seachem Equilibrium để tăng GH.'] },
+  'aquariumcoop-blogs-aquarium-top-5-favorite-aquarium-plants': { gone: ['Easy Planter'], said: ['vào trong một vật trang trí rỗng giả đá rồi nhét', 'rồi đặt vào một vật trang trí rỗng giả đá.'] },
+  'aquariumcoop-blogs-aquarium-top-7-freshwater-snails': { gone: ['Easy Shrimp'], said: ['như Shrimp Cuisine và Crab Cuisine.'] },
+  'aquariumcoop-blogs-aquarium-root-tabs': { gone: ['Easy Root Tabs'], said: ['Có loại làm từ đất mặt đã khoáng hóa và đất sét đỏ.', 'Loại làm từ đất này ở dạng viên nén.', 'Loại viên phân nền làm từ đất này an toàn', 'Loại viên làm từ đất này có lỡ trồi lên'] },
+  'aquariumcoop-blogs-aquarium-5-best-fish-tank-ideas-for-a-20-gallon-aquarium': { gone: ['Easy Fry'], said: ['thức ăn mảnh bóp vụn và cám viên siêu nhỏ.'] },
+  'aquariumcoop-blogs-aquarium-7-best-fish-tank-ideas-for-10-gallon-aquarium': { gone: ['Easy Fry'], said: ['bột từ thức ăn gel Repashy, Hikari First Bites,'] },
+  'aquariumcoop-blogs-aquarium-baby-fish-food': { gone: ['Easy Fry'], said: ['<li>Hikari First Bites</li><li>Golden Pearls</li>'] },
+  'aquariumcoop-blogs-aquarium-loaches': { gone: ['Easy Fry'], said: ['(như cyclops đông lạnh và bột thức ăn cho cá bột)'] },
+  'aquariumcoop-blogs-aquarium-microworms': { gone: ['Easy Fry'], said: ['như bột thức ăn cho cá bột, chẳng hạn Hikari First Bites.'] },
+  'aquariumcoop-blogs-aquarium-raise-baby-fish': { gone: ['Easy Fry'], said: ['cám vảy bóp nhỏ và thức ăn dạng gel Repashy.'] },
+  'aquariumcoop-blogs-aquarium-fish-tank-filters-which-one-should-you-get': { gone: ['Easy Flow', 'Lọc mút của Aquarium Co-Op', 'của chính hãng này'], said: ['Một số lọc mút còn có thêm vài điểm cộng. Loại có ống ra nước uốn cong', 'Có loại còn có vòng đệm khí tạo ra bọt nhỏ', 'bằng cách quấn một miếng lọc hóa học quanh lọc mút'] },
+  'youtube-zdJPct8nY0g': { gone: ['Easy Flow'], said: ['Lọc sponge nhận được khá nhiều khí', 'còn lọc sponge không chịu nổi lượng khí quá lớn.'] },
+  'youtube-nFXsyqdY37s': { gone: ['phân nước của Aquarium Co-Op'], said: ['Vì vậy có thể châm thêm phân nước.</p>'] },
 }
 test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice without the product, and stays a person\'s', (id, { gone, said }) => {
   const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation & { bodyFixed?: boolean; faqFixed?: boolean }
