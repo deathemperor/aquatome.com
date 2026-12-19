@@ -141,7 +141,8 @@ test('a photo tapped after a Back that never comes back to the page opens, and s
   await thumbs.first().click()
   await expect(viewer).toBeVisible()
   await page.evaluate(() => { history.back = () => {} })
-  await viewer.locator('.close').click()
+  // Closed, and the page has heard so: a tap now waits for Back (before it, the photo opens in the entry it has).
+  await viewer.evaluate(lb => new Promise(r => { lb.addEventListener('close', r, { once: true }); lb.querySelector<HTMLElement>('.close')!.click() }))
   await expect(viewer).toBeHidden()
   const i = Number(await thumbs.nth(1).getAttribute('data-i'))
   await thumbs.nth(1).click()
