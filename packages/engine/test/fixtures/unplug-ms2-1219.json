@@ -3,14 +3,19 @@
     {
       "in": "body",
       "gone": "<p>Cabut plag penapis elektrik sebelum mengeluarkan karbon aktif daripada penapis itu.</p>\n<p><strong>Sebelum memberi ubat:</strong> keluarkan karbon aktif daripada penapis dan matikan pensteril UV jika ada.</p>",
-      "now": "<p><strong>Sebelum memberi ubat:</strong> cabut plag penapis elektrik sebelum mengeluarkan karbon aktif daripada penapis itu, dan matikan pensteril UV jika ada.</p>"
+      "now": "<p><strong>Sebelum memberi ubat:</strong> cabut plag penapis elektrik sebelum mengeluarkan karbon aktif daripada penapis itu. Keluarkan karbon aktif daripada penapis dan matikan pensteril UV jika ada.</p>"
     }
   ],
   "aquatome-benh-thoi-vay-thoi-duoi-o-ca-canh-nguyen-nhan-cach-chua-va-phong": [
     {
       "in": "body",
       "gone": "sepanjang rawatan. Satu panduan menyebut tangki tanpa penapis",
-      "now": "sepanjang rawatan. Dalam langkah menukar 100 peratus dan 50 peratus air di bawah, cabut plag pemanas sebelum paras air turun sehingga mencapai pemanas, jangan biarkan pemanas terus hidup ketika ia tidak lagi terendam dalam air. Cabut plag penapis elektrik sebelum membilas media penapis dalam langkah di bawah. Satu panduan menyebut tangki tanpa penapis"
+      "now": "sepanjang rawatan. Dalam langkah menukar 100 peratus dan 50 peratus air di bawah, cabut plag pemanas sebelum paras air turun sehingga mencapai pemanas, jangan biarkan pemanas terus hidup ketika ia tidak lagi terendam dalam air. Satu panduan menyebut tangki tanpa penapis"
+    },
+    {
+      "in": "body",
+      "gone": "Bilas media penapis dengan air tangki, bukan air paip.",
+      "now": "Cabut plag penapis elektrik sebelum membilas media penapis dengan air tangki, bukan air paip."
     },
     {
       "in": "body",
@@ -63,7 +68,7 @@
     },
     {
       "in": "body",
-      "now": "<p>Dalam langkah menukar 75% dan 50% air di bawah, cabut plag pemanas sebelum paras air turun sehingga mencapai pemanas, jangan biarkan pemanas terus hidup ketika ia tidak lagi terendam dalam air. Cabut plag penapis elektrik sebelum membersihkan penapis dalam langkah di bawah.</p>\n<p><strong>Flowerhorn: jangkitan bakteria usus.</strong>"
+      "now": "<p>Dalam langkah menukar 75% dan 50% air di bawah, cabut plag pemanas sebelum paras air turun sehingga mencapai pemanas, jangan biarkan pemanas terus hidup ketika ia tidak lagi terendam dalam air. Cabut plag penapis elektrik sebelum membersihkan penapis itu dalam langkah di bawah.</p>\n<p><strong>Flowerhorn: jangkitan bakteria usus.</strong>"
     }
   ],
   "aquatome-ca-bi-san-mang-gill-flukes-dau-hieu-cach-chua-va-phong": [
