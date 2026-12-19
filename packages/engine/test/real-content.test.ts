@@ -1434,7 +1434,7 @@ test('ten video guides name their keeper in full first, and by one name', () => 
 
 // 19 Dec 2026 (the chief of staff): a guide can't take it that its reader saw the video. Six guides pointed at the tank on the
 // screen ("bể này", "hồ này", "ở đây"), at the day it was filmed or at "this time"; they say "bể trong bài" or "hồ trong bài",
-// the house form, or nothing (test/fixtures/video-tank-1219.json). None of the six points that way anywhere in its text.
+// the house form, or nothing (test/fixtures/video-tank-1219.json). None of the six has one of those phrases anywhere in its text.
 test("six video guides don't point at the video's tank as if the reader saw it", () => {
   handFixesHold('video-tank-1219.json')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/video-tank-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
