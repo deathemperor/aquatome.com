@@ -1606,6 +1606,16 @@ test('five more Thai guides say to unplug a lamp, a pump, a filter or a heater b
   expect(Object.keys(fixture)).toHaveLength(5)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form in Malay, first draft, its fills written by a fresh Malay keeper and read by
+// another. Six Malay texts had a hand rinse a filter's media or sponge, take carbon out before dosing, clean an impeller when the
+// power comes back or swap a dead heater, with nothing said of its power; three that change half the water or a range that
+// reaches it, in guides that name a heater, carry the bared-heater sentence (test/fixtures/unplug-ms1-1219.json).
+test('six Malay guides say to unplug a filter or a heater before a hand opens it, rinses its media or the water goes down', () => {
+  handFixesHold('unplug-ms1-1219.json', '', 'ms')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-ms1-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(6)
+})
+
 // The morning check of 20 Nov 2026 found four things the night's steps took from guides (the Endlers guide's condition and
 // another's hedge, which the cutter took; the rummynose guide's warning, which the topic check took; the egg scatterers'
 // frame step, which the reader-fit rewrite took). They came back as they stood, then in the Writing Lead's words of the
