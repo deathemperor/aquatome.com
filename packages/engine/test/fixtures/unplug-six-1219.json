@@ -4,6 +4,11 @@
       "in": "body",
       "gone": "<li>Mở lọc treo đang dùng, xem bên trong",
       "now": "<li>Rút phích trước khi mở lọc treo đang dùng, xem bên trong"
+    },
+    {
+      "in": "body",
+      "gone": "<li>Rút lõi lọc ra.</li>",
+      "now": "<li>Rút phích lọc treo trước khi lấy lõi lọc ra.</li>"
     }
   ],
   "youtube-nsxTIBJ9fow": [
@@ -17,7 +22,7 @@
     {
       "in": "body",
       "gone": "Hai thứ này sạch thì bể trông khác hẳn.</p>",
-      "now": "Hai thứ này sạch thì bể trông khác hẳn. Rút phích lọc váng loại chạy điện trước khi rửa.</p>"
+      "now": "Hai thứ này sạch thì bể trông khác hẳn. Rút phích bộ lọc váng mặt nước loại chạy điện trước khi rửa.</p>"
     }
   ],
   "youtube-jzJ_QmplCFE": [
@@ -38,7 +43,7 @@
     {
       "in": "body",
       "gone": "Lấy mút lọc ra, để phần mô tơ vẫn đẩy nước đi vòng trong bể.",
-      "now": "Rút phích lọc trước khi lấy mút lọc ra, lấy xong mới cắm lại để phần mô tơ vẫn đẩy nước đi vòng trong bể."
+      "now": "Rút phích lọc trước khi lấy mút lọc ra. Lấy xong thì cắm lại, để phần mô tơ vẫn đẩy nước đi vòng trong bể."
     }
   ]
 }
