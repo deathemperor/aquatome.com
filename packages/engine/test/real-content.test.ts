@@ -3159,6 +3159,17 @@ const PRODUCTS_OUT: Record<string, { gone: string[]; said: string[] }> = {
   'youtube-9w1aF7SgDsk': { gone: ['Easy Green', 'H2O Plants'], said: ['loại tất cả trong một dễ dùng'] },
   'youtube-I_KBOUM1RXM': { gone: ['Easy Carbo'], said: ['giống hệt Seachem Excel.'] },
   'youtube-YXhZnSTaUW0': { gone: ['EasyCarbo', 'Easy Life'], said: ['như Masterline Carbo hay Seachem Excel.'] },
+  // 20 Dec 2026: nine more, found by a count of every shown guide by name, not by the saved reads that made the 39. The
+  // source's own calcium tablets, planter ornament, fry food and root tabs go; the kind of thing stays (the chief of staff).
+  'aquariumcoop-blogs-aquarium-10-holiday-gift-ideas-for-your-favorite-fish-keeper': { gone: ['Easy Shrimp'], said: ['một hộp viên nén bổ sung canxi, dưỡng chất và các khoáng chất thiết yếu cho tép, ốc.'] },
+  'aquariumcoop-blogs-aquarium-algae-eaters': { gone: ['Easy Shrimp'], said: ['vào khẩu phần ăn (bằng thức ăn có thêm canxi)'] },
+  'aquariumcoop-blogs-aquarium-fish-food-types': { gone: ['Easy Fry', 'Easy Shrimp'], said: ['Hikari First Bites và Magic Small Fish Feed.', 'bạn dùng loại viên lâu tan trong nước hơn.'] },
+  'aquariumcoop-blogs-aquarium-goldfish-plants': { gone: ['Easy Planter'], said: ['một món trang trí rỗng giả đá để cá không húc đổ cây', 'vào trong một món trang trí rỗng giả đá.'] },
+  'aquariumcoop-blogs-aquarium-how-to-plant': { gone: ['Easy Planter'], said: ['đặt nguyên chậu vào một vật trang trí rỗng giả đá.', 'thả cả chậu vào một vật trang trí rỗng giả đá.', 'vào vật trang trí rỗng đó, cá sẽ', 'một vật trang trí rỗng giả đá để cá không nhổ bật gốc.'] },
+  'aquariumcoop-blogs-aquarium-top-10-rainbowfish': { gone: ['Easy Shrimp'], said: ['châm thêm khoáng như Seachem Equilibrium để tăng GH.'] },
+  'aquariumcoop-blogs-aquarium-top-5-favorite-aquarium-plants': { gone: ['Easy Planter'], said: ['vào trong một vật trang trí rỗng giả đá rồi nhét', 'rồi đặt vào một vật trang trí rỗng giả đá.'] },
+  'aquariumcoop-blogs-aquarium-top-7-freshwater-snails': { gone: ['Easy Shrimp'], said: ['như Shrimp Cuisine và Crab Cuisine.'] },
+  'aquariumcoop-blogs-aquarium-root-tabs': { gone: ['Easy Root Tabs'], said: ['Có loại làm từ đất mặt đã khoáng hóa và đất sét đỏ.', 'Loại này ở dạng viên nén.', 'Loại viên làm từ đất này có lỡ trồi lên'] },
 }
 test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice without the product, and stays a person\'s', (id, { gone, said }) => {
   const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation & { bodyFixed?: boolean; faqFixed?: boolean }
