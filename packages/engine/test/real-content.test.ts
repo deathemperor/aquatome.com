@@ -2015,6 +2015,15 @@ test('five Thai guides say to unplug a device before a hand takes it out, opens 
   expect(Object.keys(fixture)).toHaveLength(5)
 })
 
+// 20 Dec 2026 (the chief of staff: then the sort of the doubtful places on re-read pages): the unplug form in Thai, fourteenth
+// draft. The mass-deaths guide's whole system washed and set up again for old tank syndrome, in the body and answer 3
+// (test/fixtures/unplug-th14-1220.json).
+test('one more Thai guide says to unplug the filter before the whole system is washed and set up again', () => {
+  handFixesHold('unplug-th14-1220.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th14-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(1)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Thai, sixth draft, written by a fresh Thai keeper under the Thai slot rule
 // (our sentence never right after a source's words) and read by another. Four Thai texts had a hand take carbon out of a filter or
 // put a coral bag in it, lift a filter out to run elsewhere or change a lamp's bulb, with nothing said of its power; two credited
