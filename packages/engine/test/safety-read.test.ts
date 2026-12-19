@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
@@ -55,7 +55,7 @@ test('new guides wait for the read at birth in every served language, until a la
   for (const lang of LANGS) expect(NEW_GUIDES_READ_FIRST[lang], lang).toBe(true)
 })
 
-test('the hash pins every text the language file gives the site: title, body, summary, a question, an answer and chapters', async () => {
+test('the hash pins every text the language file gives the site: title, body, summary, a question, an answer, chapters, the cover and the source titles', async () => {
   const fixture = await guide()
   // The fixture guide has no questions or chapters: they are added, as a guide's are loaded.
   const p: Page = { ...fixture, lines: [...fixture.lines, { field: 'faq.0.q', text: 'Có cần rút phích không?' }, { field: 'faq.0.a', text: 'Có.' }], chapters: ['Rửa lọc'] }
@@ -70,6 +70,36 @@ test('the hash pins every text the language file gives the site: title, body, su
   }
   changed({ ...p, chapters: ['Rút phích rồi rửa lọc'] })
   changed({ ...p, chapters: undefined })
+  changed({ ...p, cover: 'Không cần rút điện' })
+  changed({ ...p, refTitles: ['Tự đấu dây đèn bể cá'] })
+  const shown: Page = { ...p, cover: 'Rửa lọc', refTitles: ['Nguồn một', 'Ghi chú'] }
+  const second = safetyHash(shown)
+  expect(safetyHash({ ...shown, cover: 'Không cần rút điện' })).not.toBe(second)
+  expect(safetyHash({ ...shown, refTitles: ['Nguồn một', 'Tự đấu dây đèn bể cá'] })).not.toBe(second)
+  expect(safetyHash({ ...shown, refTitles: undefined })).not.toBe(second)
+})
+
+test('the page a guide loads as carries the cover and the titles of its sources and its note\'s, so a change to one moves the hash', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'safety-read-'))
+  await cp(FIXTURE, root, { recursive: true })
+  const file = join(root, 'guides', ID, 'vi.json')
+  const t = JSON.parse(await readFile(file, 'utf8'))
+  const write = (o: object) => writeFile(file, JSON.stringify({ ...t, ...o }))
+  const load = async () => (await loadPages(root, ['vi'], { publication: true })).find(p => p.kind === 'guides' && p.id === ID)!
+  const shown = { cover: 'Rửa lọc', refs: [{ url: 'https://example.com/a', title: 'Nguồn một' }], localNote: { html: '<p>Ở Việt Nam, bông lọc bán ở nhiều tiệm.</p>', refs: [{ url: 'https://example.com/b', title: 'Ghi chú' }] } }
+  await write(shown)
+  const p = await load()
+  expect(p.cover).toBe('Rửa lọc')
+  expect(p.refTitles).toEqual(['Nguồn một', 'Ghi chú'])
+  const base = safetyHash(p)
+  await write({ ...shown, cover: 'Không cần rút điện' })
+  expect(safetyHash(await load())).not.toBe(base)
+  await write({ ...shown, refs: [{ url: 'https://example.com/a', title: 'Tự đấu dây đèn bể cá' }] })
+  expect(safetyHash(await load())).not.toBe(base)
+  await write({ ...shown, localNote: { ...shown.localNote, refs: [{ url: 'https://example.com/b', title: 'Không cần rút điện' }] } })
+  expect(safetyHash(await load())).not.toBe(base)
+  await write(shown)
+  expect(safetyHash(await load())).toBe(base)
 })
 
 test('the reads file fails closed: missing, unreadable or not a map lets nothing out, and says why', async () => {

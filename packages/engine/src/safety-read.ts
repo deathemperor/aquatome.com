@@ -49,10 +49,12 @@ const fileOf = (p: Pick<Page, 'kind' | 'id' | 'lang'>) => `content/${p.kind}/${p
 /**
  * The text a reader read, as the language file gives the site: the title, the body (AquaTome's note goes first in it, as
  * the loader puts it: @aq/schema load.ts, withLocalNote), the summary, the questions and answers, and a video's chapter
- * titles. Not the words in entity.json (photo captions), which no writer of a language file changes.
+ * titles, the words over its thumbnail (`cover`), and the titles of the page's source links and its note's. Not the words in
+ * entity.json (photo captions), which no writer of a language file changes.
  */
 export function safetyHash(p: Page) {
-  const text = `${fitText(publicationPage(p)).text}${p.chapters?.length ? `\n\n[CHAPTERS]\n${p.chapters.join('\n')}` : ''}`
+  const part = (name: string, lines?: string[]) => (lines?.length ? `\n\n[${name}]\n${lines.join('\n')}` : '')
+  const text = `${fitText(publicationPage(p)).text}${part('CHAPTERS', p.chapters)}${part('COVER', p.cover ? [p.cover] : [])}${part('SOURCES', p.refTitles)}`
   return createHash('sha1').update(text).digest('hex').slice(0, 16)
 }
 

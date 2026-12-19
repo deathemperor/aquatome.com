@@ -20,8 +20,8 @@ const at = args[0] === '--at' ? args[1] : undefined
 const files = at ? args.slice(2) : args
 const FILE = /^content\/guides\/([^/]+)\/([a-z]+)\.json$/
 const bad = files.filter(f => !FILE.test(f) || !(LANGS as readonly string[]).includes(FILE.exec(f)![2]!))
-if (!at || !files.length || bad.length) {
-  console.error(`usage: safety-hash.ts --at <commit the reader read> content/guides/<id>/<lang>.json …${bad.length ? `\nnot a guide's language file: ${bad.join(', ')}` : ''}`)
+if (!at || !/^[0-9a-f]{7,40}$/.test(at) || !files.length || bad.length) {
+  console.error(`usage: safety-hash.ts --at <the commit's sha, as the reader read it> content/guides/<id>/<lang>.json …${bad.length ? `\nnot a guide's language file: ${bad.join(', ')}` : ''}`)
   process.exit(1)
 }
 const head = git('rev-parse', 'HEAD')
