@@ -39,7 +39,11 @@
     {
       "in": "body",
       "gone": "<li>Kurangi dengan ganti air bertahap, atau pasang karbon aktif, pad karbon, atau resin penyerap di filter.",
-      "now": "<li>Cabut steker filter bertenaga listrik sebelum memasang karbon aktif, pad karbon, atau resin penyerap. Kurangi dengan ganti air bertahap, atau pasang karbon aktif, pad karbon, atau resin penyerap di filter."
+      "now": "<li>Cabut steker filter bertenaga listrik sebelum memasang karbon aktif, pad karbon, atau resin penyerap. Kurangi tanin dengan ganti air bertahap, atau pasang karbon aktif, pad karbon, atau resin penyerap di filter."
+    },
+    {
+      "in": "body",
+      "now": "Cabut steker filter bertenaga listrik sebelum mengambil resin penyerap untuk diregenerasi. Ada resin penyerap yang bisa dipakai ulang setelah diregenerasi dengan pemutih (bleach)."
     },
     {
       "in": "body",
@@ -52,7 +56,8 @@
     },
     {
       "in": "faq",
-      "now": "Cabut steker filter bertenaga listrik sebelum memasang karbon aktif di filter. Kalau ingin dikurangi, lakukan ganti air bertahap atau pasang karbon aktif di filter."
+      "gone": "Kalau ingin dikurangi, lakukan ganti air bertahap atau pasang karbon aktif di filter.",
+      "now": "Cabut steker filter bertenaga listrik sebelum memasang karbon aktif di filter. Kalau ingin tanin dikurangi, lakukan ganti air bertahap atau pasang karbon aktif di filter."
     }
   ],
   "aquatome-cach-chon-va-lap-may-loc-cho-be-ca-loc-thung-loc-treo-loc-tran-loc-day": [
@@ -62,8 +67,7 @@
     },
     {
       "in": "body",
-      "gone": "Caranya: lepas karbon aktif,",
-      "now": "Caranya: cabut steker filter bertenaga listrik sebelum melepas karbon aktif. Lepas karbon aktif,"
+      "now": "Cabut steker filter bertenaga listrik sebelum melepas karbon aktif. Caranya: lepas karbon aktif,"
     },
     {
       "in": "body",
@@ -90,7 +94,7 @@
     {
       "in": "body",
       "gone": "<strong>Kanister dengan dua spons:</strong> bersihkan satu per satu, supaya",
-      "now": "<strong>Kanister dengan dua spons:</strong> cabut steker filter kanister sebelum membersihkan spons satu per satu. Bersihkan satu per satu, supaya"
+      "now": "<strong>Kanister dengan dua spons:</strong> cabut steker filter kanister sebelum membersihkan spons. Bersihkan satu per satu, supaya"
     },
     {
       "in": "body",
