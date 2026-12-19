@@ -1445,6 +1445,14 @@ test("six video guides don't point at the video's tank as if the reader saw it",
   }
 })
 
+// 19 Dec 2026 (the chief of staff): the 80-litre tank's trim said the red plant had to be cut "tuần này hay tuần sau" and spoke
+// of "buổi này", the day of the video, twice. It says "một hai tuần nữa" and "buổi bảo trì" (test/fixtures/session-words-1219.json).
+test("the 80-litre tank's trim doesn't speak of the week or the day it was filmed", () => {
+  handFixesHold('session-words-1219.json')
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL('../../../content/guides/youtube-AsK_yxCXVrY/vi.json', import.meta.url)), 'utf8')) as { body: string; summary: string[]; faq: { q: string; a: string }[] }
+  expect([t.body, ...t.summary, ...t.faq.flatMap(f => [f.q, f.a])].join('\n')).not.toMatch(/(?:tuần|buổi) này/iu)
+})
+
 // The morning check of 20 Nov 2026 found four things the night's steps took from guides (the Endlers guide's condition and
 // another's hedge, which the cutter took; the rummynose guide's warning, which the topic check took; the egg scatterers'
 // frame step, which the reader-fit rewrite took). They came back as they stood, then in the Writing Lead's words of the
