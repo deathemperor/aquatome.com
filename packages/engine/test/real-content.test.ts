@@ -2722,6 +2722,36 @@ test('recorded faults: questions mended by hand carry their mark, and the warnin
   expect((await read('aquariumbreeder-cyclops-profile-and-culture-guide')).body).toContain('</ul><p><strong>Cảnh báo.</strong> Cyclops là loài săn mồi.')
 })
 
+// Lines on open guides that told the reader something other than the guide's own film, as the check of each guide against its film
+// noted (a fitting of 1.5 cm on a phi 21 pipe, glass of 180 x 190 cm for 183 x 185), or that couldn't be right by the page's own
+// rule, mended by hand on 19 Dec 2026 with the other faults recorded on the same guides. Each row: what is gone, what it says now.
+const FILM_SAYS: [id: string, gone: string[], kept: string][] = [
+  ['youtube-UZytENJZtJw', ['phi phi 34', 'phi 27, 2,5 cm và 4 cm', 'USD', 'Theo thử nghiệm của người làm'], 'Ví dụ dưới đây dùng ống tràn phi 34:'],
+  ['youtube-lYyEHHmeZY0', ['Khoan một vòng lỗ ở đầu vừa cắt', 'và miệng chai nhô hơi cao hơn', 'USD'], 'Khoan một vòng lỗ quanh thành chai, cách mép vừa cắt khoảng 2,5 cm. Nước sẽ ra ở các lỗ này.'],
+  ['youtube-AqBogTwt6c4', ['244 cm khối', 'nặng hơn 1 kg một chút', 'đẩy nước về bể 700', 'mỗi inch khối', 'còn thiếu khoảng 60 lít'], 'Oscar trưởng thành thường nặng khoảng 1 kg, có con có thể tới khoảng 2,3 kg.'],
+  ['youtube-CfZUX2nFQoA', ['Nắp bịt 1,5 cm', 'Co 90 độ 1,5 cm', 'USD'], '<strong>Nắp bịt phi 21</strong>.'],
+  ['youtube-UVWqq73mW_4', ['Silicone loại dùng cho cửa kính', 'tới ngang chân khớp nối ở nắp trên', 'USD', '190–280 lít'], 'Loại có chất chống nấm mốc có thể hại cá.'],
+  ['youtube-J84ZNH5jfRw', ['CPVC phi 21', 'to cỡ phi 21', 'Cùng ghi 1,27 cm', 'USD', 'bài này chưa thử'], 'Ống PVC phi 21 vẫn dùng được nếu bạn thấy tiện, chỉ là khung sẽ to hơn.'],
+  ['youtube-NwZwN9LvxLc', ['mở tủ dưới chừng một lần', 'Nắp tự đóng thường', 'USD'], 'Tủ dưới thường ít khi phải mở'],
+  ['youtube-o8olS_u-y3o', ['180 x 190 cm', 'gỗ 2x2', 'USD', 'đã xây từ trước'], 'Kính có kích thước 183 x 185 cm thì đáy phải cắt rộng thêm 3,8 cm mỗi cạnh, tức khoảng 190 x 193 cm.'],
+  ['youtube-rXQS95MHmTk', ['Cá ăn tôm rất nhạy', 'dễ mua, rẻ, khoảng 25% đạm', 'Công thức dưới đây đã nuôi'], 'Cá rất chịu ăn tôm.'],
+  ['youtube-JXMp5tbsgkk', ['dồn xuống khoảng 15 lít', 'rơi lả tả', 'dễ chịu nhất'], 'Ví dụ bể 400 lít cao khoảng 60 cm thì sẽ dồn xuống khoảng 17 lít.'],
+  ['youtube-CfcC7FQV-vM', ['nằm ngang với mặt tủ'], 'mặt kính phẳng với mặt tủ.'],
+  ['youtube-8SwotDmf5eM', ['chỗ đó trồng toàn cỏ cọc'], 'Loại cây lá hơi to thì không dùng, thay bằng cỏ cọc.'],
+  ['youtube-qjVZkXOHBto', ['vẫn dùng lọc thùng hoặc lọc treo'], 'vẫn dùng lọc thùng hoặc lọc vách.'],
+]
+test.each(FILM_SAYS)('the film: %s no longer says something else', async (id, gone, kept) => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t.bodyFixed).toBe(true)
+  const text = [t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')
+  for (const line of gone) expect(text).not.toContain(line)
+  expect(text).toContain(kept)
+})
+test('the film: questions mended by hand carry their mark', async () => {
+  for (const id of ['youtube-AqBogTwt6c4', 'youtube-CfZUX2nFQoA', 'youtube-UVWqq73mW_4', 'youtube-lYyEHHmeZY0', 'youtube-rXQS95MHmTk'])
+    expect((JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation).faqFixed, id).toBe(true)
+})
+
 // Figures that can't be right on open guides, as the engine's second reader recorded them: litres that don't fit the tank's sides, a
 // part cut to a size its own rule rules out, a pipe's size read off the wrong name, a flow that runs both ways (19 Dec 2026). The
 // figure is the guide's own other one or our table's, or it came out. Each guide is kept (`bodyFixed`), so its other recorded
