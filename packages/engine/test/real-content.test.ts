@@ -1444,6 +1444,16 @@ test('five more guides say to unplug a filter before a hand opens it or takes it
 // so no run takes them back (test/fixtures/mend-fixes-1120.json).
 test("the Writing Lead's eight sentences of 20 Nov hold on their six guides", () => handFixesHold('mend-fixes-1120.json'))
 
+// 19 Dec 2026 (the chief of staff, the Thai gate): the unplug form in Thai, third draft, its fills written by a fresh Thai keeper
+// and read by another (the chief of staff, 12:05). Three Thai texts lower the water to half or change half of it with a named
+// heater, wash filter media, replace a broken heater, or wash a canister and its impeller when the power is back, with nothing
+// said of power (test/fixtures/unplug-th3-1219.json). Each th.json is bodyFixed, the surface-breathing guide's faqFixed too.
+test('three more Thai guides say to unplug a heater or a filter before the water goes down or a hand takes it out or washes it', () => {
+  handFixesHold('unplug-th3-1219.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th3-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(3)
+})
+
 // 19 Dec 2026 (the chief of staff): the keeper in a guide's video has one name, "người nuôi trong bài" where a text first
 // says who it is, then "người nuôi". Ten guides said it short before it was said in full, or had a second name for the same
 // person; one spoke of earlier episodes the reader never saw (test/fixtures/one-name-1219.json). Each body is guarded.
