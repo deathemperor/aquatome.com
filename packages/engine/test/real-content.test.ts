@@ -2781,6 +2781,41 @@ test('wrong figures: questions mended by hand carry their mark', async () => {
   for (const id of ['youtube-1F7-mRplxeo', 'youtube-2beOiIgBvUM', 'youtube-7DFk4bnIxEg', 'youtube-8j3tBq_SQs0', 'youtube-FQzWS0GwGvM', 'youtube-NsTJkrUrc_U', 'youtube-OF1q4cex-fI', 'youtube-YVlI7fGRKOw', 'youtube-aGrKKWNFl2k', 'youtube-awbC9AkUd6A', 'youtube-kiDrZPqHKTs', 'youtube-nvA3c_8w77I'])
     expect((JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation).faqFixed, id).toBe(true)
 })
+
+// More lines on open guides that told the reader something other than the guide's own film (the big stones before the small ones, a
+// price called high that the film calls low, a glass tank whose base and front differ by a centimetre), mended by hand on 19 Dec 2026
+// with the other faults recorded on the same guides. Each row: what is gone, what it says now.
+const FILM_SAYS_MORE: [id: string, gone: string[], kept: string][] = [
+  ['youtube-HSKIT2OLOYQ', ['90 x 70 x 30', 'đáy dài khoảng 90 cm', '197 lít', 'USD', 'tì sát vào thanh gỗ', 'chừa đầu thò ra', 'Đừng đợi dán xong hết', 'Bể mẫu'], 'Ở bể trong bài, đáy dài khoảng 91 cm thì tấm trước và tấm sau cũng dài khoảng 91 cm.'],
+  ['youtube-AQOs5D7B-CM', ['Cá không tự dừng lớn', 'hút luôn thức ăn', 'Mài giũa kỹ năng', 'một bể nuôi chung cá peacock bass'], 'cá ngừng lớn là vì bị còi: nội tạng vẫn lớn tiếp, cá đau đớn và chết sớm.'],
+  ['youtube-AnakIetIR0U', ['toàn bộ cây buộc bằng cước', 'không đồng ý với cách này', 'khó ôm sát vào lũa', 'Nút đơn dễ tuột', 'Cả ba đều dùng được', 'khó nhất là làm sao'], 'Trừ cây ráy vàng gắn bằng keo, các cây trong bài đều buộc bằng cước câu màu xanh lá.'],
+  ['youtube-BV0J8fUMceU', ['cứ để bể tự chạy, chỉ cần chà rêu', 'do đèn sáng so với', 'một con cá bảy màu tự nuôi', 'thay mỗi tuần một lần là đủ', 'nếu bể có màng'], 'Bể nhiều chất hữu cơ thì dù vừa thay nước vẫn còn thấy một ít váng.'],
+  ['youtube-TF2YmaJ8PAQ', ['ba ngày', 'ba bốn ngày', 'sáng thứ Năm', 'Kiểm tra lại thông số nước', 'Đừng nhờ người trông'], 'Đi vắng khoảng bốn ngày thì có thể chỉ cho cá ăn một lần'],
+  ['youtube-XaHIqAHi4MU', ['rêu tóc lên vào tuần thứ hai là do', 'quá dày', 'Hai thứ cần chỉnh', 'Một cách tự nhiên và hiệu quả', 'thay nước quá thường xuyên', 'Không thay nước đều', 'chưa ăn được bao nhiêu', 'nên ăn ít', 'chưa có rễ nên', 'bể mới set này'], 'Ở bể trong bài, rêu tóc lên vào tuần thứ hai còn có thể do đèn bật quá lâu.'],
+  ['youtube-IJxYhZygwKc', ['Hai loại này đã đến lúc cân nhắc tỉa', '6 euro', 'tảo silic', 'thả tạm một con otocinclus.', 'Một thứ tự trồng hợp lý'], 'HC cần tỉa rồi nhưng có thể đợi thêm một tuần, còn cỏ tóc có lẽ cũng nên tỉa.'],
+  ['youtube-Jf2NkrQm6pg', ['vì dùng chung đồ', 'clo hoặc thuốc tẩy', 'Sterilite', 'molly bụng tròn', 'bơi chống dòng mạnh không nổi'], 'Có thể dùng thuốc tẩy: pha dung dịch khoảng 10% và ngâm mọi thứ trong 10 phút.'],
+  ['youtube-M8-oNwl3X4k', ['Nghe thì hơi đắt', 'USD', 'Amazon giá', 'Miracle-Gro', 'chủ yếu là sở thích', 'không hối tiếc'], 'Một cuộn phim mờ dài 2 m không đắt mà dùng được lâu: cuộn trong bài đã dán cho 3 bể mà vẫn còn dư nhiều.'],
+  ['youtube-R4CcI2Uemnk', ['ngưu mao chiên', 'tép bạc', 'tới khoảng giữa bể', 'nổi bật hơn hẳn', 'trước khi thả cá. Ngày hôm sau nước hơi đục'], 'Thêm cỏ Glossostigma.'],
+  ['youtube-eSOzDN6wfk8', ['sẽ nhiều gấp đôi', 'là lúc thả tép Amano', 'tảo silic', 'chưa phải dấu hiệu bể hỏng'], 'Một cách là thả tép Amano khi bể đã chạy vài tuần.'],
+  ['youtube-iS8fJvjUa1Q', ['hơn sump cũ khoảng 15 lít', 'Bảo trì sump hằng ngày', 'nền manzanita', 'bể chỉ trống', 'khoảng 50%', 'không phải ai cũng làm', 'Bể đầu tiên có ít vật liệu', 'đủ chỗ cho khay'], 'Ở dàn bể trong bài, cặn đen là do lũa manzanita.'],
+  ['youtube-j794dsqnNJI', ['phân nền, đá lớn, đá nhỏ', 'Đặt đá lớn trước', 'thì phải bỏ đó hai tuần', 'dễ làm phần trên bị chật', 'hai khúc chẻ ra được bốn nửa', 'jelly bean', 'Bộ này đủ cho'], '<li>Cho đá nhỏ vào trước.</li><li>Tiếp theo đặt đá lớn.'],
+]
+test.each(FILM_SAYS_MORE)('the film, more: %s no longer says something else', async (id, gone, kept) => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t.bodyFixed).toBe(true)
+  if (id !== 'youtube-j794dsqnNJI') expect(t.faqFixed).toBe(true)
+  const text = [t.body, ...t.summary ?? [], ...t.faq?.flatMap(f => [f.q, f.a]) ?? []].join('\n')
+  for (const line of gone) expect(text).not.toContain(line)
+  expect(text).toContain(kept)
+})
+test('the film, more: a photo keeps its section under the new heading, and a caption names the plant rightly', async () => {
+  const figures = async (id: string) => JSON.stringify((JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/entity.json`, import.meta.url)), 'utf8')) as { video: { figures: unknown[] } }).video.figures)
+  expect(await figures('youtube-iS8fJvjUa1Q')).toContain('Bảo trì sump định kỳ')
+  expect(await figures('youtube-iS8fJvjUa1Q')).not.toContain('hằng ngày')
+  expect(await figures('youtube-R4CcI2Uemnk')).toContain('Một cụm cỏ tóc tiên lùn nhỏ có rễ')
+  expect(await figures('youtube-R4CcI2Uemnk')).not.toContain('tép bạc')
+  expect(await figures('youtube-XaHIqAHi4MU')).toContain('Vì sao bể trong bài lên rêu tóc')
+})
 // "30 x 30 x 30 cm (khoảng 40 lít)": a tank holds its length by its width by its height. The check lets a quarter over pass.
 test('an open guide gives no tank a quarter more litres than its sides hold', async () => {
   const dir = fileURLToPath(new URL('../../../content/guides/', import.meta.url)), n = (s: string) => Number(s.replaceAll('.', '').replace(',', '.')), wrong: string[] = []
