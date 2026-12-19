@@ -2667,7 +2667,7 @@ const TREATED: Record<string, { remedy: 'salt' | 'peroxide'; also?: 'general-cur
   // medicine sold here, by the problem each treats; for a fish with no symptoms it names nothing (the chief of staff).
   'aquariumcoop-blogs-aquarium-how-to-treat-sick-aquarium-fish': { remedy: 'salt', also: 'general-cure', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
     gone: ['38 lít', 'thìa cà phê', '1 tuần', 'ngày thứ 4', '30%', 'đô la', 'đều an toàn', 'bộ ba thuốc', 'tuần thứ ba', 'chưa qua thử nghiệm', 'sản phẩm chưa rõ nguồn gốc'],
-    said: ['trị đúng bệnh đó trước bằng thuốc phù hợp', 'Nhớ trị nhắc lại theo hướng dẫn của nhà sản xuất', 'có những loại thuốc dùng chung với nhau sẽ gây độc', 'vi khuẩn rất dễ tấn công tiếp vào vết thương đó'] },
+    said: ['trị đúng bệnh đó trước bằng thuốc phù hợp', 'bằng thuốc phổ rộng dành cho cá', 'kháng sinh và thuốc trị nấm, loại dành cho cá', 'Nhớ trị nhắc lại theo hướng dẫn của nhà sản xuất', 'có những loại thuốc dùng chung với nhau sẽ gây độc', 'vi khuẩn rất dễ tấn công tiếp vào vết thương đó'] },
 }
 test.each(Object.entries(TREATED))('treatment guides: %s gives no American medicine or its dose, and our note names what is sold here with its cautions', (id, { remedy, also, more, gone, said }) => {
   const read = (file: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/${file}`, import.meta.url)), 'utf8'))
