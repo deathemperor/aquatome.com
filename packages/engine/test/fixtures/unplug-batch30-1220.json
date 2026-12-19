@@ -20,7 +20,8 @@
   "aquariumcoop-blogs-aquarium-how-to-choose-the-right-aquarium-heater": [
     {
       "in": "body",
-      "now": "Rút phích máy sưởi trước khi lấy bàn chải đánh răng chà nhẹ rong tảo bám trên máy sưởi. May là máy sưởi gần như không cần bảo dưỡng gì, trừ khi bạn muốn lấy bàn chải đánh răng chà nhẹ rong tảo bám trên đó."
+      "gone": "May là máy sưởi gần như không cần bảo dưỡng gì, trừ khi bạn muốn lấy bàn chải đánh răng chà nhẹ rong tảo bám trên đó.",
+      "now": "May là máy sưởi gần như không cần bảo dưỡng gì. Rút phích máy sưởi trước khi lấy bàn chải đánh răng chà nhẹ rong tảo bám trên máy sưởi. Chỉ khi bạn muốn thì mới cần chà rong tảo."
     }
   ],
   "aquatome-ve-sinh-loc-be-ca-dung-cach-de-khong-mat-vi-sinh": [
@@ -44,49 +45,21 @@
       "now": "Rút phích sưởi trước khi bỏ sưởi hỏng. Sưởi hỏng thì không sửa được, phải bỏ và mua cái mới."
     }
   ],
-  "youtube-4o4QdaCguWQ": [
-    {
-      "in": "body",
-      "gone": "Nếu thùng vẫn nặng thì xúc bớt vật liệu lọc ra xô.",
-      "now": "Nếu thùng vẫn nặng thì rút phích máy bơm trước khi xúc bớt vật liệu lọc ra xô."
-    }
-  ],
   "youtube-NNh8zd3zZdo": [
     {
       "in": "body",
       "gone": "Lúc vệ sinh định kỳ chỉ cần làm vậy rồi bê thùng đi.",
-      "now": "Lúc vệ sinh định kỳ chỉ cần làm vậy. Rút phích lọc thùng trước khi bê thùng đi. Rồi bê thùng đi."
-    }
-  ],
-  "youtube-kiDrZPqHKTs": [
-    {
-      "in": "body",
-      "gone": "Nếu không có máy bơm riêng, bạn có thể chụp nửa chai nhồi bông vào ống hút của lọc treo hoặc lọc thùng đang dùng.",
-      "now": "Nếu không có máy bơm riêng, rút phích lọc treo hoặc lọc thùng trước khi chụp nửa chai nhồi bông vào ống hút. Bạn có thể chụp nửa chai nhồi bông vào ống hút của lọc treo hoặc lọc thùng đang dùng."
-    },
-    {
-      "in": "body",
-      "now": "Rút phích bơm hoặc lọc trước khi chụp nửa chai nhồi bông vào bơm hoặc ống hút lọc. Làm sẵn một nửa chai nhồi bông để chụp vào bơm hoặc ống hút lọc mỗi lần nước đục, chạy 1–3 tiếng rồi tháo ra."
+      "now": "Rút phích lọc thùng trước khi bê thùng đi. Lúc vệ sinh định kỳ, bạn chỉ cần tháo cụm nối ống như trên rồi bê thùng đi."
     }
   ],
   "aquariumcoop-blogs-aquarium-5-simple-tricks-to-improve-aquarium-filters": [
     {
       "in": "body",
-      "now": "Rút phích lọc loại chạy điện trước khi lấy Purigen ra ngâm trong nước pha thuốc tẩy. Bạn ngâm nó trong nước pha thuốc tẩy"
+      "now": "Rút phích lọc loại chạy điện trước khi lấy Purigen ra ngâm. Bạn ngâm nó trong nước pha thuốc tẩy"
     },
     {
       "in": "body",
       "now": "Rút phích lọc loại chạy điện ở hồ cũ trước khi lấy vật liệu lọc ra. Bạn còn có thể đem nó sang chạy vi sinh (cycle) cho hồ mới."
-    }
-  ],
-  "youtube-oHh1FU_k1jo": [
-    {
-      "in": "body",
-      "now": "Rút phích cả hai lọc trước khi đổ đầy nước vào cả hai lọc. Cách hay được chỉ là đổ đầy nước vào cả hai lọc rồi bấm nút mồi trên nắp nhiều lần."
-    },
-    {
-      "in": "body",
-      "now": "Rút phích lọc thùng trước khi nhấc cái lọc phụ nhỏ ra rửa. Khi cần vệ sinh, bạn chỉ nhấc cái lọc phụ nhỏ ra rửa."
     }
   ],
   "aquariumcoop-blogs-aquarium-cloudy-fish-tank": [
@@ -149,54 +122,20 @@
   "aquatome-loc-thung-loc-treo-loc-tran-chon-va-lap-dat": [
     {
       "in": "faq",
-      "now": "Rút phích lọc thùng trước khi lấy vật liệu ra rửa trong nước bể rồi thả vào bể. Rút điện, lấy vật liệu ra rửa trong nước bể rồi thả vào bể."
+      "gone": "Rút điện, lấy vật liệu ra rửa trong nước bể rồi thả vào bể.",
+      "now": "Rút điện lọc thùng, lấy vật liệu ra rửa trong nước bể rồi thả vào bể."
     }
   ],
   "aquariumcoop-blogs-aquarium-how-to-treat-sick-aquarium-fish": [
     {
       "in": "body",
-      "now": "Rút phích lọc trước khi xả cặn bẩn trong lọc và tháo hết vật liệu lọc hóa học như than hoạt tính hay Purigen. Bạn lau kính cho dễ quan sát cá, xả cặn bẩn trong lọc, dùng ống siphon hút nền và thay nước."
+      "now": "Rút phích lọc loại chạy điện trước khi xả cặn bẩn trong lọc và tháo hết vật liệu lọc hóa học như than hoạt tính hay Purigen. Bạn lau kính cho dễ quan sát cá, xả cặn bẩn trong lọc, dùng ống siphon hút nền và thay nước."
     }
   ],
   "youtube-qjVZkXOHBto": [
     {
       "in": "body",
-      "now": "Rút phích lọc loại chạy điện trước khi bỏ bớt hoặc bỏ hết bông, thay bằng sứ lọc, đá lọc hoặc vật liệu cao cấp hơn như Magic. Bạn nên bỏ bớt hoặc bỏ hết, thay bằng sứ lọc, đá lọc, hoặc vật liệu cao cấp hơn như Magic."
-    },
-    {
-      "in": "body",
-      "now": "Rút phích lọc loại chạy điện trước khi thay bông bằng vật liệu lọc tốt. Với bể nhỏ cỡ cubic 25, một chiếc lọc nhỏ là đủ, miễn là bên trong thay bông bằng vật liệu lọc tốt."
-    },
-    {
-      "in": "body",
-      "gone": "Khi cặn đầy, khóa hai van, tháo lọc phụ mang đi rửa.",
-      "now": "Khi cặn đầy, rút phích lọc thùng trước khi khóa hai van, tháo lọc phụ mang đi rửa."
-    },
-    {
-      "in": "body",
-      "now": "Rút phích lọc thùng hoặc lọc vách trước khi mở lọc ra xem và thay bông bằng sứ lọc, đá lọc hoặc vật liệu tốt hơn. Mở lọc đang dùng ra xem. Nếu bên trong vẫn là bông đi kèm, thay bằng sứ lọc, đá lọc hoặc vật liệu tốt hơn."
-    },
-    {
-      "in": "body",
-      "gone": "Nếu đang dùng lọc thùng, gắn thêm lọc phụ phía trước để sau này chỉ rửa lọc phụ, không đụng vào lọc chính.",
-      "now": "Nếu đang dùng lọc thùng, rút phích lọc thùng trước khi gắn thêm lọc phụ phía trước. Gắn thêm lọc phụ phía trước để sau này chỉ rửa lọc phụ, không đụng vào lọc chính."
-    },
-    {
-      "in": "summary",
-      "now": "Rút phích lọc loại chạy điện trước khi bỏ bông đi kèm theo máy, thay bằng sứ lọc, đá lọc hoặc vật liệu cao cấp như Magic. Bông đi kèm theo máy nên bỏ, thay bằng sứ lọc, đá lọc hoặc vật liệu cao cấp như Magic."
-    },
-    {
-      "in": "summary",
-      "now": "Rút phích lọc thùng trước khi gắn thêm lọc phụ phía trước lọc thùng và vệ sinh lọc phụ. Gắn thêm lọc phụ phía trước lọc thùng để chặn cặn, vệ sinh lọc phụ mà không đụng tới vi sinh ở lọc chính."
-    },
-    {
-      "in": "faq",
-      "now": "Rút phích lọc loại chạy điện trước khi bỏ bông đi và thay bằng sứ lọc, đá lọc hoặc vật liệu cao cấp như Magic. Bỏ bông đi và thay bằng sứ lọc, đá lọc hoặc vật liệu cao cấp như Magic thì nước trong hơn hẳn."
-    },
-    {
-      "in": "faq",
-      "gone": "Khi vệ sinh, bạn chỉ tháo lọc phụ ra rửa, vi sinh trong lọc chính vẫn còn nguyên.",
-      "now": "Khi vệ sinh, rút phích lọc thùng trước khi tháo lọc phụ ra rửa. Bạn chỉ tháo lọc phụ ra rửa, vi sinh trong lọc chính vẫn còn nguyên."
+      "now": "Rút phích lọc loại chạy điện trước khi mở lọc ra xem và thay bông bằng sứ lọc, đá lọc hoặc vật liệu tốt hơn. Mở lọc đang dùng ra xem. Nếu bên trong vẫn là bông đi kèm, thay bằng sứ lọc, đá lọc hoặc vật liệu tốt hơn."
     }
   ],
   "aquatome-ca-chet-hang-loat-trong-be-lam-gi-ngay-va-tim-nguyen-nhan-the-nao": [
@@ -225,8 +164,7 @@
   "aquatome-may-sui-oxy-dung-bao-duong-va-co-ton-dien-khong": [
     {
       "in": "body",
-      "gone": "Rửa lọc trước rồi mới cắm lại.</li>",
-      "now": "Rửa lọc trước rồi mới cắm lại. Rút phích lọc treo hay lọc thùng trước khi rửa lọc.</li>"
+      "now": "Rút phích lọc treo hay lọc thùng trước khi rửa lọc. Rửa lọc trước rồi mới cắm lại.</li>"
     }
   ]
 }
