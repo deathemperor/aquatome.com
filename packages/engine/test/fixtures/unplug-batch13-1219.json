@@ -21,7 +21,7 @@
     {
       "in": "body",
       "gone": "khi cây đã phát triển và bể cân bằng thì tháo ra.",
-      "now": "khi cây đã phát triển và bể cân bằng thì rút phích máy hút váng trước khi tháo ra."
+      "now": "khi cây đã phát triển và bể cân bằng thì rút phích máy hút váng loại chạy điện trước khi tháo ra."
     }
   ],
   "youtube-vAcExLb0I1w": [
@@ -52,6 +52,11 @@
       "in": "body",
       "gone": "<li>Lót bông vào tầng lọc cơ học, tức tầng nước đi qua đầu tiên.",
       "now": "<li>Rút phích lọc loại chạy điện trước khi lót bông vào tầng lọc cơ học, tức tầng nước đi qua đầu tiên."
+    },
+    {
+      "in": "body",
+      "gone": "<li>Kiểm tra bông thường xuyên và thay ngay khi thấy bẩn hoặc nghẹt.</li>",
+      "now": "<li>Kiểm tra bông thường xuyên và thay ngay khi thấy bẩn hoặc nghẹt. Rút phích lọc loại chạy điện trước khi thay bông.</li>"
     },
     {
       "in": "faq",
@@ -85,7 +90,7 @@
   "youtube-dNppH_3q7uw": [
     {
       "in": "body",
-      "now": "rút tấm cũ ra, lắp tấm mới vào là xong. Rút phích lọc loại chạy điện trước khi thay tấm lọc."
+      "now": "rút phích lọc loại chạy điện trước khi rút tấm cũ ra, lắp tấm mới vào là xong."
     },
     {
       "in": "faq",
@@ -113,8 +118,7 @@
   "youtube-2cQKwuP8G8I": [
     {
       "in": "body",
-      "gone": "<strong>Vệ sinh lọc nếu cần.</strong> Bước này tùy bể.",
-      "now": "<strong>Vệ sinh lọc nếu cần.</strong> Rút phích lọc loại chạy điện trước khi vệ sinh lọc. Bước này tùy bể."
+      "now": "<strong>Vệ sinh lọc nếu cần.</strong> Bước này tùy bể. Rút phích lọc loại chạy điện trước khi vệ sinh lọc."
     },
     {
       "in": "summary",
@@ -133,7 +137,8 @@
     },
     {
       "in": "faq",
-      "now": "Tháo lọc của bể chính gắn sang bể tạm đang gửi cá. Rút phích lọc loại chạy điện trước khi tháo ra."
+      "gone": "Tháo lọc của bể chính gắn sang bể tạm đang gửi cá.",
+      "now": "Rút phích lọc loại chạy điện trước khi tháo lọc của bể chính gắn sang bể tạm đang gửi cá."
     },
     {
       "in": "summary",
@@ -184,11 +189,11 @@
     },
     {
       "in": "body",
-      "now": "Nếu thấy cặn bám nhiều thì xả qua cho sạch, vậy là xong. Rút điện lọc thùng hoặc lọc treo trước khi xả vật liệu."
+      "now": "Nếu thấy cặn bám nhiều thì xả qua cho sạch, vậy là xong. Rút điện lọc thùng hoặc lọc treo trước khi xả qua vật liệu."
     },
     {
       "in": "faq",
-      "now": "Chỉ khi cặn bám nhiều thì xả qua cho sạch. Rút điện lọc thùng hoặc lọc treo trước khi xả vật liệu."
+      "now": "Chỉ khi cặn bám nhiều thì xả qua cho sạch. Rút điện lọc thùng hoặc lọc treo trước khi xả qua vật liệu."
     }
   ]
 }
