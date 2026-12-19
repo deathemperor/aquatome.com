@@ -1358,6 +1358,8 @@ final class ChatFlowTests: XCTestCase {
     // It waits for the other's ten seconds, then has its own.
     XCTAssertTrue(soon(first.label == "Đang gửi…", timeout: 5), "it doesn't say it's being sent")
     XCTAssertFalse(first.isEnabled || cancels.element(boundBy: 0).isEnabled, "it can be tapped again while it's sent")
+    // The chat hides the tab bar; its sends go on once it's left, and the tank's chat opened again is the same thread.
+    app.leavePage()
     app.openTab("Đèn")
     let yellow = app.buttons["lamp-yellow"]
     XCTAssertTrue(app.scrolledDown(to: yellow).isHittable, "no Vàng")
@@ -1367,6 +1369,7 @@ final class ChatFlowTests: XCTestCase {
     XCTAssertEqual(element(app, "lamp-starts").label, "3")
     XCTAssertEqual(element(app, "lamp-stops").label, "3", "one's end cut another short")
     app.openTab("Bể của tôi")
+    openTankChat(app)
     for says in ["Đã gửi lệnh bật đèn. Kiểm tra đèn tại bể.", "Đã gửi lệnh tắt đèn. Kiểm tra đèn tại bể."] {
       XCTAssertTrue(app.staticTexts[says].waitForExistence(timeout: 5), "no “\(says)”")
     }
