@@ -1406,6 +1406,16 @@ const handFixesHold = (fixture: string, prefix = 'youtube-', lang = 'vi') => {
 }
 test('the hand fixes to the 17 held video guides hold: each cut line is gone, each rewrite or care fact put back is there', () => handFixesHold('held-video-fixes.json'))
 
+// 19 Dec 2026 (the chief of staff): the unplug form's first batch from Page Recovery's sheet. Sixteen guides had a hand take
+// out, open or wash a filter, a pump or a lamp, or put media into a running filter, with nothing said about its power: each such
+// step now says "Rút phích {thiết bị} trước khi {việc}." Two of them drain half the water or more from a tank with a heater whose
+// place isn't said, and say the bared-heater sentence right before that step (test/fixtures/unplug-batch1-1219.json).
+test('sixteen guides say to unplug a device before a hand takes it out, opens it or washes it', () => {
+  handFixesHold('unplug-batch1-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch1-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(16)
+})
+
 // The Writing Lead's eight live sentences of 20 Nov 2026 on six video guides, each checked against the video's own words,
 // put in by hand as written: four that could cost fish (fish added the next day, the first water change, the bag left
 // to warm, the new shrimp colony) and four that said more than the video; and the nano tank's summary line, which made
