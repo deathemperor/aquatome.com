@@ -2137,8 +2137,8 @@ test('ten Thai guides keep the unplug sentence apart from a source\'s words and 
 })
 
 // 20 Dec 2026 (the chief of staff: then the 24 not shown): the unplug form on Vietnamese texts not shown on the site, second
-// draft. Six held texts from Page Recovery's list: the feeding-when-away guide, and five video guides (the tank-keeping costs, a
-// reef tank's blue-green algae, the hang-on filter upgrade, a low-tech tank and a planted tank's care)
+// draft. Six held texts from Page Recovery's list: the feeding-when-away guide, and five video guides (the chores a new keeper
+// should expect, a saltwater tank's blue-green algae, the hang-on filter upgrade, a tank without CO2 and a low-light planted tank)
 // (test/fixtures/unplug-notshown-vi2-1220.json).
 test('six Vietnamese texts not shown on the site say to unplug a filter before it is cleaned or its media change', () => {
   handFixesHold('unplug-notshown-vi2-1220.json', '', 'vi')
