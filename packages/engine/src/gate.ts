@@ -13,6 +13,7 @@ import { keepOldParts } from './old-parts'
 import { loadCards, loadPages, pageUrl, publicationPage, type Page } from './pages'
 import { norm } from './reader'
 import { REVIEW_KINDS, reviewFile, unkeep, type Store } from './review-log'
+import { loadSafetyReads, noteOf, safetyBlocks, SAFETY_CHECK, SAFETY_READ } from './safety-read'
 import { restoreUnreadRecords } from './writer-records'
 
 /**
@@ -323,6 +324,11 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
     return carriedChecks(visible, publicationReview(p, visible, entry), publicationPage(old))
   }
   const report: GateReport = { pass: [], hold: [...handHeld], release: [], revert: [], mended: [], refused: [], unread: [], failed: [], reads: 0 }
+  // The hand-written safety reads (safety-read.ts): a guide's text goes out of `held`, or out at birth, only at one of them.
+  const safety = await loadSafetyReads(root)
+  if (safety.error) report.failed.push(`${SAFETY_READ}: ${safety.error}; no guide goes out of held or out at birth this run`)
+  /** Language files with no text at HEAD: a guide's is new, and waits for its read (`NEW_GUIDES_READ_FIRST`). */
+  const born = new Set<string>()
   let budget = d.limit ?? 150
   let mends = d.mend ? d.mends ?? 6 : 0
   let heldMends = d.mend ? d.heldMends ?? 0 : 0
@@ -451,6 +457,7 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
       const p = byFile.get(f)!, old = head.pages.get(fitKey(p))
       // Restoring the old translation cannot hide text exposed by metadata alone.
       const isNew = !old || exposed.has(f), wasHeld = head.held.has(f) || held.has(f)
+      if (!old) born.add(f)
       // The old text's saved read, before this page's slot takes the new text's.
       const oldSaved = old && saved(old)
       try {
@@ -554,7 +561,18 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
   // Harm in any language, from the texts the run ends with, holds the page in each: one that passed, or that would have
   // been let out, as it was held.
   harmed = harmFiles()
-  for (const [f, call] of calls) await apply(f, harmedBeside(byFile.get(f)!) && call.action !== 'hold' ? { action: 'hold', checks: [...new Set<FitCheck>([...call.checks, 'harm'])].sort() } : call)
+  for (const [f, c] of calls) {
+    const call: GateCall = harmedBeside(byFile.get(f)!) && c.action !== 'hold' ? { action: 'hold', checks: [...new Set<FitCheck>([...c.checks, 'harm'])].sort() } : c
+    // A guide that would go out unread for the safety edge, held or new, stays held for its read: the text the run ends with.
+    const p = byFile.get(f)!
+    const note = p.kind === 'guides' ? noteOf(await json(join(root, f))) : undefined
+    if (safetyBlocks(p, call.action, { atHead: !born.has(f), note, entries: safety.entries })) {
+      const h = { checks: [SAFETY_CHECK], at: day }
+      if (held.get(f)?.checks.join() !== SAFETY_CHECK) { await setHeld(root, f, h); report.hold.push(`${p.path} (${SAFETY_CHECK})`); held.set(f, h) }
+      continue
+    }
+    await apply(f, call)
+  }
   // A fault no rewording fixes holds a page whether or not this cycle changed it, and so does harm beside it.
   for (const p of all) {
     const f = fileOf(p), q = finalOf(p)
