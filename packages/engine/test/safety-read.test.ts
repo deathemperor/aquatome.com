@@ -5,7 +5,8 @@ import { expect, test } from 'vitest'
 import { LANGS } from '@aq/schema'
 import { laneFirst } from '../src/fit-front'
 import { loadPages, type Page } from '../src/pages'
-import { loadSafetyReads, NEW_GUIDES_READ_FIRST, safetyBlocks, SAFETY_CHECK, SAFETY_EDGE, SAFETY_READ, safetyHash, type SafetyReads } from '../src/safety-read'
+import { MAINS } from '../src/mains'
+import { loadSafetyReads, NEW_GUIDES_READ_FIRST, safetyBlocks, SAFETY_CHECK, SAFETY_EDGE, SAFETY_EDGE_DAY, safetyEdge, SAFETY_READ, safetyHash, type SafetyReads } from '../src/safety-read'
 
 const FIXTURE = new URL('../../../apps/site/test/fixture-content', import.meta.url).pathname
 const ID = 'youtube-r53ZQW0m8VM'
@@ -34,6 +35,19 @@ test('a held guide is let out, and a new one goes out at birth, only at a text r
   // A hold, a text put back, and every other kind: the gate's as before.
   for (const action of ['hold', 'revert'] as const) expect(safetyBlocks(p, action, { atHead: false, entries: none })).toBe(false)
   expect(safetyBlocks({ ...p, kind: 'species' }, 'release', { atHead: true, entries: none })).toBe(false)
+})
+
+// The chief of staff, 19 Dec 2026: an edge typed by hand lets old reads release when the rule changes and nobody bumps it.
+test('the edge is its day and the rule\'s own text: any change to the rule, in any of its three forms, moves it', () => {
+  expect(SAFETY_EDGE).toBe(safetyEdge(MAINS, SAFETY_EDGE_DAY))
+  expect(SAFETY_EDGE.startsWith(`${SAFETY_EDGE_DAY}:`)).toBe(true)
+  for (const form of ['vi', 'en', 'review'] as const) expect(safetyEdge({ ...MAINS, [form]: `${MAINS[form]} ` }), form).not.toBe(SAFETY_EDGE)
+  expect(safetyEdge(MAINS, '2026-12-20')).not.toBe(SAFETY_EDGE)
+  // An entry read against the edge before the rule changed lets nothing out.
+  const p = { kind: 'guides', id: 'g', lang: 'vi', title: 'T', path: '/g/', fields: [], lines: [], captions: [], latinNames: [], card: [] } as unknown as Page
+  const before = safetyEdge({ ...MAINS, vi: MAINS.vi.replace('Điện lưới', 'Điện') })
+  expect(safetyBlocks(p, 'release', { atHead: true, entries: entry(p, { edge: before }) })).toBe(true)
+  expect(safetyBlocks(p, 'release', { atHead: true, entries: entry(p) })).toBe(false)
 })
 
 test('new guides wait for the read at birth in every served language, until a language is lifted by its own line', () => {

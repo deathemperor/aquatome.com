@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Lang } from '@aq/schema'
 import { fitText } from './fit'
+import { MAINS } from './mains'
 import { publicationPage, type Page } from './pages'
 
 /**
@@ -22,8 +23,16 @@ import { publicationPage, type Page } from './pages'
  *   new, wait for it. A live page's new text is the gate's as before.
  */
 export const SAFETY_READ = 'engine-state/safety-read.json'
-/** The edge the reads are of. A wider edge is a new version, and an entry read against an older one no longer counts. */
-export const SAFETY_EDGE = '2026-12-19'
+/** The day the edge's scope was last set by hand: a change to what a read covers that the rule's own text doesn't carry. */
+export const SAFETY_EDGE_DAY = '2026-12-19'
+/**
+ * The edge the reads are of: that day, and the writers' rule on mains power as its text stands (mains.ts, MAINS), hashed. A
+ * read taken under another rule no longer counts once the rule changes, with nobody bumping a value by hand (the chief of
+ * staff, 19 Dec 2026).
+ */
+export const safetyEdge = (rule: { vi: string; en: string; review: string } = MAINS, day = SAFETY_EDGE_DAY) =>
+  `${day}:${createHash('sha1').update(`${rule.vi}\n${rule.en}\n${rule.review}`).digest('hex').slice(0, 12)}`
+export const SAFETY_EDGE = safetyEdge()
 /** What a guide waiting for the read is held for. Not one of the checklist's checks: no reader looks for it, no editor mends it. */
 export const SAFETY_CHECK = 'safety-read'
 /**
