@@ -1688,6 +1688,17 @@ test('nine more Vietnamese guides say to unplug a heater before the water goes d
   expect(Object.keys(fixture)).toHaveLength(9)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's nineteenth Vietnamese batch, backlog texts with Page Recovery's recorded rows.
+// A hand takes a canister's coarse stage or its heater out, moves media from an established tank, takes carbon or chemical media out
+// for a treatment, cleans a filter before one or on a schedule, changes a hanging lamp's bulb or moves a heater to a fish's temporary
+// home; where half the water or more goes out of a tank with a heater, the step says to unplug it first, in the text, its summary and
+// its answers (test/fixtures/unplug-batch19-1219.json).
+test('eight more Vietnamese guides say to unplug a filter, heater or lamp before a hand opens it, moves it or changes its media', () => {
+  handFixesHold('unplug-batch19-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch19-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(8)
+})
+
 // 19 Dec 2026 (the chief of staff): a guide can't take it that its reader saw the video. Six guides pointed at the tank on the
 // screen ("bể này", "hồ này", "ở đây"), at the day it was filmed or at "this time"; they say "bể trong bài" or "hồ trong bài",
 // the house form, or nothing (test/fixtures/video-tank-1219.json). None of the six has one of those phrases anywhere in its text.
