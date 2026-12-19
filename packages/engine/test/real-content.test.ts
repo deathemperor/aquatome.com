@@ -2004,6 +2004,17 @@ test('the Thai gasping guide says to unplug the canister before washing it, afte
   expect(Object.keys(fixture)).toHaveLength(1)
 })
 
+// 20 Dec 2026 (the chief of staff's ruling (ep)): Thai batch 13 of the unplug form. The canister guide's Thai summary 3 had our
+// line folded into the guide's "เวلาล้างกรอง" clause, naming no act, and a monthly chemical change with no line. Ours now stands first
+// and names the item's own act, ล้างกรอง, and the chemical change; the guide's frame phrase "เวลาล้างกรอง", which pointed back at the
+// act and read as the unplug's frame, is the only guide words dropped (test/fixtures/unplug-th13-1220.json). Thai batches 2 and 7,
+// which wrote and moved the old line, hold the new one.
+test('the Thai canister guide\'s summary says to unplug it before washing the filter or changing the chemical media, once', () => {
+  handFixesHold('unplug-th13-1220.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th13-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(1)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form on the equipment pages, in all four languages. The filter page's canister
 // pick, its list of mistakes and its answer have a hand clean a filter or change its media, and the substrate page's answer puts
 // activated carbon into a filter, with nothing said of its power: each now says to unplug it first. The CO2 page's bottle pick
