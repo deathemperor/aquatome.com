@@ -1610,14 +1610,14 @@ test('nine more Vietnamese guides say to unplug a filter or its pump before a ha
 })
 
 // 19 Dec 2026 (the chief of staff, 20:37: the plain misses are mended now, ahead of the act, which conforms under both drafts):
-// the unplug form's twenty-third Vietnamese batch. Page Recovery's plain rows and the borderline places that sorted in, for eight
+// the unplug form's twenty-third Vietnamese batch. Page Recovery's plain rows and the borderline places that sorted in, for seven
 // pages that already carried a line: a later step on another occasion (a when-to-change list, a power-back step, a cartridge, a
-// carbon change), a bulb in a credited prevention list, a pump's schedule after a frame, and a table cell that puts coral sand in a
-// filter (test/fixtures/unplug-batch23-1219.json).
-test('eight more Vietnamese guides say to unplug a filter, pump or lamp at each later step that opens it or changes its media', () => {
+// carbon change), a bulb in a credited prevention list, and a pump's schedule after a frame. The arowana keepers' table stays
+// without one (batch 8's check) (test/fixtures/unplug-batch23-1219.json).
+test('seven more Vietnamese guides say to unplug a filter, pump or lamp at each later step that opens it or changes its media', () => {
   handFixesHold('unplug-batch23-1219.json', '')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch23-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
-  expect(Object.keys(fixture)).toHaveLength(8)
+  expect(Object.keys(fixture)).toHaveLength(7)
 })
 
 // 19 Dec 2026 (the chief of staff): the unplug form's seventeenth Vietnamese batch, backlog texts with Page Recovery's recorded rows.
