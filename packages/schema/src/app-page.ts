@@ -223,7 +223,8 @@ export const Pictured = z.object({ img: Image, caption: z.string().optional() })
  * - `aka`, its other names ("Tên khác: …"); `en`, its English name with its Latin or chemical one ("Tiếng Anh: …").
  * - `photos`: its own photo first (the widest scene of it), then its others; none that a kind's card holds.
  * - `definition`, what it means, with its links; `links`, its material's page and the guide that treats it.
- * - `jumps`: its parts, its kinds first, then "Dùng trong" last; none for a term of fewer than two parts.
+ * - `jumps`: its parts, its kinds first, then the pages that use it last, in its heading's words; none for a term of fewer
+ *   than two parts.
  * - `kinds`: each kind of it, those with a photo first (the closest photo of the thing), each with its one line of what
  *   it looks like and its whole text; `count`, how many, as the page says it ("5 loại").
  * - `body`: the rest of its text, each heading with its address.
