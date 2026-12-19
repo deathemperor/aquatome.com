@@ -3,7 +3,7 @@
     {
       "in": "body",
       "gone": "<li>Vệ sinh lọc để bỏ hết chất bẩn tích trong đó.</li>",
-      "now": "<li>Rút phích lọc loại chạy điện trước khi vệ sinh để bỏ hết chất bẩn tích trong đó.</li>"
+      "now": "<li>Rút phích lọc loại chạy điện trước khi vệ sinh lọc để bỏ hết chất bẩn tích trong đó.</li>"
     },
     {
       "in": "summary",
@@ -24,7 +24,7 @@
     {
       "in": "summary",
       "gone": "Vệ sinh lọc chỉ cần tắt bơm, rút bông cũ ra và nhét bông mới vào. Vật liệu vi sinh thì rửa bằng nước bể, không dùng nước máy.",
-      "now": "Vệ sinh lọc chỉ cần tắt bơm, rút bông cũ ra và nhét bông mới vào. Rút phích bơm trước khi rút bông cũ ra. Vật liệu vi sinh thì rửa bằng nước bể, không dùng nước máy."
+      "now": "Vệ sinh lọc chỉ cần tắt bơm, rút phích bơm trước khi rút bông cũ ra và nhét bông mới vào. Vật liệu vi sinh thì rửa bằng nước bể, không dùng nước máy."
     },
     {
       "in": "faq",
@@ -36,11 +36,11 @@
     {
       "in": "body",
       "gone": "<li>Cho thêm vật liệu lọc hóa học vào lọc, như than hoạt tính hoặc Seachem Purigen.</li>",
-      "now": "<li>Rút phích lọc loại chạy điện trước khi cho thêm vật liệu lọc hóa học vào lọc, như than hoạt tính hoặc Seachem Purigen.</li>"
+      "now": "<li>Cho thêm vật liệu lọc hóa học vào lọc, như than hoạt tính hoặc Seachem Purigen. Rút phích lọc loại chạy điện trước khi cho thêm vật liệu vào.</li>"
     },
     {
       "in": "faq",
-      "now": "Có thể cho thêm than hoạt tính hoặc Seachem Purigen vào lọc. Rút phích lọc loại chạy điện trước khi cho than hoạt tính hoặc Seachem Purigen vào."
+      "now": "Có thể cho thêm than hoạt tính hoặc Seachem Purigen vào lọc. Rút phích lọc loại chạy điện trước khi cho thêm than hoặc Purigen vào."
     }
   ],
   "youtube-V0r5E1ctpow": [
@@ -54,7 +54,7 @@
     },
     {
       "in": "faq",
-      "now": "Chỉ xả hoặc thay ruột lọc, còn thân lọc là nơi vi sinh sống nên để yên. Rút phích lọc treo trước khi lấy ruột ra xả hoặc thay."
+      "now": "Chỉ xả hoặc thay ruột lọc, còn thân lọc là nơi vi sinh sống nên để yên. Chỉ xả thân lọc khi nước bẩn và cặn lơ lửng kéo dài. Rút phích lọc treo trước khi lấy ruột ra xả hoặc thay, hay xả thân lọc."
     }
   ],
   "youtube-WlM3Dbgf10I": [
@@ -69,7 +69,8 @@
     },
     {
       "in": "faq",
-      "now": "Khi vệ sinh chỉ cần lấy bông cũ ra, thay bông mới vào. Rút phích máy Maxi-Jet trước khi lấy bông cũ ra."
+      "gone": "Khi vệ sinh chỉ cần lấy bông cũ ra, thay bông mới vào.",
+      "now": "Khi vệ sinh chỉ cần rút phích máy Maxi-Jet trước khi lấy bông cũ ra, thay bông mới vào."
     }
   ],
   "youtube-XiBrjkvbpaw": [
@@ -94,20 +95,17 @@
     },
     {
       "in": "summary",
-      "gone": "Gửi lọc sang một bể đang chạy trong lúc set lại để giữ vi sinh, bể mới sẽ khởi động êm hơn.",
-      "now": "Rút phích lọc loại chạy điện trước khi gửi sang một bể đang chạy trong lúc set lại để giữ vi sinh, bể mới sẽ khởi động êm hơn."
+      "now": "Gửi lọc sang một bể đang chạy trong lúc set lại để giữ vi sinh, bể mới sẽ khởi động êm hơn. Rút phích lọc loại chạy điện trước khi gửi sang bể khác."
     },
     {
       "in": "faq",
-      "gone": "Đặt tạm lọc vào một bể khác đang chạy trong lúc set lại để giữ vi sinh sống.",
-      "now": "Rút phích lọc loại chạy điện trước khi đặt tạm vào một bể khác đang chạy trong lúc set lại để giữ vi sinh sống."
+      "now": "Đặt tạm lọc vào một bể khác đang chạy trong lúc set lại để giữ vi sinh sống. Rút phích lọc loại chạy điện trước khi đặt tạm sang bể khác."
     }
   ],
   "youtube-veLhWs5XXMI": [
     {
       "in": "body",
-      "gone": "Vệ sinh cả phần bên trong lọc, nếu lâu rồi chưa đụng tới.",
-      "now": "Rút phích lọc loại chạy điện trước khi vệ sinh cả phần bên trong lọc, nếu lâu rồi chưa đụng tới."
+      "now": "Vệ sinh cả phần bên trong lọc, nếu lâu rồi chưa đụng tới. Rút phích lọc loại chạy điện trước khi vệ sinh."
     },
     {
       "in": "summary",
@@ -118,7 +116,7 @@
     {
       "in": "body",
       "gone": "<li>Trong lúc làm bể, để lọc trong chạy tiếp ở một bể khác cho vi sinh trong lọc còn sống.</li>",
-      "now": "<li>Rút phích lọc trong trước khi lấy ra khỏi bể. Trong lúc làm bể, để lọc trong chạy tiếp ở một bể khác cho vi sinh trong lọc còn sống.</li>"
+      "now": "<li>Rút phích lọc trong loại chạy điện trước khi lấy ra khỏi bể. Trong lúc làm bể, để lọc trong chạy tiếp ở một bể khác cho vi sinh trong lọc còn sống.</li>"
     }
   ]
 }
