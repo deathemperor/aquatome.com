@@ -45,6 +45,8 @@ const icon = (d: string) => `<svg viewBox="0 0 24 24" width="24" height="24" ari
 const SLIDE = '<div class="pv-slide"><div class="pv-pic"><img class="pv-thumb" alt="" draggable="false"><img class="pv-full" alt="" draggable="false" decoding="async"></div></div>'
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+/** Back under way since a viewer on the page closed, until the browser has gone there. */
+let leaving: Promise<void> | undefined
 
 export function createViewer({ id, photos, tile, address }: ViewerOptions): Viewer {
   // `photos` may grow while the viewer is closed (readers' photos' "Xem thêm"): it steps through them as they are.
@@ -90,20 +92,30 @@ export function createViewer({ id, photos, tile, address }: ViewerOptions): View
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); go(e.key === 'ArrowLeft' ? -1 : 1) }
     })
     d.addEventListener('close', () => {
+      // The browser says so a moment after it closed. Opened again by then, it goes on in the entry it has.
+      if (d!.open) return
       finish()
       zoom(1, { x: 0, y: 0 }, false)
       points.clear()
+      // Closed, opened and closed again before the page heard of the first close, it hears of both: one Back.
+      const i = at, back = !leaving && hist.close()
       // Focus goes to the tile of the photo it closed on: one on the screen, even partly, takes it where it is, the page
       // left where it was; one off it is brought into view. With Back under way, only once it has put the page's scroll
       // back as it was left, which can undo a scroll or take a tile off the screen (closed after Forward): the frame
       // after its popstate (at the popstate itself, Chromium's restoring cancelled the focus's scroll).
-      const i = at, back = hist.close()
       const give = () => {
+        if (d!.open) return // opened again since
         const t = tile(i), r = t?.getBoundingClientRect()
         t?.focus({ preventScroll: !!r && r.bottom > 0 && r.top < innerHeight })
       }
-      if (back) addEventListener('popstate', () => requestAnimationFrame(give), { once: true })
-      else give()
+      if (!back) return give()
+      // Should no popstate come (a Back that went nowhere, or left the page and the browser's cache brought it back), a
+      // photo tapped meanwhile opens after a second, in the entry it has.
+      leaving = new Promise(gone => {
+        const done = () => { clearTimeout(late); removeEventListener('popstate', done); leaving = undefined; gone(); requestAnimationFrame(give) }
+        const late = setTimeout(done, 1000)
+        addEventListener('popstate', done)
+      })
     })
     track.addEventListener('transitionend', e => { if (e.target === track) finish() })
     new ResizeObserver(layout).observe(stage)
@@ -306,6 +318,8 @@ export function createViewer({ id, photos, tile, address }: ViewerOptions): View
   }
 
   function open(i: number, o: { from?: HTMLElement; under?: string; adopt?: boolean } = {}) {
+    // A photo opened within the few hundredths of a second Back takes would go with the entry left, and close by itself.
+    if (leaving) { void leaving.then(() => open(i, o)); return }
     if (!d) build()
     d!.classList.toggle('pv-one', n() < 2)
     const first = !d!.open
