@@ -143,6 +143,8 @@ let masterCardList = #"""
 - send · `let allowed: @MainActor @Sendable () -> Bool = { [unowned self] in self.withdrawal(` · Asked right before each command leaves (Tuya's request, each recording): the same reasons as when it was sent (`withdrawal`: the owner still signed in, the role still allowing it, the device still on a tank); no, and it doesn't leave.
 - send · `await set(c, allowed: allowed, withdrawn:` · Sends it, checked again right before each command leaves.
 - setByButton · `await send(c, still: still).result` · The lamp's, by the button.
+- send · `guard holds() else { return (.failed(words(.role, c)), false) }` · The chat's, not the card's: the reader's account or records no longer hold the offer: nothing sent. The chat's card has words of its own for it (ChatSwitch).
+- send · `await set(c, allowed: holds, withdrawn: { holds() ? nil : .role })` · The chat's one command, `holds` asked again as each of it leaves.
 - withdrawal · `return .signedOut` · Why it would be withdrawn now.
 - withdrawal · `return .role` · The same, or the device no longer on a tank (`gone`): its role can't be read.
 - words · `case .signedOut: MasterModel.signedOut` · "Chưa gửi…": only where nothing of it went (above, and CommandEnd).
@@ -182,7 +184,7 @@ let masterCardList = #"""
 - unreached · `static func unreached(` · "Không tới được ổ …": only where nothing went.
 
 ### AquaTome/Master/LampSender.swift
-- gap · `private static var holder: ObjectIdentifier?` · Who broadcasts now: the lamp's card or the master button.
+- command · `private static var holder: ObjectIdentifier?` · Who broadcasts now: the lamp's card, the master button or the chat.
 - start · `holder = ObjectIdentifier(who)` · The last to start.
 - start · `air.start(uuids, allowed: allowed, done: done)` · The phone's one broadcaster (LampAirCore on a phone).
 - holds · `static func holds(_ who: AnyObject) -> Bool { holder == ObjectIdentifier(who) }` · Whether one still broadcasts. A stop from another (the card's three seconds ending after the button took over) is ignored: it never cuts the other's start. The card's send ending without it says it may have gone (LoveEcology's `unknown`).
@@ -195,6 +197,7 @@ let masterCardList = #"""
 - send · `guard !list.isEmpty else { return .failed }` · No recording: nothing went.
 - send · `guard allowed() else {` · Asked before each recording:
 - send · `return .failed` · Not allowed before a recording: it and the rest don't go; one before it went (in `sent`).
+- send · `if !Task.isCancelled { LampRadio.stop(by: self) }` · Not answered in a minute: stopped, so it's told it didn't go, or that it may have once it was handed to Bluetooth.
 - send · `LampRadio.start(r.uuids, by: self, allowed: allowed)` · Each recording's own UUIDs (`theButtonsCommandsGoAsRecorded`).
 - send · `if started == .cut { cut.append(r.id) }` · Cut after it was handed: may have gone, counted.
 - send · `return started` · Why it didn't start: cut, or Bluetooth's own answer that it didn't.

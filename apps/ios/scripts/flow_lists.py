@@ -161,6 +161,11 @@ MASTER_LAMP = ['MasterFlowTests/' + t for t in (
     'testEndsByTheClockAndPutsBackTheLastColourSentToTheLamp', 'testACardSendTheButtonsLampStepCutsIsNotShownAsSent',
     'testTheCardsNextSendWaitsTheGapAfterTheButtonsLampStep', 'testTheButtonsLampStepWaitsTheGapAfterTheCardsSend',
     'testTheCardsSendWaitsTheGapAfterALampStepPutBackWhileAway')]
+# The switches the chat offers, which go out as the master button's steps do, the lamp's by the same broadcast.
+LAMP_TURNS = 'ChatFlowTests/testTheLampsCommandsGoOneAtATime'
+CHAT_SWITCH = ['ChatFlowTests/' + t for t in (
+    'testASwitchTheChatOffersGoesOnceConfirmedAndSaysWhatTheDeviceDid', 'testASwitchNotKnownToHaveArrivedSaysSo',
+    'testNoCardForASwitchTheReadersRecordsDontHold', 'testALampCommandNeverAnsweredLetsTheNextGo')] + [LAMP_TURNS]
 # The tanks tab: a tank's own flows, its plugs section and its hint that opens the Tài khoản sheet (where the account and
 # the posters blocked are, not here), a page's links and the handbook's tools that open it, and the lights kept on a tank.
 TANKS_TAB = ['TanksFlowTests', 'TankLifeFlowTests', 'TankCheckFlowTests', 'AccountFlowTests', 'PlugFlowTests',
@@ -255,8 +260,8 @@ REACH = {
     # Its switch, a row of the Tài khoản sheet.
     APP + 'Telemetry/TelemetrySwitch.swift': ACCOUNT_SHEET,
     APP + 'Lights/': ['LightFlowTests', CONNECT_SENT] + LANGUAGE_LIGHTS,
-    # The Love Ecology light's card sends through the broadcaster it shares with the master button.
-    APP + 'Lights/LoveEcology.swift': ['LightFlowTests', CONNECT_SENT] + MASTER_LAMP + [
+    # The Love Ecology light's card sends through the broadcaster it shares with the master button and the chat.
+    APP + 'Lights/LoveEcology.swift': ['LightFlowTests', CONNECT_SENT] + MASTER_LAMP + [LAMP_TURNS,
                                        'LanguageFlowTests/testTheLampsColourOnAirEndsAtItsTimeAcrossASwitch'],
     # The light's card, which the page shots also take (with its outlet's warning), for a change's before and after.
     APP + 'Lights/LightsView.swift': ['LightFlowTests', CONNECT_SENT] + shots('light') + LANGUAGE_LIGHTS + [
@@ -267,7 +272,7 @@ REACH = {
     # The plugs above the redraw: the language flow that keeps a plug and its outlets across a switch too.
     APP + 'Plugs/': ['PlugFlowTests', 'LanguageFlowTests/testTheAccountThePlugsAndTheLightStayAcrossASwitch'] + LIGHT_OUTLET,
     # The master button on Đèn (its card, sheet and run), and the broadcaster it shares with the Love Ecology light's card.
-    APP + 'Master/': ['MasterFlowTests'] + LOVE_ECOLOGY,
+    APP + 'Master/': ['MasterFlowTests'] + LOVE_ECOLOGY + CHAT_SWITCH,
     # Fish ID sends as the reader's account (signed out, its sign-in comes first); the account also holds the owner's
     # dashboard (its session, and signing out on a 401).
     APP + 'Account/': ['AccountFlowTests', 'ReaderPostFlowTests', 'FishIdFlowTests', 'OwnerFlowTests', 'ProfilePictureFlowTests', 'ChatFlowTests',
@@ -315,7 +320,7 @@ REACH = {
     KIT + 'Sources/Plugs/': ['PlugFlowTests'] + LIGHT_OUTLET,
     # The master button's steps and run, worked out in the kit (job `kit`), and the commands it and the chat send.
     KIT + 'Sources/Tanks/MasterButton.swift': ['MasterFlowTests'],
-    KIT + 'Sources/Tanks/DeviceCommand.swift': ['MasterFlowTests'] + LOVE_ECOLOGY,
+    KIT + 'Sources/Tanks/DeviceCommand.swift': ['MasterFlowTests'] + LOVE_ECOLOGY + CHAT_SWITCH,
     KIT + 'Sources/Chihiros/': ['LightFlowTests', CONNECT_SENT],
     # Week Aqua lights, on the lights tab beside the Chihiros ones.
     KIT + 'Sources/WeekAqua/': ['LightFlowTests'],
@@ -392,7 +397,7 @@ def check(runs, left, reached, ran):
                   ['apps/ios/scripts/a-new-script.sh', 'apps/ios/design/at-1024.png']):
         assert runs(paths) == [] and left(paths) == '', paths
     assert reached([KIT + 'Sources/FishLamp/love-ecology.json']) == set(LOVE_ECOLOGY)
-    assert reached([APP + 'Lights/LoveEcology.swift']) == {'LightFlowTests', CONNECT_SENT, *MASTER_LAMP,
+    assert reached([APP + 'Lights/LoveEcology.swift']) == {'LightFlowTests', CONNECT_SENT, *MASTER_LAMP, LAMP_TURNS,
                                                            'LanguageFlowTests/testTheLampsColourOnAirEndsAtItsTimeAcrossASwitch'}
     # What it leaves to main: the classes of the flows it reaches that it doesn't run.
     assert left([APP + 'Handbook/HomeList.swift']) == ' '.join(sorted(set(HANDBOOK_FLOWS + ['TankVolumeFlowTests', 'ViAtRootFlowTests'])))

@@ -17,6 +17,9 @@ import Handbook
 /// as the fixed handbook has them, where the recording has only some. `-chat-lost`: a question asked again with its key is 410
 /// `ended`, as past its conversation's 24 hours. The answer to a question is fixed when it's first asked, as the
 /// Worker's run goes on without the app: asked again with its key, it comes back as its `done` (or `error`) alone.
+///
+/// `-chat-offers JSON`: an array whose nth is the switch (`equipment`) a conversation's nth answer offers, to a question that
+/// says the screen can confirm one; as the Worker's, never again in an answer kept.
 @MainActor
 final class FakeChat {
   private let account: (String) -> String?
@@ -90,8 +93,14 @@ final class FakeChat {
       }
     }
     turns[at, default: 0] += 1
-    let events = try recorded(conversation: conversation, n: turns[at]!, tankReply: body["from"] as? String == "tank" || args.contains("-chat-tank-reply"))
+    var events = try recorded(conversation: conversation, n: turns[at]!, tankReply: body["from"] as? String == "tank" || args.contains("-chat-tank-reply"))
     kept[key] = (sub, events.last!)
+    if let i = args.firstIndex(of: "-chat-offers"), i + 1 < args.count, r.value(forHTTPHeaderField: "X-AquaTome-Equipment") == "1",
+       let offers = try JSONSerialization.jsonObject(with: Data(args[i + 1].utf8)) as? [Any], turns[at]! <= offers.count {
+      let offer = String(decoding: try JSONSerialization.data(withJSONObject: offers[turns[at]! - 1], options: [.sortedKeys]), as: UTF8.self)
+      events = Self.offering(offer, conversation: conversation, n: turns[at]!)
+      kept[key] = (sub, Self.offering(nil, conversation: conversation, n: turns[at]!).last!)
+    }
     return (Self.response(r, 200, type: "text/event-stream"), stream(events, gap: gap))
   }
 
@@ -172,6 +181,12 @@ final class FakeChat {
       "tank":{"id":"00000000-0000-4000-8000-000000000001","name":"Bể cũ","dims":{"l":100,"w":40,"h":50},"fish":[{"name":"Cá neon","count":6},{"name":"Ốc lạ"}],"added":[{"name":"Cá betta","count":1}]}}]
     """#
   }()
+
+  private static func offering(_ equipment: String?, conversation: String, n: Int) -> [String] {
+    let text = "Mình có thể làm việc này ngay bây giờ."
+    let done = #"{"conversation":"\#(conversation)","n":\#(n),"text":"\#(text)","blocks":[],"suggestions":["Nhiệt độ bao nhiêu thì nên bật lại quạt?","Cá neon chịu được mức nóng bao nhiêu?"],"covered":true,"steps":[{"kind":"tanks"}]\#(equipment.map { ",\"equipment\":\($0)" } ?? "")}"#
+    return ["event: step\ndata: {\"kind\":\"tanks\"}\n\n", "event: text\ndata: {\"text\":\"\(text)\"}\n\n", "event: done\ndata: \(done)\n\n"]
+  }
 
   private static func tankTroubleshootingEvents(conversation: String, n: Int) -> [String] {
     let text = "Bể 64,8 lít mới set 3 tuần đang bật đèn 9 tiếng chưa có CO₂: rêu nâu và rêu tóc rất dễ bùng do dư sáng.\n\n1. Giảm đèn xuống 6–7 tiếng mỗi ngày và giữ đúng giờ bằng hẹn giờ.\n2. Thay 30% nước mỗi tuần, hút cặn nhẹ quanh gốc cây.\n3. Lau nhẹ rêu bám lá ráy khi thay nước, tạm ngừng châm phân nước.\n\nSau 1–2 tuần rêu mới không lan thêm là đúng hướng. Nếu đo được nitrat (NO₃), cho mình biết để chỉnh lịch thay nước sát hơn."

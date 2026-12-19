@@ -526,7 +526,9 @@ final class LoveEcologyModel {
   private func next() {
     gap?.cancel()
     guard !held, onAir == nil, let q = waiting else { return }
-    let due = Self.dueHeld(Self.pacer.due(moved: .now, lifted: true, lastEnded: LampRadio.lastEnded))
+    // The chat's command goes whole first (the master button's holds the card), then the gap after it.
+    let due = LampRadio.busy ? .now.advanced(by: .milliseconds(200))
+      : Self.dueHeld(Self.pacer.due(moved: .now, lifted: true, lastEnded: LampRadio.lastEnded))
     if due <= .now { return broadcast(q) }
     gap = Task { [weak self] in
       try? await Task.sleep(until: due, clock: .continuous)

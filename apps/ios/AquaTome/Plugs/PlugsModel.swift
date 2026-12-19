@@ -108,7 +108,8 @@ final class PlugsModel {
     let fake = FakeTuya(accessId: standInKeys.accessId, accessSecret: standInKeys.accessSecret, devices: [
       first,
       // One that never confirms, one that drops off the network when switched.
-      { var d = FakeTuya.Device(id: "fake-strip-2", name: "Ổ cắm kệ", status: [("switch_1", .bool(true))], names: [("switch_1", "Lọc")]); d.ignores = true; return d }(),
+      // The first has a second outlet for the chat's switch card alone: its CO2, not known to have shut.
+      { var d = FakeTuya.Device(id: "fake-strip-2", name: "Ổ cắm kệ", status: [("switch_1", .bool(true))] + (args.contains("chat-switch") ? [("switch_2", .bool(true))] : []), names: [("switch_1", "Lọc")]); d.ignores = true; return d }(),
       { var d = FakeTuya.Device(id: "fake-strip-3", name: "Ổ cắm ban công", status: [("switch_1", .bool(true))], names: [("switch_1", "Sủi khí")]); d.dropsOff = true; return d }(),
       FakeTuya.Device(id: "fake-sensor", name: "Nhiệt kế", status: [("va_temperature", .number(260))]),
     ])

@@ -260,6 +260,9 @@ final class TanksModel {
     case "chat-tank":
       try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
       try? Data(Self.chatTankFixture.utf8).write(to: file)
+    case "chat-switch":
+      try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+      try? Data(Self.chatSwitchFixture.utf8).write(to: file)
     case "newer", "unreadable", "litres", "life", "plant-match", "fish-quantities", "other-quantities", "substrate-without-size", "many", "clash", "plug", "breed", "two", "master":
       let many = (["paracheirodon-innesi"] + (1...19).map { "loai-thu-nghiem-\($0)" }).map { #"{"id":"\#($0)","count":2}"# }.joined(separator: ",")
       let store = [
@@ -307,6 +310,20 @@ final class TanksModel {
     {"id":"00000000-0000-4000-8000-000000000115","name":"Bể trống","species":[],"plants":[],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"}
   ],"devices":[]}
   """
+
+  /// The chat's switches: a fan and CO2 on the stand-in strip that works, a fan on the one that never confirms, CO2 on the
+  /// one that drops off, a heater, and the Love Ecology lamp.
+  private static let chatSwitchFixture = {
+    let at = #""createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z""#
+    let tank = "00000000-0000-4000-8000-000000000401"
+    func plug(_ n: Int, _ name: String, _ outlets: String) -> String {
+      #"{"id":"00000000-0000-4000-8000-00000000041\#(n)","tankId":"\#(tank)","kind":"plug","brand":"tuya","remoteId":"fake-strip-\#(n)","nickname":"\#(name)","outlets":[\#(outlets)],\#(at)}"#
+    }
+    return #"{"v":1,"tanks":[{"id":"\#(tank)","name":"Bể 60 phòng ngủ","species":[],"plants":[],\#(at)}],"devices":["#
+      + [plug(1, "Ổ cắm bể 60", #"{"code":"switch_2","label":"CO2","role":"co2"},{"code":"switch_3","label":"Quạt","role":"fan"},{"code":"switch_1","label":"Sưởi","role":"heater"}"#),
+         plug(2, "Ổ cắm kệ", #"{"code":"switch_1","label":"Quạt kệ","role":"fan"},{"code":"switch_2","label":"CO2 kệ","role":"co2"}"#), plug(3, "Ổ cắm ban công", #"{"code":"switch_1","label":"CO2 phụ","role":"co2"}"#),
+         #"{"id":"00000000-0000-4000-8000-000000000414","tankId":"\#(tank)","kind":"light","brand":"loveecology","model":"Love Ecology",\#(at)}"#].joined(separator: ",") + "]}"
+  }()
 
   private static let chatTankFixture = """
   {"v":1,"tanks":[

@@ -63,6 +63,20 @@ public struct DeviceCommand: Sendable, Hashable, Codable {
     }
     return targets
   }
+
+  /// Whether a switch the chat offers on `tank`, for a device it took for `role` ("lamp", "fan", "co2"), may go by the
+  /// reader's records as they are now. Stricter than the master button's rule (MasterButton.allows), whose steps the
+  /// reader picked: the one lamp, or an outlet of a plug that is saved once, on that tank, marked so, and not what powers a
+  /// light. Never CO2 on.
+  public func mayGo(for role: String, on tank: String, in store: TankStore, lamp: Bool) -> Bool {
+    guard problem == nil, colour == nil, store.tank(tank) != nil, let d = store.device(device), d.tankId == tank,
+          Self.offerable(store, lamp: lamp).contains(target) else { return false }
+    guard let outlet else { return role == "lamp" && store.liveDevices.filter(\.isLoveEcology).count == 1 }
+    let copies = store.liveDevices.filter { $0.kind == "plug" && $0.brand == d.brand && $0.remoteId == d.remoteId }
+    let powersALight = store.liveDevices.contains { $0.powerOutlet.map { $0.plugId == device && $0.code == outlet } ?? false }
+    return d.remoteId != nil && copies.count == 1 && d.outlets.filter { $0.code == outlet }.count == 1 && !powersALight
+      && ["fan", "co2"].contains(role) && store.strictestRole(device: device, outlet: outlet) == role && !(role == "co2" && on)
+  }
 }
 
 /// How one command went, said as the app shows it.

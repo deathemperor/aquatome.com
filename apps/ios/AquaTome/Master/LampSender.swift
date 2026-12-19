@@ -17,13 +17,13 @@ enum LampRadio {
   /// The light's gap between two broadcasts, whichever sends them: about two seconds (on 14 Nov it didn't take an orange
   /// begun 0.9 s after a yellow it took had ended). `-lamp-gap <seconds>` in a debug build, so a flow can act while a
   /// send waits its turn.
-  nonisolated static let gap: Duration = {
-    #if DEBUG
-    let args = ProcessInfo.processInfo.arguments
-    if let i = args.firstIndex(of: "-lamp-gap"), i + 1 < args.count, let s = Double(args[i + 1]) { return .seconds(s) }
-    #endif
-    return .seconds(2)
-  }()
+  nonisolated static let gap = asked("-lamp-gap", or: .seconds(2))
+  /// How long a command waits for Bluetooth to say its broadcast started: a minute, since iOS may be asking whether
+  /// AquaTome may use it. `-lamp-answer <seconds>` in a debug build.
+  nonisolated static let answer = asked("-lamp-answer", or: .seconds(60))
+  /// How long each recording of a command is broadcast. `-lamp-command <seconds>` in a debug build, so a flow can act
+  /// while one is on air.
+  static let command = asked("-lamp-command", or: LoveEcologyModel.seconds)
   /// Who broadcasts now. A stop from another (the card's three seconds ending after the button took over) is ignored.
   private static var holder: ObjectIdentifier?
   /// When the last broadcast ended, the card's or the button's: the next, either's, waits the gap after it. Kept here,
@@ -63,11 +63,35 @@ enum LampRadio {
     air.stop()
   }
 
+  /// Whether a command of the master button's or the chat's is on its way.
+  private(set) static var busy = false
+  private static var waiting: [CheckedContinuation<Void, Never>] = []
+
+  /// One command at a time, each whole (on, then its colour): another's begun beside it would cut it short, or be cut by
+  /// its end, and be called sent all the same. The next waits here for its turn, and the light's card waits for them all.
+  static func takeTurn() async {
+    if busy { await withCheckedContinuation { waiting.append($0) } } else { busy = true }
+  }
+
+  /// Handed straight to the next in line, so none can slip in between.
+  static func endTurn() {
+    if waiting.isEmpty { busy = false } else { waiting.removeFirst().resume() }
+  }
+
   /// Returns once the gap after the last broadcast has passed (at once if it has).
   static func gapPassed() async {
     while let e = lastEnded, ContinuousClock.now < e + gap {
       do { try await Task.sleep(until: e + gap, clock: .continuous) } catch { return }
     }
+  }
+
+  /// The seconds a flow gave `flag` at launch, in a debug build; else `usual`.
+  private nonisolated static func asked(_ flag: String, or usual: Duration) -> Duration {
+    #if DEBUG
+    let args = ProcessInfo.processInfo.arguments
+    if let i = args.firstIndex(of: flag), i + 1 < args.count, let s = Double(args[i + 1]) { return .seconds(s) }
+    #endif
+    return usual
   }
 }
 
@@ -149,9 +173,18 @@ final class LampSender {
         return .failed
       }
       asked.append(r.id)
+      // One Bluetooth never answers is stopped, as the card's is, and told it didn't go or may have: every command after
+      // it waits for this one's turn to end.
+      let late = Task {
+        try? await Task.sleep(for: LampRadio.answer)
+        if !Task.isCancelled { LampRadio.stop(by: self) }
+      }
       // Answered once: when the broadcast started, or why not.
       let started: LampAirError? = await withCheckedContinuation { done in
-        LampRadio.start(r.uuids, by: self, allowed: allowed) { done.resume(returning: $0) }
+        LampRadio.start(r.uuids, by: self, allowed: allowed) {
+          late.cancel()
+          done.resume(returning: $0)
+        }
       }
       if let started {
         if started == .cut { cut.append(r.id) }
@@ -160,7 +193,7 @@ final class LampSender {
         return started
       }
       sent.append(r.id)
-      try? await Task.sleep(for: LoveEcologyModel.seconds)
+      try? await Task.sleep(for: LampRadio.command)
       LampRadio.stop(by: self)
     }
     LampMemory.remember(c)

@@ -1182,6 +1182,313 @@ final class ChatFlowTests: XCTestCase {
 
   // MARK: Helpers
 
+  // MARK: A switch the chat offers (docs/design/chat-equipment-confirm.md)
+
+  private static let switchTank = "00000000-0000-4000-8000-000000000401"
+  /// The nth answer's offer, as the Worker writes it: `device` by the fixture's number (1 works, 2 never confirms, 3 drops
+  /// off, 4 the lamp).
+  private func offer(_ role: String, _ device: Int, _ outlet: String? = nil, on: Bool) -> String {
+    let outlet = outlet.map { #""outlet":"\#($0)","# } ?? ""
+    return #"{"tank":"\#(Self.switchTank)","role":"\#(role)","command":{"device":"00000000-0000-4000-8000-00000000041\#(device)",\#(outlet)"on":\#(on)}}"#
+  }
+
+  /// The tank's chat, as the owner (the lamp is offered to no one else), with these offers.
+  private func switchChat(_ offers: [String], _ more: String...) -> XCUIApplication {
+    let app = XCUIApplication()
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-seed-tanks", "chat-switch", "-seed-tuya-keys"]
+      + XCUIApplication.standInOwner + ["-chat-offers", "[" + offers.joined(separator: ",") + "]"] + more
+    app.launchForFlow()
+    openTank(app, "Bể 60 phòng ngủ")
+    openTankChat(app)
+    signIn(app)
+    return app
+  }
+
+  private func openTankChat(_ app: XCUIApplication) {
+    let entry = element(app, "chat-entry")
+    XCTAssertTrue(app.scrolledDown(to: entry).isHittable, "no Hỏi về bể này entry")
+    entry.tap()
+    XCTAssertTrue(element(app, "chat").waitForExistence(timeout: 5), "no tank chat")
+  }
+
+  /// Asks, and the nth answer is whole.
+  private func askForSwitch(_ app: XCUIApplication, _ n: Int) {
+    ask(app, "Câu \(n)")
+    XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "chat-answer").element(boundBy: n - 1).waitForExistence(timeout: 15), "no answer \(n)")
+  }
+
+  /// The newest answer's card, by its title.
+  private func card(_ app: XCUIApplication, says title: String, timeout: TimeInterval = 5) -> Bool {
+    let t = app.staticTexts.matching(identifier: "chat-switch-title")
+    return soon(t.count > 0 && t.element(boundBy: t.count - 1).label == title, timeout: timeout)
+  }
+
+  private func fanIsOn(_ app: XCUIApplication) -> String? {
+    let fan = app.switches["outlet-switch_3"]
+    XCTAssertTrue(app.scrolledDown(to: fan).isHittable, "no fan on the tank's page")
+    return fan.value as? String
+  }
+
+  func testASwitchTheChatOffersGoesOnceConfirmedAndSaysWhatTheDeviceDid() {
+    let app = switchChat([offer("fan", 1, "switch_3", on: true), offer("fan", 1, "switch_3", on: true), offer("fan", 2, "switch_1", on: false),
+                          offer("co2", 3, "switch_1", on: false), offer("lamp", 4, on: false)])
+    let confirm = app.buttons["chat-switch-confirm"], cancel = app.buttons["chat-switch-cancel"], line = app.staticTexts.matching(identifier: "chat-switch-line")
+    askForSwitch(app, 1)
+    XCTAssertTrue(card(app, says: "Bật quạt làm mát?"), "no card")
+    XCTAssertTrue(app.staticTexts["Bể 60 phòng ngủ"].exists, "it doesn't say which tank")
+    XCTAssertEqual(line.firstMatch.label, "Quạt chỉ bật khi bạn xác nhận.")
+    XCTAssertEqual(confirm.label, "Bật quạt")
+    XCTAssertGreaterThanOrEqual(confirm.frame.height, 44)
+    XCTAssertGreaterThanOrEqual(cancel.frame.height, 44)
+    XCTAssertLessThan(element(app, "chat-answer").frame.maxY, confirm.frame.minY, "the card isn't under the answer")
+    XCTAssertGreaterThan(app.buttons["Nhiệt độ bao nhiêu thì nên bật lại quạt?"].frame.minY, confirm.frame.maxY, "the next questions aren't under the card")
+    attachShot(app, "chat-switch-offered-light")
+
+    // Cancelled: nothing goes.
+    reveal(app, cancel)
+    cancel.tap()
+    XCTAssertTrue(app.staticTexts["Đã hủy"].waitForExistence(timeout: 5), "not cancelled")
+    XCTAssertFalse(confirm.exists, "cancelled, and it can still be confirmed")
+    attachShot(app, "chat-switch-cancelled-light")
+    app.leavePage()
+    XCTAssertEqual(fanIsOn(app), "0", "cancelled, and the fan switched")
+    repeatUntil(element(app, "chat-entry").isHittable, times: 8) { app.swipeDown(velocity: .slow) }
+    openTankChat(app)
+
+    // Confirmed: it goes, and the plug says it did.
+    askForSwitch(app, 2)
+    XCTAssertTrue(confirm.waitForExistence(timeout: 5), "no card")
+    reveal(app, confirm)
+    confirm.tap()
+    XCTAssertTrue(card(app, says: "Đã bật quạt", timeout: 20), "the plug reported it, and the card doesn't say so")
+    XCTAssertFalse(confirm.exists, "it can be sent again")
+    attachShot(app, "chat-switch-done-light")
+
+    // One that never confirms: not called done, no second try offered.
+    askForSwitch(app, 3)
+    XCTAssertTrue(card(app, says: "Tắt quạt làm mát?"), "no card")
+    reveal(app, confirm)
+    confirm.tap()
+    XCTAssertTrue(card(app, says: "Quạt không phản hồi", timeout: 40), "no answer, and the card doesn't say so")
+    XCTAssertEqual(line.element(boundBy: line.count - 1).label, "Chưa xác nhận quạt đã tắt. Kiểm tra quạt tại bể trước khi thử lại.")
+    XCTAssertFalse(confirm.exists, "a second send is offered")
+    attachShot(app, "chat-switch-no-answer-light")
+
+    // CO2 whose plug dropped off: it never went, and it may still be open.
+    askForSwitch(app, 4)
+    XCTAssertTrue(card(app, says: "Tắt CO₂?"), "no card")
+    reveal(app, confirm)
+    confirm.tap()
+    XCTAssertTrue(card(app, says: "Chưa gửi được lệnh", timeout: 40), "nothing went, and the card doesn't say so")
+    XCTAssertEqual(line.element(boundBy: line.count - 1).label, "Ổ CO2 phụ đang mất kết nối.\nCO₂ có thể vẫn đang mở. Kiểm tra CO₂ tại bể.")
+    attachShot(app, "chat-switch-not-sent-light")
+
+    // The lamp answers nothing: sent, never done.
+    askForSwitch(app, 5)
+    XCTAssertTrue(card(app, says: "Tắt đèn bể?"), "no card")
+    reveal(app, confirm)
+    confirm.tap()
+    XCTAssertTrue(card(app, says: "Đã gửi lệnh tắt đèn. Kiểm tra đèn tại bể.", timeout: 40), "the lamp's command went, and the card doesn't say so")
+    XCTAssertTrue(app.staticTexts["Bể 60 phòng ngủ · Đèn Love Ecology"].exists, "it doesn't say which lamp")
+    XCTAssertEqual(element(app, "lamp-starts").label, "1", "not one broadcast")
+    attachShot(app, "chat-switch-sent-light")
+
+    // "Xem thiết bị" opens the plug's tank; the fan the chat switched is on there.
+    let open = app.buttons.matching(identifier: "chat-switch-open").firstMatch
+    repeatUntil(open.isHittable, times: 12) { app.swipeDown(velocity: .slow) }
+    open.tap()
+    XCTAssertTrue(app.navigationBars["Bể 60 phòng ngủ"].waitForExistence(timeout: 5), "didn't open the device's tank")
+    XCTAssertEqual(fanIsOn(app), "1", "the fan the chat said it switched is off")
+  }
+
+  /// A CO2 plug that never confirms, a lamp's command cut as it began, and one the app was left during (iOS stops the
+  /// broadcast then): each may have arrived, and none is called done nor offered again.
+  func testASwitchNotKnownToHaveArrivedSaysSo() {
+    let app = switchChat([offer("co2", 2, "switch_2", on: false), offer("lamp", 4, on: true), offer("lamp", 4, on: false)],
+                         "-fake-lamp-cuts", "1", "-lamp-command", "30")
+    let confirm = app.buttons["chat-switch-confirm"], line = app.staticTexts.matching(identifier: "chat-switch-line")
+    askForSwitch(app, 1)
+    XCTAssertTrue(card(app, says: "Tắt CO₂?"), "no card")
+    reveal(app, confirm)
+    confirm.tap()
+    XCTAssertTrue(card(app, says: "Thiết bị không phản hồi", timeout: 40), "no answer, and the card doesn't say so")
+    XCTAssertEqual(line.element(boundBy: line.count - 1).label, "Chưa xác nhận CO₂ đã tắt. Kiểm tra CO₂ tại bể trước khi thử lại.")
+    XCTAssertFalse(confirm.exists, "a second send is offered")
+    attachShot(app, "chat-switch-co2-no-answer-light")
+
+    askForSwitch(app, 2)
+    XCTAssertTrue(card(app, says: "Bật đèn bể?"), "no card")
+    reveal(app, confirm)
+    confirm.tap()
+    XCTAssertTrue(card(app, says: "Chưa rõ đèn đã nhận lệnh chưa", timeout: 40), "its command was cut, and the card doesn't say so")
+    XCTAssertEqual(line.element(boundBy: line.count - 1).label, "Kiểm tra đèn tại bể trước khi thử lại.")
+    XCTAssertTrue(app.staticTexts["Bể 60 phòng ngủ · Đèn Love Ecology"].exists, "it doesn't say which lamp")
+    XCTAssertFalse(confirm.exists, "a second send is offered")
+    attachShot(app, "chat-switch-lamp-unknown-light")
+
+    askForSwitch(app, 3)
+    XCTAssertTrue(card(app, says: "Tắt đèn bể?"), "no card")
+    reveal(app, confirm)
+    confirm.tap()
+    XCTAssertTrue(soon(confirm.label == "Đang gửi…", timeout: 5), "it doesn't say it's being sent")
+    XCUIDevice.shared.press(.home)
+    XCTAssertTrue(soon([.runningBackground, .runningBackgroundSuspended].contains(app.state), timeout: 30), "still in front")
+    app.activate()
+    XCTAssertTrue(card(app, says: "Chưa rõ đèn đã nhận lệnh chưa", timeout: 60), "left while it was sent, and the card doesn't say it isn't known")
+    let open = app.buttons.matching(identifier: "chat-switch-open")
+    reveal(app, open.element(boundBy: open.count - 1))
+    open.element(boundBy: open.count - 1).tap()
+    XCTAssertTrue(app.navigationBars["Đèn"].waitForExistence(timeout: 5), "the lamp's card didn't open Đèn")
+  }
+
+  /// The lamp hears one broadcast at a time: two of the chat's confirmed together and a colour tapped on Đèn meanwhile
+  /// each go whole, in turn. Side by side, one's end cut the next short, and all three were called sent.
+  func testTheLampsCommandsGoOneAtATime() {
+    let app = switchChat([offer("lamp", 4, on: false), offer("lamp", 4, on: true)], "-lamp-command", "10")
+    askForSwitch(app, 1)
+    askForSwitch(app, 2)
+    XCTAssertTrue(card(app, says: "Bật đèn bể?"), "no card")
+    let confirms = app.buttons.matching(identifier: "chat-switch-confirm"), cancels = app.buttons.matching(identifier: "chat-switch-cancel")
+    XCTAssertEqual(confirms.count, 2)
+    reveal(app, confirms.element(boundBy: 1))
+    confirms.element(boundBy: 1).tap()
+    let first = confirms.element(boundBy: 0)
+    repeatUntil(first.isHittable, times: 12) { app.swipeDown(velocity: .slow) }
+    first.tap()
+    // It waits for the other's ten seconds, then has its own.
+    XCTAssertTrue(soon(first.label == "Đang gửi…", timeout: 5), "it doesn't say it's being sent")
+    XCTAssertFalse(first.isEnabled || cancels.element(boundBy: 0).isEnabled, "it can be tapped again while it's sent")
+    // The chat hides the tab bar; its sends go on once it's left, and the tank's chat opened again is the same thread.
+    app.leavePage()
+    app.openTab("Đèn")
+    let yellow = app.buttons["lamp-yellow"]
+    XCTAssertTrue(app.scrolledDown(to: yellow).isHittable, "no Vàng")
+    yellow.tap()
+    let status = element(app, "lamp-status")
+    XCTAssertTrue(soon(status.label.contains("Đã gửi “Vàng”"), timeout: 90), "Vàng never went: \(status.label)")
+    XCTAssertEqual(element(app, "lamp-starts").label, "3")
+    XCTAssertEqual(element(app, "lamp-stops").label, "3", "one's end cut another short")
+    app.openTab("Bể của tôi")
+    openTankChat(app)
+    for says in ["Đã gửi lệnh bật đèn. Kiểm tra đèn tại bể.", "Đã gửi lệnh tắt đèn. Kiểm tra đèn tại bể."] {
+      XCTAssertTrue(app.staticTexts[says].waitForExistence(timeout: 5), "no “\(says)”")
+    }
+  }
+
+  /// A command Bluetooth took and never answers is given up, and says it may have gone: the next one goes. Waited for
+  /// without end, it kept every later one from the lamp, the master button's and Đèn's too.
+  func testALampCommandNeverAnsweredLetsTheNextGo() {
+    let app = switchChat([offer("lamp", 4, on: false), offer("lamp", 4, on: true)], "-fake-lamp-silent", "1", "-lamp-answer", "3")
+    let confirm = app.buttons["chat-switch-confirm"]
+    askForSwitch(app, 1)
+    XCTAssertTrue(card(app, says: "Tắt đèn bể?"), "no card")
+    reveal(app, confirm)
+    confirm.tap()
+    XCTAssertTrue(card(app, says: "Chưa rõ đèn đã nhận lệnh chưa", timeout: 40), "still waiting for Bluetooth")
+    askForSwitch(app, 2)
+    XCTAssertTrue(card(app, says: "Bật đèn bể?"), "no card")
+    reveal(app, confirm)
+    confirm.tap()
+    XCTAssertTrue(card(app, says: "Đã gửi lệnh bật đèn. Kiểm tra đèn tại bể.", timeout: 40), "the next command never went")
+    XCTAssertEqual(element(app, "lamp-starts").label, "2")
+  }
+
+  /// No card for a switch the reader's own records don't hold, whatever the answer offers: CO2 on, a heater called a fan, an
+  /// outlet that isn't there. None in a fish's chat, which can't confirm one.
+  func testNoCardForASwitchTheReadersRecordsDontHold() {
+    let app = switchChat([offer("co2", 1, "switch_2", on: true), offer("fan", 1, "switch_1", on: false), offer("fan", 1, "switch_4", on: false),
+                          offer("fan", 1, "switch_3", on: true)])
+    for n in 1...3 { askForSwitch(app, n) }
+    XCTAssertFalse(element(app, "chat-switch").waitForExistence(timeout: 2), "a card for a switch that may not go")
+    // One that may, then its plug taken off the tank: confirmed, it doesn't go.
+    askForSwitch(app, 4)
+    XCTAssertTrue(card(app, says: "Bật quạt làm mát?"), "no card")
+    app.leavePage()
+    let edit = app.buttons.matching(identifier: "edit-plug").firstMatch
+    XCTAssertTrue(app.scrolledDown(to: edit).isHittable)
+    edit.tap()
+    let remove = app.buttons["remove-plug"]
+    XCTAssertTrue(app.scrolledDown(to: remove).isHittable)
+    remove.tap()
+    let sure = app.buttons["confirm-remove-plug"].firstMatch
+    XCTAssertTrue(sure.waitForExistence(timeout: 5))
+    sure.tap()
+    XCTAssertTrue(sure.waitForNonExistence(timeout: 5))
+    repeatUntil(element(app, "chat-entry").isHittable, times: 8) { app.swipeDown(velocity: .slow) }
+    openTankChat(app)
+    let confirm = app.buttons["chat-switch-confirm"]
+    reveal(app, confirm)
+    confirm.tap()
+    XCTAssertTrue(card(app, says: "Không còn điều khiển được thiết bị này từ đây."), "its plug is off the tank, and the card doesn't say so")
+    XCTAssertFalse(confirm.exists)
+    attachShot(app, "chat-switch-gone-light")
+  }
+
+  /// The offer is the live answer's alone: the app closed and opened again has the answer, without it; nor does a fish's chat
+  /// get one.
+  func testAnOfferedSwitchDoesntComeBackWithTheThread() {
+    let app = switchChat([offer("fan", 1, "switch_3", on: true)])
+    askForSwitch(app, 1)
+    XCTAssertTrue(card(app, says: "Bật quạt làm mát?"), "no card")
+    app.terminate()
+    app.launchArguments.removeAll { $0 == "-reset-defaults" || $0 == "-reset-fake-server" }
+    app.launchForFlow()
+    openTank(app, "Bể 60 phòng ngủ")
+    openTankChat(app)
+    XCTAssertTrue(element(app, "chat-answer").waitForExistence(timeout: 10), "the thread didn't come back")
+    XCTAssertFalse(element(app, "chat-switch").waitForExistence(timeout: 2), "an old offer came back, ready to send")
+    app.leavePage()
+    openChat(app)
+    ask(app, "Nuôi chung với cá gì?")
+    XCTAssertTrue(element(app, "chat-answer").waitForExistence(timeout: 30), "no answer")
+    XCTAssertFalse(element(app, "chat-switch").exists, "a fish's chat offers a switch")
+  }
+
+  /// At the largest text the card fills the screen: its icon just under the bar, for the shot.
+  private func cardsTop(_ app: XCUIApplication) {
+    let title = app.staticTexts["chat-switch-title"]
+    repeatUntil(abs(title.frame.minY - 195) < 25, times: 6) {
+      let by = min(max(195 - title.frame.minY, -250), 250)
+      let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: by < 0 ? 0.65 : 0.35))
+      from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: by)), withVelocity: .slow, thenHoldForDuration: 0.1)
+    }
+  }
+
+  /// The card in the dark, and at the largest text, where its icon stands above the words and its buttons one over the
+  /// other, Hủy first.
+  func testTheSwitchCardInTheDarkAndAtTheLargestText() {
+    for (name, more) in [("dark", []), ("dark-ax5", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])] {
+      let app = XCUIApplication()
+      app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-seed-tanks", "chat-switch", "-seed-tuya-keys", "-dark"]
+        + XCUIApplication.standInOwner + ["-chat-offers", "[\(offer("fan", 2, "switch_1", on: false))]"] + more
+      app.launchForFlow()
+      openTank(app, "Bể 60 phòng ngủ")
+      openTankChat(app)
+      signIn(app)
+      askForSwitch(app, 1)
+      let confirm = app.buttons["chat-switch-confirm"], cancel = app.buttons["chat-switch-cancel"]
+      XCTAssertTrue(confirm.waitForExistence(timeout: 5), "no card")
+      reveal(app, confirm)
+      if more.isEmpty { XCTAssertEqual(cancel.frame.midY, confirm.frame.midY, accuracy: 1) } else {
+        XCTAssertLessThan(cancel.frame.maxY, confirm.frame.minY, "not one over the other, Hủy first")
+        XCTAssertGreaterThanOrEqual(confirm.frame.height, 48)
+        let title = app.staticTexts["chat-switch-title"], line = app.staticTexts["chat-switch-line"]
+        XCTAssertEqual(title.frame.minX, line.frame.minX, accuracy: 1, "the title isn't on the card's full width")
+      }
+      if !more.isEmpty { cardsTop(app) }
+      attachShot(app, "chat-switch-offered-\(name)")
+      reveal(app, confirm)
+      confirm.tap()
+      let sending = app.staticTexts["Đang gửi…"]
+      if sending.waitForExistence(timeout: 2) { attachShot(app, "chat-switch-sending-\(name)") }
+      XCTAssertTrue(card(app, says: "Quạt không phản hồi", timeout: 40))
+      reveal(app, app.buttons["chat-switch-open"])
+      if !more.isEmpty { cardsTop(app) }
+      attachShot(app, "chat-switch-no-answer-\(name)")
+      app.terminate()
+    }
+  }
+
   private func openTank(_ app: XCUIApplication, _ name: String) {
     app.openTab("Bể của tôi")
     openTankRow(app, name)

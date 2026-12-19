@@ -4,7 +4,7 @@ import Plugs
 import Tanks
 
 /// Sets one device as a `DeviceCommand` says: a plug's outlet through the plug board (docs/smart-plugs.md), the Love
-/// Ecology lamp by broadcast. Once, never retried or queued. The master button's steps go through it, and so will the
+/// Ecology lamp by broadcast. Once, never retried or queued. The master button's steps go through it, and so do the
 /// chat's commands (never undone at the master button's end: they aren't its steps).
 @MainActor
 final class Switcher {
@@ -48,6 +48,14 @@ final class Switcher {
 
   func setByButton(_ c: DeviceCommand, still: @escaping @MainActor @Sendable () -> Bool) async -> SwitchResult {
     await send(c, still: still).result
+  }
+
+  /// `set`, for a switch the reader confirmed in the chat: it goes only while `holds` says yes (the same account, and the
+  /// records' stricter guard, DeviceCommand.mayGo), asked as it is sent and again right before each command leaves.
+  func send(_ c: DeviceCommand, holds: @escaping @MainActor @Sendable () -> Bool) async -> (result: SwitchResult, mayHaveSent: Bool) {
+    guard holds() else { return (.failed(words(.role, c)), false) }
+    let (result, sent) = await set(c, allowed: holds, withdrawn: { holds() ? nil : .role })
+    return (result, sent)
   }
 
   private func withdrawal(_ c: DeviceCommand, still: @MainActor () -> Bool) -> CommandEnd.Withdrawal? {
@@ -111,6 +119,8 @@ final class Switcher {
                    withdrawn: @MainActor () -> CommandEnd.Withdrawal?) async -> (result: SwitchResult, sent: Bool) {
     if let gone = gone(c) { return (.failed(gone), false) }
     if c.isLamp {
+      await LampRadio.takeTurn()
+      defer { LampRadio.endTurn() }
       let before = lamp.sent.count
       let e = await lamp.send(c, allowed: allowed)
       let end = CommandEnd.lamp(sentAny: lamp.sent.count > before, cut: e == .cut, failed: e != nil,
