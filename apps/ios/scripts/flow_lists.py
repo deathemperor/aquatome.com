@@ -222,6 +222,8 @@ REACH = {
     # Its pictures are kept for offline too (PageImages).
     APP + 'Handbook/NativePage.swift': PAGES + ['OfflineFlowTests'],
     APP + 'Handbook/FactsCard.swift': ['FactsCardFlowTests', 'NativePageFlowTests'] + shots('pages'),
+    # Category covers for guides without photos: shown on Hôm nay, Khám phá, lists, and read-next/series cards.
+    APP + 'Handbook/GuideCover.swift': HANDBOOK_SCREENS + ['GuideTopFlowTests', 'V2FlowTests', 'BrowseShelvesFlowTests'] + shots('v2'),
     APP + 'Handbook/KeepOffline.swift': ['OfflineFlowTests'],
     # The photo grid: its flows, and its shots (with the viewer's, which it opens).
     APP + 'Handbook/PhotoGrid.swift': ['PhotoGridFlowTests'] + shots('viewer'),
@@ -303,6 +305,7 @@ REACH = {
     APP + 'Owner/OwnerEntry.swift': ['OwnerFlowTests', 'AccountFlowTests/testTheAccountIsInTheProfileSheetFromEveryTab']
                                     + shots('owner', 'account'),
     KIT + 'Sources/Handbook/': HANDBOOK_MODEL,
+    KIT + 'Sources/Handbook/GuideCoverCloth.swift': HANDBOOK_MODEL + ['V2FlowTests', 'BrowseShelvesFlowTests'] + shots('v2'),
     # The chat's contract, the event stream it's read from and the answer as the screen draws it: the chat's flows
     # (job `kit` tests them too).
     KIT + 'Sources/Handbook/Chat.swift': ['ChatFlowTests'] + shots('chat'),

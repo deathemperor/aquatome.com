@@ -365,14 +365,21 @@ struct TodayCardPostView: View {
           NavigationLink(value: item) {
             HStack(spacing: 12) {
               if !size.isAccessibilitySize {
-                V2Photo(src: item.img, box: item.imgBox)
-                  .frame(width: 56, height: 42)
-                  .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                  .overlay {
-                    if item.img == nil {
-                      Image(systemName: item.kind.symbol).font(.body).foregroundStyle(.secondary).accessibilityHidden(true)
-                    }
+                Group {
+                  // A guide with no photo shows its category's cover, as every other list does (`GuideCover`).
+                  if item.img == nil, let cloth = GuideCoverCloth(item) {
+                    GuideCover(cloth: cloth)
+                  } else {
+                    V2Photo(src: item.img, box: item.imgBox)
+                      .overlay {
+                        if item.img == nil {
+                          Image(systemName: item.kind.symbol).font(.body).foregroundStyle(.secondary).accessibilityHidden(true)
+                        }
+                      }
                   }
+                }
+                .frame(width: 56, height: 42)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
               }
               VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: item.name)
