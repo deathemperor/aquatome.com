@@ -32,7 +32,7 @@
     {
       "in": "body",
       "gone": "<li>Vệ sinh thiết bị, vì tảo chết rất dễ làm nghẹt.</li>",
-      "now": "<li>Rút phích các thiết bị chạy điện trước khi vệ sinh, vì tảo chết rất dễ làm nghẹt.</li>"
+      "now": "<li>Rút phích các thiết bị chạy điện trước khi vệ sinh. Vệ sinh thiết bị, vì tảo chết rất dễ làm nghẹt.</li>"
     },
     {
       "in": "body",
@@ -64,16 +64,11 @@
   "aquariumcoop-blogs-aquarium-5-simple-tricks-to-improve-aquarium-filters": [
     {
       "in": "body",
-      "now": "May là bạn có thể bỏ hộp lọc đi và thay bằng vật liệu dùng lại được, chẳng hạn một miếng mút thô và một túi sứ lọc. Rút phích lọc loại chạy điện trước khi thay hộp lọc bằng vật liệu dùng lại được."
+      "now": "May là bạn có thể bỏ hộp lọc đi và thay bằng vật liệu dùng lại được, chẳng hạn một miếng mút thô và một túi sứ lọc. Rút phích lọc loại chạy điện trước khi thay hộp lọc bằng vật liệu dùng lại được, và mỗi lần lấy vật liệu ra rửa."
     },
     {
       "in": "body",
-      "gone": "Khi vật liệu bẩn, bạn chỉ cần rửa trong xô nước hồ cũ, không dùng xà phòng, rồi đặt lại vào lọc.",
-      "now": "Khi vật liệu bẩn, bạn chỉ cần rút phích lọc loại chạy điện trước khi rửa trong xô nước hồ cũ, không dùng xà phòng, rồi đặt lại vào lọc."
-    },
-    {
-      "in": "body",
-      "now": "Bạn có thể thay hộp lọc dùng một lần bằng vật liệu dùng lại được, như một miếng mút thô cắt vừa kích thước. Rút phích lọc loại chạy điện trước khi thay hộp lọc dùng một lần bằng vật liệu dùng lại được."
+      "now": "Bạn có thể thay hộp lọc dùng một lần bằng vật liệu dùng lại được, như một miếng mút thô cắt vừa kích thước. Rút phích lọc loại chạy điện trước khi thay hộp lọc."
     },
     {
       "in": "body",
@@ -83,7 +78,7 @@
   "aquariumcoop-blogs-aquarium-aquarium-filter-upgrade": [
     {
       "in": "body",
-      "now": "Rút phích lọc loại chạy điện trước khi thay lõi lọc. Như đã nói ở trên, lõi lọc đi kèm theo lọc thì bạn nên thay đi."
+      "now": "Như đã nói ở trên, lõi lọc đi kèm theo lọc thì bạn nên thay đi. Rút phích lọc loại chạy điện trước khi thay lõi lọc."
     },
     {
       "in": "body",
@@ -91,7 +86,7 @@
     },
     {
       "in": "body",
-      "now": "Trường hợp này bạn chỉ cần thay lõi lọc dùng một lần bằng mút thô. Rút phích lọc loại chạy điện trước khi thay lõi lọc dùng một lần bằng mút thô."
+      "now": "Trường hợp này bạn chỉ cần thay lõi lọc dùng một lần bằng mút thô. Rút phích lọc loại chạy điện trước khi thay lõi lọc."
     },
     {
       "in": "body",
@@ -154,8 +149,7 @@
     },
     {
       "in": "body",
-      "gone": "Trong lúc điều trị, bạn bỏ phần lọc than ra nhưng các phần lọc khác vẫn chạy bình thường. Điều trị xong thì lắp than lại.",
-      "now": "Rút phích lọc loại chạy điện trước khi bỏ phần lọc than ra. Trong lúc điều trị, bạn bỏ phần lọc than ra nhưng các phần lọc khác vẫn chạy bình thường. Điều trị xong thì rút phích lọc loại chạy điện trước khi lắp than lại."
+      "now": "Rút phích lọc loại chạy điện trước khi bỏ phần lọc than ra và trước khi lắp than lại. Trong lúc điều trị, bạn bỏ phần lọc than ra nhưng các phần lọc khác vẫn chạy bình thường. Điều trị xong thì lắp than lại."
     },
     {
       "in": "body",
