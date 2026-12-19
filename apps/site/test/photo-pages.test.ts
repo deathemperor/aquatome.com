@@ -78,8 +78,9 @@ test('a big photo opens with the album\'s words for that picture, else its own, 
   expect(says(ours)).toBe(ours)
   expect(says(theirs)).toBeUndefined()
   expect(says('Male specimen from Đồng Tháp province, southern Vietnam.')).toBeUndefined()
-  // Ours in letters other languages share, which the photo's own can't show by themselves.
+  // Ours in letters other languages share, told by a small word: the album's copy, or the photo's own.
   expect(says(theirs, 'Hoa trên thân cây')).toBe('Hoa trên thân cây')
+  expect(says('Hoa trên thân cây')).toBe('Hoa trên thân cây')
   // The album's own words may be a source's too, and then the photo's, if those are ours.
   expect(says(ours, 'Captive-raised juvenile.')).toBe(ours)
   expect(says(undefined, 'Captive-raised juvenile.')).toBeUndefined()
