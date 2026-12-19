@@ -8,7 +8,7 @@
     {
       "in": "body",
       "gone": "để bỏ chỗ cặn đã bị giữ lại.</p>",
-      "now": "để bỏ chỗ cặn đã bị giữ lại. Rút phích lọc loại chạy điện trước khi lấy bông hay lõi lọc ra.</p>"
+      "now": "để bỏ chỗ cặn đã bị giữ lại. Rút phích lọc loại chạy điện trước khi vệ sinh bông lọc hay lõi lọc.</p>"
     },
     {
       "in": "body",
@@ -32,8 +32,11 @@
     },
     {
       "in": "faq",
-      "gone": "Mở lọc ngay trên sàn, cho đầu lọc",
-      "now": "Rút phích trước khi mở lọc. Mở ngay trên sàn, cho đầu lọc"
+      "now": "lúc đó thùng nhẹ hơn hẳn. Rút phích trước khi mở lọc."
+    },
+    {
+      "in": "summary",
+      "now": "rồi bơm hết nước trong thùng ra mới bê. Rút phích lọc thùng trước khi mở."
     }
   ],
   "youtube-wICf_0o6ys4": [
@@ -51,7 +54,21 @@
     },
     {
       "in": "faq",
-      "now": "rồi lấy ra vệ sinh. Rút phích bơm trước khi lấy cả cụm ra."
+      "now": "rồi lấy ra vệ sinh. Rút phích bơm trước khi lấy lọc ra."
+    },
+    {
+      "in": "body",
+      "gone": "chạy 1–3 tiếng rồi tháo ra.</li>",
+      "now": "chạy 1–3 tiếng rồi tháo ra. Rút phích bơm trước khi tháo ra.</li>"
+    },
+    {
+      "in": "body",
+      "gone": "còn nước vẫn tràn vào qua các khe bên hông.</p>",
+      "now": "còn nước vẫn tràn vào qua các khe bên hông. Rút phích bơm trước khi cắt răng.</p>"
+    },
+    {
+      "in": "faq",
+      "now": "còn nước mặt vẫn tràn vào từ hai bên. Rút phích bơm trước khi cắt răng."
     },
     {
       "in": "body",
@@ -76,7 +93,7 @@
     },
     {
       "in": "summary",
-      "now": "giết vi sinh. Rút phích lọc loại chạy điện trước khi lấy mút ra."
+      "now": "giết vi sinh. Rút phích lọc loại chạy điện trước khi bóp mút."
     },
     {
       "in": "summary",
@@ -84,7 +101,7 @@
     },
     {
       "in": "faq",
-      "now": "rồi bóp mút trong đó. Rút phích lọc loại chạy điện trước khi lấy mút ra."
+      "now": "rồi bóp mút trong đó. Rút phích lọc loại chạy điện trước khi bóp mút."
     },
     {
       "in": "faq",
