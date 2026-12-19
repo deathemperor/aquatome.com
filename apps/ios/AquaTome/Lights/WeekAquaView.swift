@@ -53,6 +53,7 @@ struct WeekAquaView: View {
       .padding()
     }
     .background(Color(.systemGroupedBackground))
+    .modifier(ClearUnderLargeTitle(ground: Color(.systemGroupedBackground)))
     .navigationTitle("Đèn Week Aqua")
     .safeAreaInset(edge: .bottom) { WeekAquaBar(confirming: $confirming) }
     .alert("Ghi vào đèn?", isPresented: $confirming) {

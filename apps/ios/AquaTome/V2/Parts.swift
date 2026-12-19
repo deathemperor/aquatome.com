@@ -441,51 +441,249 @@ struct WordsOnPhoto<Words: View>: ViewModifier {
   }
 }
 
-/// A solid band behind the status bar and the bar, fading into the page below them, while `shown`: iOS's own edges leave a
-/// page's words legible through the glass, the hard one too. `ground`, the colour under it: the page's, where that isn't
-/// the screen's.
+/// A solid band behind the status bar and the bar, and its foot fading into the page below them, while `shown`: iOS's own
+/// edges leave a page's words legible through the glass, the hard one too. `ground`, the colour under it: the page's, where
+/// that isn't the screen's.
 struct ClearUnderTopBar: ViewModifier {
-  let shown: Bool
-  var ground = Color(.systemBackground)
+  /// How much of each is there, from 0 to 1.
+  let band: Double
+  let foot: Double
+  let ground: Color
   /// Growing with the text: a line straddling the band's edge fades, not sliced.
-  @ScaledMetric(relativeTo: .body) private var fade: CGFloat = 16
+  @ScaledMetric(relativeTo: .body) private var fade = BandAmount.foot
+
+  init(band: Double, foot: Double, ground: Color = Color(.systemBackground)) {
+    self.band = band
+    self.foot = foot
+    self.ground = ground
+  }
+
+  init(shown: Bool, ground: Color = Color(.systemBackground)) {
+    self.init(band: shown ? 1 : 0, foot: shown ? 1 : 0, ground: ground)
+  }
 
   func body(content: Content) -> some View {
     edgeHidden(content)
+      #if DEBUG
+      .modifier(ScrollLogged())
+      #endif
       .safeAreaInset(edge: .top, spacing: 0) {
         Color.clear.frame(height: 0)
-          .background(ground.opacity(shown ? 1 : 0))
-          .overlay(alignment: .top) {
-            LinearGradient(colors: [ground, ground.opacity(0)], startPoint: .top, endPoint: .bottom)
-              .frame(height: fade).opacity(shown ? 1 : 0).allowsHitTesting(false)
-          }
-          // Not on `ground`: iOS turns the bar's words at once, and black on the colour for a moment reads badly.
-          .animation(.easeInOut(duration: 0.2), value: shown)
+          .modifier(TopBand(band: band, foot: foot, ground: ground, fade: fade))
+          // Where the page is says how much is there, never a timer, the page's own animations neither: a flick had a big
+          // title behind the clock before a fade of 0.2 seconds was done (docs/design/titles.md).
+          .transaction { $0.animation = nil }
       }
-  }
-
-  @ViewBuilder private func edgeHidden(_ content: Content) -> some View {
-    if #available(iOS 26, *) { content.scrollEdgeEffectHidden(true, for: .top) } else { content }
   }
 }
 
-/// `ClearUnderTopBar` for a screen with iOS's large title: the band comes once the title has gone up into the bar, when the
-/// page's words are under the bar. A screen starting inline needs the band as soon as it scrolls. iOS 17 has no edge to replace.
-struct ClearUnderLargeTitle: ViewModifier {
-  var ground = Color(.systemBackground)
-  var startsInline = false
-  @State private var titleGone = false
-  @ScaledMetric(relativeTo: .largeTitle) private var titleHeight: CGFloat = 44
+/// The band and its foot as they are drawn: `band` of the ground above this view's place, and `foot` of the fade below it.
+/// Animatable, so the tests' log (`BandLog`) reads every value drawn, a fade's steps too.
+private struct TopBand: ViewModifier, Animatable {
+  var band: Double
+  var foot: Double
+  let ground: Color
+  let fade: CGFloat
+  nonisolated var animatableData: AnimatablePair<Double, Double> {
+    get { AnimatablePair(band, foot) }
+    set { (band, foot) = (newValue.first, newValue.second) }
+  }
 
   func body(content: Content) -> some View {
-    if #available(iOS 18, *) {
-      let scrollBeforeFade: CGFloat = startsInline ? 1 : min(titleHeight, V2Fade.largeTitleAtMost)
-      content
-        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > scrollBeforeFade } action: { _, gone in titleGone = gone }
-        .modifier(ClearUnderTopBar(shown: titleGone, ground: ground))
+    #if DEBUG
+    let _ = BandLog.band(band, foot: foot)
+    #endif
+    content
+      .background(ground.opacity(band))
+      .overlay(alignment: .top) {
+        LinearGradient(colors: [ground, ground.opacity(0)], startPoint: .top, endPoint: .bottom)
+          .frame(height: fade).opacity(foot).allowsHitTesting(false)
+      }
+  }
+}
+
+#if DEBUG
+/// The page's scroll, for the tests' log.
+private struct ScrollLogged: ViewModifier {
+  private struct At: Equatable { let y, inset: CGFloat }
+  func body(content: Content) -> some View {
+    if #available(iOS 18, *), BandLog.on {
+      content.onScrollGeometryChange(for: At.self) { At(y: $0.contentOffset.y + $0.contentInsets.top, inset: $0.contentInsets.top) } action: { _, at in
+        BandLog.scroll(at.y, inset: at.inset)
+      }
     } else {
       content
     }
+  }
+}
+#endif
+
+/// The band of a screen with iOS's big title (docs/design/titles.md). iOS 26 and later draw that title in the page: it goes
+/// up under the bar with it, behind the clock at the larger text sizes. So the clock's strip is always covered, which can't
+/// be seen at rest, and the bar's row (with the search field pinned under it) once iOS has folded the title, in the frame
+/// the page's top passes the folded bar's foot. While the title folds, the top inset shrinks with it, so how far the page
+/// has scrolled past its inset says nothing of the fold. iOS 17 has no edge to replace.
+///
+/// The folded bar's foot is told by its row's height, as the inset can run a frame behind the page (Đèn, 27.2). A search field
+/// grows with the text (54 points to about 125), so under one it is the inset itself, which on Tìm keeps up with the page.
+struct ClearUnderLargeTitle: ViewModifier {
+  var ground = Color(.systemBackground)
+  /// A search field is pinned under the bar.
+  var field = false
+  /// On a sheet, whose bar has no clock above it.
+  var onSheet = false
+  @Environment(\.clockStrip) private var clockStrip
+  /// The folded bar's foot once the page's top has gone up past it, else 0.
+  @State private var folded: CGFloat = 0
+  @ScaledMetric(relativeTo: .body) private var fade = BandAmount.foot
+  /// The height of the bar's row (measured on 26.5 and 27.2).
+  private static let row: CGFloat = if #available(iOS 26, *) { 54 } else { 44 }
+
+  func body(content: Content) -> some View {
+    if #available(iOS 18, *) {
+      let strip = onSheet ? 0 : clockStrip, bar = field ? CGFloat.infinity : strip + Self.row
+      edgeHidden(content)
+        #if DEBUG
+        .modifier(ScrollLogged())
+        #endif
+        .onScrollGeometryChange(for: CGFloat.self) { [bar] page in
+          // Not below the bar there is: a search under way has no title over its field.
+          let foot = min(bar, page.contentInsets.top)
+          return -page.contentOffset.y < foot - 0.5 ? foot : 0
+        } action: { _, foot in folded = foot }
+        .overlay(alignment: .top) {
+          BigTitleBand(covered: max(strip, folded), strip: strip, ground: ground, fade: fade)
+            // By where the page is, never a timer (`ClearUnderTopBar`).
+            .transaction { $0.animation = nil }
+        }
+    } else {
+      content
+    }
+  }
+}
+
+/// `ground` from the screen's top down to `covered`, and its foot under it.
+private struct BigTitleBand: View, Animatable {
+  var covered: CGFloat
+  let strip: CGFloat
+  let ground: Color
+  let fade: CGFloat
+  nonisolated var animatableData: CGFloat {
+    get { covered }
+    set { covered = newValue }
+  }
+
+  var body: some View {
+    #if DEBUG
+    let _ = BandLog.covers(covered, strip: strip)
+    let _ = BandLog.band(covered > strip ? 1 : 0, foot: covered > strip ? 1 : 0)
+    #endif
+    VStack(spacing: 0) {
+      ground.frame(height: covered)
+      LinearGradient(colors: [ground, ground.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: fade)
+      Spacer(minLength: 0)
+    }
+    .ignoresSafeArea()
+    .allowsHitTesting(false)
+  }
+}
+
+/// iOS's own edge under the bar, off where the app draws its own.
+@ViewBuilder private func edgeHidden(_ content: some View) -> some View {
+  if #available(iOS 26, *) { content.scrollEdgeEffectHidden(true, for: .top) } else { content }
+}
+
+extension EnvironmentValues {
+  /// The height of the clock's strip: the window's top safe area. A screen in a navigation stack can't read it, as its own
+  /// takes in the bar.
+  @Entry var clockStrip: CGFloat = 0
+}
+
+/// Tells the app's screens the height of the clock's strip (`clockStrip`): on the app's root, outside every stack.
+struct TellsClockStrip: ViewModifier {
+  @State private var strip: CGFloat = 0
+
+  func body(content: Content) -> some View {
+    content
+      .environment(\.clockStrip, strip)
+      .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { strip = $0 }
+  }
+}
+
+/// How much of a page's top band is there, where the page says so itself (`ClearAsItScrolls.Top.told`). Read by the band
+/// alone, so a step of it doesn't draw the page again.
+@MainActor @Observable final class BandAmount {
+  var at = 0.0
+
+  /// The foot's height at the usual text size: it grows with the text.
+  nonisolated static let foot: CGFloat = 16
+
+  /// For a page whose photo runs under the bar, so its band can be seen coming: none while its first words are 44 points
+  /// or more below the foot's end, all of it in the frame they reach it. `words`: their top on the screen; `bar`, its foot.
+  nonisolated static func near(_ words: CGFloat, bar: CGFloat, foot: CGFloat) -> Double {
+    min(1, max(0, 1 - (words - bar - foot) / 44))
+  }
+}
+
+/// `ClearUnderTopBar` by where the page is: for a page whose name is in the page, not in a big title of iOS's, with a small
+/// bar or none. Nothing over its top at rest, so its name is whole there (docs/design/titles.md). iOS 17 can't say where a
+/// page is, so its band is always on.
+struct ClearAsItScrolls: ViewModifier {
+  enum Top {
+    /// Only the page's ground is under the bar or the clock: the band and its foot from the first point of scroll.
+    case plain
+    /// A photo starts at the bar's foot: the band's foot fades in over the first 16 points, so the photo's edge doesn't jump.
+    case photoBelow
+    /// The page says: its photo runs under the bar, or it's a web page, whose scroll SwiftUI doesn't see.
+    case told(BandAmount)
+  }
+
+  let top: Top
+  let ground: Color
+  private struct Amount: Equatable { var band = 0.0, foot = 0.0 }
+  @State private var scrolled = Amount()
+
+  init(_ top: Top = .plain, ground: Color = Color(.systemBackground)) {
+    self.top = top
+    self.ground = ground
+  }
+
+  func body(content: Content) -> some View {
+    if #available(iOS 18, *) {
+      let amount = if case let .told(it) = top { Amount(band: it.at, foot: it.at) } else { scrolled }
+      let photoBelow = if case .photoBelow = top { true } else { false }
+      content
+        .onScrollGeometryChange(for: Amount.self) { [photoBelow] page in
+          let y = page.contentOffset.y + page.contentInsets.top, moved = y > 0.5 ? 1.0 : 0
+          return Amount(band: moved, foot: photoBelow ? min(1, max(0, y / 16)) : moved)
+        } action: { _, now in scrolled = now }
+        .modifier(ClearUnderTopBar(band: amount.band, foot: amount.foot, ground: ground))
+    } else {
+      content.modifier(ClearUnderTopBar(shown: true, ground: ground))
+    }
+  }
+}
+
+/// The shade behind the status bar and the bar of a page whose photo runs under them, so the clock and iOS's back read on a
+/// light photo (`PageTop`). It goes as the band comes (`BandAmount`).
+struct TopShade: View {
+  let band: BandAmount
+  var hidden = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    VStack(spacing: 0) {
+      LinearGradient(stops: [.init(color: .black.opacity(PageTop.shadeOpacity), location: 0),
+                             .init(color: .black.opacity(PageTop.shadeHeldOpacity), location: PageTop.shadeHeld),
+                             .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
+        .frame(height: PageTop.shadeHeight)
+      Spacer(minLength: 0)
+    }
+    .ignoresSafeArea()
+    .opacity(1 - band.at)
+    .opacity(hidden ? 0 : 1)
+    .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: hidden)
+    .allowsHitTesting(false)
   }
 }
 
@@ -511,22 +709,6 @@ struct TabHeader<Under: View>: View {
     // Where iOS's large title sat, under the bar's row, which now holds nothing.
     .padding(.top, 44)
     .padding(.horizontal, 20)
-  }
-}
-
-/// `ClearUnderTopBar` for a tab with no bar: the band behind the clock once anything of the page has gone under it, gone
-/// again at the top, so a card's photo or words never pass under the clock bare (spec-titles.md).
-struct ClearUnderClock: ViewModifier {
-  @State private var under = false
-
-  func body(content: Content) -> some View {
-    if #available(iOS 18, *) {
-      content
-        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 0.5 } action: { _, u in under = u }
-        .modifier(ClearUnderTopBar(shown: under))
-    } else {
-      content
-    }
   }
 }
 

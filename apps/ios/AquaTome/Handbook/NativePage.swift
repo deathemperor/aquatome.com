@@ -31,8 +31,8 @@ struct NativePage: View {
   /// A guide's or a kind of kit's lighter top, as a fish page's (PageView): its photo runs under the bar and the status bar,
   /// and the page says when its name has gone under the bar (`nameInView`) and when its first words have reached it.
   var underBar = false
-  /// Told whether the words under the photo have reached the bar's foot (`underBar`): the band comes, the shade goes.
-  var scrolled: (Bool) -> Void = { _ in }
+  /// Told how much of the band behind the bar is there (`underBar`), by how near the words under the photo are to it.
+  var near: (Double) -> Void = { _ in }
   /// The owner's way round a long page (PageNavigator); for everyone else, none, and nothing of it runs.
   var navigator: PageNavigator?
   /// The page's sources, for the navigator's list: their heading's id and how many.
@@ -62,6 +62,8 @@ struct NativePage: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   /// The bar's foot on the screen, and the room the page scrolls in: under the bar, a part comes to rest below it.
   @State private var barFoot: CGFloat = 0
+  /// The foot of the band behind the bar, as `ClearUnderTopBar` draws it.
+  @ScaledMetric(relativeTo: .body) private var foot = BandAmount.foot
   @State private var room = CGSize.zero
   /// How many comments its readers' part shows, for the navigator's list: nil until the site has answered.
   @State private var comments: Int?
@@ -248,7 +250,7 @@ struct NativePage: View {
         // than a fish page's banner either.
         let image = PageImage(src: src, ratio: hero ? headRatio(ratio) : ratio, alt: alt, corner: hero ? 0 : 10, until: hero ? stillPhoto : nil)
           .overlay { if play { Image(systemName: "play.circle.fill").font(.system(size: 56)).foregroundStyle(.white, .black.opacity(0.5)) } }
-          .modifier(PassesBar(foot: barFoot, report: hero && underBar ? scrolled : nil))
+          .modifier(NearsBar(bar: barFoot, foot: foot, report: hero && underBar ? near : nil))
         if let href {
           // Tapped, the page it shows or the video at that moment; read as its words, or else its caption.
           Button { _ = open(href, nil) } label: { image }
@@ -1222,6 +1224,20 @@ private struct PassesBar: ViewModifier {
   func body(content: Content) -> some View {
     if let report {
       content.onGeometryChange(for: Bool.self, of: { [foot] in $0.frame(in: .scrollView).maxY < foot }, action: report)
+    } else {
+      content
+    }
+  }
+}
+
+/// Reports how much of the band behind the bar is there, by how near what's under this view is to it (`BandAmount.near`).
+private struct NearsBar: ViewModifier {
+  let bar: CGFloat
+  let foot: CGFloat
+  let report: ((Double) -> Void)?
+  func body(content: Content) -> some View {
+    if let report {
+      content.onGeometryChange(for: Double.self, of: { [bar, foot] in BandAmount.near($0.frame(in: .scrollView).maxY, bar: bar, foot: foot) }, action: report)
     } else {
       content
     }

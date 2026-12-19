@@ -128,6 +128,7 @@ struct AquaTomeApp: App {
       // A language picked in the Tài khoản sheet: every tab drawn again in it, at its first screen (`speak`), as opening
       // the app in it would. Here, under the sheet, which stays open, and over nothing that runs once a launch.
       .id(language.code)
+      .modifier(TellsClockStrip())
       // The account and the app's settings: a sheet from the profile button on every tab (ProfileButton), as the App
       // Store's is, not a tab of its own.
       .sheet(isPresented: $showingAccount) { AccountView() }

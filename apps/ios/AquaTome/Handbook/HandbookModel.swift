@@ -634,6 +634,7 @@ final class HandbookModel {
         : launch.contains("-long-part") ? HandbookIndex.fixturePagesWithLongParts
         : launch.contains("-long-guide") ? HandbookIndex.fixturePagesWithALongGuide
         : launch.contains("-lead-in-gallery") ? HandbookIndex.fixturePagesLeadInGallery
+        : launch.contains("-no-photo") ? HandbookIndex.fixturePagesWithNoPhoto
         : launch.contains("-glossary-related") ? HandbookIndex.fixturePagesWithRelatedTerms
         : launch.contains("-crab") ? HandbookIndex.fixturePagesWithACrab : HandbookIndex.fixturePages
       // `-slow-pages`: a page that takes its time to be read.
@@ -1031,6 +1032,17 @@ extension HandbookIndex {
   /// is: the photos under the top are one fewer than the gallery.
   static let fixturePagesLeadInGallery = Data(String(decoding: fixturePages, as: UTF8.self)
     .replacingOccurrences(of: #""lead":{"src":"https://media.aquatome.com/a/neon.webp""#, with: #""lead":{"src":"https://media.aquatome.com/g/n1.webp""#).utf8)
+  /// UI tests (`-no-photo`): the fixture's pages, the neon's with no photo at its head and none in a gallery.
+  static let fixturePagesWithNoPhoto: Data = {
+    var all = try! JSONSerialization.jsonObject(with: fixturePages) as! [String: Any]
+    var pages = all["pages"] as! [String: Any]
+    var neon = pages["/vi/ca/ca-neon/"] as! [String: Any]
+    neon["lead"] = nil
+    neon["blocks"] = (neon["blocks"] as! [[String: Any]]).filter { $0["t"] as? String != "gallery" }
+    pages["/vi/ca/ca-neon/"] = neon
+    all["pages"] = pages
+    return try! JSONSerialization.data(withJSONObject: all)
+  }()
   /// UI tests (`-long-part`): the fixture's pages, the neon's feeding six paragraphs long and its breeding one long
   /// paragraph with a link: parts that fold. The breeding paragraph folds on the owner's 13 Pro Max too: at its wider column
   /// ten lines showed whole, under the fold's eleven (14 Nov).

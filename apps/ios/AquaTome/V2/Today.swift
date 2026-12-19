@@ -53,7 +53,8 @@ struct TodayView: View {
         .padding(.bottom, 32)
       }
       .v2ClearOfTheFade()
-      .modifier(ClearUnderClock())
+      // A tab with no bar: the band behind the clock from the first point of scroll, gone again at the top.
+      .modifier(ClearAsItScrolls())
       // Its name for what's pushed from it; no bar of its own: its header scrolls away with the page (`TabHeader`).
       .navigationTitle("Hôm nay")
       .toolbar(.hidden, for: .navigationBar)
