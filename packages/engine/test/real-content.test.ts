@@ -1609,6 +1609,18 @@ test('nine more Vietnamese guides say to unplug a filter or a heater before a ha
   expect(Object.keys(fixture)).toHaveLength(9)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's twelfth Vietnamese batch, with one pump row and one filter-alone row and
+// Page Recovery's second places for its texts. A paludarium drained after its pumps' test run says to unplug them before the water
+// goes down, and a dark start's tank emptied after three weeks says it of its filter. A hand cleans a pump hidden in the hardscape,
+// cleans equipment after a blackout, changes, washes or adds a filter's media, takes carbon out for a treatment or puts it back, or a
+// one-line order says to clean the filter; a maker's line that ends a treatment with all the water changed carries the filter's
+// sentence before it (test/fixtures/unplug-batch12-1219.json).
+test('eight more Vietnamese guides say to unplug a pump or a filter before a hand cleans it, changes its media or the water goes down', () => {
+  handFixesHold('unplug-batch12-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch12-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(8)
+})
+
 // 19 Dec 2026 (the chief of staff): a guide can't take it that its reader saw the video. Six guides pointed at the tank on the
 // screen ("bể này", "hồ này", "ở đây"), at the day it was filmed or at "this time"; they say "bể trong bài" or "hồ trong bài",
 // the house form, or nothing (test/fixtures/video-tank-1219.json). None of the six has one of those phrases anywhere in its text.
