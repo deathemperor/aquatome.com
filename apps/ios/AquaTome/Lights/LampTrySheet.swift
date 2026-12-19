@@ -17,7 +17,9 @@ struct LoveEcologyEntry: View {
       let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
       Button(action: open) {
         layout {
-          Image(systemName: "lightbulb").font(.title3).foregroundStyle(.tint).accessibilityHidden(true)
+          // As wide as the Week Aqua row's icon, so the two rows' words line up.
+          Image(systemName: "lightbulb.2").hidden().overlay(alignment: large ? .leading : .center) { Image(systemName: "lightbulb") }
+            .font(.title3).foregroundStyle(.tint).accessibilityHidden(true)
           VStack(alignment: .leading, spacing: 2) {
             Text("Đèn Love Ecology").font(.headline).foregroundStyle(.primary)
             Text("Đổi màu và độ sáng, cho đèn dùng ứng dụng Fish lamp").font(.subheadline).foregroundStyle(.secondary)
@@ -276,7 +278,7 @@ struct LampTrySheet: View {
   private func note(_ icon: String, _ tone: Color, _ words: LocalizedStringKey) -> some View {
     let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
     return layout {
-      Image(systemName: icon).foregroundStyle(tone).frame(width: 20).accessibilityHidden(true)
+      Image(systemName: icon).foregroundStyle(tone).frame(width: large ? nil : 20).accessibilityHidden(true)
       Text(words).foregroundStyle(.secondary)
     }
     .font(.subheadline)
@@ -297,6 +299,7 @@ struct LampTrySheet: View {
         } label: {
           HStack(spacing: 6) {
             Text(verbatim: t.name).multilineTextAlignment(large ? .leading : .trailing)
+            if large { Spacer() }
             Image(systemName: "chevron.up.chevron.down").font(.footnote).accessibilityHidden(true)
           }
           .padding(.vertical, 11).contentShape(Rectangle())
@@ -320,15 +323,16 @@ struct LampTrySheet: View {
     switch problem {
     case .problem(.unsupported): EmptyView()
     case .problem(.refused):
-      Button { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } } label: { Text("Mở Cài đặt").frame(maxWidth: .infinity) }
-        .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.large).tint(.primary)
+      Button { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } } label: { Text("Mở Cài đặt").foregroundStyle(Color.primary).frame(maxWidth: .infinity) }
+        .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.large)
         .accessibilityIdentifier("lamp-try-settings")
     default: prominent(title, id: "lamp-try-send") { send() }
     }
   }
 
   private func said(_ words: String) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
+    let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+    return layout {
       Image(systemName: "exclamationmark.triangle").foregroundStyle(Color.warning).accessibilityHidden(true)
       Text(verbatim: words).accessibilityIdentifier("lamp-try-problem")
     }
@@ -360,9 +364,9 @@ struct YesOrNo: View {
   var body: some View {
     let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
     layout {
-      Button(action: yes) { Text("Có").frame(maxWidth: .infinity) }.accessibilityIdentifier("lamp-yes")
-      Button(action: no) { Text("Không").frame(maxWidth: .infinity) }.accessibilityIdentifier("lamp-no")
+      Button(action: yes) { Text("Có").foregroundStyle(Color.primary).frame(maxWidth: .infinity) }.accessibilityIdentifier("lamp-yes")
+      Button(action: no) { Text("Không").foregroundStyle(Color.primary).frame(maxWidth: .infinity) }.accessibilityIdentifier("lamp-no")
     }
-    .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.large).tint(.primary)
+    .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.large)
   }
 }
