@@ -1474,6 +1474,16 @@ test('three more Thai guides say to unplug a heater or a filter before the water
   expect(Object.keys(fixture)).toHaveLength(3)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form in Thai, fifth draft, its fills written by a fresh Thai keeper and read by
+// another. Five Thai texts had a hand wash a filter or its floss, put carbon, sponge or floss into a filter, take a UV lamp out or
+// change its bulb, take media from another tank's running filter, or empty a filter when the power comes back, with nothing said
+// of its power (test/fixtures/unplug-th5-1219.json).
+test('five more Thai guides say to unplug a filter or a UV lamp before a hand opens it, washes it or puts media in', () => {
+  handFixesHold('unplug-th5-1219.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th5-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(5)
+})
+
 // 19 Dec 2026 (the chief of staff): the keeper in a guide's video has one name, "người nuôi trong bài" where a text first
 // says who it is, then "người nuôi". Ten guides said it short before it was said in full, or had a second name for the same
 // person; one spoke of earlier episodes the reader never saw (test/fixtures/one-name-1219.json). Each body is guarded.
