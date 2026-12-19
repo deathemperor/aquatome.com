@@ -8,16 +8,20 @@ import { phonePhotos, REFUSED_IN_A_ROW } from '../src/phone-photos'
 
 const ours = (name: string) => `https://media.aquatome.com/processed/${name}.webp`
 const repaired = [{ method: 'mark-removal' as const, date: '2026-12-01', originalHash: 'a'.repeat(64) }]
-const store = (refuses: Record<string, string> = {}) => {
+/** A store that takes every copy but those it refuses; `bad`: the photos that can't be read as a picture. */
+const store = (refuses: Record<string, string> = {}, bad: string[] = []) => {
   const asked: string[] = [], stored: string[] = []
   return {
     asked, stored, refuses,
     get: async (u: string) => { asked.push(u); return new TextEncoder().encode(u) },
-    putPhone: async (key: string, bytes: Uint8Array) => {
-      const why = refuses[new TextDecoder().decode(bytes)]
+    copy: async (bytes: Uint8Array) => {
+      if (bad.includes(new TextDecoder().decode(bytes))) throw new Error('Input buffer contains unsupported image format')
+      return { data: bytes, width: 800 }
+    },
+    putPhone: async (key: string, data: Uint8Array) => {
+      const why = refuses[new TextDecoder().decode(data)]
       if (why) throw new Error(why)
       stored.push(key)
-      return 800
     },
   }
 }
@@ -58,10 +62,22 @@ test('a run cut short keeps what it made; one where the store refuses every copy
   const no = store(Object.fromEntries(heads.map(h => [h.url, 'R2 upload 403: no'])))
   expect(await phonePhotos(heads, await recordFile(), no, { limit: 50 })).toMatchObject({ made: 0, left: 50 - REFUSED_IN_A_ROW })
   expect(no.asked).toHaveLength(REFUSED_IN_A_ROW)
-  // Photos that can't be read, first in line every run, never keep the rest from theirs; nor do copies refused here and there.
-  const some = store(Object.fromEntries(heads.filter((_, i) => i % 2).map(h => [h.url, 'R2 upload 400: no'])))
-  const unread = { ...some, get: async (u: string) => { if (heads.findIndex(h => h.url === u) < 25) throw new Error('HTTP 404'); return some.get(u) } }
-  expect(await phonePhotos(heads, await recordFile(), unread, { limit: 50 })).toMatchObject({ made: 12, left: 0 })
+})
+
+// The fourth read of #1972, 18 Dec 2026: a photo at fault counted as the store's refusal, and these heads were too few to
+// show a count that never starts again.
+test('photos that can\'t be fetched or read never end a run, nor do copies refused here and there', async () => {
+  const heads = Array.from({ length: 90 }, (_, i) => ({ url: ours(`p${i}`), width: 1200 })), urls = heads.map(h => h.url)
+  const gone = urls.slice(0, 25), bad = urls.slice(25, 50), refused = urls.slice(50).filter((_, i) => i % 4), d = store(Object.fromEntries(refused.map(u => [u, 'R2 upload 400: no'])), bad)
+  expect([gone, bad, refused].every(x => x.length > REFUSED_IN_A_ROW)).toBe(true)
+  const r = await phonePhotos(heads, await recordFile(), { ...d, get: async u => { if (gone.includes(u)) throw new Error('HTTP 404'); return d.get(u) } }, { limit: 90 })
+  expect(r).toMatchObject({ made: 10, left: 0 })
+})
+
+test('a record that can\'t be written ends the run: no copy made after it would be known', async () => {
+  const d = store(), heads = ['a', 'b'].map(n => ({ url: ours(n), width: 1200 }))
+  await expect(phonePhotos(heads, join(await mkdtemp(join(tmpdir(), 'aq-phone-')), 'no-such-folder', '_photo-phone.json'), d, { limit: 10 })).rejects.toThrow()
+  expect(d.asked).toEqual([ours('a')])
 })
 
 // Three parts of a cycle run the photo steps side by side: in each, every copy would be made three times over.
