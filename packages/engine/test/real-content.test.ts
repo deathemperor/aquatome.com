@@ -2315,6 +2315,13 @@ test.each([
   expect(t).toHaveProperty('bodyFixed', true)
 })
 
+// The skimmer guide's summary line orders the soak too, so it carries the same sentence first (the chief of staff, 09:56).
+test('youtube-YCRZbn1Wbrg\'s summary says to unplug the skimmer before it comes out', async () => {
+  const t = JSON.parse(await readFile(join(fileURLToPath(new URL('../../../', import.meta.url)), 'content/guides/youtube-YCRZbn1Wbrg/vi.json'), 'utf8')) as Translation
+  expect(t.summary?.[3]).toBe('Rút phích lọc váng loại chạy điện trước khi lấy ra khỏi bể. Ngâm ống lily, sủi CO2 và lọc váng trong nước pha thuốc tẩy rồi ngâm nước khử clo, khỏi phải ngồi chà.')
+  expect(t).toHaveProperty('bodyFixed', true)
+})
+
 // The canister guide's answer says the same as its step, under the answers' own mark.
 test('youtube-4GFdgPkH4WI\'s answer says to unplug before the canister goes to be washed', async () => {
   const t = JSON.parse(await readFile(join(fileURLToPath(new URL('../../../', import.meta.url)), 'content/guides/youtube-4GFdgPkH4WI/vi.json'), 'utf8')) as Translation
