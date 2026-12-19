@@ -17,7 +17,7 @@ export type ViewerPhoto = {
   height: number
   alt: string
   caption?: string
-  /** The credit line; the viewer adds "· n/N" after it. */
+  /** The credit line; the viewer adds "· n/N" after it, where there is more than one photo. */
   credit: () => (string | Node)[]
 }
 
@@ -148,8 +148,9 @@ export function createViewer({ id, photos, tile, address }: ViewerOptions): View
     const p = photos[at]!
     cap.textContent = p.caption ?? ''
     cap.hidden = !p.caption
-    by.replaceChildren(...p.credit(), ` · ${at + 1}/${n()}`)
-    status.textContent = `${at + 1}/${n()}`
+    const count = n() > 1 ? `${at + 1}/${n()}` : ''
+    by.replaceChildren(...p.credit(), ...(count ? [` · ${count}`] : []))
+    status.textContent = count
   }
   function show(i: number) {
     finish()

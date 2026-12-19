@@ -8,10 +8,11 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { HTMLElement, parse } from 'node-html-parser'
 import { headingSubject, loadAll, PictureSet, pictureOf, type Content, type LinkTarget, type Photo, type PictureHashes } from '@aq/schema'
-import { LANGS, langOf, LINK_MARK, localizePath, translator, type Lang } from '../src/lib/i18n'
+import { isVietnamese, isVietnameseTitle, LANGS, langOf, LINK_MARK, localizePath, translator, type Lang } from '../src/lib/i18n'
 import { saysSci, sciWords } from '../src/lib/sci'
 import { CARE_SECTIONS } from '../src/lib/sections'
 import { linkTargets } from '../src/lib/mentions'
+import { ours } from '../src/lib/photo-page'
 import { smallSrc } from '../src/lib/img'
 import { isFish } from '../src/lib/taxa-places'
 import { pageIsFish } from '../src/lib/breeds'
@@ -29,7 +30,8 @@ export const CHECKS = {
   'link-mark': 'a marker localizeLinks left in the page, which no page may ship with',
   'name-twice': "a scientific name said twice: a fish's or plant's title, description, photo text or structured data, or a name with the scientific name printed beside it that the name says already",
   uncredited: 'a photo shown without its credit anywhere on the page',
-  album: "a link to a fish's or plant's album as a page of its own, or a strip's thumb that opens another photo than the one it shows",
+  album: "a link to a fish's or plant's album as a page of its own, or a strip's thumb or the page's big photo that opens another photo than the one it shows",
+  words: "a page's big photo that opens over words in another language, its source's English or a caption not translated",
   'not-fish': 'a crab\'s, a shrimp\'s or a snail\'s page (its photos\', its group\'s, its lines\') that calls it a fish: "Loài cá" at the head of its trail, or any line of the site\'s own words that says fish; or a reason to keep a crab, a shrimp or a snail away that calls it one, on any page',
 } as const
 export type Check = keyof typeof CHECKS
@@ -54,6 +56,8 @@ export type Facts = {
   /** Pages (by path, in every language) of a species that isn't a fish (lib/taxa-places.ts isFish), its photos' page,
    * and the shrimp's and snails' group pages: their trails don't say "Loài cá". */
   notFish: Set<string>
+  /** By language: the captions its photos have from their sources, mostly in English, not translated from ours (lib/photo-page.ts). */
+  sourceWords: Partial<Record<Lang, Set<string>>>
 }
 
 /**
@@ -73,11 +77,12 @@ export function notFishPaths(c: Pick<Content, 'species' | 'breeds'>, lang: Lang)
 
 /** The site's facts from the content a build was made from. */
 export async function loadFacts(root: string): Promise<Facts> {
-  const facts: Facts = { hashes: {}, byPath: new Map(), living: new Map(), owner: new Map(), targets: {} as Record<Lang, LinkTarget[]>, genera: new Set(), credits: new Map(), notFish: new Set() }
+  const facts: Facts = { hashes: {}, byPath: new Map(), living: new Map(), owner: new Map(), targets: {} as Record<Lang, LinkTarget[]>, genera: new Set(), credits: new Map(), notFish: new Set(), sourceWords: {} }
   for (const lang of LANGS) {
     const c = await loadAll({ root, lang, publicBuild: false })
     facts.hashes = c.pictureHashes
     facts.targets[lang] = linkTargets(c)
+    facts.sourceWords[lang] = new Set([...[...c.species, ...c.plants, ...c.breeds].flatMap(x => x.photos), ...Object.values(c.galleries).flat()].flatMap(p => (p.caption && !ours(c, p.caption) ? [p.caption] : [])))
     const add = (key: string, href: string, names: string[], photos: { url: string }[], sci?: string) => {
       facts.byPath.set(localizePath(lang, href), key)
       const l = facts.living.get(key) ?? facts.living.set(key, { names: new Set(), photos: new Set(), sci }).get(key)!
@@ -120,6 +125,14 @@ function addCredits(credits: Facts['credits'], content: unknown) {
   }
   walk(content)
 }
+
+/**
+ * Whether a caption is in a page's language, by its letters where they tell, whatever the content says (the live site can be
+ * some hours older): ours in Vietnamese and Thai always have theirs, and none in Indonesian or Malay has a Vietnamese one
+ * (the engine's captions.ts). English looks like those two, so there it's what the content has from a source.
+ */
+const inLanguage = (lang: Lang, words: string, sourceWords?: Set<string>) =>
+  lang === 'vi' ? isVietnameseTitle(words) : lang === 'th' ? /[\u0E00-\u0E7F]/.test(words) : !isVietnamese(words) && !sourceWords?.has(words)
 
 const text = (el: HTMLElement) => el.textContent.replace(/\s+/g, ' ').trim()
 
@@ -279,19 +292,24 @@ export function checkPage(path: string, html: string, facts: Facts): Problem[] {
   }
 
   // An album opens over its page (GalleryStrip.astro): no link anywhere goes to one of the photo pages it had until 18 Nov
-  // (the owner, 17 Nov: "opening a new page for it is unnecessary"), and each of a strip's thumbs opens the photo it shows.
+  // (the owner, 17 Nov: "opening a new page for it is unnecessary"), and each of a strip's thumbs opens the photo it shows,
+  // as does the page's big photo, the album's first, over our words in the page's language or none (the Design Lead, 19 Dec 2026: the
+  // first build would have shown its source's, mostly English, on 1,551 pages).
   for (const a of root.querySelectorAll('a[href]')) {
     const href = a.getAttribute('href')!
     const at = /^(?:https:\/\/(?:www\.)?aquatome\.com)?(\/[^?#]*)/.exec(href)?.[1]
     if (at && galleryParent(at)) out.push({ check: 'album', detail: `a link to ${href}` })
   }
   for (const box of root.querySelectorAll('[data-album]')) {
-    let photos: { u: string }[] = []
-    try { photos = (JSON.parse(box.querySelector('script[type="application/json"]')?.textContent ?? '') as { photos: { u: string }[] }).photos } catch { out.push({ check: 'album', detail: 'a strip without its album' }); continue }
+    let photos: { u: string; c?: string }[] = []
+    try { photos = (JSON.parse(box.querySelector('script[type="application/json"]')?.textContent ?? '') as { photos: typeof photos }).photos } catch { out.push({ check: 'album', detail: 'a strip without its album' }); continue }
     for (const a of box.querySelectorAll('a[data-i]')) {
       const i = Number(a.getAttribute('data-i'))
       if (photos[i]?.u !== a.getAttribute('href')) out.push({ check: 'album', detail: `thumb ${i + 1} shows ${a.getAttribute('href')}, opens ${photos[i]?.u ?? 'nothing'}` })
     }
+    const big = root.querySelector('.plate[data-i] img')?.getAttribute('src'), words = photos[0]?.c
+    if (big && photos[0]?.u !== big) out.push({ check: 'album', detail: `the big photo shows ${big}, opens ${photos[0]?.u ?? 'nothing'}` })
+    if (big && words && !inLanguage(lang, words, facts.sourceWords[lang])) out.push({ check: 'words', detail: words })
   }
 
   const scientific = (name: string) => facts.genera.has(name.split(' ')[0]!)

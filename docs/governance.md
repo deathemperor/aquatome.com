@@ -285,6 +285,8 @@ that would have caught it).
     - no heading with nothing under it: nothing before the next heading of its level or higher, or the end. A heading
       straight over its sub-sections is a group, shown an h2 over their h3s (`@aq/schema` headingRoles, `lib/toc.ts`),
       the engine's sweep reading the same rule; a numbered run under it nests under it in the contents
+    - each thumb of an album's strip, and the page's big photo, opens the photo it shows; the big photo over words
+      in the page's language or none, never its source's, mostly English (the Design Lead, 19 Dec)
     - `pnpm exec tsx scripts/page-check.ts <dist> <content>` (in `apps/site`) counts any build's problems, per check
   - **Lighthouse** (`lighthouse.spec.ts`, what PageSpeed Insights runs) on one page of each kind readers open most, as
     PageSpeed's mobile and desktop tests, run alone (`E2E_LIGHTHOUSE=1 … --workers=1`), in a job of its own beside the
@@ -777,7 +779,9 @@ The layers above still check the result.
     first, and six where it has no clean photo at all (a photo waiting for the photo check, and a non-commercial one,
     count as clean), a person's pick from the album among them. In an album they come after every other real photo, a non-commercial one too, and the sweep leaves
     those past the cap out of the page's file or the album file, the first in each one's order staying, stored still and
-    off the never-again list (`keptCap` and `keptCapOwn`, `own-mark.ts`; the chief of staff, 16 and 19 Nov). A gallery
+    off the never-again list (`keptCap` and `keptCapOwn`, `own-mark.ts`; the chief of staff, 16 and 19 Nov).
+    On the website a page's big photo is its album's first whatever it is, as a tap on it opens the album there (the
+    Design Lead, 19 Dec). A gallery
     leads with Claude's best picks, mixed by what they show (male, female, colour form, young, the wild; for a plant
     under water, emersed, in flower).
   - **What a picture says it is.** Before any look, a species', plant's or breed's picture is left out when its own
