@@ -90,7 +90,8 @@ for (const [what, section] of [['fish', 'ca'], ['plant', 'cay']] as const) {
 
 // Closing goes Back, which takes the browser a few hundredths of a second: a photo opened in them took the entry being left
 // and closed with it (found on 19 Dec 2026 by a check that tapped that fast). `at once`: before the page hears it has closed.
-for (const when of ['at once', 'while Back is under way'] as const) test(`a photo tapped as the viewer closes (${when}) opens, stays open, and Back still leads to the page, then out of it`, async ({ page, request, errors }) => {
+// `after Back`: the phone's Back closed it, and the page hears so a moment later.
+for (const when of ['at once', 'while Back is under way', 'after Back, before the page hears of it'] as const) test(`a photo tapped as the viewer closes (${when}) opens, stays open, and Back still leads to the page, then out of it`, async ({ page, request, errors }) => {
   const found = await albumPage(request, 'ca', a => a.photos.length > 2)
   test.skip(!found, 'no fish album of three photos in this build')
   const { path, album } = found!
@@ -100,23 +101,54 @@ for (const when of ['at once', 'while Back is under way'] as const) test(`a phot
   const thumbs = page.locator('section.strip li a[data-i]:visible'), viewer = page.locator('dialog.lb')
   await thumbs.first().click()
   await expect(viewer).toBeVisible()
-  const i = await thumbs.nth(1).evaluate(async (a: HTMLElement, after: boolean) => {
+  const i = await thumbs.nth(1).evaluate(async (a: HTMLElement, when: string) => {
     const lb = document.querySelector('dialog.lb')!, closed = new Promise(r => lb.addEventListener('close', r, { once: true }))
-    lb.querySelector<HTMLElement>('.close')!.click()
-    if (after) await closed
+    if (when.startsWith('after Back')) {
+      // The viewer's own popstate listener, added before this one, has closed it by the time this one runs.
+      const popped = new Promise(r => addEventListener('popstate', r, { once: true }))
+      history.back()
+      await popped
+    } else {
+      lb.querySelector<HTMLElement>('.close')!.click()
+      if (when !== 'at once') await closed
+    }
     a.click()
     return Number(a.dataset.i)
-  }, when !== 'at once')
+  }, when)
   await expect(page).toHaveURL(at(path, `#a${i + 1}`))
   await page.evaluate(() => new Promise(r => setTimeout(r, 500))) // longer than Back takes
   await expect(viewer).toBeVisible()
   await expect(viewer.getByRole('status')).toHaveText(`${i + 1}/${album.photos.length}`)
+  expect(await page.evaluate(() => !!document.activeElement?.closest('dialog.lb')), 'focus stays in the viewer').toBe(true)
   await page.goBack()
   await expect(viewer).toBeHidden()
   await expect(page).toHaveURL(at(path))
   await page.goBack()
   await expect(page).toHaveURL(/\/$/)
   expect(new URL(page.url()).pathname).toBe('/')
+  expect(errors).toEqual([])
+})
+
+// Should closing's Back send the page no popstate (it went nowhere, or left the page and the browser's cache brought it
+// back), a photo tapped after closing still opens, a second later at most. A Back that does nothing stands in for it.
+test('a photo tapped after a Back that never comes back to the page opens, and stays open', async ({ page, request, errors }) => {
+  const found = await albumPage(request, 'ca', a => a.photos.length > 2)
+  test.skip(!found, 'no fish album of three photos in this build')
+  const { path, album } = found!
+  await page.goto(path)
+  await page.waitForLoadState()
+  const thumbs = page.locator('section.strip li a[data-i]:visible'), viewer = page.locator('dialog.lb')
+  await thumbs.first().click()
+  await expect(viewer).toBeVisible()
+  await page.evaluate(() => { history.back = () => {} })
+  await viewer.locator('.close').click()
+  await expect(viewer).toBeHidden()
+  const i = Number(await thumbs.nth(1).getAttribute('data-i'))
+  await thumbs.nth(1).click()
+  await expect(viewer).toBeVisible()
+  await expect(viewer.getByRole('status')).toHaveText(`${i + 1}/${album.photos.length}`)
+  await page.evaluate(() => new Promise(r => setTimeout(r, 500)))
+  await expect(viewer).toBeVisible()
   expect(errors).toEqual([])
 })
 

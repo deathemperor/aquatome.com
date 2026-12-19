@@ -97,18 +97,25 @@ export function createViewer({ id, photos, tile, address }: ViewerOptions): View
       finish()
       zoom(1, { x: 0, y: 0 }, false)
       points.clear()
+      // Closed, opened and closed again before the page heard of the first close, it hears of both: one Back.
+      const i = at, back = !leaving && hist.close()
       // Focus goes to the tile of the photo it closed on: one on the screen, even partly, takes it where it is, the page
       // left where it was; one off it is brought into view. With Back under way, only once it has put the page's scroll
       // back as it was left, which can undo a scroll or take a tile off the screen (closed after Forward): the frame
       // after its popstate (at the popstate itself, Chromium's restoring cancelled the focus's scroll).
-      const i = at, back = hist.close()
       const give = () => {
         if (d!.open) return // opened again since
         const t = tile(i), r = t?.getBoundingClientRect()
         t?.focus({ preventScroll: !!r && r.bottom > 0 && r.top < innerHeight })
       }
       if (!back) return give()
-      leaving = new Promise(gone => addEventListener('popstate', () => { leaving = undefined; gone(); requestAnimationFrame(give) }, { once: true }))
+      // Should no popstate come (a Back that went nowhere, or left the page and the browser's cache brought it back), a
+      // photo tapped meanwhile opens after a second, in the entry it has.
+      leaving = new Promise(gone => {
+        const done = () => { clearTimeout(late); removeEventListener('popstate', done); leaving = undefined; gone(); requestAnimationFrame(give) }
+        const late = setTimeout(done, 1000)
+        addEventListener('popstate', done)
+      })
     })
     track.addEventListener('transitionend', e => { if (e.target === track) finish() })
     new ResizeObserver(layout).observe(stage)
