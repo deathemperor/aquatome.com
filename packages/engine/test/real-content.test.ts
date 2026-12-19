@@ -1475,14 +1475,14 @@ test('six more guides say to unplug a filter, a skimmer or a pump before a hand 
 })
 
 // 19 Dec 2026 (the chief of staff): the unplug form's eighth batch, Page Recovery's batches 11 and 14: a hand moves an Eheim canister
-// to another tank, changes a filter's floss or cleans its media, puts adsorbent in it or cleans a betta's filter, each now with
+// to another tank, changes a filter's floss or cleans its media, uses adsorbent in it or cleans a betta's filter, each now with
 // "Rút phích {thiết bị} trước khi {việc}."; two weekly changes that reach half the water, in guides that name a heater, carry the
 // bared-heater sentence; and the arowana's keepers' table loses the fill batch 1 put there, since a keepers' report is outside
 // the edge (the chief of staff, 12:05), so batch 1's fixture drops that row (test/fixtures/unplug-batch8-1219.json).
-test('six more guides say to unplug a filter or a heater before a hand moves it, changes its floss or the water goes down', () => {
+test('five more guides say to unplug a filter or a heater before a hand moves it, changes its floss or the water goes down', () => {
   handFixesHold('unplug-batch8-1219.json', '')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch8-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
-  expect(Object.keys(fixture)).toHaveLength(6)
+  expect(Object.keys(fixture)).toHaveLength(5)
 })
 
 // 19 Dec 2026 (the chief of staff): a guide can't take it that its reader saw the video. Six guides pointed at the tank on the
