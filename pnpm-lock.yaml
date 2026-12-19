@@ -59,9 +59,6 @@ importers:
       '@types/turndown':
         specifier: ^5.0.6
         version: 5.0.6
-      aws4fetch:
-        specifier: 1.0.20
-        version: 1.0.20
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
@@ -4454,7 +4451,8 @@ snapshots:
       stubborn-fs: 2.0.0
       when-exit: 2.1.5
 
-  aws4fetch@1.0.20: {}
+  aws4fetch@1.0.20:
+    optional: true
 
   axe-core@4.14.0: {}
 
