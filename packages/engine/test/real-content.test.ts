@@ -1566,6 +1566,16 @@ test('five more guides say to unplug a filter or a heater before a hand moves it
   expect(Object.keys(fixture)).toHaveLength(5)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's eleventh Vietnamese batch, its fills written by a fresh Vietnamese keeper
+// and read by another. A hand shakes out a filter's floss, cleans a pump's impeller or its chamber, wipes or opens an air pump,
+// puts media in or takes carbon out, changes a bulb or checks a lamp, or a one-line order cleans the filter or changes its
+// media; where a source is credited, ours stands before its words (test/fixtures/unplug-batch11-1219.json).
+test('eight more Vietnamese guides say to unplug a filter, a pump, an air pump or a lamp before a hand opens it or puts media in', () => {
+  handFixesHold('unplug-batch11-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch11-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(8)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's ninth batch, its fills written by a fresh Vietnamese keeper and read by
 // another: the Vietnamese copies of the guides the Indonesian and Thai drafts carry. A hand washes a filter's media, takes carbon
 // out, opens a filter when the power comes back or swaps a dead heater; changes that reach half carry the bared-heater sentence;
