@@ -2108,6 +2108,17 @@ test('five more Malay guides say to unplug a filter before its media are laid, c
   expect(Object.keys(fixture)).toHaveLength(5)
 })
 
+// 20 Dec 2026 (the chief of staff's ruling that a line of ours in an answer or summary item is widened to name a missing act on
+// the same device, never a second line): the rule gives one sentence per device in an answer or tip, naming every act. The canister
+// guide's Indonesian summary 2 and answer 2, Malay summary 2 and answer 1, and Thai summary 3 and answer 1 each had one line of ours
+// for another act; each line now names the layout (or the monthly chemical change) too and stands first (test/fixtures/unplug-
+// widen1-{id,ms,th}-1220.json). The rows of the batches that wrote the six lines follow them.
+test('the canister guide\'s answers and summary items in three languages say to unplug it once, naming every act', () => {
+  handFixesHold('unplug-widen1-id-1220.json', '', 'id')
+  handFixesHold('unplug-widen1-ms-1220.json', '', 'ms')
+  handFixesHold('unplug-widen1-th-1220.json', '', 'th')
+})
+
 // The morning check of 20 Nov 2026 found four things the night's steps took from guides (the Endlers guide's condition and
 // another's hedge, which the cutter took; the rummynose guide's warning, which the topic check took; the egg scatterers'
 // frame step, which the reader-fit rewrite took). They came back as they stood, then in the Writing Lead's words of the
