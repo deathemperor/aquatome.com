@@ -557,6 +557,8 @@ final class HandbookModel {
                 path: "/vi/huong-dan/loc-nuoc-\(n)/", video: 238)
         }
       }
+      // `-glossary-term`: two terms drawn from their parts (`fixtureTerms`, HandbookFixtureTerm.swift).
+      if args.contains("-glossary-term") { items += HandbookIndex.fixtureTerms }
       // `-plan`: the editors have planned Hôm nay's days (`fixtureDays`).
       var home = f.home
       // `-no-chips`: an index from before the site's chips, as a phone's kept one can be (Khám phá with no row).
@@ -630,9 +632,11 @@ final class HandbookModel {
       let slow = launch.contains("-slow-pages")
       // `-equipment` adds an equipment shard alongside the usual pages.
       let includeEquipment = launch.contains("-equipment")
+      let terms = launch.contains("-glossary-term")
       return PageCache(dir: dir, site: site, fetch: { url in
         if slow { try? await Task.sleep(for: .seconds(4)) }
         if includeEquipment && url.lastPathComponent.hasPrefix("equipment-") { return HandbookIndex.fixtureKitPages }
+        if terms && url.lastPathComponent.hasPrefix("glossary-") { return HandbookIndex.fixturePagesWithTerms }
         return pages
       })
     }

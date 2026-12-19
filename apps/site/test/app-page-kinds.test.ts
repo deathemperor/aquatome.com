@@ -492,10 +492,11 @@ test('each glossary term\'s copy reads as its built page; one in Indonesian has 
     // (A term in parts holds each part's heading and text in a section of its own, for the jump row.)
     // Its photo, then the fuller entry's headings, then the pages that use it: the heading with the count, then each
     // kind's first pages, those the app index lists. Last, its sources.
-    // Two differences, by name, until the app's own build of the kinds (the iOS Content Lead, Mon 23): the page's row of a
-    // term's other photos (.others) isn't in the app's copy yet, and the page shows its kinds first, as cards, where the
-    // app keeps them in the entry's place (the Design Lead's board, 16 Nov 2026). The owner's phone has only drawn one
-    // photo on a term, so the app gets the row once the iOS Content Lead has drawn and shot it (the chief of staff, 15 Nov 2026).
+    // Two differences in the blocks, by name, for the apps already installed: the page's row of a term's other photos
+    // (.others) isn't in them, and the page shows its kinds first, as cards, where they keep them in the entry's place (the
+    // Design Lead's board, 16 Nov 2026). Those apps have drawn only one photo on a term, so the row is the `term`'s alone,
+    // which the app that draws it reads, held to the page whole below (the chief of staff, 15 Nov 2026: the app gets the
+    // row once the iOS Content Lead has drawn and shot it).
     expect(all(d, 'figure').length, d.path).toBe(dom.querySelectorAll('main figure').filter(f => !f.closest('.others')).length)
     const sorted = (xs: string[]) => [...xs].sort()
     expect(sorted(all(d, 'h').map(b => b.text)), d.path).toEqual(sorted(dom.querySelectorAll('.body > h2, .body > section > h2, .body .k-head > h2, .used h2').map(txt)))
@@ -508,6 +509,32 @@ test('each glossary term\'s copy reads as its built page; one in Indonesian has 
     expect(all(d, 'pages'), d.path).toEqual([related, ...kinds].filter(k => k.paths.length))
     // The page's search for the rest of a long list: the app offers to open the page on the web.
     expect(all(d, 'web').length, d.path).toBe(dom.querySelector('.used .more a') ? 1 : 0)
+    // The same page in its parts (`term`), which the app that knows it draws instead: every part the web page's, in its
+    // words and addresses, the row of other photos included (the two differences above are the blocks' alone).
+    const term = d.term!
+    expect(term.aka, d.path).toBe(dom.querySelector('.aka') ? txt(dom.querySelector('.aka')) : undefined)
+    expect(text(term.en), d.path).toBe(txt(dom.querySelector('.en')))
+    expect(term.photos.length, d.path).toBe(dom.querySelectorAll('main figure').length)
+    expect(term.photos.slice(1).length, d.path).toBe(dom.querySelectorAll('.others figure').length)
+    expect(text(term.definition), d.path).toBe(txt(dom.querySelector('.def')))
+    expect(term.links.map(l => [l.text, l.href]), d.path).toEqual(dom.querySelectorAll('.material-link a, .treat a').map(a => [txt(a), appHref(a.getAttribute('href')!)]))
+    expect(term.jumps.map(j => [j.text, j.href]), d.path).toEqual(dom.querySelectorAll('[data-jump] a').map(a => [txt(a), a.getAttribute('href')]))
+    // Each part a jump leads to is there, at the web page's address.
+    const ids = [term.kinds?.id, ...term.body.flatMap(b => (b.t === 'h' && b.id ? [b.id] : [])), term.related?.id, term.used?.id]
+    for (const j of term.jumps) expect(ids, `${d.path} ${j.href}`).toContain(j.href.slice(1))
+    for (const id of ids) if (id) expect(dom.getElementById(id), `${d.path} #${id}`).not.toBeNull()
+    const kindsHead = dom.querySelector('.kinds .k-head h2')
+    expect(term.kinds && [term.kinds.id, term.kinds.title, term.kinds.count], d.path).toEqual(kindsHead ? [kindsHead.getAttribute('id'), txt(kindsHead), txt(dom.querySelector('.kinds .k-count'))] : undefined)
+    expect((term.kinds?.items ?? []).map(k => [k.name, k.aka ?? '', k.line, !!k.photo]), d.path).toEqual(
+      dom.querySelectorAll('.kinds .k-card').map(a => [txt(a.querySelector('.k-name')), txt(a.querySelector('.k-aka')), txt(a.querySelector('.k-line')), !!a.closest('.k-cards')]),
+    )
+    expect(term.body.flatMap(b => (b.t === 'h' && b.id ? [[b.text, b.id]] : [])), d.path).toEqual(dom.querySelectorAll('.body > section > h2').map(h => [txt(h), h.getAttribute('id')]))
+    expect(term.related?.items.map(r => r.path) ?? [], d.path).toEqual(related.paths)
+    expect(term.used && [term.used.title, ...term.used.groups.map(g => g.title)], d.path).toEqual(dom.querySelector('.used') ? [txt(dom.querySelector('.used h2')), ...dom.querySelectorAll('.used h3').map(txt)] : undefined)
+    expect(term.used?.groups.map(g => g.items.map(i => i.path)) ?? [], d.path).toEqual(dom.querySelectorAll('.used .rows').map(ul => ul.querySelectorAll('a').map(a => appHref(a.getAttribute('href')!))))
+    expect(term.used?.more?.text, d.path).toBe(dom.querySelector('.used .more a') ? txt(dom.querySelector('.used .more a')) : undefined)
+    expect(term.refs?.items.map(r => r.url) ?? [], d.path).toEqual(dom.querySelectorAll('.refs a').map(a => a.getAttribute('href')))
+    expect(term.refs?.more, d.path).toBe(dom.querySelector('.refs summary') ? txt(dom.querySelector('.refs summary')) : undefined)
   }
   const ph = glossaryDoc('vi', c, c.glossary.find(x => x.id === 'ph')!, listed)
   expect(ph).toMatchObject({ kind: 'glossary', path: '/vi/thuat-ngu/ph/', title: 'pH' })
