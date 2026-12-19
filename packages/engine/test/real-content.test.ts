@@ -1618,6 +1618,17 @@ test('five Thai guides say to unplug a device before a hand takes it out, opens 
   expect(Object.keys(fixture)).toHaveLength(5)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form in Thai, sixth draft, written by a fresh Thai keeper under the Thai slot rule
+// (our sentence never right after a source's words) and read by another. Four Thai texts had a hand take carbon out of a filter or
+// put a coral bag in it, lift a filter out to run elsewhere or change a lamp's bulb, with nothing said of its power; two credited
+// changes of half the water, or a range that reaches it, in guides that name a heater, carry the bared-heater sentence before them
+// (test/fixtures/unplug-th6-1219.json). Each th.json is bodyFixed, the algae guide's faqFixed too.
+test('four more Thai guides say to unplug a filter, a lamp or a heater before a hand opens it or the water goes down', () => {
+  handFixesHold('unplug-th6-1219.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th6-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(4)
+})
+
 // 19 Dec 2026 (the chief of staff, the Thai gate of 11:09): the unplug form in Thai, second draft. Four Thai texts had a hand wash
 // filter media, open a canister when the power comes back, wash its impeller or take carbon out before dosing, with nothing said
 // of its power (test/fixtures/unplug-th2-1219.json). Each th.json is bodyFixed, the nano tank's faqFixed too.
