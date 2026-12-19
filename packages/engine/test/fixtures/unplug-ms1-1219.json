@@ -10,6 +10,11 @@
     },
     {
       "in": "faq",
+      "gone": "Gunakan selama lebih kurang 30 hari, kemudian buang.",
+      "now": "Gunakan selama lebih kurang 30 hari, kemudian cabut plag penapis canister sebelum membuang karbon itu."
+    },
+    {
+      "in": "faq",
       "gone": "Jika media biologi kotor, bilas dengan air akuarium dan jangan biarkan ia kering.",
       "now": "Jika media biologi kotor, cabut plag penapis canister sebelum membilas media itu dengan air akuarium, dan jangan biarkan ia kering."
     }
@@ -86,8 +91,7 @@
   "aquatome-cach-ly-ca-moi-mua-be-cach-ly-va-quy-trinh": [
     {
       "in": "body",
-      "gone": "<strong>Sebelum memberi ubat:</strong> keluarkan karbon aktif daripada penapis dan matikan pensteril UV jika ada.",
-      "now": "<strong>Sebelum memberi ubat:</strong> cabut plag penapis elektrik sebelum mengeluarkan karbon aktif. Keluarkan karbon aktif daripada penapis dan matikan pensteril UV jika ada."
+      "now": "<p>Cabut plag penapis elektrik sebelum mengeluarkan karbon aktif daripada penapis itu.</p>\n<p><strong>Sebelum memberi ubat:</strong> keluarkan karbon aktif daripada penapis dan matikan pensteril UV jika ada.</p>"
     }
   ]
 }
