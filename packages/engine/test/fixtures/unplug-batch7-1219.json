@@ -26,7 +26,7 @@
     {
       "in": "body",
       "gone": "<h3>Vệ sinh và thay vật liệu</h3>\n<ol>",
-      "now": "<h3>Vệ sinh và thay vật liệu</h3>\n<p>Rút phích lọc thùng trước khi mở ra rửa hoặc thay vật liệu.</p>\n<ol>"
+      "now": "<h3>Vệ sinh và thay vật liệu</h3>\n<p>Rút phích lọc thùng trước khi rửa hoặc thay vật liệu.</p>\n<ol>"
     },
     {
       "in": "body",
@@ -35,33 +35,33 @@
     },
     {
       "in": "body",
-      "gone": "Bạn nên vệ sinh cánh quạt và hộc chứa cánh quạt.",
-      "now": "Bạn nên rút phích lọc thùng trước khi vệ sinh cánh quạt và hộc chứa cánh quạt."
+      "gone": "Bạn nên vệ sinh cánh quạt và hộc chứa cánh quạt. Trong hai tuần sau đó,",
+      "now": "Bạn nên rút phích lọc thùng trước khi vệ sinh cánh quạt và hộc chứa cánh quạt. Trong hai tuần tới,"
     },
     {
       "in": "faq",
-      "now": "Hằng tháng bạn chỉ cần thay vật liệu hóa học và xả rửa vật liệu cơ học. Rút phích lọc thùng trước khi mở ra."
+      "now": "Hằng tháng bạn chỉ cần thay vật liệu hóa học và xả rửa vật liệu cơ học. Rút phích lọc thùng trước khi thay hoặc rửa vật liệu."
     }
   ],
   "aquatome-cach-lam-be-thuy-sinh-mini-be-don-gian": [
     {
       "in": "body",
-      "gone": "Rửa vật liệu lọc bằng nước bể vừa rút ra.</li>",
-      "now": "Rửa vật liệu lọc bằng nước bể vừa rút ra. Rút phích lọc loại chạy điện trước khi rửa vật liệu.</li>"
+      "gone": "Làm vậy sẽ giết vi khuẩn có lợi. Rửa vật liệu lọc bằng nước bể vừa rút ra.</li>",
+      "now": "Làm vậy sẽ giết vi khuẩn có lợi. Rút phích lọc loại chạy điện trước khi rửa vật liệu. Rửa vật liệu lọc bằng nước bể vừa rút ra.</li>"
     }
   ],
   "aquatome-cach-ly-ca-moi-mua-be-cach-ly-va-quy-trinh": [
     {
       "in": "body",
       "gone": "<li>Tháo than hoạt tính ra và tắt đèn UV trước khi châm thuốc.</li>",
-      "now": "<li>Rút phích lọc loại chạy điện trước khi mở ra. Tháo than hoạt tính ra và tắt đèn UV trước khi châm thuốc.</li>"
+      "now": "<li>Rút phích lọc loại chạy điện trước khi tháo than hoạt tính ra. Tháo than hoạt tính ra và tắt đèn UV trước khi châm thuốc.</li>"
     }
   ],
   "youtube-p-SK90oRxeM": [
     {
       "in": "body",
       "gone": "<li>Rút máy bơm ra khỏi nắp trên.</li>",
-      "now": "<li>Rút phích máy bơm trước khi lấy máy bơm ra khỏi nắp trên.</li>"
+      "now": "<li>Rút phích trước khi lấy máy bơm ra khỏi nắp trên.</li>"
     }
   ]
 }
