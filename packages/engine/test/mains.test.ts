@@ -106,10 +106,11 @@ test('a hand that takes out, opens or washes a device with its own plug is told 
     'Một bước rơi vào hơn một trường hợp ở B và C thì chỉ viết một câu, ngay trước bước đó và chỉ trong phần bài, nêu mỗi thiết bị một lần',
     '"Rút phích {máy bơm} và {lọc} trước khi mực nước hạ xuống, đừng để hai thứ đó chạy khi không còn nước."', '"Rút phích cây sưởi, {máy bơm} và {lọc} trước khi mực nước hạ xuống, đừng để mấy thứ đó chạy khi không còn nước."',
     'nếu tay còn lấy ra, mở hay rửa một thiết bị câu này đã nêu thì không viết thêm câu ở A cho thiết bị ấy',
+    '(rửa lọc và ống, lấy cánh quạt bơm ra chùi; bước như vậy ở bể đang chạy vẫn có câu rút phích nói ở dưới)',
     'một khoảng chạm tới một nửa (như 30–50%)', 'chỉ trong phần bài (không viết vào tóm tắt hay câu trả lời)', 'Mức cố định dưới một nửa (như 30%) thì không viết.']) expect(MAINS.vi).toContain(word)
   for (const word of [/a device with its own plug on a running tank/, /"the electric filter"/, /No reason, purpose or "then" may follow it/, /a chamber with no motor of its own/,
     /where the filter runs on an air pump/, /where the tank isn't running yet/, /call it taking it out, so it can't be read as unplugging/, /or the steps below, where the list holds several/, /A single sentence of advice credited to a source is the same/,
-    /say ONE line just before it, in the body only, naming each device once/, /add no hand line for that device/, /say just before that step, in the body only, to unplug the filter/,
+    /say ONE line just before it, in the body only, naming each device once/, /add no hand line for that device/, /such a step on a running tank still gets the unplug line below/, /say just before that step, in the body only, to unplug the filter/,
     /done during a power cut \(a step for when the power is back still says it\)/, /only told as something someone did or saw/, /the guide's own steps even when it is credited to a source/, /just before the list's head/,
     /a range that reaches half \(such as 30–50%\)/, /in the body only/, /A fixed share under half \(such as 30%\) gets nothing/, /below a pump the guide names in the tank or the sump/,
     /even when the guide only says how much water can be drained/, /as low as it can go \(a share alone doesn't count\)/, /one line for both, in the same place: to unplug the heater and the filter/])
