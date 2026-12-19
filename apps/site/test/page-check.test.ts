@@ -197,6 +197,8 @@ test('a big photo that opens another photo, or over its source\'s words', () => 
   expect(second('Hoa trên thân cây')).toEqual([])
   expect(second('ปลานีออน', '/th/fish/x/')).toEqual([])
   for (const c of ['451802-brevibora-schwarm', 'Brevibora dorsiocellata', 'Süßwasserfisch im Tiergarten Schönbrunn']) for (const path of [at, '/th/fish/x/']) expect(second(c, path), path).toEqual([{ check: 'words', detail: c }])
+  // Ours left untranslated, by its small words alone, on the other languages' pages.
+  for (const path of ['/id/ikan/x/', '/ms/ikan/x/', '/th/fish/x/']) expect(second('Hoa trên thân cây', path), path).toEqual([{ check: 'words', detail: 'Hoa trên thân cây' }])
   const big = /<button[^>]*\bplate\b[\s\S]*?<img src="([^"]+)"/.exec(html)![1]!
   expect(found(html.replace(`"photos":[{"u":"${big}"`, '"photos":[{"u":"https://media.aquatome.com/x/1.webp"'))).toEqual([{ check: 'album', detail: `the big photo shows ${big}, opens https://media.aquatome.com/x/1.webp` }])
 })

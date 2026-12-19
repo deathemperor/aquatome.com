@@ -1,8 +1,7 @@
 import type { Content, Photo, PictureSet } from '@aq/schema'
-import { albumWords } from '@aq/schema/text'
+import { albumWords, readsVietnamese } from '@aq/schema/text'
 import { breedGallery, type Breed } from './breeds'
 import { GALLERY_MIN, GALLERY_STRIP } from './gallery'
-import { isVietnameseTitle } from './i18n'
 import { distinctPhotos, pagePictures } from './pictures'
 
 /**
@@ -46,7 +45,7 @@ function inWords(c: Albums, { caption: own, ...lead }: Photo, photos: Photo[]): 
 }
 
 /** Whether a photo's caption is ours, in the page's language: written in Vietnamese, or translated from that. */
-export const ours = (c: Pick<Content, 'captions'>, caption: string) => (c.captions ? c.captions.has(caption) : isVietnameseTitle(caption))
+export const ours = (c: Pick<Content, 'captions'>, caption: string) => (c.captions ? c.captions.has(caption) : readsVietnamese(caption))
 
 /** The album's first photos, as a strip under `lead` shows them: that one's place empty (null), then eight the page doesn't show yet. */
 export const stripOf = (pics: PictureSet, album: Photo[], lead?: Photo): (Photo | null)[] =>

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { HTMLElement, parse } from 'node-html-parser'
 import { headingSubject, loadAll, PictureSet, pictureOf, type Content, type LinkTarget, type Photo, type PictureHashes } from '@aq/schema'
 import { readsVietnamese } from '@aq/schema/text'
-import { isVietnamese, isVietnameseTitle, LANGS, langOf, LINK_MARK, localizePath, translator, type Lang } from '../src/lib/i18n'
+import { LANGS, langOf, LINK_MARK, localizePath, translator, type Lang } from '../src/lib/i18n'
 import { saysSci, sciWords } from '../src/lib/sci'
 import { CARE_SECTIONS } from '../src/lib/sections'
 import { linkTargets } from '../src/lib/mentions'
@@ -128,12 +128,12 @@ function addCredits(credits: Facts['credits'], content: unknown) {
 }
 
 /**
- * Whether a caption is in a page's language, by its letters where they tell, whatever the content says (the live site can be
- * some hours older): ours in Vietnamese and Thai always have theirs, and none in Indonesian or Malay has a Vietnamese one
- * (the engine's captions.ts). English looks like those two, so there it's what the content has from a source.
+ * Whether a caption is in a page's language, by its letters and small words, whatever the content says (the live site can be
+ * some hours older): ours in Vietnamese read as Vietnamese, in Thai have Thai letters, and none in Indonesian or Malay reads
+ * as Vietnamese (the engine's captions.ts). English looks like those two, so there it's what the content has from a source.
  */
 const inLanguage = (lang: Lang, words: string, sourceWords?: Set<string>) =>
-  lang === 'vi' ? (isVietnamese(words) ? isVietnameseTitle(words) : readsVietnamese(words)) : lang === 'th' ? /[\u0E00-\u0E7F]/.test(words) : !isVietnamese(words) && !sourceWords?.has(words)
+  lang === 'vi' ? readsVietnamese(words) : lang === 'th' ? /[\u0E00-\u0E7F]/.test(words) : !readsVietnamese(words) && !sourceWords?.has(words)
 
 const text = (el: HTMLElement) => el.textContent.replace(/\s+/g, ' ').trim()
 

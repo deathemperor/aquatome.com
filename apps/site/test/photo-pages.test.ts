@@ -102,6 +102,12 @@ test('an album\'s other photos say our words in the page\'s language, or nothing
   expect(says()).toEqual([...none, 'Hoa trên thân cây', 'Tép đỏ', undefined])
   expect(says(new Set(['Bunga di batang']))).toEqual([...none, undefined, undefined, 'Bunga di batang'])
   expect(says(undefined, bare)).toEqual([undefined, ...none, 'Hoa trên thân cây', 'Tép đỏ', undefined])
+  // The six of ours that only small words tell, and an English line that names a place of ours.
+  const six = ['Hai bông hoa tím trên cành Bacopa caroliniana', 'Lá chia thùy và hoa Rau má Brazil', 'Hai bông hoa vàng Ludwigia lá kim cùng lá xanh', 'Hoa Murdannia keisak trên lá dài', 'Lá và hoa Nymphoides hydrophylla trong ao', 'Lá tròn và bông hoa Peperomia prostrata trên thân cây']
+  const keeps = (words: string[]) => albumOf({ galleries: { [PLANT]: words.map((w, i) => photo(w, i)) }, pictureHashes: {} }, 'plants', plant).map(p => p.caption)
+  expect(keeps(six)).toEqual(six)
+  for (const w of ['bông', 'cành', 'cùng', 'trong', 'và', 'trên', 'cây']) expect(keeps([`Hoa ${w} la`]), w).toEqual([`Hoa ${w} la`])
+  expect(keeps(['Male specimen from Đồng Tháp province, southern Vietnam.'])).toEqual([undefined])
   expect(albumOf({ galleries: { [PLANT]: gallery }, pictureHashes: {} }, 'plants', plant)[0]).toMatchObject({ author: bare.author, licence: bare.licence, source: 'glaser' }) // its credit stays
 })
 
