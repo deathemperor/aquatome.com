@@ -1844,9 +1844,9 @@ test('the ich and parasite guides name no US medicine, give the label\'s dose, a
   for (const p of e.photos) if (p.section) expect(parasites.body, p.url).toContain(`>${p.section.vi}</h3>`)
 })
 
-// As for the parasite guide's medicine boxes above (the chief of staff, 16 Nov 2026): a picture that names a US medicine
-// leaves a guide whose text no longer names it. The sick-fish guide's table, all lettering, names the three medicines its
-// text dropped on 19 Dec (#2080), so it leaves it and every page, on the never-again list (the Photo Sourcing lead, 19 Dec).
+// The chief of staff, 19 Dec 2026: the sick-fish guide's table, all lettering, whose header row names the three medicines
+// its text dropped that day (#2080), comes off that guide and every page, on the never-again list, as the parasite guide's
+// medicine boxes did above on the ruling of 16 Nov. Its lettering is written out nowhere.
 test('the sick-fish guide shows no table of the medicines its text dropped', () => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const table = 'https://media.aquatome.com/aquariumcoop/7385ebb75ac10c55.webp'
