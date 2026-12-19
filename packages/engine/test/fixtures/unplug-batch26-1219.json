@@ -7,12 +7,7 @@
     },
     {
       "in": "body",
-      "gone": "còn yếu sáng dần và phải thay bóng mới",
-      "now": "còn yếu sáng dần và phải rút phích đèn trước khi thay bóng mới"
-    },
-    {
-      "in": "body",
-      "now": "Rút phích đèn huỳnh quang trước khi thay bóng. Bóng tốt có thể tới 50 USD một cái và phải thay định kỳ."
+      "now": "Rút phích đèn huỳnh quang trước khi thay bóng mới. Dùng lâu thì đèn huỳnh quang còn yếu sáng dần và phải thay bóng mới."
     },
     {
       "in": "summary",
@@ -26,8 +21,7 @@
     },
     {
       "in": "body",
-      "gone": "khi bám cặn đến mức bão hòa thì phải bỏ đi và thay miếng mới",
-      "now": "khi bám cặn đến mức bão hòa thì phải rút phích lọc loại chạy điện trước khi bỏ đi và thay miếng mới"
+      "now": "Rút phích lọc loại chạy điện trước khi bỏ bông mịn cũ đi và thay miếng mới. Bông mịn cũng giống lõi lọc ở chỗ"
     },
     {
       "in": "body",
@@ -36,8 +30,7 @@
     },
     {
       "in": "body",
-      "gone": "là lúc phải vệ sinh mút",
-      "now": "là lúc phải rút phích lọc loại chạy điện trước khi vệ sinh mút"
+      "now": "Rút phích lọc loại chạy điện trước khi vệ sinh mút và bóp mút. Khi thấy dòng nước ra từ lọc yếu đi là lúc phải vệ sinh mút."
     }
   ],
   "aquariumcoop-blogs-aquarium-aquarium-cleaning": [
@@ -50,7 +43,8 @@
   "aquariumcoop-blogs-aquarium-time-saving-tips-for-aquariums": [
     {
       "in": "body",
-      "now": "Rút phích lọc loại chạy điện trước khi vệ sinh lọc. Việc còn lại chỉ là thỉnh thoảng"
+      "gone": "<p>Có đội dọn bể không có nghĩa là",
+      "now": "<p>Rút phích lọc loại chạy điện trước khi vệ sinh lọc. Có đội dọn bể không có nghĩa là"
     }
   ],
   "aquatome-oc-hai-trong-be-thuy-sinh-nhan-biet-va-cach-loai-bo": [
@@ -62,7 +56,7 @@
   "youtube--kWRT3X_uPE": [
     {
       "in": "body",
-      "now": "Rút phích đèn trước khi đổi bóng có công suất cao hơn hoặc thấp hơn và thử cả 12 W lẫn 26 W. Muốn đèn sáng hơn hay dịu hơn thì chỉ cần đổi bóng có công suất cao hơn hoặc thấp hơn."
+      "now": "Rút phích đèn trước khi đổi bóng có công suất cao hơn hoặc thấp hơn, kể cả khi thử cả 12 W lẫn 26 W. Muốn đèn sáng hơn hay dịu hơn thì chỉ cần đổi bóng có công suất cao hơn hoặc thấp hơn."
     }
   ],
   "youtube-1GBH8YUQeTg": [
@@ -100,6 +94,11 @@
     }
   ],
   "youtube-YqdTYODZA8I": [
+    {
+      "in": "body",
+      "gone": "<p>Lọc không cần vệ sinh thường như thay nước. Cứ để lọc yên",
+      "now": "<p>Lọc không cần vệ sinh thường như thay nước. Rút phích lọc loại chạy điện trước khi vệ sinh lọc. Cứ để lọc yên"
+    },
     {
       "in": "summary",
       "now": "Rút phích lọc loại chạy điện trước khi vệ sinh lọc. Lọc thường chỉ cần vệ sinh khoảng một tháng một lần, và chỉ làm vừa đủ, đừng cọ sạch bóng."
