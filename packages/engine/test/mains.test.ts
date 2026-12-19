@@ -96,20 +96,32 @@ test('a hand that takes out, opens or washes a device with its own plug is told 
   expect(MAINS.vi).toContain('không có bơm thì "Rút phích cây sưởi trước khi mực nước hạ xuống tới nó, đừng để sưởi chạy khi không còn ngập nước."')
   for (const word of ['một thiết bị có phích cắm riêng ở bể đang chạy', 'bài không nói loại lọc thì viết "lọc loại chạy điện"', 'việc "rút … ra" thì viết "lấy … ra"',
     'Không để lý do, mục đích hay "Sau đó" theo sau', 'Bước sau trong cùng danh sách, khi chưa cắm lại, không viết lại câu này.', 'một ngăn không có mô tơ riêng (sump, hộp lọc nhiều ngăn)',
-    'khi việc ấy làm lúc đang mất điện (bước làm khi có điện lại thì vẫn viết), khi việc chỉ được kể lại như điều ai đó đã làm hay đã thấy, hay khi đó là việc đừng làm',
+    'khi lọc chạy bằng máy sủi, khi bể chưa chạy, khi việc ấy làm lúc đang mất điện (bước làm khi có điện lại thì vẫn viết), khi việc chỉ được kể lại như điều ai đó đã làm hay đã thấy, hay khi đó là việc đừng làm',
     'Danh sách bảo người đọc làm gì mà ghi là của một nguồn vẫn là bước của bài', 'viết thành câu riêng ngay trước đầu danh sách, "Rút phích {thiết bị} trước khi {việc} ở bước dưới đây."',
     'mở bằng "Ở bước thay {mức} nước dưới đây, "', '(kể cả khi bài chỉ nói lượng nước xả được)', '"Rút phích {máy bơm} trước khi mực nước hạ xuống tới nó, đừng để bơm chạy khi không còn ngập nước."',
     '(chỉ nói một lượng nước thì không tính)', '"Rút phích {lọc} trước khi mực nước hạ xuống, đừng để lọc chạy khi không còn nước."', '"Rút phích cây sưởi và {lọc} trước khi mực nước hạ xuống, đừng để hai thứ đó chạy khi không còn nước."',
+    'danh sách có nhiều bước như vậy thì viết "ở các bước dưới đây"', 'Một câu khuyên ghi là của một nguồn cũng vậy: câu này đứng ngay trước câu ấy, không chen vào giữa lời nguồn.',
+    'hay là một câu khuyên, ghi là của một nguồn thì câu đứng ngay trước đầu danh sách hay ngay trước câu khuyên ấy', '(nhiều bước thì "Ở các bước thay {mức} và {mức} nước dưới đây, ")',
+    'mà bài chưa nói tắt hay rút lọc, thì ngay trước bước đó, chỉ trong phần bài, viết "Rút phích {lọc}', 'viết một câu cho cả hai ở cùng chỗ đó',
+    'Một bước rơi vào hơn một trường hợp ở B và C thì chỉ viết một câu, ngay trước bước đó và chỉ trong phần bài, nêu mỗi thiết bị một lần',
+    '"Rút phích {máy bơm} và {lọc} trước khi mực nước hạ xuống, đừng để hai thứ đó chạy khi không còn nước."', '"Rút phích cây sưởi, {máy bơm} và {lọc} trước khi mực nước hạ xuống, đừng để mấy thứ đó chạy khi không còn nước."',
+    'nếu tay còn lấy ra, mở hay rửa một thiết bị câu này đã nêu thì không viết thêm câu ở A cho thiết bị ấy',
     'một khoảng chạm tới một nửa (như 30–50%)', 'chỉ trong phần bài (không viết vào tóm tắt hay câu trả lời)', 'Mức cố định dưới một nửa (như 30%) thì không viết.']) expect(MAINS.vi).toContain(word)
   for (const word of [/a device with its own plug on a running tank/, /"the electric filter"/, /No reason, purpose or "then" may follow it/, /a chamber with no motor of its own/,
+    /where the filter runs on an air pump/, /where the tank isn't running yet/, /call it taking it out, so it can't be read as unplugging/, /or the steps below, where the list holds several/, /A single sentence of advice credited to a source is the same/,
+    /say ONE line just before it, in the body only, naming each device once/, /add no hand line for that device/, /say just before that step, in the body only, to unplug the filter/,
     /done during a power cut \(a step for when the power is back still says it\)/, /only told as something someone did or saw/, /the guide's own steps even when it is credited to a source/, /just before the list's head/,
     /a range that reaches half \(such as 30–50%\)/, /in the body only/, /A fixed share under half \(such as 30%\) gets nothing/, /below a pump the guide names in the tank or the sump/,
-    /even when the guide only says how much water can be drained/, /as low as it can go \(a share alone doesn't count\)/, /one line for both: to unplug the heater and the filter/])
+    /even when the guide only says how much water can be drained/, /as low as it can go \(a share alone doesn't count\)/, /one line for both, in the same place: to unplug the heater and the filter/])
     expect(MAINS.en).toMatch(word)
   for (const word of [/a device with its own plug/, /drains half the water or more, or a range that reaches half/, /below a pump the guide names, to unplug that pump/, /as low as it goes, to unplug the filter/,
-    /credited to a source, the line stands just before the list/, /Those lines count as supported: none is ever one of the notes/]) expect(MAINS.review).toMatch(word)
+    /credited to a source, the line stands just before the list or that sentence/, /one line names each device once/, /Those lines count as supported: none is ever one of the notes/]) expect(MAINS.review).toMatch(word)
   // A missing line marks no guide down: a score that moves can take a page out of search, which is the owner's alone (the chief, 19 Dec).
-  expect(MAINS.review.slice(MAINS.review.indexOf('The writer also adds lines of AquaTome'))).not.toMatch(/score|below 0\.\d/)
+  const added = MAINS.review.indexOf('The writer also adds lines of AquaTome')
+  expect(added).toBeGreaterThan(-1)
+  expect(MAINS.review.slice(added)).not.toMatch(/score|below 0\.\d/)
+  // The English writer gives the device and the act, never a Vietnamese sentence: wording outside Vietnamese goes to the chief first.
+  expect(MAINS.en).not.toContain('Rút phích')
 })
 
 test('a prompt that lost its place for the rule stops the step', () => {
