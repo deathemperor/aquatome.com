@@ -10,7 +10,8 @@ final class BrowseShelvesFlowTests: XCTestCase {
   /// "Cá quen 19".
   func testTheFamiliarFishShelfRunsToIts21stFish() {
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults", "-familiar", "30"]
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults", "-familiar", "30",
+                           "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL"]
     app.launchForFlow()
     app.openTab("Khám phá")
     let heading = app.staticTexts["Loài quen thuộc"].firstMatch
@@ -27,6 +28,11 @@ final class BrowseShelvesFlowTests: XCTestCase {
     }
     let first = fish("Cá neon")
     XCTAssertTrue(first.waitForExistence(timeout: 5) && first.isHittable, "the shelf doesn't start with the site's first fish")
+    let third = fish("Cá quen 1")
+    XCTAssertTrue(third.exists, "the first column has fewer than three fish")
+    XCTAssertEqual(first.frame.minX, third.frame.minX, accuracy: 1, "the third fish is in another column")
+    XCTAssertEqual(first.frame.height, 72, accuracy: 1, "the standard row's target is taller or shorter than its design")
+    XCTAssertEqual(third.frame.maxY - first.frame.minY, 216, accuracy: 1, "the dividers take up extra room or the rows overlap")
     // Its first row, swiped from right to left a column at a time.
     let row = first.frame.midY
     // On screen by its frame: one in the next column, past the edge, exists but has no point to tap.
@@ -71,5 +77,29 @@ final class BrowseShelvesFlowTests: XCTestCase {
     XCTAssertTrue(added.waitForExistence(timeout: 10), "back in front, the shelf is still the index read before the app left")
     XCTAssertEqual(heading.frame.minY, at, accuracy: 2, "the page moved while the index was read again")
     XCTAssertTrue(app.tabBars.buttons["Khám phá"].isSelected, "not on Khám phá any more")
+  }
+
+  /// Opening Khám phá after a slow launch must not read the fixed index a second time (before the fix, `.fixed` left
+  /// `fetched == false`, so on a slow runner `BrowseHome.appear()` triggered a second `load()` past `-index-changes-after`
+  /// before the app ever left the foreground).
+  func testOpeningBrowseAfterASlowLaunchDoesNotReReadTheIndex() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults",
+                           "-index-stale-after", "3", "-index-changes-after", "2"]
+    app.launchForFlow()
+    XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
+    // Stay on Hôm nay past `-index-changes-after` without backgrounding: Khám phá must use the index already read.
+    Thread.sleep(forTimeInterval: 3)
+    app.openTab("Khám phá")
+    let heading = app.staticTexts["Loài quen thuộc"].firstMatch
+    XCTAssertTrue(heading.waitForExistence(timeout: 10), "no Loài quen thuộc")
+    for _ in 0..<8 where heading.frame.minY > app.frame.height * 0.3 {
+      let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.8))
+      let by = min(heading.frame.minY - app.frame.height * 0.2, app.frame.height * 0.5)
+      from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -by)), withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+    let added = app.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Cá mới đến", "Cá mới đến,")).firstMatch
+    XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cá neon")).firstMatch.exists, "the shelf isn't the fixture's")
+    XCTAssertFalse(added.exists, "opening Khám phá read the fixed index a second time")
   }
 }

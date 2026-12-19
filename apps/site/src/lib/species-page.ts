@@ -1,8 +1,8 @@
 import type { Content, Localized, SectionKey, SpeciesEntity } from '@aq/schema'
 import { breedsOf } from './breeds'
 import { companionsOf, matePhoto } from './companions'
-import { APP_GALLERY_MIN, GALLERY_COLUMN, GALLERY_STRIP } from './gallery'
-import { albumOf, hasAlbum } from './photo-page'
+import { APP_GALLERY_MIN, GALLERY_COLUMN } from './gallery'
+import { albumOf, hasAlbum, stripOf } from './photo-page'
 import { translator, type Lang } from './i18n'
 import { guideImages, guidesMentioning } from './mentions'
 import { morePhotos, pagePictures, takeEach } from './pictures'
@@ -53,13 +53,14 @@ export async function speciesParts(lang: Lang, c: Content, s: Localized<SpeciesE
   // The album (each picture once), so a thumb opens its own photo in the viewer over the page.
   const pics = pagePictures(c)
   pics.add(s.photos[0]?.url)
-  const gallery = albumOf(c, 'species', s)
+  const lead = o.app ? undefined : s.photos[0]
+  const gallery = albumOf(c, 'species', s, lead)
   // The app's gallery still links the album's old address (app-page.ts galleryBlock), which forwards to this page; the app
   // doesn't open it, and protocols/page-vectors.json holds it until the protocols next change.
   const galleryPath = `/vi/ca/${s.t.slug}/anh/`
   // The app shows the strip only from six photos (APP_GALLERY_MIN): under that its copy takes no photo for one, so a
   // photo the site's short strip shows stays between the app's sections.
-  const strip = (o.app ? gallery.length >= APP_GALLERY_MIN : hasAlbum(gallery)) ? gallery.slice(0, GALLERY_STRIP).map(p => pics.take([p]) ?? null) : []
+  const strip = (o.app ? gallery.length >= APP_GALLERY_MIN : hasAlbum(gallery)) ? stripOf(pics, gallery, lead) : []
   const figures = s.photos.slice(1).filter(p => pics.take([p]))
   // Other languages' pages carry what's written for every reader; Vietnam-only parts (shops, climate, Vietnamese notes) stay on /vi/.
   const vn = lang === 'vi'

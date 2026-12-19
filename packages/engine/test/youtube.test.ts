@@ -405,6 +405,64 @@ test('redo keeps a body fixed by hand and its summary; the rest of the guide is 
   expect(await read(root, 'content/guides/youtube-a1/vi.json')).toMatchObject({ name: 'Tiêu đề mới', body: '<p>người sửa</p>', summary: ['Tóm tắt người sửa.'], bodyFixed: true, faq: [{ q: 'Bao lâu thay nước?', a: 'Mỗi tuần, khoảng 20 lít.' }] })
 })
 
+// Two guides' mains wiring was taken off with its photos (18 Dec 2026): a redo that starts with none has the picture step
+// search again, for the same sections, and cut frames from a film that shows the wiring.
+test('redo keeps the photos of a body fixed by hand; any other guide starts with none, to be picked again', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'yt-'))
+  await videoGuides(deps(root).d, { playlists: ['PL1'] })
+  const [entity, vi] = ['entity.json', 'vi.json'].map(f => join(root, 'content/guides/youtube-a1', f)) as [string, string]
+  const figures = [{ heading: 'Lắp phao', moments: [{ t: 60, url: 'https://media.aquatome.com/video/a1/at60.webp', width: 640, height: 360, caption: 'Phao' }] }]
+  const before = await read(root, 'content/guides/youtube-a1/entity.json')
+  const redo = async (bodyFixed: boolean) => {
+    await writeFile(entity, JSON.stringify({ ...before, video: { ...before.video, figures } }))
+    await writeFile(vi, JSON.stringify({ ...(await read(root, 'content/guides/youtube-a1/vi.json')), bodyFixed }))
+    await videoGuides(deps(root, { drafts: [draft('Tiêu đề mới')] }).d, { playlists: ['PL1'], redo: true })
+    return (await read(root, 'content/guides/youtube-a1/entity.json')).video.figures
+  }
+  expect(await redo(false)).toBeUndefined()
+  expect(await redo(true)).toEqual(figures)
+})
+
+// The same with its list of equipment: two guides lost the heaters of a build that was taken off them (18 Dec 2026), one of
+// them its whole list, and each row has a link to a shop search.
+test('redo keeps the list of equipment of a body fixed by hand, an empty one too; any other guide takes the film\'s', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'yt-'))
+  await mkdir(join(root, 'content/equipment'), { recursive: true })
+  await writeFile(join(root, 'content/equipment/co2.json'), JSON.stringify({ category: 'co2', name: 'CO2', types: [{ id: 'binh', name: 'Bộ CO2 bình nạp' }] }))
+  await videoGuides(deps(root).d, { playlists: ['PL1'] })
+  const [entity, vi] = ['entity.json', 'vi.json'].map(f => join(root, 'content/guides/youtube-a1', f)) as [string, string]
+  const before = await read(root, 'content/guides/youtube-a1/entity.json')
+  const redo = async (bodyFixed: boolean, gear: object[]) => {
+    await writeFile(entity, JSON.stringify({ ...before, video: { ...before.video, gear } }))
+    await writeFile(vi, JSON.stringify({ ...(await read(root, 'content/guides/youtube-a1/vi.json')), bodyFixed }))
+    await videoGuides(deps(root, { drafts: [draft('Tiêu đề mới')], items: { taxa: [], gear: [{ category: 'co2' }] } }).d, { playlists: ['PL1'], redo: true })
+    return (await read(root, 'content/guides/youtube-a1/entity.json')).video.gear
+  }
+  expect(await redo(false, [])).toEqual([{ category: 'co2' }])
+  expect(await redo(true, [])).toEqual([])
+  expect(await redo(true, [{ category: 'khac' }])).toEqual([{ category: 'khac' }])
+})
+
+// A redo's score is its own draft's. On a body fixed by hand that draft is thrown away, and its 0.60 would have taken the
+// top-off guide out of search, its last second read being 0.55 (the chief of staff, 18 Dec 2026).
+test('redo leaves a body fixed by hand its score, its place in search and its hold; any other guide takes its new one', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'yt-'))
+  await videoGuides(deps(root).d, { playlists: ['PL1'] })
+  const file = join(root, 'content/guides/youtube-a1/vi.json')
+  const quality = { score: 0.75, indexable: true, bySource: { youtube: 0.75 } }, faq = [{ q: 'Cũ?', a: 'Cũ.' }]
+  const redo = async (bodyFixed: boolean, scores: number[], was: object) => {
+    await writeFile(file, JSON.stringify({ ...(await read(root, 'content/guides/youtube-a1/vi.json')), quality: was, bodyFixed, faq }))
+    await recheck(root, 'a1', 0.55, ['Leaves out a step'], undefined, [0.55, 0.55, 0.6])
+    await videoGuides(later(root, { videos: { a1: {} }, scores }).d, { playlists: ['PL1'], redo: true })
+    return (await read(root, 'content/guides/youtube-a1/vi.json')).quality
+  }
+  expect(await redo(true, [0.6, 0.6], quality)).toEqual(quality)
+  // The questions of a draft that didn't pass stay off it too.
+  expect((await read(root, 'content/guides/youtube-a1/vi.json')).faq).toEqual(faq)
+  expect(await redo(true, [0.9], { ...quality, chat: false })).toEqual({ ...quality, chat: false })
+  expect(await redo(false, [0.6, 0.6], quality)).toEqual({ score: 0.6, indexable: false, bySource: { youtube: 0.6 } })
+})
+
 // Two guides from one channel had one title (the owner's "Duplicated", 2026-11-11); the titles picked by hand stay.
 test('redo keeps a title picked by hand', async () => {
   const root = await mkdtemp(join(tmpdir(), 'yt-'))

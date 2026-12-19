@@ -48,11 +48,11 @@ const data = albumJson({ name, ai: t('Ảnh do AI tạo'), altered: t('Ảnh đ�
   </ul>
   {column && measure && <button type="button" class="all" data-all data-fits={!all ? '' : undefined} aria-haspopup="dialog">{see}</button>}
   </>}
-  {/* A thumb or "Xem tất cả" tapped before the album's script has run (a slow phone): its photo's address, #aN, which
-      that script opens once it runs, in place of the bare photo; a second tap takes the first one's entry, so one Back
-      still closes it. What was tapped is marked with its address (data-tapped), for focus to go back to, until the
-      address moves on (Back). Once the script runs (data-ready), its own handler takes the taps. */}
-  <script is:inline>document.currentScript.parentElement.addEventListener('click',function(e){var a=e.target.closest('a[data-i],[data-all]');if(!a||this.hasAttribute('data-ready')||a.tagName=='A'&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return;e.preventDefault();var h='#a'+(+(a.dataset.i||0)+1),o=this.querySelector('[data-tapped]');if(o)o.removeAttribute('data-tapped');a.setAttribute('data-tapped',h);if(/^#a\d+$/.test(location.hash))location.replace(h);else location.hash=h});addEventListener('hashchange',function(){var t=document.querySelector('[data-album] [data-tapped]');if(t&&t.getAttribute('data-tapped')!=location.hash)t.removeAttribute('data-tapped')})</script>
+  {/* A thumb, "Xem tất cả" or the page's big photo tapped before the album's script has run (a slow phone): its photo's
+      address, #aN, which that script opens once it runs, in place of the bare photo. A second tap takes the first one's
+      entry, so one Back still closes it. What was tapped is marked with its address (data-tapped), for focus to go back
+      to, until the address moves on (Back). Once the script runs (data-ready), its own handler takes the taps. */}
+  <script is:inline>(function(s){document.addEventListener('click',function(e){var a=e.target.closest('a[data-i],.plate[data-i],[data-all]');if(!a||s.hasAttribute('data-ready')||a.tagName=='A'&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return;e.preventDefault();var h='#a'+(+(a.dataset.i||0)+1),o=document.querySelector('[data-tapped]');if(o)o.removeAttribute('data-tapped');a.setAttribute('data-tapped',h);if(/^#a\d+$/.test(location.hash))location.replace(h);else location.hash=h})})(document.currentScript.parentElement);addEventListener('hashchange',function(){var t=document.querySelector('[data-tapped]');if(t&&t.getAttribute('data-tapped')!=location.hash)t.removeAttribute('data-tapped')})</script>
   <script type="application/json" set:html={data}></script>
   <script>
     import '../scripts/album'

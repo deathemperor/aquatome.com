@@ -1,12 +1,13 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { PUBLIC_MIN_READERS, type ReaderRow } from './readers-wanted'
+import type { Waiting } from './twin-pages'
 
 type Photo = { url: string; thumb?: string }
 export type AuditRow = { page: string; name: string; photos: number; missingThumbs: number }
 
 /** Every species, plant and guide by picture count: none, photos without a card thumb, or one photo (nothing inside the text). */
-export async function auditPictures(contentRoot: string, wantedFile?: string, readersFile?: string): Promise<{ rows: AuditRow[]; markdown: string }> {
+export async function auditPictures(contentRoot: string, wantedFile?: string, readersFile?: string, people?: { pairs: [string, string][]; waiting: Record<string, Waiting> }): Promise<{ rows: AuditRow[]; markdown: string }> {
   const rows: AuditRow[] = []
   for (const kind of ['species', 'plants', 'guides']) {
     for (const id of (await readdir(join(contentRoot, kind)).catch(() => [] as string[])).sort()) {
@@ -26,8 +27,28 @@ borrow one from a species or plant they mention on the site.
 ${list('No photo', rows.filter(r => !r.photos))}
 ${list('Photos without a card thumbnail', rows.filter(r => r.missingThumbs))}
 ${list('Only one photo (no pictures inside the text)', rows.filter(r => r.photos === 1))}
-${list('Same Vietnamese name as another page (rename one, set nameFixed)', sameName(rows))}${await readersSection(readersFile)}${await wantedSection(wantedFile)}`
+${list('Same Vietnamese name as another page (rename one, set nameFixed)', sameName(rows))}${people ? peopleSection(people) : ''}${await readersSection(readersFile)}${await wantedSection(wantedFile)}`
   return { rows, markdown }
+}
+
+/** Two pages likely about one fish, and the new pages that wait for a person (twin-pages.ts). */
+function peopleSection({ pairs, waiting }: { pairs: [string, string][]; waiting: Record<string, Waiting> }): string {
+  const all = Object.entries(waiting)
+  const second = all.filter(([, w]) => w.twin).map(([from, w]) => `- ${w.name} — likely the fish on species/${w.twin}: ${from === w.name ? 'asked for from research' : from}`)
+  const unnamed = all.filter(([, w]) => !w.twin).map(([, w]) => `- ${w.name}: \`pnpm engine species "${w.name}" --vi-name "Cá …" --redo\``)
+  return `
+## One fish, two pages? (${pairs.length})
+
+${pairs.map(([a, b]) => `- species/${a} and species/${b}`).join('\n') || '- none'}
+
+## No second page opened: its fish likely has one (${second.length})
+
+${second.join('\n') || '- none'}
+
+## New pages that wait for a Vietnamese name (${unnamed.length})
+
+${unnamed.join('\n') || '- none'}
+`
 }
 
 /** Species or plants sharing a Vietnamese name: readers can't tell them apart in lists and search. */

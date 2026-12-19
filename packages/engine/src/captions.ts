@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { CaptionsSchema } from '@aq/schema'
-import { isVietnamese } from '@aq/schema/text'
+import { albumWords, isVietnamese } from '@aq/schema/text'
 import { LlmError, type Llm } from './claude'
 import { TARGETS, type TargetLang } from './localize'
 
@@ -11,7 +11,7 @@ const SCHEMA = { type: 'object', required: ['captions'], properties: { captions:
 const BATCH = 40
 const THAI = /[฀-๿]/
 
-type Photos = { photos?: { caption?: string }[] }
+type Photos = { photos?: { caption?: string; source?: string }[] }
 /** The kinds whose pages' photos carry a Vietnamese caption, besides the galleries. */
 export const CAPTIONED = ['species', 'breeds', 'plants', 'guides'] as const
 
@@ -34,7 +34,8 @@ export async function localizeCaptions(root: string, llm: Llm, lang: TargetLang,
     if (!t) continue
     const e = await read<Photos & { scientificName?: string }>(join(root, 'content', kind, id, 'entity.json'))
     const g = await read<Photos>(join(root, 'content/gallery', `${id}.json`))
-    const todo = [...new Set([...(e?.photos ?? []), ...(g?.photos ?? [])].map(p => p.caption ?? '').filter(c => c && isVietnamese(c) && !(c in done)))]
+    const own = (e?.photos ?? []).flatMap(p => (p.caption && isVietnamese(p.caption) ? [p.caption] : []))
+    const todo = [...new Set([...own, ...(g?.photos ?? []).flatMap(p => albumWords(p) ?? [])])].filter(c => !(c in done))
     if (todo.length) pages.push({ id, subject: `"${t.name}"${e?.scientificName ? ` (${e.scientificName})` : ''}`, todo })
   }
   const report = { done: [] as string[], failed: [] as string[], stopped: '', left: 0 }
