@@ -184,6 +184,13 @@
       "html": "<ul><li>Temperature: 22–28°C</li><li>pH: 4.0–6.0</li><li>Hardness: 1–5 dGH</li></ul>"
     },
     {
+      "key": "equipment",
+      "source": "bwaquatics",
+      "sourceUrl": "https://bwaquatics.com/products/wild-betta-persephone",
+      "html": "<p>Provide minimal flow, dense vegetation, floating plants, and abundant leaf litter (such as Indian almond or oak leaves) to replicate the dimly lit peat-swamp habitat. Subdued lighting is strongly recommended.</p>",
+      "was": true
+    },
+    {
       "key": "diet",
       "source": "bwaquatics",
       "sourceUrl": "https://bwaquatics.com/products/wild-betta-persephone",

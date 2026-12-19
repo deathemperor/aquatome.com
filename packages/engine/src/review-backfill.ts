@@ -165,7 +165,7 @@ export async function reviewBackfill(d: BackfillDeps, o: { kinds?: readonly Back
             // (recheck-score.ts sourcePairs), or every translatable one. Chosen otherwise, a passing check hashed text the
             // score's update didn't, and never reached the page (Astra's read).
             const pairs = kind === 'translation' ? sourcePairs(e?.sections ?? [], t?.sections ?? {}, j.page.part ?? '') : []
-            const parts = kind === 'translation' ? pairs : (e?.sections ?? []).filter(s => s.html.trim() && translatable(s.source)).map(s => ({ id: `${s.key}:${s.source}`, en: s.html }))
+            const parts = kind === 'translation' ? pairs : (e?.sections ?? []).filter(s => s.html.trim() && translatable(s.source) && (!s.was || t?.sections[`${s.key}:${s.source}`]?.trim())).map(s => ({ id: `${s.key}:${s.source}`, en: s.html }))
             if (!parts.length || !t) { report.failed.push(`${reviewKey(j.page)}: no text to check`); return }
             if (kind === 'translation') textHash = sourceTextHash(pairs)
             r = kind === 'translation'

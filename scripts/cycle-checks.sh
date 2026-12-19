@@ -650,6 +650,8 @@ publish_kept() {
       # Kept work held back by its records goes on to the next run, never silently: the run reports it when it ends, as
       # a failed run is reported (FAULT, engine-cycle.sh finish; the chief of staff, 13 Nov).
       [ -z "${MIGRATE_FAILED:-}" ] || FAULT="${FAULT:+$FAULT; }$branch isn't published: its photo records couldn't be migrated, and it stays kept"
+      # So does work whose sweep didn't finish: kept, never held, as held work is dropped after HELD_DAYS.
+      [ "$KEPT_WHY" != "$SWEEP_UNFINISHED" ] || FAULT="${FAULT:+$FAULT; }$branch isn't published: $SWEEP_UNFINISHED, and it stays kept"
     fi
     net git fetch -q origin || true
     reset_recovery_checkout "$1" origin/main || return 1
@@ -1187,7 +1189,7 @@ reconcile_video_recheck() {
     # Fresh reconciliation already compared the merged inputs. Only reconsider what the sweep changed.
     hold_base=$video_publish_head hold_mode=sweep
     if [ "$mode" = recovery ]; then hold_base=$upstream hold_mode=recovery; fi
-    if [ -n "$sweep" ] && ! sweep_merged strict; then exit 1; fi
+    if [ -n "$sweep" ] && ! AQ_PHOTO_PRE_REBASE="$batch" sweep_merged strict; then exit 1; fi
     if [ -n "$calendar" ] && ! curate_merged_calendar strict; then exit 1; fi
     if [ "$mode" = recovery ] || [ -n "$sweep" ]; then
       main_holds "$batch" "$hold_base" "$hold_mode" || { [ "$?" = 1 ] || exit 1; }
@@ -1217,6 +1219,7 @@ reconcile_video_recheck() {
 # when its tests failed for real; KEPT_WHY says why it isn't published; BRANCH, the branch's name now (a check that
 # passed ends its row, ended_row). `push_kept [<branch>]`: in the cloud, GitHub's branch of that exact name is deleted in
 # the same push as main's, both or neither, so work published is never published again from a branch left behind.
+SWEEP_UNFINISHED="the sweep did not finish and commit"
 push_kept() {
   local check=1 clash main head swept run video_recheck= batch pulled refreshed calendar='' outgoing checked_tree= verification_failed commit publish rejected_commit=
   local video_publish_head=''
@@ -1302,7 +1305,7 @@ push_kept() {
       # would pass a tree whose photo records weren't migrated, which push() never publishes (Grok's read).
       if [ "$refreshed" != "$main" ] && [ -z "$check" ]; then
         head=$(git rev-parse HEAD)
-        sweep_merged || { KEPT_WHY="the sweep did not finish and commit"; return 1; }
+        AQ_PHOTO_PRE_REBASE="$run" sweep_merged || { KEPT_WHY=$SWEEP_UNFINISHED; return 1; }
         swept=1
         swept_clean "$head" "$main" "$refreshed" || check=1
       fi
@@ -1312,7 +1315,7 @@ push_kept() {
       check=1
     fi
     if [ -n "$check" ] && [ -z "$swept" ]; then
-      sweep_merged || { KEPT_WHY="the sweep did not finish and commit"; return 1; }
+      AQ_PHOTO_PRE_REBASE="$run" sweep_merged || { KEPT_WHY=$SWEEP_UNFINISHED; return 1; }
     fi
     if [ -z "$video_recheck" ]; then
       main_holds "$run" "$refreshed" recovery || { [ "$?" = 1 ] || {
@@ -1516,16 +1519,17 @@ verify_cycle_checks() {
 # older code turned main red. So they're rewritten here first, with no model and no decision changed, before the sweep and
 # the tests see them. A migration that fails publishes nothing, and the work is kept for the next run, which migrates and
 # tests it again, never held for it (MIGRATE_FAILED; the Image Lead and the chief of staff, 13 Nov).
+# A sweep that stops halfway publishes nothing either, whoever calls it: it may have taken a photo off one page and not yet
+# put a cleared one back on another. Its callers keep the run's commit from before the sweep. One after a rebase is told
+# that commit too (AQ_PHOTO_PRE_REBASE, last-photo.ts), to tell a photo this run put back from one main took off since.
 sweep_merged() {
   if [ -n "${1:-}" ] && ! prepare_video_recheck; then return 1; fi
   MIGRATE_FAILED=
   pnpm engine photo-privacy --write || { MIGRATE_FAILED=1; log "photo records: the migration failed, so nothing is published"; }
   if ! pnpm engine sweep; then
-    log "sweep: failed"
-    if [ -n "${1:-}" ]; then
-      archive_video_recheck_inputs || log "could not save all files the sweep created"
-      return 1
-    fi
+    log "sweep: failed, so nothing is published"
+    [ -z "${1:-}" ] || archive_video_recheck_inputs || log "could not save all files the sweep created"
+    return 1
   fi
   git add content sources engine-state docs/review || return 1
   git diff --cached --quiet || commit_reconciled_changes "content: sweep on main as it is now"
@@ -1540,7 +1544,7 @@ swept_pull() {
   [ "$(git rev-parse '@{u}' 2>/dev/null)" = "$1" ] && return 0
   local head status=0
   head=$(git rev-parse HEAD) || return 2
-  sweep_merged || return 2
+  AQ_PHOTO_PRE_REBASE="${2:-}" sweep_merged || return 2
   if [ -n "${2:-}" ]; then
     main_holds "$2" "$head" sweep || status=$?
     [ "$status" = 0 ] || return "$status"
@@ -1628,9 +1632,12 @@ curate_merged_calendar() {
 # this main, wouldn't see it (a reader of #1505, 16 Nov 2026). The sweep and the checks come after it (engine-cycle.sh).
 # False when main's holds couldn't be compared: the caller keeps the run's commit it started from and publishes nothing.
 # Going on, a pull it failed to undo would leave push() nothing to compare (a reader of #1703).
+# PRE_SWEEP_HEAD: the commit that pull rebased, for the sweep after it; empty when the clash left the work where it was.
 catch_up() {
   local run; run=$(git rev-parse HEAD)
+  PRE_SWEEP_HEAD=$run
   if net git pull -q --rebase; then main_holds "$run" || [ $? = 1 ] || return 1; return 0; fi
+  PRE_SWEEP_HEAD=
   git rebase --abort 2>/dev/null || true
   log "main changed this cycle's files meanwhile: checking as it started, push() settles the clash"
 }

@@ -190,7 +190,8 @@
       "key": "aquariumSize",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/neoceratodus-forsteri",
-      "html": "<p>Standard length: 170 cm SL. Aquarium base: 180 × 90 cm. Volume: ~1944 litres.</p><p>A fairly sedentary species that can be kept in a tank measuring 180 × 90 × 120 cm (~1944 litres). Bear in mind that this may need to be upgraded if the fish reaches anything like its maximum size.</p>"
+      "html": "<p>Standard length: 170 cm SL. Aquarium base: 180 × 90 cm. Volume: ~1944 litres.</p><p>A fairly sedentary species. One source gives a tank measuring 180 × 90 × 120 cm (~1944 litres), but an adult reaches 170 cm. Bear in mind that this may need to be upgraded if the fish reaches anything like its maximum size.</p>",
+      "fixed": true
     },
     {
       "key": "maintenance",

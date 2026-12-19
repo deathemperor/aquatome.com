@@ -72,6 +72,8 @@ const HOURS = [0, 3, 6, 9, 12, 15, 18, 21, 24]
             <button id="ch-connect" type="button" class="primary">{t('Kết nối đèn')}</button>
           </div>
         </div>
+        {/* The card for this browser from the first paint, as light-page.ts shows it: a swap after it moved the tank below. */}
+        <script is:inline>if (!navigator.bluetooth) { document.getElementById('ch-unsupported').hidden = false; document.getElementById('ch-idle').hidden = true }</script>
         <div id="ch-busy" class="state" hidden>
           <p class="title" id="ch-busy-text">{t('Đang kết nối…')}</p>
           <div class="bar" aria-hidden="true"><span></span></div>
@@ -267,6 +269,7 @@ const HOURS = [0, 3, 6, 9, 12, 15, 18, 21, 24]
   .app :global(.scene .p-stem), .app :global(.scene .p-red) { fill: none; stroke-width: 5; stroke-linecap: round; }
   .app :global(.scene .off-note) { fill: rgb(255 255 255 / .6); font: 500 13px var(--f-body); }
   .tank figcaption { margin-top: var(--space-2); font-size: 0.95rem; }
+  #ch-now { display: block; min-height: 1lh; } /* its line is kept until the script writes it, so the sentence after it stays put */
   .app :global(.scene *) { transition: fill .25s ease-out, stroke .25s ease-out, stop-color .25s ease-out, opacity .25s ease-out; }
 
   /* Presets: what the tank is like → a schedule. */

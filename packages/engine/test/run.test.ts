@@ -1,9 +1,10 @@
 import { denied } from './piece-admission'
 import { readFileSync } from 'node:fs'
-import { copyFile, mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
+import * as creditReads from '../src/credit-reads'
 import sharp from 'sharp'
 import { ArchiveRefused } from '../src/archive'
 import { LockBusy } from '../src/mac-lock'
@@ -128,20 +129,31 @@ test('second identical run makes no llm calls and changes no file', async () => 
   expect(await tree(root)).toEqual(before)
 })
 
-test("a re-read whose page no longer shows our photos never leaves the page with none: the old ones stay, held for a person's second look", async () => {
+test.each([false, true])("a re-read keeps the old visible photos for review when its source drops them (waiting sibling: %s)", async waiting => {
   // 14 Nov 2026: a pages rewrite took Betta rutilans' only photo when the shop's page no longer gave it, and Commons had none.
   const root = await fresh()
   await runEngine(deps(root, { urls: ['paracheirodon-axelrodi'] }).d, { sources: ['seriouslyfish'] })
   const file = join(root, 'content/species/paracheirodon-axelrodi/entity.json')
-  const before = JSON.parse(await readFile(file, 'utf8')).photos as { url: string }[]
+  const page = JSON.parse(await readFile(file, 'utf8'))
+  const before = page.photos as { url: string }[]
   expect(before.length).toBeGreaterThan(0)
+  const sibling = { url: 'https://media.test/awaiting-judgment.webp', width: 800, height: 600, licence: 'CC BY 4.0' }
+  if (waiting) {
+    page.photos.push(sibling)
+    await writeFile(file, JSON.stringify(page))
+    const all = page.photos as { url: string }[]
+    await writeFile(join(root, 'engine-state/_dead-screen.json'), JSON.stringify(Object.fromEntries(before.filter(p => p !== sibling).map(p => [p.url, { dead: false }]))))
+    await writeFile(join(root, 'engine-state/_photo-faces.json'), JSON.stringify(Object.fromEntries(all.map(p => [p.url, 0]))))
+    await writeFile(join(root, 'engine-state/_photo-watermarks.json'), JSON.stringify(Object.fromEntries(all.map(p => [p.url, { watermark: false, ocr: [] }]))))
+    before.pop()
+  }
   const { d } = deps(root, { urls: ['paracheirodon-axelrodi'] })
   const html = fx('pages/seriouslyfish-cardinal.html').replace(/<img\b[^>]*>/gi, '')
   d.fetcher.get = async (u: string) => ({ status: 200, html, finalUrl: u })
   const http = d.http
   d.http = async (u: string) => { if (u.includes('gbif')) return http(u); throw new Error('HTTP 500') }
   await runEngine(d, { sources: ['seriouslyfish'], only: /axelrodi/, force: true })
-  expect((JSON.parse(await readFile(file, 'utf8')).photos as { url: string }[]).map(p => p.url)).toEqual(before.map(p => p.url))
+  expect((JSON.parse(await readFile(file, 'utf8')).photos as { url: string }[]).map(p => p.url)).toEqual([...before.map(p => p.url), ...(waiting ? [sibling.url] : [])])
   const held = JSON.parse(await readFile(join(root, 'engine-state/_photo-second-look.json'), 'utf8'))
   expect(Object.keys(held).sort()).toEqual(before.map(p => p.url).sort())
   for (const u of before.map(p => p.url)) expect(held[u]).toMatchObject({ step: 'the pages rewrite', pages: ['species/paracheirodon-axelrodi'] })
@@ -270,6 +282,46 @@ test('a name newer than GBIF is found under a synonym the page gives', async () 
   expect(JSON.parse(await readFile(join(root, 'content/species/paracheirodon-axelrodi/entity.json'), 'utf8')).scientificName).toBe('Paracheirodon axelrodi')
 })
 
+// 18 Dec 2026: ScotCat's Tachysurus trilineatus and Glaser's Pseudobagrus trilineatus, one catfish on two pages.
+test('a new page whose source gives the fish of a page on file as its synonym opens no second page: it waits on the list, and the page on file stays as it was', async () => {
+  const root = await fresh()
+  const old = join(root, 'content/species/hyphessobrycon-axelrodus/entity.json')
+  await mkdir(join(old, '..'), { recursive: true })
+  await writeFile(old, '{"scientificName":"Hyphessobrycon axelrodus","family":"Characidae","sections":[]}')
+  const { d, calls } = deps(root, { urls: ['paracheirodon-axelrodi'], page: { ...species, synonyms: ['Hyphessobrycon axelrodus'] } })
+  const r = await runEngine(d, { sources: ['seriouslyfish'] })
+  expect(r.perSource.seriouslyfish).toMatchObject({ processed: 0, skipped: 1, errors: 0 })
+  expect(r.changed).toEqual([])
+  expect(calls.images + calls.commons).toBe(0)
+  expect(await readdir(join(root, 'content/species'))).toEqual(['hyphessobrycon-axelrodus'])
+  expect(await readFile(old, 'utf8')).toBe('{"scientificName":"Hyphessobrycon axelrodus","family":"Characidae","sections":[]}')
+  const list = async () => JSON.parse(await readFile(join(root, 'engine-state/_waiting-pages.json'), 'utf8'))
+  expect(await list()).toEqual({ [`${SF}paracheirodon-axelrodi`]: { name: 'Paracheirodon axelrodi', twin: 'hyphessobrycon-axelrodus', at: '2026-10-28' } })
+  // Settled (here, the old page is gone) and read again: while the read fails before the page is written, it stays on the
+  // list; then its page opens and it leaves.
+  await rm(join(root, 'content/species/hyphessobrycon-axelrodus'), { recursive: true })
+  const waits = await list()
+  const bytes = async () => { throw new WikimediaRefused('2026-10-28T12:00:00.000Z') }, resting = async (u: string) => { if (!u.includes('gbif')) throw new WikimediaRefused('2026-10-28T12:00:00.000Z'); return d.http(u) }
+  await runEngine({ ...d, fetcher: { ...d.fetcher, bytes }, http: resting }, { sources: ['seriouslyfish'], only: /paracheirodon-axelrodi/, force: true })
+  expect(await readdir(join(root, 'content/species'))).toEqual([])
+  expect(await list()).toEqual(waits)
+  // The same when its fish has a page by now: its own read isn't on it yet.
+  const page = join(root, 'content/species/paracheirodon-axelrodi')
+  await mkdir(page, { recursive: true })
+  await writeFile(join(page, 'entity.json'), JSON.stringify({ id: 'paracheirodon-axelrodi', scientificName: 'Paracheirodon axelrodi', group: 'tetra', sections: [], photos: [], videos: [], productSlots: [], dataCard: {}, places: [] }))
+  await runEngine({ ...d, fetcher: { ...d.fetcher, bytes }, http: resting }, { sources: ['seriouslyfish'], only: /paracheirodon-axelrodi/, force: true })
+  expect(await list()).toEqual(waits)
+  await rm(page, { recursive: true })
+  await runEngine(d, { sources: ['seriouslyfish'], only: /paracheirodon-axelrodi/, force: true })
+  expect(await readdir(join(root, 'content/species'))).toEqual(['paracheirodon-axelrodi'])
+  expect(await list()).toEqual({})
+  // A read that finishes with nothing for a fish's page settles it too: here the page is about one variety.
+  await writeFile(join(root, 'engine-state/_waiting-pages.json'), JSON.stringify(waits))
+  const variety = deps(root, { urls: ['paracheirodon-axelrodi'], page: { ...species, variety: 'Gold' } }).d
+  expect((await runEngine(variety, { sources: ['seriouslyfish'], only: /paracheirodon-axelrodi/, force: true })).changed).toEqual([])
+  expect(await list()).toEqual({})
+})
+
 test('limit is respected per source', async () => {
   const root = await fresh()
   const r = await runEngine(deps(root).d, { sources: ['seriouslyfish'], limit: 1 })
@@ -390,6 +442,25 @@ test("a page on the line-read list is read once though it isn't due: our photos 
   expect(JSON.parse(await readFile(join(root, 'engine-state/_credit-lines.json'), 'utf8'))).toEqual({})
   // Off the list, the page waits for its own turn again.
   expect((await runEngine(deps(root, { urls: ['paracheirodon-axelrodi'] }).d, { sources: ['seriouslyfish'] })).perSource.seriouslyfish?.fetched).toBe(0)
+})
+
+test('a page rewritten in the same run keeps the photo just released by its credit read', async () => {
+  const root = await fresh()
+  const slug = 'paracheirodon-axelrodi'
+  const url = `${SF}${slug}`
+  const file = join(root, 'content/species', slug, 'entity.json')
+  await runEngine(deps(root, { urls: [slug] }).d, { sources: ['seriouslyfish'] })
+  const page = JSON.parse(await readFile(file, 'utf8'))
+  const photo = page.photos[0]
+  await writeFile(file, JSON.stringify({ ...page, photos: [photo] }))
+  await creditReads.holdForCreditRead(root, [photo.url], 'reviewer', '2026-10-25', 'credit not yet read')
+  const credits = vi.spyOn(creditReads, 'pageCredits').mockReturnValue({ [photo.url]: { page: url, kind: 'own', at: '2026-10-28' } })
+  try {
+    const result = await runEngine(deps(root, { urls: [slug] }).d, { sources: ['seriouslyfish'], force: true, only: /paracheirodon-axelrodi/ })
+    expect(result.perSource.seriouslyfish?.processed).toBe(1)
+  } finally { credits.mockRestore() }
+  expect(JSON.parse(await readFile(file, 'utf8')).photos).toContainEqual(photo)
+  expect(JSON.parse(await readFile(join(root, creditReads.CREDIT_HOLDS), 'utf8'))).toEqual({})
 })
 
 test('a page the list leaves to its own turn is not read early', async () => {
@@ -650,6 +721,21 @@ test('a page from a shop listing alone is recorded out of search (thin); an in-d
   expect((await vi()).quality).toEqual({ score: 0.9, indexable: true, bySource: { bwaquatics: 0.9, seriouslyfish: 0.9 } })
 })
 
+test('a newer read with no text left for the fish never takes a page\'s last text', async () => {
+  const root = await fresh()
+  const GLASER = 'https://www.aquariumglaser.de/en/fisharchive/'
+  const shop = (page: object) => { const x = deps(root, { page }); x.d.fetcher.text = async () => `<urlset><url><loc>${GLASER}paracheirodon-axelrodi</loc></url></urlset>`; return x.d }
+  await runEngine(shop(species), { sources: ['glaser'] })
+  const read = async (f: string) => JSON.parse(await readFile(join(root, `content/species/paracheirodon-axelrodi/${f}.json`), 'utf8'))
+  expect((await read('entity')).sections).toHaveLength(1)
+  const vi = await read('vi')
+  const stock = { ...species, sections: [{ key: 'notes', en: '<p>For our customers: code 364006 on our stocklist.</p>', vi: '<p>Dành cho khách hàng: mã 364006.</p>' }] }
+  const r = await runEngine(shop(stock), { sources: ['glaser'], force: true, only: /axelrodi/ })
+  expect((await read('entity')).sections.map((s: { html: string }) => s.html)).toEqual(['<p>Blackwater.</p>'])
+  expect(await read('vi')).toEqual(vi)
+  expect(r.shopText.join(' ')).toContain('the page keeps what it had')
+})
+
 test('a page about one variety stays off the species page, now and on every later run', async () => {
   // BW Aquatics' Copper Alien product page gave the betta's page the hybrid's facts (design critique 2026-11-06).
   const root = await fresh()
@@ -666,6 +752,51 @@ test('a page about one variety stays off the species page, now and on every late
   await runEngine(again.d, { sources: ['bwaquatics'], force: true, only: /albino/ })
   expect(again.calls.process).toBe(1)
   await expect(readFile(join(root, 'content/species/paracheirodon-axelrodi/entity.json'), 'utf8')).rejects.toThrow()
+})
+
+test("a source's page about a look-alike never replaces its own page about the fish, and gives way to it", async () => {
+  // Seriously Fish's "Schistura cf. balteata" took the place of its page on S. balteata, name, figures and all (9 Nov 2026).
+  const SF = 'https://www.seriouslyfish.com/species/', own = 'paracheirodon-axelrodi', alike = 'paracheirodon-cf-axelrodi'
+  const long = { ...species, sections: ['habitat', 'diet', 'behaviour'].map(key => ({ key, en: '<p>Another fish.</p>', vi: '<p>Cá khác.</p>' })) }
+  const read = async (root: string, slug: string, page: object) => {
+    const { d } = deps(root, { urls: [slug], page })
+    const get = d.fetcher.get
+    d.fetcher.get = async url => { const r = await get(url); return { ...r, html: r.html.replace(/<title>[^<]*/, `<title>${slug === own ? 'Paracheirodon axelrodi' : 'Paracheirodon cf. axelrodi'} (Cardinal Tetra) · Seriously Fish`) } }
+    return runEngine(d, { sources: ['seriouslyfish'] })
+  }
+  const from = async (root: string) => {
+    const e = JSON.parse(await readFile(join(root, 'content/species/paracheirodon-axelrodi/entity.json'), 'utf8')) as { sections: { sourceUrl: string }[] }
+    return [...new Set(e.sections.map(s => s.sourceUrl))]
+  }
+  // The fish's own page first, however short: the look-alike's, longer, is read and left out.
+  const one = await fresh()
+  await read(one, own, species)
+  const r = await read(one, alike, { ...long, viName: 'Cá khác' })
+  expect(r.perSource.seriouslyfish).toMatchObject({ processed: 1, errors: 0 })
+  expect(await from(one)).toEqual([SF + own])
+  expect(JSON.parse(await readFile(join(one, 'content/species/paracheirodon-axelrodi/vi.json'), 'utf8')).name).not.toBe('Cá khác')
+  // The look-alike's first: it is all the source gives, until the fish's own page comes, however short.
+  const two = await fresh()
+  await read(two, alike, long)
+  expect(await from(two)).toEqual([SF + alike])
+  // Read with no text in it, the fish's own page takes nothing off.
+  await read(two, own, { ...species, sections: [] })
+  expect(await from(two)).toEqual([SF + alike])
+  const three = await fresh()
+  await read(three, alike, long)
+  await read(three, own, species)
+  expect(await from(three)).toEqual([SF + own])
+})
+
+test("old parts kept for a language don't keep a newer read of the source out, however many they are", async () => {
+  const root = await fresh(), file = join(root, 'content/species/paracheirodon-axelrodi/entity.json')
+  const long = { ...species, sections: ['habitat', 'diet', 'behaviour'].map(key => ({ key, en: '<p>The old page.</p>', vi: '<p>Trang cũ.</p>' })) }
+  await runEngine(deps(root, { urls: ['paracheirodon-axelrodi-old'], page: long }).d, { sources: ['seriouslyfish'] })
+  const e = JSON.parse(await readFile(file, 'utf8'))
+  await writeFile(file, JSON.stringify({ ...e, sections: e.sections.map((s: object) => ({ ...s, was: true })) }))
+  await runEngine(deps(root, { urls: ['paracheirodon-axelrodi'] }).d, { sources: ['seriouslyfish'] })
+  const now = JSON.parse(await readFile(file, 'utf8')).sections.filter((s: { was?: true }) => !s.was)
+  expect(now.map((s: { sourceUrl: string }) => s.sourceUrl)).toContain('https://www.seriouslyfish.com/species/paracheirodon-axelrodi')
 })
 
 test('a usage limit during the style pass stops the run; nothing publishes unpolished', async () => {

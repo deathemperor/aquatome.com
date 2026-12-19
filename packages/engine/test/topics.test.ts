@@ -89,6 +89,25 @@ test('a rewrite from the kept research keeps a body fixed by hand', async () => 
   await writeFile(file, JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), body: '<p>người sửa</p>', bodyFixed: true }))
   await makeTopic(root, { research: async () => { throw new Error('not asked') }, llm }, topic, { reuse: true })
   expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ body: '<p>người sửa</p>', bodyFixed: true })
+  // The new draft is thrown away, so its summary and its score are no part of the guide, nor is a recheck's lower score.
+  await writeFile(file, JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), summary: ['Người sửa.'], faq: [{ q: 'Cũ?', a: 'Cũ.' }] }))
+  const worse: Llm = async ({ prompt }) => (prompt.startsWith('Below are FACTS') ? { score: 0.4, notes: [] } : { name: 'Cá bị lồi mắt', summary: ['Tự đấu dây.'], body: '<p>viết lại</p>', faq: [{ q: 'Mới?', a: 'Tự đấu dây.' }] }) as never
+  await makeTopic(root, { research: async () => { throw new Error('not asked') }, llm: worse }, topic, { reuse: true })
+  expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ summary: ['Người sửa.'], faq: [{ q: 'Cũ?', a: 'Cũ.' }], quality: { score: 0.92, indexable: true } })
+  await recheckTopic(root, worse, 'aquatome-ca-bi-loi-mat-popeye', 'vi')
+  expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ quality: { score: 0.92, indexable: true } })
+})
+
+test('a rewrite from the kept research keeps an FAQ fixed by hand, and its mark', async () => {
+  const root = await site()
+  const llm: Llm = async ({ prompt }) => (prompt.startsWith('Below are FACTS') ? { score: 0.92, notes: [] } : { name: 'Cá bị lồi mắt', summary: ['Mắt cá lồi ra.'], body: '<p>viết lại</p>', faq: [{ q: 'Hỏi?', a: 'Máy trả lời.' }] }) as never
+  const topic = { topic: 'Cá bị lồi mắt (popeye)', kind: 'disease' } as const
+  await makeTopic(root, { research: async () => facts as never, llm }, topic, { now: () => new Date('2026-10-31T00:00:00Z') })
+  const file = join(root, 'content/guides/aquatome-ca-bi-loi-mat-popeye/vi.json')
+  const faq = [{ q: 'Hỏi?', a: 'Người sửa.' }]
+  await writeFile(file, JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), faq, faqFixed: true }))
+  await makeTopic(root, { research: async () => { throw new Error('not asked') }, llm }, topic, { reuse: true })
+  expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ body: '<p>viết lại</p>', faq, faqFixed: true })
 })
 
 // The chief of staff, 14 Nov 2026: research is denied a marketplace's pages and the hosts the engine reads only at its own
@@ -323,7 +342,11 @@ test('localizeTopic: a redo keeps a body a person fixed, and its mark', async ()
   const again = JSON.parse(await readFile(file, 'utf8'))
   expect(again.body).toBe('<p>diperbaiki dengan tangan</p>')
   expect(again.bodyFixed).toBe(true)
-  expect(again.summary).toEqual(['baru'])
+  // Its summary is the body in short, and its score the body's: both stay with it.
+  await writeFile(file, JSON.stringify({ ...again, summary: ['dengan tangan'], faq: [{ q: 'Lama?', a: 'Lama.' }] }))
+  const worse: Llm = async ({ prompt }) => (prompt.startsWith('Below are FACTS') ? { score: 0.4, notes: [] } : { name: 'Mata ikan menonjol', slug: 'x', summary: ['baru'], body: '<p>tulisan baru</p>', faq: [{ q: 'Baru?', a: 'Baru.' }] }) as never
+  await localizeTopic(root, worse, r0.id, 'id', { redo: true })
+  expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ summary: ['dengan tangan'], faq: [{ q: 'Lama?', a: 'Lama.' }], quality: { score: 0.9, indexable: true } })
 })
 
 // The chief of staff, 21 Nov 2026: an FAQ a person fixed in a copy is theirs too (the live-food guide's Malay allergy

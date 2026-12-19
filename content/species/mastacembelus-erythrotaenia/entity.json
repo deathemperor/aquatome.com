@@ -307,7 +307,8 @@
       "key": "aquariumSize",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/mastacembelus-erythrotaenia",
-      "html": "<p>Standard length: 1000 mm (39 in) SL. Aquarium base: 120 × 60 cm (48 × 24 in). Volume: ~432 litres (~114 US gal).</p><p>120 × 60 × 60 cm (48 × 24 × 24 in), ~432 litres (~114 US gal). (Can be kept in a smaller tank when juvenile.)</p>"
+      "html": "<p>Standard length: 1000 mm (39 in) SL. Aquarium base: 120 × 60 cm (48 × 24 in). Volume: ~432 litres (~114 US gal).</p><p>One source gives a tank of 120 × 60 × 60 cm (48 × 24 × 24 in), ~432 litres (~114 US gal), but an adult reaches 100 cm. It can be kept in a smaller tank when juvenile.</p>",
+      "fixed": true
     },
     {
       "key": "maintenance",

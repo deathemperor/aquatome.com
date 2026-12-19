@@ -154,12 +154,12 @@ test('every file in the Astro asset directory has a content hash in its name', (
   expect(files.length).toBeGreaterThan(0)
   expect(files.map(f => f.name).filter(name => !/[.-][A-Za-z0-9_-]{8}\.[a-z0-9]+$/i.test(name))).toEqual([])
 })
-test('search index is built and pages carry an accent-free search alias', () => {
+test('search index is built and a page whose name has đ carries it with d, for who types "cá dĩa" or "ca dia"', () => {
   expect(existsSync(join(DIST, 'pagefind', 'pagefind.js'))).toBe(true)
   const { dom } = page('/ca/ca-dia/')
   expect(dom.querySelector('main[data-pagefind-body]')).not.toBeNull()
   // Searched (Pagefind metadata), never shown in a result's excerpt.
-  expect(dom.querySelector('h1[data-pagefind-meta="aka[data-aka]"]')?.getAttribute('data-aka')).toContain('ca dia')
+  expect(dom.querySelector('h1[data-pagefind-meta="aka[data-aka]"]')?.getAttribute('data-aka')).toContain('Cá dĩa')
   expect(() => page('/tim-kiem/')).not.toThrow()
 })
 test('search leaves out reference lists, old names and other names lists', () => {
@@ -238,6 +238,10 @@ test('markdown for agents: every page has index.md — front matter, headings, f
   const neonMd = readFileSync(join(DIST, 'ca', 'ca-neon-vua', 'index.md'), 'utf8')
   expect(neonMd).toMatch(/^\s*-\s+\*\*Không gian:\*\* /m)
   expect(neonMd).not.toContain('![](http')
+  // Its photo row has thumbnails shown whole on their blurred ground (fish-frames.spec.ts): the photo once, with its words.
+  const laHanMd = readFileSync(join(DIST, 'ca', 'ca-la-han', 'index.md'), 'utf8')
+  expect(laHanMd).toMatch(/!\[[^\]]+\]\(https:[^)]*Breed4\.jpg\)/)
+  expect(laHanMd).not.toContain('![](http')
   expect(neonMd).not.toContain('Xem đủ bảng')
   expect(neonMd).not.toContain('Vì sao?')
   expect(neonMd).toContain('## Nguồn')

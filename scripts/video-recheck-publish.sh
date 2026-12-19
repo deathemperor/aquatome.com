@@ -3,7 +3,7 @@
 
 # Fresh work has yet to pass the gate. Save a failed sweep separately from batches recovery can publish.
 sweep_new_video_recheck() {
-  pnpm engine sweep && return 0
+  AQ_PHOTO_PRE_REBASE= pnpm engine sweep && return 0
   local branch
   branch="sweep-failed/video-recheck/$(date -u +%Y%m%dT%H%M%S)"
   log "video recheck sweep failed before the gate: nothing published"
