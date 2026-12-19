@@ -7,8 +7,7 @@
     },
     {
       "in": "body",
-      "gone": "ketahuan, jadi bersihkan impeller beserta rumahnya.",
-      "now": "ketahuan, jadi bersihkan impeller beserta rumahnya, tetapi cabut steker canister sebelum membersihkan keduanya."
+      "now": "ketahuan, jadi bersihkan impeller beserta rumahnya. Tetapi cabut steker canister sebelum membersihkan keduanya."
     },
     {
       "in": "body",
@@ -41,9 +40,17 @@
       "in": "body",
       "gone": "Bilas media filter dengan air akuarium, bukan air keran.",
       "now": "Cabut steker filter bertenaga listrik sebelum membilas medianya dengan air akuarium, bukan air keran."
+    },
+    {
+      "in": "body",
+      "now": "<p>Cabut steker filter bertenaga listrik sebelum melepaskan karbon atau Purigen pada langkah di bawah ini.</p> <p><strong>Kanamisin (KanaPlex).</strong>"
     }
   ],
   "aquatome-ca-bi-lech-bong-bong-boi-nghieng-chui-dau-noi-bung-nguyen-nhan-va-cach-xu-ly": [
+    {
+      "in": "body",
+      "now": "<p>Pada langkah ganti air 30–50% di bawah ini, cabut steker pemanas sebelum permukaan air turun sampai ke pemanas, jangan biarkan pemanas menyala saat tidak lagi terendam air.</p> <p>Urutan langkah yang dipakai para penghobi:</p>"
+    },
     {
       "in": "body",
       "now": "Atur juga ketinggian air di akuarium karantina. Cabut steker pemanas sebelum permukaan air turun sampai ke pemanas, jangan biarkan pemanas menyala saat tidak lagi terendam air."
