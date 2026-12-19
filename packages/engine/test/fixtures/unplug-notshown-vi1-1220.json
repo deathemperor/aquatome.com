@@ -9,7 +9,8 @@
   "aquariumbreeder-how-to-set-up-a-saltwater-aquarium": [
     {
       "in": "body",
-      "now": "Rút phích máy tách đạm và lọc loại chạy điện trước khi vệ sinh máy tách đạm và vật liệu lọc, hoặc thay mới khi đến hạn. Còn phải giữ bể khỏe và nước tốt bằng cách thay nước đều đặn, vệ sinh máy tách đạm và vật liệu lọc, đến hạn thì thay mới."
+      "gone": "Còn phải giữ bể khỏe và nước tốt bằng cách thay nước đều đặn, vệ sinh máy tách đạm và vật liệu lọc, đến hạn thì thay mới.",
+      "now": "Còn phải giữ bể khỏe và nước tốt bằng cách thay nước đều đặn. Rút phích máy tách đạm và lọc loại chạy điện trước khi vệ sinh máy tách đạm và vật liệu lọc, hoặc thay mới khi đến hạn. Vệ sinh máy tách đạm và vật liệu lọc, đến hạn thì thay mới."
     }
   ],
   "aquariumbreeder-most-common-shrimp-and-fish-tank-mistakes": [
@@ -101,6 +102,16 @@
     {
       "in": "body",
       "now": "Rút phích lọc thùng và lọc thác trước khi vệ sinh lọc. Trước khi cắm lại lọc thùng và lọc thác, vệ sinh lọc để bỏ xác vi sinh và chất thải đạm."
+    },
+    {
+      "in": "body",
+      "gone": "Mất điện từ một giờ trở lên thì lấy bớt vật liệu lọc ra, ngâm trong xô nước bể. Vi sinh sống trong nước tốt hơn để ngoài không khí.",
+      "now": "Mất điện từ một giờ trở lên thì rút phích lọc thùng và lọc thác trước khi lấy bớt vật liệu lọc ra. Ngâm vật liệu đó trong xô nước bể. Vi sinh sống trong nước tốt hơn để ngoài không khí."
+    },
+    {
+      "in": "faq",
+      "gone": "Mất điện từ một giờ trở lên thì ngâm bớt vật liệu lọc trong xô nước bể.",
+      "now": "Mất điện từ một giờ trở lên thì rút phích lọc thùng và lọc thác trước khi ngâm bớt vật liệu lọc trong xô nước bể."
     },
     {
       "in": "faq",
