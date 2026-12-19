@@ -2642,8 +2642,8 @@ const CONTRADICTIONS: [id: string, gone: string[], kept: string][] = [
   ['aquariumbreeder-breeding-and-life-cycle-of-amano-shrimp', ['Nên cho tảo nghỉ đèn một khoảng ngắn, ít nhất 3–5 giờ.', 'chuyện chăm sóc tép Amano. Nếu cần phần đó, bạn xem bài hướng dẫn riêng về', 'Sau đó rút nước trong tô xuống sát đáy'], 'Đang bật đèn 24 giờ mà tảo tàn thì cho tảo nghỉ đèn một khoảng ngắn, ít nhất 3–5 giờ.'],
   ['aquariumbreeder-breeding-and-life-cycle-of-crayfish', ['một cặp chân bơi dùng để thụ tinh trong.', 'Nó dùng chân bơi để giữ trứng sạch bẩn và đủ oxy.', 'Cherax destructor non có thể lột 5–7 ngày một lần, còn yabby non thường 3–4'], 'Con đực có thêm một cặp chân bơi dùng để gắn tinh vào con cái.'],
   ['aquariumbreeder-crayfish-external-anatomy', ['Vùng ngực lại có 3 đốt, chỉ nhìn thấy khi lật mặt bụng tôm lên. Mỗi đốt mang', 'Con đực dùng chúng để thụ tinh trong.'], 'Vùng ngực lại chia thành đốt, chỉ nhìn thấy khi lật mặt bụng tôm lên.'],
-  ['aquariumbreeder-diy-root-tabs-pros-and-cons', ['nhớ Osmocote có chứa đồng (khoảng 0,024%) so với phân nhét thông thường.', 'miếng vuông nhỏ, mỗi cạnh khoảng 1,3 cm.', 'Đừng nhét nhiều loại phân này trong bể tép'], 'Nên nhớ Osmocote có chứa đồng, và nhiều hơn phân nhét thông thường (xem bảng so sánh).'],
-  ['aquariumbreeder-do-crabs-crayfish-or-shrimp-feel-pain', ['Nghĩa là phản ứng phải như nhau bất kể con vật đang có những ưu tiên nào khác.', 'Suy cho cùng, có rất nhiều bằng chứng cho thấy chúng thật sự biết đau.', 'chứng từ các nghiên cứu này cho thấy khá rõ rằng giáp xác đúng là biết đau.'], 'Suy cho cùng, đã có khá nhiều bằng chứng cho thấy chúng có thể biết đau.'],
+  ['aquariumbreeder-diy-root-tabs-pros-and-cons', ['nhớ Osmocote có chứa đồng (khoảng 0,024%) so với phân nhét thông thường.', 'miếng vuông nhỏ, mỗi cạnh khoảng 1,3 cm.', 'Đừng nhét nhiều loại phân này trong bể tép', 'May là nồng độ này không đủ cao để gây hại'], 'Nên nhớ Osmocote có chứa đồng, và nhiều hơn phân nhét thông thường (xem bảng so sánh).'],
+  ['aquariumbreeder-do-crabs-crayfish-or-shrimp-feel-pain', ['Nghĩa là phản ứng phải như nhau bất kể con vật đang có những ưu tiên nào khác.', 'Suy cho cùng, có rất nhiều bằng chứng cho thấy chúng thật sự biết đau.', 'chứng từ các nghiên cứu này cho thấy khá rõ rằng giáp xác đúng là biết đau.', 'dù đói hay no thì phản ứng cũng phải giống nhau'], 'Suy cho cùng, đã có khá nhiều bằng chứng cho thấy chúng có thể biết đau.'],
   ['aquariumbreeder-fast-growing-plants-in-the-tank', ['và chỉ cần chăm rất ít. Cứ chọn lấy một hai loại rồi bắt tay vào trồng. Châm', 'pH: hơi chua đến trung tính (thường 6,0 – 8,0)', 'pH: hơi chua đến trung tính (thường 6,0 – 7,5)'], 'nhưng nhiều cây phải tỉa thường xuyên để không tràn kín bể.'],
   ['aquariumbreeder-guide-to-planted-tank-lighting', ['50) hợp với cây cần sáng vừa tới mạnh,', '(như Dwarf baby tears, Glossostigma elatinoides,'], 'Bể high-tech (PAR 30 – 50) hợp với cây cần sáng vừa,'],
   ['aquariumbreeder-how-to-set-up-a-freshwater-crab-tank', ['Loài cua nào cũng hoạt động về đêm, nên', 'Lúc nào cũng thấy chúng bò khắp nơi, mò mẫm mọi thứ.'], 'Loài cua nào cũng hoạt động mạnh về đêm, nên'],
@@ -2652,7 +2652,7 @@ const CONTRADICTIONS: [id: string, gone: string[], kept: string][] = [
   ['aquariumbreeder-profile-of-diving-beetles-monsters-in-shrimp-and-fish-tanks', ['Ấu trùng chủ động săn và ăn các sinh vật nhỏ dưới nước.', 'chúng ăn xác chết, chất hữu cơ đang phân hủy hoặc xác động vật', 'bọ cánh cứng lặn thích thịt. Bạn đặt một cái đĩa nông'], 'Ấu trùng săn và ăn các sinh vật nhỏ dưới nước.'],
   ['aquariumbreeder-top-10-corals-for-beginners', ['chịu được đèn yếu hơn và dòng chảy mạnh hơn, nên là một trong những loài san', 'ưa đèn sáng hơn và dòng chảy chậm. Đèn yếu hơn thì nó vẫn lớn rất tốt, nhưng', 'chỉ cần rất ít ánh sáng, vì gần như loại đèn nào, mạnh hay yếu, nó cũng sống'], 'thích đèn mạnh nhưng chịu được cả đèn yếu hơn và dòng chảy mạnh, nên là một trong những loài san hô khỏe.'],
   ['aquariumbreeder-top-10-weirdly-beautiful-aquarium-plants', ['rất đẹp, độc đáo, dùng được cho bể nano, có nhiều bề mặt', 'Aquarium Breeder đã gom lại danh sách những loài cây đặc biệt, cuốn hút và lạ', 'Đây là những lựa chọn hàng đầu của Aquarium Breeder:'], 'rất đẹp, độc đáo, có nhiều bề mặt'],
-  ['aquariumbreeder-top-5-exotic-and-hardy-aquarium-shrimp', ['Con tép chỉ khoảng 1,5 cm nên bể 20 lít là nuôi được.', 'trong bể nước mặn hoàn toàn, khoản này cũng khác người.', 'Muốn nuôi thứ gì khác khác một chút'], 'Con tép nhỏ nên bể 20 lít là nuôi được.'],
+  ['aquariumbreeder-top-5-exotic-and-hardy-aquarium-shrimp', ['Con tép chỉ khoảng 1,5 cm nên bể 20 lít là nuôi được.', 'trong bể nước mặn hoàn toàn, khoản này cũng khác người.', 'Muốn nuôi thứ gì khác khác một chút', '<td>Rất đẹp, trang trí bể đẹp</td><td></td>'], 'Con tép nhỏ nên bể 20 lít là nuôi được.'],
   ['aquariumbreeder-top-8-carpeting-plants-for-planted-tanks', ['Đèn yếu, trung bình hay mạnh đều lên được.', 'Nếu không đủ sáng, cây bắt đầu mọc…', 'bằng cách gọi là “nghỉ trưa” (siesta)'], 'Đèn trung bình hay mạnh đều lên được.'],
   ['aquariumbreeder-top-aquarium-plants-that-grow-in-tanks-with-gravel-or-sand', ['trên sỏi tốt hơn trên cát hay phân nền.', 'Dùng sỏi nhỏ cỡ 3 – 5 mm là được. Cỡ hạt hợp nhất thường là 3 – 8 mm.', 'Ngược lại, cát dồn dày quá thì có thể giữ lại khí hydro sunfua'], 'Đèn: vừa đến mạnh, đèn yếu vẫn sống được.'],
   ['aquariumbreeder-vinegar-eels-profile-and-culture-guide-3-methods', ['Khi nước đã trong hẳn thì gạn bỏ phần nước đục.', 'cửa hàng trực tuyến có bán, và bạn cũng có thể tìm thấy chúng trên các sàn'], 'Khi giun đã lắng hết xuống đáy thì gạn bỏ phần nước đục.'],
@@ -2670,8 +2670,9 @@ const CONTRADICTIONS: [id: string, gone: string[], kept: string][] = [
   ['youtube-naWrFEnwALY', ['Lọc thùng chạy thực tế thường chỉ đạt chưa tới một nửa lưu lượng ghi trên hộp.', 'xăng và các chất lỏng khác, giá khoảng 30–40 USD.', 'Dưới đây là số liệu đo trên hai hệ thống: Eheim 1500'], 'Lọc thùng lắp với ống zin có thể chỉ đạt chưa tới một nửa lưu lượng ghi trên hộp.'],
   ['youtube-qMgSEhoBfPM', ['Cá rồng (arowana)', 'sớm muộn cũng bị ăn, kể cả khi lớn lên cùng nhau.', 'chúng ăn chủ yếu giáp xác, côn trùng, ốc và các loài không xương sống khác,'], 'sớm muộn cũng bị ăn.'],
   ['youtube-r9rJ8JljJC0', ['các sọc đậm chạy dọc thân,', 'Một con mua về lúc còn nhỏ, nuôi hai năm trong bể khoảng 150 lít, mới đạt', 'Nếu nhà bạn luôn giữ ở mức này thì cá vẫn sống được khi không có sưởi.'], 'các sọc đậm chạy ngang thân,'],
-  ['youtube-rHLy_nO3sgY', ['Bạn cài timer bật đúng khoảng đó rồi tắt, mỗi ngày một lần.', 'bán riêng, mua đủ bộ thì hết khoảng 200 USD. Tự làm theo cách dưới đây chỉ tốn', 'Hộp này giá chừng 2,5 USD.'], 'Timer chỉ hẹn được theo từng phút thì cài số phút tròn gần nhất, rồi chỉnh lại van cho đủ 400 giọt trong'],
+  ['youtube-rHLy_nO3sgY', ['Bạn cài timer bật đúng khoảng đó rồi tắt, mỗi ngày một lần.', 'bán riêng, mua đủ bộ thì hết khoảng 200 USD. Tự làm theo cách dưới đây chỉ tốn', 'Hộp này giá chừng 2,5 USD.', '200 giây</td>'], 'Timer chỉ hẹn được theo từng phút thì cài số phút tròn gần nhất, rồi chỉnh lại van cho đủ 400 giọt trong'],
   ['youtube-yTK42TWeN0M', ['Cặn nằm ngay dưới miệng chai cũng bị hút lên theo dòng nước.', 'Nếu đã có máy sủi thì cả bộ chỉ tốn chưa tới 1–2 USD.'], 'Cặn nằm ngay dưới đáy chai (chỗ vừa cắt) cũng bị hút lên theo dòng nước.'],
+  ['youtube-jHg4Dx3rPSo', ['hoàn toàn không gây hại cho cá', 'thiết bị không gây hại cho cá', 'Khớp nối 5 cm', 'USD</td>', 'Đèn lồng cắm trại', 'Theo một ý kiến cá nhân', 'và nó chạy được', 'gười làm', '<td>Xử lý nước liên tục</td>'], 'Nó cũng chưa đủ để nói dùng lâu thì cá vẫn an toàn.'],
 ]
 test.each(CONTRADICTIONS)('contradictions: %s no longer says both', async (id, gone, kept) => {
   const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
@@ -2681,7 +2682,7 @@ test.each(CONTRADICTIONS)('contradictions: %s no longer says both', async (id, g
   expect(text).toContain(kept)
 })
 test('contradictions: questions mended by hand carry their mark', async () => {
-  for (const id of ['youtube-9WaC5d14Ij0', 'youtube-C4W86NMP3CU', 'youtube-Z09QE4PpB9Q', 'youtube-ZlJrXnSlg5U', 'youtube-qMgSEhoBfPM', 'youtube-r9rJ8JljJC0', 'youtube-rHLy_nO3sgY']) expect((JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation).faqFixed, id).toBe(true)
+  for (const id of ['youtube-9WaC5d14Ij0', 'youtube-C4W86NMP3CU', 'youtube-Z09QE4PpB9Q', 'youtube-ZlJrXnSlg5U', 'youtube-jHg4Dx3rPSo', 'youtube-qMgSEhoBfPM', 'youtube-r9rJ8JljJC0', 'youtube-rHLy_nO3sgY']) expect((JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation).faqFixed, id).toBe(true)
 })
 
 // Faults the engine had recorded on open guides that were already kept as a person's text (`bodyFixed`), so no engine step would
@@ -2740,7 +2741,8 @@ test('recorded faults: questions mended by hand carry their mark, and the warnin
 // figure is the guide's own other one or our table's, or it came out. Each guide is kept (`bodyFixed`), so its other recorded
 // faults went with it. Each row: what is gone, and what the guide says now.
 const FIGURES: [id: string, gone: string[], kept: string][] = [
-  ['loachesonline-articles-fishes-of-the-genus-botia-in-the-indian-region-part-2', ['B. dario có 6 đôi râu', 'B. dario có mắt nhỏ hơn', 'nhưng có lẽ là cá trưởng thành'], 'Ông nói B. dario có 6 râu, còn C. geto có 8.'],
+  ['2hraquarist-blogs-algae-control-prevent-algae-growth', ['nên chiếu tối thiểu 5-6 giờ', '(mũi tên', 'trong ảnh', 'lúc chụp', 'Bể Iwagumi phía trên', 'Cây lấy nitơ và phốt phát', 'chỉ sạch tảo khi được chăm rất kỹ', 'phủ kín cây, chạy 200', 'trông gọn gàng, sạch sẽ'], 'Bể mới muốn hạn chế kích tảo thì chỉ nên chiếu 5-6 giờ.'],
+  ['loachesonline-articles-fishes-of-the-genus-botia-in-the-indian-region-part-2', ['B. dario có 6 đôi râu', 'B. dario có mắt nhỏ hơn', 'nhưng có lẽ là cá trưởng thành', 'nằm gọn trong khoảng', 'lần trong chiều dài mõm ở'], 'Ông nói B. dario có 6 râu, còn C. geto có 8.'],
   ['loachesonline-articles-sewellia-lineolata-natural-habitat-and-how-they-get-to-our-aquariums', ['với các cỡ từ 4 đến 10', 'Cà Mau', 'Vẫn con cá đó, đặt cạnh một bao thuốc lá'], '110 loại cá khác, mỗi loại có từ 4 đến 10 cỡ.'],
   ['sprucepets-gourami-species-1381077', ['Kích thước trưởng thành: 40 cm', 'Nhiệt độ: 18 – 24 °C'], '<li>Kích thước trưởng thành: 30 cm</li>'],
   ['youtube-1F7-mRplxeo', ['phi 114 (khoảng phi 114)', 'Một nắp bịt 10 cm thường', '25 USD'], 'Một nắp bịt thường phi 114 cho đầu còn lại.'],
@@ -2753,7 +2755,7 @@ const FIGURES: [id: string, gone: string[], kept: string][] = [
   ['youtube-JpAXeFEVws8', ['tầng 1', 'ứng toàn bộ nước cũ', 'Hứng hết nước cũ'], 'Sàn căn hộ cũng có thể không chịu nổi sức nặng của bể 150 cm.'],
   ['youtube-NJ0a2eaOg5E', ['25–30 cm'], 'lớp xốp dày chừng 2,5 cm.'],
   ['youtube-NsTJkrUrc_U', ['có thể đến 400 lít', 'ASTM', '38 mm'], 'Ống chính có van để chỉnh dòng.'],
-  ['youtube-OF1q4cex-fI', ['uniseal 5 cm', '121 lít', 'USD', '19.000'], 'dùng uniseal cho ống phi 60 trong lỗ khoan 7,5 cm'],
+  ['youtube-OF1q4cex-fI', ['uniseal 5 cm', '121 lít', 'USD', '19.000', '170 lít'], 'dùng uniseal cho ống phi 60 trong lỗ khoan 7,5 cm'],
   ['youtube-YVlI7fGRKOw', ['uốn thành móc để thả về bể', 'Bơm đẩy nước vào đỉnh lọc', 'giảm từ 3/4 xuống', 'không đáng lo'], '<li>Nước từ bể vào ở đỉnh lọc.</li>'],
   ['youtube-_jOnulN5myE', ['87,5 cm', '25 USD', 'bắt buộc phải chấp nhận'], 'trừ đi độ dày của hai thanh dài, khoảng 3,8 cm.'],
   ['youtube-aGrKKWNFl2k', ['40 lít', 'cỏ thìa', 'Hà Lan'], 'kích thước 30 x 30 x 30 cm.'],
