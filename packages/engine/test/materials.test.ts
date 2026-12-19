@@ -5,6 +5,7 @@ import { MaterialSchema, TranslationSchema } from '@aq/schema'
 import { expect, test } from 'vitest'
 import { nameStep } from '../src/ceiling'
 import type { Llm } from '../src/claude'
+import { MAINS } from '../src/mains'
 import { asSaved, checkMaterial, formNotes, keptFacts, makeMaterial, MATERIALS, researchPrompt, type MaterialFacts } from '../src/materials'
 
 const facts: MaterialFacts = {
@@ -181,6 +182,7 @@ test('makeMaterial: the page written from its cited facts, written again on the 
   expect(more[0]).toMatch(/^Below are FACTS/)
   expect(first).toContain('"altNames": [\n  "Lũa kim sa tùng",\n  "Kim sa tùng"\n ]')
   expect(first).toContain('câu đầu nói Lũa sa tùng là loại lũa gì')
+  expect(first).toContain(MAINS.vi)
   expect(first).not.toContain('one to two weeks')
   expect(first).not.toContain('Ask for the size')
   expect(second).toContain('- about: [5] is not a source (1–3)')
