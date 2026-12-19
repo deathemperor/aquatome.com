@@ -1432,6 +1432,17 @@ test('ten video guides name their keeper in full first, and by one name', () => 
   }
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's second batch from Page Recovery's sheet. Four guides had a hand take out,
+// open or wash a pump or a filter with its own plug on a running tank: a bottle filter built round a pump, an internal filter
+// stuffed with floss while it clears the water (unplugged before, plugged in after, as ruled for the sponge on a motor filter),
+// a pond pump washed, carbon taken out of a filter. The last also changes 30–50% of a heated tank's water and says the
+// bared-heater sentence right before that step (test/fixtures/unplug-batch2-1219.json).
+test('four more guides say to unplug a device before a hand takes it out, opens it or washes it', () => {
+  handFixesHold('unplug-batch2-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch2-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(4)
+})
+
 // 19 Dec 2026 (the chief of staff): a guide can't take it that its reader saw the video. Six guides pointed at the tank on the
 // screen ("bể này", "hồ này", "ở đây"), at the day it was filmed or at "this time"; they say "bể trong bài" or "hồ trong bài",
 // the house form, or nothing (test/fixtures/video-tank-1219.json). None of the six has one of those phrases anywhere in its text.
