@@ -1,5 +1,5 @@
 import { HTMLElement, NodeType, parse, type Node } from 'node-html-parser'
-import { ownNumber } from '@aq/schema'
+import { ownNumber, type Translation } from '@aq/schema'
 
 const ALLOWED = new Set(['p', 'ul', 'ol', 'li', 'strong', 'em', 'h3', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'br'])
 const DROP_WITH_CONTENT = new Set(['script', 'style', 'iframe', 'object', 'embed', 'noscript', 'template', 'svg', 'math'])
@@ -154,6 +154,16 @@ export const wordingSlips = (s: string) => WORDING.reduce<{ text: string; slips:
 export const plainParts = (summary: string[], faq: { q: string; a: string }[]) => ({
   summary: summary.map(s => unescapePlain(s).trim()).filter(Boolean),
   faq: faq.map(f => ({ q: unescapePlain(f.q).trim(), a: unescapePlain(f.a).trim() })).filter(f => f.q && f.a),
+})
+
+/**
+ * What stays, of a guide's short parts, when a new draft of it comes. A body a person fixed (bodyFixed) stays, and the draft
+ * with the text it scored is thrown away: so the summary, the body in short, stays too, and the draft's questions go on only
+ * if it passed. Questions a person fixed (faqFixed) always stay.
+ */
+export const keptParts = (prev: Pick<Translation, 'bodyFixed' | 'faqFixed' | 'summary' | 'faq'> | null | undefined, passed: boolean) => ({
+  ...(prev?.bodyFixed && (prev.summary?.length || !passed) ? { summary: prev.summary ?? [] } : {}),
+  ...(prev?.faqFixed || (prev?.bodyFixed && !passed) ? { faq: prev.faq ?? [] } : {}),
 })
 
 /** A heading, paragraph or list item with nothing in it, and a list left with no items. */

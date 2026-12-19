@@ -71,14 +71,13 @@ association (`Config/AquaTome.entitlements` and the site's `/.well-known/apple-a
 build on an iPhone can use them, so the simulator never runs the real passkey sheet.
 
 **v2**, the App Store's approach (editorial cards that open into their pages with a zoom, shelves of pages, colour drawn
-from each photo), is the app's look for everyone since 2026-11-08 (`V2Switch`), installs from before included. "Dùng
-giao diện cũ", in a group of its own under the Tài khoản sheet's "Ứng dụng", goes back to the old look (v1), and a
-reader who turns it on keeps it; `-v2 NO` gives a launch the old look, `-v2 YES` v2. It runs on the same models as v1
-(`AquaTome/V2`, `V2Root`), so switching loses nothing. Its tabs: Hôm nay (a fish of the day, a guide, the northern
-winter's fish that need a heater, the reader's tank, a video series, what's new), Khám phá (the handbook's shelves;
-links from pages and from outside open there, as on v1's Tìm), v1's Bể của tôi and Đèn, and Tìm as the search tab. A
-fish opens v2's page (its photo's colour behind its name, facts and gallery, following the photo shown), with v1's whole
-page one tap away. iOS 18 or later; iOS 17 keeps the old look, without the switch.
+from each photo), is the app's look on iOS 18 and later. An upgrade ignores the previous appearance switch and keeps
+the same account, tanks, saved pages, offline downloads, language, devices and links. Debug builds still accept `-v2 NO`
+to run the three-tab shell's remaining flows and performance tests while their coverage moves to the new look. Its tabs:
+Hôm nay (a fish of the day, a guide, the northern winter's fish that need a heater, the reader's tank, a video series,
+what's new), Khám phá (the handbook's shelves; links from pages and from outside open there, as on v1's Tìm), v1's Bể
+của tôi and Đèn, and Tìm as the search tab. A fish opens v2's page (its photo's colour behind its name, facts and
+gallery, following the photo shown), with v1's whole page one tap away. iOS 17 still uses the three-tab shell.
 
 The site's owner signed in sees one more row in "Bể của tôi", **Bảng điều khiển**: the owner's dashboard (the site's
 /_ab/ pages), drawn by the app from the site's JSON (`protocols/owner-dashboard.openapi.json`) with the account's
@@ -298,6 +297,8 @@ Debug builds, so they don't see it.
 The handbook flows check mixed searches in Tìm. Each kind shows up to three matches, with videos counted separately from written guides. “Xem tất cả” selects that kind and returns to its chip and first result, including long lists at the largest text size. A kind’s full list still loads a page at a time.
 
 The glossary flows verify that related terms in `Xem thêm` show their published meanings (wrapping up to two lines at standard sizes and unwrapped at accessibility sizes, omitting generic labels when a definition is absent) and push their native pages.
+
+The Hôm nay editorial card flows (`TodayCardsFlowTests`) verify all five planned card types (`trivia`, `new-species`, `trend`, `event`, `product`) in feed and opened-post views, whole-photo framing, Unsplash feed credits, offline fallback to words-only, event metadata cards, `Liên quan trong cẩm nang` push/return, and `Nguồn` links.
 
 `ios.yml` runs the UI flows in two tiers:
 

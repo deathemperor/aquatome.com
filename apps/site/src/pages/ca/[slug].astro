@@ -105,8 +105,8 @@ const alternates = await alternatesOf('species', s.id)
     </div>
     {s.photos.length > 0 && (
       <div class="side">
-        <div class="photo" id="anh"><PhotoGallery photos={s.photos} alt={nameAndSci(s.t.name, s.scientificName)} fish phone /></div>
-        {gallery.length > 0 && <GalleryStrip photos={gallery} shown={strip} more={more} name={s.t.name} column />}
+        <div class="photo" id="anh"><PhotoGallery photos={s.photos} alt={nameAndSci(s.t.name, s.scientificName)} fish phone album /></div>
+        <GalleryStrip photos={gallery} shown={strip} more={more} name={s.t.name} column />
       </div>
     )}
     {vn && summary && <QuickSummary summary={summary} inside />}

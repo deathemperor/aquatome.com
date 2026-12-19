@@ -10,9 +10,15 @@ A job queued with plain lockf can't step back and isn't seen by its words: name 
 named run has it, or lapses with its minutes or its pid. On 2026-11-09 the chief of staff gave the photo grid's build and
 flows the next turns, ahead of two engine cycles, main's job and a lead's run, and neither queue had a way to.
 
-scripts/next-turn.py --kept <sim|checks> <pid,...> <its folder and command>: prints whom the queue's next turn is kept for
-and exits 0 when that run steps back; exits 1 when it goes, taking the turn kept for it (any of its pids named counts).
+For scripts/checks.sh, whose runs keep their place while they wait:
+scripts/next-turn.py --ask checks <a file it has open as descriptor 9>: gives the run its place, and prints its name
+scripts/next-turn.py --kept checks <pid,...> <its folder and command>: for the run at the front, its place in AQ_CHECKS_PLACE.
+Prints whom it steps back for, the run the turn is kept for or one that asked before it, and exits 0; exits 1 when it goes,
+giving its place up and taking the turn kept for it (any of its pids named counts). A run whose checks.sh is an older copy
+names no place and steps back only for a kept turn.
 """
+import contextlib
+import fcntl
 import os
 import subprocess
 import sys
@@ -35,27 +41,54 @@ def alive(pid):
 
 
 def kept_for(queue, pids, text):
-    """Whom the queue's next turn is kept for, when it isn't this run (its pids, folder and command); None when it's this
-    one, which takes it, or the turn lapsed, or the pid it named is gone. sim-run.py has its own copy: it runs from copies
-    of the app's folder."""
+    """Whom the queue's next turn is kept for, when it isn't this run (its pids, folder and command), and whether it's kept
+    for this one, which takes it. None and False when nothing is kept: the turn lapsed, or the pid it named is gone.
+    sim-run.py has its own copy: it runs from copies of the app's folder."""
     path = os.path.join(DIR, f"{queue}.next")
     try:
         with open(path) as f:
             until, who = f.read().split(maxsplit=1)
         until = float(until)
     except (OSError, ValueError):
-        return None
+        return None, False
     if who.isdigit():
         gone, mine = not alive(int(who)), int(who) in pids
     else:
         gone, mine = False, who in text
-    if mine or gone or time.time() > until:
-        try:
+    lapsed = gone or time.time() > until
+    if mine or lapsed:
+        with contextlib.suppress(OSError):
             os.unlink(path)
-        except OSError:
-            pass
-        return None
-    return who
+        return None, not lapsed
+    return who, False
+
+
+def ask(queue, path):
+    """A run's place among the waiting ones: a file named by when it first asked, locked as long as the run waits. The lock
+    is the caller's (its descriptor 9, which this shares), so it ends with the caller and its lockf, however they end. The
+    file gets its name once it's locked, so no one takes it for an ended run's."""
+    fcntl.flock(9, fcntl.LOCK_EX)
+    name = f"{time.time_ns()}-{os.getpid()}"
+    os.rename(path, os.path.join(DIR, f"{queue}.waiting", name))
+    return name
+
+
+def asked_before(queue, name):
+    """Whether a run that first asked before this one still waits; only the run at the front looks. An ended run let go of
+    its file's lock, and its file goes here. One that can't be read (the folder cleared, another user's) holds no one up; a
+    run from an older copy of checks.sh, without places, isn't seen. Until 2026-12-19 a run that stepped back went to the end
+    of the queue, and every kept turn sent all the waiting ones there."""
+    waiting = os.path.join(DIR, f"{queue}.waiting")
+    with contextlib.suppress(OSError):
+        for other in sorted(n for n in os.listdir(waiting) if n[0] != "." and n < name):
+            path = os.path.join(waiting, other)
+            with contextlib.suppress(PermissionError, FileNotFoundError), open(path) as place:
+                try:
+                    fcntl.flock(place, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    return True
+                os.unlink(path)
+    return False
 
 
 def keep(args):
@@ -90,10 +123,21 @@ def keep(args):
 
 def main():
     if sys.argv[1:2] == ["--kept"]:
-        who = kept_for(sys.argv[2], {int(p) for p in sys.argv[3].split(",") if p.isdigit()}, " ".join(sys.argv[4:]))
+        (queue, pids), name = sys.argv[2:4], os.environ.get("AQ_CHECKS_PLACE")
+        who, mine = kept_for(queue, {int(p) for p in pids.split(",") if p.isdigit()}, " ".join(sys.argv[4:]))
         if who:
             print(who)
-        return 0 if who else 1
+        elif name and not mine and asked_before(queue, name):
+            print("a run that asked before this one")
+        else:
+            if name:
+                with contextlib.suppress(OSError):
+                    os.unlink(os.path.join(DIR, f"{queue}.waiting", name))
+            return 1
+        return 0
+    if sys.argv[1:2] == ["--ask"]:
+        print(ask(*sys.argv[2:4]))
+        return 0
     if sys.argv[1:2] in (["--help"], ["-h"]):
         print(__doc__)
         return 0

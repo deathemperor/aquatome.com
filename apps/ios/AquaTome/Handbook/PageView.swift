@@ -25,8 +25,6 @@ struct PageView: View {
   @Environment(\.dynamicTypeSize) private var size
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.accessibilityReduceTransparency) private var opaque
-  /// The app's look: the lighter top is v2's (V2Switch); the old look keeps the old top.
-  @AppStorage(V2Switch.key) private var v2 = V2Switch.byDefault
   /// The way round a long guide (PageNavigator), its title in the bar: the owner's alone for now.
   @State private var navigator = PageNavigator()
   /// The lighter top's: the words under the photo have reached the bar, so the band comes and the shade goes.
@@ -201,7 +199,7 @@ struct PageView: View {
 
   /// Native guides, and equipment pages with their photo at the top, use one menu and the owner's navigator.
   private var guideBar: Bool {
-    guard #available(iOS 18, *), v2, !webOnly else { return false }
+    guard #available(iOS 18, *), V2Switch.enabled, !webOnly else { return false }
     return (item.kind == .guide || item.kind == .equipment && hasLeadPhoto)
       && handbook.drawsItself(item) && !onWeb && !(tried && pieces == nil)
   }

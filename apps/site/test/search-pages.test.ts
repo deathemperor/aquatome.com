@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
+import { glob, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -6,10 +6,11 @@ import { createIndex as newSearch } from 'pagefind'
 import { createIndex } from 'pagefind-index'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 import { slow } from '@aq/schema/test-time'
-import { addPages, closeIndexers, ok, SEARCH_FILE, searchIndex, writeSearch } from '../scripts/search-index'
-import { namedFirst } from '../src/scripts/search-rank'
+import { addPages, closeIndexers, ok, SEARCH_FILE, searchIndex, writeIndex, writeSearch } from '../scripts/search-index'
+import { NAMED_WINDOW, namedFirst, nameFilter, pagesNamed, withinReach } from '../src/scripts/search-rank'
+import { findPages, type Engine } from '../src/scripts/search-find'
 import { cutThai, uncutThai } from '../src/scripts/thai-words'
-import { openSearch, type Search } from './search-node'
+import { openSearch, type Hit, type Search } from './search-node'
 
 // The search files are one Pagefind release's and the index another's, which Pagefind doesn't promise to work
 // (scripts/search-index.ts): either release moving on has to pass here.
@@ -23,7 +24,7 @@ let whole = ''
 beforeAll(async () => {
   const index = await searchIndex(createIndex)
   ok(await index.addDirectory({ path: DIST }))
-  ok(await index.writeFiles({ outputPath: whole = await scratch() }))
+  await writeIndex(index, whole = await scratch())
 }, slow(60_000))
 
 /** What the search page takes from each result: its address, names, description and picture, its text and excerpt, and where the words are. */
@@ -72,7 +73,7 @@ test('Thai text reads the same cut or not, whatever tags are in it', async () =>
   const text = async (language: string, html: (s: string) => string) => {
     const index = await searchIndex(createIndex), dir = await scratch()
     for (const [i, f] of fragments.entries()) ok(await index.addHTMLFile({ url: `/${i}/`, content: `<!doctype html><html lang="${language}"><body><main data-pagefind-body><h1>xyz</h1>${html(f)}</main></body></html>` }))
-    ok(await index.writeFiles({ outputPath: dir }))
+    await writeIndex(index, dir)
     return new Map((await found(await openSearch(dir, language), 'xyz')).map(x => [fragments[Number(x.url.slice(1, -1))]!, x.content]))
   }
   const [plain, cut] = [await text('th', f => f), await text('tha', cutThai)]
@@ -94,6 +95,27 @@ test('the index has every language\'s pages, as many as Pagefind 1.5.2 alone', a
   expect(await pages(BUILT)).toEqual(await pages(whole))
 })
 
+// On 19 December nine of the first ten results for "ikan hias" (pet fish) were a catfish list's later pages.
+test("a list's later pages are in no search's results, and its first page and the pages on it are", async () => {
+  const dist = await scratch(), dir = await scratch()
+  const first = { vi: ['/', '/ca/', '/ca/ca-neon/', '/nhom/catfish/', '/huong-dan/2025/', '/huong-dan/2025/ca-neon/', '/huong-dan/10-loai-ca/'], id: ['/id/', '/id/kelompok/catfish/'], ms: ['/ms/', '/ms/kumpulan/catfish/'], th: ['/th/', '/th/groups/catfish/', '/th/guides/2025/'] }
+  const later = { vi: ['/nhom/catfish/trang/2/', '/nhom/catfish/trang/15/', '/cay/trang/3/'], id: ['/id/kelompok/catfish/halaman/15/'], ms: ['/ms/kumpulan/catfish/halaman/2/'], th: ['/th/groups/catfish/page/2/'] }
+  for (const pages of [first, later]) for (const [lang, urls] of Object.entries(pages)) for (const url of urls) {
+    await mkdir(join(dist, url), { recursive: true })
+    await writeFile(join(dist, url, 'index.html'), `<!doctype html><html lang="${lang}"><body><main data-pagefind-body><h1>xyz</h1></main></body></html>`)
+  }
+  const index = await searchIndex()
+  await addPages(index, dist); await writeSearch(index, dir)
+  for (const lang of ['vi', 'id', 'ms', 'th'] as const) {
+    const s = await openSearch(dir, lang), urls = async (o?: object) => (await Promise.all((await s.search('xyz', o)).results.map(async h => (await h.data()).url))).sort()
+    expect(await urls({ filters: { not: { later: '1' } } }), lang).toEqual([...first[lang]].sort())
+    // As the search page asks (scripts/search-find.ts).
+    const asked = await findPages(s as unknown as Engine<Hit & { score: number }>, 'xyz', () => true)
+    expect((await Promise.all(asked.map(async h => (await h.data()).url))).sort(), `${lang}, the search page's`).toEqual([...first[lang]].sort())
+    expect(await urls(), `${lang}, every page`).toEqual([...first[lang], ...later[lang]].sort())
+  }
+})
+
 test('the build stops with no pages, a Thai page uncut, or a search file the new release doesn\'t have', async () => {
   await expect(addPages(await searchIndex(), await scratch())).rejects.toThrow('no pages')
   const index = await searchIndex(), dir = await scratch()
@@ -103,6 +125,16 @@ test('the build stops with no pages, a Thai page uncut, or a search file the new
   const thai = await searchIndex()
   ok(await thai.addCustomRecord({ url: '/th/', content: 'น้ำ', language: 'th' }))
   await expect(writeSearch(thai, await scratch())).rejects.toThrow('uncut')
+})
+
+// On 18 December a build on GitHub stopped at "Unexpected end of JSON input": Pagefind answers that its files are written before
+// they are, and the list of them was read while it was empty.
+test('the build waits for no file Pagefind says it has written', async () => {
+  const index = await searchIndex(), dir = await scratch()
+  ok(await index.addCustomRecord({ url: '/', content: 'nước', language: 'vi' }))
+  const early = async ({ outputPath = '' } = {}) => { await mkdir(outputPath, { recursive: true }); await writeFile(join(outputPath, 'pagefind-entry.json'), ''); return { errors: [], outputPath } }
+  await writeSearch({ ...index, writeFiles: early }, dir)
+  expect((await found(await openSearch(dir, 'vi'), 'nước')).map(x => x.url)).toEqual(['/'])
 })
 
 // Thai, which neither release finds well by itself (src/scripts/thai-words.ts). On 18 December 1.5.2's own index missed over
@@ -132,4 +164,51 @@ test('a Thai page comes first when its own name is searched', async () => {
   // As the search page shows them: a page named what was searched for before one that only has the words.
   const first = await Promise.all(Object.keys(pages).map(async name => [name, namedFirst(name, (await found(s, name)).map(x => ({ meta: { title: uncutThai(x.meta.title!) } })))[0]?.meta.title ?? 'nothing found']))
   expect(Object.fromEntries(first)).toEqual(Object.fromEntries(Object.keys(pages).map(name => [name, name])))
+})
+
+// On 19 December "ตู้ปลา" (fish tank) had its own page 40th, under tetras, and "tép" (shrimp) its list 46th: past the best
+// results the search page looks at.
+test('a page named exactly what was searched for is first, however far down the search has it', async () => {
+  const dist = await scratch(), put = async (path: string, lang: string, name: string, text: string, filter = '') => {
+    await mkdir(join(dist, path), { recursive: true })
+    await writeFile(join(dist, path, 'index.html'), `<!doctype html><html lang="${lang}"><body><main data-pagefind-body><h1${filter}>${name}</h1><p>${text}</p></main></body></html>`)
+  }
+  const named = (name: string) => ` data-pagefind-filter="name[data-name]" data-name="${nameFilter(name)}"` // as layouts/Browse.astro
+  for (let i = 0; i < NAMED_WINDOW + 5; i++) {
+    await put(`huong-dan/${i}`, 'vi', `Thức ăn ${i}`, 'Thức ăn cho cá')
+    await put(`th/guides/${i}`, 'th', `ตู้ปลา ${i}`, 'ตู้ปลา')
+  }
+  await put('thiet-bi/thuc-an', 'vi', 'Thức ăn', 'Cám viên, trùn chỉ. '.repeat(80), named('Thức ăn'))
+  await put('th/equipment/be-ca', 'th', 'ตู้ปลา', 'กระจก อะคริลิก '.repeat(80), named('ตู้ปลา'))
+  const dir = await scratch(), index = await searchIndex()
+  await addPages(index, dist); await writeSearch(index, dir)
+  for (const [lang, name, url] of [['vi', 'thức ăn', '/thiet-bi/thuc-an/'], ['th', 'ตู้ปลา', '/th/equipment/be-ca/']] as const) {
+    const s = await openSearch(dir, lang), { results } = await s.search(name), ids = await pagesNamed(s, name)
+    const urls = (hits: typeof results) => Promise.all(hits.map(async h => (await h.data()).url))
+    expect((await urls(results)).indexOf(url), `"${name}" as the search has it`).toBeGreaterThanOrEqual(NAMED_WINDOW)
+    expect((await urls(withinReach(results, ids).slice(0, NAMED_WINDOW))).at(-1), `"${name}"`).toBe(url)
+    for (const none of ['cá neon', '(neon)', '"']) expect((await pagesNamed(s, none)).size, none).toBe(0)
+  }
+  // Its file of names gone, as a deploy's are: no page is named so, and the search stays as it was.
+  await rm(join(dir, 'filter'), { recursive: true })
+  const s = await openSearch(dir, 'vi'), { results } = await s.search('thức ăn')
+  expect(results.length).toBeGreaterThan(NAMED_WINDOW)
+  expect(withinReach(results, await pagesNamed(s, 'thức ăn'))).toEqual(results)
+})
+
+// The layout works the name out by itself (layouts/Browse.astro), and the search page by nameFilter: here they have to agree.
+test('every built list, term and kind of equipment can be asked for by its heading', async () => {
+  const pages: Record<string, [string, string][]> = {}
+  for await (const file of glob('**/*.html', { cwd: DIST })) {
+    const html = await readFile(join(DIST, file), 'utf8'), heading = /<h1[^>]* data-pagefind-filter="name\[data-name\]"[^>]*>(.*?)<\/h1>/s.exec(html)?.[1]
+    if (heading && html.includes('data-pagefind-body')) (pages[/<html[^>]* lang="(\w+)"/.exec(html)![1]!] ??= []).push([`/${file.replace(/index\.html$/, '')}`, heading.replace(/<[^>]*>/g, '').replace(/&#?\w+;/g, ' ')])
+  }
+  expect(Object.keys(pages).sort()).toEqual(['id', 'ms', 'th', 'vi'])
+  for (const [lang, named] of Object.entries(pages)) {
+    const s = await openSearch(BUILT, lang)
+    for (const [url, heading] of named) {
+      const { results } = await s.search(null, { filters: { name: nameFilter(heading) } })
+      expect(await Promise.all(results.map(async h => (await h.data()).url)), heading).toContain(url)
+    }
+  }
 })

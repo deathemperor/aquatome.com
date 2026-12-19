@@ -40,6 +40,7 @@ struct TodayView: View {
             case .fish(let item, let img, let box): FishOfTheDay(item: item, img: img, box: box)
             case .guide(let item, let img, let box): GuideCard(item: item, img: img, box: box)
             case .story(let item, let words): GuideCard(item: item, img: words.img, box: words.imgBox, words: words)
+            case .editorial(let card): TodayCardTile(card: card)
             case .season(let items): SeasonCard(items: items)
             case .tank(let tank): TankCard(tank: tank)
             case .firstTank: FirstTankCard()
@@ -106,6 +107,7 @@ struct TodayView: View {
   enum Card: Identifiable {
     case fish(HandbookIndex.Item, img: String?, box: PhotoBox?), guide(HandbookIndex.Item, img: String?, box: PhotoBox?)
     case story(HandbookIndex.Item, HandbookIndex.Home.Day.Story)
+    case editorial(TodayCard)
     case season([HandbookIndex.Item]), tank(Tank), firstTank
     case series(HandbookIndex.Item), latest([Latest.Row])
 
@@ -114,6 +116,7 @@ struct TodayView: View {
       case .fish(let i, _, _): "fish" + i.path
       case .guide(let i, _, _): "guide" + i.path
       case .story(let i, _): "story" + i.path
+      case .editorial(let c): "card" + c.id
       case .season: "season"
       case .tank(let t): "tank" + t.id
       case .firstTank: "first-tank"
@@ -149,6 +152,7 @@ struct TodayView: View {
       if let f = plan.fish { planned.append(.fish(f, img: plan.img, box: plan.imgBox)) }
       if let g = plan.guide { planned.append(.guide(g, img: plan.guideImg, box: plan.guideImgBox)) }
       if let p = plan.story, let words = plan.words { planned.append(.story(p, words)) }
+      if let c = plan.card { planned.append(.editorial(c)) }
       var pages = Set<String>()
       out = planned.filter { $0.page.map { pages.insert($0).inserted } ?? true }
     } else {
@@ -181,7 +185,7 @@ struct TodayView: View {
 /// A card's round mark (a guide's book, a story's quote, a video's play), all one size: its circle grows with the text up to
 /// the largest size before the accessibility ones, no further (past it, a quarter of the screen of decoration), and its
 /// symbol is a share of the circle, so it sits inside at any size.
-private struct CardMark: View {
+struct CardMark: View {
   let symbol: String
   var cloth: GuideCoverCloth?
   @ScaledMetric(relativeTo: .title3) private var scaled: CGFloat = 48

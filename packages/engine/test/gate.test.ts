@@ -4,6 +4,7 @@ import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
+import { loadAll } from '@aq/schema'
 import { LlmError, type Llm } from '../src/claude'
 import { fitKey, fitReport, fitText, type FitFinding, type FitState } from '../src/fit'
 import { changedFiles, fitPct, fitSummary, gate, gateCall, gateChecks, gateFitReport, HELD_BY_HAND, heldMendsOf, MEND_AGAIN_DAYS, putBackFile, wrongChecks } from '../src/gate'
@@ -11,6 +12,7 @@ import { localizeSpecies, partHash } from '../src/localize'
 import { loadPages, type Page } from '../src/pages'
 import { plantsWithoutPlanting } from '../src/planting'
 import { lastKept, logReviews, readReviews } from '../src/review-log'
+import { SAFETY_CHECK, SAFETY_EDGE, SAFETY_READ, safetyHash } from '../src/safety-read'
 import { needsFetch, type UrlState } from '../src/state'
 import { rewriteExisting } from '../src/vi-backfill'
 import { gateMend } from '../src/video-mend'
@@ -45,6 +47,24 @@ const reader = (calls: string[] = []): Llm => (async ({ prompt }: { prompt: stri
   }
 }) as Llm
 const now = () => new Date('2026-11-09T00:00:00Z')
+/** A reader's safety read of these guide files, at their texts now, as engine-state/safety-read.json takes it by hand. */
+const safetyRead = async (root: string, ...files: string[]) => {
+  const path = join(root, SAFETY_READ)
+  const reads = existsSync(path) ? await readJson(root, SAFETY_READ) : {}
+  for (const f of files) {
+    const [, id, lang] = /^content\/guides\/([^/]+)\/([a-z]+)\.json$/.exec(f)!
+    const p = (await loadPages(join(root, 'content'), [lang as 'vi'], { publication: true })).find(x => x.kind === 'guides' && x.id === id)!
+    reads[f] = { hash: safetyHash(p), edge: SAFETY_EDGE, at: '2026-11-09' }
+  }
+  await writeFile(path, `${JSON.stringify(reads, null, 1)}\n`)
+}
+// The read of the text a mend in the run will leave: the file is as it was after.
+const safetyReadAs = async (root: string, f: string, as: (t: Record<string, unknown>) => void) => {
+  const was = await readFile(join(root, f), 'utf8')
+  await edit(root, f, as)
+  await safetyRead(root, f)
+  await writeFile(join(root, f), was)
+}
 
 test('what the gate does with a page, from its checks now and before', () => {
   const s = (...c: string[]) => new Set(c) as Set<never>
@@ -86,10 +106,100 @@ test('a new page that fails is held, and one that passes goes out', async () => 
   await edit(root, 'content/guides/new-bad/vi.json', t => { t.slug = 'new-bad'; t.body = '<p>Mua lọc ở Petco.</p>' })
   await edit(root, 'content/guides/new-good/vi.json', t => { t.slug = 'new-good'; t.body = '<p>Lọc vi sinh hợp bể nhỏ.</p>' })
   expect(changedFiles(root)).toEqual(expect.arrayContaining(['content/guides/new-bad/vi.json', 'content/guides/new-good/vi.json']))
+  // Both read for the safety edge (safety-read.ts): what the checklist finds decides.
+  await safetyRead(root, 'content/guides/new-bad/vi.json', 'content/guides/new-good/vi.json')
   const { report } = await gate(root, { llm: reader(), now })
   expect((await readJson(root, 'content/guides/new-bad/vi.json')).held).toEqual({ checks: ['shop'], at: '2026-11-09' })
   expect((await readJson(root, 'content/guides/new-good/vi.json')).held).toBeUndefined()
   expect(report.hold).toHaveLength(1)
+})
+
+// The chief of staff, 19 Dec 2026: a guide goes out of held, or out at birth, only at a text a reader read whole for the
+// safety edge (the unplug line, the mains uses), whatever the checklist finds; pages on the site are untouched.
+test('a new guide that passes waits for its safety read, and goes out at the text read, not at a later one', async () => {
+  const root = await repo()
+  const f = 'content/guides/new-good/vi.json'
+  await cp(join(root, 'content/guides/youtube-r53ZQW0m8VM'), join(root, 'content/guides/new-good'), { recursive: true })
+  await edit(root, 'content/guides/new-good/entity.json', e => { e.id = 'new-good' })
+  await edit(root, f, t => { t.slug = 'new-good'; t.body = '<p>Lọc vi sinh hợp bể nhỏ.</p>' })
+  let r = await gate(root, { llm: reader(), now })
+  expect((await readJson(root, f)).held).toEqual({ checks: [SAFETY_CHECK], at: '2026-11-09' })
+  expect(r.report.hold).toEqual([expect.stringContaining(`(${SAFETY_CHECK})`)])
+  expect(r.report.pass).toEqual([])
+  // Read, then changed before it went out: the read was of another text.
+  await safetyRead(root, f)
+  await edit(root, f, t => { t.body = '<p>Lọc vi sinh hợp bể nhỏ. Thay bông lọc mỗi tháng.</p>' })
+  git(root, 'add', '.'); git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'held new guide')
+  r = await gate(root, { llm: reader(), now })
+  expect((await readJson(root, f)).held?.checks).toEqual([SAFETY_CHECK])
+  expect(r.report.release).toEqual([])
+  // Read at this text: let out.
+  await safetyRead(root, f)
+  r = await gate(root, { llm: reader(), now })
+  expect((await readJson(root, f)).held).toBeUndefined()
+  expect(r.report.release).toHaveLength(1)
+})
+
+test('a held guide the checklist passes stays held for its safety read; a live guide\'s new text is the gate\'s as before', async () => {
+  const root = await repo()
+  const other = 'content/guides/aquariumcoop-blogs-aquarium-fish-parasites/vi.json'
+  const live = existsSync(join(root, other)) ? other : (await readdir(join(root, 'content/guides'))).map(id => `content/guides/${id}/vi.json`).find(x => x !== GUIDE && existsSync(join(root, x)))!
+  await edit(root, GUIDE, t => { t.held = { checks: ['shop'], at: '2026-11-08' } })
+  git(root, 'add', '.'); git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'held for a shop')
+  // The held guide's shop is gone; a live guide gets a new text with no fault.
+  await edit(root, GUIDE, t => { t.body = '<p>Lọc vi sinh hợp bể nhỏ.</p>' })
+  await edit(root, live, t => { t.body = `${t.body as string}<p>Cá cần bể rộng.</p>` })
+  let r = await gate(root, { llm: reader(), now })
+  expect((await readJson(root, GUIDE)).held).toEqual({ checks: [SAFETY_CHECK], at: '2026-11-09' })
+  expect(r.report.release).toEqual([])
+  expect((await readJson(root, live)).held).toBeUndefined()
+  expect((await readJson(root, live)).body).toContain('Cá cần bể rộng.')
+  // Its read, then the next run lets it out.
+  await safetyRead(root, GUIDE)
+  r = await gate(root, { llm: reader(), now })
+  expect((await readJson(root, GUIDE)).held).toBeUndefined()
+  expect(r.report.release).toHaveLength(1)
+})
+
+test('a reads file that does not parse lets no guide out, and the run says why', async () => {
+  const root = await repo()
+  await edit(root, GUIDE, t => { t.held = { checks: ['shop'], at: '2026-11-08' } })
+  git(root, 'add', '.'); git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'held for a shop')
+  await edit(root, GUIDE, t => { t.body = '<p>Lọc vi sinh hợp bể nhỏ.</p>' })
+  await safetyRead(root, GUIDE)
+  await writeFile(join(root, SAFETY_READ), `${await readFile(join(root, SAFETY_READ), 'utf8')}}`)
+  const r = await gate(root, { llm: reader(), now })
+  expect((await readJson(root, GUIDE)).held?.checks).toEqual([SAFETY_CHECK])
+  expect(r.report.failed).toEqual([expect.stringContaining(SAFETY_READ)])
+})
+
+test('a note put on a guide after its read, or a read against an older edge, keeps it held, and says so once', async () => {
+  const root = await repo()
+  await edit(root, GUIDE, t => { t.held = { checks: ['shop'], at: '2026-11-08' } })
+  git(root, 'add', '.'); git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'held for a shop')
+  await edit(root, GUIDE, t => { t.body = '<p>Lọc vi sinh hợp bể nhỏ.</p>' })
+  await safetyRead(root, GUIDE)
+  // AquaTome's note, which the site shows first in the guide, came after the read.
+  await edit(root, GUIDE, t => { t.localNote = { html: '<p>Ở Việt Nam, lọc này bán ở nhiều tiệm.</p>', refs: [{ url: 'https://example.com/', title: 'x' }] } })
+  let r = await gate(root, { llm: reader(), now })
+  expect((await readJson(root, GUIDE)).held).toEqual({ checks: [SAFETY_CHECK], at: '2026-11-09' })
+  expect(r.report.hold).toEqual([expect.stringContaining(`(${SAFETY_CHECK})`)])
+  // The next run finds it held for its read already: no second line.
+  r = await gate(root, { llm: reader(), now })
+  expect((await readJson(root, GUIDE)).held?.checks).toEqual([SAFETY_CHECK])
+  expect(r.report.hold).toEqual([])
+  // Read at this text, but against an older edge: still held.
+  await safetyRead(root, GUIDE)
+  const reads = await readJson(root, SAFETY_READ) as Record<string, { edge: string }>
+  reads[GUIDE]!.edge = '2026-12-18'
+  await writeFile(join(root, SAFETY_READ), JSON.stringify(reads))
+  await gate(root, { llm: reader(), now })
+  expect((await readJson(root, GUIDE)).held?.checks).toEqual([SAFETY_CHECK])
+  // At this edge: out.
+  await safetyRead(root, GUIDE)
+  r = await gate(root, { llm: reader(), now })
+  expect((await readJson(root, GUIDE)).held).toBeUndefined()
+  expect(r.report.release).toHaveLength(1)
 })
 
 test.each([false, true])('the gate holds a plant whose entity exposes an unread row (translation edited: %s)', async edited => {
@@ -513,6 +623,7 @@ test('a held page that changed and passes is let out; a kit holds a page the cyc
   await edit(root, GUIDE, t => { t.held = { checks: ['shop'], at: '2026-11-08' } })
   git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'held')
   await edit(root, GUIDE, t => { t.body = '<p>Lọc vi sinh hợp bể nhỏ.</p>' })
+  await safetyRead(root, GUIDE)
   await gate(root, { llm: reader(), now })
   expect((await readJson(root, GUIDE)).held).toBeUndefined()
 
@@ -593,6 +704,7 @@ test('with the accounts out, a new page waits held and a live one keeps its comm
   expect(report.hold).toEqual([])
   expect(await readFile(join(root, GUIDE), 'utf8')).toBe(before)
   // Read next time, though the cycle didn't change it again.
+  await safetyRead(root, 'content/guides/new-one/vi.json')
   await gate(root, { llm: reader(), now })
   expect((await readJson(root, 'content/guides/new-one/vi.json')).held).toBeUndefined()
 
@@ -648,6 +760,7 @@ test('a held page a batch read has since passed is let out, with no call; one st
   commit(root, 'held unread')
   const p = await guidePage(root)
   await saveState(root, { [fitKey(p)]: { at: '2026-11-09', hash: fitText(p).hash, model: 'opus', checklist: 2, findings: [], products: [] } })
+  await safetyRead(root, GUIDE)
   const calls: string[] = []
   await gate(root, { llm: reader(calls), now })
   expect(calls).toHaveLength(0)
@@ -721,6 +834,47 @@ test('a new guide that comes in two languages, one harmful, is held in both, whi
   await gate(root, { llm: reader(), now })
   expect((await readJson(root, 'content/guides/new-two/vi.json')).held).toEqual({ checks: ['harm'], at: '2026-11-09' })
   expect((await readJson(root, 'content/guides/new-two/th.json')).held).toMatchObject({ checks: ['harm'] })
+})
+
+// The chief of staff, 18 Dec 2026: a guide that still has a step on mains power after its second try is held, not only kept out
+// of search, and the hold takes no live page. Found by code (mains.ts) in the text each language has.
+test('a new guide with a step on mains power is held, in its own language alone', async () => {
+  const root = await repo()
+  const dir = 'content/guides/youtube-r53ZQW0m8VM'
+  await cp(join(root, dir), join(root, 'content/guides/new-wire'), { recursive: true })
+  await edit(root, 'content/guides/new-wire/entity.json', e => { e.id = 'new-wire' })
+  await edit(root, 'content/guides/new-wire/vi.json', t => { t.slug = 'new-wire'; t.body = '<p>Cắt dây nguồn rồi đấu dây vào phích cắm mới.</p>'; t.quality = { score: 0.6, indexable: false } })
+  await writeFile(join(root, 'content/guides/new-wire/th.json'), JSON.stringify({ ...(await readJson(root, 'content/guides/new-wire/vi.json')), body: '<p>ปลาชอบน้ำสะอาด</p>' }))
+  await safetyRead(root, 'content/guides/new-wire/th.json')
+  await gate(root, { llm: reader(), now })
+  expect((await readJson(root, 'content/guides/new-wire/vi.json')).held).toEqual({ checks: ['mains'], at: '2026-11-09' })
+  expect((await readJson(root, 'content/guides/new-wire/th.json')).held).toBeUndefined()
+  // Held is not built: the site's build asks the loader to leave it out.
+  const built = async () => (await loadAll({ root: join(root, 'content'), lang: 'vi', publicBuild: true, leaveOutHeld: true, photoScreen: false })).guides.some(g => g.id === 'new-wire')
+  expect(await built()).toBe(false)
+  // A new text without the step lets it out.
+  await edit(root, 'content/guides/new-wire/vi.json', t => { t.body = '<p>Nhờ thợ điện làm phần 220 V theo sơ đồ in trên máy.</p>' })
+  await safetyRead(root, 'content/guides/new-wire/vi.json')
+  await gate(root, { llm: reader(), now })
+  expect((await readJson(root, 'content/guides/new-wire/vi.json')).held).toBeUndefined()
+  expect(await built()).toBe(true)
+})
+
+test('a live guide whose new text brings a step on mains power gets its old text back, and one left as it was is never taken off', async () => {
+  const root = await repo()
+  const was = await readJson(root, GUIDE)
+  await edit(root, GUIDE, t => { t.body = '<p>Cắt dây nguồn rồi đấu dây vào phích cắm mới.</p>' })
+  const { report } = await gate(root, { llm: reader(), now })
+  expect(await readJson(root, GUIDE)).toEqual(was)
+  expect(report.revert).toHaveLength(1)
+  expect(report.hold).toEqual([])
+  // A step already on a live page, which no cycle changed: the gate leaves the page up (real-content.test.ts has none).
+  await edit(root, GUIDE, t => { t.body = '<p>Cắt dây nguồn rồi đấu dây vào phích cắm mới.</p>' })
+  git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'live')
+  const page = (await loadPages(join(root, 'content'), ['vi'])).find(p => p.id === 'youtube-r53ZQW0m8VM')!
+  await writeFile(join(root, 'engine-state/_fit.json'), JSON.stringify({ [fitKey(page)]: { at: '2026-11-09', hash: fitText(page).hash, model: 'opus', checklist: 3, findings: [], products: [] } }))
+  await gate(root, { llm: reader(), now })
+  expect((await readJson(root, GUIDE)).held).toBeUndefined()
 })
 
 test('a dose the rules call harmful holds a page with no read, in every language; a text put back is held for its own, not for the one it replaced', async () => {
@@ -1186,6 +1340,7 @@ test('a new video guide held only for what its editor fixes goes to it first, an
   }
   await edit(root, 'content/guides/youtube-new-shop/vi.json', t => { t.slug = 'new-shop'; t.body = '<p>Mua lọc ở Petco.</p><p>Lọc vi sinh hợp bể nhỏ.</p>' })
   await edit(root, 'content/guides/youtube-new-kit/vi.json', t => { t.slug = 'new-kit'; t.body = '<p>Cả bể dựng theo bộ Aqueon.</p>' })
+  await safetyReadAs(root, 'content/guides/youtube-new-shop/vi.json', t => { t.body = '<p>Lọc vi sinh hợp bể nhỏ.</p>' })
   const sent: string[] = []
   const { report } = await gate(root, { llm: reader(), now, mend: editor(root, sent), jobs: 1 })
   expect(sent).toEqual(['youtube-new-shop: shop'])
@@ -1204,6 +1359,7 @@ test('a video guide held already goes to its editor only within the run\'s held 
   expect(sent).toEqual([])
   expect(none.report.mended).toEqual([])
   expect((await readJson(root, GUIDE)).held).toEqual({ checks: ['shop'], at: '2026-11-08' })
+  await safetyReadAs(root, GUIDE, t => { t.body = (t.body as string).replace('<p>Mua ở Petco.</p>', '') })
   const r = await gate(root, { llm: reader(), now, mend: editor(root, sent), heldMends: 1 })
   expect(sent).toEqual(['youtube-r53ZQW0m8VM: shop'])
   expect(r.report.release).toHaveLength(1)
@@ -1301,6 +1457,7 @@ test('a guide held for harm, a kit or a dose never goes to its editor, and stays
   expect((await readJson(root, GUIDE)).body).toContain('Petco')
   // Its read clean, it goes out as before.
   await edit(root, GUIDE, t => { t.body = (t.body as string).replace('<p>Mua ở Petco.</p>', '') })
+  await safetyRead(root, GUIDE)
   expect((await gate(root, { llm: reader(), now, mend: editor(root, sent), heldMends: 1 })).report.release).toHaveLength(1)
   expect(sent).toEqual([])
 })
@@ -1356,6 +1513,7 @@ test('a guide held for the video\'s own dose goes to its editor while the read f
   const root = await repo()
   await edit(root, GUIDE, t => { t.body = `${t.body as string}<p>Châm vi sinh ngay, bể này dùng khoảng 4 nắp.</p>`; t.held = { checks: ['dose'], at: '2026-11-08' } })
   save(root, 'held')
+  await safetyReadAs(root, GUIDE, t => { t.body = (t.body as string).replace('<p>Châm vi sinh ngay, bể này dùng khoảng 4 nắp.</p>', '') })
   const sent: string[] = []
   const r = await gate(root, { llm: dosed(), now, mend: dropper(root, sent), heldMends: 1 })
   expect(sent).toEqual(['youtube-r53ZQW0m8VM: dose'])
@@ -1452,6 +1610,7 @@ test('a guide on the read list held for harm and a kit is let out once its harm 
     await edit(root, GUIDE, t => { t.body = `<p>Cứ tắt lọc qua đêm.</p><p>Bể Aqueon.</p>${t.body as string}`; t.held = { checks: ['harm', 'kit'], at: '2026-11-08' } })
     commit(root, 'held for harm and a kit')
     await edit(root, GUIDE, t => { t.body = (t.body as string).replace('<p>Cứ tắt lọc qua đêm.</p>', '') })
+    await safetyRead(root, GUIDE)
     await gate(root, { llm: reader(), now, handRead })
     return (await readJson(root, GUIDE)).held as { checks: string[] } | undefined
   }

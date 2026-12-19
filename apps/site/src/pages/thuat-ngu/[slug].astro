@@ -7,6 +7,7 @@ import { getContent } from '../../lib/content'
 import { lastChanged, pageDateFiles } from '../../lib/page-dates'
 import { glossaryTitle } from '../../lib/meta'
 import { sciBeside } from '../../lib/sci'
+import { searchAliases } from '../../lib/search'
 import { i18n, isVietnameseTitle, langOf } from '../../lib/i18n'
 import { alternatesOf } from '../../lib/alternates'
 import { figureHtml } from '../../lib/figures'
@@ -66,7 +67,7 @@ const jsonld = [articleLd(Astro.site!, lang, Astro.url.pathname, {
 ---
 <Browse title={glossaryTitle(lang, termTitle(g))} heading={g.t.name} description={g.t.definition} crumbs={[['/vi/thuat-ngu/', t('Thuật ngữ')]]} structuredBreadcrumb jsonld={jsonld} noindex={!g.t.quality.indexable} alternates={alternates} credits={creditsFor([p.photo, ...p.others, ...kindPhotos, ...used.flatMap(u => u.rows.map(r => r.photo))])}>
   {p.otherNames.length > 0 && <p class="aka">{t('Tên khác: {names}', { names: p.otherNames.join(', ') })}</p>}
-  <p class="en">{t('Tiếng Anh:')} <span lang="en">{g.en}</span>{g.latin && sciBeside(g.en ?? '', g.latin) && <>, <span class="sci">{g.latin}</span></>}</p>
+  <p class="en" data-pagefind-meta="aka[data-aka]" data-aka={searchAliases(g.t, g.latin, g.en ? [g.en] : [])}>{t('Tiếng Anh:')} <span lang="en">{g.en}</span>{g.latin && sciBeside(g.en ?? '', g.latin) && <>, <span class="sci">{g.latin}</span></>}</p>
   {/* The picture before the explanation (the Design Lead's board, 16 Nov 2026): the term's photo under its names, its other photos two across under it. */}
   {p.photo && <Fragment set:html={figureHtml(lang, { photo: p.photo, label: p.photo.caption })} />}
   {p.others.length > 0 && <div class:list={['others', { one: p.others.length === 1 }]}>{p.others.map(o => <Fragment set:html={figureHtml(lang, { photo: o, label: o.caption }, true)} />)}</div>}
