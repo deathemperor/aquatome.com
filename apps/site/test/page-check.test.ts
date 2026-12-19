@@ -196,7 +196,7 @@ test('a big photo that opens another photo, or over its source\'s words', () => 
   const second = (c: string, path = at) => found(withAlbum(all => all.map(({ c: _, ...p }, i) => (i === 1 ? { ...p, c } : p))), path)
   expect(second('Hoa trên thân cây')).toEqual([])
   expect(second('ปลานีออน', '/th/fish/x/')).toEqual([])
-  for (const c of ['451802-brevibora-schwarm', 'Brevibora dorsiocellata']) for (const path of [at, '/th/fish/x/']) expect(second(c, path), path).toEqual([{ check: 'words', detail: c }])
+  for (const c of ['451802-brevibora-schwarm', 'Brevibora dorsiocellata', 'Süßwasserfisch im Tiergarten Schönbrunn']) for (const path of [at, '/th/fish/x/']) expect(second(c, path), path).toEqual([{ check: 'words', detail: c }])
   const big = /<button[^>]*\bplate\b[\s\S]*?<img src="([^"]+)"/.exec(html)![1]!
   expect(found(html.replace(`"photos":[{"u":"${big}"`, '"photos":[{"u":"https://media.aquatome.com/x/1.webp"'))).toEqual([{ check: 'album', detail: `the big photo shows ${big}, opens https://media.aquatome.com/x/1.webp` }])
 })

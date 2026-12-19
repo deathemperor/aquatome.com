@@ -78,6 +78,8 @@ test('a big photo opens with the album\'s words for that picture, else its own, 
   expect(says(ours)).toBe(ours)
   expect(says(theirs)).toBeUndefined()
   expect(says('Male specimen from Đồng Tháp province, southern Vietnam.')).toBeUndefined()
+  // Ours in letters other languages share, which the photo's own can't show by themselves.
+  expect(says(theirs, 'Hoa trên thân cây')).toBe('Hoa trên thân cây')
   // The album's own words may be a source's too, and then the photo's, if those are ours.
   expect(says(ours, 'Captive-raised juvenile.')).toBe(ours)
   expect(says(undefined, 'Captive-raised juvenile.')).toBeUndefined()
@@ -94,7 +96,7 @@ test('an album\'s other photos say our words in the page\'s language, or nothing
   const plant = base.plants.find(p => p.id === PLANT)!, { caption: _, ...bare } = plant.photos[0]!
   const photo = (caption: string, i: number, source?: 'glaser') => ({ ...bare, url: `https://media.aquatome.com/x/${i}.webp`, caption, ...(source ? { source } : {}) })
   const words = ['451802-brevibora-schwarm', 'Brevibora dorsiocellata', 'Specimen from the Río Nanay, Peru.']
-  const gallery = [...words.map((w, i) => photo(w, i, 'glaser')), photo('Mahachai Kampffisch in der Zuchtform Spadetail', 3), photo('Hoa trên thân cây', 4), photo('Tép đỏ', 5), photo('Bunga di batang', 6)]
+  const gallery = [...words.map((w, i) => photo(w, i, 'glaser')), photo('Süßwasserfisch im Tiergarten Schönbrunn', 3), photo('Hoa trên thân cây', 4), photo('Tép đỏ', 5), photo('Bunga di batang', 6)]
   const says = (captions?: Set<string>, lead?: typeof bare) => albumOf({ galleries: { [PLANT]: gallery }, pictureHashes: {}, ...(captions ? { captions } : {}) }, 'plants', plant, lead).map(p => p.caption)
   const none = [undefined, undefined, undefined, undefined]
   expect(says()).toEqual([...none, 'Hoa trên thân cây', 'Tép đỏ', undefined])

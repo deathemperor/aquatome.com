@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { HTMLElement, parse } from 'node-html-parser'
 import { headingSubject, loadAll, PictureSet, pictureOf, type Content, type LinkTarget, type Photo, type PictureHashes } from '@aq/schema'
+import { readsVietnamese } from '@aq/schema/text'
 import { isVietnamese, isVietnameseTitle, LANGS, langOf, LINK_MARK, localizePath, translator, type Lang } from '../src/lib/i18n'
 import { saysSci, sciWords } from '../src/lib/sci'
 import { CARE_SECTIONS } from '../src/lib/sections'
@@ -132,7 +133,7 @@ function addCredits(credits: Facts['credits'], content: unknown) {
  * (the engine's captions.ts). English looks like those two, so there it's what the content has from a source.
  */
 const inLanguage = (lang: Lang, words: string, sourceWords?: Set<string>) =>
-  lang === 'vi' ? isVietnameseTitle(words) : lang === 'th' ? /[\u0E00-\u0E7F]/.test(words) : !isVietnamese(words) && !sourceWords?.has(words)
+  lang === 'vi' ? (isVietnamese(words) ? isVietnameseTitle(words) : readsVietnamese(words)) : lang === 'th' ? /[\u0E00-\u0E7F]/.test(words) : !isVietnamese(words) && !sourceWords?.has(words)
 
 const text = (el: HTMLElement) => el.textContent.replace(/\s+/g, ' ').trim()
 
@@ -310,8 +311,8 @@ export function checkPage(path: string, html: string, facts: Facts): Problem[] {
     const big = root.querySelector('.plate[data-i] img')?.getAttribute('src'), words = photos[0]?.c
     if (big && photos[0]?.u !== big) out.push({ check: 'album', detail: `the big photo shows ${big}, opens ${photos[0]?.u ?? 'nothing'}` })
     if (big && words && !inLanguage(lang, words, facts.sourceWords[lang])) out.push({ check: 'words', detail: words })
-    // The rest are ours whatever their letters ("Hoa trên thân cây"), but never all plain ones in Vietnamese: a partner's file name, a Latin name.
-    for (const { c } of photos.slice(1)) if (c && !(lang === 'vi' ? /[^\x00-\x7f]/.test(c) || isVietnamese(c) : inLanguage(lang, c, facts.sourceWords[lang]))) out.push({ check: 'words', detail: c })
+    // The rest the same: until 19 Dec 2026 a partner's file name, a Latin name or English stood under some.
+    for (const { c } of photos.slice(1)) if (c && !inLanguage(lang, c, facts.sourceWords[lang])) out.push({ check: 'words', detail: c })
   }
 
   const scientific = (name: string) => facts.genera.has(name.split(' ')[0]!)

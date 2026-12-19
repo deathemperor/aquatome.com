@@ -1,13 +1,15 @@
 /** Letters only Vietnamese uses, or its words for fish and shrimp ("Cá Ping Pong – …", "Tép Blue Dream"): plain á, é… alone are Spanish and Portuguese too. */
 export const isVietnamese = (s: string) => /[ăĩũạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹđơư]|(?<!\p{L})(cá|tép)(?!\p{L})/iu.test(s)
 
+/** A line in Vietnamese, told by one of its small words where its letters are shared: "Hoa trên thân cây", not "Barbe im Tiergarten Schönbrunn". */
+export const readsVietnamese = (s: string) => isVietnamese(s) || /(?<!\p{L})(và|trên|trong|bông|cành|cây|cùng)(?!\p{L})/iu.test(s)
 /**
- * An album photo's caption, when it's ours: the album step writes one in Vietnamese for each photo it picks, and a partner's
- * (`source`) comes with the partner's own words (a file's name, a Latin name, English), as a photo's own does where that
- * step wrote none. Any letter past a–z is enough ("Hoa trên thân cây" has none that only Vietnamese uses).
+ * An album photo's caption, when it's ours: the album step writes one in Vietnamese for each photo it picks. A partner's
+ * photo (`source`) comes with the partner's own words (a file's name, a Latin name, English; a Vietnamese forum's are not
+ * ours either), and so does any other photo that step wrote nothing for.
  */
 export const albumWords = (p: { caption?: string; source?: string }): string | undefined =>
-  p.caption && !p.source && (isVietnamese(p.caption) || /[^\x00-\x7f]/.test(p.caption)) ? p.caption : undefined
+  p.caption && !p.source && readsVietnamese(p.caption) ? p.caption : undefined
 
 const VIETNAMESE_LETTER = /[ăĩũạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹđơư]/iu
 /**

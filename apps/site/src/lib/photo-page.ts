@@ -40,8 +40,8 @@ function ourWords(c: Albums, p: Photo): Photo {
 function inWords(c: Albums, { caption: own, ...lead }: Photo, photos: Photo[]): Photo {
   const pics = pagePictures(c)
   pics.add(lead.url)
-  const same = [...photos.filter(p => p.url === lead.url), ...photos.filter(p => pics.has(p.url))].map(p => p.caption)
-  const caption = [...same, own].find(words => words && ours(c, words))
+  const same = [...photos.filter(p => p.url === lead.url), ...photos.filter(p => pics.has(p.url))].find(p => p.caption)
+  const caption = same?.caption ?? (own && ours(c, own) ? own : undefined)
   return caption ? { ...lead, caption } : lead
 }
 
