@@ -1857,6 +1857,18 @@ test('four more Thai guides say to unplug a filter before its carbon or media go
   expect(Object.keys(fixture)).toHaveLength(4)
 })
 
+// 20 Dec 2026 (the chief of staff, Page Recovery's own-unplug places held to the four tests, the canister's layout list and the
+// ruling that an act on a plugged device during a power cut takes a line): Thai batch 11 of the unplug form. Eight Thai texts had a
+// hand wash a stopped canister, take carbon out before a medicine, change a sponge, floss or spent chemical media, take media out or
+// drain a filter during a power cut, or lay a canister's media, at a place no line covered: a mistake that skips the act, a branch
+// paragraph, an act on its own condition, a guide's own unplug too far before, a layout list, a summary item and three answers.
+// The pH page's mistake item gets its act back, with our line closing it (test/fixtures/unplug-th11-1220.json).
+test('eight more Thai guides say to unplug a filter before its media come out, are washed, changed or laid, during a power cut too', () => {
+  handFixesHold('unplug-th11-1220.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th11-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(8)
+})
+
 // The rule's Thai list is "แค่", "ควร", "อาจ", "สามารถ", "ถ้าต้องการ", "ถ้าจำเป็น", "ตามสะดวก". One line is the guide's own words and
 // stays: in hot weather, unplug the heater or turn it down.
 test('no Thai guide puts a softener right before an unplug line', () => {
