@@ -1427,6 +1427,16 @@ test('six more guides say to unplug a filter, a pump or a UV lamp before a hand 
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's sixth batch, Page Recovery's batch 10 (its Vietnamese rows) and every other step
+// of the kind in those five guides: a hand opens a hang-on's lid, stuffs floss into a canister, or takes a sponge out of a running
+// filter, each now with "Rút phích {thiết bị} trước khi {việc}."; and a tank drained to plant, with a heater, carries the
+// bared-heater sentence (test/fixtures/unplug-batch6-1219.json).
+test('five more guides say to unplug a filter before a hand opens it or takes its sponge out, and one the heater before draining', () => {
+  handFixesHold('unplug-batch6-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch6-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(5)
+})
+
 // The Writing Lead's eight live sentences of 20 Nov 2026 on six video guides, each checked against the video's own words,
 // put in by hand as written: four that could cost fish (fish added the next day, the first water change, the bag left
 // to warm, the new shrimp colony) and four that said more than the video; and the nano tank's summary line, which made
@@ -1464,6 +1474,17 @@ test('four more guides say to unplug a device before a hand takes it out, opens 
   expect(Object.keys(fixture)).toHaveLength(4)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's fifth batch, Page Recovery's batch 09 inside the edge and every other step
+// of the kind in those five guides: a hand takes carbon or media out of a filter or puts it back, rinses a filter, takes out a
+// heater or a pump, each now with "Rút phích {thiết bị} trước khi {việc}."; and three big water changes in a guide that names a
+// heater carry the bared-heater sentence right before them (test/fixtures/unplug-batch5-1219.json). The sick-fish guide's row
+// waits: its text names three medicines sold abroad, and a text a person fixed may not.
+test('five more guides say to unplug a filter, a pump or a heater before a hand takes it or its media out, and one the heater before big water changes', () => {
+  handFixesHold('unplug-batch5-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch5-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(5)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's fourth batch, Page Recovery's batch 08 and every other step of the kind in
 // those six guides: a hand cleans a skimmer's tray, takes a filter out to soak or move it, lifts out a bottle on a powerhead,
 // takes a cartridge from a running filter or a box of pumps out, each now with "Rút phích {thiết bị} trước khi {việc}."
@@ -1471,6 +1492,16 @@ test('four more guides say to unplug a device before a hand takes it out, opens 
 test('six more guides say to unplug a filter, a skimmer or a pump before a hand takes it out or opens it', () => {
   handFixesHold('unplug-batch4-1219.json', '')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch4-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(6)
+})
+
+// 19 Dec 2026 (the chief of staff): the unplug form's seventh batch, Page Recovery's batch 12 and batch 11's PVC tube, and the
+// Vietnamese copies of the nano tank, the canister and the quarantine guide that the Thai second draft carries: a hand takes a lamp
+// off, opens a hang-on to plant in it, lifts a pump out of its tube, opens a canister when the power comes back or to clean it,
+// washes media or takes carbon out, each now with "Rút phích {thiết bị} trước khi {việc}." (test/fixtures/unplug-batch7-1219.json).
+test('six more guides say to unplug a lamp, a filter or a pump before a hand takes it off, opens it or washes its media', () => {
+  handFixesHold('unplug-batch7-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch7-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
@@ -1524,6 +1555,15 @@ test('five Thai guides say to unplug a device before a hand takes it out, opens 
   handFixesHold('unplug-th1-1219.json', '', 'th')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th1-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(5)
+})
+
+// 19 Dec 2026 (the chief of staff, the Thai gate of 11:09): the unplug form in Thai, second draft. Four Thai texts had a hand wash
+// filter media, open a canister when the power comes back, wash its impeller or take carbon out before dosing, with nothing said
+// of its power (test/fixtures/unplug-th2-1219.json). Each th.json is bodyFixed, the nano tank's faqFixed too.
+test('four more Thai guides say to unplug a filter before a hand opens it, washes its media or takes carbon out', () => {
+  handFixesHold('unplug-th2-1219.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th2-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(4)
 })
 
 // The morning check of 20 Nov 2026 found four things the night's steps took from guides (the Endlers guide's condition and
