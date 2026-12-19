@@ -1,0 +1,57 @@
+{
+  "aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao": [
+    {
+      "in": "body",
+      "gone": "<li>Kosongkan air lama dari badan penapis, bilas, dan bersihkan penapis serta bahagiannya.</li>",
+      "now": "<li>Cabut plag penapis sebelum mengosongkan air lama dari badan penapis, membilas dan membersihkan penapis serta bahagiannya. Kosongkan air lama dari badan penapis, bilas, dan bersihkan penapis serta bahagiannya.</li>"
+    }
+  ],
+  "aquatome-cach-chon-va-su-dung-may-loc-nuoc-loc-thung-cho-be-ca": [
+    {
+      "in": "body",
+      "gone": "<li>Gunakan media kimia seperti karbon aktif selama lebih kurang 30 hari, kemudian buang.",
+      "now": "<li>Cabut plag penapis canister sebelum membuang atau mengganti media kimia. Gunakan media kimia seperti karbon aktif selama lebih kurang 30 hari, kemudian buang."
+    },
+    {
+      "in": "body",
+      "gone": "Media biologi tidak perlu diganti setiap bulan. Jika ia kotor, bilas dengan air akuarium.",
+      "now": "Media biologi tidak perlu diganti setiap bulan. Jika ia kotor, cabut plag penapis canister sebelum membilas media biologi. Bilas media itu dengan air akuarium."
+    },
+    {
+      "in": "body",
+      "gone": "Aliran akan berkurang apabila canister semakin kotor. Jika aliran menurun, itu tanda canister perlu dibersihkan.",
+      "now": "Aliran akan berkurang apabila canister semakin kotor. Jika aliran menurun, cabut plag penapis canister sebelum membersihkan canister itu. Aliran yang menurun ialah tanda canister perlu dibersihkan."
+    },
+    {
+      "in": "body",
+      "gone": "supaya terus berfungsi. Untuk tangki air tawar, bilas media mekanikal.",
+      "now": "supaya terus berfungsi. Untuk tangki air tawar, cabut plag penapis canister sebelum membilas media mekanikal. Bilas media mekanikal."
+    },
+    {
+      "in": "body",
+      "gone": "<li>Bersihkan pendesak (impeller) dan rumahnya.</li>",
+      "now": "<li>Cabut plag penapis canister sebelum membersihkan pendesak (impeller) dan rumahnya. Bersihkan pendesak (impeller) dan rumahnya.</li>"
+    },
+    {
+      "in": "faq",
+      "gone": "Untuk tangki air tawar, ganti media kimia setiap bulan.",
+      "now": "Untuk tangki air tawar, cabut plag penapis canister sebelum mengganti media kimia. Ganti media kimia setiap bulan."
+    },
+    {
+      "in": "faq",
+      "gone": "Aliran air akan berkurang apabila canister semakin kotor. Jika aliran menurun, itu tanda ia perlu dibersihkan.",
+      "now": "Aliran air akan berkurang apabila canister semakin kotor. Jika aliran menurun, cabut plag penapis canister sebelum membersihkan canister itu. Aliran yang menurun ialah tanda canister perlu dibersihkan."
+    },
+    {
+      "in": "faq",
+      "now": "Cabut plag penapis canister sebelum meletakkan pad penggilap halus di hujung. Pad penggilap halus boleh diletakkan di hujung jika mahu."
+    }
+  ],
+  "aquatome-cach-ly-ca-moi-mua-be-cach-ly-va-quy-trinh": [
+    {
+      "in": "body",
+      "gone": "<p><strong>Petua:</strong> Seorang pemelihara ikan menyimpan satu penapis ganti",
+      "now": "<p><strong>Petua:</strong> cabut plag penapis elektrik sebelum memindahkan penapis yang sudah berfungsi. Seorang pemelihara ikan menyimpan satu penapis ganti"
+    }
+  ]
+}
