@@ -1,4 +1,15 @@
 {
+  "aquatome-may-sui-oxy-dung-bao-duong-va-co-ton-dien-khong": [
+    {
+      "in": "body",
+      "gone": "<li>Với dòng máy sủi cho hồ của một nhà sản xuất khác, họ dặn thay màng và van mỗi năm,",
+      "now": "<li>Rút phích máy sủi trước khi thay màng và van, vệ sinh tấm lọc gió hoặc thay tấm lọc ở các bước dưới đây. Với dòng máy sủi cho hồ của một nhà sản xuất khác, họ dặn thay màng và van mỗi năm,"
+    },
+    {
+      "in": "body",
+      "now": "Lau bên ngoài máy bằng khăn mềm ẩm. Rút phích máy sủi trước khi lau bên ngoài máy."
+    }
+  ],
   "aquatome-di-vang-nhieu-ngay-cho-ca-an-va-cham-be-the-nao": [
     {
       "in": "body",
@@ -22,12 +33,6 @@
       "in": "body",
       "gone": "<strong>Vệ sinh buồng cánh quạt bơm định kỳ.</strong> Cặn vôi",
       "now": "<strong>Vệ sinh buồng cánh quạt bơm định kỳ.</strong> Rút phích bơm trước khi vệ sinh buồng cánh quạt. Cặn vôi"
-    }
-  ],
-  "aquatome-may-sui-oxy-dung-bao-duong-va-co-ton-dien-khong": [
-    {
-      "in": "body",
-      "now": "Lau bên ngoài máy bằng khăn mềm ẩm. Rút phích máy sủi trước khi lau bên ngoài máy."
     }
   ],
   "aquatome-may-sui-oxy-suc-khi-cho-be-ca-cong-dung-va-cach-chon": [
@@ -72,7 +77,8 @@
     },
     {
       "in": "body",
-      "now": "Nếu dùng thì lấy than hoạt tính ra khỏi lọc, giữ cho nước luôn lưu thông, và tính liều theo lượng nước thật trong bể chứ không theo cỡ bể. Rút phích lọc loại chạy điện trước khi lấy than hoạt tính ra khỏi lọc."
+      "gone": "Nếu dùng thì lấy than hoạt tính ra khỏi lọc, giữ cho nước luôn lưu thông, và tính liều theo lượng nước thật trong bể chứ không theo cỡ bể.",
+      "now": "Nếu dùng thì rút phích lọc loại chạy điện trước khi lấy than hoạt tính ra khỏi lọc, rồi giữ cho nước luôn lưu thông và tính liều theo lượng nước thật trong bể chứ không theo cỡ bể."
     },
     {
       "in": "body",
@@ -89,7 +95,8 @@
     },
     {
       "in": "faq",
-      "now": "Nếu dùng thì đọc kỹ nhãn, lấy than hoạt tính ra khỏi lọc và tính liều theo lượng nước thật trong bể. Rút phích lọc loại chạy điện trước khi lấy than hoạt tính ra khỏi lọc."
+      "gone": "Nếu dùng thì đọc kỹ nhãn, lấy than hoạt tính ra khỏi lọc và tính liều theo lượng nước thật trong bể.",
+      "now": "Nếu dùng thì đọc kỹ nhãn, rút phích lọc loại chạy điện trước khi lấy than hoạt tính ra khỏi lọc, rồi tính liều theo lượng nước thật trong bể."
     }
   ]
 }
