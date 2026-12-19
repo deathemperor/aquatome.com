@@ -148,36 +148,27 @@ final class TodayCardsFlowTests: XCTestCase {
     XCTAssertFalse(offlineApp.images["v2-photo-missing"].exists, "offline photo card must fall back to words-only with no missing-photo icon")
   }
 
-  /// A card's page open under a fish's as the look is switched: the old look's Tìm, handed both, shows the fish's page and
-  /// the card's behind it, not a blank one, and keeps its tab bar, which only a post on Hôm nay hides. That screen opens a
-  /// card's page with its type erased (`CardPost.page`).
-  func testACardsPageOpenAsTheLookIsSwitchedOpensInTheOldLook() {
-    let app = launch(today: "2026-12-14", extra: ["-seed-tanks", "litres", "-fixed-pictures"], look: nil)
+  /// An app left in the old look (the stored choice its switch wrote) opens in the new look, and a card's page there: the
+  /// fish's page opened from it, and the card's page behind that, not a blank one. With the switch gone the look no longer
+  /// changes while the app runs, so no card's page reaches the old look's Tìm (`CardPost.page`).
+  func testACardsPageInAnAppLeftInTheOldLookOpensInTheNewLook() {
+    let app = launch(today: "2026-12-14", extra: ["-fixed-pictures", "-seed-old-look-preference"], look: nil)
     let card = scrollClearOfTabBar(app, to: app.buttons["v2-today-card-trivia"].firstMatch)
-    XCTAssertTrue(card.waitForExistence(timeout: 5) && card.isHittable, "no card on Hôm nay")
+    XCTAssertTrue(card.waitForExistence(timeout: 5) && card.isHittable, "no card on Hôm nay in an app left in the old look")
+    XCTAssertFalse(app.tabBars.buttons["Tìm"].exists, "the old look's Tìm tab, from the stored choice")
     card.tap()
     let post = app.descendants(matching: .any)["v2-today-card-post"].firstMatch
     XCTAssertTrue(post.waitForExistence(timeout: 5), "the card's page didn't open")
     scrollClearOfTabBar(app, to: app.buttons["v2-card-about-row"].firstMatch).tap()
     XCTAssertTrue(app.descendants(matching: .any)["v2-species"].waitForExistence(timeout: 5), "the fish's page didn't open")
-    app.toTanksFromAPost()
-    app.openTab("Khám phá")
-    app.openAccount()
-    let toggle = app.switches["old-look-switch"]
-    repeatUntil(toggle.exists && toggle.isHittable, times: 6) { app.swipeUp() }
-    XCTAssertTrue(toggle.exists, "no switch to the old look")
-    toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-    app.closeAccount()
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 5), "the old look didn't open, or opened with no tab bar")
-    XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 8), "Tìm doesn't show the fish's page")
     app.pageBack.tap()
-    XCTAssertTrue(post.waitForExistence(timeout: 5), "the card's page isn't behind it in the old look")
+    XCTAssertTrue(post.waitForExistence(timeout: 5), "the card's page isn't behind the fish's")
     XCTAssertTrue(app.staticTexts["v2-card-post-credit"].waitForExistence(timeout: 5), "the card's page is blank")
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].isHittable, "no tab bar on the card's page in the old look")
-    capture(app, "today-card-photo-post-old-look")
+    XCTAssertFalse(app.tabBars.buttons["Tìm"].exists, "the old look's Tìm tab on the card's page")
+    capture(app, "today-card-photo-post-left-old-look")
   }
 
-  /// `look`: nil for a test that flips the look itself, which one named at launch would hold.
+  /// `look`: nil for a test whose look comes from what is stored, which one named at launch would override.
   private func launch(today: String, extra: [String] = [], animations: Bool = false, look: Look? = .v2) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults",
