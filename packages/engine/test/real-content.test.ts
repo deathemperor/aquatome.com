@@ -1631,6 +1631,17 @@ test('nine more Vietnamese guides say to unplug a filter or a heater before a ha
   expect(Object.keys(fixture)).toHaveLength(9)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's sixteenth Vietnamese batch, backlog texts with Page Recovery's recorded rows.
+// A hand moves a running filter to another tank or connects it there, takes a seasoned sponge out of another tank's filter or puts
+// one in, takes a canister's media out before cleaning it, adds or changes floss, puts carbon or Purigen in, takes a heater, a UV
+// light and a skimmer off to cool a tank, or cleans equipment after a treatment for black beard algae, in the text, its summary and
+// its answers (test/fixtures/unplug-batch16-1219.json).
+test('eight more Vietnamese guides say to unplug a filter or other equipment before a hand moves it, opens it or changes its media', () => {
+  handFixesHold('unplug-batch16-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch16-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(8)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's twelfth Vietnamese batch, with one pump row and one filter-alone row and
 // Page Recovery's second places for its texts. A paludarium drained after its pumps' test run says to unplug them before the water
 // goes down, and a dark start's tank emptied after three weeks says it of its filter. A hand cleans a pump hidden in the hardscape,
