@@ -2239,10 +2239,57 @@ test.each([
   ['youtube-cfBKt5dc_IQ', 'Đèn thủy ngân tạo vùng sưởi và cung cấp tia UV trên phần đất cạn.'],
   ['youtube-tWu-EMSl6vU', 'Đèn pha LED chiếu sáng cho bể.'],
   ['youtube-mB3je2t-Bo8', 'Hai đèn LED pha chiếu sáng cho bể lớn.'],
+  // Six more held ones, by the chief of staff's rulings of 19 Dec morning: a temperature controller fitted, two thermostats, a socket's
+  // earth rod, a lamp hung from a copper pipe, the floodlights of the cheaper option on a wooden bar, and the pump's lead that ran into a box.
+  ['aquariumbreeder-nano-shrimp-tank-crash-guide', 'Bộ điều khiển nhiệt độ.'],
+  ['youtube-lM3-zxjaako', 'Bộ điều nhiệt kỹ thuật số.'],
+  ['aquariumbreeder-aquarium-safety-and-checklist', 'Ổ cắm GFCI và que nối đất.'],
+  ['youtube-mfn_msd06Fo', 'Đèn LED thủy sinh.'],
+  ['youtube-xU-Lb0cpV9U', 'Đèn pha LED trên thanh gỗ.'],
+  ['youtube-Wh4n7nbLbi8', 'Đường điện cho bơm.'],
 ])('%s says who wires its mains part', async (file, does) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const t = JSON.parse(await readFile(join(root, 'content/guides', file, 'vi.json'), 'utf8')) as Translation
   expect(t.body).toContain(`<p><strong>${does}</strong> ${MAINS_LINE}</p>`)
+  expect(t).toHaveProperty('bodyFixed', true)
+})
+
+// The same rulings: a guide whose reader puts a hand in the water by a device says to unplug, once, where the hands first go in. Three
+// passages the finder can't see are out (a lead run into a box by the pond, a current run through the tank against planaria, a lamp's shade
+// lined and run to test it), and a generator runs outdoors only.
+const UNPLUG = 'Rút phích trước khi thò tay vào nước.'
+test.each([
+  ['aquariumbreeder-how-to-start-shrimp-aquarium-for-beginners', `${UNPLUG} Mỗi lần vệ sinh phải tắt lọc,`],
+  ['aquariumcoop-blogs-aquarium-fish-parasites', `<li>${UNPLUG} Bỏ hết vật liệu lọc hóa học`],
+  ['youtube-AZKwyFdqe50', `<li>Tắt lọc và thổi luồng. ${UNPLUG}</li>`],
+  ['youtube-F4nXzlFE7IQ', `<li>${UNPLUG} Nhấc hẳn các vật trang trí lớn`],
+  ['youtube-O73wd99qDKI', `${UNPLUG} Nếu lọc treo thành bể chạy yếu, mở ra xem`],
+  ['youtube-RfvEeqEo4wo', `và nhớ tắt cả sưởi. ${UNPLUG}</li>`],
+  ['youtube-TgDrYzWTU5s', `${UNPLUG} Riêng lọc thì có thể vệ sinh sạch hoàn toàn`],
+  ['youtube-aUeQBE8f--E', `mỗi lần vệ sinh không cần mở cả lọc ra. ${UNPLUG}</p>`],
+  ['youtube-b32xKswBz0A', `<li>${UNPLUG} Lấy đá ra, xả nhẹ`],
+  ['youtube-cOyhGhQmroU', `${UNPLUG} Đến lúc cần chỉ việc vệ sinh hoặc thay mới,`],
+  ['youtube-iKAv9xxkYoY', `Vài điểm cần để ý:</p><ul><li>${UNPLUG}</li>`],
+  ['youtube-l_lPQ-xBC1Q', `chỉ cần nhấc ra là vệ sinh được. ${UNPLUG}`],
+  ['aquariumbreeder-how-to-clean-an-aquarium-filter', `Lúc nào cũng tắt lọc trước khi đụng tay vào. ${UNPLUG}</p>`],
+  ['youtube-hFkdex-4ASk', `${UNPLUG} Sưởi cũ hỏng thì cắm cây mới vào`],
+])('%s says to unplug before a hand goes in the water', async (file, near) => {
+  const t = JSON.parse(await readFile(join(fileURLToPath(new URL('../../../', import.meta.url)), 'content/guides', file, 'vi.json'), 'utf8')) as Translation
+  expect(t.body).toContain(near)
+  expect((t.body ?? '').split(UNPLUG)).toHaveLength(2)
+  expect(t).toHaveProperty('bodyFixed', true)
+})
+
+test.each([
+  ['youtube-Wh4n7nbLbi8', null, /dây nối vào trong thùng lọc/iu],
+  ['aquariumbreeder-planaria-and-shrimps-how-to-remove-them', null, /dây đồng|chích điện|dùng điện/iu],
+  ['youtube-gB277jXfVTM', '<li>Để an toàn hơn, có thể cắm đèn qua ổ có cầu chì, aptomat.</li>', /mica|chạy thử/iu],
+  ['youtube-_WVEz9vg6kk', 'Máy phát chỉ được chạy ngoài nhà, vì khí thải có khí CO rất độc.', null],
+] as const)('%s, a held guide, keeps mains power out of the water', async (file, says, never) => {
+  const t = JSON.parse(await readFile(join(fileURLToPath(new URL('../../../', import.meta.url)), 'content/guides', file, 'vi.json'), 'utf8')) as Translation
+  const said = [t.name, t.cover ?? '', t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a])].join('\n')
+  if (says) expect(said).toContain(says)
+  if (never) expect(said).not.toMatch(never)
   expect(t).toHaveProperty('bodyFixed', true)
 })
 
