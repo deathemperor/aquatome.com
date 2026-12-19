@@ -8,13 +8,14 @@
   "aquariumbreeder-low-oxygen-in-aquarium-water": [
     {
       "in": "body",
-      "now": "Rút phích lọc loại chạy điện trước khi thay lọc đang dùng. Cũng nên thay lọc đang dùng bằng loại lớn hơn"
+      "gone": "Cũng nên thay lọc đang dùng bằng loại lớn hơn",
+      "now": "Rút phích lọc loại chạy điện trước khi thay lọc đang dùng. Nên thay lọc đang dùng bằng loại lớn hơn"
     }
   ],
   "aquariumbreeder-new-tank-syndrome": [
     {
       "in": "body",
-      "now": "Rút phích bộ lọc loại chạy điện ở bể đang chạy ổn trước khi lấy bộ lọc ra. Cả hai thứ được cho vào bể"
+      "now": "Rút phích bộ lọc loại chạy điện ở bể đang chạy ổn trước khi lấy bộ lọc ra. Họ lấy một nguồn amoniac"
     },
     {
       "in": "body",
@@ -23,7 +24,7 @@
     {
       "in": "body",
       "gone": "Vài tuần sau, khi chắc chắn vật liệu mới đã có nhiều vi khuẩn có lợi, mới thay tiếp vật liệu thứ hai.",
-      "now": "Vài tuần sau, khi chắc chắn vật liệu mới đã có nhiều vi khuẩn có lợi, rút phích lọc loại chạy điện trước khi thay tiếp vật liệu thứ hai."
+      "now": "Vài tuần sau, khi chắc chắn vật liệu mới đã có nhiều vi khuẩn có lợi, mới rút phích lọc loại chạy điện trước khi thay tiếp vật liệu thứ hai."
     }
   ],
   "aquariumcoop-blogs-aquarium-fish-fungus": [
@@ -36,6 +37,11 @@
     {
       "in": "body",
       "now": "Rút phích lọc loại chạy điện trước khi rửa lọc. Thấy cặn lơ lửng khắp bể, hoặc dòng chảy yếu hơn trước, thì có lẽ đã đến lúc rửa lọc."
+    },
+    {
+      "in": "body",
+      "gone": "<li>Lấy một túi đựng cá loại lớn",
+      "now": "<li>Với mút chặn đầu hút của lọc treo hoặc lọc thùng, rút phích lọc trước khi nhấc mút ra. Lấy một túi đựng cá loại lớn"
     }
   ],
   "aquariumcoop-blogs-aquarium-power-outage": [
@@ -43,6 +49,10 @@
       "in": "body",
       "gone": "Cuối cùng, vệ sinh lọc HOB và lọc thùng cho sạch xác vi khuẩn",
       "now": "Cuối cùng, rút phích lọc HOB và lọc thùng trước khi vệ sinh. Vệ sinh lọc HOB và lọc thùng cho sạch xác vi khuẩn"
+    },
+    {
+      "in": "body",
+      "now": "Rút phích lọc HOB và lọc thùng trước khi lấy vật liệu lọc ra. Để vi sinh có lợi trong lọc khỏi bị thiếu oxy, một số người lấy vật liệu lọc ra bỏ thẳng vào bể"
     }
   ],
   "aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly": [
@@ -90,8 +100,7 @@
   "aquatome-cach-ly-ca-moi-mua-be-cach-ly-va-quy-trinh": [
     {
       "in": "body",
-      "gone": "Khi cần, bạn nhấc nó sang là bể cách ly có lọc chạy được ngay.",
-      "now": "Khi cần, rút phích lọc loại chạy điện ở bể khác trước khi nhấc nó sang. Bạn nhấc nó sang là bể cách ly có lọc chạy được ngay."
+      "now": "Rút phích lọc loại chạy điện ở bể khác trước khi nhấc nó sang. Khi cần, bạn nhấc nó sang là bể cách ly có lọc chạy được ngay."
     }
   ],
   "aquatome-loc-thung-loc-treo-loc-tran-chon-va-lap-dat": [
@@ -118,18 +127,23 @@
     {
       "in": "faq",
       "now": "Rút phích lọc thùng trước khi rửa thân lọc. Trước khi chạy lại thì rửa thân lọc cho sạch cặn và mồi bằng nước mới."
+    },
+    {
+      "in": "body",
+      "gone": "<li>Với một dòng lọc treo, nhà sản xuất dặn rút điện trước khi rửa",
+      "now": "<li>Rút phích lọc treo trước khi vệ sinh cụm motor và rửa cánh quạt. Với một dòng lọc treo, nhà sản xuất dặn rút điện trước khi rửa"
     }
   ],
   "aquatome-san-dep-planaria-va-thuy-tuc-hydra-trong-be-ca-be-tep-nhan-biet-va-cach-diet": [
     {
       "in": "body",
-      "now": "Than hút bớt thuốc nên thuốc yếu đi. Rút phích lọc loại chạy điện trước khi lấy than ra."
+      "now": "Than hút bớt thuốc nên thuốc yếu đi. Rút phích lọc loại chạy điện trước khi tháo than ra."
     }
   ],
   "aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao": [
     {
       "in": "body",
-      "now": "<p>Rút phích lọc trước khi xả nước khỏi lọc, giũ mút hay vật liệu lọc ở các bước dưới đây.</p>\n<p>Các nguồn chỉ cách giữ vật liệu lọc hơi khác nhau:"
+      "now": "<p>Rút phích lọc trước khi xả nước khỏi lọc, giũ mút hay vật liệu lọc ở các cách dưới đây.</p>\n<p>Các nguồn chỉ cách giữ vật liệu lọc hơi khác nhau:"
     }
   ]
 }
