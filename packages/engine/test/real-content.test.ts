@@ -1617,6 +1617,17 @@ test('four more Thai guides say to unplug a filter before a hand opens it, washe
   expect(Object.keys(fixture)).toHaveLength(4)
 })
 
+// 19 Dec 2026 (the chief of staff, 14:03 and 14:24): the Thai pattern. Thai has no stop to keep our sentence apart from the
+// guide's words, and one read of all 37 merged Thai places found ours inside a source's list, order or dose table, or right after
+// a source's words, the act said twice, "โดย" making the unplug the means, and "ก่อน ให้…". Ten Thai texts now have ours before the
+// credited list's head or frame, naming every act in it that it covers, or folded once in front of the guide's own verb, or
+// opening on "ส่วน…ให้" (test/fixtures/unplug-th7-1219.json); the first four drafts' rows follow each moved place.
+test('ten Thai guides keep the unplug sentence apart from a source\'s words and say the act once', () => {
+  handFixesHold('unplug-th7-1219.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th7-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(10)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Thai, fourth draft, its fills written by a fresh Thai keeper and read by
 // another. Five Thai texts had a hand change a lamp's old bulb, clean a pump's impeller chamber, wash a filter's media or take
 // carbon out before dosing, with nothing said of its power; two that change half the water or a range that reaches it, in guides
