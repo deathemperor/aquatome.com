@@ -2667,10 +2667,10 @@ const TREATED: Record<string, { remedy: 'salt' | 'peroxide'; also?: 'general-cur
   // medicine sold here, by the problem each treats; for a fish with no symptoms it names nothing (the chief of staff).
   'aquariumcoop-blogs-aquarium-how-to-treat-sick-aquarium-fish': { remedy: 'salt', also: 'general-cure', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
     gone: ['38 lít', 'thìa cà phê', '1 tuần', 'ngày thứ 4', '30%', 'đô la', 'đều an toàn', 'bộ ba thuốc', 'tuần thứ ba', 'chưa qua thử nghiệm', 'sản phẩm chưa rõ nguồn gốc', 'Đừng châm thuốc theo liều ghi trên hộp', 'hai đến ba tuần'],
-    said: ['trị đúng bệnh đó trước bằng thuốc phù hợp', 'bằng thuốc phổ rộng dành cho cá', 'kháng sinh và thuốc trị nấm, loại dành cho cá', 'Nhớ trị nhắc lại theo hướng dẫn của nhà sản xuất', 'có những loại thuốc dùng chung với nhau sẽ gây độc', 'vi khuẩn rất dễ tấn công tiếp vào vết thương đó',
+    said: ['trị đúng bệnh đó trước bằng thuốc phù hợp', 'bằng thuốc phổ rộng dành cho cá', 'kháng sinh và thuốc trị nấm, đều là loại dành cho cá', 'Nhớ trị nhắc lại theo hướng dẫn của nhà sản xuất', 'có những loại thuốc dùng chung với nhau sẽ gây độc', 'vi khuẩn rất dễ tấn công tiếp vào vết thương đó',
       // Where the source keeps a new fish with no symptoms, every medicine it speaks of is one made for fish (the chief of staff, 19 Dec).
       'cho cá dùng thuốc phòng, loại dành cho cá', 'nhiễm khuẩn, nấm và ký sinh trùng) và chỉ dùng thuốc dành cho cá', 'trị phòng trước bằng thuốc dành cho cá',
-      'trị cả bể bằng thuốc dành cho cá', 'bằng thuốc phù hợp dành cho cá', 'dùng thuốc dành cho cá trị đúng bệnh đó', 'trị cho cả đàn bằng thuốc dành cho cá', 'Thuốc dành cho cá thì đúng là có thể đắt'],
+      'trị cả bể bằng thuốc dành cho cá', 'bằng thuốc phù hợp dành cho cá', 'dùng đúng thuốc dành cho cá trị bệnh đó', 'trị cho cả đàn bằng thuốc dành cho cá', 'Thuốc dành cho cá thì đúng là có thể đắt'],
     // The note names no ingredient a person's pharmacy sells, in its words or its sources' titles, and no medicine of people.
     inNote: { gone: ['metronidazole', 'praziquantel'], said: ['Đừng dùng thuốc của người cho cá'] } },
 }
