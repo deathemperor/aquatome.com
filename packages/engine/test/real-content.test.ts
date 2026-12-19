@@ -1802,6 +1802,16 @@ test('five more Thai guides say to unplug a filter or pump at each later step th
   expect(Object.keys(fixture)).toHaveLength(5)
 })
 
+// 19 Dec 2026 (the chief of staff, Page Recovery's Thai rows and the borderlines sorted in): Thai batch 10 of the unplug form.
+// Four Thai texts had a hand put carbon in or change it, wash or change a canister's media, take carbon out of a filter for a
+// medicine, or clean the filter system, at a place no line covered: a list of sources' views, a care list's items with their
+// own time or branch, three answers, a maker's list, and a page with no filter line at all (test/fixtures/unplug-th10-1219.json).
+test('four more Thai guides say to unplug a filter before its carbon or media go in, come out, are washed or changed', () => {
+  handFixesHold('unplug-th10-1219.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th10-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(4)
+})
+
 // The rule's Thai list is "แค่", "ควร", "อาจ", "สามารถ", "ถ้าต้องการ", "ถ้าจำเป็น", "ตามสะดวก". One line is the guide's own words and
 // stays: in hot weather, unplug the heater or turn it down.
 test('no Thai guide puts a softener right before an unplug line', () => {
