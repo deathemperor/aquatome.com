@@ -2260,17 +2260,17 @@ test.each([
 const UNPLUG = 'Rút phích trước khi thò tay vào nước.'
 test.each([
   ['aquariumbreeder-how-to-start-shrimp-aquarium-for-beginners', `${UNPLUG} Mỗi lần vệ sinh phải tắt lọc,`],
-  ['aquariumcoop-blogs-aquarium-fish-parasites', `<li>${UNPLUG} Bỏ hết vật liệu lọc hóa học`],
+  ['aquariumcoop-blogs-aquarium-fish-parasites', `<li>${UNPLUG} Vệ sinh bể và thay nước.</li>`],
   ['youtube-AZKwyFdqe50', `<li>Tắt lọc và thổi luồng. ${UNPLUG}</li>`],
-  ['youtube-F4nXzlFE7IQ', `<li>${UNPLUG} Nhấc hẳn các vật trang trí lớn`],
+  ['youtube-F4nXzlFE7IQ', `<ol><li>${UNPLUG} Dùng ống xi phông hút cặn`],
   ['youtube-O73wd99qDKI', `${UNPLUG} Nếu lọc treo thành bể chạy yếu, mở ra xem`],
   ['youtube-RfvEeqEo4wo', `và nhớ tắt cả sưởi. ${UNPLUG}</li>`],
   ['youtube-TgDrYzWTU5s', `${UNPLUG} Riêng lọc thì có thể vệ sinh sạch hoàn toàn`],
   ['youtube-aUeQBE8f--E', `mỗi lần vệ sinh không cần mở cả lọc ra. ${UNPLUG}</p>`],
-  ['youtube-b32xKswBz0A', `<li>${UNPLUG} Lấy đá ra, xả nhẹ`],
-  ['youtube-cOyhGhQmroU', `${UNPLUG} Đến lúc cần chỉ việc vệ sinh hoặc thay mới,`],
+  ['youtube-b32xKswBz0A', `<h3>Diệt tảo lam và chỉnh lại bể</h3><p>${UNPLUG}</p>`],
+  ['youtube-cOyhGhQmroU', `thay mới, thao tác rất đơn giản. ${UNPLUG}</p>`],
   ['youtube-iKAv9xxkYoY', `Vài điểm cần để ý:</p><ul><li>${UNPLUG}</li>`],
-  ['youtube-l_lPQ-xBC1Q', `chỉ cần nhấc ra là vệ sinh được. ${UNPLUG}`],
+  ['youtube-l_lPQ-xBC1Q', `<p>${UNPLUG} Cụm lọc nằm trong một khe`],
   ['aquariumbreeder-how-to-clean-an-aquarium-filter', `Lúc nào cũng tắt lọc trước khi đụng tay vào. ${UNPLUG}</p>`],
   ['youtube-hFkdex-4ASk', `${UNPLUG} Sưởi cũ hỏng thì cắm cây mới vào`],
 ])('%s says to unplug before a hand goes in the water', async (file, near) => {
