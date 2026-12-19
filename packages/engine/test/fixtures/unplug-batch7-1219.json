@@ -3,7 +3,7 @@
     {
       "in": "body",
       "gone": "<li>Tháo đèn ra luôn.</li>",
-      "now": "<li>Tháo đèn ra luôn. Rút phích đèn trước khi tháo ra.</li>"
+      "now": "<li>Rút phích trước khi tháo đèn ra luôn.</li>"
     },
     {
       "in": "summary",
@@ -13,8 +13,8 @@
   "youtube-RcDoh0NcXLU": [
     {
       "in": "body",
-      "gone": "rồi thả vài đoạn thân vào khoang chứa nước.</li>",
-      "now": "rồi thả vài đoạn thân vào khoang chứa nước. Rút phích lọc treo trước khi mở nắp.</li>"
+      "gone": "<strong>Lọc treo:</strong> mở nắp phía sau của lọc treo",
+      "now": "<strong>Lọc treo:</strong> rút phích trước khi mở nắp phía sau của lọc treo"
     },
     {
       "in": "body",
