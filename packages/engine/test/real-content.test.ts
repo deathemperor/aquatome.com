@@ -1677,6 +1677,17 @@ test('eight more Vietnamese guides say to unplug a filter before a hand opens it
   expect(Object.keys(fixture)).toHaveLength(8)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's twentieth Vietnamese batch, the backlog's last hand texts. A hand takes a sump's
+// equipment off to move a tank, moves a seeded outside filter, takes media from an old filter, clears a running surface skimmer,
+// takes one of two filters off, refills a bio-pellet bottle, cleans floss daily, takes carbon out for a treatment, or opens a filter
+// as a maker advises; a 50% change with that skimmer still running says to unplug it first, in the text and its answers
+// (test/fixtures/unplug-batch20-1219.json).
+test('eight more Vietnamese guides say to unplug a filter, pump or skimmer before a hand moves it, clears it or changes its media', () => {
+  handFixesHold('unplug-batch20-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch20-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(8)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's thirteenth Vietnamese batch, the backlog texts that carry Page Recovery's
 // waiting second places, and those of a guide already mended. A hand opens a running filter to seed a new one, moves a filter to
 // another tank, lays or changes floss, takes carbon out or changes its pad, puts lava rock into a filter, takes off a running
