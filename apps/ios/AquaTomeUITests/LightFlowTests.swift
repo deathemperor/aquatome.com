@@ -278,6 +278,7 @@ final class LightFlowTests: XCTestCase {
   func testALightThatDropsWhileBeingReadCanBeConnectedAgain() {
     let app = launch("-fake-drop-reading")
     tap(app, "scan")
+    XCTAssertTrue(app.buttons["light"].firstMatch.waitForExistence(timeout: 20), "no light found")
     tap(app, "light")
     expect(app, "notice", contains: "Mất kết nối với đèn.")
     XCTAssertTrue(element(app, "scan").waitForExistence(timeout: 5), "the card stayed on “Đang kết nối…”")
@@ -289,6 +290,7 @@ final class LightFlowTests: XCTestCase {
   func testASavedLightsButtonGoesUnderItsWordsAtTheLargestText() {
     let app = launch("-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
     tap(app, "scan")
+    XCTAssertTrue(app.buttons["light"].firstMatch.waitForExistence(timeout: 20), "no light found")
     tap(app, "light")
     expect(app, "notice", contains: "Đã kết nối")
     tap(app, "disconnect")
@@ -344,7 +346,7 @@ final class LightFlowTests: XCTestCase {
     let app = launch("-fake-slower")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     XCTAssertTrue(app.buttons["disconnect"].waitForExistence(timeout: 5), "not connecting")
     XCTAssertEqual(app.buttons["disconnect"].label, "Hủy", "already connected: not a disconnect while reading")
@@ -639,7 +641,7 @@ final class LightFlowTests: XCTestCase {
     let app = launch(indonesian: true)
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     expect(app, "notice", contains: "terhubung") // its status read: Đã kết nối
     tap(app, "write")
@@ -818,7 +820,7 @@ final class LightFlowTests: XCTestCase {
     // The Chihiros screen still finds its own light only.
     app.navigationBars.buttons.firstMatch.tap()
     tap(app, "scan")
-    XCTAssertTrue(app.buttons["light"].firstMatch.waitForExistence(timeout: 5), "no Chihiros light found")
+    XCTAssertTrue(app.buttons["light"].firstMatch.waitForExistence(timeout: 20), "no Chihiros light found")
     XCTAssertEqual(app.buttons.matching(identifier: "light").count, 1, "Week Aqua lights listed with the Chihiros one")
   }
 
@@ -1212,7 +1214,7 @@ final class LightFlowTests: XCTestCase {
   private func findWeekAqua(_ app: XCUIApplication) {
     openWeekAqua(app, scrolledTo(app, "weekaqua"))
     tap(app, "wa-scan")
-    XCTAssertTrue(app.buttons.matching(identifier: "wa-light").element(boundBy: 2).waitForExistence(timeout: 5), "the three 5746 lights weren't found")
+    XCTAssertTrue(app.buttons.matching(identifier: "wa-light").element(boundBy: 2).waitForExistence(timeout: 20), "the three 5746 lights weren't found")
   }
 
   /// Opens the Week Aqua screen from its row on Đèn, in moments: from the top of Đèn it once froze the app before the
@@ -1295,7 +1297,8 @@ final class LightFlowTests: XCTestCase {
   private func connect(_ app: XCUIApplication) {
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    // 5 s is one look on GitHub's Macs, begun before the light came (18 Dec).
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     expect(app, "notice", contains: "Đã kết nối")
   }
