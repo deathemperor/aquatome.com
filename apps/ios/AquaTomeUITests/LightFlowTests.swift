@@ -1174,8 +1174,8 @@ final class LightFlowTests: XCTestCase {
     XCTAssertTrue(app.scrolledDown(to: again).isHittable, "no row for the owner")
     again.tap()
     XCTAssertTrue(card.waitForExistence(timeout: 5))
-    let bar = app.navigationBars["Đèn"].frame.maxY
-    let atTop = NSPredicate { _, _ in card.isHittable && card.frame.minY < bar + 60 }
+    // In the upper half, not at one height: 26.5 stops the large title's height lower than 27.2 does.
+    let atTop = NSPredicate { _, _ in card.isHittable && card.frame.minY < app.frame.midY }
     XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: atTop, evaluatedWith: nil)], timeout: 30), .completed, "its card isn't scrolled to: \(card.frame)")
     tap(app, "lamp-orange")
     expect(app, "lamp-status", contains: "Bật Bluetooth để gửi lệnh tới đèn.")
