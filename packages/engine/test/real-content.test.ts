@@ -1699,6 +1699,35 @@ test('nine more Vietnamese guides say to unplug a filter or a skimmer before a h
   expect(Object.keys(fixture)).toHaveLength(9)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's twenty-second Vietnamese batch. Four tanks emptied with their filter still
+// running say first to unplug it, after a step's own opener and never before it; and seven earlier lines of ours that sat right
+// after a softener ("chỉ cần rút phích", "nên rút phích", "chỉ việc rút phích") stand as sentences of their own, the guide's soft
+// word back on the guide's own act. The earlier batches' fixtures follow the mended text (test/fixtures/unplug-batch22-1219.json).
+test('nine more Vietnamese guides say to unplug a filter before a tank is emptied, and no line of ours sits under a softener', () => {
+  handFixesHold('unplug-batch22-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch22-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(9)
+})
+
+// 19 Dec 2026 (the chief of staff, "never optional"): a softener right before an unplug line ("chỉ cần rút phích", "nên rút
+// phích") reads as optional, or as if unplugging were all there is to do; the rule's list is "chỉ cần", "nên", "có thể",
+// "nếu muốn", "nếu cần", "tùy", and "chỉ việc" means "chỉ cần". This holds every Vietnamese guide to it. Two lines are the
+// guides' own words, not ours, and stay: unplugging a filter during a long power cut, and which plug to pull.
+test('no Vietnamese guide puts a softener right before an unplug line', () => {
+  const root = fileURLToPath(new URL('../../../content/guides', import.meta.url))
+  const own = new Set(['aquatome-ve-sinh-loc-be-ca-dung-cach-de-khong-mat-vi-sinh: nên rút phích lọc ra', 'loachesonline-articles-my-clown-loach-aquarium: nên rút phích nào'])
+  const soft = /(?<!\p{L})(chỉ cần|chỉ việc|nên|có thể|nếu muốn|nếu cần|tùy)\s+(?:bạn\s+|hãy\s+|phải\s+)?rút phích[^.<]{0,12}/giu
+  const found: string[] = []
+  for (const id of readdirSync(root)) {
+    const file = join(root, id, 'vi.json')
+    if (!existsSync(file)) continue
+    const t = JSON.parse(readFileSync(file, 'utf8')) as { body?: string; summary?: string[]; faq?: { a: string }[] }
+    const text = [t.body ?? '', ...(t.summary ?? []), ...(t.faq ?? []).map(q => q.a)].join('\n')
+    for (const m of text.matchAll(soft)) if (!own.has(`${id}: ${m[0]}`)) found.push(`${id}: ${m[0]}`)
+  }
+  expect(found).toEqual([])
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's fifteenth Vietnamese batch, the last backlog texts that carry Page Recovery's
 // waiting second places, and heater rows. Where half the water or more goes out of a tank with a heater in it (a new tank's daily
 // changes, a planted tank drained for planting, a brackish or shrimp tank's changes, a dry start flooded, a killifish tank drained for
