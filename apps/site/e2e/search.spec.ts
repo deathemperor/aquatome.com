@@ -219,6 +219,8 @@ test('a search of the commonest words answers quickly', async ({ page, errors })
       }
       return tries
     }, q)
+    // On the live site every phrase's tries go in the run's log, a pass too: its margin to the limit.
+    if (process.env.E2E_BASE_URL) console.log(`search speed: "${q}" ${ms.join(', ')} ms`)
     expect(Math.min(...ms.slice(1)), `"${q}": ${ms.join(', ')} ms`).toBeLessThan(2000) // only ever lowered
   }
   expect(errors).toEqual([])
