@@ -229,14 +229,14 @@ test('species page on a phone: a long thumbnails heading and link wrap instead o
 
 // Beside facts longer than the photo column, the column follows them down (sticky): scrolled until the thumbnails would
 // have left the screen, they are still on it. On a screen too short for the whole column (700 px), the thumbnails alone
-// follow. The thumbnails are the strip's heading and its own (#a1–#a8): on a tall screen more follow them, down to the
+// follow. The thumbnails are the strip's heading and its own, its first 8: on a tall screen more follow them, down to the
 // column's end.
 test('species page on a computer: the photo column stays in view while the facts scroll by', async ({ page }, info) => {
   test.skip(info.project.name === 'phone', 'the computer layout')
   test.skip(!(await speciesWithGallery(page)), 'no species page with a gallery strip')
   const strip = page.locator('main section.strip')
   const head = strip.locator('.head')
-  const last = strip.locator('li').nth(await strip.locator('li a').evaluateAll(as => as.findLastIndex(a => Number((a as HTMLElement).dataset.i) < 8))) // the strip's own 8
+  const last = strip.locator('li').nth(Math.min(await strip.locator('li').count(), 8) - 1) // the strip's own 8
   const [top, end] = [(await head.boundingBox())!, (await last.boundingBox())!]
   // The column beside the photo's: the name, the card and the summary.
   const beside = await page.locator('header.top').evaluate(t => Math.max(...[...t.children].filter(c => !c.classList.contains('side')).map(c => c.getBoundingClientRect().bottom + scrollY)))
@@ -307,7 +307,7 @@ test('species page on a computer: the photo column fills its room with whole row
     const at = `${width} × ${height}`
     const { thumbs, list, facts, window } = await photoColumn(page, path!, width, height)
     const shown = thumbs.filter(t => t.shown)
-    const own = thumbs.filter(t => t.n <= 8)
+    const own = thumbs.slice(0, 8)
     expect(own.every(t => t.shown), `${at}: the strip's own thumbnails`).toBe(true)
     for (const t of shown) expect(t.bottom, `${at}: #a${t.n} whole`).toBeLessThanOrEqual(list + 0.5)
     for (const t of thumbs.filter(t => !t.shown).slice(4)) expect(t.downloaded, `${at}: #a${t.n}, not shown, not downloaded`).toBe(false)
@@ -336,7 +336,7 @@ test('species page on a phone: the strip\'s 8 thumbnails in one swiping row, the
   test.skip(!path, 'no fish page with 40 photos in its gallery')
   for (const [width, height] of [[360, 800], [412, 915], [800, 1000]] as const) {
     const { thumbs } = await photoColumn(page, path!, width, height)
-    const own = thumbs.filter(t => t.n <= 8)
+    const own = thumbs.slice(0, 8)
     expect(thumbs.filter(t => t.shown).map(t => t.n), `${width} px`).toEqual(own.map(t => t.n))
     expect(new Set(own.map(t => Math.round(t.top))).size, `${width} px: one row`).toBe(1)
     for (const t of thumbs.filter(t => !t.shown)) expect(t.downloaded, `${width} px: #a${t.n}, not shown, not downloaded`).toBe(false)

@@ -23,7 +23,7 @@
     },
     {
       "q": "Làm sao để nước mềm và pH thấp cho cá nước đen?",
-      "a": "Nếu nước máy cứng thì dùng nước RO. Cho thêm hạt than bùn vào lọc để làm mềm nước và hạ pH."
+      "a": "Nếu nước máy cứng thì dùng nước RO. Rút phích lọc treo trước khi cho thêm hạt than bùn vào lọc. Cho thêm hạt than bùn vào lọc để làm mềm nước và hạ pH."
     },
     {
       "q": "Làm sao để nước có màu trà?",
@@ -37,5 +37,7 @@
     "bySource": {
       "youtube": 0.62
     }
-  }
+  },
+  "faqFixed": true,
+  "bodyFixed": true
 }

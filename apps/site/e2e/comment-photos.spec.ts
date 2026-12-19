@@ -35,7 +35,8 @@ test('a comment with a photo: a published one opens in the viewer; one just sent
   await thumbs.click()
   const viewer = page.locator('dialog.pv')
   await expect(viewer).toBeVisible()
-  const credit = /^Ảnh của Minh · \d{1,2}\/\d{1,2}\/2026 · 1\/1$/
+  // Alone, so no "1/1" after it (the Design Lead, 19 Dec 2026).
+  const credit = /^Ảnh của Minh · \d{1,2}\/\d{1,2}\/2026$/
   await expect(viewer.locator('.by')).toHaveText(credit)
   await page.reload()
   await expect(viewer.locator('.by')).toHaveText(credit)

@@ -84,6 +84,8 @@ public struct HandbookShelves: Sendable {
     public let guideImgBox: PhotoBox?
     public let story: HandbookIndex.Item?
     public let words: HandbookIndex.Home.Day.Story?
+    public let card: TodayCard?
+    public let cardAbout: [HandbookIndex.Item]
   }
 
   private let byKind: [HandbookIndex.Kind: [HandbookIndex.Item]]
@@ -150,9 +152,10 @@ public struct HandbookShelves: Sendable {
     }
     plan = Dictionary(home.days.map { d in
       let fish = d.fish.flatMap { byPath[$0] }, guide = d.guide.flatMap { byPath[$0] }, story = d.story.flatMap { byPath[$0.path] }
+      let about = d.card?.about.compactMap { byPath[$0] } ?? []
       return (d.date, Planned(fish: fish, img: fish == nil ? nil : d.img, imgBox: fish == nil ? nil : d.imgBox, guide: guide,
                               guideImg: guide == nil ? nil : d.guideImg, guideImgBox: guide == nil ? nil : d.guideImgBox,
-                              story: story, words: story == nil ? nil : d.story))
+                              story: story, words: story == nil ? nil : d.story, card: d.card, cardAbout: about))
     }, uniquingKeysWith: { a, _ in a })
   }
 

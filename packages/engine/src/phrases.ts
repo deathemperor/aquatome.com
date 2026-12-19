@@ -179,6 +179,17 @@ export const ticKinds = (text: string, lang: WrittenLang) =>
 export const ticCount = (text: string, lang: WrittenLang) =>
   (TICS[lang] ?? []).reduce((n, p) => { const k = occurrences(text, p, lang); return n + (k >= TIC_AT ? k : 0) }, 0) + (STACKED[lang] ? [...text.matchAll(STACKED[lang]!)].length : 0)
 
+/**
+ * A draft's listed phrases and tics as one note for its writer's second try, with the reviewer's own; none when it has
+ * neither. The list in the prompt alone leaves some: of the 145 video guides new since 20 Nov 2026, 75 had one, though 144 of
+ * them were written a second time from notes that never said so. The list's right-hand sides have examples with figures
+ * ("Thay 30% nước mỗi tuần"), so the note says they aren't the page's. Tics are counted over the whole page, as it is read.
+ */
+export function wordNotes(text: string): string[] {
+  const plain = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), slips = [...phraseSlips(plain, 'vi'), ...ticSlips(plain, 'vi')]
+  return slips.length ? [`Chữ người chơi Việt ít khi viết. Viết lại cả câu có chúng, giữ nguyên ý, không thêm chi tiết nào. Bên phải mũi tên là cách người chơi nói cùng ý, để gợi ý, không phải chữ để thay vào; số và ví dụ ở đó không phải của bài này, đừng chép: ${slips.join('; ')}`] : []
+}
+
 /** Each listed word a text has, as the list matches it, lower-cased, once: what the style rewrite marks a page for. */
 export const phraseWords = (text: string, lang: WrittenLang, list?: Phrase[]) =>
   [...new Set(listOf(lang, list).flatMap(p => [...text.matchAll(new RegExp(pattern(p, lang), 'giu'))].map(m => m[0].toLowerCase().replace(/\s+/g, ' '))))]

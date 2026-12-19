@@ -2311,28 +2311,6 @@
         }
       }
     },
-    "Bật để các tab và trang trở lại như trước khi ứng dụng đổi giao diện.": {
-      "localizations": {
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nyalakan agar tab dan halaman kembali seperti sebelum tampilan diperbarui."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hidupkan supaya tab dan halaman kembali seperti sebelum reka bentuk ditukar."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "เปิดเพื่อให้แท็บและหน้าในแอปกลับไปเหมือนตอนที่ยังไม่เปลี่ยนหน้าตา"
-          }
-        }
-      }
-    },
     "Bật “%@”?": {
       "localizations": {
         "id": {
@@ -6597,28 +6575,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "ใช้ทั้งรูป"
-          }
-        }
-      }
-    },
-    "Dùng giao diện cũ": {
-      "localizations": {
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gunakan tampilan lama"
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reka bentuk lama"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "หน้าตาแบบเดิม"
           }
         }
       }
@@ -23625,6 +23581,138 @@
           "stringUnit": {
             "state": "translated",
             "value": "หนาแน่นเกินไป %@"
+          }
+        }
+      }
+    },
+    "Thời gian": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waktu"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masa"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เวลา"
+          }
+        }
+      }
+    },
+    "Địa điểm": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokasi"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokasi"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สถานที่"
+          }
+        }
+      }
+    },
+    "Tổ chức": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penyelenggara"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penganjur"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ผู้จัด"
+          }
+        }
+      }
+    },
+    "Liên quan trong cẩm nang": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terkait di panduan"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berkaitan dalam panduan"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ที่เกี่ยวข้องในคู่มือ"
+          }
+        }
+      }
+    },
+    "Ảnh: %@": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto: %@"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto: %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ภาพ: %@"
+          }
+        }
+      }
+    },
+    "Ảnh: %@ trên Unsplash": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto: %@ di Unsplash"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto: %@ di Unsplash"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ภาพ: %@ บน Unsplash"
           }
         }
       }

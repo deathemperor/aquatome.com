@@ -11,7 +11,7 @@ UI = 'AquaTomeUITests'
 
 # The flows of the handbook and of what a tank reads from it (its fish, plants and guides, the tank-mates check): what
 # a change to the handbook's model reaches (`check`).
-HANDBOOK = ['HandbookFlowTests', 'FactsCardFlowTests', 'ReadingFlowTests', 'NativePageFlowTests', 'OfflineFlowTests',
+HANDBOOK = ['HandbookFlowTests', 'FactsCardFlowTests', 'GlossaryFlowTests', 'TodayCardsFlowTests', 'ReadingFlowTests', 'NativePageFlowTests', 'OfflineFlowTests',
             'TankCheckFlowTests', 'TankLifeFlowTests', 'PageShotsFlowTests', 'FishIdFlowTests', 'TankVolumeFlowTests',
             'TankMatesFlowTests', 'VideoFlowTests', 'OnePageFlowTests',
             'TelemetryFlowTests']
@@ -24,13 +24,14 @@ HANDBOOK = ['HandbookFlowTests', 'FactsCardFlowTests', 'ReadingFlowTests', 'Nati
 # here counts FLOW_SECONDS a test. NativePageFlowTests: 29 flows averaged 30.41 s on GitHub on 29 Nov (46310754190).
 TEST_SECONDS = {'AccountFlowTests': 63, 'AppIconFlowTests': 30, 'AppLinkFlowTests': 42, 'BrowseShelvesFlowTests': 40,
                 'ChatFlowTests': 63, 'FactsCardFlowTests': 23, 'FishIdFlowTests': 46,
-                'FishPageEdgeSwipeFlowTests': 238, 'GuideEdgeSwipeFlowTests': 217, 'GuideTopFlowTests': 48,
+                'FishPageEdgeSwipeFlowTests': 238, 'GlossaryFlowTests': 30, 'GuideEdgeSwipeFlowTests': 217, 'GuideTopFlowTests': 48,
                 'HandbookFlowTests': 26, 'LightFlowTests': 88, 'MasterFlowTests': 246, 'NativePageFlowTests': 31,
                 'OfflineFlowTests': 50, 'OnePageFlowTests': 138, 'OwnerFlowTests': 57, 'PageShotsFlowTests': 56,
                 'PhotoGridFlowTests': 39, 'PhotoViewerFlowTests': 59, 'PlugFlowTests': 73,
                 'PostEdgeSwipeFlowTests': 208, 'ProfilePictureFlowTests': 49, 'ReaderPostFlowTests': 68,
                 'ReadingFlowTests': 43, 'ScrollEndFlowTests': 24, 'TankCheckFlowTests': 20, 'TankLifeFlowTests': 40,
                 'TankMatesFlowTests': 50, 'TankVolumeFlowTests': 54, 'TanksFlowTests': 30, 'TelemetryFlowTests': 38,
+                'TodayCardsFlowTests': 45,
                 'V2FlowTests': 38, 'ViAtRootFlowTests': 25, 'VideoFlowTests': 35, 'WholePhotoFlowTests': 20,
                 # Skipped on GitHub's Macs: the Design Lead's shots of the Love Ecology card, taken on the night Mac.
                 'LoveEcologyShotsFlowTests': 1,
@@ -49,8 +50,9 @@ APP, KIT = 'apps/ios/AquaTome/', 'apps/ios/AquaTomeKit/'
 # those of the screens its change reaches (the whole class when it can reach every flow, or edits the class), and main
 # takes them all. The whole class took 30 minutes of a pull request's run on GitHub's Macs (2026-11-08).
 SHOTS = {
-    # A page the app draws, top to bottom: a fish (light, dark, large text), a plant, a guide, a video series, a kind of kit.
-    'pages': ['testAFish', 'testAFishInTheDark', 'testAFishInLargeText', 'testAPlant', 'testAGuide', 'testAVideoSeries',
+    # A page the app draws, top to bottom: a fish (light, dark, large text), a plant, a guide, a glossary term (light, dark), a video series, a kind of kit.
+    'pages': ['testAFish', 'testAFishInTheDark', 'testAFishInLargeText', 'testAPlant', 'testAGuide',
+              'testAGlossaryTerm', 'testAGlossaryTermInTheDark', 'testAVideoSeries',
               'testAKindOfKit', 'testAKindOfKitInTheDark'],
     'video': ['testAVideoPlaying'],
     # The photo viewer over a fish's gallery.
@@ -92,6 +94,7 @@ SHOTS = {
     # v2's Hôm nay, its fish of the day's page and Khám phá; its glass bar over a page's text, a page from each tab; and
     # its big titles, headers and chips, each tab at rest and scrolled with two groups' pages.
     'v2': ['testV2', 'testV2InTheDark', 'testV2InTheLargestText', 'testV2InMalayInTheDarkAtTheLargestText',
+           'testATodayCard', 'testATodayCardInTheDark',
            'testTheBarOverAPagesTextFromEachTab', 'testTheBarOverAPagesTextFromEachTabInTheDark',
            'testTheTitles', 'testTheTitlesInTheDark', 'testTheTitlesInTheLargestText', 'testTheTitlesInTheLargestTextInTheDark'],
     # The chat screen: an answer with its cards, from the stand-in's recordings.
@@ -107,9 +110,9 @@ def shots(*screens):
 # The handbook's screens' shots: those a change to its model, or to one of its files with no rule of its own, reaches.
 HANDBOOK_SHOTS = shots('pages', 'video', 'viewer', 'search', 'tools', 'home', 'tab-bar', 'fish-id')
 # Every screen of the handbook: its flows, and those that start from a page (a comment posted, a fish put on a tank).
-HANDBOOK_FLOWS = ['HandbookFlowTests', 'FactsCardFlowTests', 'NativePageFlowTests',
+HANDBOOK_FLOWS = ['HandbookFlowTests', 'FactsCardFlowTests', 'GlossaryFlowTests', 'TodayCardsFlowTests', 'NativePageFlowTests',
                   'OfflineFlowTests', 'ReadingFlowTests', 'ReaderPostFlowTests', 'TankLifeFlowTests', 'FishIdFlowTests',
-                  'VideoFlowTests', 'ChatFlowTests', 'OnePageFlowTests']
+                  'VideoFlowTests', 'ChatFlowTests', 'OnePageFlowTests', 'GlossaryTermTopFlowTests']
 HANDBOOK_SCREENS = HANDBOOK_FLOWS + HANDBOOK_SHOTS
 # The handbook's model and the kit's Handbook: its screens, the tanks tab's parts that read it (the tank-mates check,
 # a tank's fish and plants, its guides), and the tank volume and tank-mates tools, which search and a page's links open
@@ -122,10 +125,10 @@ HANDBOOK_MODEL = HANDBOOK_SCREENS + ['TankCheckFlowTests', 'TanksFlowTests/testL
                                      'LanguageFlowTests', 'AppLinkFlowTests']
 # A page open (PageView), or drawn by the app (NativePage): the flows that open one. In v2, a guide's top
 # (GuideTopFlowTests) and the flows that open a guide on Hôm nay and go back from it.
-PAGES = ['NativePageFlowTests', 'FactsCardFlowTests', 'ReaderPostFlowTests', 'ReadingFlowTests',
+PAGES = ['NativePageFlowTests', 'FactsCardFlowTests', 'GlossaryFlowTests', 'ReaderPostFlowTests', 'ReadingFlowTests',
          'PhotoGridFlowTests', 'TankLifeFlowTests', 'HandbookFlowTests/testAPageOpensInTheApp',
          'TanksFlowTests/testListsATanksFishAndPlantsAndOpensTheirPages', 'VideoFlowTests',
-         'TelemetryFlowTests', 'ChatFlowTests', 'GuideTopFlowTests',
+         'TelemetryFlowTests', 'ChatFlowTests', 'GuideTopFlowTests', 'GlossaryTermTopFlowTests',
          'V2FlowTests/testAGuideOpensOnItsPhotoAndNameWhileItsPageIsRead', 'GuideEdgeSwipeFlowTests',
          'V2FlowTests/testNoPageOffersTheWholePageWhereverItsOpenedFrom'] + shots('pages', 'video', 'viewer', 'home', 'tab-bar')
 # The app's icon picker: its flows, and its shots.
@@ -284,7 +287,7 @@ REACH = {
     APP + 'Account/GoogleSignIn.swift': ACCOUNT_SHEET, APP + 'Account/Appearance.swift': ACCOUNT_SHEET,
     # v2, the app's look since 2026-11-08: its own flows (the switch, its tabs, a link into it, a fish put on a tank from
     # its page), and its page shots. Its root, which every flow on v2 runs through, reaches them all, as AquaTomeApp does.
-    APP + 'V2/': ['V2FlowTests', 'BrowseShelvesFlowTests', 'OnePageFlowTests'] + shots('v2'),
+    APP + 'V2/': ['V2FlowTests', 'BrowseShelvesFlowTests', 'OnePageFlowTests', 'TodayCardsFlowTests'] + shots('v2'),
     APP + 'V2/V2Root.swift': ALL,
     # The stand-in server also takes the names readers want pages for (a fish put on a tank by name), and serves the
     # owner's dashboard.
@@ -305,6 +308,7 @@ REACH = {
     KIT + 'Sources/Handbook/Chat.swift': ['ChatFlowTests'] + shots('chat'),
     KIT + 'Sources/Handbook/ChatReply.swift': ['ChatFlowTests'] + shots('chat'),
     KIT + 'Sources/Handbook/ServerEvents.swift': ['ChatFlowTests'],
+    KIT + 'Sources/Handbook/TodayCard.swift': ['TodayCardsFlowTests', 'V2FlowTests'] + shots('v2'),
     KIT + 'Sources/TankCheck/': ['TankCheckFlowTests', 'TankLifeFlowTests', 'TankMatesFlowTests'],
     # Also the fish filtered to a tank (ShelfFilter reads its size), and the tank volume tool (Volume, VolumeForm).
     KIT + 'Sources/Tanks/': ['TanksFlowTests', 'TankLifeFlowTests', 'TankCheckFlowTests', 'AccountFlowTests',

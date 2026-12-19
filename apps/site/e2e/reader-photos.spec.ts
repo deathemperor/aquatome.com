@@ -164,7 +164,7 @@ test('a fish page shows its readers\' photos after its album, in their own viewe
   let gallery: string | undefined
   for (const g of sourcePages().filter(p => /^\/ca\/[^/]+\/$/.test(p)).slice(0, 40)) {
     await page.goto(g)
-    if (await section.count() && await page.locator('[data-album]').count()) { gallery = g; break }
+    if (await page.locator('[data-reader-photos][data-entity^="species:"]').count() && await page.locator('[data-album]:not([hidden])').count()) { gallery = g; break }
   }
   test.skip(!gallery, 'no fish page with an album in this build')
   await page.keyboard.press('Tab')

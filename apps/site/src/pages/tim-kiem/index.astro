@@ -25,14 +25,20 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
   <script>
     import { ct } from '../../scripts/ct'
     import { NAMED_WINDOW, namedFirst } from '../../scripts/search-rank'
-    import { keepMarked, markedQueries } from '../../scripts/search-marks'
+    import { findPages } from '../../scripts/search-find'
+    import { covered } from '../../scripts/search-covered'
+    import { uncutThai } from '../../scripts/thai-words'
 
     // Pagefind's browser API (built into /pagefind/ after `astro build`), the parts used here.
     type Doc = { url: string; excerpt: string; content: string; locations: number[]; meta: Record<string, string | undefined> }
     type Hit = { id: string; score: number; data: () => Promise<Doc> }
-    type Search = { options: (o: object) => Promise<void>; search: (q: string) => Promise<{ results: Hit[] }> }
+    type Search = { options: (o: object) => Promise<void>; search: (q: string | null, o?: object) => Promise<{ results: Hit[] }>; destroy: () => Promise<void> }
 
     const PAGE = 10
+    // The index holds Thai cut into words (thai-words.ts), as the steps below compare it. What is shown, and a name compared
+    // whole with the words typed, is as the page has it.
+    const asWritten = (d: Doc): Doc => document.documentElement.lang !== 'th' ? d
+      : { ...d, excerpt: uncutThai(d.excerpt), meta: Object.fromEntries(Object.entries(d.meta).map(([k, v]) => [k, v && uncutThai(v)])) }
     const form = document.querySelector<HTMLFormElement>('[data-search]')!
     const input = form.querySelector('input')!
     const clear = form.querySelector<HTMLButtonElement>('.clear')!
@@ -48,48 +54,30 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     const ranking = { metaWeights: { title: 5, aka: 5, description: 0, full_description: 0 } }
     const src = '/pagefind/pagefind.js'
     let pagefind: Promise<Search> | undefined
-    const load = () => (pagefind ??= import(/* @vite-ignore */ src).then(async (pf: Search) => { await pf.options({ excerptLength: 24, ranking, exactDiacritics: false }); return pf }))
-    // The pages found, held to the marks typed (scripts/search-marks.ts). Whether marks count is set for the whole search,
-    // so it is asked again with them on, and one search waits for the last. A second Pagefind instance won't do: started
-    // beside the first, its engine can replace the first one's, which then ranks without our weights (4 of 170 tries).
+    // The list of the index's files, as it is now and as it was when the index was loaded. A deploy puts new files in place
+    // of the old, under other names, and Pagefind goes on asking for those it knew.
+    const files = () => fetch(`/pagefind/pagefind-entry.json?ts=${Date.now()}`).then(r => r.ok ? r.text() : Promise.reject(new Error(`${r.status}`)))
+    let known: Promise<string | undefined> | undefined
+    const load = () => (pagefind ??= (known = files().catch(() => undefined), import(/* @vite-ignore */ src)).then(async (pf: Search) => { await pf.options({ excerptLength: 24, ranking, exactDiacritics: false }); return pf }))
+    const replaced = async () => { try { return await files() !== await known } catch { return false } }
+    // The pages found, held to the marks typed (scripts/search-find.ts). One search waits for the last: whether marks count
+    // is set for the whole index.
     let turn: Promise<unknown> = Promise.resolve()
     const find = (q: string, me: number): Promise<Hit[]> => {
       const found = turn.then(async () => {
         if (me !== run) return []
         const pf = await load()
-        if (me !== run) return []
-        const { results } = await pf.search(q)
-        const marked: Hit[][] = []
-        const asked = markedQueries(q)
-        if (asked.length && me === run) {
-          await pf.options({ exactDiacritics: true })
-          try { for (const m of asked) if (me === run) marked.push((await pf.search(m)).results) }
-          finally { await pf.options({ exactDiacritics: false }) }
-        }
-        return keepMarked(q, results, marked)
+        return me === run ? findPages(pf, q, () => me === run) : []
       })
       turn = found.catch(() => {})
       return found
     }
 
+    // Lets go of the index as it was loaded, in its turn, for the next search to load it as it is now.
+    const forget = () => { turn = turn.then(async () => { const was = pagefind; pagefind = undefined; await (await was)?.destroy() }).catch(() => {}) }
+
     const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
     const words = (s: string) => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
-    /**
-     * How much of a query word the known words spell out, left to right (0 to 1). Pagefind answers a word it has never
-     * seen with the shorter words it starts with: "xyzzyq" finds the "X.-Y." of an author's initials or the "xy" of
-     * "ô-xy", which spell out a third of it. A word that starts a known one ("neo" for "neon") counts in full.
-     */
-    function covered(term: string, known: string[]): number {
-      let i = 0
-      while (i < term.length) {
-        const rest = term.slice(i)
-        if (known.some(w => w.startsWith(rest))) return 1
-        const step = Math.max(0, ...known.filter(w => rest.startsWith(w)).map(w => w.length))
-        if (!step) break
-        i += step
-      }
-      return i / term.length
-    }
     // A query word was found when the words matched spell out more than half of it ("renangnya" → "renang"), or one of
     // them, four letters or more, sits inside it: a stem under a prefix ("pergantian" → "ganti"). A fragment ("xy" of
     // "xyzzyq") is neither.
@@ -107,20 +95,20 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     }
 
     function item(d: Doc, terms: string[]): HTMLLIElement {
-      const li = document.createElement('li')
-      if (d.meta.image) {
+      const li = document.createElement('li'), { excerpt, meta } = asWritten(d)
+      if (meta.image) {
         const img = document.createElement('img')
-        img.src = d.meta.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 160; img.height = 120
+        img.src = meta.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 160; img.height = 120
         li.append(img)
       }
       const body = document.createElement('div')
       const a = document.createElement('a')
-      a.href = d.url; a.textContent = d.meta.title ?? d.url
+      a.href = d.url; a.textContent = meta.title ?? d.url
       const p = document.createElement('p')
       // A page about what was searched for (its title or other names say so) shows its own summary; a page that only
       // mentions it shows where, with the words marked.
-      if (d.meta.description && spells(terms, metaWords(d))) p.textContent = d.meta.description
-      else p.innerHTML = d.excerpt // Pagefind's excerpt: the page's text, HTML-escaped, with <mark> around the matches
+      if (meta.description && spells(terms, metaWords(d))) p.textContent = meta.description
+      else p.innerHTML = excerpt // Pagefind's excerpt: the page's text, HTML-escaped, with <mark> around the matches
       body.append(a, p)
       li.append(body)
       return li
@@ -151,7 +139,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
         : ''
     }
 
-    async function search(raw: string) {
+    async function search(raw: string, again = false) {
       const q = raw.trim()
       const me = ++run
       const u = new URL(location.href)
@@ -165,7 +153,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
         if (me !== run) return
         // Each result's data read once; of the best ones, the pages named what was searched for go first (namedFirst).
         const once: Hit[] = results.map(h => { let p: Promise<Doc> | undefined; return { ...h, data: () => (p ??= h.data()) } })
-        const best = await Promise.all(once.slice(0, NAMED_WINDOW).map(async h => ({ h, meta: (await h.data()).meta })))
+        const best = await Promise.all(once.slice(0, NAMED_WINDOW).map(async h => ({ h, meta: asWritten(await h.data()).meta })))
         if (me !== run) return
         hits = [...namedFirst(q, best).map(x => x.h), ...once.slice(NAMED_WINDOW)]
         terms = words(q)
@@ -177,9 +165,14 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
           hits = []; list.replaceChildren(); more.hidden = true
           state(q, 'none')
         } else state(q, 'hits', hits.length)
+        // A file of pages gone is an error (below), but one of words Pagefind keeps to itself, and finds fewer pages or none.
+        // Asked once the answer is up: no search waits for it.
+        if (!again && await replaced() && me === run) { forget(); return search(raw, true) }
       } catch {
-        pagefind = undefined // try again on the next search
-        if (me === run) state(q, 'error')
+        if (me !== run) return
+        forget()
+        if (!again) return search(raw, true)
+        state(q, 'error')
       }
     }
 
@@ -191,8 +184,8 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     more.addEventListener('click', () => {
       if (more.disabled) return
       more.disabled = true
-      const from = list.childElementCount
-      show(from).then(() => (list.children[from] as HTMLElement | undefined)?.querySelector('a')?.focus()).finally(() => { more.disabled = false })
+      const from = list.childElementCount, me = run
+      show(from).then(() => (list.children[from] as HTMLElement | undefined)?.querySelector('a')?.focus()).catch(() => { if (me === run) { forget(); return search(input.value, true) } }).finally(() => { more.disabled = false })
     })
 
     const q = new URLSearchParams(location.search).get('q') ?? ''

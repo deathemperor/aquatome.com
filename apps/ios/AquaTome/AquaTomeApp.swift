@@ -29,8 +29,6 @@ struct AquaTomeApp: App {
   @State private var handbookPath = NavigationPath()
   /// The profile button's sheet (AccountView), open.
   @State private var showingAccount = false
-  /// v2 (V2Root), or the old look where the reader turned it on in the Tài khoản sheet (V2Switch).
-  @AppStorage(V2Switch.key) private var v2 = V2Switch.byDefault
   /// "Giao diện", set in the sheet (AppearanceRow): the phone's, or light or dark.
   @AppStorage(Appearance.key) private var appearance = Appearance.system
   /// A link from outside the app waiting for the handbook's index, to know the pages the app has (AppLink).
@@ -59,6 +57,9 @@ struct AquaTomeApp: App {
       WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {}
       try? FileManager.default.removeItem(at: TelemetryModel.file)
       try? FileManager.default.removeItem(at: ChatModel.file)
+    }
+    if ProcessInfo.processInfo.arguments.contains("-seed-old-look-preference") {
+      UserDefaults.standard.set(false, forKey: "v2")
     }
     TanksModel.prepareForTests(ProcessInfo.processInfo.arguments)
     // `-drop-kept-account`: the account kept on the phone is gone (unreadable after an update) while its token stays.
@@ -107,9 +108,8 @@ struct AquaTomeApp: App {
   var body: some Scene {
     WindowGroup {
       Group {
-        // v2, unless the reader went back to the old look (V2Switch): the same models and links (V2Root). iOS 17 has
-        // the old look alone.
-        if v2, #available(iOS 18, *) {
+        // iOS 17 still uses the three-tab shell.
+        if #available(iOS 18, *), V2Switch.enabled {
           V2Root(tab: $tab, handbookPath: $handbookPath, tanksPath: $tanksPath, selection: $v2Tab, lang: language.code)
         } else {
           TabView(selection: $tab) {
@@ -219,8 +219,6 @@ struct AquaTomeApp: App {
       // "Giao diện", app-wide at once; the page shots' dark run (PageShotsFlowTests) over it: the runner's own appearance
       // setting doesn't reach the app.
       .onChange(of: appearance, initial: true) { Appearance.apply(Self.testScheme ?? appearance.scheme) }
-      // The old look and back: v2 opens on Hôm nay (or the tab the old look had in front, V2Root.follow), as it always has.
-      .onChange(of: v2) { _, on in if !on { v2Tab = .today } }
       .appIconsForTests()
       #if DEBUG
       .background {
