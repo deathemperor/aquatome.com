@@ -3,26 +3,26 @@
     {
       "in": "body",
       "gone": "<li>Nếu có sẵn vật liệu vi sinh đã chạy từ lọc cũ, chuyển sang ngăn 2 để bể mới có vi sinh ngay.</li>",
-      "now": "<li>Nếu có sẵn vật liệu vi sinh đã chạy từ lọc cũ, rút phích lọc cũ loại chạy điện trước khi chuyển sang ngăn 2 để bể mới có vi sinh ngay.</li>"
+      "now": "<li>Nếu có sẵn vật liệu vi sinh đã chạy từ lọc cũ, rút phích lọc cũ loại chạy điện trước khi chuyển vật liệu sang ngăn 2 để bể mới có vi sinh ngay.</li>"
     }
   ],
   "youtube-ijXxpcyjZwE": [
     {
       "in": "body",
       "gone": "<li>Lọc còn lại cắm sang bể tạm của cá đĩa.</li>",
-      "now": "<li>Lọc còn lại thì rút phích trước khi cắm sang bể tạm của cá đĩa.</li>"
+      "now": "<li>Lọc còn lại cắm sang bể tạm của cá đĩa. Rút phích lọc còn lại loại chạy điện trước khi cắm sang bể tạm.</li>"
     }
   ],
   "youtube-QGAAwEDXVRg": [
     {
       "in": "body",
       "gone": "có thể dỡ bể cũ và lấy lọc của nó sang bể mới. Những việc làm trong ngày đầu:",
-      "now": "có thể dỡ bể cũ và lấy lọc của nó sang bể mới. Rút phích lọc loại chạy điện trước khi lấy sang bể mới. Những việc làm trong ngày đầu:"
+      "now": "có thể dỡ bể cũ và lấy lọc của nó sang bể mới. Rút phích lọc của bể cũ loại chạy điện trước khi lấy sang bể mới. Những việc làm trong ngày đầu:"
     },
     {
       "in": "summary",
       "gone": "Lấy lọc của bể cũ sang để bể mới chạy vi sinh nhanh hơn. Ở bể này,",
-      "now": "Lấy lọc của bể cũ sang để bể mới chạy vi sinh nhanh hơn. Rút phích lọc loại chạy điện trước khi lấy sang bể mới. Ở bể này,"
+      "now": "Lấy lọc của bể cũ sang để bể mới chạy vi sinh nhanh hơn. Rút phích lọc của bể cũ loại chạy điện trước khi lấy sang bể mới. Ở bể này,"
     }
   ],
   "youtube-lnOoJm-b5vs": [
@@ -70,8 +70,7 @@
   "youtube-BTGMS7pm6zo": [
     {
       "in": "body",
-      "gone": "trong lúc làm bể, đem lọc sang chạy ở một bể khác để vi sinh trong lọc không chết.",
-      "now": "trong lúc làm bể, rút phích lọc loại chạy điện trước khi đem sang chạy ở một bể khác để vi sinh trong lọc không chết."
+      "now": "trong lúc làm bể, đem lọc sang chạy ở một bể khác để vi sinh trong lọc không chết. Rút phích lọc loại chạy điện trước khi đem sang bể khác."
     },
     {
       "in": "body",
