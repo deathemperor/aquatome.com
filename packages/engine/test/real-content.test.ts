@@ -1417,6 +1417,16 @@ test('fifteen guides say to unplug a device before a hand takes it out, opens it
   expect(Object.keys(fixture)).toHaveLength(15)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's third batch, Page Recovery's batch 07 and every other step of the kind in
+// those six guides: a hand lines or rinses a filter's floss, takes chemical media out, lifts out a pump-driven bottle, changes a
+// UV lamp's bulb or a filter's cartridge, each now after "Rút phích {thiết bị} trước khi {việc}."
+// (test/fixtures/unplug-batch3-1219.json).
+test('six more guides say to unplug a filter, a pump or a UV lamp before a hand opens it, takes it out or changes its parts', () => {
+  handFixesHold('unplug-batch3-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch3-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(6)
+})
+
 // The Writing Lead's eight live sentences of 20 Nov 2026 on six video guides, each checked against the video's own words,
 // put in by hand as written: four that could cost fish (fish added the next day, the first water change, the bag left
 // to warm, the new shrimp colony) and four that said more than the video; and the nano tank's summary line, which made
