@@ -1643,6 +1643,18 @@ test('nine more Vietnamese guides say to unplug a filter or a skimmer before a h
   expect(Object.keys(fixture)).toHaveLength(9)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's fifteenth Vietnamese batch, the last backlog texts that carry Page Recovery's
+// waiting second places, and heater rows. Where half the water or more goes out of a tank with a heater in it (a new tank's daily
+// changes, a planted tank drained for planting, a brackish or shrimp tank's changes, a dry start flooded, a killifish tank drained for
+// its eggs, a quarantine tub emptied), the step's sentence says to unplug the heater before the water reaches it. A hand opens a
+// jammed filter to clean its impeller, in the text, its summary and its answer, or a one-line order says to clean a canister's
+// coarse stage (test/fixtures/unplug-batch15-1219.json).
+test('nine more Vietnamese guides say to unplug a heater before the water goes down, or a filter before a hand cleans it', () => {
+  handFixesHold('unplug-batch15-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch15-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(9)
+})
+
 // 19 Dec 2026 (the chief of staff): a guide can't take it that its reader saw the video. Six guides pointed at the tank on the
 // screen ("bể này", "hồ này", "ở đây"), at the day it was filmed or at "this time"; they say "bể trong bài" or "hồ trong bài",
 // the house form, or nothing (test/fixtures/video-tank-1219.json). None of the six has one of those phrases anywhere in its text.
