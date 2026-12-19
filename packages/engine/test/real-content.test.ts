@@ -1857,15 +1857,6 @@ test('four more Thai guides say to unplug a filter before its carbon or media go
   expect(Object.keys(fixture)).toHaveLength(4)
 })
 
-// 20 Dec 2026 (the chief of staff, applying the ruling that a mistake skipping an act takes a line opened with ให้): Thai batch 12
-// of the unplug form. The gasping page's mistake of running a long-stopped canister on without washing it ends on our line, opened
-// with ให้ so it can't read as more of the mistake (test/fixtures/unplug-th12-1220.json).
-test('the Thai gasping guide says to unplug the canister before washing it, after the mistake of restarting it unwashed', () => {
-  handFixesHold('unplug-th12-1220.json', '', 'th')
-  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th12-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
-  expect(Object.keys(fixture)).toHaveLength(1)
-})
-
 // The rule's Thai list is "แค่", "ควร", "อาจ", "สามารถ", "ถ้าต้องการ", "ถ้าจำเป็น", "ตามสะดวก". One line is the guide's own words and
 // stays: in hot weather, unplug the heater or turn it down.
 test('no Thai guide puts a softener right before an unplug line', () => {
@@ -1966,6 +1957,15 @@ test('six more Thai guides say to unplug a filter before a hand washes it, servi
   handFixesHold('unplug-th8-1219.json', '', 'th')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th8-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(6)
+})
+
+// 20 Dec 2026 (the chief of staff, applying the ruling that a mistake skipping an act takes a line opened with ให้): Thai batch 12
+// of the unplug form. The gasping page's mistake of running a long-stopped canister on without washing it ends on our line, opened
+// with ให้ so it can't read as more of the mistake (test/fixtures/unplug-th12-1220.json).
+test('the Thai gasping guide says to unplug the canister before washing it, after the mistake of restarting it unwashed', () => {
+  handFixesHold('unplug-th12-1220.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th12-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(1)
 })
 
 // 19 Dec 2026 (the chief of staff): the unplug form on the equipment pages, in all four languages. The filter page's canister
