@@ -2301,16 +2301,25 @@ test.each([
 })
 
 // The chief of staff's 09:28 rulings: where a guide's line comes after the first step where a hand goes to a device (takes it out, opens it
-// or washes it), the reminder stands before that step too: the fixed sentence again, or the step itself names the device and the unplug.
+// or washes it), the reminder stands before that step too: the fixed sentence again, or the step itself, in the Writing lead's form
+// ("Rút phích {thiết bị} trước khi {việc}.", ruled 09:52).
 test.each([
   ['youtube-ERomxf3YVHs', `<h3>Rửa vật liệu lọc thế nào để không chết vi sinh</h3><p>${UNPLUG}</p><p>Vật liệu lọc`, 3],
   ['youtube-K2U29-mR8a0', `Vệ sinh rất nhẹ nhàng. ${UNPLUG} Khi bông bẩn, bạn lấy ra, giũ sơ`, 3],
-  ['youtube-4GFdgPkH4WI', '<li>Hút xong thì rút phích lọc, rồi mới mang bình lọc đi rửa.</li>', 2],
+  ['youtube-4GFdgPkH4WI', '<li>Hút xong thì rút phích trước khi mang bình lọc đi rửa.</li>', 2],
+  ['youtube-YCRZbn1Wbrg', '<li>Rút phích lọc váng loại chạy điện trước khi lấy ra khỏi bể. Thả ống lily, sủi CO2 hoặc lọc váng vào xô', 2],
 ] as const)('%s says to unplug before a hand goes to a device', async (file, near, parts) => {
   const t = JSON.parse(await readFile(join(fileURLToPath(new URL('../../../', import.meta.url)), 'content/guides', file, 'vi.json'), 'utf8')) as Translation
   expect(t.body).toContain(near)
   expect((t.body ?? '').split(UNPLUG)).toHaveLength(parts)
   expect(t).toHaveProperty('bodyFixed', true)
+})
+
+// The canister guide's answer says the same as its step, under the answers' own mark.
+test('youtube-4GFdgPkH4WI\'s answer says to unplug before the canister goes to be washed', async () => {
+  const t = JSON.parse(await readFile(join(fileURLToPath(new URL('../../../', import.meta.url)), 'content/guides/youtube-4GFdgPkH4WI/vi.json'), 'utf8')) as Translation
+  expect(t.faq?.[0]?.a).toContain('Hút xong thì rút phích trước khi mang bình lọc đi rửa.')
+  expect(t).toHaveProperty('faqFixed', true)
 })
 
 // The same day: every guide that has a reader put an electric drill to wet glass carries our note on the socket and on wet hands, with the
