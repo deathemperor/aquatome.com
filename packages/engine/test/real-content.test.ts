@@ -1467,6 +1467,17 @@ test('six more Indonesian guides say to unplug a filter, a UV lamp or a heater b
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
+// 20 Dec 2026 (the chief of staff: then the sort of the doubtful places on re-read pages): the unplug form's thirty-sixth
+// Vietnamese batch. Ten Vietnamese texts had a sorbent regenerated, carbon reused unrinsed, a canister's foam rinsed each month,
+// a filter taken back from another tank, a whole system cleaned, old media taken out, a tank drained dry with its filter running,
+// a heater soaked in bleach, or a pump's inlet mended, with no line covering it; the filter-move video's summary and answer widen
+// their line to name the move back, first in each (test/fixtures/unplug-batch36-1220.json; batch 16's rows follow the widened line).
+test('ten more Vietnamese guides say to unplug a filter, heater or pump before media come out, a soak, a repair or a drain', () => {
+  handFixesHold('unplug-batch36-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch36-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(10)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Indonesian, fourth draft, its fills written by a fresh Indonesian keeper
 // and read by another. Eight Indonesian texts had a hand take a filter out, clean a pump's impeller chamber, take carbon out or
 // put it back, or change a lamp, or a one-line order to clean the filter, with nothing said of its power; a change of at least
