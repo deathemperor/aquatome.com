@@ -2116,6 +2116,15 @@ test('the filter, substrate and CO2 pages say to unplug a filter before a hand c
   expect(Object.keys(fixes)).toHaveLength(12)
 })
 
+// 20 Dec 2026 (the chief of staff: then the 24 not shown): the unplug form on Vietnamese texts not shown on the site, first
+// draft. Seven held texts from Page Recovery's list: the bubble-algae, saltwater, shrimp-mistakes, blue-green-algae and
+// fish-parasites guides, the white-faeces guide and the filter-choosing guide (test/fixtures/unplug-notshown-vi1-1220.json).
+test('seven Vietnamese texts not shown on the site say to unplug a filter, skimmer, UV lamp or heater before a hand or the water reaches them', () => {
+  handFixesHold('unplug-notshown-vi1-1220.json', '', 'vi')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-notshown-vi1-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(7)
+})
+
 // 19 Dec 2026 (the chief of staff, the Thai gate of 11:09): the unplug form in Thai, second draft. Four Thai texts had a hand wash
 // filter media, open a canister when the power comes back, wash its impeller or take carbon out before dosing, with nothing said
 // of its power (test/fixtures/unplug-th2-1219.json). Each th.json is bodyFixed, the nano tank's faqFixed too.
