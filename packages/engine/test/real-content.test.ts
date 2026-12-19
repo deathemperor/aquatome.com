@@ -1723,6 +1723,16 @@ test('six more Malay guides say to unplug a filter or a heater before a hand ope
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
+// 19 Dec 2026 (the chief of staff, the piles ruling of 14:41): the unplug form in Malay, third draft. Five Malay texts had a hand
+// take carbon out of a filter, take a healthy tank's filter media, rinse or wash a filter's media, or clean a filter under a
+// credited list, with nothing said of its power (test/fixtures/unplug-ms3-1219.json). Each ms.json is bodyFixed, the
+// fungus guide's faqFixed too.
+test('five more Malay guides say to unplug a filter before a hand takes its carbon or media out, rinses it or cleans it', () => {
+  handFixesHold('unplug-ms3-1219.json', '', 'ms')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-ms3-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(5)
+})
+
 // The morning check of 20 Nov 2026 found four things the night's steps took from guides (the Endlers guide's condition and
 // another's hedge, which the cutter took; the rummynose guide's warning, which the topic check took; the egg scatterers'
 // frame step, which the reader-fit rewrite took). They came back as they stood, then in the Writing Lead's words of the
