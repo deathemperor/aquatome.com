@@ -1463,6 +1463,16 @@ test('six guides say to unplug the device before a hand takes it out, opens it o
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
+// 19 Dec 2026 (the chief of staff, ruling cc): the unplug form in Thai, "ถอดปลั๊ก{อุปกรณ์}ก่อน{การกระทำ}", and the bared-heater
+// sentence, first draft. Five Thai texts had a hand take carbon, media or an impeller out of a filter or a pump on a running tank,
+// or wash a filter's pipes, with nothing said of its power; one also changes 30–50% of a heated tank's water
+// (test/fixtures/unplug-th1-1219.json). Each th.json is bodyFixed.
+test('five Thai guides say to unplug a device before a hand takes it out, opens it or washes it', () => {
+  handFixesHold('unplug-th1-1219.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th1-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(5)
+})
+
 // The morning check of 20 Nov 2026 found four things the night's steps took from guides (the Endlers guide's condition and
 // another's hedge, which the cutter took; the rummynose guide's warning, which the topic check took; the egg scatterers'
 // frame step, which the reader-fit rewrite took). They came back as they stood, then in the Writing Lead's words of the
