@@ -7,13 +7,13 @@
     },
     {
       "in": "faq",
-      "now": "bạn có thể hứng một xô nước bể, đổ bi lọc vào tráng nhanh rồi bỏ lại vào chai. Rút phích lọc loại chạy điện trước khi lấy ra khỏi bể."
+      "now": "bạn có thể hứng một xô nước bể, đổ bi lọc vào tráng nhanh rồi bỏ lại vào chai. Rút phích lọc loại chạy điện trước khi lấy bi lọc ra."
     }
   ],
   "aquariumbreeder-how-to-setup-an-easy-quarantine-tank": [
     {
       "in": "body",
-      "now": "Lấy vật liệu lọc từ bể đang chạy sang dùng cho bể cách ly. Rút phích lọc loại chạy điện của bể đó trước khi lấy vật liệu ra."
+      "now": "Lấy vật liệu lọc từ bể đang chạy sang dùng cho bể cách ly. Rút phích lọc loại chạy điện của bể đang chạy trước khi lấy vật liệu ra."
     }
   ],
   "youtube-yE1pF9xx0Fc": [
@@ -55,7 +55,7 @@
     {
       "in": "body",
       "gone": "<li>Cho lọc vào xô nước bể.</li>",
-      "now": "<li>Rút phích lọc loại chạy điện trước khi lấy ra khỏi bể. Cho lọc vào xô nước bể.</li>"
+      "now": "<li>Rút phích lọc loại chạy điện trước khi cho lọc vào xô nước bể.</li>"
     }
   ],
   "aquariumbreeder-how-to-remove-staghorn-algae-in-aquariums": [
@@ -63,6 +63,11 @@
       "in": "body",
       "gone": "<li>Vệ sinh lọc và hút nền.</li>",
       "now": "<li>Rút phích lọc loại chạy điện trước khi vệ sinh lọc và hút nền.</li>"
+    },
+    {
+      "in": "body",
+      "gone": "<li>Thay nhiều nước.</li>",
+      "now": "<li>Rút phích cây sưởi trước khi mực nước hạ xuống tới nó, đừng để sưởi chạy khi không còn ngập nước. Thay nhiều nước.</li>"
     },
     {
       "in": "body",
