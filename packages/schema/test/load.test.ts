@@ -110,13 +110,15 @@ test('Vietnamese photo captions are shown translated in another language, or lef
   await mkdir(join(dir, 'gallery'))
   await writeFile(join(dir, 'gallery/alpha.json'), JSON.stringify({ id: 'alpha', seen: 3, updatedAt: '2026-10-31', photos: [
     { ...photo, caption: 'Cá alpha đực trong bể thủy sinh' }, { ...photo, caption: 'Cá alpha cái' }, { ...photo, caption: 'Male, aquarium trade' },
+    // Ours too, though no letter in it is Vietnamese alone.
+    { ...photo, caption: 'Hoa trên thân cây' },
   ] }))
   await mkdir(join(dir, 'captions'))
-  await writeFile(join(dir, 'captions/id.json'), JSON.stringify({ 'Cá alpha đực trong bể thủy sinh': 'Ikan alpha jantan di akuarium' }))
+  await writeFile(join(dir, 'captions/id.json'), JSON.stringify({ 'Cá alpha đực trong bể thủy sinh': 'Ikan alpha jantan di akuarium', 'Hoa trên thân cây': 'Bunga di batang' }))
   const id = await loadAll({ root: dir, lang: 'id', publicBuild: false })
-  expect(id.galleries.alpha!.map(p => p.caption)).toEqual(['Ikan alpha jantan di akuarium', undefined, 'Male, aquarium trade'])
+  expect(id.galleries.alpha!.map(p => p.caption)).toEqual(['Ikan alpha jantan di akuarium', undefined, 'Male, aquarium trade', 'Bunga di batang'])
   const vi = await loadAll({ root: dir, lang: 'vi', publicBuild: false })
-  expect(vi.galleries.alpha!.map(p => p.caption)).toEqual(['Cá alpha đực trong bể thủy sinh', 'Cá alpha cái', 'Male, aquarium trade'])
+  expect(vi.galleries.alpha!.map(p => p.caption)).toEqual(['Cá alpha đực trong bể thủy sinh', 'Cá alpha cái', 'Male, aquarium trade', 'Hoa trên thân cây'])
 })
 
 test('another language has only the equipment guides translated into it', async () => {

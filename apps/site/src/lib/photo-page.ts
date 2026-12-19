@@ -1,4 +1,5 @@
 import type { Content, Photo, PictureSet } from '@aq/schema'
+import { albumWords } from '@aq/schema/text'
 import { breedGallery, type Breed } from './breeds'
 import { GALLERY_MIN, GALLERY_STRIP } from './gallery'
 import { isVietnameseTitle } from './i18n'
@@ -16,8 +17,19 @@ type Albums = Pick<Content, 'galleries' | 'pictureHashes' | 'captions'>
 export function albumOf(c: Albums, kind: 'breeds', x: Breed, lead?: Photo): Photo[]
 export function albumOf(c: Albums, kind: 'species' | 'plants', x: { id: string }, lead?: Photo): Photo[]
 export function albumOf(c: Albums, kind: 'species' | 'breeds' | 'plants', x: Breed | { id: string }, lead?: Photo): Photo[] {
-  const photos = kind === 'breeds' ? breedGallery(c, x as Breed) : (c.galleries[x.id] ?? [])
+  const photos = (kind === 'breeds' ? breedGallery(c, x as Breed) : (c.galleries[x.id] ?? [])).map(p => ourWords(c, p))
   return distinctPhotos(c, lead ? [inWords(c, lead, photos), ...photos] : photos)
+}
+
+/**
+ * An album's photo with our caption in the page's language, or with none: its credit stands alone then, as under the big
+ * photo. A partner's comes with the partner's words, and one of ours may wait for its translation. The content keeps them
+ * all: the engine's sweep reads what a source says of its fish (content-rules.ts, captionFlaw).
+ */
+function ourWords(c: Albums, p: Photo): Photo {
+  if (!p.caption || (c.captions ? c.captions.has(p.caption) : albumWords(p))) return p
+  const { caption: _theirs, ...rest } = p
+  return rest
 }
 
 /**

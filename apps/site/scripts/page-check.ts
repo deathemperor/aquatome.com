@@ -310,6 +310,8 @@ export function checkPage(path: string, html: string, facts: Facts): Problem[] {
     const big = root.querySelector('.plate[data-i] img')?.getAttribute('src'), words = photos[0]?.c
     if (big && photos[0]?.u !== big) out.push({ check: 'album', detail: `the big photo shows ${big}, opens ${photos[0]?.u ?? 'nothing'}` })
     if (big && words && !inLanguage(lang, words, facts.sourceWords[lang])) out.push({ check: 'words', detail: words })
+    // The rest are ours whatever their letters ("Hoa trên thân cây"), but never all plain ones in Vietnamese: a partner's file name, a Latin name.
+    for (const { c } of photos.slice(1)) if (c && !(lang === 'vi' ? /[^\x00-\x7f]/.test(c) || isVietnamese(c) : inLanguage(lang, c, facts.sourceWords[lang]))) out.push({ check: 'words', detail: c })
   }
 
   const scientific = (name: string) => facts.genera.has(name.split(' ')[0]!)

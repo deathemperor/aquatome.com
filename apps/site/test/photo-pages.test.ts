@@ -88,6 +88,21 @@ test('a big photo opens with the album\'s words for that picture, else its own, 
   expect(says(theirs, undefined, { captions })).toBeUndefined()
 })
 
+// Until 19 Dec 2026 three fish's albums said "451802-brevibora-schwarm" and the like: a partner's photo comes with its file's
+// name. And six of our captions stood in Vietnamese on Malay pages, not translated yet.
+test('an album\'s other photos say our words in the page\'s language, or nothing: the app\'s copy too', () => {
+  const plant = base.plants.find(p => p.id === PLANT)!, { caption: _, ...bare } = plant.photos[0]!
+  const photo = (caption: string, i: number, source?: 'glaser') => ({ ...bare, url: `https://media.aquatome.com/x/${i}.webp`, caption, ...(source ? { source } : {}) })
+  const words = ['451802-brevibora-schwarm', 'Brevibora dorsiocellata', 'Specimen from the Río Nanay, Peru.']
+  const gallery = [...words.map((w, i) => photo(w, i, 'glaser')), photo('Mahachai Kampffisch in der Zuchtform Spadetail', 3), photo('Hoa trên thân cây', 4), photo('Tép đỏ', 5), photo('Bunga di batang', 6)]
+  const says = (captions?: Set<string>, lead?: typeof bare) => albumOf({ galleries: { [PLANT]: gallery }, pictureHashes: {}, ...(captions ? { captions } : {}) }, 'plants', plant, lead).map(p => p.caption)
+  const none = [undefined, undefined, undefined, undefined]
+  expect(says()).toEqual([...none, 'Hoa trên thân cây', 'Tép đỏ', undefined])
+  expect(says(new Set(['Bunga di batang']))).toEqual([...none, undefined, undefined, 'Bunga di batang'])
+  expect(says(undefined, bare)).toEqual([undefined, ...none, 'Hoa trên thân cây', 'Tép đỏ', undefined])
+  expect(albumOf({ galleries: { [PLANT]: gallery }, pictureHashes: {} }, 'plants', plant)[0]).toMatchObject({ author: bare.author, licence: bare.licence, source: 'glaser' }) // its credit stays
+})
+
 test('another language\'s content says which captions are ours, translated; Vietnamese content needs no list', async () => {
   const ms = await loadAll({ root: fileURLToPath(new URL('./fixture-content', import.meta.url)), lang: 'ms', publicBuild: false })
   expect([...ms.captions!]).toContain('Ikan laga jantan merah')
@@ -111,7 +126,7 @@ test('an album keeps its gallery\'s order, a marked Glaser photo first included'
   const clean = base.galleries[PLANT]![0]!
   const marked = { ...base.galleries[PLANT]![1]!, source: 'glaser' as const }
   const content = { ...base, galleries: { [PLANT]: [marked, clean] }, pictureHashes: {} }
-  expect(albumOf(content, 'plants', { id: PLANT })).toEqual([marked, clean])
+  expect(albumOf(content, 'plants', { id: PLANT }).map(p => p.url)).toEqual([marked.url, clean.url])
 })
 
 test('the browser fixtures have a two-photo album with its lead and a lead-only album', async () => {

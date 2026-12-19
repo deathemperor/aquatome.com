@@ -1,6 +1,14 @@
 /** Letters only Vietnamese uses, or its words for fish and shrimp ("Cá Ping Pong – …", "Tép Blue Dream"): plain á, é… alone are Spanish and Portuguese too. */
 export const isVietnamese = (s: string) => /[ăĩũạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹđơư]|(?<!\p{L})(cá|tép)(?!\p{L})/iu.test(s)
 
+/**
+ * An album photo's caption, when it's ours: the album step writes one in Vietnamese for each photo it picks, and a partner's
+ * (`source`) comes with the partner's own words (a file's name, a Latin name, English), as a photo's own does where that
+ * step wrote none. Any letter past a–z is enough ("Hoa trên thân cây" has none that only Vietnamese uses).
+ */
+export const albumWords = (p: { caption?: string; source?: string }): string | undefined =>
+  p.caption && !p.source && (isVietnamese(p.caption) || /[^\x00-\x7f]/.test(p.caption)) ? p.caption : undefined
+
 const VIETNAMESE_LETTER = /[ăĩũạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹđơư]/iu
 /**
  * Another language's HTML with the Vietnamese names in it marked as Vietnamese: a run of capitalised words with a letter

@@ -334,7 +334,7 @@ export async function loadAll(opts: LoadOptions): Promise<Content> {
     return subject ? { ...rest, subject } as P : _own ? rest as P : p
   }
   const caption = <P extends Photo>(p: P): P => {
-    if (lang === 'vi' || !p.caption || !isVietnamese(p.caption)) return p
+    if (lang === 'vi' || !p.caption || !(captions[p.caption] || isVietnamese(p.caption))) return p
     const { caption: vi, ...rest } = p
     return (captions[vi] ? { ...rest, caption: captions[vi] } : rest) as P
   }

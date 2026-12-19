@@ -63,8 +63,9 @@ plant page shows its album as a strip from one photo that isn't the lead: a side
 phone, four columns on a wide screen, a short row filled from the left. Every thumb opens the viewer over the page.
 The page's big photo, the lead, opens it too (19 Dec): it is the album's first photo on every page that has one, counted
 with the others and left out of the strip. Under it stands the album's caption for that picture, or its own, and only in
-the page's language. A page with no other photo opens it alone, with no count and no buttons. The app doesn't add its lead
-to its album yet, so its count can be one lower.
+the page's language. The album's other photos follow the same rule: our caption in the page's language, else the credit
+alone (a partner's photo comes with its file's name, or English). A page with no other photo opens it alone, with no
+count and no buttons. The app doesn't add its lead to its album yet, so its count can be one lower.
 "Xem tất cả N ảnh" shows only while some thumb is out of view. Old `/anh/` addresses open the page's viewer.
 
 ## The v2 fish page

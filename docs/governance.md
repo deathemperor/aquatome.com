@@ -285,8 +285,8 @@ that would have caught it).
     - no heading with nothing under it: nothing before the next heading of its level or higher, or the end. A heading
       straight over its sub-sections is a group, shown an h2 over their h3s (`@aq/schema` headingRoles, `lib/toc.ts`),
       the engine's sweep reading the same rule; a numbered run under it nests under it in the contents
-    - each thumb of an album's strip, and the page's big photo, opens the photo it shows; the big photo over words
-      in the page's language or none, never its source's, mostly English (the Design Lead, 19 Dec)
+    - each thumb of an album's strip, and the page's big photo, opens the photo it shows; every photo of the album over
+      our words in the page's language or none, never its source's: English, or a file's name (the Design Lead, 19 Dec)
     - `pnpm exec tsx scripts/page-check.ts <dist> <content>` (in `apps/site`) counts any build's problems, per check
   - **Lighthouse** (`lighthouse.spec.ts`, what PageSpeed Insights runs) on one page of each kind readers open most, as
     PageSpeed's mobile and desktop tests, run alone (`E2E_LIGHTHOUSE=1 … --workers=1`), in a job of its own beside the
