@@ -87,19 +87,29 @@ test('the rule names the six uses no maker means its device or its cord for, and
 
 // The second pass over every open guide's steps (19 Dec 2026) found hands taking a running filter, pump or heater out, open or
 // apart, and tanks half drained round a heater, with nothing said of the plug. Each mend went by hand; every writer now says it
-// itself, in the Writing lead's words, and the reviewers take it as supported (the chief of staff's ruling cd).
-test('a hand that takes out, opens or washes a device with its own plug is told to unplug it first, and a heater before half the water goes', () => {
+// itself, in the Writing lead's words, and the reviewers take it as supported (the chief of staff's ruling cd). A source's list that tells
+// the reader what to do is the guide's own steps, with the line before the list's head (ruling ci); a pump the water goes below, and a
+// filter left in a tank emptied or taken as low as it goes, are unplugged first too (rulings ce and cg).
+test('a hand that takes out, opens or washes a device with its own plug is told to unplug it first, and a heater, a pump or a filter before the water goes', () => {
   expect(MAINS.vi).toContain('thì viết "Rút phích {thiết bị} trước khi {việc}." ngay trong bước đó, dù nguồn không nói.')
   expect(MAINS.vi).toContain('bài có nói tới máy bơm đặt trong bể thì "Rút phích cây sưởi và máy bơm trước khi mực nước hạ xuống tới hai thứ đó, đừng để sưởi hay bơm chạy khi không còn ngập nước."')
   expect(MAINS.vi).toContain('không có bơm thì "Rút phích cây sưởi trước khi mực nước hạ xuống tới nó, đừng để sưởi chạy khi không còn ngập nước."')
   for (const word of ['một thiết bị có phích cắm riêng ở bể đang chạy', 'bài không nói loại lọc thì viết "lọc loại chạy điện"', 'việc "rút … ra" thì viết "lấy … ra"',
     'Không để lý do, mục đích hay "Sau đó" theo sau', 'Bước sau trong cùng danh sách, khi chưa cắm lại, không viết lại câu này.', 'một ngăn không có mô tơ riêng (sump, hộp lọc nhiều ngăn)',
-    'khi lọc chạy bằng máy sủi, khi bể chưa chạy, khi đang mất điện, khi việc chỉ được kể lại hay là lời khuyên của một nguồn, hay khi đó là việc đừng làm',
+    'khi việc ấy làm lúc đang mất điện (bước làm khi có điện lại thì vẫn viết), khi việc chỉ được kể lại như điều ai đó đã làm hay đã thấy, hay khi đó là việc đừng làm',
+    'Danh sách bảo người đọc làm gì mà ghi là của một nguồn vẫn là bước của bài', 'viết thành câu riêng ngay trước đầu danh sách, "Rút phích {thiết bị} trước khi {việc} ở bước dưới đây."',
+    'mở bằng "Ở bước thay {mức} nước dưới đây, "', '(kể cả khi bài chỉ nói lượng nước xả được)', '"Rút phích {máy bơm} trước khi mực nước hạ xuống tới nó, đừng để bơm chạy khi không còn ngập nước."',
+    '(chỉ nói một lượng nước thì không tính)', '"Rút phích {lọc} trước khi mực nước hạ xuống, đừng để lọc chạy khi không còn nước."', '"Rút phích cây sưởi và {lọc} trước khi mực nước hạ xuống, đừng để hai thứ đó chạy khi không còn nước."',
     'một khoảng chạm tới một nửa (như 30–50%)', 'chỉ trong phần bài (không viết vào tóm tắt hay câu trả lời)', 'Mức cố định dưới một nửa (như 30%) thì không viết.']) expect(MAINS.vi).toContain(word)
   for (const word of [/a device with its own plug on a running tank/, /"the electric filter"/, /No reason, purpose or "then" may follow it/, /a chamber with no motor of its own/,
-    /during a power cut, where the act is only told or is one source's advice/, /a range that reaches half \(such as 30–50%\)/, /in the body only/, /A fixed share under half \(such as 30%\) gets nothing/])
+    /done during a power cut \(a step for when the power is back still says it\)/, /only told as something someone did or saw/, /the guide's own steps even when it is credited to a source/, /just before the list's head/,
+    /a range that reaches half \(such as 30–50%\)/, /in the body only/, /A fixed share under half \(such as 30%\) gets nothing/, /below a pump the guide names in the tank or the sump/,
+    /even when the guide only says how much water can be drained/, /as low as it can go \(a share alone doesn't count\)/, /one line for both: to unplug the heater and the filter/])
     expect(MAINS.en).toMatch(word)
-  for (const word of [/a device with its own plug/, /drains half the water or more, or a range that reaches half/, /Those lines count as supported: neither is ever one of the notes/]) expect(MAINS.review).toMatch(word)
+  for (const word of [/a device with its own plug/, /drains half the water or more, or a range that reaches half/, /below a pump the guide names, to unplug that pump/, /as low as it goes, to unplug the filter/,
+    /credited to a source, the line stands just before the list/, /Those lines count as supported: none is ever one of the notes/]) expect(MAINS.review).toMatch(word)
+  // A missing line marks no guide down: a score that moves can take a page out of search, which is the owner's alone (the chief, 19 Dec).
+  expect(MAINS.review.slice(MAINS.review.indexOf('The writer also adds lines of AquaTome'))).not.toMatch(/score|below 0\.\d/)
 })
 
 test('a prompt that lost its place for the rule stops the step', () => {
