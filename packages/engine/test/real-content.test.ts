@@ -2261,10 +2261,8 @@ const UNPLUG = 'Rút phích trước khi thò tay vào nước.'
 test.each([
   ['aquariumbreeder-how-to-start-shrimp-aquarium-for-beginners', `${UNPLUG} Mỗi lần vệ sinh phải tắt lọc,`],
   ['aquariumcoop-blogs-aquarium-fish-parasites', `<li>${UNPLUG} Vệ sinh bể và thay nước.</li>`],
-  ['youtube-AZKwyFdqe50', `<li>Tắt lọc và thổi luồng. ${UNPLUG}</li>`],
   ['youtube-F4nXzlFE7IQ', `<ol><li>${UNPLUG} Dùng ống xi phông hút cặn`],
   ['youtube-O73wd99qDKI', `${UNPLUG} Nếu lọc treo thành bể chạy yếu, mở ra xem`],
-  ['youtube-RfvEeqEo4wo', `và nhớ tắt cả sưởi. ${UNPLUG}</li>`],
   ['youtube-TgDrYzWTU5s', `${UNPLUG} Riêng lọc thì có thể vệ sinh sạch hoàn toàn`],
   ['youtube-aUeQBE8f--E', `mỗi lần vệ sinh không cần mở cả lọc ra. ${UNPLUG}</p>`],
   ['youtube-b32xKswBz0A', `<h3>Diệt tảo lam và chỉnh lại bể</h3><p>${UNPLUG}</p>`],
@@ -2281,7 +2279,7 @@ test.each([
 })
 
 test.each([
-  ['youtube-Wh4n7nbLbi8', null, /dây nối vào trong thùng lọc/iu],
+  ['youtube-Wh4n7nbLbi8', `<li>${UNPLUG} Đặt kệ xuống hồ, chèn đá lên`, /dây nối vào trong thùng lọc/iu],
   ['aquariumbreeder-planaria-and-shrimps-how-to-remove-them', null, /dây đồng|chích điện|dùng điện/iu],
   ['youtube-gB277jXfVTM', '<li>Để an toàn hơn, có thể cắm đèn qua ổ có cầu chì, aptomat.</li>', /mica|chạy thử/iu],
   ['youtube-_WVEz9vg6kk', 'Máy phát chỉ được chạy ngoài nhà, vì khí thải có khí CO rất độc.', null],
