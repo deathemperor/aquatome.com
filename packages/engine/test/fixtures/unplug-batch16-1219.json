@@ -42,8 +42,8 @@
     },
     {
       "in": "body",
-      "gone": "<li>Đặt sẵn một tấm mút 30 ppi vào lọc của bể đang chạy",
-      "now": "<li>Rút phích lọc loại chạy điện của bể đang chạy trước khi đặt sẵn một tấm mút 30 ppi vào"
+      "gone": "<li>Đặt sẵn một tấm mút 30 ppi vào lọc của bể đang chạy, để khi cần dựng bể cách ly là có mút đã có vi sinh.</li>",
+      "now": "<li>Đặt sẵn một tấm mút 30 ppi vào lọc của bể đang chạy, để khi cần dựng bể cách ly là có mút đã có vi sinh. Rút phích lọc loại chạy điện của bể đó trước khi đặt mút vào.</li>"
     },
     {
       "in": "summary",
@@ -61,7 +61,13 @@
     },
     {
       "in": "body",
-      "now": "Lọc treo, lọc thùng, lọc đáy và lọc bọt biển đều làm được phần lọc cơ học. Rút phích lọc loại chạy điện trước khi thêm bông vào lọc hay thay bông mới."
+      "gone": "Sau đó dùng một lớp bông thô để chặn hạt lớn, rồi thêm một lớp bông poly mịn để giữ những hạt nhỏ nhất.",
+      "now": "Sau đó rút phích lọc loại chạy điện trước khi dùng một lớp bông thô để chặn hạt lớn, rồi thêm một lớp bông poly mịn để giữ những hạt nhỏ nhất."
+    },
+    {
+      "in": "body",
+      "gone": "Khi nó bị bít cặn thì bạn thay miếng mới.",
+      "now": "Khi nó bị bít cặn thì bạn rút phích lọc loại chạy điện trước khi thay miếng mới."
     },
     {
       "in": "body",
@@ -83,7 +89,7 @@
   "youtube-tqx3gJUkBDE": [
     {
       "in": "body",
-      "now": "Có thể nối nó sang một bể khác để giữ vi sinh có lợi, lát nữa dùng cho bể mới. Rút phích lọc cũ loại chạy điện trước khi nối sang bể khác."
+      "now": "Có thể nối nó sang một bể khác để giữ vi sinh có lợi, lát nữa dùng cho bể mới. Riêng lúc nối sang bể khác, rút phích lọc cũ loại chạy điện trước khi nối."
     },
     {
       "in": "body",
