@@ -2136,6 +2136,16 @@ test('ten Thai guides keep the unplug sentence apart from a source\'s words and 
   expect(Object.keys(fixture)).toHaveLength(10)
 })
 
+// 20 Dec 2026 (the chief of staff: then the 24 not shown): the unplug form on Vietnamese texts not shown on the site, second
+// draft. Six held texts from Page Recovery's list: the feeding-when-away guide, and five video guides (the tank-keeping costs, a
+// reef tank's blue-green algae, the hang-on filter upgrade, a low-tech tank and a planted tank's care)
+// (test/fixtures/unplug-notshown-vi2-1220.json).
+test('six Vietnamese texts not shown on the site say to unplug a filter before it is cleaned or its media change', () => {
+  handFixesHold('unplug-notshown-vi2-1220.json', '', 'vi')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-notshown-vi2-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(6)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Thai, fourth draft, its fills written by a fresh Thai keeper and read by
 // another. Five Thai texts had a hand change a lamp's old bulb, clean a pump's impeller chamber, wash a filter's media or take
 // carbon out before dosing, with nothing said of its power; two that change half the water or a range that reaches it, in guides
