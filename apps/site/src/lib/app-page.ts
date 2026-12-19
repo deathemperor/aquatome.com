@@ -1,4 +1,4 @@
-import { resolveDataCard, type Content, type GlossaryEntity, type GuideEntity, type Localized, type Photo, type PlantEntity, type Range, type Series, type SourceId, type SourceInfo, type SpeciesEntity } from '@aq/schema'
+import { resolveDataCard, slugify, type Content, type GlossaryEntity, type GuideEntity, type Localized, type Photo, type PlantEntity, type Range, type Series, type SourceId, type SourceInfo, type SpeciesEntity } from '@aq/schema'
 import { PAGE_VERSION, pageShard, shardCount, type Block, type Image, type Inline, type PageDoc, type PageShard } from '@aq/schema/app-page'
 import { videoAbout } from './video-about'
 import { appBreeds, appEquipment, appGlossary, appGuideImage, appGuides, appIndex, appPlants, appSeries, appSeriesImage, appSpecies, headPhoto, photoBox, type AppIndex } from './app-index'
@@ -16,12 +16,12 @@ import { cardRows } from './card-rows'
 import { nameAndSci, sciBeside } from './sci'
 import { FIELD_LABELS, fmt, GUIDE_KIND_LABELS } from './format'
 import { APP_GALLERY_MIN, galleryNote } from './gallery'
-import { glossaryParts, USED_IN_SHOWN } from './glossary-page'
+import { bodySections, glossaryParts, kindCaption, tipLine, USED_IN_SHOWN, usedPictures, usedRows } from './glossary-page'
 import { guideParts } from './guide-page'
 import { cleanPhoto } from './home'
 import { appLinks, appPath, isVietnamese, isVietnameseTitle, served, translator, type Lang, type T } from './i18n'
 import { resizeOf, smallSrc } from './img'
-import { guideImage } from './mentions'
+import { guideImage, guideImages } from './mentions'
 import { htmlBlocks } from './page-blocks'
 import { plantParts } from './plant-page'
 import type { RangeParts } from './range'
@@ -336,8 +336,9 @@ export function plantDoc(lang: Lang, c: Content, p: Localized<PlantEntity>, list
 
 /**
  * A glossary term's copy (pages/thuat-ngu/[slug].astro, from the same parts): its other names, its English (and Latin)
- * name, its definition with its links, then the pages that use it, each kind with its count. `listed`: the app index's
- * paths (listedPaths).
+ * name, its definition with its links, its photo, then the pages that use it, each kind with its count. `term`: the same
+ * page in its parts, as the web page draws it (the picture before the meaning), which an app that knows it draws instead
+ * (termOf). `listed`: the app index's paths (listedPaths).
  */
 export function glossaryDoc(lang: Lang, c: Content, g: Localized<GlossaryEntity>, listed: Set<string>): PageDoc {
   const t = translator(lang)
@@ -348,11 +349,15 @@ export function glossaryDoc(lang: Lang, c: Content, g: Localized<GlossaryEntity>
     ...pagesBlock(lang, listed, `${t('Loài cá')} (${num(p.fish.length)})`, p.fish.map(x => x.href), USED_IN_SHOWN.fish),
     ...pagesBlock(lang, listed, `${t('Cây thủy sinh')} (${num(p.plants.length)})`, p.plants.map(x => x.href), USED_IN_SHOWN.plants),
   ]
+  // The blocks keep the one photo the installed apps have drawn: the row of its others is the term's alone (the chief of
+  // staff, 15 Nov 2026: the app gets the row once it is drawn and shot). It stays after the meaning there: the chat reads
+  // a part's first words from them, and a caption first would leave 7 of 39 terms with none of their meaning (18 Dec).
   return {
     v: PAGE_VERSION,
     kind: 'glossary',
     path: appPath(lang, `/vi/thuat-ngu/${g.t.slug}/`),
     title: g.t.name,
+    term: termOf(lang, c, g, p, listed),
     blocks: [
       ...(p.otherNames.length ? [{ t: 'p' as const, c: [t('Tên khác: {names}', { names: p.otherNames.join(', ') })] }] : []),
       { t: 'p', c: g.latin ? [`${t('Tiếng Anh:')} ${g.en}, `, { text: g.latin, i: true }] : [`${t('Tiếng Anh:')} ${g.en}`] },
@@ -365,8 +370,98 @@ export function glossaryDoc(lang: Lang, c: Content, g: Localized<GlossaryEntity>
       ...(used.length ? [{ t: 'h' as const, text: t('Dùng trong {n} trang', { n: num(p.total) }) }, ...used] : []),
       // The rest are reached by the page's search link, which the web page shows: the app offers to open it there.
       ...(used.length && p.more ? [{ t: 'web' as const }] : []),
-      ...(p.refs.length ? [{ t: 'refs' as const, title: t('Nguồn tham khảo'), id: 'nguon', items: p.refs.map(r => ({ title: lang !== 'vi' && isVietnameseTitle(r.title) ? `${r.title} (${t('tiếng Việt')})` : r.title, url: r.url })) }] : []),
+      ...(p.refs.length ? [{ t: 'refs' as const, title: t('Nguồn tham khảo'), id: 'nguon', items: refItems(lang, p.refs) }] : []),
     ],
+  }
+}
+
+/** A page's sources as its source list names them: a Vietnamese title marked so on another language's page. */
+const refItems = (lang: Lang, refs: { title: string; url: string }[]) => {
+  const t = translator(lang)
+  return refs.map(r => ({ title: lang !== 'vi' && isVietnameseTitle(r.title) ? `${r.title} (${t('tiếng Việt')})` : r.title, url: r.url }))
+}
+
+/** How many of a term's sources its page shows before the rest fold (pages/thuat-ngu/[slug].astro's REFS_SHOWN). */
+const TERM_REFS_SHOWN = 5
+
+/**
+ * A glossary term's page in its parts (`term`, packages/schema/src/app-page.ts), each as pages/thuat-ngu/[slug].astro
+ * draws it from the same parts, with the web page's addresses for them: its names, its photos (its own, then its others,
+ * two across), its definition and the links after it, the parts to jump to, its kinds as cards with their whole text, the
+ * rest of its text, the terms to see next, the pages that use it with their pictures (none twice on the page), and its
+ * sources, five in view.
+ */
+function termOf(lang: Lang, c: Content, g: Localized<GlossaryEntity>, p: ReturnType<typeof glossaryParts>, listed: Set<string>): NonNullable<PageDoc['term']> {
+  const t = translator(lang)
+  const { num } = fmt(lang)
+  const at = (viPath: string) => appPath(lang, viPath)
+  const pictured = (x: Photo, caption = x.caption) => {
+    const img = image(lang, x, x.caption)
+    return img ? [{ img, ...(caption ? { caption } : {}) }] : []
+  }
+  const prose = (html: string) => proseBlocks(lang, html).blocks
+  const latin = g.latin && sciBeside(g.en ?? '', g.latin)
+  const kinds = p.kinds
+  const kindsId = kinds ? slugify(kinds.title) || 'cac-loai' : ''
+  const body = bodySections(p.pageBody)
+  let h = 0
+  const parts = [...(kinds ? [{ href: `#${kindsId}`, text: kinds.title }] : []), ...body.parts.map(x => ({ href: x.href, text: x.label }))]
+  const jumps = parts.length >= 2 ? [...parts, ...(p.total ? [{ href: '#dung-trong', text: t('Dùng trong {n}', { n: num(p.total) }) }] : [])] : []
+  const rows = usedRows(p)
+  const pics = usedPictures(c, [p.photo, ...p.others, ...(kinds?.items.flatMap(k => k.photo ?? []) ?? [])], rows, x => guideImages(c, x))
+  const row = (href: string, name: string, photo: Photo | null | undefined, sub?: string) => {
+    const img = image(lang, photo, undefined, true)
+    return { path: at(href), name, ...(sub ? { sub } : {}), ...(img ? { img } : {}) }
+  }
+  const groups = [
+    { label: t('Hướng dẫn'), all: p.guides.length, items: rows.guides.map((x, i) => row(`/vi/huong-dan/${x.t.slug}/`, x.t.name, pics.guides[i], x.video ? t('Video hướng dẫn') : t('Hướng dẫn'))) },
+    { label: t('Loài cá'), all: p.fish.length, items: rows.fish.map((x, i) => row(x.href, x.name, pics.fish[i], x.sci ?? x.kind)) },
+    { label: t('Cây thủy sinh'), all: p.plants.length, items: rows.plants.map((x, i) => row(x.href, x.name, pics.plants[i], x.sci ?? x.kind)) },
+  ].filter(x => x.all > 0)
+  const related = p.related.flatMap(r => {
+    const path = at(`/vi/thuat-ngu/${r.t.slug}/`)
+    return listed.has(path) ? [{ path, name: r.t.name, ...(r.t.definition ? { line: tipLine(r.t.definition, r.t.name) } : {}) }] : []
+  })
+  const definition = p.definition ? prose(`<p>${p.definition}</p>`).flatMap(b => (b.t === 'p' ? b.c : [])) : []
+  return {
+    ...(p.otherNames.length ? { aka: t('Tên khác: {names}', { names: p.otherNames.join(', ') }) } : {}),
+    en: [`${t('Tiếng Anh:')} `, { text: g.en, b: true }, ...(latin ? [', ', { text: latin, i: true as const }] : [])],
+    photos: [p.photo, ...p.others].flatMap(x => (x ? pictured(x) : [])),
+    ...(definition.length ? { definition } : {}),
+    links: [p.material, p.treat].flatMap(x => (x ? [{ text: x.text, href: at(x.href) }] : [])),
+    jumps,
+    ...(kinds ? {
+      kinds: {
+        id: kindsId,
+        title: kinds.title,
+        count: `${num(kinds.items.length)} ${kinds.title.split(/\s+/)[1]?.toLocaleLowerCase('vi') ?? ''}`.trim(),
+        intro: kinds.intro ? prose(kinds.intro) : [],
+        items: kinds.items.map(k => {
+          const photo = k.photo ? pictured(k.photo, kindCaption(lang, k.name, k.photo.caption))[0] : undefined
+          return { id: k.id, name: k.name, ...(k.aka ? { aka: k.aka } : {}), line: k.line, text: prose(k.html), ...(photo ? { photo } : {}) }
+        }),
+      },
+    } : {}),
+    // Its headings with the web page's addresses (bodySections'), in plain blocks: a section wrapper is the web to a reader.
+    body: p.pageBody.trim() ? prose(p.pageBody.replace(/<h2>/g, () => `<h2 id="${body.parts[h++]!.href.slice(1)}">`)) : [],
+    ...(related.length ? { related: { id: 'xem-them', title: t('Xem thêm'), items: related } } : {}),
+    ...(groups.length ? {
+      used: {
+        id: 'dung-trong',
+        title: t('Dùng trong {n} trang', { n: num(p.total) }),
+        groups: groups.map(x => ({ title: `${x.label} (${num(x.all)})`, items: x.items })),
+        ...(rows.more ? { more: { text: t('Tìm mọi trang nhắc đến {name} →', { name: g.t.name }), href: at(`/vi/tim-kiem/?q=${encodeURIComponent(g.t.name)}`) } } : {}),
+      },
+    } : {}),
+    ...(p.refs.length ? {
+      refs: {
+        id: 'nguon',
+        title: t('Nguồn tham khảo'),
+        items: refItems(lang, p.refs),
+        shown: TERM_REFS_SHOWN,
+        ...(p.refs.length > TERM_REFS_SHOWN ? { more: t('Xem cả {n} nguồn', { n: num(p.refs.length) }) } : {}),
+      },
+    } : {}),
   }
 }
 
