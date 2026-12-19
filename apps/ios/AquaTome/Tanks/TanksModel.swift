@@ -257,7 +257,7 @@ final class TanksModel {
     case "rows", "rows-signed-out":
       try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
       try? Data(rowFixture(signedOut: args[i + 1] == "rows-signed-out").utf8).write(to: file)
-    case "newer", "unreadable", "litres", "life", "plant-match", "fish-quantities", "other-quantities", "substrate-without-size", "many", "clash", "plug", "breed", "two", "master":
+    case "newer", "unreadable", "litres", "life", "plant-match", "fish-quantities", "other-quantities", "substrate-without-size", "row-compatibility", "many", "clash", "plug", "breed", "two", "master":
       let many = (["paracheirodon-innesi"] + (1...19).map { "loai-thu-nghiem-\($0)" }).map { #"{"id":"\#($0)","count":2}"# }.joined(separator: ",")
       let store = [
         "newer": #"{"v":2,"tanks":[],"devices":[]}"#,
@@ -268,6 +268,7 @@ final class TanksModel {
         "fish-quantities": Self.fishQuantityFixture,
         "other-quantities": Self.otherQuantityFixture,
         "substrate-without-size": Self.substrateWithoutSizeFixture,
+        "row-compatibility": Self.rowCompatibilityFixture,
         "many": #"{"v":1,"tanks":[{"id":"00000000-0000-4000-8000-000000000004","name":"Bể đông","species":["# + many + #"],"plants":[],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}],"devices":[]}"#,
         "clash": #"{"v":1,"tanks":[{"id":"00000000-0000-4000-8000-000000000003","name":"Bể 60","dims":{"l":60,"w":30,"h":36},"species":[{"id":"symphysodon-aequifasciatus","count":2},{"id":"paracheirodon-innesi","count":12}],"plants":[],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}],"devices":[]}"#,
         "plug": #"{"v":1,"tanks":[{"id":"00000000-0000-4000-8000-000000000005","name":"Bể 60","species":[],"plants":[],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}],"devices":[{"id":"00000000-0000-4000-8000-000000000040","tankId":"00000000-0000-4000-8000-000000000005","kind":"plug","brand":"tuya","remoteId":"fake-strip-1","nickname":"Ổ cắm bể 60","outlets":[{"code":"switch_1","label":"Đèn"},{"code":"switch_2","label":"CO2"},{"code":"switch_3"}],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}]}"#,
@@ -303,6 +304,16 @@ final class TanksModel {
     {"id":"00000000-0000-4000-8000-000000000114","name":"Bể sên","substrate":"sand","species":[{"id":"costasiella-kuroshimae"}],"plants":[],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
     {"id":"00000000-0000-4000-8000-000000000115","name":"Bể trống","species":[],"plants":[],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"}
   ],"devices":[]}
+  """
+
+  private static let rowCompatibilityFixture = """
+  {"v":1,"tanks":[
+    {"id":"00000000-0000-4000-8000-000000000116","name":"Bể 60","substrate":"akadama","dims":{"l":60,"w":30,"h":36},"species":[],"plants":[],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"}
+  ],"devices":[
+    {"id":"00000000-0000-4000-8000-000000000204","tankId":"00000000-0000-4000-8000-000000000116","kind":"light","createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
+    {"id":"00000000-0000-4000-8000-000000000205","tankId":"00000000-0000-4000-8000-000000000116","kind":"co2-controller","createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
+    {"id":"00000000-0000-4000-8000-000000000206","tankId":"00000000-0000-4000-8000-000000000116","kind":"plug","createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-02T08:00:00.000Z","deletedAt":"2026-11-02T08:00:00.000Z"}
+  ]}
   """
 
   /// Design’s five synthetic tanks and three devices, also used for the list shots.

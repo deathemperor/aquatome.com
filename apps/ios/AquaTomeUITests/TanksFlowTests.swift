@@ -33,6 +33,13 @@ final class TanksFlowTests: XCTestCase {
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: counted, object: row)], timeout: 8), .completed, row.label)
   }
 
+  func testTankRowsCountAllLiveSyncedDevicesOnce() {
+    let app = launch("-seed-tanks", "row-compatibility")
+    let row = app.buttons["tank"].firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    XCTAssertTrue(row.label.contains("2 thiết bị"), row.label)
+  }
+
   func testTankRowsRetryWhenTheHandbookWasUnavailableOnLaunch() {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults",

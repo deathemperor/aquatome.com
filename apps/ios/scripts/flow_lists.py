@@ -78,7 +78,8 @@ SHOTS = {
               'testTheTankRowsInTheDarkAtTheLargestText', 'testTheTankRowsSignedOut',
               'testTheTankRowsWithUnknownFishQuantities', 'testTheTankRowsWithUnknownFishQuantitiesAtAX5',
               'testTheTankRowsWithUnknownShrimpAndSnailQuantities', 'testTheTankRowsWithUnknownShrimpAndSnailQuantitiesAtAX5',
-              'testTheTankRowWithRepeatedPlantNames', 'testTheTankRowWithAnUncountedSeaSlug', 'testTheTankRowWithSandAndNoDimensions'],
+              'testTheTankRowWithRepeatedPlantNames', 'testTheTankRowWithAnUncountedSeaSlug', 'testTheTankRowWithSandAndNoDimensions',
+              'testTheTankRowShowsAnUnknownSubstrateInItsFacts'],
     # The Tài khoản sheet signed out and signed in as the owner (whose row is on it).
     'account': ['testSigningIn', 'testSigningInInTheDark', 'testSigningInInTheLargestText', 'testTheAccountSignedIn',
                 'testTheAccountSignedInInTheDark', 'testTheAccountSignedInInTheLargestText'],
