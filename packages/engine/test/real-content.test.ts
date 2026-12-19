@@ -1687,6 +1687,16 @@ test('eight more Vietnamese guides say to unplug a filter or pump at each later 
   expect(Object.keys(fixture)).toHaveLength(8)
 })
 
+// 19 Dec 2026 (the chief of staff, the whole read's plain places, the borderlines sorted in and Page Recovery's re-read of
+// cleared pages): the unplug form's twenty-seventh Vietnamese batch. Twelve Vietnamese texts had a hand wash a filter or change
+// its pad or floss, put floss in, take a filter out of a running tank to move it, soak it or carry it, or open a hang-on to put
+// plants in, in a step, a summary item or a way offered that no line covered (test/fixtures/unplug-batch27-1219.json).
+test('twelve more Vietnamese guides say to unplug a filter or pump before a wash, a pad or floss change, or taking it out to move it', () => {
+  handFixesHold('unplug-batch27-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch27-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(12)
+})
+
 // Vietnamese batch 25 of the unplug form: Page Recovery's rows for eight more pages, the sump move and the impeller step whose next
 // sentence pointed back at the act, and the lines that stood after their act or under "chỉ cần" moved ahead of it
 // (test/fixtures/unplug-batch25-1219.json).
