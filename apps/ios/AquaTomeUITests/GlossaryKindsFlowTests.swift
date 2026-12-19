@@ -88,6 +88,7 @@ final class GlossaryKindsFlowTests: XCTestCase {
       XCTAssertFalse(before.exists, "the other kind twice")
       XCTAssertEqual(after.label, "Loại tiếp theo: Artemia tách vỏ sấy khô")
       XCTAssertGreaterThan(after.frame.minX, app.frame.midX - 1, "not on the right half")
+      inTheMiddle(app, after)
       shot(app, "glossary-kind-two-first-\(look)")
       after.tap()
       expectName(app, "Artemia tách vỏ sấy khô")
@@ -95,6 +96,7 @@ final class GlossaryKindsFlowTests: XCTestCase {
       XCTAssertFalse(after.exists, "the other kind twice")
       XCTAssertEqual(before.label, "Loại trước: Trứng Artemia")
       XCTAssertLessThan(before.frame.maxX, app.frame.midX + 1, "not on the left half")
+      inTheMiddle(app, before)
       shot(app, "glossary-kind-two-second-\(look)")
       app.terminate()
     }
@@ -189,6 +191,15 @@ final class GlossaryKindsFlowTests: XCTestCase {
     XCTAssertTrue(card.waitForExistence(timeout: 8), "no \(name)")
     repeatUntil(card.frame.midY < app.frame.height * 0.75, times: 8) { drag(app) }
     card.tap()
+  }
+
+  /// A step's name in the middle of its button, as drawn: as much of its green on either half (it stood at its own side).
+  private func inTheMiddle(_ app: XCUIApplication, _ step: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+    let f = step.frame.insetBy(dx: 2, dy: 4), half = f.width / 2
+    let left = app.tinted(in: CGRect(x: f.minX, y: f.minY, width: half, height: f.height))
+    let right = app.tinted(in: CGRect(x: f.midX, y: f.minY, width: half, height: f.height))
+    XCTAssertGreaterThan(left + right, 50, "\(step.label): no green name", file: file, line: line)
+    XCTAssertLessThan(abs(left - right), (left + right) / 4, "\(step.label) not in the middle: \(left) left, \(right) right", file: file, line: line)
   }
 
   private func expectName(_ app: XCUIApplication, _ name: String) {
