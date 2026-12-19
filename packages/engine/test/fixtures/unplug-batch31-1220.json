@@ -38,7 +38,8 @@
     },
     {
       "in": "body",
-      "now": "Rút phích lọc loại chạy điện trước khi thêm vật liệu vào lọc. Trường hợp nước đục vì vụn lơ lửng thì có thể thêm vào lọc loại vật liệu giữ được hạt mịn"
+      "gone": "Trường hợp nước đục vì vụn lơ lửng thì có thể thêm vào lọc loại vật liệu giữ được hạt mịn",
+      "now": "Trường hợp nước đục vì vụn lơ lửng thì rút phích lọc loại chạy điện trước khi thêm vật liệu vào lọc. Có thể thêm vào lọc loại vật liệu giữ được hạt mịn"
     }
   ],
   "youtube-kFOeiak-Q0k": [
@@ -62,6 +63,10 @@
       "in": "body",
       "gone": "Sau đó chỉ rửa lại khi dòng chảy yếu rõ, lọc khó khởi động hoặc phụt cặn",
       "now": "Sau đó rút phích lọc thùng trước khi rửa lại. Chỉ rửa lại khi dòng chảy yếu rõ, lọc khó khởi động hoặc phụt cặn"
+    },
+    {
+      "in": "faq",
+      "now": "Rút phích lọc loại chạy điện trước khi rửa vật liệu lọc. Tráng nhanh bằng nước máy thường không phá hỏng hệ vi sinh."
     },
     {
       "in": "faq",
@@ -96,11 +101,12 @@
     },
     {
       "in": "body",
-      "now": "Rút phích lọc thùng trước khi tháo ống, lôi thùng ra khỏi tủ và mở thùng ra. Khi vệ sinh phải tháo ống, lôi thùng ra khỏi tủ"
+      "gone": "Khi vệ sinh phải tháo ống, lôi thùng ra khỏi tủ",
+      "now": "Khi vệ sinh, rút phích lọc thùng trước khi tháo ống, lôi thùng ra khỏi tủ và mở thùng ra. Phải tháo ống, lôi thùng ra khỏi tủ"
     },
     {
       "in": "body",
-      "now": "Rút phích lọc treo trước khi rút tấm bông lọc cũ ra, thay tấm mới và nhấc cả hộp ra đổ bỏ phần cặn bẩn. Thường chỉ cần rút tấm bông lọc cũ ra và thay tấm mới"
+      "now": "Rút phích lọc treo trước khi lấy tấm bông lọc cũ ra, thay tấm mới và nhấc cả hộp ra đổ bỏ phần cặn bẩn. Thường chỉ cần rút tấm bông lọc cũ ra và thay tấm mới"
     },
     {
       "in": "faq",
@@ -114,7 +120,8 @@
     },
     {
       "in": "body",
-      "now": "Rút phích lọc loại chạy điện trước khi thay một lớp vật liệu lọc. Nếu có hai lớp vật liệu lọc, thay một lớp bằng vật liệu mới"
+      "gone": "Nếu có hai lớp vật liệu lọc, thay một lớp bằng vật liệu mới",
+      "now": "Nếu có hai lớp vật liệu lọc, rút phích lọc loại chạy điện trước khi thay một lớp vật liệu lọc. Thay một lớp bằng vật liệu mới"
     },
     {
       "in": "body",
@@ -162,11 +169,13 @@
   "2hraquarist-blogs-algae-control-prevent-algae-growth": [
     {
       "in": "body",
-      "now": "Rút phích lọc loại chạy điện đã chạy lâu trước khi vắt cặn từ lọc đó. Với bể mới, cách nhanh nhất để cấy vi sinh là cho thêm mulm (lớp bùn cặn hữu cơ) hoặc vắt cặn từ một lọc đã chạy lâu"
+      "gone": "Với bể mới, cách nhanh nhất để cấy vi sinh là cho thêm mulm (lớp bùn cặn hữu cơ) hoặc vắt cặn từ một lọc đã chạy lâu",
+      "now": "Với bể mới, rút phích lọc loại chạy điện đã chạy lâu trước khi vắt cặn từ lọc đó. Cách nhanh nhất để cấy vi sinh là cho thêm mulm (lớp bùn cặn hữu cơ) hoặc vắt cặn từ một lọc đã chạy lâu"
     },
     {
       "in": "body",
-      "now": "Rút phích lọc loại chạy điện đã chạy lâu trước khi vắt cặn từ lọc đó. Với bể mới, cách nhanh nhất để cấy vi sinh là cho thêm mulm hoặc vắt cặn từ một lọc đã chạy lâu"
+      "gone": "Với bể mới, cách nhanh nhất để cấy vi sinh là cho thêm mulm hoặc vắt cặn từ một lọc đã chạy lâu",
+      "now": "Với bể mới, rút phích lọc loại chạy điện đã chạy lâu trước khi vắt cặn từ lọc đó. Cách nhanh nhất để cấy vi sinh là cho thêm mulm hoặc vắt cặn từ một lọc đã chạy lâu"
     },
     {
       "in": "body",
