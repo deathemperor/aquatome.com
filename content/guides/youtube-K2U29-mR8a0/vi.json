@@ -18,7 +18,7 @@
     },
     {
       "q": "Vệ sinh lọc bông thế nào để không mất vi sinh?",
-      "a": "Bạn rút tấm bông ra, giũ sơ trong nước bể cũ rồi đặt lại. Không rửa bằng nước máy, vì clo diệt vi sinh trong bông."
+      "a": "Rút phích bơm trước khi lấy tấm bông ra, giũ sơ trong nước bể cũ rồi đặt lại. Không rửa bằng nước máy, vì clo diệt vi sinh trong bông."
     },
     {
       "q": "Bể nano 60 lít cần bơm bao nhiêu?",
@@ -41,5 +41,6 @@
       "youtube": 0.85
     }
   },
-  "bodyFixed": true
+  "bodyFixed": true,
+  "faqFixed": true
 }
