@@ -444,6 +444,7 @@ final class HandbookModel {
       #if DEBUG
       if ix.latest != nil { whatsNew = HandbookIndex.fixtureLatest }
       #endif
+      fetched = true
       return
     }
     let file = Self.cacheFile(lang)
