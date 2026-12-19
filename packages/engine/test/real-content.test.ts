@@ -2052,6 +2052,17 @@ test('three more Malay guides say to unplug a filter at each later step that emp
   expect(Object.keys(fixture)).toHaveLength(3)
 })
 
+// 20 Dec 2026 (the chief of staff, the canister's layout list, a mistake that skips the act, and the ruling that an act on a plugged
+// device during a power cut takes a line): the unplug form in Malay, fifth batch. Five Malay texts had a hand wash a stopped
+// canister, take used media from a mature tank's filter, lay a canister's media, add its fine pad, change spent chemical media, take
+// a filter or its media out during a power cut, or empty and rinse it when the power is back, at a place no line covered
+// (test/fixtures/unplug-ms5-1220.json). Each ms.json is bodyFixed, and faqFixed where an answer changed.
+test('five more Malay guides say to unplug a filter before its media are laid, changed or taken out, or it is washed, a power cut too', () => {
+  handFixesHold('unplug-ms5-1220.json', '', 'ms')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-ms5-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(5)
+})
+
 // The morning check of 20 Nov 2026 found four things the night's steps took from guides (the Endlers guide's condition and
 // another's hedge, which the cutter took; the rummynose guide's warning, which the topic check took; the egg scatterers'
 // frame step, which the reader-fit rewrite took). They came back as they stood, then in the Writing Lead's words of the
