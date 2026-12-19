@@ -1975,6 +1975,17 @@ test('five more Malay guides say to unplug a filter before a hand takes its carb
   expect(Object.keys(fixture)).toHaveLength(5)
 })
 
+// 19 Dec 2026 (the chief of staff, the piles ruling of 14:41, and the borderlines sorted in): the unplug form in Malay, fourth
+// batch. Three Malay texts already said to unplug a filter once, but a later step on another occasion had none: the power
+// cut's step for when the power is back, the canister's care list and two answers (each item with its own time or branch),
+// and a keeper's credited tip to move a running spare filter into the quarantine tank (test/fixtures/unplug-ms4-1219.json).
+// Each ms.json is bodyFixed, the canister guide's faqFixed too.
+test('three more Malay guides say to unplug a filter at each later step that empties it, cleans it, changes its media or moves it', () => {
+  handFixesHold('unplug-ms4-1219.json', '', 'ms')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-ms4-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(3)
+})
+
 // The morning check of 20 Nov 2026 found four things the night's steps took from guides (the Endlers guide's condition and
 // another's hedge, which the cutter took; the rummynose guide's warning, which the topic check took; the egg scatterers'
 // frame step, which the reader-fit rewrite took). They came back as they stood, then in the Writing Lead's words of the
