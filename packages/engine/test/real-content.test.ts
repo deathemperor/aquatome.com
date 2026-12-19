@@ -1741,6 +1741,18 @@ test('thirteen more Vietnamese guides say to unplug a filter before its media co
   expect(Object.keys(fixture)).toHaveLength(13)
 })
 
+// 20 Dec 2026 (the chief of staff, the sample's and the whole read's places sorted in, a guide's own unplug held to the four tests,
+// and the ruling that an act on a plugged device during a power cut takes a line): the unplug form's thirtieth Vietnamese batch.
+// Nineteen Vietnamese texts had a hand wash a filter or change its media, scrub a heater, take a broken heater out, mend an air
+// pump, take media out during a power cut or wash a filter when the power is back, with no line covering it: a branch, a time
+// marker, a way offered or passed on, a mistake that skips the act, or a guide's own unplug that names no device
+// (test/fixtures/unplug-batch30-1220.json).
+test('nineteen more Vietnamese guides say to unplug a filter, heater, pump or air pump before media come out, a wash or a repair', () => {
+  handFixesHold('unplug-batch30-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch30-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(19)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's twelfth Vietnamese batch, with one pump row and one filter-alone row and
 // Page Recovery's second places for its texts. A paludarium drained after its pumps' test run says to unplug them before the water
 // goes down, and a dark start's tank emptied after three weeks says it of its filter. A hand cleans a pump hidden in the hardscape,
