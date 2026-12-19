@@ -1676,6 +1676,15 @@ test('eight more Vietnamese guides say to unplug a filter or pump at each later 
   expect(Object.keys(fixture)).toHaveLength(8)
 })
 
+// Vietnamese batch 25 of the unplug form: Page Recovery's rows for eight more pages, the sump move and the impeller step whose next
+// sentence pointed back at the act, and the lines that stood after their act or under "chỉ cần" moved ahead of it
+// (test/fixtures/unplug-batch25-1219.json).
+test('nine more Vietnamese guides say to unplug a filter, pump or UV lamp before the step that opens it, washes it or changes its media or bulb', () => {
+  handFixesHold('unplug-batch25-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch25-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(9)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's twelfth Vietnamese batch, with one pump row and one filter-alone row and
 // Page Recovery's second places for its texts. A paludarium drained after its pumps' test run says to unplug them before the water
 // goes down, and a dark start's tank emptied after three weeks says it of its filter. A hand cleans a pump hidden in the hardscape,
