@@ -1632,6 +1632,17 @@ test('eight more Vietnamese guides say to unplug a pump or a filter before a han
   expect(Object.keys(fixture)).toHaveLength(8)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's thirteenth Vietnamese batch, the backlog texts that carry Page Recovery's
+// waiting second places, and those of a guide already mended. A hand opens a running filter to seed a new one, moves a filter to
+// another tank, lays or changes floss, takes carbon out or changes its pad, puts lava rock into a filter, takes off a running
+// surface skimmer, or a one-line order says to clean the filter, in the text, its summary and its answers; where a label is
+// credited, ours stands before its words (test/fixtures/unplug-batch13-1219.json).
+test('nine more Vietnamese guides say to unplug a filter or a skimmer before a hand opens it, moves it or changes its media', () => {
+  handFixesHold('unplug-batch13-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch13-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(9)
+})
+
 // 19 Dec 2026 (the chief of staff): a guide can't take it that its reader saw the video. Six guides pointed at the tank on the
 // screen ("bể này", "hồ này", "ở đây"), at the day it was filmed or at "this time"; they say "bể trong bài" or "hồ trong bài",
 // the house form, or nothing (test/fixtures/video-tank-1219.json). None of the six has one of those phrases anywhere in its text.
