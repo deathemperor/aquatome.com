@@ -1753,6 +1753,16 @@ test('thirteen more Vietnamese guides say to unplug a filter before its media co
   expect(Object.keys(fixture)).toHaveLength(13)
 })
 
+// 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
+// form's thirty-second Vietnamese batch. Twelve Vietnamese texts had a one-line care order to clean a filter, change its media, flush
+// its sludge or add fine floss, or the right way to wash it in tank water, with no line anywhere on the page
+// (test/fixtures/unplug-batch32-1220.json).
+test('twelve more Vietnamese guides say to unplug a filter before a care order cleans it or changes its media', () => {
+  handFixesHold('unplug-batch32-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch32-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(12)
+})
+
 // 20 Dec 2026 (the chief of staff, the sample's and the whole read's places sorted in, a guide's own unplug held to the four tests,
 // and the ruling that an act on a plugged device during a power cut takes a line): the unplug form's thirtieth Vietnamese batch.
 // Nineteen Vietnamese texts had a hand wash a filter or change its media, scrub a heater, take a broken heater out, mend an air
