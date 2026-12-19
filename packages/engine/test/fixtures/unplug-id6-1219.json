@@ -1,4 +1,11 @@
 {
+  "aquatome-benh-thoi-vay-thoi-duoi-o-ca-canh-nguyen-nhan-cach-chua-va-phong": [
+    {
+      "in": "body",
+      "gone": "Cabut steker filter bertenaga listrik sebelum membilas medianya dengan air akuarium, bukan air keran.",
+      "now": "Cabut steker filter bertenaga listrik sebelum membilas media filter dengan air akuarium, bukan air keran."
+    }
+  ],
   "aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao": [
     {
       "in": "body",
@@ -36,8 +43,12 @@
     },
     {
       "in": "faq",
-      "gone": "Di akuarium air tawar, media kimia diganti setiap bulan.",
-      "now": "Di akuarium air tawar, cabut steker canister sebelum mengganti media kimia. Media kimia diganti setiap bulan."
+      "now": "Cabut steker canister sebelum mengganti karbon aktif atau media kimia. Pakai sekitar 30 hari, lalu buang. Di akuarium air tawar, media kimia diganti setiap bulan."
+    },
+    {
+      "in": "faq",
+      "gone": "Setelah listrik menyala, cabut steker sebelum membersihkan filter dan impeller,",
+      "now": "Setelah listrik menyala, cabut steker canister sebelum membersihkan filter dan impeller,"
     },
     {
       "in": "faq",
@@ -45,12 +56,7 @@
     },
     {
       "in": "faq",
-      "now": "Cabut steker canister sebelum menyusun media atau menambahkan polishing pad. Ikuti arah aliran air: media mekanis"
-    },
-    {
-      "in": "summary",
-      "gone": "Di canister, susun media mengikuti arah aliran air: mekanis dulu, lalu kimia, lalu biologis. Cabut steker canister sebelum membersihkan filter atau membilas media biologis.",
-      "now": "Cabut steker canister sebelum menyusun media, membersihkan filter atau membilas media biologis. Di canister, susun media mengikuti arah aliran air: mekanis dulu, lalu kimia, lalu biologis."
+      "now": "Cabut steker canister sebelum menambahkan polishing pad. Polishing pad halus boleh ditambahkan di bagian akhir."
     }
   ],
   "aquatome-may-sui-oxy-cong-dung-co-ton-dien-khong-su-co-vao-nuoc-va-cach-tao-oxy-khi-khong": [
@@ -88,7 +94,22 @@
     },
     {
       "in": "faq",
-      "now": "Cabut steker pompa sebelum membersihkan pompa secara menyeluruh atau mengganti suku cadang pompa. Pompa yang macet atau tersumbat kerak kapur bisa saja menyala lagi"
+      "now": "Cabut steker pompa sebelum membersihkan pompa secara menyeluruh, mengganti suku cadang pompa, atau mengangkat pompa dari akuarium. Pompa yang macet atau tersumbat kerak kapur bisa saja menyala lagi"
+    },
+    {
+      "in": "body",
+      "gone": "<p>Pembuat pompa menyarankan agar pompa tidak diperbaiki sendiri. Bawa ke pusat servis resmi atau buang saja.</p>",
+      "now": "<p>Cabut steker pompa sebelum mengangkat pompa dari akuarium. Pembuat pompa menyarankan agar pompa tidak diperbaiki sendiri. Bawa ke pusat servis resmi atau buang saja.</p>"
+    },
+    {
+      "in": "body",
+      "gone": "<li>Cabut steker pompa sebelum mengangkatnya dari akuarium.</li>",
+      "now": "<li>Cabut steker pompa sebelum mengangkat pompa dari akuarium.</li>"
+    },
+    {
+      "in": "summary",
+      "gone": "Langkah pertama: cabut steker pompa sebelum mengangkat atau membersihkannya.",
+      "now": "Langkah pertama: cabut steker pompa sebelum mengangkat atau membersihkan pompa."
     },
     {
       "in": "faq",
@@ -158,7 +179,7 @@
     {
       "in": "faq",
       "gone": "Sebaiknya jangan. Sumber-sumbernya sepakat",
-      "now": "Sebaiknya jangan. Cabut steker filter sebelum membilas media. Sumber-sumbernya sepakat"
+      "now": "Cabut steker filter sebelum membilas media. Sebaiknya jangan mencuci media di bawah keran. Sumber-sumbernya sepakat"
     },
     {
       "in": "faq",

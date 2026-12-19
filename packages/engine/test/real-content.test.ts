@@ -1474,10 +1474,10 @@ test('eight more Indonesian guides say to unplug a filter or a heater before a h
 // back, a maintenance item with its own time or condition, the right way told beside a mistake, a schedule or a frame where the
 // sources differ, an old lamp changed, the media arranged or a pad offered, and each summary item and answer that orders such a step
 // (test/fixtures/unplug-id6-1219.json). Each id.json is bodyFixed, and faqFixed where an answer is filled.
-test('six more Indonesian guides say to unplug a filter, pump or lamp at each later step that opens it, washes it or changes its media', () => {
+test('seven more Indonesian guides say to unplug a filter, pump or lamp at each later step that opens it, washes it or changes its media', () => {
   handFixesHold('unplug-id6-1219.json', '', 'id')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-id6-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
-  expect(Object.keys(fixture)).toHaveLength(6)
+  expect(Object.keys(fixture)).toHaveLength(7)
 })
 
 // 19 Dec 2026 (the chief of staff): the unplug form's sixth batch, Page Recovery's batch 10 (its Vietnamese rows) and every other step
