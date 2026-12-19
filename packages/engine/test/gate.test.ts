@@ -4,6 +4,7 @@ import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
+import { loadAll } from '@aq/schema'
 import { LlmError, type Llm } from '../src/claude'
 import { fitKey, fitReport, fitText, type FitFinding, type FitState } from '../src/fit'
 import { changedFiles, fitPct, fitSummary, gate, gateCall, gateChecks, gateFitReport, HELD_BY_HAND, heldMendsOf, MEND_AGAIN_DAYS, putBackFile, wrongChecks } from '../src/gate'
@@ -164,6 +165,52 @@ test.each(['deleting', 'renaming'])('the gate reads a section exposed by %s the 
   else await rm(join(root, 'content/one-voice.json'))
   await gate(root, { llm: reader(), now, limit: 0 })
   expect((await readJson(root, `${dir}/vi.json`)).held?.checks).toEqual([])
+})
+
+test('a page names the texts it leaves off, where a heading is given to another source', async () => {
+  const root = await repo(), dir = 'content/species/paracheirodon-innesi'
+  const part = (source: string) => ({ key: 'waterConditions', source, sourceUrl: 'https://example.org/1', html: '<p>Water.</p>' })
+  await edit(root, 'content/sources.json', x => { x.glaser = { ...x.youtube as object, ...x.glaser as object, publish: true, permission: (x.youtube as { permission: string }).permission } })
+  await edit(root, `${dir}/entity.json`, e => { e.sections = [part('glaser'), part('youtube')] })
+  await edit(root, `${dir}/vi.json`, t => { t.sections = { 'waterConditions:glaser': '<p>Nước mềm.</p>', 'waterConditions:youtube': '<p>Nước cứng.</p>' } })
+  const off = async () => (await loadPages(join(root, 'content'), ['vi'])).find(x => x.id === 'paracheirodon-innesi')!.offPage
+  expect(await off()).toBeUndefined()
+  await writeFile(join(root, 'content/one-voice.json'), JSON.stringify({ 'paracheirodon-innesi': { waterConditions: 'glaser' } }))
+  expect(await off()).toEqual(['sections.waterConditions:youtube'])
+  // Nor is a source's text that may not be published.
+  await edit(root, 'content/sources.json', x => { x.glaser = { ...x.glaser as object, publish: false } })
+  expect(await off()).toEqual(['sections.waterConditions:glaser'])
+})
+
+// Hemigrammus rubrostriatus, 17 Nov 2026: its source read again, the new Vietnamese refused ("Lô cá này nhập từ Venezuela"),
+// the old one put back under parts the page no longer had. It answered with no text for a month.
+test('a page whose new read is refused still shows its old text, and shows the new one alone once it passes', async () => {
+  const root = await repo()
+  const dir = 'content/species/paracheirodon-innesi'
+  const part = (key: string, html: string) => ({ key, source: 'youtube', sourceUrl: 'https://example.org/1', html })
+  await edit(root, `${dir}/entity.json`, e => { e.sections = [part('notes', '<p>A bright spot at the tail tells it from others.</p>')] })
+  await edit(root, `${dir}/vi.json`, t => { t.sections = { 'notes:youtube': '<p>Đốm sáng ở gốc đuôi giúp nhận ra cá.</p>' } })
+  save(root, 'the old read')
+  const shown = async () => {
+    const p = (await loadPages(join(root, 'content'), ['vi'])).find(x => x.id === 'paracheirodon-innesi')!
+    const { sections } = await readJson(root, `${dir}/entity.json`) as { sections: { key: string; source: string }[] }
+    return p.fields.filter(f => sections.some(s => f.field === `sections.${s.key}:${s.source}`)).map(f => f.html)
+  }
+  const reread = async (vi: string) => {
+    await edit(root, `${dir}/entity.json`, e => { e.sections = [part('quickFacts', '<p>Easy to keep.</p>'), part('waterConditions', '<p>Any tap water will do.</p>')] })
+    await edit(root, `${dir}/vi.json`, t => { t.sections = { 'quickFacts:youtube': `<p>${vi}</p>`, 'waterConditions:youtube': '<p>Nước máy nào cũng được.</p>' } })
+  }
+  await reread('Cá dễ nuôi, mua ở Petco.')
+  const r = await gate(root, { llm: reader(), now })
+  expect(r.report.revert).toHaveLength(1)
+  expect(r.report.oldParts).toEqual(['species/paracheirodon-innesi'])
+  expect(await shown()).toEqual(['<p>Đốm sáng ở gốc đuôi giúp nhận ra cá.</p>'])
+  save(root, 'the cycle')
+  // Read again, and this time it passes: the new text alone, and nothing of the old read left in the file.
+  await reread('Cá dễ nuôi.')
+  expect((await gate(root, { llm: reader(), now })).report.pass).toHaveLength(1)
+  expect(await shown()).toEqual(['<p>Cá dễ nuôi.</p>', '<p>Nước máy nào cũng được.</p>'])
+  expect((await readJson(root, `${dir}/entity.json`) as { sections: object[] }).sections).toHaveLength(2)
 })
 
 test('a concurrent translation cannot inherit a finding from hidden text', async () => {
@@ -675,6 +722,45 @@ test('a new guide that comes in two languages, one harmful, is held in both, whi
   await gate(root, { llm: reader(), now })
   expect((await readJson(root, 'content/guides/new-two/vi.json')).held).toEqual({ checks: ['harm'], at: '2026-11-09' })
   expect((await readJson(root, 'content/guides/new-two/th.json')).held).toMatchObject({ checks: ['harm'] })
+})
+
+// The chief of staff, 18 Dec 2026: a guide that still has a step on mains power after its second try is held, not only kept out
+// of search, and the hold takes no live page. Found by code (mains.ts) in the text each language has.
+test('a new guide with a step on mains power is held, in its own language alone', async () => {
+  const root = await repo()
+  const dir = 'content/guides/youtube-r53ZQW0m8VM'
+  await cp(join(root, dir), join(root, 'content/guides/new-wire'), { recursive: true })
+  await edit(root, 'content/guides/new-wire/entity.json', e => { e.id = 'new-wire' })
+  await edit(root, 'content/guides/new-wire/vi.json', t => { t.slug = 'new-wire'; t.body = '<p>Cắt dây nguồn rồi đấu dây vào phích cắm mới.</p>'; t.quality = { score: 0.6, indexable: false } })
+  await writeFile(join(root, 'content/guides/new-wire/th.json'), JSON.stringify({ ...(await readJson(root, 'content/guides/new-wire/vi.json')), body: '<p>ปลาชอบน้ำสะอาด</p>' }))
+  await gate(root, { llm: reader(), now })
+  expect((await readJson(root, 'content/guides/new-wire/vi.json')).held).toEqual({ checks: ['mains'], at: '2026-11-09' })
+  expect((await readJson(root, 'content/guides/new-wire/th.json')).held).toBeUndefined()
+  // Held is not built: the site's build asks the loader to leave it out.
+  const built = async () => (await loadAll({ root: join(root, 'content'), lang: 'vi', publicBuild: true, leaveOutHeld: true, photoScreen: false })).guides.some(g => g.id === 'new-wire')
+  expect(await built()).toBe(false)
+  // A new text without the step lets it out.
+  await edit(root, 'content/guides/new-wire/vi.json', t => { t.body = '<p>Nhờ thợ điện làm phần 220 V theo sơ đồ in trên máy.</p>' })
+  await gate(root, { llm: reader(), now })
+  expect((await readJson(root, 'content/guides/new-wire/vi.json')).held).toBeUndefined()
+  expect(await built()).toBe(true)
+})
+
+test('a live guide whose new text brings a step on mains power gets its old text back, and one left as it was is never taken off', async () => {
+  const root = await repo()
+  const was = await readJson(root, GUIDE)
+  await edit(root, GUIDE, t => { t.body = '<p>Cắt dây nguồn rồi đấu dây vào phích cắm mới.</p>' })
+  const { report } = await gate(root, { llm: reader(), now })
+  expect(await readJson(root, GUIDE)).toEqual(was)
+  expect(report.revert).toHaveLength(1)
+  expect(report.hold).toEqual([])
+  // A step already on a live page, which no cycle changed: the gate leaves the page up (real-content.test.ts has none).
+  await edit(root, GUIDE, t => { t.body = '<p>Cắt dây nguồn rồi đấu dây vào phích cắm mới.</p>' })
+  git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'live')
+  const page = (await loadPages(join(root, 'content'), ['vi'])).find(p => p.id === 'youtube-r53ZQW0m8VM')!
+  await writeFile(join(root, 'engine-state/_fit.json'), JSON.stringify({ [fitKey(page)]: { at: '2026-11-09', hash: fitText(page).hash, model: 'opus', checklist: 3, findings: [], products: [] } }))
+  await gate(root, { llm: reader(), now })
+  expect((await readJson(root, GUIDE)).held).toBeUndefined()
 })
 
 test('a dose the rules call harmful holds a page with no read, in every language; a text put back is held for its own, not for the one it replaced', async () => {

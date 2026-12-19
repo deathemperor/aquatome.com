@@ -24,7 +24,7 @@ export const CARE_TOPICS: Partial<Record<SectionKey, CareTopic>> = {
 }
 
 export type Depth = { deep: boolean; chars: number; topics: CareTopic[]; profile?: SourceId }
-type Part = Pick<Section, 'key' | 'source' | 'html'>
+type Part = Pick<Section, 'key' | 'source' | 'html' | 'was'>
 
 export const plainText = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim()
 export const wordCount = (html: string) => plainText(html).split(' ').filter(w => /[\p{L}\p{N}]/u.test(w)).length
@@ -43,9 +43,12 @@ export function nearEmptyKeys(parts: Part[]): Set<SectionKey> {
   return new Set([...wordsByKey(parts)].filter(([k, n]) => k !== 'quickFacts' && k !== 'references' && n <= NEAR_EMPTY_WORDS).map(([k]) => k))
 }
 
-/** Deep: the page reaches DEPTH_CHARS and DEPTH_TOPICS, or it has an in-depth source. */
+/**
+ * Deep: the page reaches DEPTH_CHARS and DEPTH_TOPICS, or it has an in-depth source. An older read's part (Section.was) says
+ * what its source's new parts say, so it counts for nothing beside them.
+ */
 export function speciesDepth(sections: Part[]): Depth {
-  const body = sections.filter(s => s.key !== 'references')
+  const body = sections.filter(s => s.key !== 'references' && !s.was)
   const chars = body.reduce((n, s) => n + plainText(s.html).length, 0)
   const topics = topicsOf(wordsByKey(body))
   const sources = [...new Set(body.map(s => s.source))]

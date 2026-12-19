@@ -1,5 +1,5 @@
 import { HTMLElement, NodeType, parse, type Node } from 'node-html-parser'
-import { ownNumber } from '@aq/schema'
+import { ownNumber, type Translation } from '@aq/schema'
 
 const ALLOWED = new Set(['p', 'ul', 'ol', 'li', 'strong', 'em', 'h3', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'br'])
 const DROP_WITH_CONTENT = new Set(['script', 'style', 'iframe', 'object', 'embed', 'noscript', 'template', 'svg', 'math'])
@@ -78,6 +78,9 @@ export const unescapePlain = (s: string) => {
  *   "trùn chỉ đỏ" on the site was read in its sentence: each is the bloodworm, a midge larva, as the site already says
  *   "trùng huyết" 1,079 times ("trùn chỉ" alone is Tubifex, another worm, and stays). A sentence that already gave both
  *   ("trùn chỉ đỏ/trùn huyết", "trùn chỉ đỏ, hay trùng huyết") keeps one.
+ * - "trùn chỉ huyết", "trùn chỉ (bloodworm)", "ấu trùng chironomid (trùn chỉ)": the bloodworm again, under the other worm's
+ *   name (the Writing Lead, 2026-12-18, with "trùn chỉ" among the glossary term Trùng chỉ's names: on 18 pages, each read
+ *   beside its source). The two are different food, and Tubifex is the one the site says to rinse for days.
  * No capture groups in `find`: viWording reads the match's offset as the replacer's second argument.
  */
 const THAI_LAI = (qualifier: string) => new RegExp(`(?<!\\p{L})[Cc]á thài lài ${qualifier}(?!\\p{L})`, 'gu')
@@ -108,11 +111,17 @@ const WORDING: { find: RegExp; use: string }[] = [
   { find: /(?<!\p{L})[Tt]rùn(?:g)? chỉ đỏ(?:\s*\/\s*|,\s*hay\s+)tr(?:ùng|ùn) huyết(?!\p{L})/gu, use: 'trùng huyết' },
   { find: /(?<!\p{L})[Tt]rùn(?:g)? chỉ đỏ \(tr(?:ùng|ùn) huyết, (?=tức )/gu, use: 'trùng huyết (' },
   { find: /(?<!\p{L})[Tt]rùn(?:g)? chỉ đỏ(?!\p{L})/gu, use: 'trùng huyết' },
+  { find: /(?<!\p{L})[Tt]rùng? chỉ huyết(?!\p{L})/gu, use: 'trùng huyết' },
+  { find: /(?<!\p{L})[Tt]rùng? chỉ(?=(?: đông lạnh| sấy khô| (?:sấy )?đông khô| sống)? ?\(bloodworms?\))/gu, use: 'trùng huyết' },
+  { find: /(?<=(?:chironomid|ấu trùng muỗi(?: (?:lắc|vằn))?) \()[Tt]rùng? chỉ(?=\)|\s*\/\s*bloodworm)/gu, use: 'trùng huyết' },
+  // The blackworm (Lumbriculus), which the site calls "giun đen": under "trùn chỉ đen" the tubifex page took its link.
+  { find: /(?<!\p{L})[Tt]rùng? chỉ đen(?!\p{L})/gu, use: 'giun đen' },
+  { find: /(?<!\p{L})[Tt]rùng? chỉ(?=(?: sống| đông lạnh)? ?\(black ?worms?\))/gu, use: 'giun đen' },
   { find: /(?<!\p{L})[Nn]ửa tá(?: con(?!\p{L})|(?=\s*(?:[.,;:!?)]|$)))/gu, use: '6 con' },
   { find: /(?<!\p{L})(?:[Tt]hủng|[Ll]ủng) lỗ đầu(?!\p{L})/gu, use: 'lủng đầu' },
 ]
-// A heading's or a list item's number ("#1 ", "1) ") still leaves the words after it at the start.
-const SENTENCE_START = /(?:^\s*|[.!?…]\s+|<(?:p|li|h3|td|th)>\s*)(?:(?:#\d+[.):]?|\d+[.)])\s+)?$/
+// A heading's or a list item's number ("#1 ", "1) ") still leaves the words after it at the start, as bold or italics do.
+const SENTENCE_START = /(?:^\s*|[.!?…]\s+|<(?:p|li|h3|td|th)>\s*)(?:<(?:strong|em)>\s*)*(?:(?:#\d+[.):]?|\d+[.)])\s+)?$/
 
 /** Text (plain or HTML) with the words in WORDING written the way Vietnamese readers write them. */
 export const viWording = (s: string) => WORDING.reduce((out, w) =>
@@ -145,6 +154,16 @@ export const wordingSlips = (s: string) => WORDING.reduce<{ text: string; slips:
 export const plainParts = (summary: string[], faq: { q: string; a: string }[]) => ({
   summary: summary.map(s => unescapePlain(s).trim()).filter(Boolean),
   faq: faq.map(f => ({ q: unescapePlain(f.q).trim(), a: unescapePlain(f.a).trim() })).filter(f => f.q && f.a),
+})
+
+/**
+ * What stays, of a guide's short parts, when a new draft of it comes. A body a person fixed (bodyFixed) stays, and the draft
+ * with the text it scored is thrown away: so the summary, the body in short, stays too, and the draft's questions go on only
+ * if it passed. Questions a person fixed (faqFixed) always stay.
+ */
+export const keptParts = (prev: Pick<Translation, 'bodyFixed' | 'faqFixed' | 'summary' | 'faq'> | null | undefined, passed: boolean) => ({
+  ...(prev?.bodyFixed && (prev.summary?.length || !passed) ? { summary: prev.summary ?? [] } : {}),
+  ...(prev?.faqFixed || (prev?.bodyFixed && !passed) ? { faq: prev.faq ?? [] } : {}),
 })
 
 /** A heading, paragraph or list item with nothing in it, and a list left with no items. */

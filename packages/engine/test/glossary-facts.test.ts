@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest'
 import type { Llm } from '../src/claude'
+import { pageLabels } from '../src/glossary-entry'
+import { pairCheck } from '../src/glossary-pairs'
 import { checkSentences, droppedInRewrite, rewordLoose, sentences, stopNote } from '../src/glossary-facts'
 
 // The glossary's fact check, sentence by sentence (the chief of staff, 14 Nov 2026): the old one-score check judged claims of
@@ -638,4 +640,92 @@ test('a sentence is known by where it stands: a rewording that matches another s
   const r = await rewordLoose(both.llm, 'opus', facts, e, [flag('Nó chìm nhanh.', 'Nó chìm nhanh. Nó nổi lại.'), flag('Nó nổi lại.', 'Nó chìm nhanh. Nó nổi lại.')])
   expect(r.entry.body).toBe('<p>Nó chìm khá nhanh. Nó nổi lại.</p><p>Gỗ mềm.</p><p>Gỗ mềm.</p>')
   expect(r.log).toEqual(['Loose, not reworded: "Nó nổi lại."', 'Loose, reworded: "Nó chìm nhanh." → "Nó chìm khá nhanh." (supported)'])
+})
+
+// The chief of staff's ruling of 22 Nov 2026, way (b): the reads are told the pairs the text they read writes, checked by
+// code (glossary-pairs.ts), so the read after a rewording is told its own text's pairs, not the text before it.
+test('each read is told the pairs of the text it reads; none given, the prompt is as it was', async () => {
+  const e = { definition: 'Đặc hữu là loài chỉ sống ở một vùng.', body: '<p>Cá neon Việt Nam (Tanichthys micagemmae) sống ở suối.</p><p>Cá neon Việt Nam cần nước sạch.</p>' }
+  const pairsOf = (x: { body: string }) => (x.body.includes('(Tanichthys micagemmae)') ? ['Cá neon Việt Nam = Tanichthys micagemmae'] : [])
+  const plainRun = model([{}, {}, {}])
+  await checkSentences(plainRun.llm, facts, e)
+  for (const p of plainRun.calls) expect(p).not.toContain('PAIRS')
+  const told = model([{ 'Cá neon Việt Nam cần nước sạch.': 'loose: wider' }, { 'Cá neon Việt Nam cần nước sạch.': 'loose: wider' }, {}, {}, {}, {}], [], { 'Cá neon Việt Nam cần nước sạch.': 'Cá neon Việt Nam cần nước trong.' })
+  const r = await checkSentences(told.llm, facts, e, () => false, pairsOf)
+  expect(r.loose.map(x => x.text)).toEqual(['Cá neon Việt Nam cần nước sạch.'])
+  // The rewording's re-read: its text still writes the pair, so it is told it.
+  await rewordLoose(told.llm, 'opus', facts, e, r.loose, { pairsOf })
+  const reads = told.calls.filter(p => p.startsWith('Below are FACTS'))
+  expect(reads).toHaveLength(6)
+  for (const p of reads) expect(p).toContain('\nCá neon Việt Nam = Tanichthys micagemmae\n\nSENTENCES:\n')
+  // A text whose pair a rewording took out is told nothing.
+  const gone = model([{}, {}, {}])
+  await checkSentences(gone.llm, facts, { ...e, body: '<p>Cá neon Việt Nam sống ở suối.</p>' }, () => false, pairsOf)
+  for (const p of gone.calls) expect(p).not.toContain('PAIRS')
+})
+
+// The outside read of #1958 (18 Dec 2026): a rewording that took the pair out was read with no pair told, so the read stopped
+// the sentences after it; the rewording went back, its pair with it, and the stops stayed.
+test('a rewording that takes a pair out, or writes one in, goes back before the read: no later sentence stops for it', async () => {
+  const e = { definition: 'Loài chỉ sống ở một vùng.', body: '<p>Cá neon Việt Nam (Tanichthys micagemmae) thường chỉ được biết ở một vùng suối.</p><p>Cá neon Việt Nam cần nước sạch.</p>' }
+  const pairsOf = (x: { body: string }) => (x.body.includes('Cá neon Việt Nam (Tanichthys micagemmae)') ? ['Cá neon Việt Nam = Tanichthys micagemmae'] : [])
+  const was = 'Cá neon Việt Nam (Tanichthys micagemmae) thường chỉ được biết ở một vùng suối.'
+  const run = async (to: string) => {
+    const prompts: string[] = []
+    const llm: Llm = async ({ prompt, system }) => {
+      if (system.startsWith('You reword')) return { sentences: [{ n: 1, text: to }] } as never
+      prompts.push(prompt)
+      const v = (t: string) => ({ verdict: /Cá neon Việt Nam(?! \()/.test(t) && !prompt.includes('PAIRS') ? 'unsupported' : 'supported' })
+      return { verdicts: [...prompt.split('\n\nSENTENCES:\n')[1]!.matchAll(/^(\d+)\. (.*)$/gm)].map(m => ({ n: Number(m[1]), ...v(m[2]!) })) } as never
+    }
+    const loose = sentences(e).filter(s => s.text === was).map(s => ({ ...s, verdicts: ['loose' as const, 'loose' as const], why: [] }))
+    return { r: await rewordLoose(llm, 'opus', facts, e, loose, { pairsOf }), prompts }
+  }
+  for (const to of ['Tanichthys micagemmae chỉ được biết ở một vùng suối.', 'Cá neon Việt Nam chỉ được biết ở một vùng suối.']) {
+    const { r } = await run(to)
+    expect(r.entry).toEqual(e)
+    expect(r.stops).toEqual([])
+    expect(r.log[0]).toContain('old wording kept for the reader')
+  }
+  // One that writes a pair in: here the old wording names the fish alone, and no pair stands in the entry.
+  const bare = { ...e, body: '<p>Cá neon Việt Nam thường chỉ được biết ở một vùng suối.</p>' }
+  const into = await rewordLoose(async () => ({ sentences: [{ n: 1, text: was }] }) as never, 'opus', facts, bare, sentences(bare).slice(1).map(s => ({ ...s, verdicts: ['loose' as const, 'loose' as const], why: [] })), { pairsOf })
+  expect(into.entry).toEqual(bare)
+  // One that keeps the pair is placed and read as before.
+  const kept = await run('Cá neon Việt Nam (Tanichthys micagemmae) chỉ được biết ở một vùng suối.')
+  expect(kept.prompts).toHaveLength(3)
+  expect(kept.r.stops).toEqual([])
+})
+
+test('a sentence isn\'t cut inside a bracket, as after "sp." in a scientific name', () => {
+  const cut = (t: string) => sentences({ definition: t, body: '' }).map(s => s.text)
+  expect(cut('Bucephalandra lá tròn (Bucephalandra sp. Round Leaf) mọc chậm. Cây ưa bóng râm.')).toEqual(['Bucephalandra lá tròn (Bucephalandra sp. Round Leaf) mọc chậm.', 'Cây ưa bóng râm.'])
+  expect(cut('Cây Monte Carlo (M. "Monte Carlo") bò sát nền.')).toHaveLength(1)
+  // Outside a bracket it ends a sentence as any word does, and so does a stop before a bracket or a stray ")".
+  expect(cut('Thuốc đồng có thể gây hại cho Caridina spp. Liều và cách dùng: xem bài Cá bị nấm trắng.')).toEqual(['Thuốc đồng có thể gây hại cho Caridina spp.', 'Liều và cách dùng: xem bài Cá bị nấm trắng.'])
+  expect(cut('Nước cần sạch. Cá cần oxy.')).toHaveLength(2)
+  expect(cut('Nước cần sạch. (Cá cần oxy.) Làm hai bước. Bước a) thay nước.')).toEqual(['Nước cần sạch.', '(Cá cần oxy.) Làm hai bước.', 'Bước a) thay nước.'])
+})
+
+test('a page\'s own bracket gives way to its scientific name in a revise: the name itself stands', () => {
+  const names = pageLabels(['Cá betta (cá xiêm) | Betta splendens | Betta'])
+  expect(names).toEqual(['Cá betta', 'Betta splendens'])
+  const was = { definition: 'Lá bàng khô nhả tanin.', body: '<p>Người nuôi dùng lá cho cá ưa nước mềm, chua như cá đĩa và cá betta (cá xiêm).</p>' }
+  const now = { ...was, body: was.body.replace('(cá xiêm)', '(Betta splendens)') }
+  expect(droppedInRewrite(was, now, facts, [], names)).toEqual([])
+  expect(droppedInRewrite(was, { ...was, body: '<p>Người nuôi dùng lá cho cá ưa nước mềm, chua như cá đĩa.</p>' }, facts, [], names).join()).toContain('the name Cá betta')
+})
+
+// The fix-only read of #1958 (18 Dec 2026): the note on a wrong pair in quotation marks quoted one mark of the two, so it read
+// as quoting nothing, and the rewording that wrote the pair was saved.
+test('a rewording that puts a wrong pair in quotation marks goes back by the code\'s own note', async () => {
+  const pages = [{ name: 'Cá neon xanh', scientific: 'Paracheirodon innesi' }]
+  const e = { definition: 'Loài cá nhỏ.', body: '<p>Cá neon xanh (Paracheirodon innesi) sống ở suối nước mềm.</p><p>Nhiều tiệm bán cá neon xanh rất khỏe.</p>' }
+  const loose = sentences(e).slice(-1).map(s => ({ ...s, verdicts: ['loose' as const, 'loose' as const], why: [] }))
+  for (const to of ['Một tiệm bán "cá neon xanh (Neon tetra)" khỏe.', 'Một tiệm ghi "cá rất khỏe" như cá neon xanh (Neon tetra).', 'Một tiệm bán “cá neon xanh (Neon tetra)” khỏe.']) {
+    const llm: Llm = async ({ prompt, system }) => (system.startsWith('You reword') ? { sentences: [{ n: 1, text: to }] } : { verdicts: [...prompt.split('\n\nSENTENCES:\n')[1]!.matchAll(/^(\d+)\. /gm)].map(m => ({ n: Number(m[1]), verdict: 'supported' })) }) as never
+    const r = await rewordLoose(llm, 'opus', facts, e, loose, { pairsOf: x => pairCheck(x, pages).pairs, rules: async x => pairCheck(x, pages).notes })
+    expect(r.entry, to).toEqual(e)
+    expect(r.log.join()).toContain('broke a house rule')
+  }
 })

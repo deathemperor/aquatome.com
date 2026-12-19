@@ -232,7 +232,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/10-catfishes/10b-catfishes-suckermouths-plecos-and-l-numbers/hypostomus_luteus_en/",
-      "html": "<p>Their southern area of origin suggests a tolerance in relation to low temperatures. They can be maintained in the unheated room aquarium.</p>"
+      "html": "<p>Their southern area of origin suggests a tolerance in relation to low temperatures. They can be maintained in cool water.</p>",
+      "fixed": true
     },
     {
       "key": "diet",

@@ -26,6 +26,27 @@ func names(_ items: [HandbookIndex.Item]) -> [String] { items.map(\.name) }
   #expect(ix.items[5].contentId == nil)
 }
 
+@Test func aGlossaryDefinitionSurvivesTheIndexCache() throws {
+  let data = Data(#"""
+  {"version":1,"lang":"vi","items":[
+    {"kind":"glossary","name":"Độ kiềm","path":"/vi/thuat-ngu/do-kiem/","def":"  Khả năng trung hòa axit của nước.  "},
+    {"kind":"glossary","name":"Đệm pH","path":"/vi/thuat-ngu/dem-ph/","def":42},
+    {"kind":"glossary","name":"pH","path":"/vi/thuat-ngu/ph/","def":"   "},
+    {"kind":"glossary","name":"GH","path":"/vi/thuat-ngu/gh/"}
+  ]}
+  """#.utf8)
+  let decoder = JSONDecoder()
+  let index = try decoder.decode(HandbookIndex.self, from: data)
+  #expect(index.items.map(\.definition) == ["Khả năng trung hòa axit của nước.", nil, nil, nil])
+  let encoded = try JSONEncoder().encode(index)
+  let obj = try #require(try JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+  let items = try #require(obj["items"] as? [[String: Any]])
+  #expect(items[0]["def"] as? String == "Khả năng trung hòa axit của nước.")
+  #expect(items[1]["def"] == nil && items[2]["def"] == nil && items[3]["def"] == nil)
+  let cached = try decoder.decode(HandbookIndex.self, from: encoded)
+  #expect(cached.items == index.items)
+}
+
 // The site's material pages (#1240: driftwood, rocks, /vi/vat-lieu/): read, found by search, and opened on the web, since
 // the site sends them no shards of pages; before, the decoder left each one out.
 @Test func aMaterialIsReadFoundAndOpenedOnTheWeb() throws {

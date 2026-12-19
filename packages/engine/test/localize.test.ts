@@ -325,7 +325,7 @@ test('two Malay glossary terms under one address: the second takes its word for 
 
 // The Writing Lead's rule (the chief of staff, 2026-11-11): 18 pages lost a passing translation to a whole-page redo
 // under the bar when their English gained sections, though no section they were made from had changed.
-type Sec = { key: string; source: string; sourceUrl?: string; html: string }
+type Sec = { key: string; source: string; sourceUrl?: string; html: string; was?: true }
 /** A translator that writes `<p>{tag} {id}</p>` for each part asked, and a reviewer whose score `score()` gives. */
 function translator(tag: () => string, score: () => number) {
   const writes: string[] = []
@@ -391,6 +391,37 @@ test('new sections under the bar stay off the page, which keeps its text and sco
   score = 0.9
   expect((await localizeSpecies(root, t.llm, 'th', [id], { now: () => new Date('2026-11-08T00:00:00Z') })).done).toHaveLength(1)
   expect(JSON.parse(await readFile(file, 'utf8')).sections['diet:aquariumcoop']).toBe('<p>T diet:aquariumcoop</p>')
+})
+
+test("an older read's part isn't translated, and its text stays until its source's new parts are all in", async () => {
+  const root = await site()
+  const id = (await import('node:fs')).readdirSync(join(root, 'content/species')).sort()[0]!
+  let score = 0.9
+  const t = translator(() => 'T', () => score)
+  await pageWith(root, id, s => [...s, NEW])
+  await localizeSpecies(root, t.llm, 'th', [id], { now })
+  const file = join(root, 'content/species', id, 'th.json')
+  const read = async () => JSON.parse(await readFile(file, 'utf8')).sections as Record<string, string>
+  // The source read again: its old part stays for the text (old-parts.ts), beside a new one that scores under the bar.
+  await pageWith(root, id, s => [...s.map(x => (x.key === NEW.key && x.source === NEW.source ? { ...x, was: true as const } : x)), { ...NEW, key: 'notes', html: '<p>New read.</p>' }])
+  score = 0.5
+  await localizeSpecies(root, t.llm, 'th', [id], { now })
+  expect((await read())['diet:aquariumcoop']).toBe('<p>T diet:aquariumcoop</p>')
+  // Another new part goes in while the first still waits its days: the old text stays beside it.
+  await pageWith(root, id, s => [...s, { ...NEW, key: 'dimorphism', html: '<p>New read, the second part.</p>' }])
+  score = 0.9
+  await localizeSpecies(root, t.llm, 'th', [id], { now })
+  expect(await read()).toMatchObject({ 'dimorphism:aquariumcoop': '<p>T dimorphism:aquariumcoop</p>', 'diet:aquariumcoop': '<p>T diet:aquariumcoop</p>' })
+  expect(Object.keys(await read())).not.toContain('notes:aquariumcoop')
+  const asked = t.writes.length
+  await localizeSpecies(root, t.llm, 'th', [id], { now: () => new Date('2026-12-01T00:00:00Z') })
+  expect(t.writes.slice(asked).join('\n')).not.toContain('diet:aquariumcoop')
+  expect(Object.keys(await read()).filter(k => k.endsWith(':aquariumcoop'))).toContain('notes:aquariumcoop')
+  expect(Object.keys(await read())).not.toContain('diet:aquariumcoop')
+  // The old part is nothing to translate, so it puts the page at the front of no run.
+  const order = await speciesOrder(root, 'th')
+  await pageWith(root, id, s => s.filter(x => !x.was))
+  expect(await speciesOrder(root, 'th')).toEqual(order)
 })
 
 test('a page made before parts were recorded keeps its passing text when the whole page again scores under the bar', async () => {

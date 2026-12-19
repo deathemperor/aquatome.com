@@ -339,7 +339,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/fisharchive/nemacheilus-corica-2/",
-      "html": "<p>N. corica does not normally need heating in the indoor aquarium, as it is well adapted to temperatures between around 14°C and 26°C. No sudden temperature changes should be brought about, as this can lead to illness and, in the worst case, death of the fish.</p>"
+      "html": "<p>N. corica is well adapted to temperatures between around 14°C and 26°C. No sudden temperature changes should be brought about, as this can lead to illness and, in the worst case, death of the fish.</p>",
+      "fixed": true
     },
     {
       "key": "waterConditions",

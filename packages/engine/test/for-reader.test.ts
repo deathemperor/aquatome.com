@@ -107,6 +107,34 @@ test('a guide a person fixed stays unless forced; a kept rewrite replaces its te
   expect(out.localNote).toBeUndefined()
 })
 
+test('our note on a guide nobody fixed stays when its text is written again', async () => {
+  // 19 Dec 2026: four open guides that have a reader drill glass by water had our note on the socket and on wet hands, and no mark on their
+  // text, so a rewrite for the reader would have dropped it.
+  const root = await mkdtemp(join(tmpdir(), 'for-reader-'))
+  const id = 'aquariumcoop-blogs-aquarium-drill'
+  const dir = join(root, 'content/guides', id)
+  await mkdir(dir, { recursive: true })
+  await mkdir(join(root, 'sources/aquariumcoop'), { recursive: true })
+  await writeFile(join(root, 'sources/aquariumcoop/blogs-aquarium-drill.md'), '---\nurl: u\n---\nThe article.')
+  await writeFile(join(dir, 'entity.json'), JSON.stringify({ id, kind: 'care', source: 'aquariumcoop', sourceUrl: 'https://www.aquariumcoop.com/blogs/aquarium/drill', html: '', photos: [], mentions: [], updatedAt: '2026-11-01' }))
+  const localNote = { html: '<p>Chỉ cắm máy khoan vào ổ có chống giật.</p>', refs: [{ url: 'https://a.test/', title: 'A' }] }
+  await writeFile(join(dir, 'vi.json'), JSON.stringify({ slug: 'x', name: 'Cũ', altNames: [], sections: {}, body: '<p>Cũ.</p>', localNote }))
+  const file = () => readFile(join(dir, 'vi.json'), 'utf8')
+  // Written again twice: the note is there as it was, once, and not in the text.
+  for (const _ of [1, 2]) {
+    expect(await rewriteForReader(root, id, { llm: fake({ written: [good] }).llm })).toMatchObject({ kept: true })
+    const out = JSON.parse(await file())
+    expect(out).toMatchObject({ name: good.name, body: good.body })
+    expect(out.localNote).toEqual(localNote)
+    expect((await file()).split('ổ có chống giật')).toHaveLength(2)
+  }
+  // A text with a person's mark is left as it is, note and all.
+  await writeFile(join(dir, 'vi.json'), JSON.stringify({ slug: 'x', name: 'Cũ', altNames: [], sections: {}, body: '<p>Cũ.</p>', bodyFixed: true, localNote }))
+  const before = await file()
+  expect(await rewriteForReader(root, id, { llm: fake({ written: [good] }).llm })).toMatchObject({ skipped: 'a person fixed its text' })
+  expect(await file()).toBe(before)
+})
+
 test('a title the owner fixed stays, and the writer is told to call the guide\'s subject by it', async () => {
   const root = await mkdtemp(join(tmpdir(), 'for-reader-'))
   const id = 'aquariumcoop-blogs-aquarium-pencilfish'

@@ -34,11 +34,12 @@ describe('species page', () => {
     expect(html).not.toContain('nguồn khác nhau')
   })
   // Answer first, in reading order (a screen reader's too): the name and key facts, the full card (closed on a phone, under
-  // its own heading), the summary, then the photo (design critique, 2026-11-06: the summary was 2.7 screens down).
-  test('the name and four key facts, the card, the summary, then the photo, from the data card\'s own values', () => {
+  // its own heading), the photo, then the summary (design critique, 2026-11-06: the summary was 2.7 screens down; the
+  // Design Lead, 17 Nov: the photo, under the summary, was 1,378 px down on a phone).
+  test('the name and four key facts, the card, the photo, then the summary, from the data card\'s own values', () => {
     const top = dom.querySelector('header.top')!
     const order = (el: typeof top) => el.childNodes.filter(n => n.nodeType === 1).map(n => (n as typeof top).getAttribute('class')?.split(' ')[0])
-    expect(order(top)).toEqual(['id', 'facts', 'qs', 'side'])
+    expect(order(top)).toEqual(['id', 'facts', 'side', 'qs'])
     expect(order(top.querySelector('.id')!).slice(-2)).toEqual(['alt', 'keyfacts'])
     expect(top.querySelector('.facts > h2')?.text).toBe('Bảng dữ liệu')
     expect(top.querySelector('.facts > details.full > summary')?.text).toBe('Xem đủ bảng')
@@ -327,6 +328,18 @@ describe('plants, guides, glossary, equipment, discovery', () => {
   test("a plant page is found by its former scientific names (searching \"Vesicularia dubyana\" finds Java moss)", () => {
     const aka = page('/cay/ray-nana/').dom.querySelector('h1')!.getAttribute('data-aka')!.split(', ')
     expect(aka.slice(0, 2)).toEqual(['Anubias barteri var. nana', 'Anubias nana'])
+  })
+  // "độ pH", typed, opened on a guide to keeping bettas. (src/scripts/search-rank.ts reads a page's names from its `aka`.)
+  // The test content's terms have an English name alone; `searchAliases` with other names is the plant page's test, above.
+  test('every term page gives the search the names it shows', () => {
+    const terms = readdirSync(join(DIST, 'thuat-ngu'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => page(`/thuat-ngu/${d.name}/`).dom)
+    expect(terms.length).toBeGreaterThan(1)
+    for (const dom of terms) {
+      const en = dom.querySelector('main p.en')!, name = dom.querySelector('h1')!.text.trim()
+      const shown = [...en.querySelectorAll('span').map(s => s.text), ...(dom.querySelector('main p.aka')?.text.replace(/^.*?: /, '').split(', ') ?? [])]
+      expect(en.getAttribute('data-pagefind-meta')).toBe('aka[data-aka]')
+      for (const n of shown) if (n !== name) expect(`, ${en.getAttribute('data-aka')},`, `${name}: ${n}`).toContain(`, ${n},`)
+    }
   })
   test('guide page credits its source and links glossary terms', () => {
     const { html, dom } = page('/huong-dan/setup-be-thuy-sinh-dau-tien/')
