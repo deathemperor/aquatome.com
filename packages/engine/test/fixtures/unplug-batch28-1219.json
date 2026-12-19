@@ -15,7 +15,8 @@
   "aquariumbreeder-new-tank-syndrome": [
     {
       "in": "body",
-      "now": "Rút phích bộ lọc loại chạy điện ở bể đang chạy ổn trước khi lấy bộ lọc ra. Họ lấy một nguồn amoniac"
+      "gone": "Họ lấy một nguồn amoniac",
+      "now": "Rút phích bộ lọc loại chạy điện ở bể đang chạy ổn trước khi lấy bộ lọc ra. Những người này lấy một nguồn amoniac"
     },
     {
       "in": "body",
@@ -143,7 +144,7 @@
   "aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao": [
     {
       "in": "body",
-      "now": "<p>Rút phích lọc trước khi xả nước khỏi lọc, giũ mút hay vật liệu lọc ở các cách dưới đây.</p>\n<p>Các nguồn chỉ cách giữ vật liệu lọc hơi khác nhau:"
+      "now": "<p>Rút phích lọc trước khi xả nước khỏi lọc, giũ mút hay vật liệu lọc theo bất kỳ cách nào dưới đây.</p>\n<p>Các nguồn chỉ cách giữ vật liệu lọc hơi khác nhau:"
     }
   ]
 }
