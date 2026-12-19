@@ -1406,6 +1406,16 @@ const handFixesHold = (fixture: string, prefix = 'youtube-', lang = 'vi') => {
 }
 test('the hand fixes to the 17 held video guides hold: each cut line is gone, each rewrite or care fact put back is there', () => handFixesHold('held-video-fixes.json'))
 
+// 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
+// form's thirty-second Vietnamese batch. Twelve Vietnamese texts had a one-line care order to clean a filter, change its media, flush
+// its sludge or add fine floss, or the right way to wash it in tank water, with no line anywhere on the page
+// (test/fixtures/unplug-batch32-1220.json).
+test('twelve more Vietnamese guides say to unplug a filter before a care order cleans it or changes its media', () => {
+  handFixesHold('unplug-batch32-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch32-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(12)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's first batch from Page Recovery's sheet. Fifteen guides had a hand take
 // out, open or wash a filter, a pump or a lamp with its own plug on a running tank, or put media into a running filter, with
 // nothing said about its power: each such step now says "Rút phích {thiết bị} trước khi {việc}." Two of them drain half the water
