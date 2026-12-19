@@ -1474,6 +1474,16 @@ test('six more guides say to unplug a filter, a skimmer or a pump before a hand 
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's seventh batch, Page Recovery's batch 12 and batch 11's PVC tube, and the
+// Vietnamese copies of the nano tank, the canister and the quarantine guide that the Thai second draft carries: a hand takes a lamp
+// off, opens a hang-on to plant in it, lifts a pump out of its tube, opens a canister when the power comes back or to clean it,
+// washes media or takes carbon out, each now with "Rút phích {thiết bị} trước khi {việc}." (test/fixtures/unplug-batch7-1219.json).
+test('six more guides say to unplug a lamp, a filter or a pump before a hand takes it off, opens it or washes its media', () => {
+  handFixesHold('unplug-batch7-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch7-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(6)
+})
+
 // 19 Dec 2026 (the chief of staff): a guide can't take it that its reader saw the video. Six guides pointed at the tank on the
 // screen ("bể này", "hồ này", "ở đây"), at the day it was filmed or at "this time"; they say "bể trong bài" or "hồ trong bài",
 // the house form, or nothing (test/fixtures/video-tank-1219.json). None of the six has one of those phrases anywhere in its text.
