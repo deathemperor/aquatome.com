@@ -13,7 +13,7 @@
     {
       "in": "body",
       "gone": "<li>Lọc cơ học. Nếu bể dùng lọc mút, rửa mút mỗi 1–2 tháng, hoặc khi thấy bề mặt bám nhiều cặn bẩn.</li>",
-      "now": "<li>Lọc cơ học. Nếu bể dùng lọc mút, rút phích lọc mút loại chạy điện trước khi rửa mút mỗi 1–2 tháng, hoặc khi thấy bề mặt bám nhiều cặn bẩn.</li>"
+      "now": "<li>Lọc cơ học. Nếu bể dùng lọc mút, rút phích lọc trước khi rửa mút mỗi 1–2 tháng, hoặc khi thấy bề mặt bám nhiều cặn bẩn.</li>"
     },
     {
       "in": "body",
@@ -68,6 +68,26 @@
       "in": "body",
       "gone": "<li>Bỏ thêm miếng mút hoặc tấm lọc mới cạnh miếng đang dùng.</li>",
       "now": "<li>Bỏ thêm miếng mút hoặc tấm lọc mới cạnh miếng đang dùng. Rút phích lọc trước khi bỏ thêm miếng mút hoặc tấm lọc mới.</li>"
+    },
+    {
+      "in": "body",
+      "gone": "Trong vật liệu lọc có rất nhiều vi khuẩn có lợi. Rửa hoặc thay vật liệu lọc cơ học xen kẽ từng phần thì hơn",
+      "now": "Trong vật liệu lọc có rất nhiều vi khuẩn có lợi. Rút phích lọc trước khi rửa hoặc thay vật liệu lọc cơ học. Rửa hoặc thay vật liệu lọc cơ học xen kẽ từng phần thì hơn"
+    },
+    {
+      "in": "body",
+      "gone": "<p>Rửa lọc cùng lúc với thay nước không gây ra vấn đề gì cho bể.</p>",
+      "now": "<p>Rút phích lọc trước khi rửa lọc. Rửa lọc cùng lúc với thay nước không gây ra vấn đề gì cho bể.</p>"
+    },
+    {
+      "in": "body",
+      "gone": "<p>Nếu bạn mới chơi và muốn chắc ăn thì cứ rửa bằng nước bể",
+      "now": "<p>Rút phích lọc trước khi rửa vật liệu lọc. Nếu bạn mới chơi và muốn chắc ăn thì cứ rửa bằng nước bể"
+    },
+    {
+      "in": "body",
+      "gone": "Nên đặt ra lịch rửa lọc hợp lý và làm theo đều đặn. Rửa vật liệu đúng cách",
+      "now": "Nên đặt ra lịch rửa lọc hợp lý và làm theo đều đặn. Rút phích lọc trước khi rửa hay thay vật liệu lọc. Rửa vật liệu đúng cách"
     }
   ],
   "aquariumcoop-blogs-aquarium-filter-media": [
@@ -78,7 +98,7 @@
     {
       "in": "body",
       "gone": "Trước hết, bạn xem sách hướng dẫn để biết nước chảy qua lọc theo chiều nào. Ngay chỗ nước vừa đi vào giỏ vật liệu lọc, nên đặt mút thô làm lớp lọc cơ học.",
-      "now": "Trước hết, bạn xem sách hướng dẫn để biết nước chảy qua lọc theo chiều nào. Rút phích lọc loại chạy điện trước khi đặt mút thô, đặt tấm lọc amoniac hoặc phosphat, cho vật liệu sinh học vào các khay hay đặt lọc hóa học ở cuối. Ngay chỗ nước vừa đi vào giỏ vật liệu lọc, nên đặt mút thô làm lớp lọc cơ học."
+      "now": "Trước hết, bạn xem sách hướng dẫn để biết nước chảy qua lọc theo chiều nào. Rút phích lọc loại chạy điện trước khi đặt mút thô, đặt tấm lọc amoniac hoặc phosphat, đặt tấm bông mịn, cho vật liệu sinh học vào các khay hay đặt lọc hóa học ở cuối. Ngay chỗ nước vừa đi vào giỏ vật liệu lọc, nên đặt mút thô làm lớp lọc cơ học."
     },
     {
       "in": "body",
@@ -88,13 +108,18 @@
     {
       "in": "body",
       "now": "Theo kinh nghiệm chung, bạn nên đặt lịch nhắc để vệ sinh lọc mỗi 1-3 tháng. Rút phích lọc loại chạy điện trước khi vệ sinh lọc."
+    },
+    {
+      "in": "body",
+      "gone": "<p>Nếu bể vẫn còn hạt li ti lơ lửng và bạn muốn nước trong vắt, hãy thử thêm",
+      "now": "<p>Rút phích lọc loại chạy điện trước khi thêm tấm bông lọc mịn hay bông lọc. Nếu bể vẫn còn hạt li ti lơ lửng và bạn muốn nước trong vắt, hãy thử thêm"
     }
   ],
   "aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao": [
     {
       "in": "body",
       "gone": "<li>Đổ hết nước cũ trong thân lọc, súc rửa, lắp lại vật liệu lọc, mồi nước mới vào rồi mới cắm điện.",
-      "now": "<li>Rút phích lọc thùng trước khi đổ hết nước cũ trong thân lọc, súc rửa, vệ sinh hay lắp lại vật liệu lọc. Đổ hết nước cũ trong thân lọc, súc rửa, lắp lại vật liệu lọc, mồi nước mới vào rồi mới cắm điện."
+      "now": "<li>Rút phích lọc thùng trước khi đổ hết nước cũ trong thân lọc, súc rửa, lắp lại vật liệu lọc hay vệ sinh lọc và các bộ phận. Đổ hết nước cũ trong thân lọc, súc rửa, lắp lại vật liệu lọc, mồi nước mới vào rồi mới cắm điện."
     },
     {
       "in": "body",
@@ -125,6 +150,20 @@
       "in": "body",
       "gone": "<p>Lịch vệ sinh thì mỗi nguồn nói một khác. Một hướng dẫn nuôi cá khuyên rửa bơm 4–6 tuần một lần cho khỏi nghẹt.",
       "now": "<p>Rút phích bơm trước khi rửa bơm, rửa buồng cánh quạt, thay cánh quạt đã mòn hay kiểm tra gioăng, ron cao su. Lịch vệ sinh thì mỗi nguồn nói một khác. Một hướng dẫn nuôi cá khuyên rửa bơm 4–6 tuần một lần cho khỏi nghẹt."
+    },
+    {
+      "in": "body",
+      "gone": "<p>Bơm bị kẹt cứng hay bị cặn vôi bít có thể chạy lại",
+      "now": "<p>Rút phích bơm trước khi rửa kỹ hay thay chi tiết bơm. Bơm bị kẹt cứng hay bị cặn vôi bít có thể chạy lại"
+    },
+    {
+      "in": "body",
+      "gone": "<li>Rửa chi tiết bơm bằng xà phòng hay hóa chất. Chỉ tráng bằng nước bể",
+      "now": "<li>Rửa chi tiết bơm bằng xà phòng hay hóa chất. Rút phích bơm trước khi tráng chi tiết bơm. Chỉ tráng bằng nước bể"
+    },
+    {
+      "in": "faq",
+      "now": "Rút phích bơm trước khi rửa kỹ hay thay chi tiết bơm. Nhà sản xuất khuyên không tự sửa, mà mang tới"
     }
   ],
   "aquatome-vang-trang-vang-dau-tren-mat-nuoc-be-ca-nguyen-nhan-va-cach-xu-ly": [
