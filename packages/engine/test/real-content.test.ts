@@ -1427,6 +1427,16 @@ test('six more guides say to unplug a filter, a pump or a UV lamp before a hand 
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form in Indonesian, second draft, its fills written by a fresh Indonesian keeper and
+// read by another. Six Indonesian texts had a hand rinse a canister's media, open it when the power comes back, clean its impeller,
+// rinse a filter's media, change its floss or take carbon out, with nothing said of its power; two that lower the water to half or
+// change half or more, in guides that name a heater, carry the bared-heater sentence (test/fixtures/unplug-id2-1219.json).
+test('six more Indonesian guides say to unplug a filter or a heater before a hand opens it, rinses its media or the water goes down', () => {
+  handFixesHold('unplug-id2-1219.json', '', 'id')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-id2-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(6)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's sixth batch, Page Recovery's batch 10 (its Vietnamese rows) and every other step
 // of the kind in those five guides: a hand opens a hang-on's lid, stuffs floss into a canister, or takes a sponge out of a running
 // filter, each now with "Rút phích {thiết bị} trước khi {việc}."; and a tank drained to plant, with a heater, carries the
