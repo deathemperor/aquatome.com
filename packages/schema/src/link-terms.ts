@@ -27,7 +27,8 @@ function matcher(targets: LinkTarget[]) {
   // After every name as written, so a name a target has as its own stays that target's.
   for (const t of targets) for (const n of t.names) for (const f of quoteForms(n)) if (!byName.has(f.toLowerCase())) byName.set(f.toLowerCase(), t)
   const names = [...byName.keys()].sort((a, b) => b.length - a.length).map(escapeRe)
-  const m = byName.size ? { byName, re: new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.join('|')})(?![\\p{L}\\p{N}])`, 'giu') } : null
+  // "Ấu trùng chỉ ăn …" is larvae that only eat …, not the worm "trùng chỉ": no name starts inside "ấu trùng" (three pages, 18 Dec 2026).
+  const m = byName.size ? { byName, re: new RegExp(`(?<![\\p{L}\\p{N}])(?<!(?<!\\p{L})ấu )(?:${names.join('|')})(?![\\p{L}\\p{N}])`, 'giu') } : null
   matchers.set(targets, m) // one compiled matcher per targets array (a build reuses the same one for every page)
   return m
 }

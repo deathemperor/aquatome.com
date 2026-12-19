@@ -23,10 +23,10 @@ const ABOUT: Record<string, { kind: string; species: string }> = {
   F: { kind: 'expedition', species: '' }, G: { kind: 'animal', species: 'Nanosphronemus gemma' },
 }
 const research: SpeciesFacts = {
-  found: true, group: 'labyrinth', enNames: [], viNames: [], places: [],
+  found: true, group: 'labyrinth', enNames: [], viNames: [{ name: 'Cá sặc ngọc', source: 1 }], places: [],
   facts: [{ section: 'notes', fact: 'described in 2026', source: 0 }],
   care: [{ field: 'sizeCm', min: 1.65, max: 1.65, source: 0, quote: '16.5 mm SL' }],
-  sources: [{ url: 'https://www.youtube.com/watch?v=G', title: 'Meet the Jewel Gourami!', kind: 'video' }],
+  sources: [{ url: 'https://www.youtube.com/watch?v=G', title: 'Meet the Jewel Gourami!', kind: 'video' }, { url: 'https://cacanh.example.vn/ca-sac-ngoc', title: 'Cá sặc ngọc', kind: 'article' }],
 }
 
 async function root() {
@@ -137,18 +137,17 @@ test('species-videos: while Wikimedia rests, a new page waits: the run stops and
   await expect(readFile(join(r, 'content/species/nanosphronemus-gemma/entity.json'), 'utf8')).rejects.toThrow()
 })
 
-// The chief of staff, 17 Nov 2026, on FishLoft's profiles: a new page opens only under a Vietnamese name that passes the
-// naming rule; with none it waits for the Writing Lead, and nothing is written. Another channel's still opens under the
-// scientific name, as before.
-test('species-videos: a FishLoft profile makes a new page only under a Vietnamese name that passes the naming rule', async () => {
+// The chief of staff, 17 Nov 2026, on FishLoft's profiles, and since 18 Dec every channel's: a new page opens only under a
+// Vietnamese name that passes the naming rule; with none it waits for the Writing Lead, and nothing is written.
+test('species-videos: a profile makes a new page only under a Vietnamese name that passes the naming rule', async () => {
   expect(PROFILE_CHANNELS).toContain('fishloft')
-  const run = async (viNames: string[], channel = 'FishLoft', channelUrl = '', enNames: string[] = []) => {
+  const run = async (viNames: string[], channel = 'FishLoft', enNames: string[] = []) => {
     const r = await root()
     const d = deps([])
     // Each name as research gives it: from a Vietnamese page among its sources.
     const vn = { url: 'https://cacanh.vn/sac-ngoc', title: 'Cá sặc ngọc', kind: 'article' as const }
     const found = { ...research, sources: [...research.sources, vn], viNames: viNames.map(name => ({ name, source: research.sources.length })), enNames: enNames.map(name => ({ name, source: 0 })) }
-    const fl = { ...d, research: (async () => found) as Llm, yt: { ...d.yt, video: async (id: string) => ({ ...(await d.yt.video(id)), channel, channelUrl }) } }
+    const fl = { ...d, research: (async () => found) as Llm, yt: { ...d.yt, video: async (id: string) => ({ ...(await d.yt.video(id)), channel }) } }
     await speciesVideos(r, fl, { only: ['G'] })
     const s = JSON.parse(await readFile(join(r, 'engine-state/_species-videos.json'), 'utf8')) as Record<string, SpeciesVideo>
     const vi = await readFile(join(r, 'content/species/nanosphronemus-gemma/vi.json'), 'utf8').then(x => JSON.parse(x) as { name: string }, () => null)
@@ -165,29 +164,26 @@ test('species-videos: a FishLoft profile makes a new page only under a Vietnames
   // gives it and no kind word fails it. It's left out, so a Vietnamese name after it names the page.
   expect(await run(['Nanosphronemus gemma'])).toMatchObject({ g: waits, vi: null })
   expect(await run(['Cá nanosphronemus gemma'])).toMatchObject({ g: waits, vi: null })
-  expect(await run(['jewel gourami'], 'FishLoft', '', ['Jewel Gourami'])).toMatchObject({ g: waits, vi: null })
+  expect(await run(['jewel gourami'], 'FishLoft', ['Jewel Gourami'])).toMatchObject({ g: waits, vi: null })
   expect(await run(['Cá Nanosphronemus gemma', 'Cá sặc ngọc'])).toMatchObject({ g: { done: 'new page' }, vi: { name: 'Cá sặc ngọc' } })
   // A doubled or no-break space doesn't let either through (the Codex read, 17 Nov).
   expect(await run(['Cá Nanosphronemus  gemma'])).toMatchObject({ g: waits, vi: null })
   expect(await run(['Cá Nanosphronemus gemma'])).toMatchObject({ g: waits, vi: null })
-  expect(await run(['Jewel  Gourami'], 'FishLoft', '', ['Jewel Gourami'])).toMatchObject({ g: waits, vi: null })
+  expect(await run(['Jewel  Gourami'], 'FishLoft', ['Jewel Gourami'])).toMatchObject({ g: waits, vi: null })
   // Nor a zero-width space or a hyphen (the second Codex read, 17 Nov).
   expect(await run(['Cá Nanosphronemus​ gemma'])).toMatchObject({ g: waits, vi: null })
   expect(await run(['Cá Nanosphronemus​gemma'])).toMatchObject({ g: waits, vi: null })
   expect(await run(['Cá Nanosphronemus-gemma'])).toMatchObject({ g: waits, vi: null })
   // A name no kind word begins isn't a Vietnamese name, whether or not research gave it as English: "Jewel Gourami" from a
   // .vn page, with the English spelled with a doubled space (so the video's title didn't hold it) or not given at all.
-  expect(await run(['Jewel Gourami'], 'FishLoft', '', ['Jewel  Gourami'])).toMatchObject({ g: waits, vi: null })
+  expect(await run(['Jewel Gourami'], 'FishLoft', ['Jewel  Gourami'])).toMatchObject({ g: waits, vi: null })
   expect(await run(['Jewel Gourami'])).toMatchObject({ g: waits, vi: null })
   // Left out before a name that passes, so the page never opens under it.
   expect(await run(['Jewel Gourami', 'Cá sặc ngọc'])).toMatchObject({ g: { done: 'new page' }, vi: { name: 'Cá sặc ngọc' } })
   // "Cá" before a borrowed word stays a name, as keepers say "Cá platy".
   expect(await run(['Cá Jewel Gourami'])).toMatchObject({ g: { done: 'new page' }, vi: { name: 'Cá Jewel Gourami' } })
-  // The channel by its address as either reader gives it, whatever its name now.
-  expect((await run([], 'Fish Loft Aquatics', 'https://www.youtube.com/channel/UC2pjf0shuwySmKTDsALixBw')).g).toMatchObject(waits)
-  expect((await run([], 'Fish Loft Aquatics', 'https://www.youtube.com/@FishLoft')).g).toMatchObject(waits)
-  expect((await run([], 'fishloft ')).g).toMatchObject(waits)
-  expect((await run([], 'CHRIS LUKHAUP')).g).toMatchObject({ done: 'new page' })
+  // Whatever the channel.
+  expect(await run([], 'CHRIS LUKHAUP')).toMatchObject({ g: waits, vi: null })
 })
 
 test('a video tried again (the owner\'s pick) after its part fell under the bar: the writer starts from that review\'s notes', async () => {

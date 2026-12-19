@@ -51,7 +51,7 @@ test('an engine run publishes kept work and writes before it waits for a cooler 
   expect(s.match(/^cool$/gm)).toHaveLength(1)
   expect(at).toBeGreaterThan(s.indexOf('\npublish_kept '))
   for (const writing of ['pnpm engine run --max-minutes', 'pnpm engine run --sources seriouslyfish', 'pnpm engine summaries', 'pnpm engine tropica-photos']) expect(at, writing).toBeGreaterThan(s.indexOf(writing))
-  for (const own of ['pnpm engine faces', 'pnpm engine photo-boxes', 'pnpm engine thumbs', 'gate_or_keep "content', 'if ! verify_cycle']) expect(at, own).toBeLessThan(s.indexOf(own))
+  for (const own of ['pnpm engine faces', 'pnpm engine photo-boxes', 'pnpm engine phone-photos', 'pnpm engine thumbs', 'gate_or_keep "content', 'if ! verify_cycle']) expect(at, own).toBeLessThan(s.indexOf(own))
 })
 
 test('every video run waits for a cooler Mac right after its start from main, before its work', () => {

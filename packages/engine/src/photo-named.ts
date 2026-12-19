@@ -23,6 +23,7 @@ import { closeSync, openSync, readSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { photoFitsHead, type Photo } from '@aq/schema'
 import { cardWorthy, type Verdicts } from './curation'
+import { lNumbersOf } from './l-numbers'
 import { snapshotName } from './snapshot'
 
 export const SPECIES = 0
@@ -171,6 +172,32 @@ function namesAFish(title: string, page: NamedPage): boolean {
   const t = flat(title).toLowerCase()
   const mine = [page.sci, ...(page.latin ?? [])].some(n => { const [g, e] = flat(n).toLowerCase().split(' '); return !!g && !!e && t.includes(`${g} ${e}`) })
   return mine || namesAnother(title, page) || classOf(title, page, false) !== SPECIES
+}
+
+/** An epithet without the ending its genus gives it: "cyanoguttatum" and "cyanoguttatus", "denisoni" and "denisonii". */
+const stem = (epithet: string) => epithet.replace(/(?:us|um|a|is|e|i+)$/, '')
+
+/**
+ * What a source page's own title calls its fish, against the species it is filed under (`sci`), for which of one source's
+ * pages stands for that species (run.ts outranked):
+ * - 0, the fish: its name anywhere in it ("Auchenoglanis sp. Niger (A. biscutatus)"), an old one with the same epithet
+ *   ("Barbus denisonii"), or no Latin name against it. An epithet counts as Latin is written, small after a genus or an
+ *   initial: "(Spotted Cochliodon)" after "cf. cochliodon" is a trade name.
+ * - 1, the fish by our names, maybe not by the source's, which may have a page for each: another name of its genus
+ *   ("Ctenopoma breviventrale", which GBIF counts as C. kingsleyae), or the L number on our record (`record`) where the
+ *   title doesn't give the species plainly ("Acanthicus sp. L155", "Pseudacanthicus cf. leopardus (L114)" beside
+ *   "Pseudacanthicus leopardus LDA7": the record may have come from the look-alike's own page).
+ * - 2, a look-alike, not the fish: "cf.", "aff." or "sp." ("Schistura cf. balteata", "Lepidocephalichthys sp. 'LE1'").
+ */
+export function titledAs(title: string, sci: string, record?: string): 0 | 1 | 2 {
+  const t = flat(title.replace(/„/g, '"'))
+  const { genus, epithet } = pageForm(sci)
+  const raw = t.split(' '), words = raw.map(word)
+  const latin = (i: number) => words[i - 1] === genus || (/^\W*[a-z]/.test(raw[i]!) && /^\W*[A-Z][a-z]*\W*$/.test(raw[i - 1] ?? ''))
+  if (words.some((w, i) => !!epithet && stem(w) === stem(epithet) && latin(i))) return 0
+  const own = lNumbersOf(record)
+  if (classOf(t, { sci }, false) !== SPECIES) return lNumbersOf(t).some(n => own.includes(n)) ? 1 : 2
+  return !!epithet && words[0] === genus && /^[a-z]{3,}$/.test(raw[1] ?? '') ? 1 : 0
 }
 
 /** A caption in Vietnamese is ours (the album step writes them), not the source's words: its letters only Vietnamese has. */

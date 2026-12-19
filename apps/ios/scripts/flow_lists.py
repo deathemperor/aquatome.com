@@ -11,7 +11,7 @@ UI = 'AquaTomeUITests'
 
 # The flows of the handbook and of what a tank reads from it (its fish, plants and guides, the tank-mates check): what
 # a change to the handbook's model reaches (`check`).
-HANDBOOK = ['HandbookFlowTests', 'FactsCardFlowTests', 'ReadingFlowTests', 'NativePageFlowTests', 'OfflineFlowTests',
+HANDBOOK = ['HandbookFlowTests', 'FactsCardFlowTests', 'GlossaryFlowTests', 'ReadingFlowTests', 'NativePageFlowTests', 'OfflineFlowTests',
             'TankCheckFlowTests', 'TankLifeFlowTests', 'PageShotsFlowTests', 'FishIdFlowTests', 'TankVolumeFlowTests',
             'TankMatesFlowTests', 'VideoFlowTests', 'OnePageFlowTests',
             'TelemetryFlowTests']
@@ -24,7 +24,7 @@ HANDBOOK = ['HandbookFlowTests', 'FactsCardFlowTests', 'ReadingFlowTests', 'Nati
 # here counts FLOW_SECONDS a test. NativePageFlowTests: 29 flows averaged 30.41 s on GitHub on 29 Nov (46310754190).
 TEST_SECONDS = {'AccountFlowTests': 63, 'AppIconFlowTests': 30, 'AppLinkFlowTests': 42, 'BrowseShelvesFlowTests': 40,
                 'ChatFlowTests': 63, 'FactsCardFlowTests': 23, 'FishIdFlowTests': 46,
-                'FishPageEdgeSwipeFlowTests': 238, 'GuideEdgeSwipeFlowTests': 217, 'GuideTopFlowTests': 48,
+                'FishPageEdgeSwipeFlowTests': 238, 'GlossaryFlowTests': 30, 'GuideEdgeSwipeFlowTests': 217, 'GuideTopFlowTests': 48,
                 'HandbookFlowTests': 26, 'LightFlowTests': 88, 'MasterFlowTests': 246, 'NativePageFlowTests': 31,
                 'OfflineFlowTests': 50, 'OnePageFlowTests': 138, 'OwnerFlowTests': 57, 'PageShotsFlowTests': 56,
                 'PhotoGridFlowTests': 39, 'PhotoViewerFlowTests': 59, 'PlugFlowTests': 73,
@@ -49,8 +49,9 @@ APP, KIT = 'apps/ios/AquaTome/', 'apps/ios/AquaTomeKit/'
 # those of the screens its change reaches (the whole class when it can reach every flow, or edits the class), and main
 # takes them all. The whole class took 30 minutes of a pull request's run on GitHub's Macs (2026-11-08).
 SHOTS = {
-    # A page the app draws, top to bottom: a fish (light, dark, large text), a plant, a guide, a video series, a kind of kit.
-    'pages': ['testAFish', 'testAFishInTheDark', 'testAFishInLargeText', 'testAPlant', 'testAGuide', 'testAVideoSeries',
+    # A page the app draws, top to bottom: a fish (light, dark, large text), a plant, a guide, a glossary term (light, dark), a video series, a kind of kit.
+    'pages': ['testAFish', 'testAFishInTheDark', 'testAFishInLargeText', 'testAPlant', 'testAGuide',
+              'testAGlossaryTerm', 'testAGlossaryTermInTheDark', 'testAVideoSeries',
               'testAKindOfKit', 'testAKindOfKitInTheDark'],
     'video': ['testAVideoPlaying'],
     # The photo viewer over a fish's gallery.
@@ -107,9 +108,9 @@ def shots(*screens):
 # The handbook's screens' shots: those a change to its model, or to one of its files with no rule of its own, reaches.
 HANDBOOK_SHOTS = shots('pages', 'video', 'viewer', 'search', 'tools', 'home', 'tab-bar', 'fish-id')
 # Every screen of the handbook: its flows, and those that start from a page (a comment posted, a fish put on a tank).
-HANDBOOK_FLOWS = ['HandbookFlowTests', 'FactsCardFlowTests', 'NativePageFlowTests',
+HANDBOOK_FLOWS = ['HandbookFlowTests', 'FactsCardFlowTests', 'GlossaryFlowTests', 'NativePageFlowTests',
                   'OfflineFlowTests', 'ReadingFlowTests', 'ReaderPostFlowTests', 'TankLifeFlowTests', 'FishIdFlowTests',
-                  'VideoFlowTests', 'ChatFlowTests', 'OnePageFlowTests']
+                  'VideoFlowTests', 'ChatFlowTests', 'OnePageFlowTests', 'GlossaryTermTopFlowTests']
 HANDBOOK_SCREENS = HANDBOOK_FLOWS + HANDBOOK_SHOTS
 # The handbook's model and the kit's Handbook: its screens, the tanks tab's parts that read it (the tank-mates check,
 # a tank's fish and plants, its guides), and the tank volume and tank-mates tools, which search and a page's links open
@@ -122,10 +123,10 @@ HANDBOOK_MODEL = HANDBOOK_SCREENS + ['TankCheckFlowTests', 'TanksFlowTests/testL
                                      'LanguageFlowTests', 'AppLinkFlowTests']
 # A page open (PageView), or drawn by the app (NativePage): the flows that open one. In v2, a guide's top
 # (GuideTopFlowTests) and the flows that open a guide on Hôm nay and go back from it.
-PAGES = ['NativePageFlowTests', 'FactsCardFlowTests', 'ReaderPostFlowTests', 'ReadingFlowTests',
+PAGES = ['NativePageFlowTests', 'FactsCardFlowTests', 'GlossaryFlowTests', 'ReaderPostFlowTests', 'ReadingFlowTests',
          'PhotoGridFlowTests', 'TankLifeFlowTests', 'HandbookFlowTests/testAPageOpensInTheApp',
          'TanksFlowTests/testListsATanksFishAndPlantsAndOpensTheirPages', 'VideoFlowTests',
-         'TelemetryFlowTests', 'ChatFlowTests', 'GuideTopFlowTests',
+         'TelemetryFlowTests', 'ChatFlowTests', 'GuideTopFlowTests', 'GlossaryTermTopFlowTests',
          'V2FlowTests/testAGuideOpensOnItsPhotoAndNameWhileItsPageIsRead', 'GuideEdgeSwipeFlowTests',
          'V2FlowTests/testNoPageOffersTheWholePageWhereverItsOpenedFrom'] + shots('pages', 'video', 'viewer', 'home', 'tab-bar')
 # The app's icon picker: its flows, and its shots.

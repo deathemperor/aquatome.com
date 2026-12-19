@@ -1,5 +1,4 @@
-import { dropCardRepeats, dropLowCo2, dropOffItems, figuresOffCard, linkTerms, litresOffCard, tankLengthFor, type Content, type DataCardField, type PlantEntity, type Range, type Section, type SourceId, type SpeciesEntity, type SpeciesRange, type Translation } from '@aq/schema'
-import { gapMatters } from './card-rows'
+import { dropCardRepeats, dropLowCo2, dropOffItems, figuresOffCard, linkTerms, litresOffCard, readsAgainst, tankLengthFor, type Content, type DataCardField, type PlantEntity, type Range, type Section, type SourceId, type SpeciesEntity, type SpeciesRange, type Translation } from '@aq/schema'
 import { citeGroup, citeMark, withCite } from './cite'
 import type { Figure } from './figures'
 import { isRange } from './format'
@@ -15,14 +14,15 @@ const TANK_KEYS = new Set(['quickFacts', 'aquariumSize'])
 
 /**
  * What a block's note gives: the card's figure for each field where the block's own is as far from it as the card's dot
- * asks (gapMatters). Nearer than that the sources only round differently, and each one's figure is a tap away under the
- * card. A tank in litres is read as the ready-made tank that holds it, so it's measured against the card's length.
+ * asks (gapMatters), or its water reaches well outside the card's (reachesOutside). Nearer than that the sources only round
+ * differently, and each one's figure is a tap away under the card. A tank in litres is read as the ready-made tank that
+ * holds it, so it's measured against the card's length.
  */
 export function farFromCard(off: { field: DataCardField | 'tankL'; own: Range | number; card: Range | number }[]): { field: DataCardField; card: Range | number }[] {
   const far = off.flatMap(o => {
     const field = o.field === 'tankL' ? 'tankCm' : o.field
     const own = o.field === 'tankL' ? tankLengthFor(isRange(o.own) ? o.own.min : o.own)! : o.own
-    return gapMatters(field, [{ value: own }, { value: o.card }]) ? [{ field, card: o.card }] : []
+    return readsAgainst(field, own, o.card) ? [{ field, card: o.card }] : []
   })
   return far.filter((o, i) => far.findIndex(x => x.field === o.field) === i)
 }

@@ -173,7 +173,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/07-carp-like-fishes-1-loaches/petruichthys-brevis-formerly-yunnanilus-brevis/",
-      "html": "<p>Lake Inle has comparatively hard water, so most types of tap water are perfectly suited for keeping this fish. The water temperature can be between 16 and 26°C, which makes a heater unnecessary in living rooms.</p>"
+      "html": "<p>Lake Inle has comparatively hard water, so most types of tap water are perfectly suited for keeping this fish. The water temperature can be between 16 and 26°C.</p>",
+      "fixed": true
     },
     {
       "key": "waterConditions",

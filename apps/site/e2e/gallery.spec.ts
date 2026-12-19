@@ -375,8 +375,12 @@ test('album, a phone: closed with the strip off the screen, the page stays, focu
 // is, and the page stays where it was (Codex's read, 18 Nov).
 test('album, a phone: the row partly on the screen, closed on the thumb beside the one tapped, focus there, the page still', async ({ page, request, errors, isMobile }) => {
   test.skip(!isMobile, 'the photo column is a sideways row on a phone')
-  const found = await albumPage(request, 'ca', (a, html) => a.photos.length >= 2 && /class="strip column/.test(html))
-  test.skip(!found, 'no fish page with a photo row in this build')
+  // Its first two thumbs two photos one after the other: a row that leaves out the page's own photo may start 1, 3.
+  const found = await albumPage(request, 'ca', (_, html) => {
+    const [i, j] = [.../class="strip column[\s\S]*/.exec(html)?.[0].matchAll(/ data-i="(\d+)"/g) ?? []].map(m => Number(m[1]))
+    return j === i! + 1
+  })
+  test.skip(!found, 'no fish page whose photo row starts with two photos in turn in this build')
   await page.goto(found!.path)
   await page.waitForLoadState()
   const row = page.locator('section.strip.column ul')
@@ -387,7 +391,10 @@ test('album, a phone: the row partly on the screen, closed on the thumb beside t
     return as.find((a, j) => on(a) && as[j + 1] && on(as[j + 1]!) && Number(as[j + 1]!.dataset.i) === Number(a.dataset.i) + 1)?.dataset.i
   })
   test.skip(k === undefined, 'no two thumbs of photos side by side in the row')
-  // The row's top 30 px above the screen's foot.
+  // The row's top 30 px above the screen's foot: a shorter screen where the page opens with the row in view (#1955).
+  const top = await row.evaluate(ul => ul.getBoundingClientRect().top)
+  const screen = page.viewportSize()!
+  await page.setViewportSize({ ...screen, height: Math.min(screen.height, Math.floor(top + 30)) })
   await page.evaluate(() => scrollTo({ top: scrollY + document.querySelector('section.strip.column ul')!.getBoundingClientRect().top - innerHeight + 30, behavior: 'instant' }))
   const [tapped, next] = [row.locator(`a[data-i="${k}"]`), row.locator(`a[data-i="${Number(k) + 1}"]`)]
   const [box, high] = [(await tapped.boundingBox())!, await page.evaluate(() => innerHeight)]
@@ -423,6 +430,11 @@ test('album, a phone: closed on a thumb under a bar at the screen\'s top, focus 
     const v = ul.getBoundingClientRect()
     return Number([...ul.querySelectorAll<HTMLElement>('li a[data-i]')].find(a => a.getBoundingClientRect().right <= v.right + 1)!.dataset.i)
   })
+  // On a phone the page opens on its photo (#1955), and its text stands between the row and the chip: more than a screen
+  // on most live pages, so the tap fell under the screen's edge (18 December). A screen tall enough for both.
+  const apart = await page.evaluate(() => document.querySelector('nav.jump a[href="#a1"]')!.getBoundingClientRect().bottom - document.querySelector('section.strip.column ul')!.getBoundingClientRect().bottom)
+  const screen = page.viewportSize()!
+  await page.setViewportSize({ ...screen, height: Math.max(screen.height, Math.ceil(apart) + 100) })
   // A bar 50 px high at the screen's top, over the row's foot, 30 px of it on the screen.
   await page.evaluate(() => {
     const bar = document.createElement('div')

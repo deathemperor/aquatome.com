@@ -431,6 +431,13 @@
       "html": "<p>16-22°C is the comfort range of the Yellow Tetra.</p>"
     },
     {
+      "key": "equipment",
+      "source": "glaser",
+      "sourceUrl": "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon_bifasciatus_en/",
+      "html": "<p>Their colours shine particularly in aquariums that are not too brightly lit and have a dark substrate. They need a free swimming area, and the border regions of the aquarium should be densely planted.</p>",
+      "was": true
+    },
+    {
       "key": "diet",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/hyphessobrycon-bifasciatus",
@@ -441,6 +448,13 @@
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/hyphessobrycon-bifasciatus",
       "html": "<p>Generally peaceful making it an ideal resident of the well-researched community aquarium.</p><p>It’s perhaps best-maintained alongside similarly-sized characids, gasteropelecids, lebiasinids, smaller callichthyid or loricariid catfishes and non-predatory, medium-sized cichlids.</p><p>Try to buy a mixed-sex group of at least 8-10 specimens, include other schooling fishes to provide security, and you'll be rewarded with a more natural-looking spectacle.</p>"
+    },
+    {
+      "key": "behaviour",
+      "source": "glaser",
+      "sourceUrl": "https://www.aquariumglaser.de/en/09-characoids-tetra-relationship/hyphessobrycon_bifasciatus_en/",
+      "html": "<p>As a schooling fish the Yellow Tetra should be kept only in larger swarms.</p>",
+      "was": true
     },
     {
       "key": "dimorphism",

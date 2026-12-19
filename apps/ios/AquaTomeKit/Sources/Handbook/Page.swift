@@ -65,6 +65,9 @@ public struct PageDoc: Sendable {
   /// Where its readers' comments and photos are (Readers), by the keys its web page reads them by; nil when it has
   /// neither.
   public let talk: Talk?
+  /// A glossary term's page in its parts (Term), which the app draws instead of `blocks`; nil for every other page, and
+  /// for one this app can't read.
+  public let term: Term?
   public let blocks: [Block]
 
   /// The keys of a page's readers' sections: its comments (`/_c?e=`) and its readers' photos (`/_p?e=`).
@@ -483,6 +486,7 @@ public struct PageDoc: Sendable {
     let talk = o["talk"] as? [String: Any]
     let comments = talk?["comments"] as? String, photos = talk?["photos"] as? String
     self.talk = comments == nil && photos == nil ? nil : Talk(comments: comments, photos: photos)
+    term = Term(json: o["term"])
   }
 
   /// Which shard of `/app/pages/<lang>/<kind>-<n>.json` holds `path`, of `count` (the app index's `pages`): 32-bit
@@ -527,6 +531,8 @@ extension PageDoc {
   public var pictures: [String] {
     var out: [String] = []
     if let video { out.append(Self.thumbnail(video.youtubeId)) } else if let lead { out.append(lead.src) }
+    // A term's page is drawn from its parts.
+    if let term { return out + term.pictures }
     func walk(_ blocks: [Block]) {
       for b in blocks {
         switch b {
