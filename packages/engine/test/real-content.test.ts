@@ -1468,6 +1468,16 @@ test('six more Indonesian guides say to unplug a filter or a heater before a han
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
+// 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
+// form's thirty-fifth Vietnamese batch, the last of the 62. Fourteen Vietnamese texts had a hand take a donor filter's media out,
+// put coral rubble, carbon, peat, floss or plants in a filter, swap a dead heater, or order big water changes with a heater in
+// the tank, with no line anywhere on the page (test/fixtures/unplug-batch35-1220.json).
+test('fourteen more Vietnamese guides say to unplug a filter or heater before media go in or come out, or the water goes down', () => {
+  handFixesHold('unplug-batch35-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch35-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(14)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Indonesian, third draft, its fills written by a fresh Indonesian keeper and
 // read by another. Six Indonesian texts had a hand add or wash a filter's floss, change a UV bulb, put coral into a filter or take
 // carbon out, empty a canister when the power comes back, or swap a dead heater, with nothing said of its power; the not-eating
