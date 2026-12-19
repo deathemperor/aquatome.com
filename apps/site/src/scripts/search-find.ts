@@ -8,13 +8,11 @@ export type Engine<H extends Found> = { options: (o: object) => Promise<void>; s
 /** Not a list's later pages (scripts/search-index.ts). */
 export const NOT_LATER = { filters: { not: { later: '1' } } }
 
-const later = new WeakMap<object, Promise<Set<string>>>()
-/** A list's later pages, read once for each index loaded. */
-function laterPages(pf: Engine<Found>): Promise<Set<string>> {
-  let pages = later.get(pf)
-  if (!pages) later.set(pf, pages = pf.search(null, { filters: { later: '1' } }).then(r => new Set(r.results.map(h => h.id))))
-  return pages
-}
+/**
+ * A list's later pages, read for each search: the index the page asks may have been loaded anew since the last one, and
+ * a filter alone loads no page (182 pages in 1 ms on the live site, 19 December, once the index is loaded).
+ */
+const laterPages = async (pf: Engine<Found>) => new Set((await pf.search(null, { filters: { later: '1' } })).results.map(h => h.id))
 
 /**
  * The exact-marks searches' pages, best first whichever spelling found them (as keepMarked orders them), a list's later
@@ -30,9 +28,10 @@ export function onlyMarked<H extends Found>(exact: H[][], left: Set<string>): H[
  * one asked for: once it isn't, nothing more is asked of the index.
  *
  * Where every word typed has its tone, the page keeps only the pages the exact-marks searches found, in their order
- * (keepMarked), and the normal search, which lets the marks go, has every one of them. So those are asked alone, and the
- * normal search only when they find nothing. For the commonest words each search goes through nearly every page: on 19
- * December "bể cá" missed the live check's 2 s twice on GitHub's runner (2.0 to 2.3 s), its two searches 5,000 pages each.
+ * (keepMarked), and the normal search, which lets the marks go, has every one of them. So those are asked alone, and
+ * the normal search only when they find no page outside a list's later pages. For the commonest words each search goes
+ * through nearly every page: on 19 December "bể cá" missed the live check's 2 s twice on GitHub's runner (2.0 to
+ * 2.3 s), its two searches 5,000 pages each.
  */
 export async function findPages<H extends Found>(pf: Engine<H>, q: string, current: () => boolean): Promise<H[]> {
   const asked = markedQueries(q), typed = writtenQuery(q)

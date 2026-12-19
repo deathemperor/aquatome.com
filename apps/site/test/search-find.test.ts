@@ -10,20 +10,24 @@ import { nameFilter, pagesNamed, withinReach } from '../src/scripts/search-rank'
 import { openSearch } from './search-node'
 
 type R = { id: string; score: number }
-/** A stand-in for Pagefind that answers from a table and writes down every search asked of it. */
+/**
+ * A stand-in for Pagefind that answers from a table and writes down every search asked of it. `index.later` is a list's
+ * later pages, `index.pages` whether it has any page, and `index.fails` a search it throws on.
+ */
 function counting(normal: Record<string, R[]>, exact: Record<string, R[]>, later: string[] = []) {
-  const asked: string[] = []
-  let marks = false
+  const asked: string[] = [], index = { later, pages: true, fails: '', marks: false }
   const pf: Engine<R> = {
-    options: async o => { if ('exactDiacritics' in o) marks = !!(o as { exactDiacritics: boolean }).exactDiacritics },
+    options: async o => { if ('exactDiacritics' in o) index.marks = !!(o as { exactDiacritics: boolean }).exactDiacritics },
     search: async (q, o) => {
       const f = (o as { filters?: Record<string, unknown> } | undefined)?.filters
-      asked.push(q === null ? `pages ${JSON.stringify(f ?? {})}` : `${marks ? 'exact' : 'normal'} "${q}"${f ? ' not later' : ''}`)
-      if (q === null) return { results: f && 'later' in f ? later.map(id => ({ id, score: 0 })) : f ? [] : [{ id: 'any', score: 0 }] }
-      return { results: (marks ? exact[q] : normal[q]) ?? [] }
+      const what = q === null ? `pages ${JSON.stringify(f ?? {})}` : `${index.marks ? 'exact' : 'normal'} "${q}"${f ? ' not later' : ''}`
+      asked.push(what)
+      if (what === index.fails) throw new Error(`${what} failed`)
+      if (q === null) return { results: f && 'later' in f ? index.later.map(id => ({ id, score: 0 })) : f || !index.pages ? [] : [{ id: 'any', score: 0 }] }
+      return { results: (index.marks ? exact[q] : normal[q]) ?? [] }
     },
   }
-  return { pf, asked }
+  return { pf, asked, index }
 }
 const r = (id: string, score: number): R => ({ id, score })
 
@@ -31,10 +35,35 @@ test('every word with its tone: the exact-marks search alone, no search of every
   const { pf, asked } = counting({ 'bể cá': [r('a', 9), r('b', 8), r('c', 7), r('x', 6)] }, { 'bể cá': [r('c', 9), r('l', 8), r('a', 7), r('b', 1)] }, ['l'])
   expect((await findPages(pf, 'bể cá', () => true)).map(h => h.id)).toEqual(['c', 'a', 'b'])
   expect(asked).toEqual(['pages {"later":"1"}', 'exact "bể cá"', `pages {"name":"${nameFilter('bể cá')}"}`])
-  // A list's later pages are read once for each index.
-  asked.length = 0
+})
+
+test('a list\'s later pages are read for each search: the index loaded anew after a deploy may have others', async () => {
+  const { pf, index } = counting({ 'bể cá': [r('a', 9), r('c', 7)] }, { 'bể cá': [r('c', 9), r('a', 7)] }, [])
+  expect((await findPages(pf, 'bể cá', () => true)).map(h => h.id)).toEqual(['c', 'a'])
+  index.later = ['c']
+  expect((await findPages(pf, 'bể cá', () => true)).map(h => h.id)).toEqual(['a'])
+  // A read that failed is not kept for the next search.
+  index.fails = 'pages {"later":"1"}'
+  await expect(findPages(pf, 'bể cá', () => true)).rejects.toThrow('failed')
+  index.fails = ''
+  expect((await findPages(pf, 'bể cá', () => true)).map(h => h.id)).toEqual(['a'])
+})
+
+test('whether marks count is back off after a search, and after one that failed', async () => {
+  const { pf, index } = counting({ 'bể cá': [r('a', 9)] }, { 'bể cá': [r('a', 9)] })
   await findPages(pf, 'bể cá', () => true)
-  expect(asked).toEqual(['exact "bể cá"', `pages {"name":"${nameFilter('bể cá')}"}`])
+  expect(index.marks).toBe(false)
+  index.fails = 'exact "bể cá"'
+  await expect(findPages(pf, 'bể cá', () => true)).rejects.toThrow('failed')
+  expect(index.marks).toBe(false)
+})
+
+test('an index with no page says so, whichever way the search went', async () => {
+  for (const q of ['bể cá', 'thuc an']) {
+    const { pf, index } = counting({}, {})
+    index.pages = false
+    await expect(findPages(pf, q, () => true), q).rejects.toThrow('no pages in the index')
+  }
 })
 
 test('every word with its tone and no page written so: the search that lets the marks go, the exact one not asked twice', async () => {
@@ -50,6 +79,18 @@ test('a word without its tone: both searches, as before', async () => {
   expect(asked.slice(0, 3)).toEqual(['normal "thức ăn cho cá" not later', 'exact "thức"', 'exact "thức ăn cho"'])
 })
 
+test('a Thai, Indonesian or Malay query has none of Vietnamese\'s tones: the normal search alone, as before', async () => {
+  // Thai's own tone marks (ไม้, น้ำ, ตู้) are not Vietnamese's.
+  for (const q of ['ไม้น้ำ', 'ตู้ปลา', 'ปลากัด', 'ikan cupang', 'tanaman air', 'ikan laga', 'pokok air']) {
+    const { pf, asked } = counting({ [q]: [r('a', 2), r('b', 1)] }, {})
+    expect(markedQueries(q), q).toEqual([])
+    expect(writtenQuery(q), q).toBeUndefined()
+    expect((await findPages(pf, q, () => true)).map(h => h.id), q).toEqual(['a', 'b'])
+    expect(asked[0], q).toBe(`normal "${q}" not later`)
+    expect(asked.filter(a => a.startsWith('exact') || a.includes('later"')), q).toEqual([])
+  }
+})
+
 test('a search no longer the one asked for asks nothing more', async () => {
   const { pf, asked } = counting({ 'bể cá': [r('a', 1)] }, { 'bể cá': [r('a', 1)] })
   let now = true
@@ -57,6 +98,12 @@ test('a search no longer the one asked for asks nothing more', async () => {
   now = false
   expect(await done).toEqual([])
   expect(asked.filter(a => !a.startsWith('pages'))).toEqual([])
+  // Replaced once the exact-marks search has answered: no search of every page, and no names read.
+  for (const q of ['bể cá', 'lõc']) {
+    const late = counting({ 'bể cá': [r('a', 1)], 'lõc': [r('a', 1)] }, { 'bể cá': [r('a', 1)] })
+    expect(await findPages(late.pf, q, () => !late.asked.some(a => a.startsWith('exact'))), q).toEqual([])
+    expect(late.asked.filter(a => a.startsWith('normal') || a.includes('"name"')), q).toEqual([])
+  }
 })
 
 // On a real index: the list and its order as the page had them with two searches (the normal one, then the exact one).
