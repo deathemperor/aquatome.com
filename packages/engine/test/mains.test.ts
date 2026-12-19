@@ -293,10 +293,13 @@ test.each([
 test.each([
   // Our own words on the guides that were cut: the electrician line's two forms, a battery's, a drill's, and those to an earlier reader.
   ['vi', 'Chỗ nào phải đấu điện 220 V thì nhờ thợ điện làm.'],
-  ['vi', 'Đèn trên giá chạy điện 220 V: nhờ thợ điện làm phần 220 V theo sơ đồ in trên máy, và rút phích trước khi thò tay vào nước.'],
+  ['vi', 'Đèn trên giá: nhờ thợ điện làm phần 220 V theo sơ đồ in trên đèn, và rút phích trước khi thò tay vào nước.'],
+  ['vi', 'Bộ tự bù nước. Chỗ nào phải đấu điện 220 V thì nhờ thợ điện làm. Rút phích trước khi thò tay vào nước.'],
   ['vi', 'Bài này dành cho báo khói chạy pin.'],
   ['vi', 'Báo khói chạy điện 220 V thì đừng mở ra.'],
-  ['vi', 'Ổ cắm thường không tự ngắt khi có người bị giật, nên chỉ cắm máy khoan vào ổ có chống giật, và đừng cắm hay rút phích khi tay còn ướt.'],
+  ['vi', 'Ổ cắm loại thường không tự ngắt điện khi có người bị giật, nên chỉ cắm máy khoan vào ổ cắm có chống giật, và đừng cắm hay rút phích khi tay còn ướt.'],
+  ['vi', 'Ổ cắm loại thường không tự ngắt điện khi có người bị giật, nên chỉ cắm máy khoan vào ổ cắm có chống giật, rút điện máy bơm và cây sưởi trước khi mực nước xuống tới hai thứ đó, và đừng cắm hay rút phích khi tay còn ướt.'],
+  ['vi', 'Đừng tháo máy ra hay cắm điện chạy thử: thay máy mới, hoặc nhờ thợ điện kiểm tra rồi mới dùng lại.'],
   ['vi', 'Đã tự khoét hay mài powerhead theo trang này từ trước thì rút phích ra và đừng dùng máy đó nữa.'],
   ['vi', 'Đã gọt đui theo trang này từ trước thì rút phích ra và thay bộ dây đui mới.'],
   ['vi', 'Trang này không hướng dẫn tự làm sưởi ngoài bể, cũng không hướng dẫn ghép sưởi vào lọc.'],
