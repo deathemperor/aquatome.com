@@ -5,7 +5,7 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 import { slow } from '@aq/schema/test-time'
 import { closeIndexers, ok, searchIndex, writeSearch } from '../scripts/search-index'
 import { findPages, NOT_LATER, type Engine } from '../src/scripts/search-find'
-import { keepMarked, markedQueries, writtenQuery } from '../src/scripts/search-marks'
+import { allToned, keepMarked, markedQueries, writtenQuery } from '../src/scripts/search-marks'
 import { nameFilter, pagesNamed, withinReach } from '../src/scripts/search-rank'
 import { openSearch } from './search-node'
 
@@ -143,4 +143,13 @@ test.each(['bể cá', 'cá cảnh', 'rồng', 'cá rồng', 'lọc', 'bể th�
   const before = await twoSearches(q)
   expect(before.length, 'a search the test content answers').toBeGreaterThan(0)
   expect((await findPages(pf, q, () => true)).map(h => h.id)).toEqual(before)
+  // What the one search rests on: each page the exact-marks searches find, but a list's later pages, the normal one has.
+  if (!markedQueries(q).length || !allToned(q)) return
+  const later = new Set((await pf.search(null, { filters: { later: '1' } })).results.map(h => h.id))
+  const normal = new Set((await pf.search(q, NOT_LATER)).results.map(h => h.id))
+  await pf.options({ exactDiacritics: true })
+  try {
+    for (const m of markedQueries(q)) for (const h of (await pf.search(m)).results) if (!later.has(h.id)) expect(normal.has(h.id), `"${m}": ${h.id}`).toBe(true)
+  }
+  finally { await pf.options({ exactDiacritics: false }) }
 })
