@@ -20,7 +20,12 @@
     {
       "in": "body",
       "gone": "Aliran akan berkurang apabila canister semakin kotor. Jika aliran menurun, itu tanda canister perlu dibersihkan.",
-      "now": "Aliran akan berkurang apabila canister semakin kotor. Cabut plag penapis canister sebelum membersihkan penapis itu. Jika aliran menurun, itu tanda canister perlu dibersihkan."
+      "now": "Aliran akan berkurang apabila canister semakin kotor. Jika aliran menurun, cabut plag penapis canister sebelum membersihkan canister itu. Aliran yang menurun ialah tanda canister perlu dibersihkan."
+    },
+    {
+      "in": "body",
+      "gone": "supaya terus berfungsi. Untuk tangki air tawar, bilas media mekanikal.",
+      "now": "supaya terus berfungsi. Untuk tangki air tawar, cabut plag penapis canister sebelum membilas media mekanikal. Bilas media mekanikal."
     },
     {
       "in": "body",
@@ -35,7 +40,11 @@
     {
       "in": "faq",
       "gone": "Aliran air akan berkurang apabila canister semakin kotor. Jika aliran menurun, itu tanda ia perlu dibersihkan.",
-      "now": "Aliran air akan berkurang apabila canister semakin kotor. Cabut plag penapis canister sebelum membersihkan penapis itu. Jika aliran menurun, itu tanda ia perlu dibersihkan."
+      "now": "Aliran air akan berkurang apabila canister semakin kotor. Jika aliran menurun, cabut plag penapis canister sebelum membersihkan canister itu. Aliran yang menurun ialah tanda canister perlu dibersihkan."
+    },
+    {
+      "in": "faq",
+      "now": "Cabut plag penapis canister sebelum meletakkan pad penggilap halus di hujung. Pad penggilap halus boleh diletakkan di hujung jika mahu."
     }
   ],
   "aquatome-cach-ly-ca-moi-mua-be-cach-ly-va-quy-trinh": [
