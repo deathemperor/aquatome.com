@@ -1432,6 +1432,19 @@ test('ten video guides name their keeper in full first, and by one name', () => 
   }
 })
 
+// 19 Dec 2026 (the chief of staff): a guide can't take it that its reader saw the video. Six guides pointed at the tank on the
+// screen ("bể này", "hồ này", "ở đây"), at the day it was filmed or at "this time"; they say "bể trong bài" or "hồ trong bài",
+// the house form, or nothing (test/fixtures/video-tank-1219.json). None of the six has one of those phrases anywhere in its text.
+test("six video guides don't point at the video's tank as if the reader saw it", () => {
+  handFixesHold('video-tank-1219.json')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/video-tank-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(6)
+  for (const id of Object.keys(fixture)) {
+    const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/youtube-${id}/vi.json`, import.meta.url)), 'utf8')) as { body: string; summary: string[]; faq: { q: string; a: string }[] }
+    expect([t.body, ...t.summary, ...t.faq.flatMap(f => [f.q, f.a])].join('\n'), id).not.toMatch(/(?:bể|hồ) này|ở đây|quay video|lần này/iu)
+  }
+})
+
 // The morning check of 20 Nov 2026 found four things the night's steps took from guides (the Endlers guide's condition and
 // another's hedge, which the cutter took; the rummynose guide's warning, which the topic check took; the egg scatterers'
 // frame step, which the reader-fit rewrite took). They came back as they stood, then in the Writing Lead's words of the
