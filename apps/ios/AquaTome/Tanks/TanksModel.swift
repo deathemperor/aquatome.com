@@ -192,10 +192,11 @@ final class TanksModel {
     try? commit(s)
   }
 
-  /// The Love Ecology lamp's record, made on the first tank when the master button first takes it, so its steps can name it.
-  func keepLoveEcology() -> Device? {
+  /// The Love Ecology lamp's record: made on the first tank when the master button first takes it, so its steps can name
+  /// it, or on the tank a keeper tried theirs at (LampTrySheet).
+  func keepLoveEcology(on tank: String? = nil) -> Device? {
     var s = store
-    guard let d = try? s.keepLoveEcology(tankName: Self.newTankName) else { return nil }
+    guard let d = try? s.keepLoveEcology(on: tank, tankName: Self.newTankName) else { return nil }
     return (try? commit(s)) != nil ? d : nil
   }
 
@@ -257,7 +258,7 @@ final class TanksModel {
     case "rows", "rows-signed-out":
       try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
       try? Data(rowFixture(signedOut: args[i + 1] == "rows-signed-out").utf8).write(to: file)
-    case "newer", "unreadable", "litres", "life", "plant-match", "fish-quantities", "other-quantities", "substrate-without-size", "many", "clash", "plug", "breed", "two", "master":
+    case "newer", "unreadable", "litres", "life", "plant-match", "fish-quantities", "other-quantities", "substrate-without-size", "many", "clash", "plug", "breed", "lamp", "two", "master":
       let many = (["paracheirodon-innesi"] + (1...19).map { "loai-thu-nghiem-\($0)" }).map { #"{"id":"\#($0)","count":2}"# }.joined(separator: ",")
       let store = [
         "newer": #"{"v":2,"tanks":[],"devices":[]}"#,
@@ -274,6 +275,8 @@ final class TanksModel {
         "breed": #"{"v":1,"tanks":[{"id":"00000000-0000-4000-8000-000000000006","name":"Bể đĩa","dims":{"l":120,"w":50,"h":50},"species":[{"id":"symphysodon-aequifasciatus","count":2},{"id":"pigeon-blood-discus","count":3}],"plants":[],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}],"devices":[]}"#,
         // The master button's flows: the stand-in strip's light, CO2 and fan outlets, and a filter on another strip.
         "master": #"{"v":1,"tanks":[{"id":"00000000-0000-4000-8000-000000000005","name":"Bể 60","species":[],"plants":[],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}],"devices":[{"id":"00000000-0000-4000-8000-000000000040","tankId":"00000000-0000-4000-8000-000000000005","kind":"plug","brand":"tuya","remoteId":"fake-strip-1","nickname":"Ổ cắm bể 60","outlets":[{"code":"switch_1","label":"Đèn","role":"light"},{"code":"switch_2","label":"CO2","role":"co2"},{"code":"switch_3","label":"Quạt","role":"fan"},{"code":"switch_4","label":"Sưởi","role":"heater"}],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"},{"id":"00000000-0000-4000-8000-000000000042","tankId":"00000000-0000-4000-8000-000000000005","kind":"plug","brand":"tuya","remoteId":"fake-strip-2","nickname":"Ổ cắm kệ","outlets":[{"code":"switch_1","label":"Lọc","role":"filter"}],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}]}"#,
+        // A keeper's tank with a Love Ecology light on it.
+        "lamp": #"{"v":1,"tanks":[{"id":"00000000-0000-4000-8000-000000000009","name":"Bể 60","species":[],"plants":[],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}],"devices":[{"id":"00000000-0000-4000-8000-000000000049","tankId":"00000000-0000-4000-8000-000000000009","kind":"light","brand":"loveecology","model":"Love Ecology","createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}]}"#,
         "two": #"{"v":1,"tanks":[{"id":"00000000-0000-4000-8000-000000000007","name":"Bể 60","species":[],"plants":[],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"},{"id":"00000000-0000-4000-8000-000000000008","name":"Bể nước đen","species":[],"plants":[],"createdAt":"2026-10-02T08:00:00.000Z","updatedAt":"2026-10-02T08:00:00.000Z"}],"devices":[]}"#,
       ][args[i + 1]]!
       try? fm.createDirectory(at: dir, withIntermediateDirectories: true)

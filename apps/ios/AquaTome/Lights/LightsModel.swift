@@ -394,6 +394,12 @@ final class LightsModel {
     }
   }
 
+  /// A Love Ecology light a keeper tried and kept (LampTrySheet).
+  func kept(_ d: Device) {
+    let tank = tanks?.store.tank(d.tankId)?.name ?? ""
+    notice = Notice(text: String(localized: "Đã lưu đèn vào \(tank).", bundle: .app))
+  }
+
   func forget(_ d: Device) {
     if isLost, lastLight?.name == d.bleName { isLost = false; lastLight = nil }
     tanks?.forgetLight(d.id)

@@ -164,3 +164,20 @@ func tankJSON(_ fields: String) -> JSON {
   try s.deleteTank(uuid, now: t0)
   #expect(s.liveTanks.isEmpty && Validate.store(s.value) == [])
 }
+
+// A sync puts the records in their ids' order, so a keeper's lights and plugs changed places in every list of them
+// (Design, 2026-12-19). The ids here run against the order the devices were saved in.
+@Test func savedDevicesAreListedInTheOrderTheyWereSavedAfterASync() throws {
+  var s = TankStore()
+  let t = try s.addTank(name: "Bể 60", now: t0).id
+  let saved = [("light", "đèn một"), ("plug", "ổ cắm một"), ("light", "đèn hai"), ("plug", "ổ cắm hai")]
+  for (i, (kind, model)) in saved.enumerated() {
+    _ = try s.addDevice(tankId: t, kind: kind, model: model, now: t0 + Double(60 * i))
+    s.devices[i]["id"] = .string("00000000-0000-4000-8000-00000000000\(9 - i)")
+  }
+  let synced = TankStore.merge(kept: s, incoming: s)
+  #expect(synced.devices.compactMap { $0["model"]?.string } == saved.map(\.1).reversed(), "the sync's own order")
+  #expect(synced.liveDevices.map(\.model) == saved.map(\.1))
+  #expect(synced.devices(in: t).map(\.model) == saved.map(\.1))
+  #expect(synced.plugs(in: t).map(\.model) == ["ổ cắm một", "ổ cắm hai"])
+}

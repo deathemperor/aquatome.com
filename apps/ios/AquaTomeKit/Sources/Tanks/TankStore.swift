@@ -167,6 +167,7 @@ public struct Device: Record {
     get { string("clockSyncedAt") }
     set { set("clockSyncedAt", newValue) }
   }
+  public var createdAt: String { string("createdAt") ?? "" }
 }
 
 public enum TankStoreError: Error, Equatable {
@@ -224,10 +225,12 @@ public struct TankStore: Sendable, Equatable {
     tanks.filter { Validate.tank(.object($0)).isEmpty }.map(Tank.init(json:)).sorted { ($0.createdAt, $0.id) < ($1.createdAt, $1.id) }
   }
 
-  /// Live devices on live tanks (a device can arrive before its tank, or outlive it elsewhere: then it isn't shown).
+  /// Live devices on live tanks (a device can arrive before its tank, or outlive it elsewhere: then it isn't shown), in the
+  /// order they were saved: a sync leaves the records in their ids' order, and ids are random.
   public var liveDevices: [Device] {
     let tankIds = Set(liveTanks.map(\.id))
     return devices.filter { Validate.device(.object($0)).isEmpty }.map(Device.init(json:)).filter { tankIds.contains($0.tankId) }
+      .sorted { ($0.createdAt, $0.id) < ($1.createdAt, $1.id) }
   }
 
   public func devices(in tankId: String) -> [Device] { liveDevices.filter { $0.tankId == tankId } }
