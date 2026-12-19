@@ -88,6 +88,32 @@ for (const [what, section] of [['fish', 'ca'], ['plant', 'cay']] as const) {
   })
 }
 
+// Closing goes Back, which takes the browser a few hundredths of a second: a photo opened in them took the entry being left
+// and closed with it (found on 19 Dec 2026 by a check that tapped that fast).
+test('a photo tapped the moment the viewer closes opens, stays open, and Back still leads to the page, then out of it', async ({ page, request, errors }) => {
+  const found = await albumPage(request, 'ca', a => a.photos.length > 2)
+  test.skip(!found, 'no fish album of three photos in this build')
+  const { path, album } = found!
+  await page.goto('/')
+  await page.goto(path)
+  await page.waitForLoadState()
+  const thumbs = page.locator('section.strip li a[data-i]:visible'), viewer = page.locator('dialog.lb')
+  await thumbs.first().click()
+  await expect(viewer).toBeVisible()
+  const i = await thumbs.nth(1).evaluate((a: HTMLElement) => { document.querySelector<HTMLElement>('dialog.lb .close')!.click(); a.click(); return Number(a.dataset.i) })
+  await expect(page).toHaveURL(at(path, `#a${i + 1}`))
+  await page.evaluate(() => new Promise(r => setTimeout(r, 500))) // longer than Back takes
+  await expect(viewer).toBeVisible()
+  await expect(viewer.getByRole('status')).toHaveText(`${i + 1}/${album.photos.length}`)
+  await page.goBack()
+  await expect(viewer).toBeHidden()
+  await expect(page).toHaveURL(at(path))
+  await page.goBack()
+  await expect(page).toHaveURL(/\/$/)
+  expect(new URL(page.url()).pathname).toBe('/')
+  expect(errors).toEqual([])
+})
+
 // The photos' chip stays at the row's end, in sight while the others scroll beside it, and opens the album over the page.
 test('a fish\'s jump row ends with the photos and their count, in sight, and opens the album', async ({ page, request, errors }, info) => {
   const found = await albumPage(request, 'ca', (a, html) => a.photos.length > 0 && /<nav[^>]*class="[^"]*\bjump\b/.test(html))

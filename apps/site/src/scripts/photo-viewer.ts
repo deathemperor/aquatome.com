@@ -45,6 +45,8 @@ const icon = (d: string) => `<svg viewBox="0 0 24 24" width="24" height="24" ari
 const SLIDE = '<div class="pv-slide"><div class="pv-pic"><img class="pv-thumb" alt="" draggable="false"><img class="pv-full" alt="" draggable="false" decoding="async"></div></div>'
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+/** Back under way since a viewer on the page closed, until the browser has gone there. */
+let leaving: Promise<void> | undefined
 
 export function createViewer({ id, photos, tile, address }: ViewerOptions): Viewer {
   // `photos` may grow while the viewer is closed (readers' photos' "Xem thêm"): it steps through them as they are.
@@ -99,11 +101,12 @@ export function createViewer({ id, photos, tile, address }: ViewerOptions): View
       // after its popstate (at the popstate itself, Chromium's restoring cancelled the focus's scroll).
       const i = at, back = hist.close()
       const give = () => {
+        if (d!.open) return // opened again since
         const t = tile(i), r = t?.getBoundingClientRect()
         t?.focus({ preventScroll: !!r && r.bottom > 0 && r.top < innerHeight })
       }
-      if (back) addEventListener('popstate', () => requestAnimationFrame(give), { once: true })
-      else give()
+      if (!back) return give()
+      leaving = new Promise(gone => addEventListener('popstate', () => { leaving = undefined; gone(); requestAnimationFrame(give) }, { once: true }))
     })
     track.addEventListener('transitionend', e => { if (e.target === track) finish() })
     new ResizeObserver(layout).observe(stage)
@@ -306,6 +309,8 @@ export function createViewer({ id, photos, tile, address }: ViewerOptions): View
   }
 
   function open(i: number, o: { from?: HTMLElement; under?: string; adopt?: boolean } = {}) {
+    // A photo opened within the few hundredths of a second Back takes would go with the entry left, and close by itself.
+    if (leaving) { void leaving.then(() => open(i, o)); return }
     if (!d) build()
     d!.classList.toggle('pv-one', n() < 2)
     const first = !d!.open
