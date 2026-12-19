@@ -2,17 +2,27 @@
   "aquatome-ve-sinh-loc-be-ca-dung-cach-de-khong-mat-vi-sinh": [
     {
       "in": "summary",
-      "now": "Rút phích lọc trước khi tháo lọc. Trước khi tháo lọc, bạn hút 3–5 lít nước bể ra một xô sạch."
+      "now": "Rút phích lọc trước khi tháo lọc, bóp mút và khua sứ lọc. Trước khi tháo lọc, bạn hút 3–5 lít nước bể ra một xô sạch."
     },
     {
       "in": "body",
       "gone": "<p>Tài liệu cũ hay khuyên rửa lọc từng phần.",
-      "now": "<p>Rút phích lọc trước khi rửa lọc. Tài liệu cũ hay khuyên rửa lọc từng phần."
+      "now": "<p>Rút phích lọc trước khi rửa lọc, bóp vật liệu hay rửa từng miếng mút. Tài liệu cũ hay khuyên rửa lọc từng phần."
+    },
+    {
+      "in": "body",
+      "gone": "<p>Chỗ này các nguồn nói không giống nhau.",
+      "now": "<p>Rút phích lọc trước khi rửa vật liệu. Chỗ này các nguồn nói không giống nhau."
     },
     {
       "in": "body",
       "gone": "<p>Mỗi nguồn đưa ra một khoảng khác nhau.",
       "now": "<p>Rút phích lọc trước khi rửa lọc. Mỗi nguồn đưa ra một khoảng khác nhau."
+    },
+    {
+      "in": "body",
+      "gone": "<p>Vài mốc khác nên nhớ:</p>",
+      "now": "<p>Vài mốc khác cần nhớ:</p>"
     },
     {
       "in": "body",
@@ -22,7 +32,7 @@
     {
       "in": "body",
       "gone": "<li>Khi thay vật liệu, bạn giữ lại ít nhất 50% vật liệu cũ.</li>",
-      "now": "<li>Khi thay vật liệu thì rút phích lọc trước. Bạn giữ lại ít nhất 50% vật liệu cũ.</li>"
+      "now": "<li>Rút phích lọc trước khi thay vật liệu. Khi thay vật liệu, bạn giữ lại ít nhất 50% vật liệu cũ.</li>"
     },
     {
       "in": "body",
@@ -94,17 +104,17 @@
     },
     {
       "in": "summary",
-      "now": "Rút phích lọc thùng trước khi nhúng giỏ vào nước hay bóp mút lọc. Với lọc có giỏ xếp chồng, nhúng từng giỏ vào nước nhiều lần, còn mút lọc thì bóp tới khi nước chảy ra trong."
+      "now": "Rút phích lọc thùng trước khi nhúng giỏ vào nước và bóp mút lọc. Với lọc có giỏ xếp chồng, nhúng từng giỏ vào nước nhiều lần, còn mút lọc thì bóp tới khi nước chảy ra trong."
     },
     {
       "in": "body",
       "gone": "<li>Nhúng giỏ vào nước rồi nhấc lên, làm vậy nhiều lần.</li>",
-      "now": "<li>Rút phích lọc lớn trước khi nhúng giỏ vào nước. Nhúng giỏ vào nước rồi nhấc lên, làm vậy nhiều lần.</li>"
+      "now": "<li>Rút phích lọc lớn trước khi nhúng giỏ vào nước và bóp mút. Nhúng giỏ vào nước rồi nhấc lên, làm vậy nhiều lần.</li>"
     },
     {
       "in": "body",
-      "gone": "<li>Bóp mút liên tục cho tới khi nước chảy ra trong. Bước này mất khá lâu.</li>",
-      "now": "<li>Rút phích lọc lớn trước khi bóp mút. Bóp mút liên tục cho tới khi nước chảy ra trong. Bước này mất khá lâu.</li>"
+      "gone": "<p>Nếu thích thì có thể cho thêm Purigen vào lọc để nước trong hơn.</p>",
+      "now": "<p>Rút phích lọc thùng trước khi cho thêm Purigen vào lọc. Nếu thích thì có thể cho thêm Purigen vào lọc để nước trong hơn.</p>"
     },
     {
       "in": "faq",
@@ -133,7 +143,7 @@
     {
       "in": "body",
       "gone": "<li>Với lọc dùng mút như AquaClear thì chỉ cần xả mút dưới vòi nước cho sạch, nước chảy qua thông được là lắp lại.</li>",
-      "now": "<li>Với lọc dùng mút như AquaClear thì rút phích lọc treo trước khi lấy mút ra xả. Chỉ cần xả mút dưới vòi nước cho sạch, nước chảy qua thông được là lắp lại.</li>"
+      "now": "<li>Với lọc dùng mút như AquaClear thì rút phích lọc treo trước khi lấy mút ra xả và lắp lại. Chỉ cần xả mút dưới vòi nước cho sạch, nước chảy qua thông được là lắp lại.</li>"
     },
     {
       "in": "body",
@@ -148,6 +158,11 @@
     {
       "in": "summary",
       "now": "Rút phích lọc loại chạy điện trước khi tháo rắc co và nối lọc qua. Trước khi chuyển cá, chỉnh nhiệt độ bể mới cho bằng bể cũ, rồi mới tắt bể cũ và nối lọc qua."
+    },
+    {
+      "in": "faq",
+      "gone": "Không cần. Lọc đã chạy lâu trên bể cũ nên có sẵn vi sinh.",
+      "now": "Không cần. Rút phích lọc loại chạy điện trước khi nối sang. Lọc đã chạy lâu trên bể cũ nên có sẵn vi sinh."
     }
   ],
   "youtube-hRNBUbqzzuw": [
@@ -159,7 +174,17 @@
     {
       "in": "body",
       "gone": "<li>Nếu muốn lọc cơ học kỹ hơn, xếp mút thô ở dưới",
-      "now": "<li>Rút phích lọc treo trước khi xếp hay nhồi mút thô vào giỏ vật liệu. Nếu muốn lọc cơ học kỹ hơn, xếp mút thô ở dưới"
+      "now": "<li>Rút phích lọc treo trước khi xếp mút thô vào giỏ vật liệu. Nếu muốn lọc cơ học kỹ hơn, xếp mút thô ở dưới"
+    },
+    {
+      "in": "body",
+      "gone": "<li>Muốn ít phải vệ sinh nhất thì nhồi mút thô đầy cả giỏ.",
+      "now": "<li>Rút phích lọc treo trước khi nhồi mút thô vào giỏ. Muốn ít phải vệ sinh nhất thì nhồi mút thô đầy cả giỏ."
+    },
+    {
+      "in": "body",
+      "gone": "<li>Nếu còn chỗ có thể cắt thêm một tấm thứ hai xếp chồng vào.",
+      "now": "<li>Rút phích lọc treo trước khi xếp thêm tấm mút thứ hai chồng vào. Nếu còn chỗ có thể cắt thêm một tấm thứ hai xếp chồng vào."
     },
     {
       "in": "body",
@@ -173,7 +198,7 @@
     },
     {
       "in": "body",
-      "now": "Rút phích lọc trong trước khi nhét mút cho đầy từng ngăn. Thay vì dùng mấy miếng vật liệu nhỏ đi kèm, bạn cắt mút xếp chồng cho đầy từng ngăn."
+      "now": "Rút phích lọc trong trước khi xếp mút cho đầy từng ngăn và nhét mút cũ vào. Thay vì dùng mấy miếng vật liệu nhỏ đi kèm, bạn cắt mút xếp chồng cho đầy từng ngăn."
     },
     {
       "in": "body",

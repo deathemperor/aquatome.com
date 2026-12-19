@@ -22,7 +22,7 @@
     },
     {
       "q": "Chuyển lọc từ bể cũ sang thì có phải chạy vi sinh lại không?",
-      "a": "Không cần. Lọc đã chạy lâu trên bể cũ nên có sẵn vi sinh. Nối sang rồi bật lên là hệ mới coi như đã chạy vi sinh xong và có thể thả cá."
+      "a": "Không cần. Rút phích lọc loại chạy điện trước khi nối sang. Lọc đã chạy lâu trên bể cũ nên có sẵn vi sinh. Nối sang rồi bật lên là hệ mới coi như đã chạy vi sinh xong và có thể thả cá."
     },
     {
       "q": "Ống ABS dùng chung với ống PVC được không?",
@@ -41,5 +41,6 @@
       "youtube": 0.8
     }
   },
-  "bodyFixed": true
+  "bodyFixed": true,
+  "faqFixed": true
 }
