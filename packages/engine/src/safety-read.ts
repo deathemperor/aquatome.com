@@ -37,16 +37,14 @@ export type SafetyReads = Record<string, SafetyEntry>
 
 const fileOf = (p: Pick<Page, 'kind' | 'id' | 'lang'>) => `content/${p.kind}/${p.id}/${p.lang}.json`
 
-/** The text a reader read, as the site shows it: title, body, summary, questions and answers, and AquaTome's note. */
-export function safetyHash(p: Page, note?: string) {
-  const text = `${fitText(publicationPage(p)).text}${note ? `\n\n[NOTE]\n${note}` : ''}`
+/**
+ * The text a reader read, as the language file gives the site: the title, the body (AquaTome's note goes first in it, as
+ * the loader puts it: @aq/schema load.ts, withLocalNote), the summary, the questions and answers, and a video's chapter
+ * titles. Not the words in entity.json (photo captions), which no writer of a language file changes.
+ */
+export function safetyHash(p: Page) {
+  const text = `${fitText(publicationPage(p)).text}${p.chapters?.length ? `\n\n[CHAPTERS]\n${p.chapters.join('\n')}` : ''}`
   return createHash('sha1').update(text).digest('hex').slice(0, 16)
-}
-
-/** AquaTome's note on a guide's language file, which the site shows under the guide. */
-export const noteOf = (t: unknown) => {
-  const note = (t as { localNote?: { html?: unknown } } | null)?.localNote?.html
-  return typeof note === 'string' ? note : undefined
 }
 
 /** The hand-written reads. Missing: none. Unreadable: none, and why, for the run's report. */
@@ -63,17 +61,17 @@ export async function loadSafetyReads(root: string): Promise<{ entries: SafetyRe
 }
 
 /** Read whole, at this text, against this edge. */
-export const safetyRead = (p: Page, note: string | undefined, entries: SafetyReads) => {
+export const safetyRead = (p: Page, entries: SafetyReads) => {
   const e = entries[fileOf(p)]
-  return !!e && typeof e === 'object' && e.edge === SAFETY_EDGE && e.hash === safetyHash(p, note)
+  return !!e && typeof e === 'object' && e.edge === SAFETY_EDGE && e.hash === safetyHash(p)
 }
 
 /**
  * Whether the gate's call would put a guide's text out that no one has read for the edge: a held one let out, or a new
  * language file passed at birth in a language whose new guides wait. Every other call, and every other kind, is the gate's.
  */
-export function safetyBlocks(p: Page, action: 'pass' | 'hold' | 'release' | 'revert', o: { atHead: boolean; note: string | undefined; entries: SafetyReads; newFirst?: Record<Lang, boolean> }) {
+export function safetyBlocks(p: Page, action: 'pass' | 'hold' | 'release' | 'revert', o: { atHead: boolean; entries: SafetyReads; newFirst?: Record<Lang, boolean> }) {
   if (p.kind !== 'guides') return false
   const goingOut = action === 'release' || (action === 'pass' && !o.atHead && (o.newFirst ?? NEW_GUIDES_READ_FIRST)[p.lang])
-  return goingOut && !safetyRead(p, o.note, o.entries)
+  return goingOut && !safetyRead(p, o.entries)
 }

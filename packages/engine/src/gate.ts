@@ -13,7 +13,7 @@ import { keepOldParts } from './old-parts'
 import { loadCards, loadPages, pageUrl, publicationPage, type Page } from './pages'
 import { norm } from './reader'
 import { REVIEW_KINDS, reviewFile, unkeep, type Store } from './review-log'
-import { loadSafetyReads, noteOf, safetyBlocks, SAFETY_CHECK, SAFETY_READ } from './safety-read'
+import { loadSafetyReads, safetyBlocks, SAFETY_CHECK, SAFETY_READ } from './safety-read'
 import { restoreUnreadRecords } from './writer-records'
 
 /**
@@ -26,7 +26,7 @@ import { restoreUnreadRecords } from './writer-records'
  * - a page with a fault no rewording fixes or advice that would hurt (HOLD_ALWAYS) is held, changed or not, unless it's a
  *   live page whose new text brought it, which gets its old text back; harm found in one language holds every language,
  *   and harm the rules find (a medicine in grams per litre: fit.ts, harmfulDoses) holds a page before any model reads it;
- * - a held page whose text changed and passes is let out;
+ * - a held page whose text changed and passes is let out (a guide, only at a text read for the safety edge: safety-read.ts);
  * - a page it can't read (the accounts out, over its limit) stays as readers have it: a live page keeps its committed text,
  *   the text the cycle wrote is kept with the others (engine-state/put-back/), and the writers' records of it go back to
  *   what is committed, so they do the page again; a new one waits, held. The run still publishes; only a crash in the gate stops it.
@@ -565,8 +565,7 @@ export async function gate(root: string, d: { llm: Llm; model?: string; jobs?: n
     const call: GateCall = harmedBeside(byFile.get(f)!) && c.action !== 'hold' ? { action: 'hold', checks: [...new Set<FitCheck>([...c.checks, 'harm'])].sort() } : c
     // A guide that would go out unread for the safety edge, held or new, stays held for its read: the text the run ends with.
     const p = byFile.get(f)!
-    const note = p.kind === 'guides' ? noteOf(await json(join(root, f))) : undefined
-    if (safetyBlocks(p, call.action, { atHead: !born.has(f), note, entries: safety.entries })) {
+    if (safetyBlocks(p, call.action, { atHead: !born.has(f), entries: safety.entries })) {
       const h = { checks: [SAFETY_CHECK], at: day }
       if (held.get(f)?.checks.join() !== SAFETY_CHECK) { await setHeld(root, f, h); report.hold.push(`${p.path} (${SAFETY_CHECK})`); held.set(f, h) }
       continue

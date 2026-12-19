@@ -12,7 +12,7 @@ import { localizeSpecies, partHash } from '../src/localize'
 import { loadPages, type Page } from '../src/pages'
 import { plantsWithoutPlanting } from '../src/planting'
 import { lastKept, logReviews, readReviews } from '../src/review-log'
-import { noteOf, SAFETY_CHECK, SAFETY_EDGE, SAFETY_READ, safetyHash } from '../src/safety-read'
+import { SAFETY_CHECK, SAFETY_EDGE, SAFETY_READ, safetyHash } from '../src/safety-read'
 import { needsFetch, type UrlState } from '../src/state'
 import { rewriteExisting } from '../src/vi-backfill'
 import { gateMend } from '../src/video-mend'
@@ -54,7 +54,7 @@ const safetyRead = async (root: string, ...files: string[]) => {
   for (const f of files) {
     const [, id, lang] = /^content\/guides\/([^/]+)\/([a-z]+)\.json$/.exec(f)!
     const p = (await loadPages(join(root, 'content'), [lang as 'vi'], { publication: true })).find(x => x.kind === 'guides' && x.id === id)!
-    reads[f] = { hash: safetyHash(p, noteOf(await readJson(root, f))), edge: SAFETY_EDGE, at: '2026-11-09' }
+    reads[f] = { hash: safetyHash(p), edge: SAFETY_EDGE, at: '2026-11-09' }
   }
   await writeFile(path, `${JSON.stringify(reads, null, 1)}\n`)
 }
@@ -171,6 +171,35 @@ test('a reads file that does not parse lets no guide out, and the run says why',
   const r = await gate(root, { llm: reader(), now })
   expect((await readJson(root, GUIDE)).held?.checks).toEqual([SAFETY_CHECK])
   expect(r.report.failed).toEqual([expect.stringContaining(SAFETY_READ)])
+})
+
+test('a note put on a guide after its read, or a read against an older edge, keeps it held, and says so once', async () => {
+  const root = await repo()
+  await edit(root, GUIDE, t => { t.held = { checks: ['shop'], at: '2026-11-08' } })
+  git(root, 'add', '.'); git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'held for a shop')
+  await edit(root, GUIDE, t => { t.body = '<p>Lọc vi sinh hợp bể nhỏ.</p>' })
+  await safetyRead(root, GUIDE)
+  // AquaTome's note, which the site shows first in the guide, came after the read.
+  await edit(root, GUIDE, t => { t.localNote = { html: '<p>Ở Việt Nam, lọc này bán ở nhiều tiệm.</p>', refs: [{ url: 'https://example.com/', title: 'x' }] } })
+  let r = await gate(root, { llm: reader(), now })
+  expect((await readJson(root, GUIDE)).held).toEqual({ checks: [SAFETY_CHECK], at: '2026-11-09' })
+  expect(r.report.hold).toEqual([expect.stringContaining(`(${SAFETY_CHECK})`)])
+  // The next run finds it held for its read already: no second line.
+  r = await gate(root, { llm: reader(), now })
+  expect((await readJson(root, GUIDE)).held?.checks).toEqual([SAFETY_CHECK])
+  expect(r.report.hold).toEqual([])
+  // Read at this text, but against an older edge: still held.
+  await safetyRead(root, GUIDE)
+  const reads = await readJson(root, SAFETY_READ) as Record<string, { edge: string }>
+  reads[GUIDE]!.edge = '2026-12-18'
+  await writeFile(join(root, SAFETY_READ), JSON.stringify(reads))
+  await gate(root, { llm: reader(), now })
+  expect((await readJson(root, GUIDE)).held?.checks).toEqual([SAFETY_CHECK])
+  // At this edge: out.
+  await safetyRead(root, GUIDE)
+  r = await gate(root, { llm: reader(), now })
+  expect((await readJson(root, GUIDE)).held).toBeUndefined()
+  expect(r.report.release).toHaveLength(1)
 })
 
 test.each([false, true])('the gate holds a plant whose entity exposes an unread row (translation edited: %s)', async edited => {
