@@ -89,8 +89,8 @@ for (const [what, section] of [['fish', 'ca'], ['plant', 'cay']] as const) {
 }
 
 // Closing goes Back, which takes the browser a few hundredths of a second: a photo opened in them took the entry being left
-// and closed with it (found on 19 Dec 2026 by a check that tapped that fast).
-test('a photo tapped the moment the viewer closes opens, stays open, and Back still leads to the page, then out of it', async ({ page, request, errors }) => {
+// and closed with it (found on 19 Dec 2026 by a check that tapped that fast). `at once`: before the page hears it has closed.
+for (const when of ['at once', 'while Back is under way'] as const) test(`a photo tapped as the viewer closes (${when}) opens, stays open, and Back still leads to the page, then out of it`, async ({ page, request, errors }) => {
   const found = await albumPage(request, 'ca', a => a.photos.length > 2)
   test.skip(!found, 'no fish album of three photos in this build')
   const { path, album } = found!
@@ -100,7 +100,13 @@ test('a photo tapped the moment the viewer closes opens, stays open, and Back st
   const thumbs = page.locator('section.strip li a[data-i]:visible'), viewer = page.locator('dialog.lb')
   await thumbs.first().click()
   await expect(viewer).toBeVisible()
-  const i = await thumbs.nth(1).evaluate((a: HTMLElement) => { document.querySelector<HTMLElement>('dialog.lb .close')!.click(); a.click(); return Number(a.dataset.i) })
+  const i = await thumbs.nth(1).evaluate(async (a: HTMLElement, after: boolean) => {
+    const lb = document.querySelector('dialog.lb')!, closed = new Promise(r => lb.addEventListener('close', r, { once: true }))
+    lb.querySelector<HTMLElement>('.close')!.click()
+    if (after) await closed
+    a.click()
+    return Number(a.dataset.i)
+  }, when !== 'at once')
   await expect(page).toHaveURL(at(path, `#a${i + 1}`))
   await page.evaluate(() => new Promise(r => setTimeout(r, 500))) // longer than Back takes
   await expect(viewer).toBeVisible()

@@ -92,6 +92,8 @@ export function createViewer({ id, photos, tile, address }: ViewerOptions): View
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); go(e.key === 'ArrowLeft' ? -1 : 1) }
     })
     d.addEventListener('close', () => {
+      // The browser says so a moment after it closed. Opened again by then, it goes on in the entry it has.
+      if (d!.open) return
       finish()
       zoom(1, { x: 0, y: 0 }, false)
       points.clear()
