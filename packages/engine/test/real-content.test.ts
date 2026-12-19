@@ -3178,7 +3178,7 @@ const PRODUCTS_OUT: Record<string, { gone: string[]; said: string[] }> = {
   'aquariumcoop-blogs-aquarium-loaches': { gone: ['Easy Fry'], said: ['(như cyclops đông lạnh và bột thức ăn cho cá bột)'] },
   'aquariumcoop-blogs-aquarium-microworms': { gone: ['Easy Fry'], said: ['như bột thức ăn cho cá bột, chẳng hạn Hikari First Bites.'] },
   'aquariumcoop-blogs-aquarium-raise-baby-fish': { gone: ['Easy Fry'], said: ['cám vảy bóp nhỏ và thức ăn dạng gel Repashy.'] },
-  'aquariumcoop-blogs-aquarium-fish-tank-filters-which-one-should-you-get': { gone: ['Easy Flow', 'Lọc mút của Aquarium Co-Op'], said: ['Một số lọc mút còn có thêm vài điểm cộng. Loại có ống ra nước uốn cong', 'Có loại còn có vòng đệm khí tạo ra bọt nhỏ'] },
+  'aquariumcoop-blogs-aquarium-fish-tank-filters-which-one-should-you-get': { gone: ['Easy Flow', 'Lọc mút của Aquarium Co-Op', 'của chính hãng này'], said: ['Một số lọc mút còn có thêm vài điểm cộng. Loại có ống ra nước uốn cong', 'Có loại còn có vòng đệm khí tạo ra bọt nhỏ', 'bằng cách quấn một miếng lọc hóa học quanh lọc mút'] },
   'youtube-zdJPct8nY0g': { gone: ['Easy Flow'], said: ['Lọc sponge nhận được khá nhiều khí', 'còn lọc sponge không chịu nổi lượng khí quá lớn.'] },
   'youtube-nFXsyqdY37s': { gone: ['phân nước của Aquarium Co-Op'], said: ['Vì vậy có thể châm thêm phân nước.</p>'] },
 }
