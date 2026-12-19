@@ -1665,6 +1665,17 @@ test('eight more Vietnamese guides say to unplug a pump or a filter before a han
   expect(Object.keys(fixture)).toHaveLength(8)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's twenty-first Vietnamese batch, Page Recovery's pump and filter-alone rows.
+// Where a sump is drained, a tank's water goes down by a drain or a pump, or a tank is emptied, the step says first to unplug the
+// return pump and skimmer, the wavemakers, the powerhead or the surface skimmer left running in that water, or the filter, after a
+// step's own opener and never before it; a one-line order to wash a skimmer's sponge says it too
+// (test/fixtures/unplug-batch21-1219.json).
+test('nine more Vietnamese guides say to unplug a pump, skimmer or filter before the water goes down', () => {
+  handFixesHold('unplug-batch21-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch21-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(9)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's eighteenth Vietnamese batch, backlog texts with Page Recovery's recorded rows.
 // A hand lifts a bottle filter out to rinse its media, takes media from a running tank's filter, pulls a powerhead's bottle off to
 // change its floss, puts GFO into a canister or reactor or changes it, pours media back into a filter, takes a filter out for a
