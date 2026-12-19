@@ -7,6 +7,7 @@ import { LANGS, retiredTo, type Lang } from '@aq/schema'
 import { parse } from 'node-html-parser'
 import { LlmError, type Llm } from './claude'
 import { blocks } from './content-rules'
+import { mainsSteps } from './mains'
 import { mentions, PRODUCTS } from './market'
 import { LANG_NAME, publicationPage, type Page, type PageKind } from './pages'
 import { PHRASES, phraseQuotes } from './phrases'
@@ -24,7 +25,7 @@ import { SOURCES } from './sources'
  * (prompts/fit.md). A model's finding counts only with a quote that is on the page. Whether a product is sold in a market
  * is never the model's call: it names the products, and the market table (market.ts) says.
  */
-export const FIT_CHECKS = ['product', 'shop', 'price', 'dose', 'source', 'units', 'words', 'elsewhere', 'kit', 'harm', 'card', 'dose-purpose', 'dose-conflict', 'dose-caution', 'lethal'] as const
+export const FIT_CHECKS = ['product', 'shop', 'price', 'dose', 'source', 'units', 'words', 'elsewhere', 'kit', 'harm', 'card', 'dose-purpose', 'dose-conflict', 'dose-caution', 'lethal', 'mains'] as const
 export type FitCheck = (typeof FIT_CHECKS)[number]
 /** What each check came from, so a new complaint about one page has a place to go: a check run over all of them. */
 export const FIT_TITLE: Record<FitCheck, string> = {
@@ -43,6 +44,7 @@ export const FIT_TITLE: Record<FitCheck, string> = {
   'dose-conflict': 'The same treatment, for the same thing, dosed differently on another page',
   'dose-caution': 'A dose without the caution its source gives for shrimp or other sensitive animals',
   lethal: 'A test\'s lethal level (LC50, LD50), which a reader can\'t act on and may take for what an animal stands',
+  mains: 'A step that has the reader work on mains power, or open, alter or misuse a mains device',
 }
 /** The same, as the owner's daily report shows them. */
 export const FIT_LABEL_VI: Record<FitCheck, string> = {
@@ -61,6 +63,7 @@ export const FIT_LABEL_VI: Record<FitCheck, string> = {
   'dose-conflict': 'Cùng một cách trị mà trang này liều khác trang kia',
   'dose-caution': 'Liều thiếu lời dặn cho tép và con vật nhạy',
   lethal: 'Mức gây chết trong thí nghiệm (LC50, LD50), người đọc dễ hiểu nhầm là mức con vật chịu được',
+  mains: 'Bước để người đọc tự đấu điện 220 V, hay tháo, chế lại hoặc dùng sai máy cắm điện',
 }
 export type FitFinding = { check: FitCheck; part: string; quote: string; why: string; product?: string; fix?: string; by: 'rule' | 'model' }
 /** A dose as a page states it. A figure in here is on the page: keepDoses drops one whose figures aren't in its quote. */
@@ -110,14 +113,23 @@ const CLIMATE_NOTE: Partial<Record<Lang, string>> = {
  */
 const VIDEO_NOTE = ` On a guide written from the video above it: the video's build written as an example that names its own size and figures ("Ví dụ, một bể dài 45 cm…", "Với bể 45 cm chẳng hạn, …"). Still a finding: a first-person story, a bare "bể này", "ở đây", "lần này" or "hôm đó", "bể mẫu", the channel's shop, news or stock, and anything for another country.`
 /**
+ * The handbook's own form for the tank and the keeper a guide's video shows (the Writing Lead, 20 Nov 2026; the chief of
+ * staff, 19 Dec 2026): a line mended by hand says what one tank had, or what its keeper did, as done and not as advice. The
+ * checklist's own list names those words as a fault, and marked them on 26 guides. It frees the form, not the sentence.
+ * `keeper`: the guide names its keeper in full somewhere, so "người nuôi" alone after that is the same person; in a guide that
+ * never does, it's somebody the reader doesn't know. For the check's read of a guide (readFit), not for its writer, who names
+ * the tank's size ("Ví dụ, một bể dài 45 cm…") and nobody in the video: the list they're told (checklistLines) is the stricter.
+ */
+const formNote = (keeper: boolean) => ` On such a guide these names, and only these, are this handbook's own form and no finding by themselves, though the list above has some of them: "bể trong bài" for the tank in the video, with a word or two in between too ("bể nhỏ trong bài", "bể suối trong bài"); "bát trong bài" for a bowl ("bát thủy tinh trong bài"); "hồ trong bài" for a pond; and "người nuôi trong bài" for its keeper${keeper ? ', then "người nuôi" alone anywhere after the guide has first named its keeper in full' : ''}. Any other name for its keeper ("người set bể", "người làm hồ") is still a finding, and any other thing "trong bài" (a filter, a lamp, a jar) is judged by the list above. The line says what that one tank had, what was done in it, or what its keeper did, saw or advises ("Trong tháng đầu sau khi set, bể trong bài chỉ được thay nước một hai lần", "Người nuôi trong bài tránh lót lớp cát mịn dày"). The form is free, not the sentence: one that takes it that the reader saw the video, or an earlier one ("Như đã thấy, bể trong bài…", "Bể trong bài đã có nền từ tập trước"), is still a finding, and so is anything else in it that this checklist names.`
+/**
  * Leaves and wood keepers in Vietnam don't buy or gather (the Writing Lead, 14 Nov 2026): Vietnamese pages only, as it
  * names Vietnam (Astra's read). It names nothing to use instead: a writer that took "lá bàng" from the finding would say
  * what the source didn't (the Writing Lead, 14 Nov 2026).
  */
 const LEAVES_NOTE = ` Leaves, wood and other things for the tank that keepers in Vietnam don't buy or gather, such as beech or oak leaves and wood from European trees: an elsewhere finding. Quote the words.`
-export const fitPrompt = (lang: Lang, kind?: PageKind, video = false) => TEMPLATE
+export const fitPrompt = (lang: Lang, kind?: PageKind, video = false, keeper?: boolean) => TEMPLATE
   .replace('{{CARD_NOTE}}', kind === 'cards' ? CARD_NOTE : '')
-  .replace('{{VIDEO_NOTE}}', video && lang === 'vi' ? VIDEO_NOTE : '')
+  .replace('{{VIDEO_NOTE}}', video && lang === 'vi' ? VIDEO_NOTE + (keeper === undefined ? '' : formNote(keeper)) : '')
   .replace('{{LEAVES_NOTE}}', lang === 'vi' ? LEAVES_NOTE : '')
   .replace('{{CLIMATE_NOTE}}', CLIMATE_NOTE[lang] ?? '')
   .replaceAll('{{COUNTRY}}', COUNTRY[lang]).replaceAll('{{LANG}}', LANG_NAME[lang])
@@ -625,6 +637,7 @@ export function fitRules(p: Page): FitFinding[] {
     for (const q of phraseQuotes(text, p.lang)) say('words', id, q.quote, `listed: ${q.instead}`, { fix: q.instead })
     for (const h of harmfulDoses(html.has(id) ? rowsOf(html.get(id)!) : text)) say('harm', id, h.quote, h.why)
     for (const s of lethalFigures(text)) say('lethal', id, s, 'a test\'s lethal level: the reader can\'t act on it and may take it for what the animal stands')
+    if (p.kind === 'guides') for (const x of mainsSteps(text, p.lang)) say('mains', id, x, 'has the reader wire mains power (an electrician does that side), or open, alter or misuse a mains device (that step goes) (mains.ts)')
   }
   return dedupe(out)
 }
@@ -632,7 +645,7 @@ export function fitRules(p: Page): FitFinding[] {
 const dedupe = (xs: FitFinding[]) => [...new Map(xs.map(f => [`${f.check}|${norm(f.quote)}`, f])).values()]
 
 /** What the program works out itself, from the table and from `doses`, never the model's word. */
-const WORKED_OUT: readonly FitCheck[] = ['product', 'dose-purpose', 'dose-conflict', 'dose-caution', 'lethal']
+const WORKED_OUT: readonly FitCheck[] = ['product', 'dose-purpose', 'dose-conflict', 'dose-caution', 'lethal', 'mains']
 const MODEL_CHECKS = FIT_CHECKS.filter(c => !WORKED_OUT.includes(c))
 const SCHEMA = {
   type: 'object', additionalProperties: false, required: ['findings', 'products', 'doses'],
@@ -694,7 +707,7 @@ export function keepCautions(found: { doseQuote: string; sourceQuote: string; an
 /** One model reads one page against the checklist; when the page has doses, against what the page was written from too. */
 export async function readFit(llm: Llm, p: Page, model: string | undefined, now: Date, source?: string): Promise<FitEntry> {
   const { text, hash } = fitText(p)
-  const r = await llm<{ findings: Found[]; products: string[]; doses?: FitDose[] }>({ system: fitPrompt(p.lang, p.kind, p.kind === 'guides' && p.id.startsWith('youtube-')), prompt: text, schema: SCHEMA, ...(model ? { model } : {}) })
+  const r = await llm<{ findings: Found[]; products: string[]; doses?: FitDose[] }>({ system: fitPrompt(p.lang, p.kind, p.kind === 'guides' && p.id.startsWith('youtube-'), /người nuôi trong bài/i.test(text)), prompt: text, schema: SCHEMA, ...(model ? { model } : {}) })
   const doses = keepDoses(r.doses ?? [], text)
   const entry: FitEntry = { at: now.toISOString().slice(0, 10), hash, model: model ?? 'default', checklist: CHECKLIST, findings: keepFit((r.findings ?? []).filter(f => f.check !== 'card' || p.kind === 'cards'), text, p.lang), products: [...new Set((r.products ?? []).map(x => x.trim()).filter(Boolean))], ...(doses.length ? { doses } : {}) }
   if (!doses.length) return entry

@@ -28,8 +28,7 @@
     "gear": [
       {
         "category": "suoi",
-        "type": "lam-lanh",
-        "t": 63
+        "type": "lam-lanh"
       },
       {
         "category": "loc",
@@ -38,62 +37,6 @@
       }
     ],
     "figures": [
-      {
-        "heading": "Cần chuẩn bị những gì",
-        "moments": [],
-        "photo": {
-          "url": "https://media.aquatome.com/video/n5s8Cu59-NM/p0-hdF9uaWdodC5qcGc.webp",
-          "thumb": "https://media.aquatome.com/video/n5s8Cu59-NM/p0-hdF9uaWdodC5qcGc-480.webp",
-          "width": 960,
-          "height": 1274,
-          "licence": "CC BY-SA 4.0",
-          "author": "W.carter",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Open_refrigerator_with_food_at_night.jpg",
-          "caption": "Tủ lạnh mở cửa, bên trong có các ngăn để đồ."
-        }
-      },
-      {
-        "heading": "Chuẩn bị ống",
-        "moments": [],
-        "photo": {
-          "url": "https://media.aquatome.com/video/n5s8Cu59-NM/p2-RFNDMDkzMzUuSlBH.webp",
-          "thumb": "https://media.aquatome.com/video/n5s8Cu59-NM/p2-RFNDMDkzMzUuSlBH-480.webp",
-          "width": 960,
-          "height": 692,
-          "licence": "CC0",
-          "author": "Daderot",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blue_hose_on_the_dock_-_Vancouver,_Canada_-_DSC09335.JPG",
-          "caption": "Cuộn ống nước màu xanh được cuộn gọn gàng, sẵn sàng để dùng."
-        }
-      },
-      {
-        "heading": "Khoan lỗ và luồn ống",
-        "moments": [],
-        "photo": {
-          "url": "https://media.aquatome.com/video/n5s8Cu59-NM/p3-ODg1MjEwNCkuanBn.webp",
-          "thumb": "https://media.aquatome.com/video/n5s8Cu59-NM/p3-ODg1MjEwNCkuanBn-480.webp",
-          "width": 960,
-          "height": 540,
-          "licence": "CC BY-SA 2.0",
-          "author": "andersen_mrjh",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Spade_Drill_Bit_(6808852104).jpg",
-          "caption": "Mũi khoan dẹt dùng để khoan lỗ cho ống đi qua thành tủ."
-        }
-      },
-      {
-        "heading": "Làm mát được bao nhiêu",
-        "moments": [],
-        "photo": {
-          "url": "https://media.aquatome.com/video/n5s8Cu59-NM/p6-FxdWFyaXVtLmpwZw.webp",
-          "thumb": "https://media.aquatome.com/video/n5s8Cu59-NM/p6-FxdWFyaXVtLmpwZw-480.webp",
-          "width": 960,
-          "height": 640,
-          "licence": "CC BY 2.0",
-          "author": "Tim Sheerman-Chase",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fish_Tank,_Blue_Reef_Aquarium.jpg",
-          "caption": "Bể kính cỡ vừa có cây và đá, gần với kích thước bể gia đình."
-        }
-      },
       {
         "heading": "Nối chiller vào bể",
         "moments": [],

@@ -739,7 +739,8 @@
       "key": "aquariumSize",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/electrophorus-electricus",
-      "html": "<p>A tank of 180 cm x 90 cm x 120 cm (2040 litres) is the bare minimum for a single fish, but be prepared to upgrade as it grows. Something truly enormous would be required to house more than one of these.</p>"
+      "html": "<p>One source gives a tank of 180 × 90 × 120 cm (2040 litres) for a single fish, but an adult reaches 250 cm, so be prepared to upgrade as it grows. Something truly enormous would be required to house more than one of these.</p>",
+      "fixed": true
     },
     {
       "key": "maintenance",

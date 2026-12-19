@@ -21,7 +21,8 @@ The engine's writers lean on some words and turns far more than people do. This 
    of English, and words where hobbyists have their own. Each gets the words hobbyists use for the same thing, checked
    in the same references (`node .claude/skills/editors/phrase-check.mjs "<phrase>"`).
 5. **One word for one word, right in every sentence**, goes in the sweep (`sanitize.ts` WORDING), which fixes every
-   page each cycle. Anything that needs its sentence rewritten goes in the list: the writers' prompts carry it, the
+   page each cycle. Anything that needs its sentence rewritten goes in the list: the writers' prompts carry it (and a
+   draft written a second time is told the ones its first try used, `wordNotes`), the
    `phrasing` content rule counts it (docs/review/content-rules.md), and the style rewrite takes the pages up a batch
    at a time (`pnpm engine rewrite-vi --phrases`).
 

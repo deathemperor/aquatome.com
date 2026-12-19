@@ -26,7 +26,11 @@ that would have caught it).
     for a series its whole line (counts, playlist and channel) as its credit and its guides in order, and for an
     equipment category every part in the page's order, its shop links as built (Shopee) and Vietnamese only, with the
     affiliate note beside them, and the fish that need it one list, however long. Every link a copy has to a fish or a
-    breed the index lists opens that page's copy.
+    breed the index lists opens that page's copy. A glossary term's copy holds its page in its parts too (`term`: its
+    names, its photo and the row of its others, its meaning and the links after it, the parts to jump to, its kinds, the
+    rest of its text, the terms to see next, the pages that use it and its sources, each at the web page's address), held
+    to its built page whole; the app that knows it draws the page from it, and its blocks stay the whole page for the apps
+    before it and the site's chat, in the order they had.
   - Which app draws which kind: the app index's `shards` gives each kind's shard count and **level**
     (`PAGE_LEVELS` in `apps/site/src/lib/app-page.ts`; the rule in `packages/schema/src/app-page.ts`, cases in
     `page-vectors.json` `levels`):
@@ -281,6 +285,8 @@ that would have caught it).
     - no heading with nothing under it: nothing before the next heading of its level or higher, or the end. A heading
       straight over its sub-sections is a group, shown an h2 over their h3s (`@aq/schema` headingRoles, `lib/toc.ts`),
       the engine's sweep reading the same rule; a numbered run under it nests under it in the contents
+    - each thumb of an album's strip, and the page's big photo, opens the photo it shows; every photo of the album over
+      our words in the page's language or none, never its source's: English, or a file's name (the Design Lead, 19 Dec)
     - `pnpm exec tsx scripts/page-check.ts <dist> <content>` (in `apps/site`) counts any build's problems, per check
   - **Lighthouse** (`lighthouse.spec.ts`, what PageSpeed Insights runs) on one page of each kind readers open most, as
     PageSpeed's mobile and desktop tests, run alone (`E2E_LIGHTHOUSE=1 … --workers=1`), in a job of its own beside the
@@ -646,7 +652,8 @@ The layers above still check the result.
   number written on the page (a rule, `checkNumbers`), and a second model call checks every claim against the text. A
   draft with problems is rewritten once with them; still failing, it stays hidden and is listed in
   `docs/review/summaries.md`.
-- **A species no licensed source covers** (`pnpm engine species "<Genus species>" [--video id]`,
+- **A species no licensed source covers** (`pnpm engine species "<Genus species>" [--vi-name "Cá …"]
+  [--video id]`,
   `packages/engine/src/species-research.ts`). Its taxon is GBIF's backbone match, an exact name only; a species too new
   for the backbone is taken from GBIF's checklists when exactly one ACCEPTED SPECIES there has that name and a record (or
   its genus's) gives its family (`gbif.ts` gbifSearchTaxon, never kept with the backbone's answers). Research cites
@@ -655,7 +662,11 @@ The layers above still check the result.
   research (kind `species`), one rewrite with the notes; a part never names a video or its channel. A data card figure
   must come from a cited web page, in its words, inside the card's bounds, or it is left out, and the writer is told
   which figures no page gives, so the page says they aren't published rather than guessing (`citeResearch`; the schema
-  refuses an AquaTome figure that names no page). A Vietnamese name only from a Vietnamese page. A video joins the page's
+  refuses an AquaTome figure that names no page). A Vietnamese name only from a Vietnamese page, and a new page only under
+  one that passes the naming rule or that a person settled, whichever way it was asked for: with none it waits for the
+  Writing Lead, who settles it (`--vi-name`, a person's word the rule doesn't judge). No page takes a name another fish's
+  page has. Nor does it open when its fish likely has a page under another name (`twin-pages.ts`, which holds a source's
+  new page too). The audit (`docs/review/content-audit.md`) lists what waits. A video joins the page's
   videos only when YouTube lets it be embedded; otherwise it is cited alone. Never over a page from a licensed source.
   A new species is usually thin, so out of search until it isn't.
 - **Species-profile videos** (`pnpm engine species-videos`, each video cycle, `SPECIES_VIDEOS_LIMIT` a run,
@@ -768,7 +779,9 @@ The layers above still check the result.
     first, and six where it has no clean photo at all (a photo waiting for the photo check, and a non-commercial one,
     count as clean), a person's pick from the album among them. In an album they come after every other real photo, a non-commercial one too, and the sweep leaves
     those past the cap out of the page's file or the album file, the first in each one's order staying, stored still and
-    off the never-again list (`keptCap` and `keptCapOwn`, `own-mark.ts`; the chief of staff, 16 and 19 Nov). A gallery
+    off the never-again list (`keptCap` and `keptCapOwn`, `own-mark.ts`; the chief of staff, 16 and 19 Nov).
+    On the website a page's big photo is its album's first whatever it is, as a tap on it opens the album there (the
+    Design Lead, 19 Dec). A gallery
     leads with Claude's best picks, mixed by what they show (male, female, colour form, young, the wild; for a plant
     under water, emersed, in flower).
   - **What a picture says it is.** Before any look, a species', plant's or breed's picture is left out when its own
@@ -909,6 +922,14 @@ The layers above still check the result.
     Aquarium Co-op test-strip bottle in the betta setup guide, where only the face detector (no face in either) and the
     watermark step (which calls a product's own label part of the scene) had looked; 5,960 of 6,428 guide pictures had
     never had a model look for a mark.
+    - The look comes first (the chief of staff, 22 Nov): a guide shows its own photo, or a video section's stock photo,
+      only once this look has judged it and, on a guide about one kind of fish or plant, answered whether it shows
+      another. The site's build of the real content fails with more than 200 waiting, or with the record missing
+      (`GUIDE_UNJUDGED_LIMIT`, `load.ts`). The same photo in a fish's album goes by the album's own checks. A person's
+      clear outranks the look's verdict. Verdicts from before this rule don't say whether that question was answered or
+      left out, so the 699 uses that showed on one on 26 Nov stay up, listed in `content/guide-legacy-photo-uses.json`
+      (the chief of staff). The list is closed: an answered line counts for nothing, and the build's log says how many
+      are left. A guide whose new title names another kind asks anew, and its photos wait for the answer.
     - It asks the same of a video guide's stills, ahead of the guides' other photos, since a still shows only with a verdict
       (`stillShown`, `person`): teaching videos show hands planting and siphoning. `video-stills` asks it of each frame
       before upload; `guide-photos` asks it of the rest. A person or a mark takes the still off
@@ -1100,7 +1121,13 @@ The layers above still check the result.
   its source gives only as a volume (its "75 gallons (about 284 litres)" once made Cá đĩa's card say 284 cm; The Spruce
   Pets' "10 gallons (about 38 litres)" became 40 cm on 19 cards), when the engine reads a page and again at every build
   (`tankIsVolume`). Where sources disagree, every page shows the range they all accept; a lifespan, no care target,
-  the widest (Seriously Fish's when it gives one).
+  the widest (Seriously Fish's when it gives one). A part that states its source's own water figure is followed by what the
+  top of the page gives (`section-parts.ts farFromCard`) where the two don't overlap (more than 1 °C or 0.3 pH apart), or
+  overlap and the part's reaches 2 °C or 0.5 pH past either end of the card's. A narrower range inside the card's is advice
+  and says nothing. The source's own figure is the one its data card holds: another told in passing (a winter low, what the
+  fish survives for a while) isn't measured. The content rule `water-off-card` counts these parts on every fish page each
+  cycle, by the note's own test (`readsAgainst`), and holds nothing: a jump in the count is an engine fault, or
+  another fish's page read as ours.
 - **A guide's title says what it is about, and no two share one.** The owner's "Duplicated" (2026-11-11): the app's
   list of guides showed four rows reading "Dou Mok". 2Hr Aquarist's tank pages were titled with the aquascaper's name
   alone (27 pages), and two videos from one channel had one title. The `guide-title` content rule finds a guide whose
@@ -1223,6 +1250,10 @@ The layers above still check the result.
     HTML or entities left in the text; a paragraph repeated; sentences left in English; Vietnamese on Indonesian and
     Thai pages outside the names the site marks; imperial units with no metric figure beside them; a photo caption
     naming another fish; data card figures out of bounds, or a minimum tank shorter than twice the adult fish.
+    A fish page never gives as a need a tank under twice the adult length its card shows, up to 5% short let stand (the
+    chief of staff, 2026-11-16; `tank-fit.ts`). Seriously Fish's line for every long fish, "needs a tank at least 2 m long",
+    goes where it breaks that, in English and every language (the sweep, each cycle). A source's own size by its sides is
+    listed, and a person writes it again as what one source gives, beside the adult's length, and fixes the part.
     Two Vietnamese words written as one ("que thử đa chỉtiêu": a word that reads as two syllables, loanwords such as
     "nitơ" aside) are listed; once a person confirms one, the sweep's wording fixes write it apart on every page. Found
     in a design lab (2026-11-07): that word in the tank-cycling guide, a translation's typo, and the least killifish's
@@ -1438,6 +1469,12 @@ The layers above still check the result.
     converted volume where it writes (`round.ts`), since the video jobs have no rounding step before their gate. Found
     on 2026-11-10: of 94 new texts the recheck job's gate put back in two days, 43 had passed the video reviewer, most
     were worse on one check, none was kept, and each guide had had its one go.
+  - No page loses its last text to a new read of its source or a rewrite. Reading a source again replaces its English
+    parts, and each language's text only once it is written and passes, so a text that stays the old one keeps the old
+    English parts beside the new ones, marked `was`, until that language has every one of the source's new parts
+    (`old-parts.ts`, at the gate's end). A new read with no text left in it, a rewrite that would cut the page's one
+    part, and the sweep's cut of a dealer's line leave that last part on the page and list it (the chief of staff,
+    2026-12-18, after 105 parts on 80 language pages sat hidden, three pages with nothing to read).
   - The rewrite (`pnpm engine fit-rewrite`, in small batches, the most-read pages first) writes a failing Vietnamese
     page again: a guide whole, from its source's facts and the market table; a fish, plant or breed page part by part,
     each part a finding quotes, kept only when its reviewer passes it and it says nothing more surely than what it was
@@ -1585,6 +1622,8 @@ UI flows, by class (a line each, with a blank line between, so pull requests tha
 
 - `FishIdFlowTests`: the fish-ID tool opening the app's own screen (a photo picked and sent as the reader's account, a fish boxed and only that part sent, cut from the photo at full size, the guesses as the site shows them, a guess's page and its genus's pages opening in the app and back from one the guesses and the box as they were, signed out the sign-in first and then the tool with the photo kept, the account's day used up, the site's day used up, accounts off and no network each said in the site's words, a long wait said as it goes with the photo kept as it was, no answer in the request's time not taken for no network, a session refused while still signed in said).
 
+- `GlossaryFlowTests`: a related glossary term shows its published meaning in `Xem thêm` (light, dark, and largest text), opens its native page, and returns cleanly on Back.
+
 - `GuideTopFlowTests`: a guide's top in v2, as a fish page's: from Khám phá, signed out, iOS's back, no bookmark in the bar, one ⋯ ("Thêm") holding save, share and the browser in that order, the page's photo under the bar, no Mục lục, the guide's name in the bar only once it has gone under it; saved from the ⋯, listed among Tìm's saved pages and "Bỏ lưu" after; the owner's Mục lục on a long guide (none for a reader), beside the back button with the ⋯ still the bar's, its list the guide's parts from "Tóm tắt nhanh", then the pages it names, its sources and its discussion with their counts, a part chosen landing under the bar and named in the title; from Hôm nay, back and Mục lục; iOS's edge swipe back, slow and quick, at rest and scrolled.
 
 - `HandbookFlowTests`: search the handbook (no accents, other names, one kind, mixed results grouped by each kind’s best match, up to three each and the full kind a tap away, including a return to the top of a long video list at the largest text size, a tool by its page's own words, a page opens (drawn by the app when the site writes it as blocks; else the web page, a stand-in for the site's naming its path), the Chihiros tool, the "Bể của tôi" tool), browse it from its home (a fish group, every fish, the plants by where they go, the glossary by letter, the video series and the video guides on a shelf of their own with their length, not among the written guides, more series than the shelf shows a tap away, no shelf with none; at the largest text a shelf's chips one row that lists them, its picks rows and the kit a list, each row with no line saying what it is (a fish with its scientific name, a series with how many videos, not its channel)), the fish filtered to one of the reader's tanks as the site's list filters them (those missing a figure listed after) and the plants to the tank's light; what's new as the site lists it (newest first, a page added then updated there twice, a row opening its page, a link to the whole list), and no row for it from a site whose index names none; a kind of kit drawn by the app, from the home, with its types' shop links, its long list of fish a tap away and what follows it in reach; Tìm's tools first under search, fish ID's card leading (opening its screen, its words reading at 4.5:1 or more on its fill in light and dark), then the index's other tools as tiles by their short names, two to a row and one at the largest text (a tool the app draws opening its screen, another its page), the lights' and the tanks' tools not repeated and none left at the bottom of the shelves.
@@ -1620,6 +1659,8 @@ UI flows, by class (a line each, with a blank line between, so pull requests tha
 - `TanksFlowTests`: add a tank with its size and litres (shown as typed, halves rounded up), a partial size refused, a name kept to 80 characters, edit a tank keeping its other fields and find it after a relaunch, a new size dropping litres given for the old one, delete a tank, a tank's fish and plants opening their pages, a store from a newer app or one it can't read left alone, adding again after a failed save.
 
 - `TelemetryFlowTests`: anonymous telemetry on a stand-in Worker: nothing sent until the site's index says it takes it, nor on the flag of the index kept from an earlier launch while the site's doesn't come, then a page the app draws and the tab sent, a light connected sent without its name or the account's id, the reader's switch off sending nothing and emptying the queue's file at once, from the Tài khoản sheet, with no tanks and signed out too.
+
+- `TodayCardsFlowTests`: Hôm nay's planned editorial cards (`docs/design/today-cards.md`, all five types: `trivia`, `new-species`, `trend`, `event`, `product`) in Light, Dark, and AX5: whole-photo framing with extracted colour band, Unsplash feed credit, words-only per-type grounds (never borrowing another species' photo, and falling back to words-only offline without a missing-photo icon), opened full-screen post with `✕` return, event metadata card, optional `Liên quan trong cẩm nang` native push/Back, and `Nguồn` external links; a card's page left open as the look is switched, shown by the old look.
 
 - `V2FlowTests`: the app's v2 behind the Tài khoản sheet's switch (debug and TestFlight builds): off by default, v1's three tabs; turned on, v2's tabs, and off again, v1's, with the same tanks (UIKit's animations on), and Tìm with the page Khám phá or Hôm nay had open; a tank card on Hôm nay opening the tank on Bể của tôi; the app's home from outside opening Hôm nay's top; a link from outside opening its fish's page; a page read on one shelf of Khám phá; the tab bar whole while Hôm nay and a fish's page scroll; nothing showing under the tab bar, and a tap there opening nothing; the owner's way round a long fish page (none for a reader: no title in the bar, no list), its title's list going to a part, open and under the bar, and its photos' row opening their grid; a page's photos all from its banner and from its carousel's last tile. A fish's text credit reads clearly after the photo strip and jumps to its update date in Sources. The browser action follows Share. Missing fish and plant pages fall back to the website, Back returns to the plant search, and a failed fish page stays out of recent reads.
 

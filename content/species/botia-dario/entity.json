@@ -295,7 +295,8 @@
       "key": "waterConditions",
       "source": "glaser",
       "sourceUrl": "https://www.aquariumglaser.de/en/general/botia-dario-2/",
-      "html": "<p>In its habitat it can occasionally get quite cool; Botia dario is therefore an energy-saving fish, which, if the aquarium is located in a living space, does not require additional aquarium heating. Water temperatures between 16 and 28°C represent the comfort zone of this lively schooling fish. However, it is important that the water temperatures rise or fall slowly – over a period of days. Botia dario does not tolerate rapid temperature changes any more than any other fish.</p>"
+      "html": "<p>In its habitat it can occasionally get quite cool. Water temperatures between 16 and 28°C represent the comfort zone of this lively schooling fish. However, it is important that the water temperatures rise or fall slowly – over a period of days. Botia dario does not tolerate rapid temperature changes any more than any other fish.</p>",
+      "fixed": true
     },
     {
       "key": "diet",

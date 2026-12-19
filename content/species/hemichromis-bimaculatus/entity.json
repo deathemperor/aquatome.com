@@ -8,25 +8,17 @@
   "places": [
     "africa",
     "liberia",
-    "guinea",
-    "cameroon",
-    "benue",
-    "nigeria"
+    "guinea"
   ],
   "range": {
     "native": {
       "countries": [
         "GN",
-        "LR",
-        "CM",
-        "NG"
+        "LR"
       ],
-      "regions": [
-        "Benue"
-      ],
+      "regions": [],
       "sources": [
-        "seriouslyfish",
-        "glaser"
+        "seriouslyfish"
       ],
       "quotes": [
         {
@@ -37,17 +29,6 @@
             "LR"
           ],
           "regions": []
-        },
-        {
-          "source": "glaser",
-          "quote": "Origin: Cameroon, Nigeria (Benue river).",
-          "countries": [
-            "CM",
-            "NG"
-          ],
-          "regions": [
-            "Benue"
-          ]
         }
       ]
     },
@@ -504,37 +485,37 @@
           4.21875,
           5.625,
           1,
-          1
+          0
         ],
         [
           4.21875,
           9.84375,
           2,
-          2
+          0
         ],
         [
           4.21875,
           11.25,
           1,
-          1
+          0
         ],
         [
           4.21875,
           12.65625,
           8,
-          8
+          0
         ],
         [
           5.625,
           4.21875,
           20,
-          20
+          0
         ],
         [
           5.625,
           5.625,
           2,
-          2
+          0
         ],
         [
           5.625,
@@ -546,19 +527,19 @@
           7.03125,
           5.625,
           3,
-          3
+          0
         ],
         [
           7.03125,
           9.84375,
           1,
-          1
+          0
         ],
         [
           8.4375,
           11.25,
           2,
-          2
+          0
         ],
         [
           9.84375,
@@ -594,7 +575,7 @@
           12.65625,
           8.4375,
           1,
-          1
+          0
         ],
         [
           14.0625,
@@ -859,11 +840,6 @@
       {
         "source": "seriouslyfish",
         "value": 15
-      },
-      {
-        "source": "glaser",
-        "value": 7,
-        "overruled": "Glaser's 7 cm is from its page for Hemichromis cf. cristatus 'Benue', another fish; Seriously Fish gives 15 cm SL. Seriously Fish's figure stands where two sources are twice apart and no second source agrees with the other (rule of 10 Nov 2026; chief of staff, 17 Nov)"
       }
     ],
     "tankCm": [
@@ -887,23 +863,10 @@
       "html": "<p>Rubricatochromis bimaculatus, the jewel cichlid, is a cichlid from Africa's western coast, between southern Guinea and central Liberia. Regularly seen in the trade and often sold as a community fish, it is not recommended for the beginner or the general community tank, and it becomes very aggressive when spawning. It can be told from Hemichromis lifalili by a third black spot, on the caudal peduncle. It is still often sold as Hemichromis bimaculatus.</p>"
     },
     {
-      "key": "quickFacts",
-      "source": "glaser",
-      "sourceUrl": "https://www.aquariumglaser.de/en/25-perchlike-fishes/25c-perchlike-fishes-3-remaining-cichlids-from-africa/hemichromis_cf_cristatus_benue__en/",
-      "html": "<p>This beautiful cichlid comes from the Benue river.</p>",
-      "fixed": true
-    },
-    {
       "key": "distribution",
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/rubricatochromis-bimaculatus",
       "html": "<p>Widespread down Africa's western coast from South Guinea to Central Liberia.</p>"
-    },
-    {
-      "key": "distribution",
-      "source": "glaser",
-      "sourceUrl": "https://www.aquariumglaser.de/en/25-perchlike-fishes/25c-perchlike-fishes-3-remaining-cichlids-from-africa/hemichromis_cf_cristatus_benue__en/",
-      "html": "<p>Origin: Cameroon, Nigeria (Benue river).</p>"
     },
     {
       "key": "habitat",
@@ -940,12 +903,6 @@
       "source": "seriouslyfish",
       "sourceUrl": "https://www.seriouslyfish.com/species/rubricatochromis-bimaculatus",
       "html": "<p>A territorial species that becomes incredibly aggressive when spawning. It can be kept with larger Alestiid tetras such as Congo tetras, Synodontis catfish, Loricariids, and in a large enough tank, other African cichlids such as Steatocranus. It is best kept in pairs, although simply purchasing a pair will usually result in the weaker fish being killed. A group of young fish should be purchased and a pair allowed to form from those.</p>"
-    },
-    {
-      "key": "behaviour",
-      "source": "glaser",
-      "sourceUrl": "https://www.aquariumglaser.de/en/25-perchlike-fishes/25c-perchlike-fishes-3-remaining-cichlids-from-africa/hemichromis_cf_cristatus_benue__en/",
-      "html": "<p>Among themselves they are peaceful and they can also be kept with other fish. There is a slightly rough behaviour, which is typical for all red cichlids, but much less than in all other Hemichromis!</p>"
     },
     {
       "key": "dimorphism",

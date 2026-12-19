@@ -40,6 +40,8 @@ test('shallow sources reach the bar with enough text on three care topics', () =
   expect(speciesDepth(long)).toMatchObject({ deep: false, topics: ['behaviour', 'food'] })
   expect(speciesDepth([...long, s('aquariumSize', 'bwaquatics', words(20))])).toMatchObject({ deep: true, topics: ['behaviour', 'food', 'tank'] })
   expect(speciesDepth([...long, s('aquariumSize', 'bwaquatics', words(20))]).chars).toBeGreaterThanOrEqual(1500)
+  // An older read's part, kept for a language's old text, makes no page deep.
+  expect(speciesDepth([...long, { ...s('aquariumSize', 'bwaquatics', words(20)), was: true }])).toEqual(speciesDepth(long))
 })
 
 test('references are no part of the text', () => {

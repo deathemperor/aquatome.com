@@ -253,7 +253,9 @@ jobs:
     # A pull request's change to none of what it builds or checks (flows-to-run.py's `perf`) skips it.
     if: needs.changes.outputs.ready == 'true' && github.event_name != 'schedule' && needs.changes.outputs.perf != 'false'
     runs-on: macos-26
-    timeout-minutes: 40
+    # Twelve of these that passed, 7 to 18 December, took 26 to 40 minutes, the last 39 min 50 s of a limit of 40. The
+    # slowest of each step together is 42.
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The kit's unit tests, as job `kit` runs them nightly: first, so a broken kit fails in a minute and a half,

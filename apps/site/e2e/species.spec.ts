@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, openCard, test } from './fixtures'
+import { expect, openCard, PICTURE, test } from './fixtures'
 import { albumIn } from './album'
 import { sourcePages } from './pages'
 
@@ -181,12 +181,12 @@ test('species page: the gallery\'s thumbnails sit under the photo, beside the fa
   const strip = page.locator('main section.strip')
   await expect(strip).toHaveCount(1)
   await expect(strip.locator('h2')).toHaveText(`Ảnh ${(await page.locator('h1').textContent())!.trim()}`)
-  const srcs = await strip.locator('li img').evaluateAll(is => is.map(i => i.getAttribute('src')!))
+  const srcs = await strip.locator('li ' + PICTURE).evaluateAll(is => is.map(i => i.getAttribute('src')!))
   expect(srcs.length, 'thumbnails').toBeGreaterThan(0)
   expect(srcs.length, 'thumbnails').toBeLessThanOrEqual(40) // the strip's 8, then on a tall computer screen as many as the column has room for
   const more = await strip.locator('.head [data-all]').count() ? Number(/\d+/.exec((await strip.locator('.head [data-all]').textContent())!)![0]) : srcs.length
   expect(more, '"Xem tất cả N ảnh"').toBeGreaterThanOrEqual(srcs.length)
-  const onPage = await page.locator('main img').evaluateAll(is => is.map(i => i.getAttribute('src')))
+  const onPage = await page.locator('main ' + PICTURE).evaluateAll(is => is.map(i => i.getAttribute('src')))
   for (const src of srcs) expect(onPage.filter(s => s === src), `${src} on the page`).toHaveLength(1)
 
   const [photo, facts, box] = [(await page.locator('header.top .photo').boundingBox())!, (await page.locator('header.top > .facts').boundingBox())!, (await strip.boundingBox())!]
@@ -229,14 +229,14 @@ test('species page on a phone: a long thumbnails heading and link wrap instead o
 
 // Beside facts longer than the photo column, the column follows them down (sticky): scrolled until the thumbnails would
 // have left the screen, they are still on it. On a screen too short for the whole column (700 px), the thumbnails alone
-// follow. The thumbnails are the strip's heading and its own (#a1–#a8): on a tall screen more follow them, down to the
+// follow. The thumbnails are the strip's heading and its own, its first 8: on a tall screen more follow them, down to the
 // column's end.
 test('species page on a computer: the photo column stays in view while the facts scroll by', async ({ page }, info) => {
   test.skip(info.project.name === 'phone', 'the computer layout')
   test.skip(!(await speciesWithGallery(page)), 'no species page with a gallery strip')
   const strip = page.locator('main section.strip')
   const head = strip.locator('.head')
-  const last = strip.locator('li').nth(await strip.locator('li a').evaluateAll(as => as.findLastIndex(a => Number((a as HTMLElement).dataset.i) < 8))) // the strip's own 8
+  const last = strip.locator('li').nth(Math.min(await strip.locator('li').count(), 8) - 1) // the strip's own 8
   const [top, end] = [(await head.boundingBox())!, (await last.boundingBox())!]
   // The column beside the photo's: the name, the card and the summary.
   const beside = await page.locator('header.top').evaluate(t => Math.max(...[...t.children].filter(c => !c.classList.contains('side')).map(c => c.getBoundingClientRect().bottom + scrollY)))
@@ -307,7 +307,7 @@ test('species page on a computer: the photo column fills its room with whole row
     const at = `${width} × ${height}`
     const { thumbs, list, facts, window } = await photoColumn(page, path!, width, height)
     const shown = thumbs.filter(t => t.shown)
-    const own = thumbs.filter(t => t.n <= 8)
+    const own = thumbs.slice(0, 8)
     expect(own.every(t => t.shown), `${at}: the strip's own thumbnails`).toBe(true)
     for (const t of shown) expect(t.bottom, `${at}: #a${t.n} whole`).toBeLessThanOrEqual(list + 0.5)
     for (const t of thumbs.filter(t => !t.shown).slice(4)) expect(t.downloaded, `${at}: #a${t.n}, not shown, not downloaded`).toBe(false)
@@ -324,7 +324,7 @@ test('species page on a computer: the photo column fills its room with whole row
   // No photo twice: each thumbnail its own photo on the gallery page, and none the page shows elsewhere.
   const { thumbs } = await photoColumn(page, path!, 1800, 1400)
   expect(new Set(thumbs.map(t => t.n)).size, 'one thumbnail a photo').toBe(thumbs.length)
-  const pictures = (await page.locator('main img').evaluateAll(is => is.map(i => i.getAttribute('src')!))).filter(Boolean).map(pictureOf)
+  const pictures = (await page.locator('main ' + PICTURE).evaluateAll(is => is.map(i => i.getAttribute('src')!))).filter(Boolean).map(pictureOf)
   for (const t of thumbs) expect(pictures.filter(p => p === pictureOf(t.src)), `#a${t.n}: ${pictureOf(t.src)} once on the page`).toHaveLength(1)
 })
 
@@ -336,7 +336,7 @@ test('species page on a phone: the strip\'s 8 thumbnails in one swiping row, the
   test.skip(!path, 'no fish page with 40 photos in its gallery')
   for (const [width, height] of [[360, 800], [412, 915], [800, 1000]] as const) {
     const { thumbs } = await photoColumn(page, path!, width, height)
-    const own = thumbs.filter(t => t.n <= 8)
+    const own = thumbs.slice(0, 8)
     expect(thumbs.filter(t => t.shown).map(t => t.n), `${width} px`).toEqual(own.map(t => t.n))
     expect(new Set(own.map(t => Math.round(t.top))).size, `${width} px: one row`).toBe(1)
     for (const t of thumbs.filter(t => !t.shown)) expect(t.downloaded, `${width} px: #a${t.n}, not shown, not downloaded`).toBe(false)

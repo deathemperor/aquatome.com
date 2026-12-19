@@ -5,6 +5,7 @@ import type { Content, Photo } from '@aq/schema'
 import { PageDoc, type Block, type Image, type Inline } from '@aq/schema/app-page'
 import { appBreeds, appGlossary, appPlants, appSpecies, headPhoto } from '../src/lib/app-index'
 import { appPages, breedDoc, fishDoc, glossaryDoc, listedPaths, plantDoc, sectionBlocks } from '../src/lib/app-page'
+import { breedGallery } from '../src/lib/breeds'
 import { photoCredit } from '../src/lib/cite'
 import { getContent } from '../src/lib/content'
 import { smallSrc } from '../src/lib/img'
@@ -140,19 +141,27 @@ function wild(d: PageDoc, dom: HTMLElement): boolean {
 
 /**
  * The gallery as the page's strip shows it and its album holds it (GalleryStrip.astro: the album opens over the page). The
- * strip's own thumbnails: the further ones a computer's photo column shows (`li.more`) are the album's, which the copy
- * carries whole, but for pictures made by AI, which the app's album grid can't label yet.
+ * strip's own thumbnails, without the blurred ground under one shown whole (the same photo, hidden): the further ones a computer's photo column shows (`li.more`) are the album's, which the copy
+ * carries whole, but for pictures made by AI, which the app's album grid can't label yet. The page's album has its big
+ * photo first (lib/photo-page.ts albumOf); the app shows that one apart (its lead), so its gallery is `own`, the photos
+ * gathered for the page, with the big photo only where they have it, at its place among them.
  */
-function gallery(d: PageDoc, dom: HTMLElement) {
+function gallery(d: PageDoc, dom: HTMLElement, own: Photo[] = []) {
   const g = one(d, 'gallery')
-  const strip = dom.querySelectorAll('.strip li:not(.more) img')
-  expect(!!g, d.path).toBe(strip.length > 0 && albumCount(dom) >= APP_GALLERY_MIN)
+  const strip = dom.querySelectorAll('.strip li:not(.more) img:not([aria-hidden])').map(i => i.getAttribute('src'))
+  const big = dom.querySelector('header.top figure.gallery .plate img')?.getAttribute('src')
+  const apart = big && !own.some(p => p.url === big) ? 1 : 0
+  expect(!!g, d.path).toBe(strip.length > 0 && albumCount(dom) - apart >= APP_GALLERY_MIN)
   if (!g) return
   expect(g.title, d.path).toBe(txt(dom.querySelector('#gal-h')))
-  expect(g.strip.map(i => g.photos[i]!.thumb ?? g.photos[i]!.src), d.path).toEqual(strip.map(i => i.getAttribute('src')))
+  // The app's row is the album's first eight but the big photo, the page's the first eight it doesn't show: as many or one more.
+  const row = g.strip.map(i => g.photos[i]!.thumb ?? g.photos[i]!.src)
+  expect([row, strip.length - row.length <= 1], d.path).toEqual([strip.slice(0, row.length), true])
   const album = (JSON.parse(dom.querySelector('[data-album] script[type="application/json"]')!.textContent).photos as AlbumPhoto[]).filter(p => !p.ai)
-  expect(g.photos.map(p => p.src), d.path).toEqual(album.map(p => p.u))
-  expect(g.photos.map(p => p.credit!.url), d.path).toEqual(album.map(p => p.s))
+  const rest = album.filter(p => p.u !== big), photos = g.photos.filter(p => p.src !== big)
+  expect(photos.map(p => p.src), d.path).toEqual(rest.map(p => p.u))
+  expect(photos.map(p => p.credit!.url), d.path).toEqual(rest.map(p => p.s))
+  expect(g.photos.length, d.path).toBe(album.length - apart)
   // "6 ảnh từ Wikimedia Commons, giấy phép mở.": the count the album holds.
   expect(g.note, d.path).toContain(String(g.photos.length))
 }
@@ -209,7 +218,7 @@ test('each fish\'s copy reads as its built page: header, credits, sources, card 
     const vn = one(d, 'climate')
     expect(vn?.items.map(i => `${i.label}: ${i.text}`) ?? [], d.path).toEqual(dom.querySelectorAll('.vn li').map(txt))
     if (vn) expect(vn.note, d.path).toBe(txt(dom.querySelector('.vn .assume')))
-    gallery(d, dom)
+    gallery(d, dom, c.galleries[s.id])
     if (wild(d, dom)) withRange.push(s.id)
     // A block whose figure is far from the card's says so after it, as on the page: never the first thing under a heading.
     const notes = d.blocks.flatMap((b, i) => (b.t === 'p' && text(b.c).includes(' ghi khác đoạn này:') ? [i] : []))
@@ -276,9 +285,9 @@ test('each breed\'s copy reads as its built page: header, parents, card sources,
       ]))
       // The gallery's strip and the photos it opens in the viewer.
       const g = one(d, 'gallery')
-      const strip = dom.querySelectorAll('.strip li:not(.more) img')
+      const strip = dom.querySelectorAll('.strip li:not(.more) img:not([aria-hidden])')
       expect(!!g, d.path).toBe(strip.length > 0)
-      if (g?.href) gallery(d, dom)
+      if (g?.href) gallery(d, dom, breedGallery(c, b))
       else if (g) {
         expect(g.title, d.path).toBe(txt(dom.querySelector('#gal-h')))
         expect(g.strip.map(i => g.photos[i]!.thumb ?? g.photos[i]!.src), d.path).toEqual(strip.map(i => i.getAttribute('src')))
@@ -464,7 +473,7 @@ test('each plant\'s copy reads as its built page: header, credits, sources, gall
     expect(d.talk, d.path).toEqual(talk(dom))
     expect(d.talk?.comments, d.path).toBeTruthy()
     credited(d, dom, bySource)
-    gallery(d, dom)
+    gallery(d, dom, c.galleries[p.id])
     const guides = new Set(dom.querySelectorAll('.guides a, .vg a').map(a => appHref(a.getAttribute('href')!)))
     for (const x of all(d, 'pages').flatMap(b => b.paths)) expect(guides.has(x), `${d.path} names ${x}`).toBe(true)
   }
@@ -492,10 +501,11 @@ test('each glossary term\'s copy reads as its built page; one in Indonesian has 
     // (A term in parts holds each part's heading and text in a section of its own, for the jump row.)
     // Its photo, then the fuller entry's headings, then the pages that use it: the heading with the count, then each
     // kind's first pages, those the app index lists. Last, its sources.
-    // Two differences, by name, until the app's own build of the kinds (the iOS Content Lead, Mon 23): the page's row of a
-    // term's other photos (.others) isn't in the app's copy yet, and the page shows its kinds first, as cards, where the
-    // app keeps them in the entry's place (the Design Lead's board, 16 Nov 2026). The owner's phone has only drawn one
-    // photo on a term, so the app gets the row once the iOS Content Lead has drawn and shot it (the chief of staff, 15 Nov 2026).
+    // Two differences in the blocks, by name, for the apps already installed: the page's row of a term's other photos
+    // (.others) isn't in them, and the page shows its kinds first, as cards, where they keep them in the entry's place (the
+    // Design Lead's board, 16 Nov 2026). Those apps have drawn only one photo on a term, so the row is the `term`'s alone,
+    // which the app that draws it reads, held to the page whole below (the chief of staff, 15 Nov 2026: the app gets the
+    // row once the iOS Content Lead has drawn and shot it).
     expect(all(d, 'figure').length, d.path).toBe(dom.querySelectorAll('main figure').filter(f => !f.closest('.others')).length)
     const sorted = (xs: string[]) => [...xs].sort()
     expect(sorted(all(d, 'h').map(b => b.text)), d.path).toEqual(sorted(dom.querySelectorAll('.body > h2, .body > section > h2, .body .k-head > h2, .used h2').map(txt)))
@@ -508,6 +518,32 @@ test('each glossary term\'s copy reads as its built page; one in Indonesian has 
     expect(all(d, 'pages'), d.path).toEqual([related, ...kinds].filter(k => k.paths.length))
     // The page's search for the rest of a long list: the app offers to open the page on the web.
     expect(all(d, 'web').length, d.path).toBe(dom.querySelector('.used .more a') ? 1 : 0)
+    // The same page in its parts (`term`), which the app that knows it draws instead: every part the web page's, in its
+    // words and addresses, the row of other photos included (the two differences above are the blocks' alone).
+    const term = d.term!
+    expect(term.aka, d.path).toBe(dom.querySelector('.aka') ? txt(dom.querySelector('.aka')) : undefined)
+    expect(text(term.en), d.path).toBe(txt(dom.querySelector('.en')))
+    expect(term.photos.length, d.path).toBe(dom.querySelectorAll('main figure').length)
+    expect(term.photos.slice(1).length, d.path).toBe(dom.querySelectorAll('.others figure').length)
+    expect(text(term.definition), d.path).toBe(txt(dom.querySelector('.def')))
+    expect(term.links.map(l => [l.text, l.href]), d.path).toEqual(dom.querySelectorAll('.material-link a, .treat a').map(a => [txt(a), appHref(a.getAttribute('href')!)]))
+    expect(term.jumps.map(j => [j.text, j.href]), d.path).toEqual(dom.querySelectorAll('[data-jump] a').map(a => [txt(a), a.getAttribute('href')]))
+    // Each part a jump leads to is there, at the web page's address.
+    const ids = [term.kinds?.id, ...term.body.flatMap(b => (b.t === 'h' && b.id ? [b.id] : [])), term.related?.id, term.used?.id]
+    for (const j of term.jumps) expect(ids, `${d.path} ${j.href}`).toContain(j.href.slice(1))
+    for (const id of ids) if (id) expect(dom.getElementById(id), `${d.path} #${id}`).not.toBeNull()
+    const kindsHead = dom.querySelector('.kinds .k-head h2')
+    expect(term.kinds && [term.kinds.id, term.kinds.title, term.kinds.count], d.path).toEqual(kindsHead ? [kindsHead.getAttribute('id'), txt(kindsHead), txt(dom.querySelector('.kinds .k-count'))] : undefined)
+    expect((term.kinds?.items ?? []).map(k => [k.name, k.aka ?? '', k.line, !!k.photo]), d.path).toEqual(
+      dom.querySelectorAll('.kinds .k-card').map(a => [txt(a.querySelector('.k-name')), txt(a.querySelector('.k-aka')), txt(a.querySelector('.k-line')), !!a.closest('.k-cards')]),
+    )
+    expect(term.body.flatMap(b => (b.t === 'h' && b.id ? [[b.text, b.id]] : [])), d.path).toEqual(dom.querySelectorAll('.body > section > h2').map(h => [txt(h), h.getAttribute('id')]))
+    expect(term.related?.items.map(r => r.path) ?? [], d.path).toEqual(related.paths)
+    expect(term.used && [term.used.title, ...term.used.groups.map(g => g.title)], d.path).toEqual(dom.querySelector('.used') ? [txt(dom.querySelector('.used h2')), ...dom.querySelectorAll('.used h3').map(txt)] : undefined)
+    expect(term.used?.groups.map(g => g.items.map(i => i.path)) ?? [], d.path).toEqual(dom.querySelectorAll('.used .rows').map(ul => ul.querySelectorAll('a').map(a => appHref(a.getAttribute('href')!))))
+    expect(term.used?.more?.text, d.path).toBe(dom.querySelector('.used .more a') ? txt(dom.querySelector('.used .more a')) : undefined)
+    expect(term.refs?.items.map(r => r.url) ?? [], d.path).toEqual(dom.querySelectorAll('.refs a').map(a => a.getAttribute('href')))
+    expect(term.refs?.more, d.path).toBe(dom.querySelector('.refs summary') ? txt(dom.querySelector('.refs summary')) : undefined)
   }
   const ph = glossaryDoc('vi', c, c.glossary.find(x => x.id === 'ph')!, listed)
   expect(ph).toMatchObject({ kind: 'glossary', path: '/vi/thuat-ngu/ph/', title: 'pH' })

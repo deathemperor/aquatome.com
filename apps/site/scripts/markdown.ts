@@ -50,6 +50,8 @@ export function toMarkdown(html: string): string | null {
     const text = [time, cleanText(btn)].filter(Boolean).join(' ')
     btn.replaceWith(text ? escHtml(text) : '')
   }
+  // So is a page's big photo, whose plate is a button (PhotoGallery.astro).
+  for (const plate of main.querySelectorAll('button.plate')) plate.replaceWith(plate.innerHTML)
   for (const el of main.querySelectorAll(DROP)) el.remove()
   // Folded "show all N sources" summaries carry no heading; keep summaries that hold a section's <h2>.
   for (const summary of main.querySelectorAll('section.refs details > summary')) {
@@ -71,6 +73,8 @@ export function toMarkdown(html: string): string | null {
     const v = el.getAttribute(a)
     if (v && !/^(mailto:|data:)/.test(v)) el.setAttribute(a, new URL(v, base).href)
   }
+  // The blurred ground under a thumbnail shown whole: the same photo again, hidden from readers (GalleryStrip.astro).
+  for (const img of main.querySelectorAll('img[aria-hidden="true"]')) img.remove()
   // Decorative thumbnails inside text links add empty `![](...)` noise; image-only links (galleries) stay untouched.
   for (const img of main.querySelectorAll('a img[alt=""]')) {
     if (img.closest('a')?.text.trim()) img.remove()
