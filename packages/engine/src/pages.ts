@@ -45,6 +45,9 @@ export type Page = {
   picked?: string
   /** Guides from a video: its chapters as the page names them, which a title's count may stand on (content-rules countMismatch). */
   chapters?: string[]
+  /** Guides: the words the site prints over a video's thumbnail (VideoPlayer.astro), and the titles of the page's source links and its note's, which the safety read's hash pins (safety-read.ts). */
+  cover?: string
+  refTitles?: string[]
   /** Species, plants, breeds and guides: a person chose the name (`nameFixed`), and the engine leaves it as it is. */
   nameFixed?: boolean
   /** Species and plants: the Latin name, and the other Latin names the page goes by. */
@@ -93,6 +96,11 @@ export const sectionFields = (sections: Record<string, string>) => Object.entrie
   .map(([k, html]) => ({ field: `sections.${k}`, html }))
 
 type Extra = { body?: string; definition?: string; summary?: string[]; faq?: { q: string; a: string }[] }
+type Shown = { cover?: string; refs?: { title: string }[]; localNote?: { refs: { title: string }[] } }
+const shownOf = (t: Shown) => {
+  const refTitles = [...(t.refs ?? []), ...(t.localNote?.refs ?? [])].map(r => r.title)
+  return { ...(t.cover ? { cover: t.cover } : {}), ...(refTitles.length ? { refTitles } : {}) }
+}
 const textOf = (t: Extra, sections: Record<string, string> = {}) => ({
   fields: [
     ...sectionFields(sections),
@@ -185,7 +193,7 @@ export function pagesOf(lang: Lang, c: Content, publication = false): Page[] {
       ...(publication ? { publicFields: publicFields(p.t, p.sections,
         (section, html) => p.co2 ? dropLowCo2(section.html, html, p.co2) : html) } : {}),
     })),
-    ...c.guides.map(g => ({ ...base('guides', g.id, g.t.slug, g.t.name), ...textOf(g.t), ...(g.t.nameFixed ? { nameFixed: true } : {}), ...(g.t.chapters?.length ? { chapters: g.t.chapters } : {}), captions: captionsOf(g.photos), latinNames: [], card: [], origin: { source: g.source, url: g.sourceUrl }, ...(g.video ? { credited: [g.video.channel] } : {}) })),
+    ...c.guides.map(g => ({ ...base('guides', g.id, g.t.slug, g.t.name), ...textOf(g.t), ...(g.t.nameFixed ? { nameFixed: true } : {}), ...(g.t.chapters?.length ? { chapters: g.t.chapters } : {}), ...shownOf(g.t), captions: captionsOf(g.photos), latinNames: [], card: [], origin: { source: g.source, url: g.sourceUrl }, ...(g.video ? { credited: [g.video.channel] } : {}) })),
     ...c.breeds.map(b => ({
       ...base('breeds', b.id, b.t.slug, b.t.name), ...textOf(b.t), ...(b.t.nameFixed ? { nameFixed: true } : {}), captions: captionsOf(b.photos), album: captionsOf(c.galleries[b.id] ?? []).map(({ url, caption }) => ({ url, caption })), own: b.photos.map(x => x.url), gallery: (c.galleries[b.id] ?? []).map(x => x.url), latinNames: [],
       card: Object.entries(b.care).flatMap(([field, vs]) => (vs ?? []).map(v => ({ field: field as DataCardField, source: `source ${v.source + 1}`, value: v.value }))),
