@@ -1510,6 +1510,16 @@ test('eight more Indonesian guides say to unplug a filter, a pump, a lamp or a h
   expect(Object.keys(fixture)).toHaveLength(8)
 })
 
+// 20 Dec 2026 (the chief of staff: then the sort of the doubtful places on re-read pages): the unplug form in Malay, sixth
+// draft. The fungus guide's mistake of leaving the carbon filter running through a treatment (an act skipped: ours the item's
+// last sentence), and the mass-deaths guide's whole system cleaned for old tank syndrome, in the body and answer 3
+// (test/fixtures/unplug-ms6-1220.json).
+test('two more Malay guides say to unplug the filter before the carbon comes out or the whole system is cleaned', () => {
+  handFixesHold('unplug-ms6-1220.json', '', 'ms')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-ms6-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(2)
+})
+
 // 19 Dec 2026 (the chief of staff, the piles ruling of 14:41 and Page Recovery's second places): the unplug form in Indonesian,
 // fifth draft. Eight Indonesian texts had a hand rinse or clean a filter or its media, change its carbon, swap a dead heater or
 // rinse a canister and its impeller when the power comes back, with nothing said of its power; a credited 50% change in a guide
