@@ -3147,7 +3147,7 @@ test.each([
 // and the salt, and loses what was true of that medicine alone: its dose, its days, "safe with shrimp". What's sold here is
 // our labelled note, its words and sources the market table's. The note gives no figure: salt's and the pharmacy peroxide's
 // doses come from an article, not a label, and belong with their steps, on the guide the note links to.
-const TREATED: Record<string, { remedy: 'salt' | 'peroxide'; more: string; gone: string[]; said: string[] }> = {
+const TREATED: Record<string, { remedy: 'salt' | 'peroxide'; also?: 'general-cure'; more: string; gone: string[]; said: string[]; inNote?: { gone: string[]; said: string[] } }> = {
   'aquariumcoop-blogs-aquarium-fish-fungus': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
     gone: ['38 lít', '24 giờ', '5 ngày', 'trọn một tuần', 'malachite'],
     said: ['những bệnh này phải trị bằng kháng sinh', 'dùng đủ liệu trình, kể cả khi triệu chứng có vẻ đã hết', '1 muỗng canh muối cho mỗi 11 lít nước', 'Tuyệt đối không được cho chúng tiếp xúc với muối'] },
@@ -3166,8 +3166,18 @@ const TREATED: Record<string, { remedy: 'salt' | 'peroxide'; more: string; gone:
   'youtube-EO2WPrekSF8': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
     gone: ['38 lít', '76 lít', '5 ml', 'đủ liều', 'nửa liều', '5 ngày', 'ngày thứ', 'trị phòng', 'thay khoảng 1/3'],
     said: ['Đây là lý do không nên ngưng thuốc ngay khi cá vừa hết đốm', '<td>Cá da trơn, chạch</td><td>Không dùng</td>'] },
+  // The shop's three medicines for every new fish, at its own dose (19 Dec 2026). The note names salt, and the gut parasites'
+  // medicine sold here, by the problem each treats; for a fish with no symptoms it names nothing (the chief of staff).
+  'aquariumcoop-blogs-aquarium-how-to-treat-sick-aquarium-fish': { remedy: 'salt', also: 'general-cure', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['38 lít', 'thìa cà phê', '1 tuần', 'ngày thứ 4', '30%', 'đô la', 'đều an toàn', 'bộ ba thuốc', 'tuần thứ ba', 'chưa qua thử nghiệm', 'sản phẩm chưa rõ nguồn gốc', 'Đừng châm thuốc theo liều ghi trên hộp', 'hai đến ba tuần'],
+    said: ['trị đúng bệnh đó trước bằng thuốc phù hợp', 'bằng thuốc phổ rộng dành cho cá', 'kháng sinh và thuốc trị nấm, đều là loại dành cho cá', 'Nhớ trị nhắc lại theo hướng dẫn của nhà sản xuất', 'có những loại thuốc dùng chung với nhau sẽ gây độc', 'vi khuẩn rất dễ tấn công tiếp vào vết thương đó',
+      // Where the source keeps a new fish with no symptoms, every medicine it speaks of is one made for fish (the chief of staff, 19 Dec).
+      'cho cá dùng thuốc phòng, loại dành cho cá', 'nhiễm khuẩn, nấm và ký sinh trùng) và chỉ dùng thuốc dành cho cá', 'trị phòng trước bằng thuốc dành cho cá',
+      'trị cả bể bằng thuốc dành cho cá', 'bằng thuốc phù hợp dành cho cá', 'dùng đúng thuốc dành cho cá trị bệnh đó', 'trị cho cả đàn bằng thuốc dành cho cá', 'Thuốc dành cho cá thì đúng là có thể đắt'],
+    // The note names no ingredient a person's pharmacy sells, in its words or its sources' titles, and no medicine of people.
+    inNote: { gone: ['metronidazole', 'praziquantel'], said: ['Đừng dùng thuốc của người cho cá'] } },
 }
-test.each(Object.entries(TREATED))('treatment guides: %s gives no American medicine or its dose, and our note names what is sold here with its cautions', (id, { remedy, more, gone, said }) => {
+test.each(Object.entries(TREATED))('treatment guides: %s gives no American medicine or its dose, and our note names what is sold here with its cautions', (id, { remedy, also, more, gone, said, inNote }) => {
   const read = (file: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/${file}`, import.meta.url)), 'utf8'))
   const t = read('vi.json') as Translation
   expect(t.bodyFixed).toBe(true)
@@ -3180,6 +3190,8 @@ test.each(Object.entries(TREATED))('treatment guides: %s gives no American medic
   expect(hardProducts('vi', [guideText(t), note, ...captions].join(' ')).map(p => p.name)).toEqual([])
   for (const g of gone) expect(guideText(t), g).not.toContain(g)
   for (const x of said) expect(t.body).toContain(x)
+  for (const g of inNote?.gone ?? []) expect([note, ...t.localNote!.refs.map(x => x.title)].join(' '), g).not.toContain(g)
+  for (const x of inNote?.said ?? []) expect(note).toContain(x)
   // Ours stays out of the source's text, and the note neither speaks for the source nor explains what's missing.
   expect(t.body).not.toMatch(/theo nhãn|shop trong nước|Maracyn/iu)
   expect(html.startsWith(`<p><strong>${AQUATOME_NOTE}</strong> `)).toBe(true)
@@ -3204,7 +3216,13 @@ test.each(Object.entries(TREATED))('treatment guides: %s gives no American medic
   const urls = t.localNote!.refs.map(x => x.url)
   // The salt guide's source has the figures and the overdose, the ich article the catfish and loaches.
   for (const x of [...r.refs.slice(0, 2), ...r.lead.refs]) expect(urls).toContain(x.url)
-  const known = [...r.refs, ...r.lead.refs, ...r.uses.flatMap(u => u.refs ?? []), ...PRODUCTS.map(p => p.ingredient.ref)].map(x => x.url)
+  const a = also && REMEDIES.vi!.find(x => x.id === also)!
+  if (a) {
+    expect(note).toContain(a.name)
+    for (const x of a.lead.refs) expect(urls).toContain(x.url)
+    expect(note).not.toMatch(/cá mới|cách ly|phòng bệnh|trị phòng|không có triệu chứng/u)
+  }
+  const known = [r, ...(a ? [a] : [])].flatMap(x => [...x.refs, ...x.lead.refs, ...x.uses.flatMap(u => u.refs ?? [])]).concat(PRODUCTS.map(p => p.ingredient.ref)).map(x => x.url)
   expect(urls.filter(u => !known.includes(u) && u !== 'https://www.aquariumcoop.com/blogs/aquarium/how-to-treat-sick-aquarium-fish')).toEqual([])
 })
 test('treatment guides: the ich video guide has a title that promises no dose, and keeps its address', () => {
