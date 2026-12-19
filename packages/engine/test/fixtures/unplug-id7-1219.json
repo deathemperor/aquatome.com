@@ -28,8 +28,8 @@
   "aquatome-cach-chon-va-su-dung-may-loc-nuoc-loc-thung-cho-be-ca": [
     {
       "in": "body",
-      "gone": "Perhatikan aliran air. Kalau aliran melemah",
-      "now": "Perhatikan aliran air. Cabut steker canister sebelum membersihkan canister. Kalau aliran melemah"
+      "gone": "Kalau aliran melemah, berarti canister sudah kotor dan perlu dibersihkan.",
+      "now": "Kalau aliran melemah, cabut steker canister sebelum membersihkan canister. Canister sudah kotor dan perlu dibersihkan."
     },
     {
       "in": "body",
@@ -37,7 +37,16 @@
     },
     {
       "in": "body",
-      "now": "Cabut steker canister sebelum menyusun media. Media mekanis lebih dulu, dari yang kasar ke yang halus."
+      "gone": "<h3>Urutan media di canister</h3>\n<ol>",
+      "now": "<h3>Urutan media di canister</h3>\n<p>Cabut steker canister sebelum menyusun media.</p>\n<ol>"
+    },
+    {
+      "in": "summary",
+      "now": "Cabut steker canister sebelum menyusun media. Di canister, susun media mengikuti arah aliran air"
+    },
+    {
+      "in": "faq",
+      "now": "Cabut steker canister sebelum menyusun media. Ikuti arah aliran air: media mekanis (dari kasar ke halus)"
     },
     {
       "in": "body",
@@ -56,7 +65,8 @@
   "aquatome-ve-sinh-loc-be-ca-dung-cach-de-khong-mat-vi-sinh": [
     {
       "in": "body",
-      "now": "Cabut steker filter sebelum mengganti spons yang hancur. Kalau spons sudah hancur, ganti saja."
+      "gone": "Kalau spons sudah hancur, ganti saja.",
+      "now": "Kalau spons sudah hancur, cabut steker filter sebelum mengganti spons. Ganti saja."
     },
     {
       "in": "body",
