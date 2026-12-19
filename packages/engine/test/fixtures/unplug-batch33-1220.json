@@ -11,6 +11,10 @@
     },
     {
       "in": "body",
+      "now": "Rút phích lọc thùng trước khi thêm bio ball vào hệ lọc. Bio ball rất đáng thêm vào hệ lọc"
+    },
+    {
+      "in": "body",
       "now": "Rút phích lọc thùng trước khi rửa bio ball. Chăm bio ball cũng dễ, thỉnh thoảng rửa trong một thùng nước bể là được."
     },
     {
@@ -33,6 +37,10 @@
   "aquariumbreeder-how-to-remove-brown-algae-diatoms-in-freshwater-tanks": [
     {
       "in": "body",
+      "now": "chẳng hạn nền hoặc lọc đã đến lúc cần vệ sinh kỹ. Rút phích lọc loại chạy điện trước khi vệ sinh lọc."
+    },
+    {
+      "in": "body",
       "now": "Rút phích lọc loại chạy điện trước khi thay lõi lọc và vật liệu lọc. Thay lõi lọc và vật liệu lọc kịp thời khi cần."
     }
   ],
@@ -44,13 +52,13 @@
     },
     {
       "in": "body",
-      "gone": "Nó không dùng được lâu và phải thay định kỳ, mỗi tháng một lần.",
-      "now": "Nó không dùng được lâu. Rút phích lọc loại chạy điện trước khi thay than. Phải thay định kỳ, mỗi tháng một lần."
+      "gone": "Tiếc là than hoạt tính cũng có hạn chế. Nó không dùng được lâu và phải thay định kỳ, mỗi tháng một lần.",
+      "now": "Tiếc là than hoạt tính cũng có hạn chế. Rút phích lọc loại chạy điện trước khi thay than. Than không dùng được lâu và phải thay định kỳ, mỗi tháng một lần."
     },
     {
       "in": "body",
       "gone": "thì đến lúc tái sinh.",
-      "now": "thì đến lúc rút phích lọc loại chạy điện trước khi lấy Purigen ra tái sinh."
+      "now": "thì rút phích lọc loại chạy điện trước khi lấy Purigen ra. Đã đến lúc tái sinh."
     },
     {
       "in": "body",
@@ -102,13 +110,21 @@
     {
       "in": "body",
       "now": "Rút phích lọc loại chạy điện trước khi vệ sinh lọc. Vệ sinh toàn bộ bể và lọc, tỉa lớn"
+    },
+    {
+      "in": "summary",
+      "now": "Rút phích lọc loại chạy điện trước khi vệ sinh lọc. Đợt tổng vệ sinh bể, vệ sinh lọc và tỉa lớn có thể mất vài tiếng"
+    },
+    {
+      "in": "faq",
+      "now": "Rút phích lọc loại chạy điện trước khi vệ sinh lọc. Một đợt việc lớn có thể mất 2–3 tiếng"
     }
   ],
   "2hraquarist-blogs-algae-control-control-green-water-algae": [
     {
       "in": "body",
-      "gone": "hoặc cho Purigen vào lọc làm vật liệu lọc là khỏi.",
-      "now": "hoặc rút phích lọc loại chạy điện trước khi cho Purigen vào lọc làm vật liệu lọc là khỏi."
+      "gone": "Bị nhẹ thì châm APT Fix quá liều (phải cẩn thận), hoặc cho Purigen vào lọc làm vật liệu lọc là khỏi.",
+      "now": "Bị nhẹ thì rút phích lọc loại chạy điện trước khi cho Purigen vào lọc làm vật liệu lọc. Châm APT Fix quá liều (phải cẩn thận), hoặc cho Purigen vào lọc làm vật liệu lọc là khỏi."
     }
   ]
 }

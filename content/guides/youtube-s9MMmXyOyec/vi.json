@@ -8,7 +8,7 @@
     "Việc chăm bể thủy sinh chủ yếu là thay nước, vệ sinh và chỉnh CO2 cho hợp lý để cây có điều kiện tốt mà phát triển.",
     "Hằng ngày mất khoảng nửa tiếng để cho cá ăn và xem cây lên thế nào.",
     "Chăm định kỳ nửa tuần hoặc một tuần một lần, mất 1–2 tiếng cho thay nước, vệ sinh, cắt tỉa.",
-    "Đợt tổng vệ sinh bể, vệ sinh lọc và tỉa lớn có thể mất vài tiếng, có khi nửa ngày.",
+    "Rút phích lọc loại chạy điện trước khi vệ sinh lọc. Đợt tổng vệ sinh bể, vệ sinh lọc và tỉa lớn có thể mất vài tiếng, có khi nửa ngày.",
     "Khi cây vào giai đoạn lên mạnh, có thể tăng đèn lên mức tối đa, chiếu 8–9 tiếng mỗi ngày, mở CO2 mạnh hơn và châm thêm phân nước.",
     "Khi cây đã quá dày, đèn cũ có thể không đủ sáng, lúc đó có thể đổi sang đèn mạnh hơn."
   ],
@@ -27,7 +27,7 @@
     },
     {
       "q": "Tổng vệ sinh bể thủy sinh mất bao lâu?",
-      "a": "Một đợt việc lớn có thể mất 2–3 tiếng, có khi nửa ngày. Riêng tỉa lớn, tức cắt sạch cây trong bể, kèm tổng vệ sinh bể và lọc thì mất khoảng 3–4 tiếng."
+      "a": "Rút phích lọc loại chạy điện trước khi vệ sinh lọc. Một đợt việc lớn có thể mất 2–3 tiếng, có khi nửa ngày. Riêng tỉa lớn, tức cắt sạch cây trong bể, kèm tổng vệ sinh bể và lọc thì mất khoảng 3–4 tiếng."
     }
   ],
   "cover": "Bể 1m2 bung lụa sau 5 tháng",
@@ -38,5 +38,6 @@
       "youtube": 0.75
     }
   },
-  "bodyFixed": true
+  "bodyFixed": true,
+  "faqFixed": true
 }
