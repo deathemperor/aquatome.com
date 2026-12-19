@@ -1571,6 +1571,15 @@ test('five more guides say to unplug a filter before a hand opens it or takes it
 // so no run takes them back (test/fixtures/mend-fixes-1120.json).
 test("the Writing Lead's eight sentences of 20 Nov hold on their six guides", () => handFixesHold('mend-fixes-1120.json'))
 
+// 20 Dec 2026 (the chief of staff: then the 24 not shown): the unplug form on Thai texts not shown on the site. Three held texts
+// from Page Recovery's list: the white-faeces guide, the cloudy-water guide and the filter-choosing guide; the two mistake-item
+// rows wait on the chief of staff (test/fixtures/unplug-notshown-th-1220.json).
+test('three Thai texts not shown on the site say to unplug the filter before its carbon or media come out, go in or are washed', () => {
+  handFixesHold('unplug-notshown-th-1220.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-notshown-th-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(3)
+})
+
 // 19 Dec 2026 (the chief of staff, the Thai gate): the unplug form in Thai, third draft, its fills written by a fresh Thai keeper
 // and read by another (the chief of staff, 12:05). Three Thai texts lower the water to half or change half of it with a named
 // heater, wash filter media, replace a broken heater, or wash a canister and its impeller when the power is back, with nothing
