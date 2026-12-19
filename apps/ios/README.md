@@ -299,6 +299,8 @@ The handbook flows check mixed searches in Tìm. Each kind shows up to three mat
 
 The glossary flows verify that related terms in `Xem thêm` show their published meanings (wrapping up to two lines at standard sizes and unwrapped at accessibility sizes, omitting generic labels when a definition is absent) and push their native pages.
 
+The Hôm nay editorial card flows (`TodayCardsFlowTests`) verify all five planned card types (`trivia`, `new-species`, `trend`, `event`, `product`) in feed and opened-post views, whole-photo framing, Unsplash feed credits, offline fallback to words-only, event metadata cards, `Liên quan trong cẩm nang` push/return, and `Nguồn` links.
+
 `ios.yml` runs the UI flows in two tiers:
 
 - **A pull request** runs the smoke set, ten flows across the app's main journeys (the app starts and its tabs open, a

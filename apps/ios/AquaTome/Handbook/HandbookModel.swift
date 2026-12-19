@@ -26,6 +26,8 @@ final class HandbookModel {
   /// Counts the reads begun: a read lets go of `reading` as it ends, unless a newer one has it.
   @ObservationIgnored private var reads = 0
   private(set) var count = 0
+  /// Unsplash photo credits carried by the index (`AppIndex.credits`), keyed by photo URL.
+  private(set) var credits: [String: PageDoc.Image.Credit] = [:]
   /// The query, the kind picked and what they find (SearchState): searched once a change, not on every redraw.
   private(set) var searching = SearchState(HandbookSearch([]), page: HandbookModel.searchPage())
   var query: String { get { searching.query } set { searching.query = newValue } }
@@ -492,6 +494,7 @@ final class HandbookModel {
     dropKeptOfOtherCounts()
     shelves = HandbookShelves(ix)
     labels = ix.labels
+    credits = ix.credits
     count = ix.items.count
     status = s
     settle()
@@ -602,10 +605,15 @@ final class HandbookModel {
         home?.browse = browse
       }
       if args.contains("-plan") { home?.days = HandbookIndex.fixtureDays }
+      var credits = f.credits
+      if args.contains("-today-cards") {
+        home?.days = HandbookIndex.fixtureTodayCardDays
+        credits.merge(HandbookIndex.fixtureTodayCardCredits) { _, new in new }
+      }
       // `-site-telemetry`: the site takes the app's anonymous telemetry (the fixed index says nothing of it otherwise).
       return .fixed(HandbookIndex(lang: f.lang, items: items, home: home, labels: f.labels, pages: pages, places: f.places,
                                   telemetry: args.contains("-site-telemetry"),
-                                  latest: latest))
+                                  latest: latest, credits: credits))
     }
     #endif
     return .site
@@ -806,6 +814,113 @@ extension HandbookIndex {
     all["pages"] = pages
     return try! JSONSerialization.data(withJSONObject: all)
   }()
+
+  /// UI tests' editorial Hôm nay cards (`-today-cards`, docs/design/today-cards.md): planned days covering all five card
+  /// types (photographed trivia with `about`, no-photo event with empty `about`, new-species, product, trend, and Unsplash).
+  static let fixtureTodayCardDays: [Home.Day] = [
+    Home.Day(
+      date: "2026-12-14",
+      fish: "/vi/ca/ca-neon/",
+      guide: "/vi/huong-dan/nuoi-ca-neon/",
+      card: TodayCard(
+        id: "trivia-climbing-perch-land",
+        type: .trivia,
+        eyebrow: "Chuyện ít ai biết",
+        title: "Cá rô đồng bò trên cạn bằng nắp mang",
+        body: "<p>Khi lên cạn, cá rô đồng (<em>Anabas testudineus</em>) chống hai nắp mang xuống đất làm điểm tựa, còn thân thì uốn sang hai bên để đẩy mình tới (theo Li và cộng sự, Journal of Experimental Biology, 2024). Nhóm nghiên cứu Việt – Nga đo được hormone căng thẳng tăng cao sau 20 phút trên cạn.</p>",
+        sources: [
+          .init(title: "Terrestrial locomotion characteristics of climbing perch (Anabas testudineus)", publisher: "Journal of Experimental Biology", date: "2024-06", url: "https://doi.org/10.1242/jeb.247238"),
+          .init(title: "Stress and Energy Mobilization Responses of Climbing Perch", publisher: "Stresses", date: "2025-07-23", url: "https://doi.org/10.3390/stresses5030045"),
+        ],
+        about: ["/vi/ca/ca-neon/"],
+        photo: .init(url: "https://media.aquatome.com/commons/perch-large.webp", width: 1600, height: 1200,
+                     licence: "CC BY-SA 4.0", author: "Abu Hamas",
+                     sourceUrl: "https://commons.wikimedia.org/wiki/File:Anabas_testudineus_52464343.jpg")
+      )
+    ),
+    Home.Day(
+      date: "2026-12-15",
+      fish: "/vi/ca/ca-neon/",
+      guide: "/vi/huong-dan/nuoi-ca-neon/",
+      card: TodayCard(
+        id: "event-malaysia-aquatic-expo-2026",
+        type: .event,
+        eyebrow: "Sự kiện",
+        title: "Triển lãm cá cảnh ở Kuala Lumpur, 18–20/12",
+        body: "<p>Malaysia Aquatic Expo lần thứ 3 diễn ra từ thứ Sáu 18/12 đến Chủ nhật 20/12/2026 ở tầng 5 Pavilion Bukit Jalil (khu Pink Zone), Kuala Lumpur. Vé bán tại cửa, 5 ringgit; trẻ dưới 12 tuổi và người từ 60 tuổi miễn phí.</p>",
+        sources: [
+          .init(title: "Malaysia Aquatic Expo | December 2026", publisher: "Jom Events", date: "2026", url: "https://jomevents.com/calendar-of-events/malaysia-aquatic-expo/"),
+          .init(title: "3rd Malaysia International Ornamental Fish Expo", publisher: "EverydayOnSales", date: "2026", url: "https://www.everydayonsales.com/malaysia-aquatic-expo/"),
+        ],
+        about: [],
+        event: .init(start: "2026-12-18", end: "2026-12-20", place: "Pavilion Bukit Jalil, Kuala Lumpur", country: "MY", organiser: "Murni Ekspo Sdn Bhd")
+      )
+    ),
+    Home.Day(
+      date: "2026-12-16",
+      fish: "/vi/ca/ca-neon/",
+      card: TodayCard(
+        id: "new-species-nanosphronemus-gemma",
+        type: .newSpecies,
+        eyebrow: "Loài mới được mô tả",
+        title: "Cá sặc tí hon của Việt Nam có hẳn một chi riêng",
+        body: "<p>Loài cá sặc nhỏ <em>Nanosphronemus gemma</em> vừa được mô tả trong một chi mới dựa trên mẫu thu thập tại miền Trung Việt Nam.</p>",
+        sources: [.init(title: "A new genus of miniature osphronemid", publisher: "Ichthyological Exploration", date: "2026-10", url: "https://example.com/nanosphronemus")],
+        about: []
+      )
+    ),
+    Home.Day(
+      date: "2026-12-17",
+      fish: "/vi/ca/ca-neon/",
+      card: TodayCard(
+        id: "product-chihiros-clock-power-cut",
+        type: .product,
+        eyebrow: "Thiết bị",
+        title: "Đèn Chihiros WRGB II Slim: sau khi mất điện, đồng hồ trong đèn về 0",
+        body: "<p>Sau khi mất điện, đồng hồ nội bộ trên đèn Chihiros WRGB II Slim quay về 00:00 và cần đồng bộ lại giờ để lịch hẹn chạy đúng.</p>",
+        sources: [.init(title: "Aquarium device control: hands-on results", publisher: "AquaTome", date: "2026-10-31", url: "https://aquatome.com")],
+        about: []
+      )
+    ),
+    Home.Day(
+      date: "2026-12-18",
+      fish: "/vi/ca/ca-neon/",
+      card: TodayCard(
+        id: "trend-blackwater-nano",
+        type: .trend,
+        eyebrow: "Xu hướng",
+        title: "Bể nước đen lá bàng đang được nhiều người mới chọn cho bàn làm việc",
+        body: "<p>Kiểu bể nước đen ít đèn, nhiều lá khô và lũa giúp cá nhỏ bớt nhát và giảm rêu hại đáng kể.</p>",
+        sources: [.init(title: "Blackwater biotope trends", publisher: "AquaTome", date: "2026-11", url: "https://aquatome.com")],
+        about: ["/vi/ca/ca-neon/"]
+      )
+    ),
+    Home.Day(
+      date: "2026-12-19",
+      fish: "/vi/ca/ca-neon/",
+      card: TodayCard(
+        id: "trivia-glass-catfish-unsplash",
+        type: .trivia,
+        eyebrow: "Chuyện ít ai biết",
+        title: "Cá thủy tinh bị gọi nhầm tên suốt 80 năm",
+        body: "<p>Cá thủy tinh nuôi cảnh vốn được bán dưới tên <em>Kryptopterus bicirrhis</em> suốt nhiều thập kỷ trước khi được định danh lại là <em>Kryptopterus vitreolus</em>.</p>",
+        sources: [.init(title: "Identity of the glass catfish", publisher: "Zootaxa", date: "2013", url: "https://example.com/glass-catfish")],
+        about: [],
+        photo: .init(url: "https://media.aquatome.com/unsplash/glass-catfish-large.webp", width: 1500, height: 1000,
+                     licence: "Unsplash License", author: "Minh Tran",
+                     authorUrl: "https://unsplash.com/@minhtran?utm_source=aquatome&utm_medium=referral",
+                     sourceUrl: "https://unsplash.com/photos/glass-catfish?utm_source=aquatome&utm_medium=referral")
+      )
+    ),
+  ]
+
+  static let fixtureTodayCardCredits: [String: PageDoc.Image.Credit] = [
+    "https://media.aquatome.com/unsplash/glass-catfish-large.webp": PageDoc.Image.Credit(
+      text: "Ảnh: Minh Tran trên Unsplash", licence: "Unsplash License",
+      url: "https://unsplash.com/photos/glass-catfish?utm_source=aquatome&utm_medium=referral",
+      author: "Minh Tran", authorUrl: "https://unsplash.com/@minhtran?utm_source=aquatome&utm_medium=referral"
+    ),
+  ]
 
   /// UI tests' crab among the fish pages (`-crab`; the owner's report of 15 Nov, the fiddler crab's page): its order a
   /// crab's, and the neon's page under its address and name (`fixturePagesWithACrab`).
