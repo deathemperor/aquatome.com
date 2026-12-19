@@ -62,6 +62,7 @@ test('the rule keeps the advice that protects a reader, a breaker against shocks
 })
 
 test('the rule names what counts and says what stands in its place: 220 V, an electrician, the diagram on the unit', () => {
+  expect(MAINS.vi).toContain('món không gọi là máy thì viết đúng tên nó, như "in trên đèn"')
   for (const word of ['220 V', 'thợ điện', 'sơ đồ in trên máy', 'nối, cắt, tuốt, nối dài hay dời', 'thay dây nguồn hay phích của máy', 'tivi, bộ nguồn, chấn lưu']) expect(MAINS.vi).toContain(word)
   for (const rule of [MAINS.en, MAINS.review]) for (const word of ['220 V side by the diagram printed on the unit', 'electrician', 'a television, a power supply, a light\'s ballast']) expect(rule).toContain(word)
 })
