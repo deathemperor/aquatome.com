@@ -10,7 +10,7 @@ final class AppLinkFlowTests: XCTestCase {
 
   func testALinkFromAWebPageOpensThePageItNames() {
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-v2", "NO", "-reset-defaults", "-fixed-handbook", "-index-later",
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-on-search", "-full-pages", "-reset-defaults", "-fixed-handbook", "-index-later",
                            "-no-animations"]
     // Launched by the link (XCUIApplication.open launches the app anew, with its arguments), before its index is read.
     app.open(link("https://aquatome.com/ca/ca-neon/"))
@@ -28,7 +28,7 @@ final class AppLinkFlowTests: XCTestCase {
     follow(app, link("https://aquatome.com/tim-kiem/"))
     XCTAssertTrue(app.descendants(matching: .any)["page"].waitForExistence(timeout: 5), "not the web page")
     XCTAssertTrue(app.webViews.staticTexts["/tim-kiem/"].waitForExistence(timeout: 15), "not the stand-in page")
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].isSelected, "the web page isn't on the Tìm tab")
+    XCTAssertTrue(app.tabBars.buttons["Tìm kiếm"].isSelected, "the web page isn't on the Tìm tab")
 
     follow(app, URL(string: "aquatome://")!)
     // Back at the home's top (its search field tucked under the title, as after any page closed).
@@ -40,7 +40,7 @@ final class AppLinkFlowTests: XCTestCase {
   /// and the page opens under it.
   func testALinkWithTheAccountSheetOpenClosesIt() {
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-v2", "NO", "-reset-defaults", "-fixed-handbook", "-no-animations"]
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-on-search", "-full-pages", "-reset-defaults", "-fixed-handbook", "-no-animations"]
     app.launch()
     app.openAccount()
     follow(app, link("https://aquatome.com/ca/ca-neon/"))

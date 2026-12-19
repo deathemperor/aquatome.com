@@ -431,12 +431,11 @@ final class AccountFlowTests: XCTestCase {
   /// The account is in the profile button's sheet, from every tab: an empty "Bể của tôi" offers a hint that opens it,
   /// and a tank list signed in shows none of the account but where the tanks are kept.
   func testTheAccountIsInTheProfileSheetFromEveryTab() {
-    // The old look's tabs: v2's are Hôm nay's and Khám phá's (V2FlowTests).
-    let app = launch(resetServer: true, "-v2", "NO")
+    let app = launch(resetServer: true)
     XCTAssertTrue(element(app, "apple-sign-in").waitForExistence(timeout: 5), "no sign-in in the Tài khoản sheet")
     XCTAssertTrue(element(app, "account-header").exists, "no account section in the Tài khoản sheet")
     // Each tab's first screen has the button, and it opens the same sheet.
-    for tab in ["Tìm", "Bể của tôi", "Đèn"] {
+    for tab in ["Hôm nay", "Khám phá", "Bể của tôi", "Đèn", "Tìm kiếm"] {
       app.openTab(tab)
       app.openAccount()
       XCTAssertTrue(element(app, "account-header").waitForExistence(timeout: 5), "no account from \(tab)")

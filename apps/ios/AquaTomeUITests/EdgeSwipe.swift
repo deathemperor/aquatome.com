@@ -96,7 +96,7 @@ extension XCTestCase {
     // With animations on: iOS's swipe doesn't go back without them. The neon's long part: its chips, as a real page has.
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults",
-                           "-v2", "YES", "-plan", "-today", "2026-11-13", "-long-part"]
+                           "-plan", "-today", "2026-11-13", "-long-part"]
     app.launch()
     // A Hôm nay post is pushed as any page (spec-post-push.md), so its fast swipe is a page's: the zoom it replaced closed
     // only at an unhurried speed, 0 of 18 in 100 to 200 ms (27.2, 13 Nov).

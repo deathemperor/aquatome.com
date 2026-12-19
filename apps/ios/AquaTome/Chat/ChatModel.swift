@@ -141,7 +141,7 @@ final class ChatModel {
   enum ReportResult { case sent, failed, refused }
 
   /// For the owner's report: this conversation as the bucket has it, and the answers on the screen by their numbers (`visible`
-  /// says which turns are; before iOS 18 it's empty, and the newest is taken as the one showing).
+  /// says which turns are; empty before the first is told, and the newest is taken as the one showing).
   func onScreen(_ visible: [UUID: Bool]) -> OwnerShowing.Chat? {
     guard let id = conversation?.id else { return nil }
     let newest = thread.last?.id

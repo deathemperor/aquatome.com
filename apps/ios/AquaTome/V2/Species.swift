@@ -16,7 +16,6 @@ struct FullPage: Hashable {
 /// the page in its own order (PagePart): its sections, a long one folded to its first lines over "thêm", its breeds,
 /// the guides that mention it, its videos, its readers' photos and comments, and its sources. All of it here: a part
 /// this build can't draw offers v1's page at that point.
-@available(iOS 18, *)
 struct SpeciesPage: View {
   let item: HandbookIndex.Item
 
@@ -1127,7 +1126,6 @@ struct SpeciesPage: View {
 
 /// In a full-screen post, keep the leading gutter outside the horizontal scroll view so the system Back swipe starts
 /// in the page. The first card and the available shelf width stay in the same place.
-@available(iOS 18, *)
 private struct SpeciesShelfEdge: ViewModifier {
   let inPost: Bool
 

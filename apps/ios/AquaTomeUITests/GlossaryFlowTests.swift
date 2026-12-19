@@ -72,7 +72,7 @@ final class GlossaryFlowTests: XCTestCase {
   private func launch(_ extra: String...) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-glossary-related"] + extra
-    app.launchForFlow(.v2)
+    app.launchForFlow(.today)
     return app
   }
 

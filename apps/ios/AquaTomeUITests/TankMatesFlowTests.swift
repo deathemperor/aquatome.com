@@ -10,7 +10,7 @@ final class TankMatesFlowTests: XCTestCase {
   /// the number its link gives, and, with no tank given, the tank it needs.
   func testAFishPagesLinkOpensTheToolSetToThatFish() {
     let app = openFromFish()
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].isSelected, "not on the tab in front")
+    XCTAssertTrue(app.tabBars.buttons["Tìm kiếm"].isSelected, "not on the tab in front")
     XCTAssertEqual(app.webViews.count, 0, "the web page opened")
     let count = app.textFields["mate-count"]
     XCTAssertEqual(count.label, "Số con Cá neon")
@@ -127,7 +127,7 @@ final class TankMatesFlowTests: XCTestCase {
   private func launch(_ more: [String]) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook"] + more
-    app.launchForFlow(.old)
+    app.launchForFlow(.search)
     return app
   }
 

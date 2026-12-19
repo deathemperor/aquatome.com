@@ -1,8 +1,8 @@
 # AquaTome for iOS
 
-The native app: device control (Chihiros lights first) and the handbook. SwiftUI, iOS 17+.
+The native app: device control (Chihiros lights first) and the handbook. SwiftUI, iOS 18+.
 
-Three tabs: **Tìm** opens on a home of shelves as the site arranges its pages (fish groups, plants by where they go,
+Five tabs: Hôm nay and Khám phá (under "v2", below), **Bể của tôi**, **Đèn** and **Tìm**. **Tìm** opens on a home of shelves as the site arranges its pages (fish groups, plants by where they go,
 guides by subject, the video series and video guides, equipment, tools, the glossary by letter; fish filtered to a tank, its water and difficulty, plants to its
 light and CO₂, as the site's lists filter them; what's new on the site, as its list has it), searches and browses the handbook natively, draws the guides, fish (breeds too), plants, glossary terms, video series and equipment itself from the site's pages as blocks (`/app/pages/`; a fish's gallery, tank-mates, Vietnamese climate, breeds, videos and the sources behind its figures, a series' guides as cards, each photo credited, and its readers' photos and comments as the site has them, a reader signed in to aquatome.com posting their own (a photo shrunk and stripped of its location first, with their consent, and the link that takes it back shown once, to keep rather than tap), and any reader, signed in or not, reporting another's comment or photo or blocking who posted it on this phone (App Store guideline 1.2; the blocked listed in the Tài khoản sheet to let back),
 kept on the phone with their pictures, so a guide read once reads offline, and a shelf of guides can be kept for offline at once, asking first on mobile data and not with too little room, stopped with nothing half-kept, the kept pages listed in one place on the Tìm home and let go of there; a group named in a page opens the app's shelf of that group, and a taxon or a place (a fish's family, its country) the app's shelf of the fish the site's taxon or origin page lists, in a language whose index carries them (in another, the web page); a part it can't draw opens the web page, and a page of the site it can't draw, the web page in the app),
@@ -71,13 +71,11 @@ association (`Config/AquaTome.entitlements` and the site's `/.well-known/apple-a
 build on an iPhone can use them, so the simulator never runs the real passkey sheet.
 
 **v2**, the App Store's approach (editorial cards that open into their pages with a zoom, shelves of pages, colour drawn
-from each photo), is the app's look on iOS 18 and later. An upgrade ignores the previous appearance switch and keeps
-the same account, tanks, saved pages, offline downloads, language, devices and links. Debug builds still accept `-v2 NO`
-to run the three-tab shell's remaining flows and performance tests while their coverage moves to the new look. Its tabs:
-Hôm nay (a fish of the day, a guide, the northern winter's fish that need a heater, the reader's tank, a video series,
-what's new), Khám phá (the handbook's shelves; links from pages and from outside open there, as on v1's Tìm), v1's Bể
-của tôi and Đèn, and Tìm as the search tab. A fish opens v2's page (its photo's colour behind its name, facts and
-gallery, following the photo shown), with v1's whole page one tap away. iOS 17 still uses the three-tab shell.
+from each photo), is the app's look. Its tabs: Hôm nay (a fish of the day, a guide, the northern winter's fish that need
+a heater, the reader's tank, a video series, what's new), Khám phá (the handbook's shelves; links from pages and from
+outside open there), Bể của tôi, Đèn, and Tìm as the search tab. A fish opens v2's page (its
+photo's colour behind its name, facts and gallery, following the photo shown), with v1's whole page one tap away. A flow
+about a page starts on the search tab (`launchForFlow(.search)`), whose fish and plants then open that whole page.
 
 The site's owner signed in sees one more row in "Bể của tôi", **Bảng điều khiển**: the owner's dashboard (the site's
 /_ab/ pages), drawn by the app from the site's JSON (`protocols/owner-dashboard.openapi.json`) with the account's
