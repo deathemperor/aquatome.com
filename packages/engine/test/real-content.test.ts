@@ -2747,6 +2747,10 @@ test.each(FILM_SAYS)('the film: %s no longer says something else', async (id, go
   for (const line of gone) expect(text).not.toContain(line)
   expect(text).toContain(kept)
 })
+test('the film: the divider guide sizes its elbows by the CPVC pipe, not the PVC one it names beside it', async () => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL('../../../content/guides/youtube-J84ZNH5jfRw/vi.json', import.meta.url)), 'utf8')) as Translation
+  for (const x of ['CPVC cùng cỡ ghi với ống PVC phi 21', 'bốn co góc vừa với ống CPVC đó', '<td>Co nối góc vuông (cút L), vừa với ống CPVC</td>']) expect(t.body).toContain(x)
+})
 test('the film: questions mended by hand carry their mark', async () => {
   for (const id of ['youtube-AqBogTwt6c4', 'youtube-CfZUX2nFQoA', 'youtube-UVWqq73mW_4', 'youtube-lYyEHHmeZY0', 'youtube-rXQS95MHmTk'])
     expect((JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation).faqFixed, id).toBe(true)
