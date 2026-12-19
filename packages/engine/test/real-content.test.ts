@@ -1844,6 +1844,18 @@ test('the ich and parasite guides name no US medicine, give the label\'s dose, a
   for (const p of e.photos) if (p.section) expect(parasites.body, p.url).toContain(`>${p.section.vi}</h3>`)
 })
 
+// As for the parasite guide's medicine boxes above (the chief of staff, 16 Nov 2026): a picture that names a US medicine
+// leaves a guide whose text no longer names it. The sick-fish guide's table, all lettering, names the three medicines its
+// text dropped on 19 Dec (#2080), so it leaves it and every page, on the never-again list (the Photo Sourcing lead, 19 Dec).
+test('the sick-fish guide shows no table of the medicines its text dropped', () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const table = 'https://media.aquatome.com/aquariumcoop/7385ebb75ac10c55.webp'
+  const rejected = JSON.parse(readFileSync(join(root, 'engine-state/_photo-rejected.json'), 'utf8')) as Record<string, string>
+  expect(rejected[table]).toMatch(/^subject: withheld/)
+  const e = JSON.parse(readFileSync(join(root, 'content/guides/aquariumcoop-blogs-aquarium-how-to-treat-sick-aquarium-fish/entity.json'), 'utf8')) as { photos: { url: string }[] }
+  expect(e.photos.map(p => p.url)).not.toContain(table)
+})
+
 // The chief of staff, 16 Nov 2026: "a live title whose number disagrees with its own text fails." Every guide on the site,
 // in every language, a title fixed by hand too (the sweep leaves those, so only this sees them): its number stands on what
 // the text says, a run, a list, a table, its chapters, its bold leads or its headings, and no larger count the text has.
