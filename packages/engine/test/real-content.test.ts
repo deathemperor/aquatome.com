@@ -1791,6 +1791,17 @@ test('two Thai guides keep the guide\'s ควร on its own act, not on the unp
   expect(Object.keys(fixture)).toHaveLength(2)
 })
 
+// Thai batch 9 of the unplug form: Page Recovery's Thai rows (the Thai and Malay re-read, and the borderlines sorted in) for five
+// pages that already carry a line. A later step on another occasion says it again: a care table, a when-to-change list, the right
+// way beside a mistake, a step for when the power is back, and each summary item and answer that orders such a step. Ours goes ahead
+// of the act by the Thai slot rule: before a frame, "ส่วน…ให้" after a source's report, never under the guide's "ควร" or "แค่"
+// (test/fixtures/unplug-th9-1219.json).
+test('five more Thai guides say to unplug a filter or pump at each later step that opens it, washes it or changes its media', () => {
+  handFixesHold('unplug-th9-1219.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th9-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(5)
+})
+
 // The rule's Thai list is "แค่", "ควร", "อาจ", "สามารถ", "ถ้าต้องการ", "ถ้าจำเป็น", "ตามสะดวก". One line is the guide's own words and
 // stays: in hot weather, unplug the heater or turn it down.
 test('no Thai guide puts a softener right before an unplug line', () => {
