@@ -1706,6 +1706,18 @@ test('nine more Vietnamese guides say to unplug a filter, pump or UV lamp before
   expect(Object.keys(fixture)).toHaveLength(9)
 })
 
+// 20 Dec 2026 (the chief of staff, the borderlines sorted in, a guide's own unplug held to the four tests, and the fishy-smell
+// page's line widened): the unplug form's twenty-ninth Vietnamese batch. Thirteen Vietnamese texts had a hand take media out of a
+// running filter to seed a new tank or keep it alive through a cut, wash a sponge or change floss, take a skimmer off, put carbon
+// in, or swap filters between tanks, in a step, a summary item, an answer or a way offered that no line covered: a time clause,
+// a condition, "khi cần", or a guide's own unplug that names no device or holds only under its own condition
+// (test/fixtures/unplug-batch29-1219.json).
+test('thirteen more Vietnamese guides say to unplug a filter, pump or skimmer before media come out, a sponge is washed or floss changed', () => {
+  handFixesHold('unplug-batch29-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch29-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(13)
+})
+
 // 19 Dec 2026 (the chief of staff, the whole read's plain places and the borderlines sorted in): the unplug form's
 // twenty-sixth Vietnamese batch. Twelve Vietnamese texts had a hand change a lamp's bulb, put media into a filter, wash a
 // filter, a skimmer or a pond pump, or add pellets to a reactor's pump, in a step, a summary item or an answer that no line
