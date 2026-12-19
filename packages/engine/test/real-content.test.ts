@@ -2640,7 +2640,7 @@ const CONTRADICTIONS: [id: string, gone: string[], kept: string][] = [
   ['youtube-r9rJ8JljJC0', ['các sọc đậm chạy dọc thân,', 'Một con mua về lúc còn nhỏ, nuôi hai năm trong bể khoảng 150 lít, mới đạt', 'Nếu nhà bạn luôn giữ ở mức này thì cá vẫn sống được khi không có sưởi.'], 'các sọc đậm chạy ngang thân,'],
   ['youtube-rHLy_nO3sgY', ['Bạn cài timer bật đúng khoảng đó rồi tắt, mỗi ngày một lần.', 'bán riêng, mua đủ bộ thì hết khoảng 200 USD. Tự làm theo cách dưới đây chỉ tốn', 'Hộp này giá chừng 2,5 USD.', '200 giây</td>'], 'Timer chỉ hẹn được theo từng phút thì cài số phút tròn gần nhất, rồi chỉnh lại van cho đủ 400 giọt trong'],
   ['youtube-yTK42TWeN0M', ['Cặn nằm ngay dưới miệng chai cũng bị hút lên theo dòng nước.', 'Nếu đã có máy sủi thì cả bộ chỉ tốn chưa tới 1–2 USD.'], 'Cặn nằm ngay dưới đáy chai (chỗ vừa cắt) cũng bị hút lên theo dòng nước.'],
-  ['youtube-jHg4Dx3rPSo', ['hoàn toàn không gây hại cho cá', 'thiết bị không gây hại cho cá', 'Khớp nối 5 cm', 'USD</td>', 'Đèn lồng cắm trại', 'Theo một ý kiến cá nhân', 'và nó chạy được', 'Người làm'], 'Nó cũng chưa đủ để nói dùng lâu thì cá vẫn an toàn.'],
+  ['youtube-jHg4Dx3rPSo', ['hoàn toàn không gây hại cho cá', 'thiết bị không gây hại cho cá', 'Khớp nối 5 cm', 'USD</td>', 'Đèn lồng cắm trại', 'Theo một ý kiến cá nhân', 'và nó chạy được', 'gười làm', '<td>Xử lý nước liên tục</td>'], 'Nó cũng chưa đủ để nói dùng lâu thì cá vẫn an toàn.'],
 ]
 test.each(CONTRADICTIONS)('contradictions: %s no longer says both', async (id, gone, kept) => {
   const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
