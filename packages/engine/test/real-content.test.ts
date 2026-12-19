@@ -1739,6 +1739,32 @@ test('no Vietnamese guide puts a softener right before an unplug line', () => {
   expect(found).toEqual([])
 })
 
+// 19 Dec 2026 (the chief of staff, "never optional"): the same for Thai. In three Thai places, the guide's own "ควร" ended up right
+// before our unplug verb when our line went in: a nano tank's filter wash, and a UV lamp's bulb change, in the cloudy-water text and
+// in its answer. The guide's ควร now sits on the guide's own act again (test/fixtures/unplug-th-soft-1219.json).
+test('two Thai guides keep the guide\'s ควร on its own act, not on the unplug line', () => {
+  handFixesHold('unplug-th-soft-1219.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th-soft-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(2)
+})
+
+// The rule's Thai list is "แค่", "ควร", "อาจ", "สามารถ", "ถ้าต้องการ", "ถ้าจำเป็น", "ตามสะดวก". One line is the guide's own words and
+// stays: in hot weather, unplug the heater or turn it down.
+test('no Thai guide puts a softener right before an unplug line', () => {
+  const root = fileURLToPath(new URL('../../../content/guides', import.meta.url))
+  const own = new Set(['aquatome-giu-be-ca-mat-trong-mua-nong: ควรถอดปลั๊กหรือลดฮี'])
+  const soft = /(แค่|ควร|อาจ|สามารถ|ถ้าต้องการ|ถ้าจำเป็น|ตามสะดวก)\s*(?:จะ\s*)?(?:ต้อง\s*)?(?:ให้\s*)?ถอดปลั๊ก[^<\n]{0,8}/gu
+  const found: string[] = []
+  for (const id of readdirSync(root)) {
+    const file = join(root, id, 'th.json')
+    if (!existsSync(file)) continue
+    const t = JSON.parse(readFileSync(file, 'utf8')) as { body?: string; summary?: string[]; faq?: { a: string }[] }
+    const text = [t.body ?? '', ...(t.summary ?? []), ...(t.faq ?? []).map(q => q.a)].join('\n')
+    for (const m of text.matchAll(soft)) if (!own.has(`${id}: ${m[0]}`)) found.push(`${id}: ${m[0]}`)
+  }
+  expect(found).toEqual([])
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's fifteenth Vietnamese batch, the last backlog texts that carry Page Recovery's
 // waiting second places, and heater rows. Where half the water or more goes out of a tank with a heater in it (a new tank's daily
 // changes, a planted tank drained for planting, a brackish or shrimp tank's changes, a dry start flooded, a killifish tank drained for
