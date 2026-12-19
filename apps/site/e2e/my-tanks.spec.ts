@@ -88,6 +88,34 @@ test('a light saved from the Chihiros page shows on its tank with its schedule; 
   expect(errors).toEqual([])
 })
 
+// Design's board, docs/design/light-any-keeper.md section 8: the light read "Love Ecology loveecology" over "Chưa lưu lịch
+// nào cho đèn này.", though it keeps no schedule and a web page can't send to it. The app keeps both lights as here.
+test('a Love Ecology light the app put on a tank says where it is changed, with nothing to tap; a Week Aqua light by its maker\'s name', async ({ page, errors }) => {
+  const light = (n: number, brand: string, model: string) => ({ id: id(n), tankId: id(1), kind: 'light', brand, model, schedules: [], createdAt: `2026-12-0${n}T08:00:00.000Z`, updatedAt: `2026-12-1${n}T08:00:00.000Z` })
+  const store = {
+    v: 1,
+    tanks: [{ id: id(1), name: 'Bể 60 phòng ngủ', species: [], plants: [], createdAt: at, updatedAt: at }],
+    devices: [light(3, 'loveecology', 'Love Ecology'), light(2, 'weekaqua', 'L600 Pro')],
+  }
+  await page.addInitScript(s => localStorage.setItem('aq.tanks', s), JSON.stringify(store))
+  await page.goto(PAGE)
+  // In the order they were saved, though the second was changed last.
+  const [other, love] = [page.locator('.tank .light').nth(0), page.locator('.tank .light').nth(1)]
+  await expect(love.locator('.light-name')).toHaveText('Đèn Love Ecology')
+  await expect(love.locator('p').nth(1)).toHaveText('Đổi màu và độ sáng trong ứng dụng AquaTome trên iPhone, ở tab Đèn.')
+  await expect(love.locator('p')).toHaveCount(2)
+  await expect(love.locator('a, button')).toHaveCount(0)
+  await expect(other.locator('.light-name')).toHaveText('L600 Pro Week Aqua')
+  await expect(other.locator('p').nth(1)).toHaveText('Chưa lưu lịch nào cho đèn này.')
+  // The faint colour a hint has, which the page's scoped rule didn't give to what its script writes.
+  const faint = await other.locator('.light-name span').evaluate(e => getComputedStyle(e).color)
+  for (const row of [other, love]) await expect(row.locator('.hint')).toHaveCSS('color', faint)
+  const asked = new Promise<string>(r => page.once('dialog', d => { r(d.message()); void d.dismiss() }))
+  await page.locator('.tank [data-del]').click()
+  expect(await asked).toBe('Xóa bể “Bể 60 phòng ngủ” cùng 2 đèn đã lưu trên bể?')
+  expect(errors).toEqual([])
+})
+
 test('a plug the app put on a tank is kept but not shown as a light, nor counted as one when the tank is deleted', async ({ page, errors }) => {
   const store = {
     v: 1,
