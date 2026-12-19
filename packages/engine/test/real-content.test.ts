@@ -1671,6 +1671,26 @@ test('six more Thai guides say to unplug a filter before a hand washes it, servi
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form on the equipment pages, in all four languages. The filter page's canister
+// pick, its list of mistakes and its answer have a hand clean a filter or change its media, and the substrate page's answer puts
+// activated carbon into a filter, with nothing said of its power: each now says to unplug it first. The CO2 page's bottle pick
+// wires a solenoid to a timer and now carries the house pair on mains wiring and unplugging. The engine never rewrites the
+// Vietnamese pages and redoes a translation only from them, so the fixture holds every page
+// (test/fixtures/unplug-gear-1219.json, keyed by the page's path under content/equipment).
+test('the filter, substrate and CO2 pages say to unplug a filter before a hand cleans it or puts media in, in every language', () => {
+  const root = fileURLToPath(new URL('../../../content/equipment', import.meta.url))
+  const fixes = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-gear-1219.json', import.meta.url)), 'utf8')) as Record<string, { in: 'types' | 'mistakes' | 'faq'; gone?: string; now: string }[]>
+  for (const [page, edits] of Object.entries(fixes)) {
+    const p = JSON.parse(readFileSync(join(root, page), 'utf8')) as { types?: { desc?: string; pick?: string }[]; mistakes?: string[]; faq?: { q: string; a: string }[] }
+    const text = { types: (p.types ?? []).flatMap(t => [t.desc ?? '', t.pick ?? '']).join('\n'), mistakes: (p.mistakes ?? []).join('\n'), faq: (p.faq ?? []).map(q => q.a).join('\n') }
+    for (const e of edits) {
+      if (e.gone) expect(text[e.in], `${page}: ${e.gone}`).not.toContain(e.gone)
+      expect(text[e.in], `${page}: ${e.now}`).toContain(e.now)
+    }
+  }
+  expect(Object.keys(fixes)).toHaveLength(12)
+})
+
 // 19 Dec 2026 (the chief of staff, the Thai gate of 11:09): the unplug form in Thai, second draft. Four Thai texts had a hand wash
 // filter media, open a canister when the power comes back, wash its impeller or take carbon out before dosing, with nothing said
 // of its power (test/fixtures/unplug-th2-1219.json). Each th.json is bodyFixed, the nano tank's faqFixed too.

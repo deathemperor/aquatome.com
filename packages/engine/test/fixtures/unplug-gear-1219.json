@@ -1,0 +1,115 @@
+{
+  "loc.json": [
+    {
+      "in": "types",
+      "now": "Vệ sinh 1–2 tháng một lần. Rút phích lọc thùng trước khi vệ sinh lọc."
+    },
+    {
+      "in": "mistakes",
+      "now": "Thay lần lượt, mỗi lần một phần. Rút phích lọc loại chạy điện trước khi thay bông và sứ lọc."
+    },
+    {
+      "in": "faq",
+      "now": "Luôn rửa vật liệu trong nước bể vừa thay ra. Rút phích lọc treo hay lọc thùng trước khi vệ sinh lọc và rửa vật liệu."
+    }
+  ],
+  "phan-nen.json": [
+    {
+      "in": "faq",
+      "now": "thêm than hoạt tính nếu muốn trong hơn. Rút phích lọc loại chạy điện trước khi cho than hoạt tính vào lọc."
+    }
+  ],
+  "co2.json": [
+    {
+      "in": "types",
+      "now": "tắt cùng lúc với đèn. Chỗ nào phải đấu điện 220 V thì nhờ thợ điện làm. Rút phích trước khi thò tay vào nước."
+    }
+  ],
+  "th/loc.json": [
+    {
+      "in": "types",
+      "now": "ล้างทำความสะอาด 1–2 เดือนครั้ง ถอดปลั๊กกรองนอกก่อนล้างทำความสะอาด"
+    },
+    {
+      "in": "mistakes",
+      "now": "ควรทยอยเปลี่ยนทีละส่วน ถอดปลั๊กกรองแบบใช้ไฟฟ้าก่อนเปลี่ยนใยกรองและเซรามิกริง</p>",
+      "gone": "ควรทยอยเปลี่ยนทีละส่วน</p>"
+    },
+    {
+      "in": "faq",
+      "now": "ควรล้างวัสดุกรองในน้ำที่เพิ่งเปลี่ยนออกจากตู้เสมอ ถอดปลั๊กกรองแขวนหรือกรองนอกก่อนล้างกรองและวัสดุกรอง</p>",
+      "gone": "ควรล้างวัสดุกรองในน้ำที่เพิ่งเปลี่ยนออกจากตู้เสมอ</p>"
+    }
+  ],
+  "th/phan-nen.json": [
+    {
+      "in": "faq",
+      "now": "ให้เปลี่ยนน้ำหรือใส่ถ่านกัมมันต์เพิ่ม ถอดปลั๊กกรองแบบใช้ไฟฟ้าก่อนใส่ถ่านกัมมันต์ลงในกรอง</p>",
+      "gone": "ให้เปลี่ยนน้ำหรือใส่ถ่านกัมมันต์เพิ่ม</p>"
+    }
+  ],
+  "th/co2.json": [
+    {
+      "in": "types",
+      "now": "และปิดพร้อมกับไฟ ส่วนที่ต้องต่อไฟ 220 V ให้ช่างไฟฟ้าทำ ถอดปลั๊กก่อนเอามือลงน้ำ"
+    }
+  ],
+  "id/loc.json": [
+    {
+      "in": "types",
+      "now": "Bersihkan 1–2 bulan sekali. Cabut steker filter canister sebelum membersihkan filter itu."
+    },
+    {
+      "in": "mistakes",
+      "now": "Ganti bergantian, sebagian demi sebagian. Cabut steker filter bertenaga listrik sebelum mengganti kapas dan ring keramik.</p>",
+      "gone": "Ganti bergantian, sebagian demi sebagian.</p>"
+    },
+    {
+      "in": "faq",
+      "now": "Selalu cuci media di dalam air akuarium yang baru saja dibuang saat ganti air. Cabut steker filter gantung atau filter canister sebelum membersihkan filter itu dan mencuci media.</p>",
+      "gone": "Selalu cuci media di dalam air akuarium yang baru saja dibuang saat ganti air.</p>"
+    }
+  ],
+  "id/phan-nen.json": [
+    {
+      "in": "faq",
+      "now": "tambahkan karbon aktif kalau ingin air lebih jernih. Cabut steker filter bertenaga listrik sebelum memasukkan karbon aktif ke dalam filter itu.</p>",
+      "gone": "tambahkan karbon aktif kalau ingin air lebih jernih.</p>"
+    }
+  ],
+  "id/co2.json": [
+    {
+      "in": "types",
+      "now": "matikan bersamaan dengan lampu. Bagian yang harus disambung ke listrik 220 V serahkan kepada tukang listrik. Cabut steker sebelum memasukkan tangan ke air."
+    }
+  ],
+  "ms/loc.json": [
+    {
+      "in": "types",
+      "now": "Bersihkan sekali setiap 1–2 bulan. Cabut plag penapis kanister sebelum membersihkan penapis itu."
+    },
+    {
+      "in": "mistakes",
+      "now": "Tukar secara berperingkat, sebahagian setiap kali. Cabut plag penapis elektrik sebelum menukar kapas dan seramik penapis.</p>",
+      "gone": "Tukar secara berperingkat, sebahagian setiap kali.</p>"
+    },
+    {
+      "in": "faq",
+      "now": "Sentiasa bilas bahan penapis di dalam air tangki yang baru dikeluarkan semasa tukar air. Cabut plag penapis gantung atau penapis kanister sebelum membersihkan penapis itu dan membilas bahan penapis.</p>",
+      "gone": "Sentiasa bilas bahan penapis di dalam air tangki yang baru dikeluarkan semasa tukar air.</p>"
+    }
+  ],
+  "ms/phan-nen.json": [
+    {
+      "in": "faq",
+      "now": "tambah karbon aktif jika mahu air lebih jernih. Cabut plag penapis elektrik sebelum memasukkan karbon aktif ke dalam penapis itu.</p>",
+      "gone": "tambah karbon aktif jika mahu air lebih jernih.</p>"
+    }
+  ],
+  "ms/co2.json": [
+    {
+      "in": "types",
+      "now": "matikan serentak dengan lampu. Bahagian yang perlu disambung ke elektrik 220 V, serahkan kepada juruelektrik. Cabut plag sebelum memasukkan tangan ke dalam air."
+    }
+  ]
+}

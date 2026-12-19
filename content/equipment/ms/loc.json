@@ -64,7 +64,7 @@
       "name": "Penapis kanister (penapis luar)",
       "match": "thùng|ngoài|ngoại|canister|lớn|công suất",
       "desc": "<p>Bekas tertutup yang diletakkan di bawah kabinet, dengan paip sedut dan paip keluar disambung ke tangki. Memuatkan banyak bahan penapis, senyap dan tidak mengambil ruang di dalam tangki, jadi digemari untuk aquascape dan tangki 60 cm ke atas.</p>",
-      "pick": "Pilih kadar aliran yang tertera pada kotak kira-kira 4–6 kali isi padu tangki sejam (tangki 120 liter: penapis 500–700 L/j). Bersihkan sekali setiap 1–2 bulan.",
+      "pick": "Pilih kadar aliran yang tertera pada kotak kira-kira 4–6 kali isi padu tangki sejam (tangki 120 liter: penapis 500–700 L/j). Bersihkan sekali setiap 1–2 bulan. Cabut plag penapis kanister sebelum membersihkan penapis itu.",
       "buy": "lọc thùng bể cá",
       "photo": {
         "url": "https://media.aquatome.com/commons/ddd1a46ad1595bb5.webp",
@@ -122,7 +122,7 @@
   ],
   "mistakes": [
     "<p>Membilas bahan penapis dengan air paip yang mengandungi klorin: bakteria mati, tangki terpaksa melalui kitaran nitrogen semula dan ikan mati beramai-ramai.</p>",
-    "<p>Menukar semua kapas dan seramik penapis serentak. Tukar secara berperingkat, sebahagian setiap kali.</p>",
+    "<p>Menukar semua kapas dan seramik penapis serentak. Tukar secara berperingkat, sebahagian setiap kali. Cabut plag penapis elektrik sebelum menukar kapas dan seramik penapis.</p>",
     "<p>Memasukkan ikan sebaik sahaja penapis dipasang. Tangki baharu memerlukan 3–6 minggu untuk bakteria membiak.</p>",
     "<p>Mematikan penapis pada waktu malam supaya senyap: bakteria yang kekurangan oksigen akan mati selepas beberapa jam.</p>"
   ],
@@ -133,7 +133,7 @@
     },
     {
       "q": "Berapa kerap penapis perlu dibersihkan?",
-      "a": "<p>Apabila arus menjadi jelas lemah, biasanya setiap 2–4 minggu untuk penapis span dan penapis gantung, dan setiap 1–2 bulan untuk penapis kanister. Sentiasa bilas bahan penapis di dalam air tangki yang baru dikeluarkan semasa tukar air.</p>"
+      "a": "<p>Apabila arus menjadi jelas lemah, biasanya setiap 2–4 minggu untuk penapis span dan penapis gantung, dan setiap 1–2 bulan untuk penapis kanister. Sentiasa bilas bahan penapis di dalam air tangki yang baru dikeluarkan semasa tukar air. Cabut plag penapis gantung atau penapis kanister sebelum membersihkan penapis itu dan membilas bahan penapis.</p>"
     },
     {
       "q": "Adakah penapis perlu dihidupkan siang dan malam?",
