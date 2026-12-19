@@ -1453,6 +1453,16 @@ test("the 80-litre tank's trim doesn't speak of the week or the day it was filme
   expect([t.body, ...t.summary, ...t.faq.flatMap(f => [f.q, f.a])].join('\n')).not.toMatch(/(?:tuần|buổi) này/iu)
 })
 
+// 19 Dec 2026 (the chief of staff): the house form for a hand that takes a mains device out, opens it or washes it, "Rút phích
+// {thiết bị} trước khi {việc}.", in the step, as a sentence of its own, or closing a condition ("…thì rút phích cắm trước."). Five
+// guides that said nothing, or only "tắt", say it, and a sixth, whose motor stirs the water for the siphon once the sponge is
+// out, says to unplug before the sponge comes off and plug in after (test/fixtures/unplug-six-1219.json). Each is bodyFixed.
+test('six guides say to unplug the device before a hand takes it out, opens it or washes it', () => {
+  handFixesHold('unplug-six-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-six-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(6)
+})
+
 // The morning check of 20 Nov 2026 found four things the night's steps took from guides (the Endlers guide's condition and
 // another's hedge, which the cutter took; the rummynose guide's warning, which the topic check took; the egg scatterers'
 // frame step, which the reader-fit rewrite took). They came back as they stood, then in the Writing Lead's words of the
