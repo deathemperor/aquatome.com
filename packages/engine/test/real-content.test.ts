@@ -1469,6 +1469,17 @@ test('eight more Indonesian guides say to unplug a filter or a heater before a h
   expect(Object.keys(fixture)).toHaveLength(8)
 })
 
+// 19 Dec 2026 (the chief of staff, 20:37): the unplug form in Indonesian, sixth draft, Page Recovery's plain, borderline and
+// whole-read rows for pages that already carry a line. A later step on another occasion says it again: a step for when the power is
+// back, a maintenance item with its own time or condition, the right way told beside a mistake, a schedule or a frame where the
+// sources differ, an old lamp changed, the media arranged or a pad offered, and each summary item and answer that orders such a step
+// (test/fixtures/unplug-id6-1219.json). Each id.json is bodyFixed, and faqFixed where an answer is filled.
+test('six more Indonesian guides say to unplug a filter, pump or lamp at each later step that opens it, washes it or changes its media', () => {
+  handFixesHold('unplug-id6-1219.json', '', 'id')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-id6-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(6)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's sixth batch, Page Recovery's batch 10 (its Vietnamese rows) and every other step
 // of the kind in those five guides: a hand opens a hang-on's lid, stuffs floss into a canister, or takes a sponge out of a running
 // filter, each now with "Rút phích {thiết bị} trước khi {việc}."; and a tank drained to plant, with a heater, carries the
