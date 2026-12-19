@@ -1859,9 +1859,9 @@ test('four more Thai guides say to unplug a filter before its carbon or media go
 
 // 20 Dec 2026 (the chief of staff, Page Recovery's own-unplug places held to the four tests, the canister's layout list and the
 // ruling that an act on a plugged device during a power cut takes a line): Thai batch 11 of the unplug form. Seven Thai texts had a
-// hand wash a stopped canister, change a sponge, floss or spent chemical media, take media out or drain a filter during a power
-// cut, or lay a canister's media, at a place no line covered: a mistake that skips the act, an act on its own condition, a guide's
-// own unplug too far before, a layout list, a summary item and three answers.
+// hand move a spare filter from another tank, change a sponge, floss or spent chemical media, take media out or drain a filter
+// during a power cut, or lay a canister's media, at a place no line covered: a mistake that skips the act, an act on its own
+// condition or time, a guide's own unplug too far before, a layout list, two summary items and three answers.
 // The pH page's mistake item gets its act back, with our line closing it (test/fixtures/unplug-th11-1220.json).
 test('seven more Thai guides say to unplug a filter before its media come out, are washed, changed or laid, during a power cut too', () => {
   handFixesHold('unplug-th11-1220.json', '', 'th')
