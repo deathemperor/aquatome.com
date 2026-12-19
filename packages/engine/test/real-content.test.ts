@@ -2709,7 +2709,7 @@ test('recorded faults: questions mended by hand carry their mark, and the warnin
 // figure is the guide's own other one or our table's, or it came out. Each guide is kept (`bodyFixed`), so its other recorded
 // faults went with it. Each row: what is gone, and what the guide says now.
 const FIGURES: [id: string, gone: string[], kept: string][] = [
-  ['2hraquarist-blogs-algae-control-prevent-algae-growth', ['nên chiếu tối thiểu 5-6 giờ', '(mũi tên', 'trong ảnh', 'lúc chụp', 'Bể Iwagumi phía trên', 'Cây lấy nitơ và phốt phát', 'chỉ sạch tảo khi được chăm rất kỹ', 'phủ kín cây, chạy 200'], 'Bể mới muốn hạn chế kích tảo thì chỉ nên chiếu 5-6 giờ.'],
+  ['2hraquarist-blogs-algae-control-prevent-algae-growth', ['nên chiếu tối thiểu 5-6 giờ', '(mũi tên', 'trong ảnh', 'lúc chụp', 'Bể Iwagumi phía trên', 'Cây lấy nitơ và phốt phát', 'chỉ sạch tảo khi được chăm rất kỹ', 'phủ kín cây, chạy 200', 'trông gọn gàng, sạch sẽ'], 'Bể mới muốn hạn chế kích tảo thì chỉ nên chiếu 5-6 giờ.'],
   ['loachesonline-articles-fishes-of-the-genus-botia-in-the-indian-region-part-2', ['B. dario có 6 đôi râu', 'B. dario có mắt nhỏ hơn', 'nhưng có lẽ là cá trưởng thành', 'nằm gọn trong khoảng', 'lần trong chiều dài mõm ở'], 'Ông nói B. dario có 6 râu, còn C. geto có 8.'],
   ['loachesonline-articles-sewellia-lineolata-natural-habitat-and-how-they-get-to-our-aquariums', ['với các cỡ từ 4 đến 10', 'Cà Mau', 'Vẫn con cá đó, đặt cạnh một bao thuốc lá'], '110 loại cá khác, mỗi loại có từ 4 đến 10 cỡ.'],
   ['sprucepets-gourami-species-1381077', ['Kích thước trưởng thành: 40 cm', 'Nhiệt độ: 18 – 24 °C'], '<li>Kích thước trưởng thành: 30 cm</li>'],
