@@ -24,6 +24,8 @@ function otherPlacement(word: string): string | undefined {
 /** The words as Pagefind cuts them: at spaces, anything between that isn't a letter or a digit let go ("vi-rút": "virút"). */
 const wordsOf = (s: string) => s.split(/\s+/).map(w => w.replace(/[^\p{L}\p{M}\p{N}]/gu, '')).filter(Boolean)
 export const toned = (w: string) => TONE.test(w.normalize('NFD'))
+/** Every word typed has its tone: the exact-marks searches alone then say which pages stay and in what order (keepMarked). */
+export const allToned = (query: string) => wordsOf(query).every(toned)
 
 /**
  * What to ask the exact-marks search: the toned words as typed, then with each tone on the other vowel where it has one,
@@ -66,7 +68,7 @@ export function keepMarked<T extends { id: string }>(query: string, normal: T[],
   const place = new Map<string, number>()
   for (const r of exact.flat().sort((a, b) => b.score - a.score)) if (!place.has(r.id)) place.set(r.id, place.size)
   const marked = normal.filter(r => place.has(r.id)), kept = marked.length ? marked : normal
-  if (marked.length && wordsOf(query).every(toned)) return marked.sort((a, b) => place.get(a.id)! - place.get(b.id)!)
+  if (marked.length && allToned(query)) return marked.sort((a, b) => place.get(a.id)! - place.get(b.id)!)
   const at = new Map(written.map((r, i) => [r.id, i])), typed = kept.filter(r => at.has(r.id))
   if (typed.length < kept.length / 2) return kept
   return [...typed.sort((a, b) => at.get(a.id)! - at.get(b.id)!), ...kept.filter(r => !at.has(r.id))]

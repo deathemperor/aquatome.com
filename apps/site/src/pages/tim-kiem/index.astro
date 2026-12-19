@@ -24,8 +24,8 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
   </div>
   <script>
     import { ct } from '../../scripts/ct'
-    import { NAMED_WINDOW, namedFirst, pagesNamed, withinReach } from '../../scripts/search-rank'
-    import { keepMarked, markedQueries, writtenQuery } from '../../scripts/search-marks'
+    import { NAMED_WINDOW, namedFirst } from '../../scripts/search-rank'
+    import { findPages } from '../../scripts/search-find'
     import { covered } from '../../scripts/search-covered'
     import { uncutThai } from '../../scripts/thai-words'
 
@@ -60,31 +60,14 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     let known: Promise<string | undefined> | undefined
     const load = () => (pagefind ??= (known = files().catch(() => undefined), import(/* @vite-ignore */ src)).then(async (pf: Search) => { await pf.options({ excerptLength: 24, ranking, exactDiacritics: false }); return pf }))
     const replaced = async () => { try { return await files() !== await known } catch { return false } }
-    // The pages found, held to the marks typed (scripts/search-marks.ts). Whether marks count is set for the whole search,
-    // so it is asked again with them on, and one search waits for the last. A second Pagefind instance won't do: started
-    // beside the first, its engine can replace the first one's, which then ranks without our weights (4 of 170 tries).
+    // The pages found, held to the marks typed (scripts/search-find.ts). One search waits for the last: whether marks count
+    // is set for the whole index.
     let turn: Promise<unknown> = Promise.resolve()
     const find = (q: string, me: number): Promise<Hit[]> => {
       const found = turn.then(async () => {
         if (me !== run) return []
         const pf = await load()
-        if (me !== run) return []
-        const { results } = await pf.search(q, { filters: { not: { later: '1' } } }) // not a list's later pages (scripts/search-index.ts)
-        // Pagefind says nothing of a list of pages it couldn't load, and finds none: asked for every page, it has none then.
-        if (!results.length && !(await pf.search(null)).results.length) throw new Error('no pages in the index')
-        const marked: Hit[][] = []
-        let written: Hit[] = []
-        const asked = markedQueries(q), typed = writtenQuery(q)
-        if ((asked.length || typed) && me === run) {
-          await pf.options({ exactDiacritics: true })
-          try {
-            for (const m of asked) if (me === run) marked.push((await pf.search(m)).results)
-            if (typed && me === run) written = (await pf.search(typed)).results
-          }
-          finally { await pf.options({ exactDiacritics: false }) }
-        }
-        const kept = keepMarked(q, results, marked, written)
-        return kept.length && me === run ? withinReach(kept, await pagesNamed(pf, q)) : kept
+        return me === run ? findPages(pf, q, () => me === run) : []
       })
       turn = found.catch(() => {})
       return found
