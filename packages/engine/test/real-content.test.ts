@@ -1661,6 +1661,16 @@ test('four more Thai guides say to unplug a filter, a lamp or a heater before a 
   expect(Object.keys(fixture)).toHaveLength(4)
 })
 
+// 19 Dec 2026 (the chief of staff, the piles ruling of 14:41): the unplug form in Thai, eighth draft. Five Thai texts had a
+// one-line order to wash or service a filter, or to take media out of a running tank's filter, with nothing said of its power: the
+// guide's line stays whole and ours follows it. The gill-flukes guide empties its treated tank and now says to unplug the filter
+// before the water goes down (test/fixtures/unplug-th8-1219.json). Each th.json is bodyFixed, the mass-death guide's faqFixed too.
+test('six more Thai guides say to unplug a filter before a hand washes it, services it, takes its media out or the tank is emptied', () => {
+  handFixesHold('unplug-th8-1219.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th8-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(6)
+})
+
 // 19 Dec 2026 (the chief of staff, the Thai gate of 11:09): the unplug form in Thai, second draft. Four Thai texts had a hand wash
 // filter media, open a canister when the power comes back, wash its impeller or take carbon out before dosing, with nothing said
 // of its power (test/fixtures/unplug-th2-1219.json). Each th.json is bodyFixed, the nano tank's faqFixed too.
