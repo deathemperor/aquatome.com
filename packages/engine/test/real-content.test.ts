@@ -1417,6 +1417,26 @@ test('fifteen guides say to unplug a device before a hand takes it out, opens it
   expect(Object.keys(fixture)).toHaveLength(15)
 })
 
+// 19 Dec 2026 (the chief of staff): the unplug form's third batch, Page Recovery's batch 07 and every other step of the kind in
+// those six guides: a hand lines or rinses a filter's floss, takes chemical media out, lifts out a pump-driven bottle, changes a
+// UV lamp's bulb or a filter's cartridge, each now after "Rút phích {thiết bị} trước khi {việc}."
+// (test/fixtures/unplug-batch3-1219.json).
+test('six more guides say to unplug a filter, a pump or a UV lamp before a hand opens it, takes it out or changes its parts', () => {
+  handFixesHold('unplug-batch3-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch3-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(6)
+})
+
+// 19 Dec 2026 (the chief of staff): the unplug form's sixth batch, Page Recovery's batch 10 (its Vietnamese rows) and every other step
+// of the kind in those five guides: a hand opens a hang-on's lid, stuffs floss into a canister, or takes a sponge out of a running
+// filter, each now with "Rút phích {thiết bị} trước khi {việc}."; and a tank drained to plant, with a heater, carries the
+// bared-heater sentence (test/fixtures/unplug-batch6-1219.json).
+test('five more guides say to unplug a filter before a hand opens it or takes its sponge out, and one the heater before draining', () => {
+  handFixesHold('unplug-batch6-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch6-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(5)
+})
+
 // The Writing Lead's eight live sentences of 20 Nov 2026 on six video guides, each checked against the video's own words,
 // put in by hand as written: four that could cost fish (fish added the next day, the first water change, the bag left
 // to warm, the new shrimp colony) and four that said more than the video; and the nano tank's summary line, which made
@@ -1454,14 +1474,14 @@ test('four more guides say to unplug a device before a hand takes it out, opens 
   expect(Object.keys(fixture)).toHaveLength(4)
 })
 
-// 19 Dec 2026 (the chief of staff): the unplug form's sixth batch, Page Recovery's batch 10 (its Vietnamese rows) and every other step
-// of the kind in those five guides: a hand opens a hang-on's lid, stuffs floss into a canister, or takes a sponge out of a running
-// filter, each now with "Rút phích {thiết bị} trước khi {việc}."; and a tank drained to plant, with a heater, carries the
-// bared-heater sentence (test/fixtures/unplug-batch6-1219.json).
-test('five more guides say to unplug a filter before a hand opens it or takes its sponge out, and one the heater before draining', () => {
-  handFixesHold('unplug-batch6-1219.json', '')
-  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch6-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
-  expect(Object.keys(fixture)).toHaveLength(5)
+// 19 Dec 2026 (the chief of staff): the unplug form's fourth batch, Page Recovery's batch 08 and every other step of the kind in
+// those six guides: a hand cleans a skimmer's tray, takes a filter out to soak or move it, lifts out a bottle on a powerhead,
+// takes a cartridge from a running filter or a box of pumps out, each now with "Rút phích {thiết bị} trước khi {việc}."
+// (test/fixtures/unplug-batch4-1219.json).
+test('six more guides say to unplug a filter, a skimmer or a pump before a hand takes it out or opens it', () => {
+  handFixesHold('unplug-batch4-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch4-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(6)
 })
 
 // 19 Dec 2026 (the chief of staff): a guide can't take it that its reader saw the video. Six guides pointed at the tank on the
