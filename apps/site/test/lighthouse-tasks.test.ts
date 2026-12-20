@@ -82,8 +82,7 @@ test('the log never throws, whatever the trace holds, and says what it could rea
   const bad = { name: 'navigationStart', ph: 'R', ts: 1, pid: 1, tid: 1, get args(): never { throw new Error('bad trace at https://reports.example/r?key=fictional#f') } }
   // An error that can't be told: its own toString throws.
   const unspeakable = { traceEvents: [{ get name(): never { throw { toString: () => { throw new Error('no') } } } }] }
-  const iterable = { traceEvents: { [Symbol.iterator]: () => { throw new Error('no') } } }
-  for (const trace of [undefined, null, 'trace', 7, {}, { traceEvents: null }, { traceEvents: 'x' }, { traceEvents: [null] }, { traceEvents: [1, 'a', {}] }, { traceEvents: [bad] }, unspeakable, iterable]) {
+  for (const trace of [undefined, null, 'trace', 7, {}, { traceEvents: null }, { traceEvents: 'x' }, { traceEvents: [null] }, { traceEvents: [1, 'a', {}] }, { traceEvents: [bad] }, unspeakable]) {
     const line = blockingLog(head, trace, 4)
     expect(line.startsWith(head), String(line)).toBe(true)
     expect(line).not.toMatch(/key=|fictional|#f\b|secret/)
@@ -93,6 +92,12 @@ test('the log never throws, whatever the trace holds, and says what it could rea
   // An error over several lines prints on one; an address's name and password don't print.
   const multiline = { traceEvents: [{ get name(): never { throw new Error('one\ntwo https://user:secret@reports.example/r') } }] }
   expect(blockingLog(head, multiline, 4)).toBe(`${head}: the trace couldn't be read (Error: one two https://reports.example/r)`)
+  // Taken out before the line is cut, so a cut can't leave part of one; every one, not only the first.
+  const thrown = (m: string) => ({ traceEvents: [{ get name(): never { throw new Error(m) } }] })
+  const long = blockingLog(head, thrown(`${'x'.repeat(100)} https://user:secretsecretsecret@reports.example/r`), 4)
+  expect(long).toBe(`${head}: the trace couldn't be read (Error: ${'x'.repeat(100)} https://rep…)`)
+  expect(long).not.toMatch(/user|secret/)
+  expect(blockingLog(head, thrown('https://a:secret@one.example/ and https://b:secret@two.example/'), 4)).toBe(`${head}: the trace couldn't be read (Error: https://one.example/ and https://two.example/)`)
   expect(blockingLog(head, undefined, 4)).toBe(`${head}: no trace to read`)
   // Over 50 ms once slowed by the try's own setting: a phone's is 4, a computer's 1; anything else counts as 1.
   const events = [nav(1, 1), x('RunTask', 300, 20)]

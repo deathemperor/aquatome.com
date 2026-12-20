@@ -16,7 +16,7 @@ const cap = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` 
  * An address without its query or fragment (a report address's query is the zone's, as in lighthouse-headers.ts), or a
  * name and password before its host.
  */
-const address = (url: string) => cap(url.replace(/([?#]).*/s, '$1…').replace(/\/\/[^/@]*@/, '//'), 120)
+const address = (url: string) => cap(url.replace(/([?#]).*/s, '$1…').replace(/\/\/[^/@]*@/g, '//'), 120)
 
 /**
  * The tasks over `over` ms on the page's main thread (the one that logs the page's last navigation, as Lighthouse takes
@@ -57,7 +57,7 @@ export function blockingLog(head: string, trace: unknown, slowdown: unknown): st
     return `${head}, its tasks over ${over} ms as measured\n${tasks.map(t => `  ${t}`).join('\n') || '  (none in the trace)'}`
   } catch (e) {
     let why = 'no reason given'
-    try { why = address(cap(String(e).replace(/\s+/g, ' '), 200)) } catch { /* an error that can't be told: the line says so */ }
+    try { why = address(String(e).replace(/\s+/g, ' ')) } catch { /* an error that can't be told: the line says so */ }
     return `${head}: the trace couldn't be read (${why})`
   }
 }
