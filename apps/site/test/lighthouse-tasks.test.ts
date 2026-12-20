@@ -5,8 +5,8 @@ import { longTasks } from '../e2e/lighthouse-tasks'
 // in, and the saved reports keep no trace to tell which script ran in it. A try over the budget now prints its long tasks.
 const PAGE = 'https://aquatome.com/ca/'
 const at = (ms: number) => 1_000_000 + ms * 1000
-const nav = (pid: number, tid: number, url = PAGE, main = true) =>
-  ({ name: 'navigationStart', ph: 'R', ts: at(0), pid, tid, args: { data: { isLoadingMainFrame: main, documentLoaderURL: url } } })
+const nav = (pid: number, tid: number, url = PAGE, main = true, start = 0) =>
+  ({ name: 'navigationStart', ph: 'R', ts: at(start), pid, tid, args: { data: { isLoadingMainFrame: main, documentLoaderURL: url } } })
 const x = (name: string, start: number, dur: number, data?: Record<string, unknown>, pid = 1, tid = 1) =>
   ({ name, ph: 'X', ts: at(start), dur: dur * 1000, pid, tid, ...(data ? { args: { data } } : {}) })
 
@@ -42,4 +42,32 @@ test("only the page's own main thread counts: not a frame's, another process's, 
   expect(longTasks(events)).toEqual(['80 ms at 300 ms: no step of 1 ms or more'])
   // No navigation of the page in the trace: nothing to print.
   expect(longTasks(events.filter(e => e.name !== 'navigationStart'))).toEqual([])
+})
+
+test("the page's last navigation, as Lighthouse takes it: its process and thread, its time, nothing before it", () => {
+  const events = [
+    nav(1, 1, 'http://aquatome.com/ca/'),
+    x('RunTask', 50, 300),
+    nav(4, 1, PAGE, true, 1000),
+    x('RunTask', 900, 300, undefined, 4, 1),
+    x('ThreadControllerImpl::RunTask', 1100, 70, undefined, 4, 1),
+    { name: 'RunTask', ph: 'X', ts: at(1200), pid: 4, tid: 1 },
+    x('RunTask', 1300, 80, undefined, 4, 1),
+    { name: 'EvaluateScript', ph: 'X', ts: at(1301), pid: 4, tid: 1, args: { data: { url: PAGE } } },
+  ]
+  expect(longTasks(events)).toEqual(['70 ms at 100 ms: no step of 1 ms or more', '80 ms at 300 ms: no step of 1 ms or more'])
+  // No trace at all, as a run without one would give: nothing printed, nothing thrown.
+  expect(longTasks(undefined)).toEqual([])
+})
+
+test("at most ten tasks, the longest, in the order they ran, six steps each; an address's query isn't printed", () => {
+  const events = [
+    nav(1, 1),
+    ...Array.from({ length: 12 }, (_, i) => x('RunTask', 1000 * i, 51 + i)),
+    ...Array.from({ length: 8 }, (_, i) => x('FunctionCall', 11_000 + i, 2 + i, { url: `https://static.example/s.js?zone=${'z'.repeat(200)}`, lineNumber: i })),
+  ]
+  const printed = longTasks(events)
+  expect(printed.map(t => t.split(':')[0])).toEqual(['53 ms at 2000 ms', '54 ms at 3000 ms', '55 ms at 4000 ms', '56 ms at 5000 ms', '57 ms at 6000 ms', '58 ms at 7000 ms', '59 ms at 8000 ms', '60 ms at 9000 ms', '61 ms at 10000 ms', '62 ms at 11000 ms'])
+  expect(printed.at(-1)).toBe(`62 ms at 11000 ms: ${[7, 6, 5, 4, 3, 2].map(i => `FunctionCall https://static.example/s.js?…:${i} ${i + 2} ms`).join(', ')}`)
+  expect(printed.join('\n')).not.toContain('zone=')
 })

@@ -10,22 +10,27 @@ type Event = { name: string; ph: string; ts: number; dur?: number; pid: number; 
 const ms = (us: number) => Math.round(us / 1000)
 /** A top-level task on a thread, by the name the trace gives it in this Chrome and in older ones. */
 const TASK = new Set(['RunTask', 'ThreadControllerImpl::RunTask'])
+/** An address without its query (a report address's is the zone's, as in lighthouse-headers.ts), and not too long. */
+const address = (url: string) => { const u = url.replace(/\?.*/s, '?…'); return u.length > 120 ? `${u.slice(0, 119)}…` : u }
 
 /**
- * Each task over `over` ms on the page's main thread (the one that logs its navigation), from Lighthouse's trace
- * (`artifacts.Trace.traceEvents`): when it started after the navigation, how long it ran, and the longest steps inside
- * it, a script's address and line where the trace has them. Times are as measured, not as Lighthouse simulates a phone.
+ * The tasks over `over` ms on the page's main thread (the one that logs the page's last navigation, as Lighthouse takes
+ * it), from Lighthouse's trace (`artifacts.Trace.traceEvents`), the ten longest at most, in the order they ran: when each
+ * started after the navigation, how long it ran, and its longest steps, a script's address and line (as the trace gives
+ * it) where it has them. Times are as measured: Lighthouse slows a phone's processor four times over in its blocking
+ * time, so the spec asks for the tasks over 50 ms once slowed.
  */
-export function longTasks(events: readonly Event[], over = 50): string[] {
-  const nav = events.find(e => e.name === 'navigationStart' && e.args?.data?.isLoadingMainFrame === true && /^https?:/.test(String(e.args.data.documentLoaderURL ?? '')))
+export function longTasks(events: readonly Event[] = [], over = 50): string[] {
+  const nav = events.findLast(e => e.name === 'navigationStart' && e.args?.data?.isLoadingMainFrame === true && /^https?:/.test(String(e.args.data.documentLoaderURL ?? '')))
   if (!nav) return []
-  const thread = events.filter(e => e.pid === nav.pid && e.tid === nav.tid && e.ph === 'X' && e.ts >= nav.ts)
-  return thread.filter(e => TASK.has(e.name) && (e.dur ?? 0) > over * 1000).map(task => {
+  const thread = events.filter(e => e.pid === nav.pid && e.tid === nav.tid && e.ph === 'X' && e.ts >= nav.ts && (e.dur ?? 0) > 0)
+  const tasks = thread.filter(e => TASK.has(e.name) && e.dur! > over * 1000).sort((a, b) => b.dur! - a.dur!).slice(0, 10).sort((a, b) => a.ts - b.ts)
+  return tasks.map(task => {
     const end = task.ts + task.dur!
-    const steps = thread.filter(e => e !== task && !TASK.has(e.name) && e.ts >= task.ts && e.ts + (e.dur ?? 0) <= end && (e.dur ?? 0) >= 1000)
+    const steps = thread.filter(e => !TASK.has(e.name) && e.ts >= task.ts && e.ts + e.dur! <= end && e.dur! >= 1000)
       .sort((a, b) => b.dur! - a.dur!).slice(0, 6).map(e => {
         const { url, lineNumber, functionName, type } = e.args?.data ?? {}
-        const where = typeof url === 'string' && url ? ` ${url}${typeof lineNumber === 'number' ? `:${lineNumber}` : ''}` : ''
+        const where = typeof url === 'string' && url ? ` ${address(url)}${typeof lineNumber === 'number' ? `:${lineNumber}` : ''}` : ''
         return `${e.name}${where}${typeof functionName === 'string' && functionName ? ` ${functionName}` : ''}${typeof type === 'string' ? ` (${type})` : ''} ${ms(e.dur!)} ms`
       })
     return `${ms(task.dur!)} ms at ${ms(task.ts - nav.ts)} ms: ${steps.join(', ') || 'no step of 1 ms or more'}`
