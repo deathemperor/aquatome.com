@@ -155,12 +155,12 @@ const jsonld = [webApplicationLd(new URL(Astro.url.pathname, Astro.site), lang, 
   })
   // A photo the network can't fetch leaves the drawn fish under it.
   list.addEventListener('error', e => { if (e.target instanceof HTMLImageElement) e.target.remove() }, true)
-  form.addEventListener('submit', e => { e.preventDefault(); add() })
-  function add() {
-    const q = input.value.trim()
+  form.addEventListener('submit', e => { e.preventDefault(); add(input.value.trim()) })
+  function add(q: string) {
     input.focus()
     if (!q) return say(ct('Gõ tên loài cá muốn thêm.'))
-    if (!ready) return void load().then(ok => { if (ok) add() })
+    // The name as entered: one typed after it, while the file is on its way, must not take its place.
+    if (!ready) return void load().then(ok => { if (ok) add(q) })
     const hit = exactMatch(q, items)
     if (hit) return pick(hit)
     suggest()
