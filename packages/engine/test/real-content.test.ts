@@ -2978,7 +2978,9 @@ test.each([
 // guide, a socket whose cord is joined by hand at connector blocks, offered as the socket to use where the guide's materials
 // name a ready-made pendant cord set; and a floodlight with a bare cable end, on each shown guide that held it: the floodlight
 // guide and the blackwater tank (the test is what the picture shows, not the guide). No guide's head moves: a stock photo of a
-// part is never a guide's head (lib/mentions.ts guideImages).
+// part is never a guide's head (lib/mentions.ts guideImages). On the baby-turtle pond guide, a hair-grass bed on round granules
+// whose on-screen caption calls it the gravel bed, where the page says to use only fine sand and gravel too big to swallow,
+// since a turtle eats the middle sizes and can die of them: a don't-do of that page, so barred for that guide only.
 test.each([
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1600-hd.webp', t: 1600, emptied: 'Van một chiều và cách đi dây khí' },
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1260-hd.webp', t: 1260, emptied: 'Trải nền hạt thủy tinh' },
@@ -2989,6 +2991,7 @@ test.each([
   { id: 'youtube--kWRT3X_uPE', url: 'https://commons.wikimedia.org/wiki/File:20250228_LeereLampenfassung_DSC02672_fromRaw_PtrQs.jpg', t: undefined, emptied: 'Lắp đui đèn vào chao' },
   { id: 'youtube-LU_y6OK2qK0', url: 'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG', t: undefined, emptied: 'Vì sao đèn pha LED dùng được cho bể thủy sinh', guides: ['youtube-LU_y6OK2qK0', 'youtube-arwgrqnRe-o'] },
   { id: 'youtube-arwgrqnRe-o', url: 'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG', t: undefined, emptied: 'Chọn đèn cho bể nước đen', guides: ['youtube-LU_y6OK2qK0', 'youtube-arwgrqnRe-o'] },
+  { id: 'youtube-A-FCn_K1X5g', url: 'https://commons.wikimedia.org/wiki/File:Eleocharis_parvula-3-veda_aquarium-bengaluru-India.jpg', t: undefined, emptied: 'Trồng cây ao và bổ sung phân' },
 ])('$id shows no $url', async ({ id, url, t, emptied, guides }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const entity = await readFile(join(root, 'content/guides', id, 'entity.json'), 'utf8')
