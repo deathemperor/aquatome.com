@@ -96,8 +96,11 @@ function paintTimeline() {
     h.setAttribute('aria-valuenow', String(min))
     h.setAttribute('aria-valuetext', name.replace('{t}', toTime(min)))
     h.querySelector('.tip')!.textContent = toTime(min)
+    h.hidden = false
   }
-  $('tl-now').style.left = `${(nowMin() / 1440) * 100}%`
+  const now = $('tl-now')
+  now.style.left = `${(nowMin() / 1440) * 100}%`
+  now.hidden = false
 }
 
 /** The tank at a minute of the day (default: the light at its brightest), and the caption saying what it is now. */

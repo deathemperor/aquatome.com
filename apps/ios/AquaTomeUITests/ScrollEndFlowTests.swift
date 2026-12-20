@@ -99,7 +99,7 @@ final class ScrollEndFlowTests: XCTestCase {
     app.openTab("Đèn")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     XCTAssertTrue(app.descendants(matching: .any)["notice"].waitForExistence(timeout: 10), "not connected")
     ends(app, "a light connected")

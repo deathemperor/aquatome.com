@@ -110,6 +110,12 @@ struct NativePage: View {
     /// A term's kinds' heading, with how many (TermKindsHead), and the kinds as cards and rows of words (TermKinds).
     case kindsHead(PageDoc.Term.Kinds)
     case kinds(PageDoc.Term.Kinds)
+    /// The small heading over a card of a term's lower page (TermCardHead), and the cards: the terms to see next, the pages
+    /// that use it, its sources.
+    case cardHead(String, id: String)
+    case related([PageDoc.Term.Related])
+    case used(PageDoc.Term.Used)
+    case refs(PageDoc.Term.Refs)
   }
 
   /// A text's place on the page, which sets the space above it: a heading sits close to what it heads and far from what
@@ -226,6 +232,8 @@ struct NativePage: View {
     case .text(_, _, .heading), .gallery, .fold, .kindsHead: 40
     case .text(_, _, .subheading), .facts, .more: 24
     case .termPhotos, .jumps, .kinds: 16
+    case .cardHead: 28
+    case .related, .used, .refs: 10
     case .cards(.some, _, _): 20
     default: 12
     }
@@ -347,6 +355,15 @@ struct NativePage: View {
         .id(kinds.id)
     case let .kinds(kinds):
       TermKinds(kinds)
+    case let .cardHead(title, id):
+      TermCardHead(title: title, id: id, focus: $focus)
+        .id(id)
+    case let .related(items):
+      TermRelated(items: items)
+    case let .used(used):
+      TermUsed(used: used)
+    case let .refs(refs):
+      TermRefs(refs: refs)
     }
   }
 

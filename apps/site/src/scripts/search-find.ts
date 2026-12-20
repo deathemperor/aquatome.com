@@ -34,6 +34,8 @@ export function onlyMarked<H extends Found>(exact: H[][], left: Set<string>): H[
  * 2.3 s), its two searches 5,000 pages each.
  */
 export async function findPages<H extends Found>(pf: Engine<H>, q: string, current: () => boolean): Promise<H[]> {
+  // Composed: Pagefind ranks a word typed decomposed (its tone its own character, as some keyboards type it) otherwise.
+  q = q.normalize('NFC')
   const asked = markedQueries(q), typed = writtenQuery(q)
   let marked: H[][] | undefined
   if (asked.length && allToned(q)) {
