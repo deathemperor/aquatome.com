@@ -116,6 +116,25 @@ test('tank-mates: the species\' file coming late keeps the fish in the address, 
   expect(errors).toEqual([])
 })
 
+// A name entered before the species' file came waited for it, then read the box: a second name typed in the meantime
+// was read twice and the first was lost (the incompatible-pair check above lost its discus on the live site twice on
+// 20 December, the file late on a busy runner).
+test('tank-mates: two names entered before the species\' file comes are both added, in the order entered', async ({ page, errors }) => {
+  let release!: () => void
+  const held = new Promise<void>(r => { release = r })
+  await page.route('**/data/*/tank-mates.json', async route => { await held; await route.continue() })
+  await page.goto(TM)
+  for (const name of ['Symphysodon aequifasciatus', 'Cá neon xanh']) {
+    await page.locator('#tm-input').fill(name)
+    await page.locator('#tm-input').press('Enter')
+  }
+  release()
+  await expect(page.locator('#tm-chosen li')).toHaveCount(2)
+  await expect(page.locator('#tm-chosen li').nth(0)).not.toContainText('Cá neon xanh')
+  await expect(page.locator('#tm-chosen li').nth(1)).toContainText('Cá neon xanh')
+  expect(errors).toEqual([])
+})
+
 test('tank-mates: links to the old place on the tools page open the checker with the same species', async ({ page }) => {
   await page.goto('/cong-cu/?ca=ca-neon-vua:10,ca-dia#nuoi-chung')
   await expect(page).toHaveURL(/\/cong-cu\/nuoi-chung\/\?ca=ca-neon-vua:10,ca-dia:\d+$/)
