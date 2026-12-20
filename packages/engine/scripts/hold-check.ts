@@ -19,7 +19,7 @@ const git = (...a: string[]) => execFileSync('git', a, { cwd: root, encoding: 'u
 const base = process.argv[2]
 if (!base) { console.error('usage: hold-check.ts <the commit the pull request merges into>'); process.exit(2) }
 const FILE = /^content\/guides\/([^/]+)\/([a-z]+)\.json$/
-const files = git('diff', '--name-only', '--no-renames', base, 'HEAD', '--', 'content/guides').split('\n')
+const files = git('diff', '-z', '--name-only', '--no-renames', base, 'HEAD', '--', 'content/guides').split('\0')
   .filter(f => FILE.test(f) && (LANGS as readonly string[]).includes(FILE.exec(f)![2]!))
 const at = (f: string) => { try { return JSON.parse(git('show', `${base}:${f}`)) as { held?: unknown } } catch { return undefined } }
 const found = files.flatMap(f => {

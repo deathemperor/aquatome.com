@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
+import { slow } from '@aq/schema/test-time'
 import { loadPages } from '../src/pages'
 import { handRelease, NEW_GUIDES_READ_FIRST, SAFETY_EDGE, SAFETY_READ, safetyHash } from '../src/safety-read'
 
@@ -56,9 +57,13 @@ test('the check fails a hold taken off by hand until the text\'s safety read com
     const page = (await loadPages(join(dir, 'content'), ['vi'], { publication: true })).find(p => p.kind === 'guides' && p.id === ID)!
     const entry = (o: object) => writeFile(join(dir, SAFETY_READ), JSON.stringify({ [FILE]: { hash: safetyHash(page), edge: SAFETY_EDGE, at: '2026-12-20', ...o } }))
     await entry({ hash: '0000000000000000' }); git('add', '-A'); git('commit', '-q', '-m', 'a read of another text')
-    expect(check(base).status).toBe(1)
+    const other = check(base)
+    expect(other.status).toBe(1)
+    expect(other.stdout).toContain(`UNREAD ${FILE}`)
     await entry({ edge: '2026-12-18:000000000000' }); git('commit', '-q', '-am', 'a read against an older edge')
-    expect(check(base).status).toBe(1)
+    const older = check(base)
+    expect(older.status).toBe(1)
+    expect(older.stdout).toContain(`UNREAD ${FILE}`)
 
     // With the read of this very text, it passes.
     await entry({}); git('commit', '-q', '-am', 'the read')
@@ -79,4 +84,4 @@ test('the check fails a hold taken off by hand until the text\'s safety read com
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
-}, 60_000)
+}, slow(60_000))
