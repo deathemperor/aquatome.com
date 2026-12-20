@@ -94,9 +94,8 @@ test('the log never throws, whatever the trace holds, and says what it could rea
   expect(blockingLog(head, multiline, 4)).toBe(`${head}: the trace couldn't be read (Error: one two https://reports.example/r)`)
   // Taken out before the line is cut, so a cut can't leave part of one; every one, not only the first.
   const thrown = (m: string) => ({ traceEvents: [{ get name(): never { throw new Error(m) } }] })
-  const long = blockingLog(head, thrown(`${'x'.repeat(100)} https://user:secretsecretsecret@reports.example/r`), 4)
-  expect(long).toBe(`${head}: the trace couldn't be read (Error: ${'x'.repeat(100)} https://rep…)`)
-  expect(long).not.toMatch(/user|secret/)
+  const long = blockingLog(head, thrown(`${'x'.repeat(60)} https://${'u'.repeat(250)}:p?w#d@reports.example/r`), 4)
+  expect(long).toBe(`${head}: the trace couldn't be read (Error: ${'x'.repeat(60)} https://reports.example/r)`)
   expect(blockingLog(head, thrown('https://a:secret@one.example/ and https://b:secret@two.example/'), 4)).toBe(`${head}: the trace couldn't be read (Error: https://one.example/ and https://two.example/)`)
   expect(blockingLog(head, undefined, 4)).toBe(`${head}: no trace to read`)
   // Over 50 ms once slowed by the try's own setting: a phone's is 4, a computer's 1; anything else counts as 1.

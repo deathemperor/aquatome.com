@@ -16,7 +16,7 @@ const cap = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` 
  * An address without its query or fragment (a report address's query is the zone's, as in lighthouse-headers.ts), or a
  * name and password before its host.
  */
-const address = (url: string) => cap(url.replace(/([?#]).*/s, '$1…').replace(/\/\/[^/@]*@/g, '//'), 120)
+const address = (url: string) => cap(url.replace(/\/\/[^/@]*@/g, '//').replace(/([?#]).*/s, '$1…'), 120)
 
 /**
  * The tasks over `over` ms on the page's main thread (the one that logs the page's last navigation, as Lighthouse takes
