@@ -68,7 +68,7 @@ for (const path of pages) {
       const excused = onlyMonitorBreaks(result!.artifacts.InspectorIssues, policy) ? ['inspector-issues'] : []
       // A report address's query is the zone's: a policy not the monitor's is logged by its directives' names only.
       const reportOnly = documentHeaders(log, page)['content-security-policy-report-only']
-      if (reportOnly) console.log(`${form} ${path}: a report-only policy, ${policy ? `Cloudflare's script monitor's, the only one on the load (${policy})` : `not the script monitor's alone as documented (${policyNames(reportOnly)})`}${excused.length ? '; the issues logged are its breaks, not counted' : ''}`)
+      if (reportOnly) console.log(`${form} ${path}: a report-only policy, ${policy ? `Cloudflare's script monitor's, alone or beside the site's own, the only ones on the load (${policy})` : `not the script monitor's alone as documented (${policyNames(reportOnly)})`}${excused.length ? '; the issues logged are its breaks, not counted' : ''}`)
       const lighthouseScore = (k: string) => Math.round((lhr.categories[k]?.score ?? 0) * 100)
       const score = (k: string) => (k === 'best-practices' && excused.length ? (scoreWith(lhr, k, excused) ?? 0) : lighthouseScore(k))
       const value = (k: string) => lhr.audits[k]?.numericValue ?? NaN
