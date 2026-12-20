@@ -2951,31 +2951,34 @@ test.each([
   if (id === 'youtube-9zhkRJllCNg' || id === 'youtube-oc5mid3nQLY') for (const f of (JSON.parse(entity) as { video: { figures: { heading: string }[] } }).video.figures) expect(t.body).toContain(`<h3>${f.heading}</h3>`)
 })
 
-// The chief of staff, 20 Dec 2026: on a guide whose wiring step was cut, a picture stays only if it can be told not to show the
-// cut set-up or its result. On the coffee-table tank: cords and a box at the stand's foot, where its part warns against an
-// extension socket; a cord at the closed stand's rear that can't be told from the one cord the socket inside left out; and a
-// glow whose source can't be seen. On the float-switch guide, a cut-open float of another kind than its part explains. The
-// tank lit from below at 1870 s stays until the chief of staff rules: it is the guide's and its series' head picked by hand
-// (guide-frames.json, the owner's report of 16 Nov), and the guide still teaches a lit stand. All are off, and each frame's seconds around it are barred, so a guide written again doesn't cut it anew.
+// The chief of staff, 20 Dec 2026: on a guide whose wiring step was cut, a picture stays only if it can be told not to show what
+// the cut act left in view (an opened or re-wired fitting, a cord or socket arrangement, a hole made for a cord), or if it
+// shows another thing than its part explains. On the coffee-table tank: cords and a box at the stand's foot, where its part
+// warns against an extension socket; a cord at the closed stand's rear, an arrangement the page now tells the reader not to
+// make; and, under the filter's part, a frame with no filter media in it. On the float-switch guide: a cut-open float of
+// another kind than its part explains, and a sump with no float in it under the part on fitting the float. Each is off its
+// guide and on the list the picture step reads, a frame with the seconds within 10 of it, so a guide written again doesn't
+// bring it back. The tank lit from below at 1870 s stays: no cord, switch, socket, fitting, hole or the stand's rear is in
+// it, the page still says a light shines up from the stand, and it is the guide's and its series' head (guide-frames.json).
 test.each([
-  { id: 'youtube-SAO9fY_5ATA', off: { 1600: 'Van một chiều và cách đi dây khí', 1260: 'Trải nền hạt thủy tinh', 1340: 'Lọc sủi tầng sôi cho bể bàn trà', 1280: '' }, photos: [] as { url: string; heading: string }[] },
-  { id: 'youtube-VdIT8peLndI', off: {}, photos: [{ url: 'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg', heading: 'Phao, relay và adapter làm gì' }] },
-])('$id shows no picture that can\'t be told from its cut set-up', async ({ id, off, photos }) => {
+  { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1600-hd.webp', t: 1600, emptied: 'Van một chiều và cách đi dây khí' },
+  { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1260-hd.webp', t: 1260, emptied: 'Trải nền hạt thủy tinh' },
+  { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1280-hd.webp', t: 1280, emptied: '' },
+  { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1340-hd.webp', t: 1340, emptied: 'Lọc sủi tầng sôi cho bể bàn trà' },
+  { id: 'youtube-VdIT8peLndI', url: 'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg', t: undefined, emptied: 'Phao, relay và adapter làm gì' },
+  { id: 'youtube-VdIT8peLndI', url: 'https://commons.wikimedia.org/wiki/File:Reef_Aquarium_New_Sump.jpg', t: undefined, emptied: 'Lắp phao lên bể và giữ an toàn' },
+])('$id shows no $url', async ({ id, url, t, emptied }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const entity = await readFile(join(root, 'content/guides', id, 'entity.json'), 'utf8')
   const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[]; seconds?: number[] }>
-  const frames = Object.entries(off).map(([s, heading]) => [`https://media.aquatome.com/video/${id.slice(8)}/at${s}-hd.webp`, heading, Number(s)] as const)
-  for (const [x, , s] of frames) {
-    expect(entity).not.toContain(x)
-    expect(list[x]?.guides).toEqual([id])
-    for (const t of [s - 10, s, s + 10]) expect(list[x]?.seconds).toContain(t)
-  }
-  for (const { url } of photos) { expect(entity).not.toContain(url); expect(list[url]?.guides).toEqual([id]) }
-  // A section that had only that picture keeps no figure under its heading, and the guide keeps a list, so the picture step
-  // passes it by.
+  expect(entity).not.toContain(url)
+  expect(list[url]?.guides).toEqual([id])
+  if (t !== undefined) for (const s of [t - 10, t, t + 10]) expect(list[url]?.seconds).toContain(s)
+  // The guide keeps its list of figures, even an empty one, so the picture step passes it by; a part whose only picture went
+  // keeps no figure under its heading.
   const figures = (JSON.parse(entity) as GuideEntity).video?.figures
-  expect(figures?.length).toBeGreaterThan(0)
-  for (const heading of [...frames.map(f => f[1]), ...photos.map(p => p.heading)].filter(Boolean)) expect(figures?.map(f => f.heading)).not.toContain(heading)
+  expect(Array.isArray(figures)).toBe(true)
+  if (emptied) expect(figures?.map(f => f.heading)).not.toContain(emptied)
 })
 
 // Then a reader went through the build guides whole, not by words (its first 144 texts). A pump water got into was opened, dried
