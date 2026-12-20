@@ -13,11 +13,18 @@
   "youtube-lnOoJm-b5vs": [
     {
       "in": "summary",
-      "now": "Rút phích lọc cũ loại chạy điện trước khi xử lý lọc. Tắt hết thiết bị trước, xả nước ngay, rồi lần lượt xử lý lọc"
+      "gone": "Tắt hết thiết bị trước, xả nước ngay, rồi lần lượt xử lý lọc, gỡ đá, bắt cá và xúc nền sau cùng.",
+      "now": "Tắt hết thiết bị trước, xả nước ngay. Rồi rút phích lọc cũ loại chạy điện trước khi xử lý lọc. Lần lượt xử lý lọc, gỡ đá, bắt cá và xúc nền sau cùng."
     },
     {
       "in": "faq",
-      "now": "Rút phích lọc cũ loại chạy điện trước khi xử lý lọc. Tắt hết thiết bị trước, sau đó xả nước ngay vì việc này lâu nhất. Tiếp theo là xử lý lọc"
+      "gone": "Tắt hết thiết bị trước, sau đó xả nước ngay vì việc này lâu nhất. Tiếp theo là xử lý lọc, gỡ đá, bắt cá khi nước đã cạn, và xúc nền sau cùng.",
+      "now": "Tắt hết thiết bị trước, sau đó xả nước ngay vì việc này lâu nhất. Tiếp theo, rút phích lọc cũ loại chạy điện trước khi xử lý lọc. Xử lý lọc, gỡ đá, bắt cá khi nước đã cạn, và xúc nền sau cùng."
+    },
+    {
+      "in": "body",
+      "gone": "<p>Mút lọc thô (ngăn lọc trước) và toàn bộ",
+      "now": "<p>Rút phích lọc cũ loại chạy điện trước khi lấy mút lọc thô và vật liệu lọc sinh học mang sang lọc của bể mới. Mút lọc thô (ngăn lọc trước) và toàn bộ"
     }
   ],
   "youtube-qjVZkXOHBto": [
