@@ -93,8 +93,8 @@ for (const path of pages) {
       expect.soft(got.cls, `cumulative layout shift on a ${form}`).toBeLessThanOrEqual(budget.cls)
       expect.soft(got.js, `the site's own scripts, KB`).toBeLessThanOrEqual(budget.js)
       expect.soft(got.dom, 'page elements').toBeLessThanOrEqual(budget.dom)
-      // A load over its blocking-time budget prints what ran in its long tasks (lighthouse-tasks.ts), never throwing. The
-      // check is unchanged.
+      // A load over its blocking-time budget prints what ran in its long tasks (lighthouse-tasks.ts), and no trace, or one
+      // it can't read, throws. The check is unchanged.
       if (got.tbt > budget.tbt) console.log(blockingLog(`${form} ${path}: blocking time ${got.tbt} ms`, result!.artifacts.Trace, lhr.configSettings?.throttling?.cpuSlowdownMultiplier))
       // A load that missed a budget prints its document's own headers, to tell what the edge added to that response
       // (lighthouse-headers.ts). The check is unchanged.
