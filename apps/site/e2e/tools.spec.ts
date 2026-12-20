@@ -146,11 +146,14 @@ test('tank-mates: a seventh species is refused whichever way it comes, and the p
   const low = (s?: string) => (s ?? '').toLowerCase()
   const seven = all.filter(i => /^[A-Z][a-z]+ [a-z]+$/.test(i.scientificName ?? '') && all.filter(j => low(j.scientificName) === low(i.scientificName) || low(j.name) === low(i.scientificName)).length === 1).slice(0, 7)
   expect(seven).toHaveLength(7)
+  // Soft, so each way that lets a seventh past shows on its own.
   const full = async (how: string) => {
-    await expect(page.locator('#tm-chosen li'), how).toHaveCount(6)
-    await expect(page.locator('#tm-input'), how).toBeDisabled()
-    await expect(page.locator('#tm-input'), how).toHaveValue('')
-    await expect(page.locator('#tm-input'), how).toHaveAttribute('placeholder', 'Đã đủ 6 loài: bỏ bớt một loài để thêm.')
+    await expect.soft(page.locator('#tm-chosen li'), how).toHaveCount(6)
+    await expect.soft(page.locator('#tm-input'), how).toBeDisabled()
+    await expect.soft(page.locator('#tm-input'), how).toHaveValue('')
+    await expect.soft(page.locator('#tm-input'), how).toHaveAttribute('placeholder', 'Đã đủ 6 loài: bỏ bớt một loài để thêm.')
+    await expect.soft(page.locator('#tm-list'), how).toBeHidden()
+    await expect.soft(page.locator('#tm-msg'), how).toHaveText('')
   }
   const address = (n: number) => `${TM}?ca=${seven.slice(0, n).map(i => i.slug).join(',')}`
   // By the address; and with six, a seventh can't be typed once the file is in (the box is shut).
@@ -159,7 +162,8 @@ test('tank-mates: a seventh species is refused whichever way it comes, and the p
   await page.goto(address(6))
   await full('six by the address, the file in')
   // Entered while the file is on its way.
-  for (const [how, start, typed] of [['seven entered in the wait', TM, seven], ['six by the address and a seventh entered in the wait', address(6), seven.slice(6)]] as const) {
+  // Five by the address and two in the wait: the sixth goes in, only the seventh is refused.
+  for (const [how, start, typed] of [['seven entered in the wait', TM, seven], ['five by the address and two entered in the wait', address(5), seven.slice(5)], ['six by the address and a seventh entered in the wait', address(6), seven.slice(6)]] as const) {
     let release!: () => void
     const held = new Promise<void>(r => { release = r })
     await page.route('**/data/*/tank-mates.json', async route => { await held; await route.continue() })
