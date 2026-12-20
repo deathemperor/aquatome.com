@@ -144,19 +144,6 @@
         ]
       },
       {
-        "heading": "Trải nền hạt thủy tinh",
-        "moments": [
-          {
-            "t": 1260,
-            "url": "https://media.aquatome.com/video/SAO9fY_5ATA/at1260-hd.webp",
-            "width": 1200,
-            "height": 675,
-            "caption": "Đang đổ hạt thủy tinh vào bể.",
-            "sharpness": 80.6
-          }
-        ]
-      },
-      {
         "heading": "Làm lọc sủi khí với K1 Kaldnes",
         "moments": [
           {
@@ -173,15 +160,6 @@
         "heading": "Thả cá, sưởi và nhiệt độ",
         "moments": [
           {
-            "t": 1870,
-            "url": "https://media.aquatome.com/video/SAO9fY_5ATA/at1870-hd.webp",
-            "width": 1200,
-            "height": 675,
-            "caption": "Toàn cảnh bể nhỏ có khoang lọc chứa vật liệu lọc, nền cát xanh.",
-            "sharpness": 345.9,
-            "person": false
-          },
-          {
             "t": 1900,
             "url": "https://media.aquatome.com/video/SAO9fY_5ATA/at1900-hd.webp",
             "width": 1200,
@@ -193,17 +171,7 @@
       },
       {
         "heading": "Đổ nước, trang trí và thả cá",
-        "moments": [
-          {
-            "t": 1280,
-            "url": "https://media.aquatome.com/video/SAO9fY_5ATA/at1280-hd.webp",
-            "width": 1200,
-            "height": 675,
-            "caption": "Lớp hạt thủy tinh xanh đã phủ kín đáy bể mica.",
-            "sharpness": 335.9,
-            "person": false
-          }
-        ],
+        "moments": [],
         "photo": {
           "url": "https://media.aquatome.com/video/SAO9fY_5ATA/p9-hfQ2Fycm90LmpwZw.webp",
           "thumb": "https://media.aquatome.com/video/SAO9fY_5ATA/p9-hfQ2Fycm90LmpwZw-480.webp",
@@ -214,20 +182,6 @@
           "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fantail_Goldfish_Carrot.jpg",
           "caption": "Một con cá vàng bơi trong bể nhà, không cần sưởi, sống ổn ở nhiệt độ phòng."
         }
-      },
-      {
-        "heading": "Lọc sủi tầng sôi cho bể bàn trà",
-        "moments": [
-          {
-            "t": 1340,
-            "url": "https://media.aquatome.com/video/SAO9fY_5ATA/at1340-hd.webp",
-            "width": 1200,
-            "height": 675,
-            "caption": "Vật liệu lọc lơ lửng trong hộp lọc tầng sôi, sủi khí.",
-            "sharpness": 187.6,
-            "person": false
-          }
-        ]
       }
     ]
   }

@@ -2952,24 +2952,29 @@ test.each([
 })
 
 // The chief of staff, 20 Dec 2026: on a guide whose wiring step was cut, a picture stays only if it can be told not to show the
-// cut set-up or its result. The coffee-table tank's last frame shows cords and a box at the stand's foot, where its part warns
-// against an extension socket, and can't be told from it; the float-switch guide's cut-open float is another kind than the one
-// its part explains. Both are off, and the frame's seconds around it are barred, so a guide written again doesn't cut it anew.
+// cut set-up or its result. On the coffee-table tank: cords and a box at the stand's foot, where its part warns against an
+// extension socket; one cord out of the closed stand, as the socket inside left it; the tank lit from below, the cut light's
+// result; and a glow whose source can't be seen. On the float-switch guide, a cut-open float of another kind than its part
+// explains. All are off, and each frame's seconds around it are barred, so a guide written again doesn't cut it anew.
 test.each([
-  { id: 'youtube-SAO9fY_5ATA', off: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1600-hd.webp', heading: 'Van một chiều và cách đi dây khí', seconds: [1590, 1600, 1610] },
-  { id: 'youtube-VdIT8peLndI', off: 'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg', heading: 'Phao, relay và adapter làm gì', seconds: [] },
-])('$id shows no picture its part warns against or does not explain', async ({ id, off, heading, seconds }) => {
+  { id: 'youtube-SAO9fY_5ATA', off: { 1600: 'Van một chiều và cách đi dây khí', 1260: 'Trải nền hạt thủy tinh', 1340: 'Lọc sủi tầng sôi cho bể bàn trà', 1870: '', 1280: '' }, photos: [] as { url: string; heading: string }[] },
+  { id: 'youtube-VdIT8peLndI', off: {}, photos: [{ url: 'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg', heading: 'Phao, relay và adapter làm gì' }] },
+])('$id shows no picture that can\'t be told from its cut set-up', async ({ id, off, photos }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const entity = await readFile(join(root, 'content/guides', id, 'entity.json'), 'utf8')
   const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[]; seconds?: number[] }>
-  expect(entity).not.toContain(off)
-  expect(list[off]?.guides).toEqual([id])
-  for (const s of seconds) expect(list[off]?.seconds).toContain(s)
-  // Its section had that picture alone: no figure is left under the heading, and the guide keeps a list, so the picture step
+  const frames = Object.entries(off).map(([s, heading]) => [`https://media.aquatome.com/video/${id.slice(8)}/at${s}-hd.webp`, heading, Number(s)] as const)
+  for (const [x, , s] of frames) {
+    expect(entity).not.toContain(x)
+    expect(list[x]?.guides).toEqual([id])
+    for (const t of [s - 10, s, s + 10]) expect(list[x]?.seconds).toContain(t)
+  }
+  for (const { url } of photos) { expect(entity).not.toContain(url); expect(list[url]?.guides).toEqual([id]) }
+  // A section that had only that picture keeps no figure under its heading, and the guide keeps a list, so the picture step
   // passes it by.
   const figures = (JSON.parse(entity) as GuideEntity).video?.figures
   expect(figures?.length).toBeGreaterThan(0)
-  expect(figures?.map(f => f.heading)).not.toContain(heading)
+  for (const heading of [...frames.map(f => f[1]), ...photos.map(p => p.heading)].filter(Boolean)) expect(figures?.map(f => f.heading)).not.toContain(heading)
 })
 
 // Then a reader went through the build guides whole, not by words (its first 144 texts). A pump water got into was opened, dried
