@@ -92,6 +92,18 @@ test('a Thai, Indonesian or Malay query has none of Vietnamese\'s tones: the nor
   }
 })
 
+test('typed decomposed: the searches asked typed composed, the exact-marks search alone where every word has its tone', async () => {
+  const normal = { 'bể cá': [r('a', 9), r('b', 8)], 'lõc': [r('a', 2)], 'thuỷ sinh': [r('b', 2), r('a', 1)] }, exact = { 'bể cá': [r('b', 9), r('a', 7)], 'thuỷ': [r('a', 3)] }
+  for (const q of ['bể cá', 'lõc', 'thuỷ sinh']) {
+    const composed = counting(normal, exact), decomposed = counting(normal, exact)
+    expect(await findPages(decomposed.pf, q.normalize('NFD'), () => true), q).toEqual(await findPages(composed.pf, q, () => true))
+    expect(decomposed.asked, q).toEqual(composed.asked)
+  }
+  const { pf, asked } = counting(normal, exact)
+  await findPages(pf, 'bể cá'.normalize('NFD'), () => true)
+  expect(asked).toEqual(['pages {"later":"1"}', 'exact "bể cá"', `pages {"name":"${nameFilter('bể cá')}"}`])
+})
+
 test('a search no longer the one asked for asks nothing more', async () => {
   const { pf, asked } = counting({ 'bể cá': [r('a', 1)] }, { 'bể cá': [r('a', 1)] })
   let now = true
@@ -157,23 +169,26 @@ test.each(QUERIES)('on a real index, "%s" lists the same pages in the same order
 })
 
 // Typed decomposed, the tone its own character after its letter, as some keyboards and pastes give it: the search page
-// passes the query as typed. On 19 December the live index listed the same pages for six such queries before and after
-// the one search. Pagefind's search that lets the marks go ranks a decomposed word otherwise than a composed one: here
-// "thuỷ sinh" and "cá" list the same pages in another order, as they did before.
-test.each(QUERIES)('on a real index, "%s" typed decomposed lists the same pages as before, as many as typed composed', async q => {
-  const typed = q.normalize('NFD'), found = (await findPages(pf, typed, () => true)).map(h => h.id)
+// passes the query as typed. Pagefind's search that lets the marks go ranks a decomposed word otherwise than a composed
+// one: until 20 December "thuỷ sinh" and "cá" here listed the same pages in another order. So the query is searched
+// composed (findPages), and lists what typed composed does: what the page listed before (the test above).
+test.each(QUERIES)('on a real index, "%s" typed decomposed lists the same pages in the same order as typed composed', async q => {
+  const typed = q.normalize('NFD')
   expect(typed).not.toBe(q)
-  expect(found).toEqual(await twoSearches(typed))
-  expect(new Set(found)).toEqual(new Set((await findPages(pf, q, () => true)).map(h => h.id)))
+  // Typed composed, the query is searched as typed.
+  expect(q.normalize('NFC')).toBe(q)
+  expect((await findPages(pf, typed, () => true)).map(h => h.id)).toEqual((await findPages(pf, q, () => true)).map(h => h.id))
 })
 
 // The Thai, Indonesian and Malay search pages ask their own index. A query there whose every word has a Vietnamese tone
 // takes the one search as on a Vietnamese page: on 19 December 24 such queries on the live site listed the same pages in
 // the same order and count as before. Their pages hold a name written in Vietnamese ("cá rồng") or its letters alone.
+// Typed decomposed, such a query lists what typed composed does.
 test.each([
   ['id', 'id', ['Ikan arwana: ikan hias air tawar, cá rồng, akuarium', 'Tanaman air: rong, loc, be ca, filter', 'Ikan gabus: Channa, ca loc, thuy sinh, ikan'], 'ikan hias'],
   ['th', 'tha', ['ปลาอะโรวาน่า ปลาสวยงาม cá rồng ตู้ปลา', 'ไม้น้ำ rong loc be ca ไม้น้ำ', 'ปลาช่อน Channa ca loc thuy sinh ปลา'], 'ไม้น้ำ'],
-] as const)('on a real %s index, a query with Vietnamese tones lists the same pages in the same order as before', async (lang, language, kinds, own) => {
+  ['ms', 'ms', ['Ikan arowana: ikan hiasan air tawar, cá rồng, akuarium', 'Tumbuhan akuatik: rong, loc, be ca, penapis', 'Ikan haruan: Channa, ca loc, thuy sinh, ikan'], 'ikan hiasan'],
+] as const)('on a real %s index, a query with Vietnamese tones, composed or decomposed, lists the same pages in the same order as before', async (lang, language, kinds, own) => {
   const dir = await mkdtemp(join(tmpdir(), 'aq-search-find-')), index = await searchIndex()
   for (const [k, kind] of kinds.entries()) for (let i = 0; i < 20; i++) {
     const at = k * 20 + i, content = `${kind} ${i}`
@@ -182,9 +197,10 @@ test.each([
   await writeSearch(index, dir)
   const other = await openSearch(dir, lang) as unknown as Engine<R>
   await other.options({ excerptLength: 24, ranking: { metaWeights: { title: 5, aka: 5, description: 0, full_description: 0 } }, exactDiacritics: false })
-  for (const q of ['bể cá', 'cá cảnh', 'lọc', 'lõc', 'thuỷ sinh', 'rồng', 'cá rồng', 'bể cá'.normalize('NFD'), own]) {
+  for (const q of ['bể cá', 'cá cảnh', 'lọc', 'lõc', 'thuỷ sinh', 'rồng', 'cá rồng', own]) {
     const found = (await findPages(other, q, () => true)).map(h => h.id)
     expect(found.length, q).toBeGreaterThan(0)
     expect(found, q).toEqual(await twoSearches(q, other))
+    expect((await findPages(other, q.normalize('NFD'), () => true)).map(h => h.id), `${q}, decomposed`).toEqual(found)
   }
 }, slow(60_000))
