@@ -1406,6 +1406,18 @@ const handFixesHold = (fixture: string, prefix = 'youtube-', lang = 'vi') => {
 }
 test('the hand fixes to the 17 held video guides hold: each cut line is gone, each rewrite or care fact put back is there', () => handFixesHold('held-video-fixes.json'))
 
+// 20 Dec 2026 (the Photo Sourcing lead's reader): a video guide called its jewel cichlids "cá hồng két châu Phi", a parrot cichlid's
+// word that no page of ours gives a Hemichromis. They take the species page's own other name, "cá hồng ngọc châu Phi"
+// (hemichromis-bimaculatus), in the summary, the body and a question (test/fixtures/jewel-name-1220.json).
+test('a video guide calls its jewel cichlids by the name the site gives them, not a parrot cichlid\'s', () => {
+  handFixesHold('jewel-name-1220.json')
+  // The site puts a part's figure under the body heading of the same text (apps/site/src/lib/video.ts), so the figure follows.
+  const e = JSON.parse(readFileSync(fileURLToPath(new URL('../../../content/guides/youtube-4PqiPjmQYPo/entity.json', import.meta.url)), 'utf8')) as GuideEntity
+  const heads = (e.video?.figures ?? []).map(f => f.heading)
+  expect(heads).toContain('Cá hồng ngọc châu Phi đẻ trong bể mới')
+  expect(heads.join('\n')).not.toContain('hồng két')
+})
+
 // 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
 // form's thirty-second Vietnamese batch. Twelve Vietnamese texts had a one-line care order to clean a filter, change its media, flush
 // its sludge or add fine floss, or the right way to wash it in tank water, with no line anywhere on the page
