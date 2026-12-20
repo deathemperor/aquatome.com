@@ -2951,6 +2951,27 @@ test.each([
   if (id === 'youtube-9zhkRJllCNg' || id === 'youtube-oc5mid3nQLY') for (const f of (JSON.parse(entity) as { video: { figures: { heading: string }[] } }).video.figures) expect(t.body).toContain(`<h3>${f.heading}</h3>`)
 })
 
+// The chief of staff, 20 Dec 2026: on a guide whose wiring step was cut, a picture stays only if it can be told not to show the
+// cut set-up or its result. The coffee-table tank's last frame shows cords and a box at the stand's foot, where its part warns
+// against an extension socket, and can't be told from it; the float-switch guide's cut-open float is another kind than the one
+// its part explains. Both are off, and the frame's seconds around it are barred, so a guide written again doesn't cut it anew.
+test.each([
+  { id: 'youtube-SAO9fY_5ATA', off: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1600-hd.webp', heading: 'Van một chiều và cách đi dây khí', seconds: [1590, 1600, 1610] },
+  { id: 'youtube-VdIT8peLndI', off: 'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg', heading: 'Phao, relay và adapter làm gì', seconds: [] },
+])('$id shows no picture its part warns against or does not explain', async ({ id, off, heading, seconds }) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const entity = await readFile(join(root, 'content/guides', id, 'entity.json'), 'utf8')
+  const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[]; seconds?: number[] }>
+  expect(entity).not.toContain(off)
+  expect(list[off]?.guides).toEqual([id])
+  for (const s of seconds) expect(list[off]?.seconds).toContain(s)
+  // Its section had that picture alone: no figure is left under the heading, and the guide keeps a list, so the picture step
+  // passes it by.
+  const figures = (JSON.parse(entity) as GuideEntity).video?.figures
+  expect(figures?.length).toBeGreaterThan(0)
+  expect(figures?.map(f => f.heading)).not.toContain(heading)
+})
+
 // Then a reader went through the build guides whole, not by words (its first 144 texts). A pump water got into was opened, dried
 // and plugged in to try, and hung by its own cord; a UV light was taken apart only switched off; a keeper's light had its
 // transformer changed and its burnt housing refitted; powerheads were bored out round the impeller, under water. An LED
