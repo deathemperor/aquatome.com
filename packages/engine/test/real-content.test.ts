@@ -3353,13 +3353,14 @@ test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice w
 })
 
 // The two remedy guides of the six (the chief of staff, 20 Dec 2026), done as the treatment guides of 19 Nov were: the medicine
-// sold here in our note, with no figure. The livebearer guide's new fish get the source's medicine for gut worms named by what it
-// holds, for that case only (his ruling of 17 Nov); the kit and the general line for a fish with no symptoms name no medicine and
-// go. The hillstream loaches' antibiotics are one keeper's report, named by medicine, not by brand.
+// sold here in our note, with no figure. The livebearer guide's new fish are quarantined and watched, and only one that shows the
+// gut worms' signs gets the source's medicine, named by what it holds and dosed by its label, as in the sick-fish guide; the body
+// and the note name nothing for a fish with no signs. The hillstream loaches' antibiotics are one keeper's report, named by
+// medicine, not by brand.
 const SOLD_HERE: Record<string, { gone: string[]; said: string[]; inNote: string[] }> = {
-  'aquariumcoop-blogs-aquarium-livebearer-disease': { gone: ['ParaCleanse', 'Wonder Shell', 'bộ ba thuốc', 'Hai đến ba tuần sau đợt đầu, nên', 'đưa chó con'],
-    said: ['con cá đẻ con mới nào cũng nên xử lý phòng bệnh, dù chưa có triệu chứng, bằng một loại thuốc dành cho cá chứa metronidazole (thuốc trị ký sinh trùng) và praziquantel (thuốc tẩy giun)', 'Nếu đã dùng thuốc đó mà cá vẫn gầy mòn', 'san hô vụn hoặc Equilibrium'],
-    inNote: ['API General Cure, một loại thuốc trị ký sinh trùng dành cho cá'] },
+  'aquariumcoop-blogs-aquarium-livebearer-disease': { gone: ['ParaCleanse', 'Wonder Shell', 'bộ ba thuốc', 'Hai đến ba tuần sau đợt đầu, nên', 'đưa chó con', 'xử lý phòng bệnh', 'chưa có triệu chứng', 'mới nào cũng nên xử lý'],
+    said: ['Vì thế, bạn nên cách ly và theo dõi cá đẻ con mới mua về. Cá nào đi phân dạng sợi hoặc sụt cân thì trị bằng một loại thuốc dành cho cá chứa metronidazole (thuốc trị ký sinh trùng) và praziquantel (thuốc tẩy giun), theo nhãn của thuốc.', 'Nếu đã dùng thuốc đó mà cá vẫn gầy mòn', 'san hô vụn hoặc Equilibrium'],
+    inNote: ['API General Cure, một loại thuốc trị ký sinh trùng dành cho cá. Chỉ dùng thuốc này cho cá đã có dấu hiệu bị sán, như đi phân dạng sợi hay sụt cân.'] },
   'loachesonline-articles-hillstream-loaches-the-specialists-at-life-in-the-fast-lane': { gone: ['Maracyn'],
     said: ['Jim Powers đã có chút thành công khi dùng cùng lúc hai kháng sinh minocycline và erythromycin.'],
     inNote: ['thuốc minocycline dành cho cá', 'Erythromycin là một loại thuốc riêng, không phải minocycline'] },
@@ -3372,7 +3373,8 @@ test.each(Object.entries(SOLD_HERE))('foreign products: %s names its medicine, n
   for (const g of gone) expect(guideText(t), g).not.toContain(g)
   for (const x of said) expect(t.body).toContain(x)
   for (const x of inNote) expect(note).toContain(x)
-  expect(t.body).not.toMatch(/theo nhãn|shop trong nước/iu)
+  // The label is the note's word, but for the one dose the body was ruled to give by it.
+  expect(said.reduce((b, x) => b.replaceAll(x, ''), t.body)).not.toMatch(/theo nhãn|shop trong nước/iu)
   expect(html.startsWith(`<p><strong>${AQUATOME_NOTE}</strong> `)).toBe(true)
   expect(note.replace(AQUATOME_NOTE, '')).not.toMatch(/video|bài gốc|ở mỹ|ở việt nam|không bán|khó mua|Maracyn|ParaCleanse/iu)
   // No figure, and for a fish with no symptoms the note names nothing.
