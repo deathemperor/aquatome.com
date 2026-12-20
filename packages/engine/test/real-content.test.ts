@@ -2644,6 +2644,20 @@ test('the sick-fish guide shows no table of the medicines its text dropped', () 
   expect(e.photos.map(p => p.url)).not.toContain(table)
 })
 
+// The chief of staff, 20 Dec 2026: on any shown guide, a picture that shows what the page's present words tell the reader not
+// to do comes off. The power-cut guide says to run a generator outdoors only, away from doors and windows; its first photo
+// had one against the house wall right beside a window, a cord run over the wall. It comes off that page and every page, on
+// the never-again list, and the page opens on its tank with no power instead.
+test('the power-cut guide shows no generator beside a window', () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const generator = 'https://media.aquatome.com/aquariumcoop/06643fefd1049a97.webp'
+  const rejected = JSON.parse(readFileSync(join(root, 'engine-state/_photo-rejected.json'), 'utf8')) as Record<string, string>
+  expect(rejected[generator]).toMatch(/^subject: withheld/)
+  const e = JSON.parse(readFileSync(join(root, 'content/guides/aquariumcoop-blogs-aquarium-power-outage/entity.json'), 'utf8')) as { photos: { url: string }[] }
+  expect(e.photos.map(p => p.url)).not.toContain(generator)
+  expect(e.photos[0]?.url).toBe('https://media.aquatome.com/aquariumcoop/d595f8451d3b9287.webp')
+})
+
 // 20 Dec 2026 (the Photo Sourcing lead, on the Writing lead's note): the video guide on an African river tank's second week
 // showed a kribensis (Pelvicachromis) under its part on the jewel cichlids (Hemichromis) spawning. It comes off that part,
 // listed so the picture step leaves it off this guide; the part keeps its heading and text.
