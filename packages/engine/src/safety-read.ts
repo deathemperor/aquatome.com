@@ -86,3 +86,15 @@ export function safetyBlocks(p: Page, action: 'pass' | 'hold' | 'release' | 'rev
   const goingOut = action === 'release' || (action === 'pass' && !o.atHead && (o.newFirst ?? NEW_GUIDES_READ_FIRST)[p.lang])
   return goingOut && !safetyRead(p, o.entries)
 }
+
+/**
+ * A pull request that does by hand what the gate does only at a read text (the chief of staff, 19 Dec 2026): takes `held`
+ * off a guide's language file (`released`), or adds a language file with no hold in a language whose new guides wait
+ * (`born`). `before` is the file at the commit the PR merges into (undefined: the PR adds it), `after` at its head
+ * (undefined: the PR deletes it). scripts/hold-check.ts lets either through only at a text read for the edge.
+ */
+export function handRelease(before: { held?: unknown } | undefined, after: { held?: unknown } | undefined, lang: Lang, newFirst: Record<Lang, boolean> = NEW_GUIDES_READ_FIRST): 'released' | 'born' | undefined {
+  if (!after || after.held) return undefined
+  if (!before) return newFirst[lang] ? 'born' : undefined
+  return before.held ? 'released' : undefined
+}
