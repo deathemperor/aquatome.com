@@ -2238,9 +2238,10 @@ test('two Vietnamese video guides say to unplug the heater before a lot of the w
 })
 
 // 20 Dec 2026 (the chief of staff's three points of 10:27, on Page Recovery's doubtful falling-water places): the low-tech and
-// high-tech guide's EI method changes 50% of the water each week, the 1,400-litre tank's home-made backdrop empties the tank, and
-// the sump tank's driftwood colour clears with more water changed, no figure on it; no guide orders the heater (or the pump and
-// filter) off on that occasion, so each takes the rule's water line just before the step (test/fixtures/falling-water-b-vi-1220.json).
+// high-tech guide's EI method changes 50% of the water each week, the 1,400-litre tank's home-made backdrop empties the tank and its
+// weekly change drains 80-90% (the page's switch-off stands under the monthly scrub), and the sump tank's driftwood colour clears
+// with more water changed, no figure on it; no guide orders the heater (or the pump and filter) off on that occasion, so each takes
+// the rule's water line just before the step (test/fixtures/falling-water-b-vi-1220.json).
 test('three more Vietnamese video guides say to unplug the heater, and the pump and filter where the tank is emptied, before the water falls', () => {
   handFixesHold('falling-water-b-vi-1220.json', '', 'vi')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/falling-water-b-vi-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
