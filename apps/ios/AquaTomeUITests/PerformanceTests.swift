@@ -25,6 +25,13 @@ final class PerformanceTests: XCTestCase {
     app.homeRow("all-fish").tap()
     let list = app.scrollViews["shelf-pages"]
     XCTAssertTrue(list.waitForExistence(timeout: 5))
+    // Five unmeasured rounds of the same fling first. The peak sits on one of two levels about 10 MB apart, the higher
+    // taken on after a few flings (in the second round of one run on 2026-12-18, the fourth of another), and a median
+    // read before it passed without measuring the level the budget guards (10 of 41 runs from 9 Nov to 18 Dec).
+    for _ in 0..<5 {
+      for _ in 0..<3 { list.swipeUp(velocity: .fast) }
+      for _ in 0..<3 { list.swipeDown(velocity: .fast) }
+    }
     let options = XCTMeasureOptions()
     options.invocationOptions = [.manuallyStop]
     measure(metrics: [XCTCPUMetric(application: app), XCTMemoryMetric(application: app)], options: options) {

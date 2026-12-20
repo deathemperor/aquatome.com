@@ -245,12 +245,23 @@ comes), and `-telemetry-down` makes the stand-in answer 503.
 ## Performance budgets
 
 `AquaTomeUITests/PerformanceTests` measures launch (to the first screen answering touches) and flinging through 800 fish
-(`-large-handbook`: the app's CPU time and peak memory). Job `perf` runs them on a GitHub-hosted Mac's simulator, archives the app
+(`-large-handbook`: the app's CPU time and peak memory, after five unmeasured rounds of the same fling: the peak sits on
+one of two levels about 10 MB apart, the higher taken on after a few flings, and a median read before it passed without
+measuring the level the budget guards). Job `perf` runs them on a GitHub-hosted Mac's simulator, archives the app
 unsigned for its size, and `scripts/check-perf.py` checks each median against `perf-budgets.json`; a budgeted measurement
 that's missing or reads 0 fails. The simulator reports no scroll hitches, so the list is budgeted by the CPU time it
 costs (1.7% apart run to run on CI); the runners' virtual Macs read CPU instructions as 0.
 Budgets only tighten (`docs/governance.md`, Mobile apps rule 5). They're kept in that file rather than an Xcode
 `.xcbaseline`, which belongs to one machine model and would silently stop applying when the hosted runners change.
+
+Reading a change on one Mac: build main and the change, run `testFlingingThroughTheFish` on one simulator copy, main and
+the change in turn (at least main, change, main, change), and give the runs' result bundles to `scripts/check-perf.py
+--paired` in the order they ran. On the leads' Mac (iPhone 17, iOS 26.5, Debug) the peak moves with the build itself:
+main with another change's code compiled in and never called read 565 kB above main, and unused code on the fling's path
+read 0.9 MB below it (2026-12-20). So a rise counts only at about 1 MB or more, past main's own spread in the same turn,
+with no overlap between the runs; then it is shown by its cause (the code taken out, the level back), as the guide
+cover's drawing and the Hôm nay cards' page were (2026-12-18). Under that the reading says no rise is shown, and a run
+that crossed the two levels voids the pair. The budget step on GitHub is the gate; a reading on one Mac gates nothing.
 
 The app icons a reader chooses (`AppIconPicker`, drawn by `scripts/app-icons.py`) are much of the app's size: 32
 alternates at home-screen sizes only (iPhone 60 pt @2x/@3x, iPad 76 and 83.5 pt @2x; iOS scales them down for
