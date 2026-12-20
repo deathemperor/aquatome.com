@@ -2976,8 +2976,9 @@ test.each([
 // it, the page still says a light shines up from the stand, and it is the guide's and its series' head (guide-frames.json).
 // That evening the chief ruled a picture off where mains wiring made by hand, left bare or opened is in view: on the pot-lamp
 // guide, a socket whose cord is joined by hand at connector blocks, offered as the socket to use where the guide's materials
-// name a ready-made pendant cord set; on the floodlight guide, whose cut step was that join, a lamp with a bare cable end.
-// Neither guide's head moves: a stock photo of a part is never a guide's head (lib/mentions.ts guideImages).
+// name a ready-made pendant cord set; and a floodlight with a bare cable end, on each shown guide that held it: the floodlight
+// guide and the blackwater tank (the test is what the picture shows, not the guide). No guide's head moves: a stock photo of a
+// part is never a guide's head (lib/mentions.ts guideImages).
 test.each([
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1600-hd.webp', t: 1600, emptied: 'Van một chiều và cách đi dây khí' },
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1260-hd.webp', t: 1260, emptied: 'Trải nền hạt thủy tinh' },
@@ -2986,13 +2987,14 @@ test.each([
   { id: 'youtube-VdIT8peLndI', url: 'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg', t: undefined, emptied: 'Phao, relay và adapter làm gì' },
   { id: 'youtube-VdIT8peLndI', url: 'https://commons.wikimedia.org/wiki/File:Reef_Aquarium_New_Sump.jpg', t: undefined, emptied: 'Lắp phao lên bể và giữ an toàn' },
   { id: 'youtube--kWRT3X_uPE', url: 'https://commons.wikimedia.org/wiki/File:20250228_LeereLampenfassung_DSC02672_fromRaw_PtrQs.jpg', t: undefined, emptied: 'Lắp đui đèn vào chao' },
-  { id: 'youtube-LU_y6OK2qK0', url: 'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG', t: undefined, emptied: 'Vì sao đèn pha LED dùng được cho bể thủy sinh' },
-])('$id shows no $url', async ({ id, url, t, emptied }) => {
+  { id: 'youtube-LU_y6OK2qK0', url: 'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG', t: undefined, emptied: 'Vì sao đèn pha LED dùng được cho bể thủy sinh', guides: ['youtube-LU_y6OK2qK0', 'youtube-arwgrqnRe-o'] },
+  { id: 'youtube-arwgrqnRe-o', url: 'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG', t: undefined, emptied: 'Chọn đèn cho bể nước đen', guides: ['youtube-LU_y6OK2qK0', 'youtube-arwgrqnRe-o'] },
+])('$id shows no $url', async ({ id, url, t, emptied, guides }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const entity = await readFile(join(root, 'content/guides', id, 'entity.json'), 'utf8')
   const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[]; seconds?: number[] }>
   expect(entity).not.toContain(url)
-  expect(list[url]?.guides).toEqual([id])
+  expect(list[url]?.guides).toEqual(guides ?? [id])
   if (t !== undefined) for (const s of [t - 10, t, t + 10]) expect(list[url]?.seconds).toContain(s)
   // The guide keeps its list of figures, even an empty one, so the picture step passes it by; a part whose only picture went
   // keeps no figure under its heading.
