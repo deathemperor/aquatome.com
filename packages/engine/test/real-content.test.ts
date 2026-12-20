@@ -2237,6 +2237,18 @@ test('two Vietnamese video guides say to unplug the heater before a lot of the w
   expect(Object.keys(fixture)).toHaveLength(2)
 })
 
+// 20 Dec 2026 (the chief of staff's three points of 10:27, on Page Recovery's doubtful falling-water places): the low-tech and
+// high-tech guide's EI method changes 50% of the water each week, the 1,400-litre tank's home-made backdrop empties the tank and its
+// weekly change drains 80-90% (the page's switch-off stands under the monthly scrub), the sump tank's driftwood colour clears with
+// more water changed, no figure on it, and the paludarium's first week changes 50% a day where the room is not warm enough to go
+// without a heater; no guide orders the heater (or the pump and filter) off on that occasion, so each takes the rule's water line just
+// before the step (test/fixtures/falling-water-b-vi-1220.json).
+test('four more Vietnamese video guides say to unplug the heater, and on one the pump and filter too, before the water falls', () => {
+  handFixesHold('falling-water-b-vi-1220.json', '', 'vi')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/falling-water-b-vi-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(4)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Thai, fourth draft, its fills written by a fresh Thai keeper and read by
 // another. Five Thai texts had a hand change a lamp's old bulb, clean a pump's impeller chamber, wash a filter's media or take
 // carbon out before dosing, with nothing said of its power; two that change half the water or a range that reaches it, in guides
