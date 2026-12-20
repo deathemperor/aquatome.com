@@ -7,6 +7,7 @@ import { closeIndexers, ok, searchIndex, writeSearch } from '../scripts/search-i
 import { findPages, NOT_LATER, type Engine } from '../src/scripts/search-find'
 import { allToned, keepMarked, markedQueries, writtenQuery } from '../src/scripts/search-marks'
 import { nameFilter, pagesNamed, withinReach } from '../src/scripts/search-rank'
+import { cutThai } from '../src/scripts/thai-words'
 import { openSearch } from './search-node'
 
 type R = { id: string; score: number }
@@ -126,20 +127,21 @@ beforeAll(async () => {
 afterAll(async () => { vi.unstubAllGlobals(); await closeIndexers() })
 
 /** The page's search before 19 December: the normal search, then the exact-marks ones, then keepMarked. */
-async function twoSearches(q: string): Promise<string[]> {
-  const normal = (await pf.search(q, NOT_LATER)).results, asked = markedQueries(q), typed = writtenQuery(q), marked: R[][] = []
+async function twoSearches(q: string, engine = pf): Promise<string[]> {
+  const normal = (await engine.search(q, NOT_LATER)).results, asked = markedQueries(q), typed = writtenQuery(q), marked: R[][] = []
   let written: R[] = []
   if (asked.length || typed) {
-    await pf.options({ exactDiacritics: true })
-    for (const m of asked) marked.push((await pf.search(m)).results)
-    if (typed) written = (await pf.search(typed)).results
-    await pf.options({ exactDiacritics: false })
+    await engine.options({ exactDiacritics: true })
+    for (const m of asked) marked.push((await engine.search(m)).results)
+    if (typed) written = (await engine.search(typed)).results
+    await engine.options({ exactDiacritics: false })
   }
   const kept = keepMarked(q, normal, marked, written)
-  return (kept.length ? withinReach(kept, await pagesNamed(pf, q)) : kept).map(h => h.id)
+  return (kept.length ? withinReach(kept, await pagesNamed(engine, q)) : kept).map(h => h.id)
 }
 
-test.each(['bể cá', 'cá cảnh', 'rồng', 'cá rồng', 'lọc', 'bể thủy sinh', 'thuỷ sinh', 'hoà', 'lõc', 'cả bể', 'nuôi cá', 'cá'])('on a real index, "%s" lists the same pages in the same order', async q => {
+const QUERIES = ['bể cá', 'cá cảnh', 'rồng', 'cá rồng', 'lọc', 'bể thủy sinh', 'thuỷ sinh', 'hoà', 'lõc', 'cả bể', 'nuôi cá', 'cá']
+test.each(QUERIES)('on a real index, "%s" lists the same pages in the same order', async q => {
   const before = await twoSearches(q)
   expect(before.length, 'a search the test content answers').toBeGreaterThan(0)
   expect((await findPages(pf, q, () => true)).map(h => h.id)).toEqual(before)
@@ -153,3 +155,36 @@ test.each(['bể cá', 'cá cảnh', 'rồng', 'cá rồng', 'lọc', 'bể th�
   }
   finally { await pf.options({ exactDiacritics: false }) }
 })
+
+// Typed decomposed, the tone its own character after its letter, as some keyboards and pastes give it: the search page
+// passes the query as typed. On 19 December the live index listed the same pages for six such queries before and after
+// the one search. Pagefind's search that lets the marks go ranks a decomposed word otherwise than a composed one: here
+// "thuỷ sinh" and "cá" list the same pages in another order, as they did before.
+test.each(QUERIES)('on a real index, "%s" typed decomposed lists the same pages as before, as many as typed composed', async q => {
+  const typed = q.normalize('NFD'), found = (await findPages(pf, typed, () => true)).map(h => h.id)
+  expect(typed).not.toBe(q)
+  expect(found).toEqual(await twoSearches(typed))
+  expect(new Set(found)).toEqual(new Set((await findPages(pf, q, () => true)).map(h => h.id)))
+})
+
+// The Thai, Indonesian and Malay search pages ask their own index. A query there whose every word has a Vietnamese tone
+// takes the one search as on a Vietnamese page: on 19 December 24 such queries on the live site listed the same pages in
+// the same order and count as before. Their pages hold a name written in Vietnamese ("cá rồng") or its letters alone.
+test.each([
+  ['id', 'id', ['Ikan arwana: ikan hias air tawar, cá rồng, akuarium', 'Tanaman air: rong, loc, be ca, filter', 'Ikan gabus: Channa, ca loc, thuy sinh, ikan'], 'ikan hias'],
+  ['th', 'tha', ['ปลาอะโรวาน่า ปลาสวยงาม cá rồng ตู้ปลา', 'ไม้น้ำ rong loc be ca ไม้น้ำ', 'ปลาช่อน Channa ca loc thuy sinh ปลา'], 'ไม้น้ำ'],
+] as const)('on a real %s index, a query with Vietnamese tones lists the same pages in the same order as before', async (lang, language, kinds, own) => {
+  const dir = await mkdtemp(join(tmpdir(), 'aq-search-find-')), index = await searchIndex()
+  for (const [k, kind] of kinds.entries()) for (let i = 0; i < 20; i++) {
+    const at = k * 20 + i, content = `${kind} ${i}`
+    ok(await index.addCustomRecord({ url: `/${lang}/${at}/`, language, content: language === 'tha' ? cutThai(content) : content, meta: { title: `${lang} ${at}` }, filters: at % 9 === 4 ? { later: ['1'] } : {} }))
+  }
+  await writeSearch(index, dir)
+  const other = await openSearch(dir, lang) as unknown as Engine<R>
+  await other.options({ excerptLength: 24, ranking: { metaWeights: { title: 5, aka: 5, description: 0, full_description: 0 } }, exactDiacritics: false })
+  for (const q of ['bể cá', 'cá cảnh', 'lọc', 'lõc', 'thuỷ sinh', 'rồng', 'cá rồng', 'bể cá'.normalize('NFD'), own]) {
+    const found = (await findPages(other, q, () => true)).map(h => h.id)
+    expect(found.length, q).toBeGreaterThan(0)
+    expect(found, q).toEqual(await twoSearches(q, other))
+  }
+}, slow(60_000))

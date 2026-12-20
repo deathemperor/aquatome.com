@@ -204,6 +204,8 @@ test('a search of the commonest words answers quickly', async ({ page, errors })
   await page.goto('/tim-kiem/')
   for (const q of ['thức ăn cho cá', 'cá cảnh', 'bể cá']) {
     // Its files come with the first try, and a busy runner slows any one of them: the best of the three after it.
+    // "thức ăn cho cá" is slowest at its last try in 20 of 20 sets (ten live runs, 20 December), the other two in 16 of
+    // 40: for it, in practice the best of two. Why isn't shown (a garbage collection, maybe).
     const ms = await page.evaluate(async q => {
       const form = document.querySelector<HTMLFormElement>('[data-search]')!, input = form.querySelector('input')!, status = document.querySelector('[data-status]')!
       const tries: number[] = []
