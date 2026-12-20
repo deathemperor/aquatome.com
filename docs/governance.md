@@ -285,6 +285,8 @@ that would have caught it).
     - no heading with nothing under it: nothing before the next heading of its level or higher, or the end. A heading
       straight over its sub-sections is a group, shown an h2 over their h3s (`@aq/schema` headingRoles, `lib/toc.ts`),
       the engine's sweep reading the same rule; a numbered run under it nests under it in the contents
+    - each thumb of an album's strip, and the page's big photo, opens the photo it shows; every photo of the album over
+      our words in the page's language or none, never its source's: English, or a file's name (the Design Lead, 19 Dec)
     - `pnpm exec tsx scripts/page-check.ts <dist> <content>` (in `apps/site`) counts any build's problems, per check
   - **Lighthouse** (`lighthouse.spec.ts`, what PageSpeed Insights runs) on one page of each kind readers open most, as
     PageSpeed's mobile and desktop tests, run alone (`E2E_LIGHTHOUSE=1 … --workers=1`), in a job of its own beside the
@@ -777,7 +779,9 @@ The layers above still check the result.
     first, and six where it has no clean photo at all (a photo waiting for the photo check, and a non-commercial one,
     count as clean), a person's pick from the album among them. In an album they come after every other real photo, a non-commercial one too, and the sweep leaves
     those past the cap out of the page's file or the album file, the first in each one's order staying, stored still and
-    off the never-again list (`keptCap` and `keptCapOwn`, `own-mark.ts`; the chief of staff, 16 and 19 Nov). A gallery
+    off the never-again list (`keptCap` and `keptCapOwn`, `own-mark.ts`; the chief of staff, 16 and 19 Nov).
+    On the website a page's big photo is its album's first whatever it is, as a tap on it opens the album there (the
+    Design Lead, 19 Dec). A gallery
     leads with Claude's best picks, mixed by what they show (male, female, colour form, young, the wild; for a plant
     under water, emersed, in flower).
   - **What a picture says it is.** Before any look, a species', plant's or breed's picture is left out when its own
@@ -1661,6 +1665,8 @@ UI flows, by class (a line each, with a blank line between, so pull requests tha
 - `TanksFlowTests`: add a tank with its size and litres (shown as typed, halves rounded up), a partial size refused, a name kept to 80 characters, edit a tank keeping its other fields and find it after a relaunch, a new size dropping litres given for the old one, delete a tank, a tank's fish and plants opening their pages, a store from a newer app or one it can't read left alone, adding again after a failed save.
 
 - `TelemetryFlowTests`: anonymous telemetry on a stand-in Worker: nothing sent until the site's index says it takes it, nor on the flag of the index kept from an earlier launch while the site's doesn't come, then a page the app draws and the tab sent, a light connected sent without its name or the account's id, the reader's switch off sending nothing and emptying the queue's file at once, from the Tài khoản sheet, with no tanks and signed out too.
+
+- `TodayCardsFlowTests`: Hôm nay's planned editorial cards (`docs/design/today-cards.md`, all five types: `trivia`, `new-species`, `trend`, `event`, `product`) in Light, Dark, and AX5: whole-photo framing with extracted colour band, Unsplash feed credit, words-only per-type grounds (never borrowing another species' photo, and falling back to words-only offline without a missing-photo icon), opened full-screen post with `✕` return, event metadata card, optional `Liên quan trong cẩm nang` native push/Back, and `Nguồn` external links; a card's page left open as the look is switched, shown by the old look.
 
 - `V2FlowTests`: the app's v2 behind the Tài khoản sheet's switch (debug and TestFlight builds): off by default, v1's three tabs; turned on, v2's tabs, and off again, v1's, with the same tanks (UIKit's animations on), and Tìm with the page Khám phá or Hôm nay had open; a tank card on Hôm nay opening the tank on Bể của tôi; the app's home from outside opening Hôm nay's top; a link from outside opening its fish's page; a page read on one shelf of Khám phá; the tab bar whole while Hôm nay and a fish's page scroll; nothing showing under the tab bar, and a tap there opening nothing; the owner's way round a long fish page (none for a reader: no title in the bar, no list), its title's list going to a part, open and under the bar, and its photos' row opening their grid; a page's photos all from its banner and from its carousel's last tile. A fish's text credit reads clearly after the photo strip and jumps to its update date in Sources. The browser action follows Share. Missing fish and plant pages fall back to the website, Back returns to the plant search, and a failed fish page stays out of recent reads.
 

@@ -29,6 +29,8 @@ final class PageShotsFlowTests: XCTestCase {
   func testAGuide() { shoot("guide-light", "nuoi ca neon", "Nuôi cá neon trong bể nhỏ") }
   func testAGlossaryTerm() { shoot("glossary-light", "dem ph", "Đệm pH", more: ["-glossary-related"]) }
   func testAGlossaryTermInTheDark() { shoot("glossary-dark", "dem ph", "Đệm pH", dark: true, more: ["-glossary-related"]) }
+  func testATodayCard() { shootTodayCard("today-card-light", today: "2026-12-14", dark: false) }
+  func testATodayCardInTheDark() { shootTodayCard("today-card-dark", today: "2026-12-15", dark: true) }
   func testAVideoSeries() { shoot("series-light", "reu hai tu a", "Rêu hại từ A đến Z") }
   func testASearch() { shootSearch("search-light", more: ["-familiar", "5"]) }
   func testASearchInTheDark() { shootSearch("search-dark", dark: true, more: ["-familiar", "5"]) }
@@ -726,6 +728,25 @@ final class PageShotsFlowTests: XCTestCase {
     XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 5), "\(row) isn't drawn by the app")
     then(app)
     capture(app, name, dark: dark, large: large, screens: screens)
+  }
+
+  private func shootTodayCard(_ name: String, today: String, dark: Bool) {
+    let app = launch(dark: dark, size: nil, ["-today-cards", "-today", today], look: .v2)
+    let id = today == "2026-12-15" ? "v2-today-card-event" : "v2-today-card-trivia"
+    let card = app.scrolledDown(to: app.buttons[id].firstMatch)
+    XCTAssertTrue(card.waitForExistence(timeout: 5), "\(name): card missing")
+    let tabBar = app.tabBars.firstMatch
+    if tabBar.exists && tabBar.isHittable {
+      let limit = tabBar.frame.minY - 16
+      let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72))
+      repeatUntil(card.frame.midY < limit, times: 6) {
+        start.press(forDuration: 0.08, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -110)), withVelocity: .slow,
+                    thenHoldForDuration: 0.15)
+      }
+    }
+    card.tap()
+    XCTAssertTrue(app.descendants(matching: .any)["v2-today-card-post"].waitForExistence(timeout: 5), "\(name): post missing")
+    capture(app, name, dark: dark, screens: 4)
   }
 
   /// The fish-ID screen, signed in on the stand-in server, with the stand-in's guesses for a photo as if picked.

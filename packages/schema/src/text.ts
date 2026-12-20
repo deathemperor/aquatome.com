@@ -1,6 +1,26 @@
 /** Letters only Vietnamese uses, or its words for fish and shrimp ("Cá Ping Pong – …", "Tép Blue Dream"): plain á, é… alone are Spanish and Portuguese too. */
 export const isVietnamese = (s: string) => /[ăĩũạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹđơư]|(?<!\p{L})(cá|tép)(?!\p{L})/iu.test(s)
 
+/**
+ * A line in Vietnamese: its letters, or where it has only letters other languages share, one of its small words ("Hoa trên
+ * thân cây", not "Barbe im Tiergarten Schönbrunn"); not English that names a place of ours ("Male specimen from Đồng Tháp
+ * province"). The site's isVietnameseTitle (apps/site/src/lib/i18n.ts) reads a source's title by the same English words.
+ */
+const ENGLISH = new Set(['a', 'an', 'and', 'are', 'at', 'by', 'for', 'from', 'how', 'in', 'is', 'of', 'on', 'the', 'to', 'what', 'why', 'with', 'you', 'your'])
+export const readsVietnamese = (s: string) => {
+  if (!isVietnamese(s) && !/(?<!\p{L})(và|trên|trong|bông|cành|cây|cùng)(?!\p{L})/iu.test(s)) return false
+  const words = s.split(/[^\p{L}]+/u).filter(Boolean)
+  const marked = words.filter(w => /[^\x00-\x7f]/.test(w) || /^(cá|tép)$/i.test(w)).length
+  return !(words.some(w => ENGLISH.has(w.toLowerCase())) && marked * 5 < words.length * 2)
+}
+/**
+ * An album photo's caption, when it's ours: the album step writes one in Vietnamese for each photo it picks. A partner's
+ * photo (`source`) comes with the partner's own words (a file's name, a Latin name, English; a Vietnamese forum's are not
+ * ours either), and so does any other photo that step wrote nothing for.
+ */
+export const albumWords = (p: { caption?: string; source?: string }): string | undefined =>
+  p.caption && !p.source && readsVietnamese(p.caption) ? p.caption : undefined
+
 const VIETNAMESE_LETTER = /[ăĩũạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹđơư]/iu
 /**
  * Another language's HTML with the Vietnamese names in it marked as Vietnamese: a run of capitalised words with a letter

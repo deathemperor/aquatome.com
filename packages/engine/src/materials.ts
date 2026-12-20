@@ -7,6 +7,7 @@ import type { Llm } from './claude'
 import { VI_STYLE as STYLE } from './phrases'
 import { steadyRead } from './quality'
 import { isMarketplace } from './marketplaces'
+import { withMains } from './mains'
 import { piece } from './pieces'
 import { logReviews, type Review } from './review-log'
 import { sanitizeHtml } from './sanitize'
@@ -113,7 +114,7 @@ const WRITE_SCHEMA = {
     faq: { type: 'array', items: { type: 'object', required: ['q', 'a'], properties: { q: { type: 'string' }, a: { type: 'string' } } } },
   },
 }
-const WRITE = readFileSync(new URL('./prompts/material.md', import.meta.url), 'utf8')
+const WRITE = withMains(readFileSync(new URL('./prompts/material.md', import.meta.url), 'utf8'))
 const prompt = (a: MaterialAsk, parent?: string) => WRITE.replace('{{PARENT_LINE}}', parent
   ? `Trang này là một loại ${parent.toLowerCase()}: câu đầu nói ${a.name} là loại ${parent.toLowerCase()} gì, theo dữ kiện.`
   : `Đây là trang chung: câu đầu nói ${a.name.toLowerCase()} là gì.`)

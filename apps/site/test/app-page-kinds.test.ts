@@ -5,6 +5,7 @@ import type { Content, Photo } from '@aq/schema'
 import { PageDoc, type Block, type Image, type Inline } from '@aq/schema/app-page'
 import { appBreeds, appGlossary, appPlants, appSpecies, headPhoto } from '../src/lib/app-index'
 import { appPages, breedDoc, fishDoc, glossaryDoc, listedPaths, plantDoc, sectionBlocks } from '../src/lib/app-page'
+import { breedGallery } from '../src/lib/breeds'
 import { photoCredit } from '../src/lib/cite'
 import { getContent } from '../src/lib/content'
 import { smallSrc } from '../src/lib/img'
@@ -141,18 +142,26 @@ function wild(d: PageDoc, dom: HTMLElement): boolean {
 /**
  * The gallery as the page's strip shows it and its album holds it (GalleryStrip.astro: the album opens over the page). The
  * strip's own thumbnails, without the blurred ground under one shown whole (the same photo, hidden): the further ones a computer's photo column shows (`li.more`) are the album's, which the copy
- * carries whole, but for pictures made by AI, which the app's album grid can't label yet.
+ * carries whole, but for pictures made by AI, which the app's album grid can't label yet. The page's album has its big
+ * photo first (lib/photo-page.ts albumOf); the app shows that one apart (its lead), so its gallery is `own`, the photos
+ * gathered for the page, with the big photo only where they have it, at its place among them.
  */
-function gallery(d: PageDoc, dom: HTMLElement) {
+function gallery(d: PageDoc, dom: HTMLElement, own: Photo[] = []) {
   const g = one(d, 'gallery')
-  const strip = dom.querySelectorAll('.strip li:not(.more) img:not([aria-hidden])')
-  expect(!!g, d.path).toBe(strip.length > 0 && albumCount(dom) >= APP_GALLERY_MIN)
+  const strip = dom.querySelectorAll('.strip li:not(.more) img:not([aria-hidden])').map(i => i.getAttribute('src'))
+  const big = dom.querySelector('header.top figure.gallery .plate img')?.getAttribute('src')
+  const apart = big && !own.some(p => p.url === big) ? 1 : 0
+  expect(!!g, d.path).toBe(strip.length > 0 && albumCount(dom) - apart >= APP_GALLERY_MIN)
   if (!g) return
   expect(g.title, d.path).toBe(txt(dom.querySelector('#gal-h')))
-  expect(g.strip.map(i => g.photos[i]!.thumb ?? g.photos[i]!.src), d.path).toEqual(strip.map(i => i.getAttribute('src')))
+  // The app's row is the album's first eight but the big photo, the page's the first eight it doesn't show: as many or one more.
+  const row = g.strip.map(i => g.photos[i]!.thumb ?? g.photos[i]!.src)
+  expect([row, strip.length - row.length <= 1], d.path).toEqual([strip.slice(0, row.length), true])
   const album = (JSON.parse(dom.querySelector('[data-album] script[type="application/json"]')!.textContent).photos as AlbumPhoto[]).filter(p => !p.ai)
-  expect(g.photos.map(p => p.src), d.path).toEqual(album.map(p => p.u))
-  expect(g.photos.map(p => p.credit!.url), d.path).toEqual(album.map(p => p.s))
+  const rest = album.filter(p => p.u !== big), photos = g.photos.filter(p => p.src !== big)
+  expect(photos.map(p => p.src), d.path).toEqual(rest.map(p => p.u))
+  expect(photos.map(p => p.credit!.url), d.path).toEqual(rest.map(p => p.s))
+  expect(g.photos.length, d.path).toBe(album.length - apart)
   // "6 ảnh từ Wikimedia Commons, giấy phép mở.": the count the album holds.
   expect(g.note, d.path).toContain(String(g.photos.length))
 }
@@ -209,7 +218,7 @@ test('each fish\'s copy reads as its built page: header, credits, sources, card 
     const vn = one(d, 'climate')
     expect(vn?.items.map(i => `${i.label}: ${i.text}`) ?? [], d.path).toEqual(dom.querySelectorAll('.vn li').map(txt))
     if (vn) expect(vn.note, d.path).toBe(txt(dom.querySelector('.vn .assume')))
-    gallery(d, dom)
+    gallery(d, dom, c.galleries[s.id])
     if (wild(d, dom)) withRange.push(s.id)
     // A block whose figure is far from the card's says so after it, as on the page: never the first thing under a heading.
     const notes = d.blocks.flatMap((b, i) => (b.t === 'p' && text(b.c).includes(' ghi khác đoạn này:') ? [i] : []))
@@ -278,7 +287,7 @@ test('each breed\'s copy reads as its built page: header, parents, card sources,
       const g = one(d, 'gallery')
       const strip = dom.querySelectorAll('.strip li:not(.more) img:not([aria-hidden])')
       expect(!!g, d.path).toBe(strip.length > 0)
-      if (g?.href) gallery(d, dom)
+      if (g?.href) gallery(d, dom, breedGallery(c, b))
       else if (g) {
         expect(g.title, d.path).toBe(txt(dom.querySelector('#gal-h')))
         expect(g.strip.map(i => g.photos[i]!.thumb ?? g.photos[i]!.src), d.path).toEqual(strip.map(i => i.getAttribute('src')))
@@ -464,7 +473,7 @@ test('each plant\'s copy reads as its built page: header, credits, sources, gall
     expect(d.talk, d.path).toEqual(talk(dom))
     expect(d.talk?.comments, d.path).toBeTruthy()
     credited(d, dom, bySource)
-    gallery(d, dom)
+    gallery(d, dom, c.galleries[p.id])
     const guides = new Set(dom.querySelectorAll('.guides a, .vg a').map(a => appHref(a.getAttribute('href')!)))
     for (const x of all(d, 'pages').flatMap(b => b.paths)) expect(guides.has(x), `${d.path} names ${x}`).toBe(true)
   }

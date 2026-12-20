@@ -266,7 +266,7 @@ export async function fishDoc(lang: Lang, c: Content, s: Localized<SpeciesEntity
 export function breedDoc(lang: Lang, c: Content, b: Breed, listed: Set<string>): PageDoc {
   const t = translator(lang)
   const at = (viPath: string) => appPath(lang, viPath)
-  const p = breedParts(lang, c, b)
+  const p = breedParts(lang, c, b, { app: true })
   const lead = headImage(lang, headPhoto(b.photos), b.t.name)
   const fish = breedIsFish(c, b)
   const kind = t(breedKind(b.kind, fish))
