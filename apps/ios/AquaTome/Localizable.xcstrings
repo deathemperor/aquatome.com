@@ -10077,6 +10077,50 @@
         }
       }
     },
+    "Loại tiếp theo: %@": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jenis berikutnya: %@"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jenis seterusnya: %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ชนิดถัดไป: %@"
+          }
+        }
+      }
+    },
+    "Loại trước: %@": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jenis sebelumnya: %@"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jenis sebelumnya: %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ชนิดก่อนหน้า: %@"
+          }
+        }
+      }
+    },
     "Loài": {
       "localizations": {
         "id": {
@@ -11437,6 +11481,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "เปิดการตั้งค่า"
+          }
+        }
+      }
+    },
+    "Mở chi tiết": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka detail"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka butiran"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดรายละเอียด"
           }
         }
       }
@@ -14649,6 +14715,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "ชื่อที่แสดง"
+          }
+        }
+      }
+    },
+    "Tên khác: %@": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nama lain: %@"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nama lain: %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ชื่ออื่น: %@"
           }
         }
       }

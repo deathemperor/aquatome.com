@@ -5,7 +5,7 @@ extension NativePage {
   /// A glossary term's page from its parts (PageDoc.Term), as the Design Lead's drawing has its top
   /// (docs/design/glossary.md §1, items 1–4): its name, its other names and English name close under it, its photo
   /// before its meaning, its other photos two across, the links after its meaning as rows of their own, then the parts to
-  /// jump to. The rest as the page drew it before: its kinds as a list under their heading, its text, the terms to see
+  /// jump to, and its kinds as cards (§1.5, TermKinds). The rest as the page drew it before: its text, the terms to see
   /// next, the pages that use it and its sources. Each part at the web page's address, where a jump lands.
   static func termPieces(_ doc: PageDoc, _ term: PageDoc.Term) -> [Piece] {
     var out: [Piece] = [.text(styled(doc.title, .pageTitle), look: .title)]
@@ -16,16 +16,9 @@ extension NativePage {
     out += term.links.map { .link($0) }
     if !term.jumps.isEmpty { out.append(.jumps(term.jumps)) }
     if let kinds = term.kinds {
-      out.append(.text(styled(kinds.title, .pageHeading), anchor: kinds.id, look: .heading))
+      out.append(.kindsHead(kinds))
       for b in kinds.intro { add(b, to: &out) }
-      // Each kind as its entry wrote it: its name in bold, its other name in brackets, its text.
-      add(.list(ordered: false, items: kinds.items.map { k in
-        var name = PageDoc.Run(k.name)
-        name.bold = true
-        let lead = [name, PageDoc.Run(k.aka.map { " (\($0)): " } ?? ": ")]
-        guard case let .paragraph(first) = k.text.first else { return [.paragraph(lead)] + k.text }
-        return [.paragraph(lead + first)] + k.text.dropFirst()
-      }), to: &out)
+      out.append(.kinds(kinds))
     }
     for b in term.body { add(b, to: &out) }
     if let related = term.related { out.append(.pages(related.title, related.items.map(\.path))) }
@@ -40,8 +33,9 @@ extension NativePage {
 }
 
 /// A glossary term's photos (docs/design/glossary.md §1.2): its own across the column, the widest scene of it, with its
-/// words and credit under it; its others two across under that, one across at the accessibility text sizes. Its own
-/// whole whatever its shape, the others cut to no taller than 4:3, the shape the web page cuts them to.
+/// words and credit under it; its others two across under that, one across at the accessibility text sizes; a single
+/// other with its words in the half beside it. Its own whole whatever its shape, the others cut to no taller than 4:3,
+/// the shape the web page cuts them to.
 struct TermPhotos: View {
   let photos: [PageDoc.Term.Pictured]
   @Environment(\.dynamicTypeSize) private var size
@@ -50,8 +44,10 @@ struct TermPhotos: View {
     VStack(alignment: .leading, spacing: 16) {
       if let lead = photos.first { photo(lead, words: .footnote, id: "term-photo") }
       let others = Array(photos.dropFirst())
-      if !others.isEmpty {
-        let across = size.isAccessibilitySize ? 1 : 2
+      let across = size.isAccessibilitySize ? 1 : 2
+      if others.count == 1 {
+        photo(others[0], words: .caption2, id: "term-other-photo", beside: across == 2)
+      } else if !others.isEmpty {
         VStack(alignment: .leading, spacing: 16) {
           ForEach(Array(stride(from: 0, to: others.count, by: across)), id: \.self) { row in
             HStack(alignment: .top, spacing: 12) {
@@ -68,8 +64,9 @@ struct TermPhotos: View {
   }
 
   /// `id`: the photo and its words as one, for the UI tests (on the stack alone each of the two would carry it).
-  private func photo(_ p: PageDoc.Term.Pictured, words font: Font, id: String) -> some View {
-    VStack(alignment: .leading, spacing: 6) {
+  private func photo(_ p: PageDoc.Term.Pictured, words font: Font, id: String, beside: Bool = false) -> some View {
+    let stack = beside ? AnyLayout(HStackLayout(alignment: .top, spacing: 12)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+    return stack {
       // Words of its own only: the ones under it are read there (the site sends a photo's caption as its alt too).
       let shape = CGFloat(p.img.w) / CGFloat(p.img.h)
       PageImage(src: p.img.src, ratio: id == "term-photo" ? shape : max(shape, 4 / 3), alt: p.img.alt == p.caption ? nil : p.img.alt, corner: 14)
