@@ -135,6 +135,50 @@ test('tank-mates: two names entered before the species\' file comes are both add
   expect(errors).toEqual([])
 })
 
+// The six-fish limit held only where the box is shut: an add waiting for the species' file landed past it (six by the
+// address and a seventh entered in the wait gave seven, and so did seven entered in the wait). Each way, a seventh is
+// refused and the reader sees the same: six fish, the box shut and empty, its line saying the list is full.
+test('tank-mates: a seventh species is refused whichever way it comes, and the page shows it the same way', async ({ page, errors }) => {
+  await page.goto(TM)
+  const src = await page.locator('#tm-form').getAttribute('data-src')
+  const all = (await (await page.request.get(src!)).json()) as { slug: string; name: string; scientificName: string }[]
+  // Seven species a name entered picks without doubt: a plain two-word scientific name no other species shares.
+  const low = (s?: string) => (s ?? '').toLowerCase()
+  const seven = all.filter(i => /^[A-Z][a-z]+ [a-z]+$/.test(i.scientificName ?? '') && all.filter(j => low(j.scientificName) === low(i.scientificName) || low(j.name) === low(i.scientificName)).length === 1).slice(0, 7)
+  expect(seven).toHaveLength(7)
+  // Soft, so each way that lets a seventh past shows on its own.
+  const full = async (how: string) => {
+    await expect.soft(page.locator('#tm-chosen li'), how).toHaveCount(6)
+    await expect.soft(page.locator('#tm-input'), how).toBeDisabled()
+    await expect.soft(page.locator('#tm-input'), how).toHaveValue('')
+    await expect.soft(page.locator('#tm-input'), how).toHaveAttribute('placeholder', 'Đã đủ 6 loài: bỏ bớt một loài để thêm.')
+    await expect.soft(page.locator('#tm-list'), how).toBeHidden()
+    await expect.soft(page.locator('#tm-msg'), how).toHaveText('')
+  }
+  const address = (n: number) => `${TM}?ca=${seven.slice(0, n).map(i => i.slug).join(',')}`
+  // By the address; and with six, a seventh can't be typed once the file is in (the box is shut).
+  await page.goto(address(7))
+  await full('seven by the address')
+  await page.goto(address(6))
+  await full('six by the address, the file in')
+  // Entered while the file is on its way.
+  // Five by the address and two in the wait: the sixth goes in, only the seventh is refused.
+  for (const [how, start, typed] of [['seven entered in the wait', TM, seven], ['five by the address and two entered in the wait', address(5), seven.slice(5)], ['six by the address and a seventh entered in the wait', address(6), seven.slice(6)]] as const) {
+    let release!: () => void
+    const held = new Promise<void>(r => { release = r })
+    await page.route('**/data/*/tank-mates.json', async route => { await held; await route.continue() })
+    await page.goto(start)
+    for (const s of typed) {
+      await page.locator('#tm-input').fill(s.scientificName)
+      await page.locator('#tm-input').press('Enter')
+    }
+    release()
+    await full(how)
+    await page.unroute('**/data/*/tank-mates.json')
+  }
+  expect(errors).toEqual([])
+})
+
 test('tank-mates: links to the old place on the tools page open the checker with the same species', async ({ page }) => {
   await page.goto('/cong-cu/?ca=ca-neon-vua:10,ca-dia#nuoi-chung')
   await expect(page).toHaveURL(/\/cong-cu\/nuoi-chung\/\?ca=ca-neon-vua:10,ca-dia:\d+$/)
