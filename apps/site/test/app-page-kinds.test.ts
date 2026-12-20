@@ -501,9 +501,9 @@ test('each glossary term\'s copy reads as its built page; one in Indonesian has 
     // (A term in parts holds each part's heading and text in a section of its own, for the jump row.)
     // Its photo, then the fuller entry's headings, then the pages that use it: the heading with the count, then each
     // kind's first pages, those the app index lists. Last, its sources.
-    // Two differences in the blocks, by name, for the apps already installed: the page's row of a term's other photos
-    // (.others) isn't in them, and the page shows its kinds first, as cards, where they keep them in the entry's place (the
-    // Design Lead's board, 16 Nov 2026). Those apps have drawn only one photo on a term, so the row is the `term`'s alone,
+    // Three differences in the blocks, by name, for the apps already installed: the page's row of a term's other photos
+    // (.others) isn't in them, the page shows its kinds first, as cards, where they keep them in the entry's place (the
+    // Design Lead's board, 16 Nov 2026), and its photo comes before the meaning, where they keep it after. Those apps have drawn only one photo on a term, so the row is the `term`'s alone,
     // which the app that draws it reads, held to the page whole below (the chief of staff, 15 Nov 2026: the app gets the
     // row once the iOS Content Lead has drawn and shot it).
     expect(all(d, 'figure').length, d.path).toBe(dom.querySelectorAll('main figure').filter(f => !f.closest('.others')).length)
@@ -519,7 +519,7 @@ test('each glossary term\'s copy reads as its built page; one in Indonesian has 
     // The page's search for the rest of a long list: the app offers to open the page on the web.
     expect(all(d, 'web').length, d.path).toBe(dom.querySelector('.used .more a') ? 1 : 0)
     // The same page in its parts (`term`), which the app that knows it draws instead: every part the web page's, in its
-    // words and addresses, the row of other photos included (the two differences above are the blocks' alone).
+    // words and addresses, the row of other photos included (the three differences above are the blocks' alone).
     const term = d.term!
     expect(term.aka, d.path).toBe(dom.querySelector('.aka') ? txt(dom.querySelector('.aka')) : undefined)
     expect(text(term.en), d.path).toBe(txt(dom.querySelector('.en')))
@@ -527,7 +527,8 @@ test('each glossary term\'s copy reads as its built page; one in Indonesian has 
     expect(term.photos.slice(1).length, d.path).toBe(dom.querySelectorAll('.others figure').length)
     expect(text(term.definition), d.path).toBe(txt(dom.querySelector('.def')))
     expect(term.links.map(l => [l.text, l.href]), d.path).toEqual(dom.querySelectorAll('.material-link a, .treat a').map(a => [txt(a), appHref(a.getAttribute('href')!)]))
-    expect(term.jumps.map(j => [j.text, j.href]), d.path).toEqual(dom.querySelectorAll('[data-jump] a').map(a => [txt(a), a.getAttribute('href')]))
+    // The page's chips, but for the last one's words: the part's whole heading here (the Design Lead, 18 Dec 2026).
+    expect(term.jumps.map(j => [j.text, j.href]), d.path).toEqual(dom.querySelectorAll('[data-jump] a').map(a => [a.classList.contains('end') ? txt(dom.getElementById('dung-trong')) : txt(a), a.getAttribute('href')]))
     // Each part a jump leads to is there, at the web page's address.
     const ids = [term.kinds?.id, ...term.body.flatMap(b => (b.t === 'h' && b.id ? [b.id] : [])), term.related?.id, term.used?.id]
     for (const j of term.jumps) expect(ids, `${d.path} ${j.href}`).toContain(j.href.slice(1))
