@@ -2241,9 +2241,9 @@ test('two Vietnamese video guides say to unplug the heater before a lot of the w
 // high-tech guide's EI method changes 50% of the water each week, the 1,400-litre tank's home-made backdrop empties the tank and its
 // weekly change drains 80-90% (the page's switch-off stands under the monthly scrub), the sump tank's driftwood colour clears with
 // more water changed, no figure on it, and the paludarium's first week changes 50% a day where the room is not warm enough to go
-// without a heater; no guide orders the heater (or the sump's pump) off on that occasion, so each takes the rule's water line just
+// without a heater; no guide orders the heater (or the pump and filter) off on that occasion, so each takes the rule's water line just
 // before the step (test/fixtures/falling-water-b-vi-1220.json).
-test('four more Vietnamese video guides say to unplug the heater, and on one the pump too, before the water falls', () => {
+test('four more Vietnamese video guides say to unplug the heater, and on one the pump and filter too, before the water falls', () => {
   handFixesHold('falling-water-b-vi-1220.json', '', 'vi')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/falling-water-b-vi-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(4)
