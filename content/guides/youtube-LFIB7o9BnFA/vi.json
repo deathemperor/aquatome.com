@@ -19,7 +19,7 @@
     },
     {
       "q": "Cấy vi sinh cho lọc trước mất bao lâu?",
-      "a": "Cắm lọc mới vào một bể đang chạy ổn và cho chạy tuần hoàn khoảng 1 tuần là hệ vi sinh đã hình thành. Chuyển lọc sang bể mới thì khoảng 2 ngày sau nước đã trong và có thể thả cá."
+      "a": "Cắm lọc mới vào một bể đang chạy ổn và cho chạy tuần hoàn khoảng 1 tuần là hệ vi sinh đã hình thành. Rút phích lọc ngoài trước khi chuyển lọc sang bể mới. Chuyển lọc sang bể mới thì khoảng 2 ngày sau nước đã trong và có thể thả cá."
     },
     {
       "q": "Lật bể thì bao lâu nước trong lại?",
@@ -38,5 +38,6 @@
       "youtube": 0.75
     }
   },
-  "bodyFixed": true
+  "bodyFixed": true,
+  "faqFixed": true
 }
