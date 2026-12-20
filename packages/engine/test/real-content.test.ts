@@ -3355,6 +3355,18 @@ const PRODUCTS_OUT: Record<string, { gone: string[]; said: string[] }> = {
   'aquariumcoop-blogs-aquarium-fish-tank-filters-which-one-should-you-get': { gone: ['Easy Flow', 'Lọc mút của Aquarium Co-Op', 'của chính hãng này'], said: ['Một số lọc mút còn có thêm vài điểm cộng. Loại có ống ra nước uốn cong', 'Có loại còn có vòng đệm khí tạo ra bọt nhỏ', 'bằng cách quấn một miếng lọc hóa học quanh lọc mút'] },
   'youtube-zdJPct8nY0g': { gone: ['Easy Flow'], said: ['Lọc sponge nhận được khá nhiều khí', 'còn lọc sponge không chịu nổi lượng khí quá lớn.'] },
   'youtube-nFXsyqdY37s': { gone: ['phân nước của Aquarium Co-Op'], said: ['Vì vậy có thể châm thêm phân nước.</p>'] },
+  // 20 Dec 2026: four of the six left after those (the chief of staff, on his terms of 03:18 and 03:39). The fertiliser guide's
+  // all-in-one becomes the kind, its dose the label's of the one a reader buys; the liquid carbon guide's two shop products go
+  // with what only they carried; the dechlorinator goes with its label dose, all seven times, and no dose of it stands for
+  // another; the betta pellets keep their kind without the name, and the list keeps its five kinds.
+  'aquariumcoop-blogs-aquarium-which-aquatic-fertilizer-is-right-for-you': { gone: ['Easy Green', 'Easy Iron', 'Easy Potassium', 'Easy Root Tabs', 'Amazon', 'bơm 1 lần cho mỗi 38 lít', '200 lít', 'hai đến ba lần mỗi tuần', 'an toàn cho cá lẫn động vật không xương sống'],
+    said: ['<h3>Lựa chọn dễ dàng: phân nước tất-cả-trong-một</h3>', '<strong>Dành cho:</strong> bể có lượng cây từ vừa phải trở lên', 'không dành cho bể có tải lượng sinh học (bioload) rất cao mà chỉ trồng một cây', 'cả ba nguyên tố đa lượng (nitơ, phốt pho, kali) và các nguyên tố vi lượng', 'liều và số lần châm theo nhãn của loại bạn mua', 'giữ nitrat quanh mức 50 ppm'] },
+  'aquariumbreeder-misconception-of-liquid-carbon-in-aquarium-products': { gone: ['EasyCarbo', 'Easy Carbon', 'Easy-Life', '<h3>3.', '<h3>4.', '0,5% axit citric'],
+    said: ['<h3>1. Seachem Flourish Excel</h3>', '<h3>2. API CO2 Booster</h3>', 'Mặt khác, vì nó nhả ra một ít carbon dioxide và diệt tảo hiệu quả', 'Khi tảo bị khống chế, cây không phải tranh dinh dưỡng và carbon dioxide với tảo nhiều như trước'] },
+  'aquariumcoop-blogs-aquarium-water-conditioner-for-fish': { gone: ['Easy Dechlorinator', '1 ml', '3 ml', '2 giọt', '5 lần liều', '40 lít', '38 lít'],
+    said: ['Bạn phải dùng chất khử clo để loại chúng ra khỏi nước.', 'bạn cứ theo liều ghi trên nhãn của loại bạn mua.', 'cho chất khử clo vào nước máy trong một thùng riêng trước, rồi mới đổ nước đó vào bể', 'tức 120 lít nước máy, và cho vào đó liều chất khử clo mà nhãn ghi cho 120 lít', 'Seachem Prime và Kordon AmQuel có thêm hóa chất để tạm khóa amoniac'] },
+  'aquariumcoop-blogs-aquarium-betta-fish-foods': { gone: ['Easy Betta Pellets', 'Freeze-Dried Brine Shrimp', 'artemia sấy đông khô của Aquarium Co-Op'],
+    said: ['<h3>#3 Cám viên cho cá betta</h3>', 'Với cám viên nói chung, Aquarium Co-op thích loại có đạm chất lượng cao như nhuyễn thể (krill)', 'trùn tubifex sấy đông khô và artemia sấy đông khô', '<h3>#5 Cám viên làm từ côn trùng</h3>', 'một trong năm loại thức ăn hàng đầu này'] },
 }
 test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice without the product, and stays a person\'s', (id, { gone, said }) => {
   const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation & { bodyFixed?: boolean; faqFixed?: boolean }
@@ -3364,6 +3376,38 @@ test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice w
   expect(hardProducts('vi', text).map(p => p.name)).toEqual([])
   for (const g of gone) expect(text).not.toContain(g)
   for (const x of said) expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).toContain(x)
+})
+
+// The two remedy guides of the six (the chief of staff, 20 Dec 2026), done as the treatment guides of 19 Nov were: the medicine
+// sold here in our note, with no figure. The livebearer guide's new fish are quarantined and watched, and only one that shows the
+// gut worms' signs gets the source's medicine, named by what it holds and dosed by its label, as in the sick-fish guide; the body
+// and the note name nothing for a fish with no signs. The hillstream loaches' antibiotics are one keeper's report, named by
+// medicine, not by brand.
+const SOLD_HERE: Record<string, { gone: string[]; said: string[]; inNote: string[] }> = {
+  'aquariumcoop-blogs-aquarium-livebearer-disease': { gone: ['ParaCleanse', 'Wonder Shell', 'bộ ba thuốc', 'Hai đến ba tuần sau đợt đầu, nên', 'đưa chó con', 'xử lý phòng bệnh', 'chưa có triệu chứng', 'mới nào cũng nên xử lý'],
+    said: ['Vì thế, bạn nên cách ly và theo dõi cá đẻ con mới mua về. Cá nào đi phân dạng sợi hoặc sụt cân thì trị bằng một loại thuốc dành cho cá chứa metronidazole (thuốc trị ký sinh trùng) và praziquantel (thuốc tẩy giun), theo nhãn của thuốc.', 'Nếu đã dùng thuốc đó mà cá vẫn gầy mòn', 'san hô vụn hoặc Equilibrium'],
+    inNote: ['API General Cure, một loại thuốc trị ký sinh trùng dành cho cá. Chỉ dùng thuốc này cho cá đã có dấu hiệu bị sán, như đi phân dạng sợi hay sụt cân.'] },
+  'loachesonline-articles-hillstream-loaches-the-specialists-at-life-in-the-fast-lane': { gone: ['Maracyn'],
+    said: ['Jim Powers đã có chút thành công khi dùng cùng lúc hai kháng sinh minocycline và erythromycin.'],
+    inNote: ['thuốc minocycline dành cho cá', 'Erythromycin là một loại thuốc riêng, không phải minocycline'] },
+}
+test.each(Object.entries(SOLD_HERE))('foreign products: %s names its medicine, not a shop\'s, and our note what is sold here with no figure', (id, { gone, said, inNote }) => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation & { bodyFixed?: boolean }
+  expect(t.bodyFixed).toBe(true)
+  const html = t.localNote!.html, note = html.replace(/<[^>]+>/g, '')
+  expect(hardProducts('vi', [guideText(t), note].join(' ')).map(p => p.name)).toEqual([])
+  for (const g of gone) expect(guideText(t), g).not.toContain(g)
+  for (const x of said) expect(t.body).toContain(x)
+  for (const x of inNote) expect(note).toContain(x)
+  // The label is the note's word, but for the one dose the body was ruled to give by it.
+  expect(said.reduce((b, x) => b.replaceAll(x, ''), t.body ?? '')).not.toMatch(/theo nhãn|shop trong nước/iu)
+  expect(html.startsWith(`<p><strong>${AQUATOME_NOTE}</strong> `)).toBe(true)
+  expect(note.replace(AQUATOME_NOTE, '')).not.toMatch(/video|bài gốc|ở mỹ|ở việt nam|không bán|khó mua|Maracyn|ParaCleanse/iu)
+  // No figure, and for a fish with no symptoms the note names nothing.
+  expect(note).not.toMatch(/\d/)
+  expect(note).not.toMatch(/cá mới|cách ly|phòng bệnh|trị phòng|không có triệu chứng/u)
+  expect(note).toMatch(/thuốc dành cho cá.*Đừng dùng thuốc của người cho cá, cũng đừng tự tính liều/u)
+  expect(note).toContain('Trước khi dùng hai thuốc cùng lúc, đọc lời dặn trên nhãn của cả hai')
 })
 
 // The second half of that scan: the English text behind every open fish page, and the Indonesian, Thai and Malay guides. An
