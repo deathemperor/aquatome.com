@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { endpoints, loadPolicy, monitorPolicy, onlyMonitorBreaks, OWN_REPORT_ONLY, policyNames, scoreWith, type Issues, type Lhr } from '../e2e/lighthouse-edge'
+import { endpoints, loadPolicy, monitorPolicy, onlyMonitorBreaks, OWN_REPORT_ONLY, ownCanStand, policyNames, scoreWith, type Issues, type Lhr } from '../e2e/lighthouse-edge'
 import { documentHeaders } from '../e2e/lighthouse-headers'
 import { browserHeaders } from '../worker/browser-headers'
 
 // Live checks 43558404985 and 43564278975, 14 Nov 2026: on loads Cloudflare's script monitor sampled, every script file
 // and request of a page broke the monitor's report-only policy, Chrome logged each, and best-practices read 96 against a
-// budget of 100. The fish ID page failed all three tries on one response. The site sends no policy of its own.
+// budget of 100. The fish ID page failed all three tries on one response. The site sent no policy of its own then (it has
+// since 26 Nov: the tests of OWN_REPORT_ONLY below).
 const MONITOR = "script-src 'unsafe-inline' 'unsafe-eval'; connect-src 'none'; report-uri https://csp-reporting.cloudflare.com/cdn-cgi/script_monitor/report?m=zone-key&s=sample"
 const CUT = "script-src 'unsafe-inline' 'unsafe-eval'; connect-src 'none'; report-uri https://csp-reporting.cloudflare.com/cdn-cgi/script_monitor/report"
 const PAGE = 'https://aquatome.com/cong-cu/nhan-dien-ca/'
@@ -208,6 +209,11 @@ test("the monitor's policy beside the site's own is still the monitor's: the two
     `${OWN_REPORT_ONLY},${LIVE}`,
     `${OWN_REPORT_ONLY}\n\n${LIVE}`,
     `${OWN_REPORT_ONLY} \n${LIVE}`,
+    // The site's own off by one byte, or the monitor's changed.
+    `${OWN_REPORT_ONLY.replace("'self'", "'selF'")}\n${LIVE}`,
+    `${OWN_REPORT_ONLY}\n${LIVE.replace("connect-src 'none'", "connect-src 'self'")}`,
+    `${OWN_REPORT_ONLY}\n${LIVE.replace("'unsafe-eval'", "'self'")}`,
+    `${OWN_REPORT_ONLY}\n${LIVE}; img-src 'none'`,
   ]) expect(read(header), header).toBeUndefined()
   expect(monitorPolicy({ 'content-security-policy-report-only': BOTH, 'reporting-endpoints': ENDPOINTS, 'content-security-policy': "script-src 'self'" }, PAGE)).toBeUndefined()
 })
@@ -229,12 +235,32 @@ test("a load the monitor sampled beside the site's own policy: its breaks are ex
     { isReportOnly: true, violatedDirective: 'connect-src', contentSecurityPolicyViolationType: 'kURLViolation', blockedURL: 'https://cloudflareinsights.com/cdn-cgi/rum' },
   ]
   expect(onlyMonitorBreaks({ contentSecurityPolicyIssue: breaks }, policy)).toBe(true)
-  // A break of the site's own policy beside them (an <object>, a <base>) is the page's.
+  // A break of the site's own policy beside them (an <object>, a <base>) is the page's; so is a script break a policy
+  // enforced made, and an issue of any other kind Lighthouse counts.
   expect(onlyMonitorBreaks({ contentSecurityPolicyIssue: [...breaks, { ...breaks[0], violatedDirective: 'object-src' }] }, policy)).toBe(false)
   expect(onlyMonitorBreaks({ contentSecurityPolicyIssue: [...breaks, { ...breaks[0], violatedDirective: 'base-uri' }] }, policy)).toBe(false)
+  expect(onlyMonitorBreaks({ contentSecurityPolicyIssue: [...breaks, { ...breaks[1], isReportOnly: false }] }, policy)).toBe(false)
+  for (const kind of ['mixedContentIssue', 'cookieIssue', 'blockedByResponseIssue', 'heavyAdIssue']) {
+    expect(onlyMonitorBreaks({ contentSecurityPolicyIssue: breaks, [kind]: [{}] }, policy), kind).toBe(false)
+  }
   // A script or a frame with a policy that isn't the site's own alone: nothing.
   expect(loadPolicy([...load, response('3', 'https://aquatome.com/_astro/b.js', 'Script', { 'content-security-policy-report-only': `${OWN_REPORT_ONLY}\nconnect-src 'self'` })], 'https://aquatome.com/th/')).toBeUndefined()
   expect(loadPolicy([...load, response('3', 'https://widget.example/frame/', 'Document', { 'content-security-policy-report-only': OWN_REPORT_ONLY.replace('base-uri', 'script-src') })], 'https://aquatome.com/th/')).toBeUndefined()
+})
+
+test("the site's own policy stands beside the monitor's only while it names no directive an excused break is of or falls back to", () => {
+  expect(ownCanStand(OWN_REPORT_ONLY)).toBe(true)
+  // Worked out from the policy: one naming any of them, in any case, leaves the monitor's breaks beside it unexcused.
+  for (const name of ['default-src', 'script-src', 'script-src-elem', 'worker-src', 'child-src', 'connect-src', 'Script-Src']) {
+    const own = `${OWN_REPORT_ONLY.replace('; report-uri', `; ${name} 'self'; report-uri`)}`
+    expect(ownCanStand(own), name).toBe(false)
+    const headers = { 'content-security-policy-report-only': `${own}\n${LIVE}`, 'reporting-endpoints': ENDPOINTS }
+    expect(monitorPolicy(headers, PAGE, own), name).toBeUndefined()
+    const load = [response('1', PAGE, 'Document', { 'content-type': 'text/html' }), extra('1', 200, headers)]
+    expect(loadPolicy(load, PAGE, own), name).toBeUndefined()
+  }
+  // Nothing, two policies, or a character past printable ASCII: none may stand.
+  for (const own of ['', `${OWN_REPORT_ONLY}\n${OWN_REPORT_ONLY}`, `${OWN_REPORT_ONLY}, img-src 'none'`, OWN_REPORT_ONLY.replace(' ', '\u00a0')]) expect(ownCanStand(own), own).toBe(false)
 })
 
 test("a report-only policy is logged by its directives' names: nothing of a report address, its query split by a comma or not", () => {
