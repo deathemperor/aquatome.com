@@ -2238,13 +2238,13 @@ test('two Vietnamese video guides say to unplug the heater before a lot of the w
 })
 
 // 20 Dec 2026 (the chief of staff's three points of 10:27, on Page Recovery's doubtful falling-water places): the low-tech and
-// high-tech guide's EI method changes 50% of the water each week, and the 1,400-litre tank's home-made backdrop empties the tank;
-// neither guide orders the heater (or the pump and filter) off on that occasion, so each takes the rule's water line just before
-// the step (test/fixtures/falling-water-b-vi-1220.json).
-test('two more Vietnamese video guides say to unplug the heater, and the pump and filter where the tank is emptied, before the water falls', () => {
+// high-tech guide's EI method changes 50% of the water each week, the 1,400-litre tank's home-made backdrop empties the tank, and
+// the sump tank's driftwood colour clears with more water changed, no figure on it; no guide orders the heater (or the pump and
+// filter) off on that occasion, so each takes the rule's water line just before the step (test/fixtures/falling-water-b-vi-1220.json).
+test('three more Vietnamese video guides say to unplug the heater, and the pump and filter where the tank is emptied, before the water falls', () => {
   handFixesHold('falling-water-b-vi-1220.json', '', 'vi')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/falling-water-b-vi-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
-  expect(Object.keys(fixture)).toHaveLength(2)
+  expect(Object.keys(fixture)).toHaveLength(3)
 })
 
 // 19 Dec 2026 (the chief of staff): the unplug form in Thai, fourth draft, its fills written by a fresh Thai keeper and read by
