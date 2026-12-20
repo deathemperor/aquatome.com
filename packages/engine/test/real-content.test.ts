@@ -2217,6 +2217,17 @@ test('three reopened Vietnamese guides and the Malay power-cut guide say to unpl
   expect(Object.keys(ms)).toHaveLength(1)
 })
 
+// 20 Dec 2026 (the chief of staff, 08:03: the writers' rule applied, not a new ruling): the power-cut guide names a heater, never
+// orders it off or unplugged, and offers power that can run it, and the power can come back with the water low. Each of its four
+// copies has two body steps whose water reaches half (a 25–50% change, and up to 70% poured out to move the tank, with the
+// Vietnamese copy's 20–50% beside its 25–50%); each takes the rule's bared-heater sentence
+// (test/fixtures/power-cut-heater-{vi,id,th,ms}-1220.json).
+test.each(['vi', 'id', 'th', 'ms'] as const)('the power-cut guide (%s) says to unplug the heater before a change of half the water', lang => {
+  handFixesHold(`power-cut-heater-${lang}-1220.json`, '', lang)
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL(`./fixtures/power-cut-heater-${lang}-1220.json`, import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(fixture['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao']).toHaveLength(2)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Thai, fourth draft, its fills written by a fresh Thai keeper and read by
 // another. Five Thai texts had a hand change a lamp's old bulb, clean a pump's impeller chamber, wash a filter's media or take
 // carbon out before dosing, with nothing said of its power; two that change half the water or a range that reaches it, in guides
