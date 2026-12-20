@@ -2974,6 +2974,10 @@ test.each([
 // guide and on the list the picture step reads, a frame with the seconds within 10 of it, so a guide written again doesn't
 // bring it back. The tank lit from below at 1870 s stays: no cord, switch, socket, fitting, hole or the stand's rear is in
 // it, the page still says a light shines up from the stand, and it is the guide's and its series' head (guide-frames.json).
+// That evening the chief ruled a picture off where mains wiring made by hand, left bare or opened is in view: on the pot-lamp
+// guide, a socket whose cord is joined by hand at connector blocks, offered as the socket to use where the guide's materials
+// name a ready-made pendant cord set; on the floodlight guide, whose cut step was that join, a lamp with a bare cable end.
+// Neither guide's head moves: a stock photo of a part is never a guide's head (lib/mentions.ts guideImages).
 test.each([
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1600-hd.webp', t: 1600, emptied: 'Van một chiều và cách đi dây khí' },
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1260-hd.webp', t: 1260, emptied: 'Trải nền hạt thủy tinh' },
@@ -2981,6 +2985,8 @@ test.each([
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1340-hd.webp', t: 1340, emptied: 'Lọc sủi tầng sôi cho bể bàn trà' },
   { id: 'youtube-VdIT8peLndI', url: 'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg', t: undefined, emptied: 'Phao, relay và adapter làm gì' },
   { id: 'youtube-VdIT8peLndI', url: 'https://commons.wikimedia.org/wiki/File:Reef_Aquarium_New_Sump.jpg', t: undefined, emptied: 'Lắp phao lên bể và giữ an toàn' },
+  { id: 'youtube--kWRT3X_uPE', url: 'https://commons.wikimedia.org/wiki/File:20250228_LeereLampenfassung_DSC02672_fromRaw_PtrQs.jpg', t: undefined, emptied: 'Lắp đui đèn vào chao' },
+  { id: 'youtube-LU_y6OK2qK0', url: 'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG', t: undefined, emptied: 'Vì sao đèn pha LED dùng được cho bể thủy sinh' },
 ])('$id shows no $url', async ({ id, url, t, emptied }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const entity = await readFile(join(root, 'content/guides', id, 'entity.json'), 'utf8')
