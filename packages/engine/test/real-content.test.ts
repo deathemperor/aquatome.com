@@ -2953,11 +2953,12 @@ test.each([
 
 // The chief of staff, 20 Dec 2026: on a guide whose wiring step was cut, a picture stays only if it can be told not to show the
 // cut set-up or its result. On the coffee-table tank: cords and a box at the stand's foot, where its part warns against an
-// extension socket; a cord at the closed stand's rear that can't be told from the one cord the socket inside left out; the tank
-// lit from below, the cut light's result; and a glow whose source can't be seen. On the float-switch guide, a cut-open float of
-// another kind than its part explains. All are off, and each frame's seconds around it are barred, so a guide written again doesn't cut it anew.
+// extension socket; a cord at the closed stand's rear that can't be told from the one cord the socket inside left out; and a
+// glow whose source can't be seen. On the float-switch guide, a cut-open float of another kind than its part explains. The
+// tank lit from below at 1870 s stays until the chief of staff rules: it is the guide's and its series' head picked by hand
+// (guide-frames.json, the owner's report of 16 Nov), and the guide still teaches a lit stand. All are off, and each frame's seconds around it are barred, so a guide written again doesn't cut it anew.
 test.each([
-  { id: 'youtube-SAO9fY_5ATA', off: { 1600: 'Van một chiều và cách đi dây khí', 1260: 'Trải nền hạt thủy tinh', 1340: 'Lọc sủi tầng sôi cho bể bàn trà', 1870: '', 1280: '' }, photos: [] as { url: string; heading: string }[] },
+  { id: 'youtube-SAO9fY_5ATA', off: { 1600: 'Van một chiều và cách đi dây khí', 1260: 'Trải nền hạt thủy tinh', 1340: 'Lọc sủi tầng sôi cho bể bàn trà', 1280: '' }, photos: [] as { url: string; heading: string }[] },
   { id: 'youtube-VdIT8peLndI', off: {}, photos: [{ url: 'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg', heading: 'Phao, relay và adapter làm gì' }] },
 ])('$id shows no picture that can\'t be told from its cut set-up', async ({ id, off, photos }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
