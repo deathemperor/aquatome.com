@@ -2591,6 +2591,18 @@ test('the sick-fish guide shows no table of the medicines its text dropped', () 
   expect(e.photos.map(p => p.url)).not.toContain(table)
 })
 
+// 20 Dec 2026 (the Photo Sourcing lead, on the Writing lead's note): the video guide on an African river tank's second week
+// showed a kribensis (Pelvicachromis) under its part on the jewel cichlids (Hemichromis) spawning. It comes off that part,
+// listed so the picture step leaves it off this guide; the part keeps its heading and text.
+test('the African river tank guide shows no kribensis under its jewel cichlids', async () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const kribensis = 'https://commons.wikimedia.org/wiki/File:Pelvicachromis_pulcher_(male)_02.jpg'
+  const e = JSON.parse(await readFile(join(root, 'content/guides/youtube-4PqiPjmQYPo/entity.json'), 'utf8')) as GuideEntity
+  expect((e.video?.figures ?? []).flatMap(f => f.photo ? [f.photo.sourceUrl] : [])).not.toContain(kribensis)
+  const off = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>
+  expect(off[kribensis]?.guides).toContain('youtube-4PqiPjmQYPo')
+})
+
 // The chief of staff, 16 Nov 2026: "a live title whose number disagrees with its own text fails." Every guide on the site,
 // in every language, a title fixed by hand too (the sweep leaves those, so only this sees them): its number stands on what
 // the text says, a run, a list, a table, its chapters, its bold leads or its headings, and no larger count the text has.
