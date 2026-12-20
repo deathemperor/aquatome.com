@@ -2228,6 +2228,15 @@ test.each(['vi', 'id', 'th', 'ms'] as const)('the power-cut guide (%s) says to u
   expect(fixture['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao']).toHaveLength(2)
 })
 
+// 20 Dec 2026 (the chief of staff, 10:27, on Page Recovery's count of the falling-water kind across the shown guides): three
+// Vietnamese video guides that name a heater and never order it off ask the reader to change a lot of water at one time or
+// 30–50% of it; each takes the rule's bared-heater sentence just before the step (test/fixtures/falling-water-strict-vi-1220.json).
+test('three Vietnamese video guides say to unplug the heater before a lot of the water comes out', () => {
+  handFixesHold('falling-water-strict-vi-1220.json', '', 'vi')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/falling-water-strict-vi-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(3)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Thai, fourth draft, its fills written by a fresh Thai keeper and read by
 // another. Five Thai texts had a hand change a lamp's old bulb, clean a pump's impeller chamber, wash a filter's media or take
 // carbon out before dosing, with nothing said of its power; two that change half the water or a range that reaches it, in guides
