@@ -61,7 +61,15 @@ final class MasterModel {
 
   init(switcher: Switcher) {
     self.switcher = switcher
-    frontSince = Date()
+    #if DEBUG
+    // `-master-clock-ahead <seconds>`: the button's clock that far ahead of the phone's, so a flow opens the app after a
+    // press's end without waiting for it.
+    if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-master-clock-ahead"),
+       let ahead = ProcessInfo.processInfo.arguments.dropFirst(i + 1).first.flatMap(TimeInterval.init) {
+      now = { Date().addingTimeInterval(ahead) }
+    }
+    #endif
+    frontSince = now()
     let d = UserDefaults.standard
     button = d.data(forKey: Self.buttonKey).flatMap { try? JSONDecoder().decode(MasterButton.self, from: $0) }
     run = d.data(forKey: Self.runKey).flatMap { try? JSONDecoder().decode(MasterRun.self, from: $0) }

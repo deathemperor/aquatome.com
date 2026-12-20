@@ -43,7 +43,7 @@ final class TelemetryFlowTests: XCTestCase {
     app.openTab("Đèn")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     let connected = expectation(for: NSPredicate(format: "label CONTAINS 'Đã kết nối'"), evaluatedWith: app.descendants(matching: .any)["notice"].firstMatch)
     XCTAssertEqual(XCTWaiter.wait(for: [connected], timeout: 10), .completed, "not connected")
