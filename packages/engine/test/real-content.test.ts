@@ -2203,6 +2203,20 @@ test('six Vietnamese texts not shown on the site say to unplug a filter before i
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
+// 20 Dec 2026 (the chief of staff, after Page Recovery's 07:00 run reopened them): three Vietnamese video guides had places
+// sorted to take the unplug line on 19 Dec with none on the page: a fungus guide's two treatment parts, a take-down's order in
+// its summary and answer, and a filter guide's floss swapped for ceramic (test/fixtures/unplug-reopened-vi-1220.json). The
+// Malay copy of the power-cut guide gets the line its three sisters carry before the filter-media ways
+// (test/fixtures/unplug-reopened-ms-1220.json).
+test('three reopened Vietnamese guides and the Malay power-cut guide say to unplug the filter before it is cleaned or its media change', () => {
+  handFixesHold('unplug-reopened-vi-1220.json', '', 'vi')
+  handFixesHold('unplug-reopened-ms-1220.json', '', 'ms')
+  const vi = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-reopened-vi-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  const ms = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-reopened-ms-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(vi)).toHaveLength(3)
+  expect(Object.keys(ms)).toHaveLength(1)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Thai, fourth draft, its fills written by a fresh Thai keeper and read by
 // another. Five Thai texts had a hand change a lamp's old bulb, clean a pump's impeller chamber, wash a filter's media or take
 // carbon out before dosing, with nothing said of its power; two that change half the water or a range that reaches it, in guides
