@@ -2987,23 +2987,55 @@ test.each([
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1280-hd.webp', t: 1280, emptied: '' },
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1340-hd.webp', t: 1340, emptied: 'Lọc sủi tầng sôi cho bể bàn trà' },
   { id: 'youtube-VdIT8peLndI', url: 'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg', t: undefined, emptied: 'Phao, relay và adapter làm gì' },
-  { id: 'youtube-VdIT8peLndI', url: 'https://commons.wikimedia.org/wiki/File:Reef_Aquarium_New_Sump.jpg', t: undefined, emptied: 'Lắp phao lên bể và giữ an toàn' },
-  { id: 'youtube--kWRT3X_uPE', url: 'https://commons.wikimedia.org/wiki/File:20250228_LeereLampenfassung_DSC02672_fromRaw_PtrQs.jpg', t: undefined, emptied: 'Lắp đui đèn vào chao' },
-  { id: 'youtube-LU_y6OK2qK0', url: 'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG', t: undefined, emptied: 'Vì sao đèn pha LED dùng được cho bể thủy sinh', guides: ['youtube-LU_y6OK2qK0', 'youtube-arwgrqnRe-o'] },
-  { id: 'youtube-arwgrqnRe-o', url: 'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG', t: undefined, emptied: 'Chọn đèn cho bể nước đen', guides: ['youtube-LU_y6OK2qK0', 'youtube-arwgrqnRe-o'] },
+  { id: 'youtube-VdIT8peLndI', url: 'https://commons.wikimedia.org/wiki/File:Reef_Aquarium_New_Sump.jpg', t: undefined, emptied: 'Lắp phao lên bể và giữ an toàn', everywhere: true },
+  { id: 'youtube--kWRT3X_uPE', url: 'https://commons.wikimedia.org/wiki/File:20250228_LeereLampenfassung_DSC02672_fromRaw_PtrQs.jpg', t: undefined, emptied: 'Lắp đui đèn vào chao', everywhere: true },
+  { id: 'youtube-LU_y6OK2qK0', url: 'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG', t: undefined, emptied: 'Vì sao đèn pha LED dùng được cho bể thủy sinh', everywhere: true },
+  { id: 'youtube-arwgrqnRe-o', url: 'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG', t: undefined, emptied: 'Chọn đèn cho bể nước đen', everywhere: true },
   { id: 'youtube-A-FCn_K1X5g', url: 'https://commons.wikimedia.org/wiki/File:Eleocharis_parvula-3-veda_aquarium-bengaluru-India.jpg', t: undefined, emptied: 'Trồng cây ao và bổ sung phân' },
-])('$id shows no $url', async ({ id, url, t, emptied, guides }) => {
+])('$id shows no $url', async ({ id, url, t, emptied, everywhere }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const entity = await readFile(join(root, 'content/guides', id, 'entity.json'), 'utf8')
   const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[]; seconds?: number[] }>
   expect(entity).not.toContain(url)
-  expect(list[url]?.guides).toEqual(guides ?? [id])
+  // A file barred for what it shows is barred on every guide (no `guides`: see the check below); one barred for what its
+  // page says, for its guide alone.
+  if (everywhere) expect(list[url] && !('guides' in list[url])).toBe(true)
+  else expect(list[url]?.guides).toEqual([id])
   if (t !== undefined) for (const s of [t - 10, t, t + 10]) expect(list[url]?.seconds).toContain(s)
   // The guide keeps its list of figures, even an empty one, so the picture step passes it by; a part whose only picture went
   // keeps no figure under its heading.
   const figures = (JSON.parse(entity) as GuideEntity).video?.figures
   expect(Array.isArray(figures)).toBe(true)
   if (emptied) expect(figures?.map(f => f.heading)).not.toContain(emptied)
+})
+
+// The chief of staff, 20 Dec 2026: a stock photo taken off for what it shows (mains wiring made by hand, left bare or opened)
+// comes off every guide that shows it, not only the one it was found on, since a stock photo stands on many: the socket
+// joined by hand, the floodlight's bare cable end, and the sump with a bare or open wire end at its wall, on 31 guides more.
+// The list bars each on every guide (an entry with no `guides`), so the picture step never picks it again. That bar works only
+// when a guide's parts are picked (video-images.ts), never on parts already stored, so this check guards the guides: none
+// out of hold stores the file. A held guide doesn't show, and is not mended while held; the ones still storing it are named
+// here, owed a mend before the reader-fit gate lets them out (gate.ts), and a guide let out still storing it fails here.
+const BARRED_EVERYWHERE: Record<string, string[]> = {
+  'https://commons.wikimedia.org/wiki/File:20250228_LeereLampenfassung_DSC02672_fromRaw_PtrQs.jpg': [],
+  'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG': ['youtube-8qCMy4BnnDI', 'youtube-HlXrfMjRcQI', 'youtube-MCLyq24fzNM', 'youtube-hTfXauFaDLI', 'youtube-mccSmIuItEY'],
+  'https://commons.wikimedia.org/wiki/File:Reef_Aquarium_New_Sump.jpg': ['youtube-1EQVn77sxxs', 'youtube-6YgGYE7yY58', 'youtube-BsRyej3Zte8', 'youtube-CGBA4x51scg', 'youtube-F4nXzlFE7IQ', 'youtube-OGS_wL6OhlI', 'youtube-SIMNLeXB8Pc', 'youtube-SUZinoLGW48', 'youtube-Z9SsF6Hb_gU', 'youtube-b8huWJuFeL0', 'youtube-e5tjn3Tm2fQ', 'youtube-hPicG4pgGmI', 'youtube-lM3-zxjaako', 'youtube-tqgAOTIOaE4', 'youtube-x4ODUkeSMNM'],
+}
+test.each(Object.entries(BARRED_EVERYWHERE))('no guide out of hold stores %s, and the picture step bars it on every guide', async (url, owed) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>
+  expect(list[url] && !('guides' in list[url])).toBe(true)
+  const shown: string[] = [], held: string[] = []
+  for (const id of await readdir(join(root, 'content/guides'))) {
+    const dir = join(root, 'content/guides', id)
+    if (!(await readFile(join(dir, 'entity.json'), 'utf8').catch(() => '')).includes(url)) continue
+    const langs = (await readdir(dir)).filter(f => f !== 'entity.json' && f.endsWith('.json'))
+    const holds = await Promise.all(langs.map(async f => 'held' in (JSON.parse(await readFile(join(dir, f), 'utf8')) as object)))
+    if (holds.length && holds.every(Boolean)) held.push(id)
+    else shown.push(id)
+  }
+  expect(shown).toEqual([])
+  for (const id of held) expect(owed).toContain(id)
 })
 
 // Then a reader went through the build guides whole, not by words (its first 144 texts). A pump water got into was opened, dried
@@ -3128,8 +3160,10 @@ test.each([
   for (const mark of fixed) expect(t, mark).toHaveProperty(mark, true)
   if (file !== 'youtube-n5s8Cu59-NM') return
   // The three stock photos of its parts and its drill bit are off the page, and listed so the picture step leaves them off.
+  // Its last, the sump under "Nối chiller vào bể", went on 20 Dec with the sump off every guide (the check of files barred on
+  // every guide): the list of figures stays, empty, so the picture step passes the guide by.
   const e = JSON.parse(await readFile(join(root, 'content/guides', file, 'entity.json'), 'utf8')) as GuideEntity
-  expect((e.video?.figures ?? []).map(f => f.heading)).toEqual(['Nối chiller vào bể'])
+  expect(e.video?.figures).toEqual([])
   const off = Object.values(JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>)
   expect(off.filter(o => o.guides?.includes(file)).length).toBeGreaterThanOrEqual(3)
 })
