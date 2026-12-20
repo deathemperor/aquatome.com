@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import type { Llm } from '../src/claude'
 import { localizeEquipment } from '../src/equipment-intl'
+import { MAINS } from '../src/mains'
 
 const photo = { url: 'https://x/1.jpg', width: 4, height: 3, licence: 'CC BY 4.0', author: 'A', sourceUrl: 'https://x/1' }
 const vi = {
@@ -28,6 +29,8 @@ test('a buying guide is translated with its photos and type matching kept; Vietn
   const r = await localizeEquipment(root, llm, 'id')
   expect(r.done[0]).toMatch(/^loc: Filter \(0\.9\)/)
   expect(calls[2]).toContain('Vietnamese text is left in the translation')
+  // The writer has the rule on mains power, whose unplug lines the Vietnamese gear pages carry.
+  expect(calls[0]).toContain(MAINS.en)
   const t = JSON.parse(await readFile(join(root, 'content/equipment/id/loc.json'), 'utf8'))
   expect(t).toMatchObject({ category: 'loc', name: 'Filter', hero: photo, quality: { score: 0.9, indexable: true } })
   expect(t.intro).toBe('<p>Filter biologis.</p>')

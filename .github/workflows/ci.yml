@@ -82,6 +82,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Node, pnpm and the dependencies
         uses: ./.github/actions/setup
+      # A guide's hold taken off by hand, or a guide's new text put out with no hold, goes only at a text read whole for the
+      # safety edge, as the gate's own release does (the chief of staff, 19 Dec 2026; packages/engine/scripts/hold-check.ts).
+      # A pull request's checkout is the PR merged into main: its first parent is the main it merges into. fix.yml's
+      # branches run this by hand (workflow_dispatch): theirs is where the branch left main.
+      - name: A guide's hold taken off by hand comes with its safety read
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
+        run: |
+          head="$(git rev-parse HEAD)"
+          # Anything but the commit this run is for fails closed: a branch's own head would make HEAD^1 its last commit.
+          [ "$head" = "$GITHUB_SHA" ] || { echo "The checkout is $head, not the run's commit $GITHUB_SHA."; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            parents="$(git cat-file -p HEAD | grep -c '^parent ' || true)"
+            [ "$parents" = 2 ] || { echo "$head has $parents parents, not GitHub's merge of the PR into main."; exit 1; }
+            git fetch --no-tags --depth=2 origin "$GITHUB_SHA"
+            base="$(git rev-parse HEAD^1)"
+          else
+            git fetch --no-tags --depth=300 origin "$GITHUB_SHA" +refs/heads/main:refs/remotes/origin/main
+            base="$(git merge-base origin/main HEAD)" || { echo "Can't find where this branch left main in 300 commits."; exit 1; }
+          fi
+          echo "The hold check compares $head with $base ($GITHUB_EVENT_NAME)."
+          pnpm --filter @aq/engine exec tsx scripts/hold-check.ts "$base"
       # With every test file's reads of the real content traced (@aq/schema's test-content-trace.ts).
       - name: Unit tests (and the fixture build, in apps/site/dist)
         run: pnpm test

@@ -73,3 +73,10 @@ private func text(_ runs: [PageDoc.Run]) -> String { runs.map(\.text).joined() }
   #expect(t.refs?.items.count == 2)
   #expect(t.refs?.shown == 5)
 }
+
+@Test func theKindsEitherSideGoRoundAndOfTwoTheOtherComesOnce() {
+  func beside(_ i: Int, _ n: Int) -> [Int?] { let b = PageDoc.Term.Kinds.beside(i, of: n); return [b.before, b.after] }
+  #expect([beside(0, 5), beside(2, 5), beside(4, 5)] == [[4, 1], [1, 3], [3, 0]])
+  #expect([beside(0, 2), beside(1, 2)] == [[nil, 1], [0, nil]])
+  #expect(beside(0, 1) == [nil, nil])
+}

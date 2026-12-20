@@ -1406,6 +1406,28 @@ const handFixesHold = (fixture: string, prefix = 'youtube-', lang = 'vi') => {
 }
 test('the hand fixes to the 17 held video guides hold: each cut line is gone, each rewrite or care fact put back is there', () => handFixesHold('held-video-fixes.json'))
 
+// 20 Dec 2026 (the Photo Sourcing lead's reader): a video guide called its jewel cichlids "cá hồng két châu Phi", a parrot cichlid's
+// word that no page of ours gives a Hemichromis. They take the species page's own other name, "cá hồng ngọc châu Phi"
+// (hemichromis-bimaculatus), in the summary, the body and a question (test/fixtures/jewel-name-1220.json).
+test('a video guide calls its jewel cichlids by the name the site gives them, not a parrot cichlid\'s', () => {
+  handFixesHold('jewel-name-1220.json')
+  // The site puts a part's figure under the body heading of the same text (apps/site/src/lib/video.ts), so the figure follows.
+  const e = JSON.parse(readFileSync(fileURLToPath(new URL('../../../content/guides/youtube-4PqiPjmQYPo/entity.json', import.meta.url)), 'utf8')) as GuideEntity
+  const heads = (e.video?.figures ?? []).map(f => f.heading)
+  expect(heads).toContain('Cá hồng ngọc châu Phi đẻ trong bể mới')
+  expect(heads.join('\n')).not.toContain('hồng két')
+})
+
+// 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
+// form's thirty-second Vietnamese batch. Twelve Vietnamese texts had a one-line care order to clean a filter, change its media, flush
+// its sludge or add fine floss, or the right way to wash it in tank water, with no line anywhere on the page
+// (test/fixtures/unplug-batch32-1220.json).
+test('twelve more Vietnamese guides say to unplug a filter before a care order cleans it or changes its media', () => {
+  handFixesHold('unplug-batch32-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch32-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(12)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's first batch from Page Recovery's sheet. Fifteen guides had a hand take
 // out, open or wash a filter, a pump or a lamp with its own plug on a running tank, or put media into a running filter, with
 // nothing said about its power: each such step now says "Rút phích {thiết bị} trước khi {việc}." Two of them drain half the water
@@ -1415,6 +1437,16 @@ test('fifteen guides say to unplug a device before a hand takes it out, opens it
   handFixesHold('unplug-batch1-1219.json', '')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch1-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(15)
+})
+
+// 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
+// form's thirty-third Vietnamese batch. Eleven Vietnamese texts had a hand wash a filter's bio balls or floss, change its carbon,
+// take its Purigen out to regenerate, put peat or bio balls in, look inside a canister, or a one-line order to clean a filter or a
+// powerhead, with no line anywhere on the page (test/fixtures/unplug-batch33-1220.json).
+test('eleven more Vietnamese guides say to unplug a filter or powerhead before its media are washed, changed or put in', () => {
+  handFixesHold('unplug-batch33-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch33-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(11)
 })
 
 // 19 Dec 2026 (the chief of staff): the unplug form's third batch, Page Recovery's batch 07 and every other step of the kind in
@@ -1427,6 +1459,17 @@ test('six more guides say to unplug a filter, a pump or a UV lamp before a hand 
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
+// 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
+// form's thirty-fourth Vietnamese batch. Thirteen Vietnamese texts had a hand take a donor filter's media or sponge out, put coral
+// rubble, nitrate pads or a plant's roots in a filter, change its pads or sponge, open a canister, wash a filter on a schedule,
+// or drain most of the water with the filter left running, with no line anywhere on the page
+// (test/fixtures/unplug-batch34-1220.json).
+test('thirteen more Vietnamese guides say to unplug a filter before its media come out, go in or are changed, or the water goes down', () => {
+  handFixesHold('unplug-batch34-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch34-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(13)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Indonesian, second draft, its fills written by a fresh Indonesian keeper and
 // read by another. Six Indonesian texts had a hand rinse a canister's media, open it when the power comes back, clean its impeller,
 // rinse a filter's media, change its floss or take carbon out, with nothing said of its power; two that lower the water to half or
@@ -1435,6 +1478,16 @@ test('six more Indonesian guides say to unplug a filter or a heater before a han
   handFixesHold('unplug-id2-1219.json', '', 'id')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-id2-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(6)
+})
+
+// 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
+// form's thirty-fifth Vietnamese batch, the last of the 62. Fourteen Vietnamese texts had a hand take a donor filter's media out,
+// put coral rubble, carbon, peat, floss or plants in a filter, swap a dead heater, or order big water changes with a heater in
+// the tank, with no line anywhere on the page (test/fixtures/unplug-batch35-1220.json).
+test('fourteen more Vietnamese guides say to unplug a filter or heater before media go in or come out, or the water goes down', () => {
+  handFixesHold('unplug-batch35-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch35-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(14)
 })
 
 // 19 Dec 2026 (the chief of staff): the unplug form in Indonesian, third draft, its fills written by a fresh Indonesian keeper and
@@ -1447,6 +1500,17 @@ test('six more Indonesian guides say to unplug a filter, a UV lamp or a heater b
   expect(Object.keys(fixture)).toHaveLength(6)
 })
 
+// 20 Dec 2026 (the chief of staff: then the sort of the doubtful places on re-read pages): the unplug form's thirty-sixth
+// Vietnamese batch. Ten Vietnamese texts had a sorbent regenerated, carbon reused unrinsed, a canister's foam rinsed each month,
+// a filter taken back from another tank, a whole system cleaned, old media taken out, a tank drained dry with its filter running,
+// a heater soaked in bleach, or a pump's inlet mended, with no line covering it; the filter-move video's summary and answer widen
+// their line to name the move back, first in each (test/fixtures/unplug-batch36-1220.json; batch 16's rows follow the widened line).
+test('ten more Vietnamese guides say to unplug a filter, heater or pump before media come out, a soak, a repair or a drain', () => {
+  handFixesHold('unplug-batch36-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch36-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(10)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Indonesian, fourth draft, its fills written by a fresh Indonesian keeper
 // and read by another. Eight Indonesian texts had a hand take a filter out, clean a pump's impeller chamber, take carbon out or
 // put it back, or change a lamp, or a one-line order to clean the filter, with nothing said of its power; a change of at least
@@ -1456,6 +1520,16 @@ test('eight more Indonesian guides say to unplug a filter, a pump, a lamp or a h
   handFixesHold('unplug-id4-1219.json', '', 'id')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-id4-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(8)
+})
+
+// 20 Dec 2026 (the chief of staff: then the sort of the doubtful places on re-read pages): the unplug form in Malay, sixth
+// draft. The fungus guide's mistake of leaving the carbon filter running through a treatment (an act skipped: ours the item's
+// last sentence), and the mass-deaths guide's whole system cleaned for old tank syndrome, in the body and answer 3
+// (test/fixtures/unplug-ms6-1220.json).
+test('two more Malay guides say to unplug the filter before the carbon comes out or the whole system is cleaned', () => {
+  handFixesHold('unplug-ms6-1220.json', '', 'ms')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-ms6-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(2)
 })
 
 // 19 Dec 2026 (the chief of staff, the piles ruling of 14:41 and Page Recovery's second places): the unplug form in Indonesian,
@@ -1480,6 +1554,18 @@ test('seven more Indonesian guides say to unplug a filter, pump or lamp at each 
   expect(Object.keys(fixture)).toHaveLength(7)
 })
 
+// 20 Dec 2026 (the chief of staff, the whole read's borderlines sorted in, a guide's own unplug held to the four tests, acts on a
+// plugged device during a power cut, and the pH page's mistake item mended): the unplug form in Indonesian, seventh draft. Eleven
+// Indonesian texts had a hand take media from another tank's filter, move a spare filter, take Purigen or carbon out, change a
+// sponge, floss or chemical media on its own condition, arrange a canister's media, or take a filter or its media out during a cut,
+// with no line covering it; four mistakes that skip the act end on ours (test/fixtures/unplug-id7-1219.json). Id batch 3's row for
+// the pH page now holds the mended item.
+test('eleven more Indonesian guides say to unplug a filter or canister before its media come out, are changed or arranged', () => {
+  handFixesHold('unplug-id7-1219.json', '', 'id')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-id7-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(11)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's sixth batch, Page Recovery's batch 10 (its Vietnamese rows) and every other step
 // of the kind in those five guides: a hand opens a hang-on's lid, stuffs floss into a canister, or takes a sponge out of a running
 // filter, each now with "Rút phích {thiết bị} trước khi {việc}."; and a tank drained to plant, with a heater, carries the
@@ -1497,6 +1583,15 @@ test('five more guides say to unplug a filter before a hand opens it or takes it
 // so no run takes them back (test/fixtures/mend-fixes-1120.json).
 test("the Writing Lead's eight sentences of 20 Nov hold on their six guides", () => handFixesHold('mend-fixes-1120.json'))
 
+// 20 Dec 2026 (the chief of staff: then the 24 not shown): the unplug form on Thai texts not shown on the site. Three held texts
+// from Page Recovery's list: the white-faeces guide, the cloudy-water guide and the filter-choosing guide; the two mistake-item
+// rows wait on the chief of staff (test/fixtures/unplug-notshown-th-1220.json).
+test('three Thai texts not shown on the site say to unplug the filter before its carbon or media come out, go in or are washed', () => {
+  handFixesHold('unplug-notshown-th-1220.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-notshown-th-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(3)
+})
+
 // 19 Dec 2026 (the chief of staff, the Thai gate): the unplug form in Thai, third draft, its fills written by a fresh Thai keeper
 // and read by another (the chief of staff, 12:05). Three Thai texts lower the water to half or change half of it with a named
 // heater, wash filter media, replace a broken heater, or wash a canister and its impeller when the power is back, with nothing
@@ -1504,6 +1599,15 @@ test("the Writing Lead's eight sentences of 20 Nov hold on their six guides", ()
 test('three more Thai guides say to unplug a heater or a filter before the water goes down or a hand takes it out or washes it', () => {
   handFixesHold('unplug-th3-1219.json', '', 'th')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th3-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(3)
+})
+
+// 20 Dec 2026 (the chief of staff: then the 24 not shown, and ruling (fc)): the unplug form on Indonesian texts not shown on the
+// site. Three held texts from Page Recovery's list: the white-faeces guide, the cloudy-water guide (an act skipped, ours last) and
+// the filter-choosing guide, whose power-cut soak under its own condition takes a line (test/fixtures/unplug-notshown-id-1220.json).
+test('three Indonesian texts not shown on the site say to unplug the filter before its carbon or media come out, go in or are rinsed', () => {
+  handFixesHold('unplug-notshown-id-1220.json', '', 'id')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-notshown-id-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(3)
 })
 
@@ -1687,6 +1791,82 @@ test('eight more Vietnamese guides say to unplug a filter or pump at each later 
   expect(Object.keys(fixture)).toHaveLength(8)
 })
 
+// 19 Dec 2026 (the chief of staff, the whole read's plain places, the borderlines sorted in and Page Recovery's re-read of
+// cleared pages): the unplug form's twenty-seventh Vietnamese batch. Twelve Vietnamese texts had a hand wash a filter or change
+// its pad or floss, put floss in, take a filter out of a running tank to move it, soak it or carry it, or open a hang-on to put
+// plants in, in a step, a summary item or a way offered that no line covered (test/fixtures/unplug-batch27-1219.json).
+test('twelve more Vietnamese guides say to unplug a filter or pump before a wash, a pad or floss change, or taking it out to move it', () => {
+  handFixesHold('unplug-batch27-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch27-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(12)
+})
+
+// Vietnamese batch 25 of the unplug form: Page Recovery's rows for eight more pages, the sump move and the impeller step whose next
+// sentence pointed back at the act, and the lines that stood after their act or under "chỉ cần" moved ahead of it
+// (test/fixtures/unplug-batch25-1219.json).
+test('nine more Vietnamese guides say to unplug a filter, pump or UV lamp before the step that opens it, washes it or changes its media or bulb', () => {
+  handFixesHold('unplug-batch25-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch25-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(9)
+})
+
+// 20 Dec 2026 (the chief of staff, the borderlines sorted in, a guide's own unplug held to the four tests, and the fishy-smell
+// page's line widened): the unplug form's twenty-ninth Vietnamese batch. Thirteen Vietnamese texts had a hand take media out of a
+// running filter to seed a new tank or keep it alive through a cut, wash a sponge or change floss, take a skimmer off, put carbon
+// in, or swap filters between tanks, in a step, a summary item, an answer or a way offered that no line covered: a time clause,
+// a condition, "khi cần", or a guide's own unplug that names no device or holds only under its own condition
+// (test/fixtures/unplug-batch29-1219.json).
+test('thirteen more Vietnamese guides say to unplug a filter, pump or skimmer before media come out, a sponge is washed or floss changed', () => {
+  handFixesHold('unplug-batch29-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch29-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(13)
+})
+
+// 19 Dec 2026 (the chief of staff, the whole read's plain places and the borderlines sorted in): the unplug form's
+// twenty-sixth Vietnamese batch. Twelve Vietnamese texts had a hand change a lamp's bulb, put media into a filter, wash a
+// filter, a skimmer or a pond pump, or add pellets to a reactor's pump, in a step, a summary item or an answer that no line
+// covered: a later step on another occasion, a way offered, the keeper's part of the work, or "dùng thêm" of a medium
+// (test/fixtures/unplug-batch26-1219.json).
+test('twelve more Vietnamese guides say to unplug a lamp, filter or pump before a bulb change, a wash or media put in', () => {
+  handFixesHold('unplug-batch26-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch26-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(12)
+})
+
+// 20 Dec 2026 (the chief of staff, the whole read's borderlines sorted in, and the chief's rulings on mistakes that skip an act
+// and on when the guide's own unplug covers a later act): the unplug form's twenty-eighth Vietnamese batch. Thirteen
+// Vietnamese texts had a hand take a filter or equipment out, take its media out, wash it, change or add its media, or clean
+// it when the power is back, with no line covering it: a branch, a time marker, a credited or label advice, a due sentence, a
+// mistake that skips the act, or a power-cut page whose own unplug a backup power source undoes
+// (test/fixtures/unplug-batch28-1219.json).
+test('thirteen more Vietnamese guides say to unplug a filter before its media come out, are washed or changed, or it is taken out', () => {
+  handFixesHold('unplug-batch28-1219.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch28-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(13)
+})
+
+// 20 Dec 2026 (the chief of staff: the plain backlog is Page Recovery's count of record, 62 Vietnamese texts waiting): the unplug
+// form's thirty-first Vietnamese batch. Eleven Vietnamese texts had a one-line order to clean a filter or change its media, a hang-on
+// filter's pad pulled and its box tipped out, a canister carried off and opened, or a donor filter's sludge squeezed out, with no line
+// anywhere on the page (test/fixtures/unplug-batch31-1220.json).
+test('eleven more Vietnamese guides say to unplug a filter before a one-line order cleans it or changes its media', () => {
+  handFixesHold('unplug-batch31-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch31-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(11)
+})
+
+// 20 Dec 2026 (the chief of staff, the sample's and the whole read's places sorted in, a guide's own unplug held to the four tests,
+// and the ruling that an act on a plugged device during a power cut takes a line): the unplug form's thirtieth Vietnamese batch.
+// Nineteen Vietnamese texts had a hand wash a filter or change its media, scrub a heater, take a broken heater out, mend an air
+// pump, take media out during a power cut or wash a filter when the power is back, with no line covering it: a branch, a time
+// marker, a way offered or passed on, a mistake that skips the act, or a guide's own unplug that names no device
+// (test/fixtures/unplug-batch30-1220.json).
+test('nineteen more Vietnamese guides say to unplug a filter, heater, pump or air pump before media come out, a wash or a repair', () => {
+  handFixesHold('unplug-batch30-1220.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch30-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(19)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's twelfth Vietnamese batch, with one pump row and one filter-alone row and
 // Page Recovery's second places for its texts. A paludarium drained after its pumps' test run says to unplug them before the water
 // goes down, and a dark start's tank emptied after three weeks says it of its filter. A hand cleans a pump hidden in the hardscape,
@@ -1782,6 +1962,39 @@ test('two Thai guides keep the guide\'s ควร on its own act, not on the unp
   expect(Object.keys(fixture)).toHaveLength(2)
 })
 
+// Thai batch 9 of the unplug form: Page Recovery's Thai rows (the Thai and Malay re-read, and the borderlines sorted in) for five
+// pages that already carry a line. A later step on another occasion says it again: a care table, a when-to-change list, the right
+// way beside a mistake, a step for when the power is back, and each summary item and answer that orders such a step. Ours goes ahead
+// of the act by the Thai slot rule: before a frame, "ส่วน…ให้" after a source's report, never under the guide's "ควร" or "แค่"
+// (test/fixtures/unplug-th9-1219.json).
+test('five more Thai guides say to unplug a filter or pump at each later step that opens it, washes it or changes its media', () => {
+  handFixesHold('unplug-th9-1219.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th9-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(5)
+})
+
+// 19 Dec 2026 (the chief of staff, Page Recovery's Thai rows and the borderlines sorted in): Thai batch 10 of the unplug form.
+// Four Thai texts had a hand put carbon in or change it, wash or change a canister's media, take carbon out of a filter for a
+// medicine, or clean the filter system, at a place no line covered: a list of sources' views, a care list's items with their
+// own time or branch, three answers, a maker's list, and a page with no filter line at all (test/fixtures/unplug-th10-1219.json).
+test('four more Thai guides say to unplug a filter before its carbon or media go in, come out, are washed or changed', () => {
+  handFixesHold('unplug-th10-1219.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th10-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(4)
+})
+
+// 20 Dec 2026 (the chief of staff, Page Recovery's own-unplug places held to the four tests, the canister's layout list and the
+// ruling that an act on a plugged device during a power cut takes a line): Thai batch 11 of the unplug form. Seven Thai texts had a
+// hand move a spare filter from another tank, change a sponge, floss or spent chemical media, take media out or drain a filter
+// during a power cut, or lay a canister's media, at a place no line covered: a mistake that skips the act, an act on its own
+// condition, a guide's own unplug too far before, a layout list, a summary item and three answers.
+// The pH page's mistake item gets its act back, with our line closing it (test/fixtures/unplug-th11-1220.json).
+test('seven more Thai guides say to unplug a filter before its media come out, are washed, changed or laid, during a power cut too', () => {
+  handFixesHold('unplug-th11-1220.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th11-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(7)
+})
+
 // The rule's Thai list is "แค่", "ควร", "อาจ", "สามารถ", "ถ้าต้องการ", "ถ้าจำเป็น", "ตามสะดวก". One line is the guide's own words and
 // stays: in hot weather, unplug the heater or turn it down.
 test('no Thai guide puts a softener right before an unplug line', () => {
@@ -1863,6 +2076,24 @@ test('five Thai guides say to unplug a device before a hand takes it out, opens 
   expect(Object.keys(fixture)).toHaveLength(5)
 })
 
+// 20 Dec 2026 (the chief of staff: then the sort of the doubtful places on re-read pages): the unplug form in Thai, fourteenth
+// draft. The mass-deaths guide's whole system washed and set up again for old tank syndrome, in the body and answer 3
+// (test/fixtures/unplug-th14-1220.json).
+test('one more Thai guide says to unplug the filter before the whole system is washed and set up again', () => {
+  handFixesHold('unplug-th14-1220.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th14-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(1)
+})
+
+// 20 Dec 2026 (the chief of staff, ruling (fe)): the unplug form on Thai texts not shown on the site, the follow-up draft. Two
+// orders of ours inside lists of mistakes take "ทั้งนี้ ให้", since a bare verb phrase there reads as one more mistake: the cloudy-water
+// guide's carbon washed before reuse, and the filter-choosing guide's tap-water mistake (test/fixtures/unplug-notshown-th2-1220.json).
+test('two Thai texts not shown on the site say, inside their lists of mistakes, to unplug the filter before its carbon or media are washed', () => {
+  handFixesHold('unplug-notshown-th2-1220.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-notshown-th2-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(2)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Thai, sixth draft, written by a fresh Thai keeper under the Thai slot rule
 // (our sentence never right after a source's words) and read by another. Four Thai texts had a hand take carbon out of a filter or
 // put a coral bag in it, lift a filter out to run elsewhere or change a lamp's bulb, with nothing said of its power; two credited
@@ -1874,6 +2105,15 @@ test('four more Thai guides say to unplug a filter, a lamp or a heater before a 
   expect(Object.keys(fixture)).toHaveLength(4)
 })
 
+// 20 Dec 2026 (the chief of staff: then the 24 not shown, and ruling (fc)): the unplug form on Malay texts not shown on the site.
+// Three held texts from Page Recovery's list: the white-faeces guide, the cloudy-water guide (an act skipped, ours last) and the
+// filter-choosing guide, whose power-cut soak under its own condition takes a line (test/fixtures/unplug-notshown-ms-1220.json).
+test('three Malay texts not shown on the site say to unplug the filter before its carbon or media come out, go in or are rinsed', () => {
+  handFixesHold('unplug-notshown-ms-1220.json', '', 'ms')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-notshown-ms-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(3)
+})
+
 // 19 Dec 2026 (the chief of staff, the piles ruling of 14:41): the unplug form in Thai, eighth draft. Five Thai texts had a
 // one-line order to wash or service a filter, or to take media out of a running tank's filter, with nothing said of its power: the
 // guide's line stays whole and ours follows it. The gill-flukes guide empties its treated tank and now says to unplug the filter
@@ -1882,6 +2122,26 @@ test('six more Thai guides say to unplug a filter before a hand washes it, servi
   handFixesHold('unplug-th8-1219.json', '', 'th')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th8-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(6)
+})
+
+// 20 Dec 2026 (the chief of staff, applying the ruling that a mistake skipping an act takes a line opened with ให้): Thai batch 12
+// of the unplug form. The gasping page's mistake of running a long-stopped canister on without washing it ends on our line, opened
+// with ให้ so it can't read as more of the mistake (test/fixtures/unplug-th12-1220.json).
+test('the Thai gasping guide says to unplug the canister before washing it, after the mistake of restarting it unwashed', () => {
+  handFixesHold('unplug-th12-1220.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th12-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(1)
+})
+
+// 20 Dec 2026 (the chief of staff's ruling (ep)): Thai batch 13 of the unplug form. The canister guide's Thai summary 3 had our
+// line folded into the guide's "เวلาล้างกรอง" clause, naming no act, and a monthly chemical change with no line. Ours now stands first
+// and names the item's own act, ล้างกรอง, and the chemical change; the guide's frame phrase "เวลาล้างกรอง", which pointed back at the
+// act and read as the unplug's frame, is the only guide words dropped (test/fixtures/unplug-th13-1220.json). Thai batches 2 and 7,
+// which wrote and moved the old line, hold the new one.
+test('the Thai canister guide\'s summary says to unplug it before washing the filter or changing the chemical media, once', () => {
+  handFixesHold('unplug-th13-1220.json', '', 'th')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th13-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(1)
 })
 
 // 19 Dec 2026 (the chief of staff): the unplug form on the equipment pages, in all four languages. The filter page's canister
@@ -1904,6 +2164,15 @@ test('the filter, substrate and CO2 pages say to unplug a filter before a hand c
   expect(Object.keys(fixes)).toHaveLength(12)
 })
 
+// 20 Dec 2026 (the chief of staff: then the 24 not shown): the unplug form on Vietnamese texts not shown on the site, first
+// draft. Seven held texts from Page Recovery's list: the bubble-algae, saltwater, shrimp-mistakes, blue-green-algae and
+// fish-parasites guides, the white-faeces guide and the filter-choosing guide (test/fixtures/unplug-notshown-vi1-1220.json).
+test('seven Vietnamese texts not shown on the site say to unplug a filter, skimmer, UV lamp or heater before a hand or the water reaches them', () => {
+  handFixesHold('unplug-notshown-vi1-1220.json', '', 'vi')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-notshown-vi1-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(7)
+})
+
 // 19 Dec 2026 (the chief of staff, the Thai gate of 11:09): the unplug form in Thai, second draft. Four Thai texts had a hand wash
 // filter media, open a canister when the power comes back, wash its impeller or take carbon out before dosing, with nothing said
 // of its power (test/fixtures/unplug-th2-1219.json). Each th.json is bodyFixed, the nano tank's faqFixed too.
@@ -1922,6 +2191,62 @@ test('ten Thai guides keep the unplug sentence apart from a source\'s words and 
   handFixesHold('unplug-th7-1219.json', '', 'th')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-th7-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(10)
+})
+
+// 20 Dec 2026 (the chief of staff: then the 24 not shown): the unplug form on Vietnamese texts not shown on the site, second
+// draft. Six held texts from Page Recovery's list: the feeding-when-away guide, and five video guides (the chores a new keeper
+// should expect, a saltwater tank's blue-green algae, the hang-on filter upgrade, a tank without CO2 and a low-light planted tank)
+// (test/fixtures/unplug-notshown-vi2-1220.json).
+test('six Vietnamese texts not shown on the site say to unplug a filter before it is cleaned or its media change', () => {
+  handFixesHold('unplug-notshown-vi2-1220.json', '', 'vi')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-notshown-vi2-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(6)
+})
+
+// 20 Dec 2026 (the chief of staff, after Page Recovery's 07:00 run reopened them): three Vietnamese video guides had places
+// sorted to take the unplug line on 19 Dec with none on the page: a fungus guide's two treatment parts, a take-down's order in
+// its summary and answer, and a filter guide's floss swapped for ceramic (test/fixtures/unplug-reopened-vi-1220.json). The
+// Malay copy of the power-cut guide gets the line its three sisters carry before the filter-media ways
+// (test/fixtures/unplug-reopened-ms-1220.json).
+test('three reopened Vietnamese guides and the Malay power-cut guide say to unplug the filter before it is cleaned or its media change', () => {
+  handFixesHold('unplug-reopened-vi-1220.json', '', 'vi')
+  handFixesHold('unplug-reopened-ms-1220.json', '', 'ms')
+  const vi = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-reopened-vi-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  const ms = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-reopened-ms-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(vi)).toHaveLength(3)
+  expect(Object.keys(ms)).toHaveLength(1)
+})
+
+// 20 Dec 2026 (the chief of staff, 08:03: the writers' rule applied, not a new ruling): the power-cut guide names a heater, never
+// orders it off or unplugged, and offers power that can run it, and the power can come back with the water low. Each of its four
+// copies has two body steps whose water reaches half (a 25–50% change, and up to 70% poured out to move the tank, with the
+// Vietnamese copy's 20–50% beside its 25–50%); each takes the rule's bared-heater sentence
+// (test/fixtures/power-cut-heater-{vi,id,th,ms}-1220.json).
+test.each(['vi', 'id', 'th', 'ms'] as const)('the power-cut guide (%s) says to unplug the heater before a change of half the water', lang => {
+  handFixesHold(`power-cut-heater-${lang}-1220.json`, '', lang)
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL(`./fixtures/power-cut-heater-${lang}-1220.json`, import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(fixture['aquatome-be-ca-khi-mat-dien-giu-ca-song-the-nao']).toHaveLength(2)
+})
+
+// 20 Dec 2026 (the chief of staff, 10:27, on Page Recovery's count of the falling-water kind across the shown guides): two
+// Vietnamese video guides that name a heater and never order it off ask the reader to change a lot of water at one time or
+// 30–50% of it; each takes the rule's bared-heater sentence just before the step (test/fixtures/falling-water-strict-vi-1220.json).
+test('two Vietnamese video guides say to unplug the heater before a lot of the water comes out', () => {
+  handFixesHold('falling-water-strict-vi-1220.json', '', 'vi')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/falling-water-strict-vi-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(2)
+})
+
+// 20 Dec 2026 (the chief of staff's three points of 10:27, on Page Recovery's doubtful falling-water places): the low-tech and
+// high-tech guide's EI method changes 50% of the water each week, the 1,400-litre tank's home-made backdrop empties the tank and its
+// weekly change drains 80-90% (the page's switch-off stands under the monthly scrub), the sump tank's driftwood colour clears with
+// more water changed, no figure on it, and the paludarium's first week changes 50% a day where the room is not warm enough to go
+// without a heater; no guide orders the heater (or the pump and filter) off on that occasion, so each takes the rule's water line just
+// before the step (test/fixtures/falling-water-b-vi-1220.json).
+test('four more Vietnamese video guides say to unplug the heater, and on one the pump and filter too, before the water falls', () => {
+  handFixesHold('falling-water-b-vi-1220.json', '', 'vi')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/falling-water-b-vi-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(4)
 })
 
 // 19 Dec 2026 (the chief of staff): the unplug form in Thai, fourth draft, its fills written by a fresh Thai keeper and read by
@@ -1964,6 +2289,39 @@ test('five more Malay guides say to unplug a filter before a hand takes its carb
   handFixesHold('unplug-ms3-1219.json', '', 'ms')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-ms3-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
   expect(Object.keys(fixture)).toHaveLength(5)
+})
+
+// 19 Dec 2026 (the chief of staff, the piles ruling of 14:41, and the borderlines sorted in): the unplug form in Malay, fourth
+// batch. Three Malay texts already said to unplug a filter once, but a later step on another occasion had none: the power
+// cut's step for when the power is back, the canister's care list and two answers (each item with its own time or branch),
+// and a keeper's credited tip to move a running spare filter into the quarantine tank (test/fixtures/unplug-ms4-1219.json).
+// Each ms.json is bodyFixed, the canister guide's faqFixed too.
+test('three more Malay guides say to unplug a filter at each later step that empties it, cleans it, changes its media or moves it', () => {
+  handFixesHold('unplug-ms4-1219.json', '', 'ms')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-ms4-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(3)
+})
+
+// 20 Dec 2026 (the chief of staff, the canister's layout list, a mistake that skips the act, and the ruling that an act on a plugged
+// device during a power cut takes a line): the unplug form in Malay, fifth batch. Five Malay texts had a hand wash a stopped
+// canister, take used media from a mature tank's filter, lay a canister's media, add its fine pad, change spent chemical media, take
+// a filter or its media out during a power cut, or empty and rinse it when the power is back, at a place no line covered
+// (test/fixtures/unplug-ms5-1220.json). Each ms.json is bodyFixed, and faqFixed where an answer changed.
+test('five more Malay guides say to unplug a filter before its media are laid, changed or taken out, or it is washed, a power cut too', () => {
+  handFixesHold('unplug-ms5-1220.json', '', 'ms')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-ms5-1220.json', import.meta.url)), 'utf8')) as Record<string, unknown>
+  expect(Object.keys(fixture)).toHaveLength(5)
+})
+
+// 20 Dec 2026 (the chief of staff's ruling that a line of ours in an answer or summary item is widened to name a missing act on
+// the same device, never a second line): the rule gives one sentence per device in an answer or tip, naming every act. The canister
+// guide's Indonesian summary 2 and answer 2, Malay summary 2 and answer 1, and Thai answer 1 each had one line of ours for another
+// act; each line now names the media layout too and stands first (test/fixtures/unplug-widen1-{id,ms,th}-1220.json). The rows of
+// the batches that wrote the five lines follow them.
+test('the canister guide\'s answers and summary items in three languages say to unplug it once, naming every act', () => {
+  handFixesHold('unplug-widen1-id-1220.json', '', 'id')
+  handFixesHold('unplug-widen1-ms-1220.json', '', 'ms')
+  handFixesHold('unplug-widen1-th-1220.json', '', 'th')
 })
 
 // The morning check of 20 Nov 2026 found four things the night's steps took from guides (the Endlers guide's condition and
@@ -2274,6 +2632,44 @@ test('the ich and parasite guides name no US medicine, give the label\'s dose, a
   for (const p of e.photos) if (p.section) expect(parasites.body, p.url).toContain(`>${p.section.vi}</h3>`)
 })
 
+// The chief of staff, 19 Dec 2026: the sick-fish guide's table, all lettering, whose header row names the three medicines
+// its text dropped that day (#2080), comes off that guide and every page, on the never-again list, as the parasite guide's
+// medicine boxes did above on the ruling of 16 Nov. Its lettering is written out nowhere.
+test('the sick-fish guide shows no table of the medicines its text dropped', () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const table = 'https://media.aquatome.com/aquariumcoop/7385ebb75ac10c55.webp'
+  const rejected = JSON.parse(readFileSync(join(root, 'engine-state/_photo-rejected.json'), 'utf8')) as Record<string, string>
+  expect(rejected[table]).toMatch(/^subject: withheld/)
+  const e = JSON.parse(readFileSync(join(root, 'content/guides/aquariumcoop-blogs-aquarium-how-to-treat-sick-aquarium-fish/entity.json'), 'utf8')) as { photos: { url: string }[] }
+  expect(e.photos.map(p => p.url)).not.toContain(table)
+})
+
+// The chief of staff, 20 Dec 2026: on any shown guide, a picture that shows what the page's present words tell the reader not
+// to do comes off. The power-cut guide says to run a generator outdoors only, away from doors and windows; its first photo
+// had one against the house wall right beside a window, a cord run over the wall. It comes off that page and every page, on
+// the never-again list, and the page opens on its tank with no power instead.
+test('the power-cut guide shows no generator beside a window', () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const generator = 'https://media.aquatome.com/aquariumcoop/06643fefd1049a97.webp'
+  const rejected = JSON.parse(readFileSync(join(root, 'engine-state/_photo-rejected.json'), 'utf8')) as Record<string, string>
+  expect(rejected[generator]).toMatch(/^subject: withheld/)
+  const e = JSON.parse(readFileSync(join(root, 'content/guides/aquariumcoop-blogs-aquarium-power-outage/entity.json'), 'utf8')) as { photos: { url: string }[] }
+  expect(e.photos.map(p => p.url)).not.toContain(generator)
+  expect(e.photos[0]?.url).toBe('https://media.aquatome.com/aquariumcoop/d595f8451d3b9287.webp')
+})
+
+// 20 Dec 2026 (the Photo Sourcing lead, on the Writing lead's note): the video guide on an African river tank's second week
+// showed a kribensis (Pelvicachromis) under its part on the jewel cichlids (Hemichromis) spawning. It comes off that part,
+// listed so the picture step leaves it off this guide; the part keeps its heading and text.
+test('the African river tank guide shows no kribensis under its jewel cichlids', async () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const kribensis = 'https://commons.wikimedia.org/wiki/File:Pelvicachromis_pulcher_(male)_02.jpg'
+  const e = JSON.parse(await readFile(join(root, 'content/guides/youtube-4PqiPjmQYPo/entity.json'), 'utf8')) as GuideEntity
+  expect((e.video?.figures ?? []).flatMap(f => f.photo ? [f.photo.sourceUrl] : [])).not.toContain(kribensis)
+  const off = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>
+  expect(off[kribensis]?.guides).toContain('youtube-4PqiPjmQYPo')
+})
+
 // The chief of staff, 16 Nov 2026: "a live title whose number disagrees with its own text fails." Every guide on the site,
 // in every language, a title fixed by hand too (the sweep leaves those, so only this sees them): its number stands on what
 // the text says, a run, a list, a table, its chapters, its bold leads or its headings, and no larger count the text has.
@@ -2569,6 +2965,79 @@ test.each([
   if (id === 'youtube-9zhkRJllCNg' || id === 'youtube-oc5mid3nQLY') for (const f of (JSON.parse(entity) as { video: { figures: { heading: string }[] } }).video.figures) expect(t.body).toContain(`<h3>${f.heading}</h3>`)
 })
 
+// The chief of staff, 20 Dec 2026: on a guide whose wiring step was cut, a picture stays only if it can be told not to show what
+// the cut act left in view (an opened or re-wired fitting, a cord or socket arrangement, a hole made for a cord), or if it
+// shows another thing than its part explains. On the coffee-table tank: cords and a box at the stand's foot, where its part
+// warns against an extension socket; a cord at the closed stand's rear, an arrangement the page now tells the reader not to
+// make; and, under the filter's part, a frame with no filter media in it. On the float-switch guide: a cut-open float of
+// another kind than its part explains, and a sump with no float in it under the part on fitting the float. Each is off its
+// guide and on the list the picture step reads, a frame with the seconds within 10 of it, so a guide written again doesn't
+// bring it back. The tank lit from below at 1870 s stays: no cord, switch, socket, fitting, hole or the stand's rear is in
+// it, the page still says a light shines up from the stand, and it is the guide's and its series' head (guide-frames.json).
+// That evening the chief ruled a picture off where mains wiring made by hand, left bare or opened is in view: on the pot-lamp
+// guide, a socket whose cord is joined by hand at connector blocks, offered as the socket to use where the guide's materials
+// name a ready-made pendant cord set; and a floodlight with a bare cable end, on each shown guide that held it: the floodlight
+// guide and the blackwater tank (the test is what the picture shows, not the guide). No guide's head moves: a stock photo of a
+// part is never a guide's head (lib/mentions.ts guideImages). On the baby-turtle pond guide, a hair-grass bed on round granules
+// whose on-screen caption calls it the gravel bed, where the page says to use only fine sand and gravel too big to swallow,
+// since a turtle eats the middle sizes and can die of them: a don't-do of that page, so barred for that guide only.
+test.each([
+  { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1600-hd.webp', t: 1600, emptied: 'Van một chiều và cách đi dây khí' },
+  { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1260-hd.webp', t: 1260, emptied: 'Trải nền hạt thủy tinh' },
+  { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1280-hd.webp', t: 1280, emptied: '' },
+  { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1340-hd.webp', t: 1340, emptied: 'Lọc sủi tầng sôi cho bể bàn trà' },
+  { id: 'youtube-VdIT8peLndI', url: 'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg', t: undefined, emptied: 'Phao, relay và adapter làm gì' },
+  { id: 'youtube-VdIT8peLndI', url: 'https://commons.wikimedia.org/wiki/File:Reef_Aquarium_New_Sump.jpg', t: undefined, emptied: 'Lắp phao lên bể và giữ an toàn', everywhere: true },
+  { id: 'youtube--kWRT3X_uPE', url: 'https://commons.wikimedia.org/wiki/File:20250228_LeereLampenfassung_DSC02672_fromRaw_PtrQs.jpg', t: undefined, emptied: 'Lắp đui đèn vào chao', everywhere: true },
+  { id: 'youtube-LU_y6OK2qK0', url: 'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG', t: undefined, emptied: 'Vì sao đèn pha LED dùng được cho bể thủy sinh', everywhere: true },
+  { id: 'youtube-arwgrqnRe-o', url: 'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG', t: undefined, emptied: 'Chọn đèn cho bể nước đen', everywhere: true },
+  { id: 'youtube-A-FCn_K1X5g', url: 'https://commons.wikimedia.org/wiki/File:Eleocharis_parvula-3-veda_aquarium-bengaluru-India.jpg', t: undefined, emptied: 'Trồng cây ao và bổ sung phân' },
+])('$id shows no $url', async ({ id, url, t, emptied, everywhere }) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const entity = await readFile(join(root, 'content/guides', id, 'entity.json'), 'utf8')
+  const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[]; seconds?: number[] }>
+  expect(entity).not.toContain(url)
+  // A file barred for what it shows is barred on every guide (no `guides`: see the check below); one barred for what its
+  // page says, for its guide alone.
+  if (everywhere) expect(list[url] && !('guides' in list[url])).toBe(true)
+  else expect(list[url]?.guides).toEqual([id])
+  if (t !== undefined) for (const s of [t - 10, t, t + 10]) expect(list[url]?.seconds).toContain(s)
+  // The guide keeps its list of figures, even an empty one, so the picture step passes it by; a part whose only picture went
+  // keeps no figure under its heading.
+  const figures = (JSON.parse(entity) as GuideEntity).video?.figures
+  expect(Array.isArray(figures)).toBe(true)
+  if (emptied) expect(figures?.map(f => f.heading)).not.toContain(emptied)
+})
+
+// The chief of staff, 20 Dec 2026: a stock photo taken off for what it shows (mains wiring made by hand, left bare or opened)
+// comes off every guide that shows it, not only the one it was found on, since a stock photo stands on many: the socket
+// joined by hand, the floodlight's bare cable end, and the sump with a bare or open wire end at its wall, on 31 guides more.
+// The list bars each on every guide (an entry with no `guides`), so the picture step never picks it again. That bar works only
+// when a guide's parts are picked (video-images.ts), never on parts already stored, so this check guards the guides: none
+// out of hold stores the file. A held guide doesn't show, and is not mended while held; the ones still storing it are named
+// here, owed a mend before the reader-fit gate lets them out (gate.ts), and a guide let out still storing it fails here.
+const BARRED_EVERYWHERE: Record<string, string[]> = {
+  'https://commons.wikimedia.org/wiki/File:20250228_LeereLampenfassung_DSC02672_fromRaw_PtrQs.jpg': [],
+  'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG': ['youtube-8qCMy4BnnDI', 'youtube-HlXrfMjRcQI', 'youtube-MCLyq24fzNM', 'youtube-hTfXauFaDLI', 'youtube-mccSmIuItEY'],
+  'https://commons.wikimedia.org/wiki/File:Reef_Aquarium_New_Sump.jpg': ['youtube-1EQVn77sxxs', 'youtube-6YgGYE7yY58', 'youtube-BsRyej3Zte8', 'youtube-CGBA4x51scg', 'youtube-F4nXzlFE7IQ', 'youtube-OGS_wL6OhlI', 'youtube-SIMNLeXB8Pc', 'youtube-SUZinoLGW48', 'youtube-Z9SsF6Hb_gU', 'youtube-b8huWJuFeL0', 'youtube-e5tjn3Tm2fQ', 'youtube-hPicG4pgGmI', 'youtube-lM3-zxjaako', 'youtube-tqgAOTIOaE4', 'youtube-x4ODUkeSMNM'],
+}
+test.each(Object.entries(BARRED_EVERYWHERE))('no guide out of hold stores %s, and the picture step bars it on every guide', async (url, owed) => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>
+  expect(list[url] && !('guides' in list[url])).toBe(true)
+  const shown: string[] = [], held: string[] = []
+  for (const id of await readdir(join(root, 'content/guides'))) {
+    const dir = join(root, 'content/guides', id)
+    if (!(await readFile(join(dir, 'entity.json'), 'utf8').catch(() => '')).includes(url)) continue
+    const langs = (await readdir(dir)).filter(f => f !== 'entity.json' && f.endsWith('.json'))
+    const holds = await Promise.all(langs.map(async f => 'held' in (JSON.parse(await readFile(join(dir, f), 'utf8')) as object)))
+    if (holds.length && holds.every(Boolean)) held.push(id)
+    else shown.push(id)
+  }
+  expect(shown).toEqual([])
+  for (const id of held) expect(owed).toContain(id)
+})
+
 // Then a reader went through the build guides whole, not by words (its first 144 texts). A pump water got into was opened, dried
 // and plugged in to try, and hung by its own cord; a UV light was taken apart only switched off; a keeper's light had its
 // transformer changed and its burnt housing refitted; powerheads were bored out round the impeller, under water. An LED
@@ -2691,8 +3160,10 @@ test.each([
   for (const mark of fixed) expect(t, mark).toHaveProperty(mark, true)
   if (file !== 'youtube-n5s8Cu59-NM') return
   // The three stock photos of its parts and its drill bit are off the page, and listed so the picture step leaves them off.
+  // Its last, the sump under "Nối chiller vào bể", went on 20 Dec with the sump off every guide (the check of files barred on
+  // every guide): the list of figures stays, empty, so the picture step passes the guide by.
   const e = JSON.parse(await readFile(join(root, 'content/guides', file, 'entity.json'), 'utf8')) as GuideEntity
-  expect((e.video?.figures ?? []).map(f => f.heading)).toEqual(['Nối chiller vào bể'])
+  expect(e.video?.figures).toEqual([])
   const off = Object.values(JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[] }>)
   expect(off.filter(o => o.guides?.includes(file)).length).toBeGreaterThanOrEqual(3)
 })
@@ -2983,6 +3454,40 @@ const PRODUCTS_OUT: Record<string, { gone: string[]; said: string[] }> = {
   'youtube-9w1aF7SgDsk': { gone: ['Easy Green', 'H2O Plants'], said: ['loại tất cả trong một dễ dùng'] },
   'youtube-I_KBOUM1RXM': { gone: ['Easy Carbo'], said: ['giống hệt Seachem Excel.'] },
   'youtube-YXhZnSTaUW0': { gone: ['EasyCarbo', 'Easy Life'], said: ['như Masterline Carbo hay Seachem Excel.'] },
+  // 20 Dec 2026: eighteen more, found by a count of every shown guide by name, not by the saved reads that made the 39 (the
+  // fry food's six and the sponge filter's and fertiliser's three by that count's readers). The source's own calcium tablets,
+  // planter ornament, fry food, root tabs, sponge filter and fertiliser go; the kind of thing, or the list's other items,
+  // stay (the chief of staff).
+  'aquariumcoop-blogs-aquarium-10-holiday-gift-ideas-for-your-favorite-fish-keeper': { gone: ['Easy Shrimp'], said: ['có thể họ sẽ thích một hộp viên nén bổ sung canxi, dưỡng chất và các khoáng chất thiết yếu.'] },
+  'aquariumcoop-blogs-aquarium-algae-eaters': { gone: ['Easy Shrimp'], said: ['vào khẩu phần ăn (bằng thức ăn có thêm canxi)'] },
+  'aquariumcoop-blogs-aquarium-fish-food-types': { gone: ['Easy Fry', 'Easy Shrimp'], said: ['Hikari First Bites và Magic Small Fish Feed.', 'bạn dùng loại viên lâu tan trong nước hơn.'] },
+  'aquariumcoop-blogs-aquarium-goldfish-plants': { gone: ['Easy Planter'], said: ['một món trang trí rỗng giả đá để cá không húc đổ cây', 'vào trong một món trang trí rỗng giả đá.'] },
+  'aquariumcoop-blogs-aquarium-how-to-plant': { gone: ['Easy Planter'], said: ['đặt nguyên chậu vào một vật trang trí rỗng giả đá.', 'thả cả chậu vào một vật trang trí rỗng giả đá.', 'vào vật trang trí rỗng đó, cá sẽ', 'một vật trang trí rỗng giả đá để cá không nhổ bật gốc.'] },
+  'aquariumcoop-blogs-aquarium-top-10-rainbowfish': { gone: ['Easy Shrimp'], said: ['châm thêm khoáng như Seachem Equilibrium để tăng GH.'] },
+  'aquariumcoop-blogs-aquarium-top-5-favorite-aquarium-plants': { gone: ['Easy Planter'], said: ['vào trong một vật trang trí rỗng giả đá rồi nhét', 'rồi đặt vào một vật trang trí rỗng giả đá.'] },
+  'aquariumcoop-blogs-aquarium-top-7-freshwater-snails': { gone: ['Easy Shrimp'], said: ['như Shrimp Cuisine và Crab Cuisine.'] },
+  'aquariumcoop-blogs-aquarium-root-tabs': { gone: ['Easy Root Tabs'], said: ['Có loại làm từ đất mặt đã khoáng hóa và đất sét đỏ.', 'Loại làm từ đất này ở dạng viên nén.', 'Loại viên phân nền làm từ đất này an toàn', 'Loại viên làm từ đất này có lỡ trồi lên'] },
+  'aquariumcoop-blogs-aquarium-5-best-fish-tank-ideas-for-a-20-gallon-aquarium': { gone: ['Easy Fry'], said: ['thức ăn mảnh bóp vụn và cám viên siêu nhỏ.'] },
+  'aquariumcoop-blogs-aquarium-7-best-fish-tank-ideas-for-10-gallon-aquarium': { gone: ['Easy Fry'], said: ['bột từ thức ăn gel Repashy, Hikari First Bites,'] },
+  'aquariumcoop-blogs-aquarium-baby-fish-food': { gone: ['Easy Fry'], said: ['<li>Hikari First Bites</li><li>Golden Pearls</li>'] },
+  'aquariumcoop-blogs-aquarium-loaches': { gone: ['Easy Fry'], said: ['(như cyclops đông lạnh và bột thức ăn cho cá bột)'] },
+  'aquariumcoop-blogs-aquarium-microworms': { gone: ['Easy Fry'], said: ['như bột thức ăn cho cá bột, chẳng hạn Hikari First Bites.'] },
+  'aquariumcoop-blogs-aquarium-raise-baby-fish': { gone: ['Easy Fry'], said: ['cám vảy bóp nhỏ và thức ăn dạng gel Repashy.'] },
+  'aquariumcoop-blogs-aquarium-fish-tank-filters-which-one-should-you-get': { gone: ['Easy Flow', 'Lọc mút của Aquarium Co-Op', 'của chính hãng này'], said: ['Một số lọc mút còn có thêm vài điểm cộng. Loại có ống ra nước uốn cong', 'Có loại còn có vòng đệm khí tạo ra bọt nhỏ', 'bằng cách quấn một miếng lọc hóa học quanh lọc mút'] },
+  'youtube-zdJPct8nY0g': { gone: ['Easy Flow'], said: ['Lọc sponge nhận được khá nhiều khí', 'còn lọc sponge không chịu nổi lượng khí quá lớn.'] },
+  'youtube-nFXsyqdY37s': { gone: ['phân nước của Aquarium Co-Op'], said: ['Vì vậy có thể châm thêm phân nước.</p>'] },
+  // 20 Dec 2026: four of the six left after those (the chief of staff, on his terms of 03:18 and 03:39). The fertiliser guide's
+  // all-in-one becomes the kind, its dose the label's of the one a reader buys; the liquid carbon guide's two shop products go
+  // with what only they carried; the dechlorinator goes with its label dose, all seven times, and no dose of it stands for
+  // another; the betta pellets keep their kind without the name, and the list keeps its five kinds.
+  'aquariumcoop-blogs-aquarium-which-aquatic-fertilizer-is-right-for-you': { gone: ['Easy Green', 'Easy Iron', 'Easy Potassium', 'Easy Root Tabs', 'Amazon', 'bơm 1 lần cho mỗi 38 lít', '200 lít', 'hai đến ba lần mỗi tuần', 'an toàn cho cá lẫn động vật không xương sống'],
+    said: ['<h3>Lựa chọn dễ dàng: phân nước tất-cả-trong-một</h3>', '<strong>Dành cho:</strong> bể có lượng cây từ vừa phải trở lên', 'không dành cho bể có tải lượng sinh học (bioload) rất cao mà chỉ trồng một cây', 'cả ba nguyên tố đa lượng (nitơ, phốt pho, kali) và các nguyên tố vi lượng', 'liều và số lần châm theo nhãn của loại bạn mua', 'giữ nitrat quanh mức 50 ppm'] },
+  'aquariumbreeder-misconception-of-liquid-carbon-in-aquarium-products': { gone: ['EasyCarbo', 'Easy Carbon', 'Easy-Life', '<h3>3.', '<h3>4.', '0,5% axit citric'],
+    said: ['<h3>1. Seachem Flourish Excel</h3>', '<h3>2. API CO2 Booster</h3>', 'Mặt khác, vì nó nhả ra một ít carbon dioxide và diệt tảo hiệu quả', 'Khi tảo bị khống chế, cây không phải tranh dinh dưỡng và carbon dioxide với tảo nhiều như trước'] },
+  'aquariumcoop-blogs-aquarium-water-conditioner-for-fish': { gone: ['Easy Dechlorinator', '1 ml', '3 ml', '2 giọt', '5 lần liều', '40 lít', '38 lít'],
+    said: ['Bạn phải dùng chất khử clo để loại chúng ra khỏi nước.', 'bạn cứ theo liều ghi trên nhãn của loại bạn mua.', 'cho chất khử clo vào nước máy trong một thùng riêng trước, rồi mới đổ nước đó vào bể', 'tức 120 lít nước máy, và cho vào đó liều chất khử clo mà nhãn ghi cho 120 lít', 'Seachem Prime và Kordon AmQuel có thêm hóa chất để tạm khóa amoniac'] },
+  'aquariumcoop-blogs-aquarium-betta-fish-foods': { gone: ['Easy Betta Pellets', 'Freeze-Dried Brine Shrimp', 'artemia sấy đông khô của Aquarium Co-Op'],
+    said: ['<h3>#3 Cám viên cho cá betta</h3>', 'Với cám viên nói chung, Aquarium Co-op thích loại có đạm chất lượng cao như nhuyễn thể (krill)', 'trùn tubifex sấy đông khô và artemia sấy đông khô', '<h3>#5 Cám viên làm từ côn trùng</h3>', 'một trong năm loại thức ăn hàng đầu này'] },
 }
 test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice without the product, and stays a person\'s', (id, { gone, said }) => {
   const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation & { bodyFixed?: boolean; faqFixed?: boolean }
@@ -2992,6 +3497,38 @@ test.each(Object.entries(PRODUCTS_OUT))('foreign products: %s keeps its advice w
   expect(hardProducts('vi', text).map(p => p.name)).toEqual([])
   for (const g of gone) expect(text).not.toContain(g)
   for (const x of said) expect([t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')).toContain(x)
+})
+
+// The two remedy guides of the six (the chief of staff, 20 Dec 2026), done as the treatment guides of 19 Nov were: the medicine
+// sold here in our note, with no figure. The livebearer guide's new fish are quarantined and watched, and only one that shows the
+// gut worms' signs gets the source's medicine, named by what it holds and dosed by its label, as in the sick-fish guide; the body
+// and the note name nothing for a fish with no signs. The hillstream loaches' antibiotics are one keeper's report, named by
+// medicine, not by brand.
+const SOLD_HERE: Record<string, { gone: string[]; said: string[]; inNote: string[] }> = {
+  'aquariumcoop-blogs-aquarium-livebearer-disease': { gone: ['ParaCleanse', 'Wonder Shell', 'bộ ba thuốc', 'Hai đến ba tuần sau đợt đầu, nên', 'đưa chó con', 'xử lý phòng bệnh', 'chưa có triệu chứng', 'mới nào cũng nên xử lý'],
+    said: ['Vì thế, bạn nên cách ly và theo dõi cá đẻ con mới mua về. Cá nào đi phân dạng sợi hoặc sụt cân thì trị bằng một loại thuốc dành cho cá chứa metronidazole (thuốc trị ký sinh trùng) và praziquantel (thuốc tẩy giun), theo nhãn của thuốc.', 'Nếu đã dùng thuốc đó mà cá vẫn gầy mòn', 'san hô vụn hoặc Equilibrium'],
+    inNote: ['API General Cure, một loại thuốc trị ký sinh trùng dành cho cá. Chỉ dùng thuốc này cho cá đã có dấu hiệu bị sán, như đi phân dạng sợi hay sụt cân.'] },
+  'loachesonline-articles-hillstream-loaches-the-specialists-at-life-in-the-fast-lane': { gone: ['Maracyn'],
+    said: ['Jim Powers đã có chút thành công khi dùng cùng lúc hai kháng sinh minocycline và erythromycin.'],
+    inNote: ['thuốc minocycline dành cho cá', 'Erythromycin là một loại thuốc riêng, không phải minocycline'] },
+}
+test.each(Object.entries(SOLD_HERE))('foreign products: %s names its medicine, not a shop\'s, and our note what is sold here with no figure', (id, { gone, said, inNote }) => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation & { bodyFixed?: boolean }
+  expect(t.bodyFixed).toBe(true)
+  const html = t.localNote!.html, note = html.replace(/<[^>]+>/g, '')
+  expect(hardProducts('vi', [guideText(t), note].join(' ')).map(p => p.name)).toEqual([])
+  for (const g of gone) expect(guideText(t), g).not.toContain(g)
+  for (const x of said) expect(t.body).toContain(x)
+  for (const x of inNote) expect(note).toContain(x)
+  // The label is the note's word, but for the one dose the body was ruled to give by it.
+  expect(said.reduce((b, x) => b.replaceAll(x, ''), t.body ?? '')).not.toMatch(/theo nhãn|shop trong nước/iu)
+  expect(html.startsWith(`<p><strong>${AQUATOME_NOTE}</strong> `)).toBe(true)
+  expect(note.replace(AQUATOME_NOTE, '')).not.toMatch(/video|bài gốc|ở mỹ|ở việt nam|không bán|khó mua|Maracyn|ParaCleanse/iu)
+  // No figure, and for a fish with no symptoms the note names nothing.
+  expect(note).not.toMatch(/\d/)
+  expect(note).not.toMatch(/cá mới|cách ly|phòng bệnh|trị phòng|không có triệu chứng/u)
+  expect(note).toMatch(/thuốc dành cho cá.*Đừng dùng thuốc của người cho cá, cũng đừng tự tính liều/u)
+  expect(note).toContain('Trước khi dùng hai thuốc cùng lúc, đọc lời dặn trên nhãn của cả hai')
 })
 
 // The second half of that scan: the English text behind every open fish page, and the Indonesian, Thai and Malay guides. An
@@ -3095,7 +3632,7 @@ test.each([
 // and the salt, and loses what was true of that medicine alone: its dose, its days, "safe with shrimp". What's sold here is
 // our labelled note, its words and sources the market table's. The note gives no figure: salt's and the pharmacy peroxide's
 // doses come from an article, not a label, and belong with their steps, on the guide the note links to.
-const TREATED: Record<string, { remedy: 'salt' | 'peroxide'; more: string; gone: string[]; said: string[] }> = {
+const TREATED: Record<string, { remedy: 'salt' | 'peroxide'; also?: 'general-cure'; more: string; gone: string[]; said: string[]; inNote?: { gone: string[]; said: string[] } }> = {
   'aquariumcoop-blogs-aquarium-fish-fungus': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
     gone: ['38 lít', '24 giờ', '5 ngày', 'trọn một tuần', 'malachite'],
     said: ['những bệnh này phải trị bằng kháng sinh', 'dùng đủ liệu trình, kể cả khi triệu chứng có vẻ đã hết', '1 muỗng canh muối cho mỗi 11 lít nước', 'Tuyệt đối không được cho chúng tiếp xúc với muối'] },
@@ -3114,8 +3651,18 @@ const TREATED: Record<string, { remedy: 'salt' | 'peroxide'; more: string; gone:
   'youtube-EO2WPrekSF8': { remedy: 'salt', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
     gone: ['38 lít', '76 lít', '5 ml', 'đủ liều', 'nửa liều', '5 ngày', 'ngày thứ', 'trị phòng', 'thay khoảng 1/3'],
     said: ['Đây là lý do không nên ngưng thuốc ngay khi cá vừa hết đốm', '<td>Cá da trơn, chạch</td><td>Không dùng</td>'] },
+  // The shop's three medicines for every new fish, at its own dose (19 Dec 2026). The note names salt, and the gut parasites'
+  // medicine sold here, by the problem each treats; for a fish with no symptoms it names nothing (the chief of staff).
+  'aquariumcoop-blogs-aquarium-how-to-treat-sick-aquarium-fish': { remedy: 'salt', also: 'general-cure', more: 'muoi-ho-ca-cach-dung-dung-de-dieu-tri-ca-benh',
+    gone: ['38 lít', 'thìa cà phê', '1 tuần', 'ngày thứ 4', '30%', 'đô la', 'đều an toàn', 'bộ ba thuốc', 'tuần thứ ba', 'chưa qua thử nghiệm', 'sản phẩm chưa rõ nguồn gốc', 'Đừng châm thuốc theo liều ghi trên hộp', 'hai đến ba tuần'],
+    said: ['trị đúng bệnh đó trước bằng thuốc phù hợp', 'bằng thuốc phổ rộng dành cho cá', 'kháng sinh và thuốc trị nấm, đều là loại dành cho cá', 'Nhớ trị nhắc lại theo hướng dẫn của nhà sản xuất', 'có những loại thuốc dùng chung với nhau sẽ gây độc', 'vi khuẩn rất dễ tấn công tiếp vào vết thương đó',
+      // Where the source keeps a new fish with no symptoms, every medicine it speaks of is one made for fish (the chief of staff, 19 Dec).
+      'cho cá dùng thuốc phòng, loại dành cho cá', 'nhiễm khuẩn, nấm và ký sinh trùng) và chỉ dùng thuốc dành cho cá', 'trị phòng trước bằng thuốc dành cho cá',
+      'trị cả bể bằng thuốc dành cho cá', 'bằng thuốc phù hợp dành cho cá', 'dùng đúng thuốc dành cho cá trị bệnh đó', 'trị cho cả đàn bằng thuốc dành cho cá', 'Thuốc dành cho cá thì đúng là có thể đắt'],
+    // The note names no ingredient a person's pharmacy sells, in its words or its sources' titles, and no medicine of people.
+    inNote: { gone: ['metronidazole', 'praziquantel'], said: ['Đừng dùng thuốc của người cho cá'] } },
 }
-test.each(Object.entries(TREATED))('treatment guides: %s gives no American medicine or its dose, and our note names what is sold here with its cautions', (id, { remedy, more, gone, said }) => {
+test.each(Object.entries(TREATED))('treatment guides: %s gives no American medicine or its dose, and our note names what is sold here with its cautions', (id, { remedy, also, more, gone, said, inNote }) => {
   const read = (file: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/guides/${id}/${file}`, import.meta.url)), 'utf8'))
   const t = read('vi.json') as Translation
   expect(t.bodyFixed).toBe(true)
@@ -3128,6 +3675,8 @@ test.each(Object.entries(TREATED))('treatment guides: %s gives no American medic
   expect(hardProducts('vi', [guideText(t), note, ...captions].join(' ')).map(p => p.name)).toEqual([])
   for (const g of gone) expect(guideText(t), g).not.toContain(g)
   for (const x of said) expect(t.body).toContain(x)
+  for (const g of inNote?.gone ?? []) expect([note, ...t.localNote!.refs.map(x => x.title)].join(' '), g).not.toContain(g)
+  for (const x of inNote?.said ?? []) expect(note).toContain(x)
   // Ours stays out of the source's text, and the note neither speaks for the source nor explains what's missing.
   expect(t.body).not.toMatch(/theo nhãn|shop trong nước|Maracyn/iu)
   expect(html.startsWith(`<p><strong>${AQUATOME_NOTE}</strong> `)).toBe(true)
@@ -3152,7 +3701,13 @@ test.each(Object.entries(TREATED))('treatment guides: %s gives no American medic
   const urls = t.localNote!.refs.map(x => x.url)
   // The salt guide's source has the figures and the overdose, the ich article the catfish and loaches.
   for (const x of [...r.refs.slice(0, 2), ...r.lead.refs]) expect(urls).toContain(x.url)
-  const known = [...r.refs, ...r.lead.refs, ...r.uses.flatMap(u => u.refs ?? []), ...PRODUCTS.map(p => p.ingredient.ref)].map(x => x.url)
+  const a = also && REMEDIES.vi!.find(x => x.id === also)!
+  if (a) {
+    expect(note).toContain(a.name)
+    for (const x of a.lead.refs) expect(urls).toContain(x.url)
+    expect(note).not.toMatch(/cá mới|cách ly|phòng bệnh|trị phòng|không có triệu chứng/u)
+  }
+  const known = [r, ...(a ? [a] : [])].flatMap(x => [...x.refs, ...x.lead.refs, ...x.uses.flatMap(u => u.refs ?? [])]).concat(PRODUCTS.map(p => p.ingredient.ref)).map(x => x.url)
   expect(urls.filter(u => !known.includes(u) && u !== 'https://www.aquariumcoop.com/blogs/aquarium/how-to-treat-sick-aquarium-fish')).toEqual([])
 })
 test('treatment guides: the ich video guide has a title that promises no dose, and keeps its address', () => {
@@ -3331,6 +3886,40 @@ test('recorded faults: questions mended by hand carry their mark, and the warnin
   const read = async (id: string) => JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
   for (const id of ['youtube-2SNoSUs_m-I', 'youtube-60mDGZRh4NE', 'youtube-YCRZbn1Wbrg', 'youtube-cJLZq603RAY', 'youtube-eskNUAK22GY', 'youtube-o9X1DEWskHE']) expect((await read(id)).faqFixed, id).toBe(true)
   expect((await read('aquariumbreeder-cyclops-profile-and-culture-guide')).body).toContain('</ul><p><strong>Cảnh báo.</strong> Cyclops là loài săn mồi.')
+})
+
+// Lines on open guides that told the reader something other than the guide's own film, as the check of each guide against its film
+// noted (a fitting of 1.5 cm on a phi 21 pipe, glass of 180 x 190 cm for 183 x 185), or that couldn't be right by the page's own
+// rule, mended by hand on 19 Dec 2026 with the other faults recorded on the same guides. Each row: what is gone, what it says now.
+const FILM_SAYS: [id: string, gone: string[], kept: string][] = [
+  ['youtube-UZytENJZtJw', ['phi phi 34', 'phi 27, 2,5 cm và 4 cm', 'USD', 'Theo thử nghiệm của người làm'], 'Ví dụ dưới đây dùng ống tràn phi 34:'],
+  ['youtube-lYyEHHmeZY0', ['Khoan một vòng lỗ ở đầu vừa cắt', 'và miệng chai nhô hơi cao hơn', 'USD'], 'Khoan một vòng lỗ quanh thành chai, cách mép vừa cắt khoảng 2,5 cm. Nước sẽ ra ở các lỗ này.'],
+  ['youtube-AqBogTwt6c4', ['244 cm khối', 'nặng hơn 1 kg một chút', 'đẩy nước về bể 700', 'mỗi inch khối', 'còn thiếu khoảng 60 lít', 'hoặc 6 lít vật liệu lọc tràn', 'Về lý thuyết thì gần như đủ'], 'Oscar trưởng thành thường nặng khoảng 1 kg, có con có thể tới khoảng 2,3 kg.'],
+  ['youtube-CfZUX2nFQoA', ['Nắp bịt 1,5 cm', 'Co 90 độ 1,5 cm', 'USD'], '<strong>Nắp bịt phi 21</strong>.'],
+  ['youtube-UVWqq73mW_4', ['Silicone loại dùng cho cửa kính', 'tới ngang chân khớp nối ở nắp trên', 'ống phi 10 cm', 'USD', '190–280 lít'], 'Loại có chất chống nấm mốc có thể hại cá.'],
+  ['youtube-J84ZNH5jfRw', ['CPVC phi 21', 'to cỡ phi 21', 'CPVC cỡ nhỏ', 'Cùng ghi 1,27 cm', 'USD', 'bài này chưa thử', 'Vật liệu và chi phí', 'đều khá rẻ', 'inch'], 'Ống PVC phi 21 vẫn dùng được nếu bạn thấy tiện, chỉ là khung sẽ to hơn.'],
+  ['youtube-NwZwN9LvxLc', ['mở tủ dưới chừng một lần', 'để xem lọc và thiết bị có chạy', 'Nắp tự đóng thường', 'USD'], 'Nắp tự làm ở nhà thường bị lỏng, đóng không khít.'],
+  ['youtube-o8olS_u-y3o', ['180 x 190 cm', 'gỗ 2x2', 'USD', 'Nhìn giá một hộp', 'đã xây từ trước'], 'Kính có kích thước 183 x 185 cm thì đáy phải cắt rộng thêm 3,8 cm mỗi cạnh, tức khoảng 190 x 193 cm.'],
+  ['youtube-rXQS95MHmTk', ['Cá ăn tôm rất nhạy', 'dễ mua, rẻ, khoảng 25% đạm', 'Công thức dưới đây đã nuôi'], 'Cá rất chịu ăn tôm.'],
+  ['youtube-JXMp5tbsgkk', ['dồn xuống khoảng 15 lít', 'rơi lả tả', 'dễ chịu nhất'], 'Ví dụ bể 400 lít cao khoảng 60 cm thì sẽ dồn xuống khoảng 17 lít.'],
+  ['youtube-CfcC7FQV-vM', ['nằm ngang với mặt tủ'], 'mặt kính phẳng với mặt tủ.'],
+  ['youtube-8SwotDmf5eM', ['chỗ đó trồng toàn cỏ cọc'], 'Bình này không dùng loại cây lá hơi to mà dùng cỏ cọc.'],
+  ['youtube-qjVZkXOHBto', ['vẫn dùng lọc thùng hoặc lọc treo'], 'vẫn dùng lọc thùng hoặc lọc vách.'],
+]
+test.each(FILM_SAYS)('the film: %s no longer says something else', async (id, gone, kept) => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation
+  expect(t.bodyFixed).toBe(true)
+  const text = [t.body, ...t.summary ?? [], ...t.faq?.map(f => f.a) ?? []].join('\n')
+  for (const line of gone) expect(text).not.toContain(line)
+  expect(text).toContain(kept)
+})
+test('the film: the divider guide sizes its elbows by the CPVC pipe, not the PVC one it names beside it', async () => {
+  const t = JSON.parse(await readFile(fileURLToPath(new URL('../../../content/guides/youtube-J84ZNH5jfRw/vi.json', import.meta.url)), 'utf8')) as Translation
+  for (const x of ['CPVC cùng cỡ ghi với ống PVC phi 21', 'bốn co góc vừa với ống CPVC đó', '<td>Co nối góc vuông (cút L), vừa với ống CPVC</td>']) expect(t.body).toContain(x)
+})
+test('the film: questions mended by hand carry their mark', async () => {
+  for (const id of ['youtube-AqBogTwt6c4', 'youtube-CfZUX2nFQoA', 'youtube-UVWqq73mW_4', 'youtube-lYyEHHmeZY0', 'youtube-rXQS95MHmTk'])
+    expect((JSON.parse(await readFile(fileURLToPath(new URL(`../../../content/guides/${id}/vi.json`, import.meta.url)), 'utf8')) as Translation).faqFixed, id).toBe(true)
 })
 
 // Figures that can't be right on open guides, as the engine's second reader recorded them: litres that don't fit the tank's sides, a
