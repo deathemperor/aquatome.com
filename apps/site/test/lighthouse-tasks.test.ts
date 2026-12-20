@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { longTasks } from '../e2e/lighthouse-tasks'
+import { blockingLog, longTasks } from '../e2e/lighthouse-tasks'
 
 // 20 Dec: every phone try over its blocking-time budget on the live site had one long task just after the document came
 // in, and the saved reports keep no trace to tell which script ran in it. A try over the budget now prints its long tasks.
@@ -64,10 +65,39 @@ test("at most ten tasks, the longest, in the order they ran, six steps each; an 
   const events = [
     nav(1, 1),
     ...Array.from({ length: 12 }, (_, i) => x('RunTask', 1000 * i, 51 + i)),
-    ...Array.from({ length: 8 }, (_, i) => x('FunctionCall', 11_000 + i, 2 + i, { url: `https://static.example/s.js?zone=${'z'.repeat(200)}`, lineNumber: i })),
+    ...Array.from({ length: 8 }, (_, i) => x('FunctionCall', 11_000 + i, 2 + i, { url: i % 2 ? `https://static.example/s.js?zone=${'z'.repeat(200)}` : 'https://static.example/s.js?zone=z#frag', lineNumber: i })),
+    x('RunTask', 20_000, 70),
+    x('EvaluateScript', 20_000, 60, { url: `https://static.example/${'p'.repeat(300)}#frag`, functionName: 'f'.repeat(300) }),
   ]
   const printed = longTasks(events)
-  expect(printed.map(t => t.split(':')[0])).toEqual(['53 ms at 2000 ms', '54 ms at 3000 ms', '55 ms at 4000 ms', '56 ms at 5000 ms', '57 ms at 6000 ms', '58 ms at 7000 ms', '59 ms at 8000 ms', '60 ms at 9000 ms', '61 ms at 10000 ms', '62 ms at 11000 ms'])
-  expect(printed.at(-1)).toBe(`62 ms at 11000 ms: ${[7, 6, 5, 4, 3, 2].map(i => `FunctionCall https://static.example/s.js?…:${i} ${i + 2} ms`).join(', ')}`)
-  expect(printed.join('\n')).not.toContain('zone=')
+  expect(printed.map(t => t.split(':')[0])).toEqual(['54 ms at 3000 ms', '55 ms at 4000 ms', '56 ms at 5000 ms', '57 ms at 6000 ms', '58 ms at 7000 ms', '59 ms at 8000 ms', '60 ms at 9000 ms', '61 ms at 10000 ms', '62 ms at 11000 ms', '70 ms at 20000 ms'])
+  expect(printed.at(-2)).toBe(`62 ms at 11000 ms: ${[7, 6, 5, 4, 3, 2].map(i => `FunctionCall https://static.example/s.js?…:${i} ${i + 2} ms`).join(', ')}`)
+  // A long address and a long name are cut, the address at its fragment too.
+  expect(printed.at(-1)).toBe(`70 ms at 20000 ms: EvaluateScript https://static.example/${'p'.repeat(96)}… ${'f'.repeat(59)}… 60 ms`)
+  expect(printed.join('\n')).not.toMatch(/zone=|frag/)
+})
+
+test('the log never throws, whatever the trace holds, and says what it could read', () => {
+  const head = 'phone /ca/: blocking time 3522 ms'
+  const bad = { name: 'navigationStart', ph: 'R', ts: 1, pid: 1, tid: 1, get args(): never { throw new Error('bad trace at https://reports.example/r?key=fictional#f') } }
+  const unspeakable = { traceEvents: { [Symbol.iterator]: () => { throw { toString: () => { throw new Error('no') } } } } }
+  for (const trace of [undefined, null, 'trace', 7, {}, { traceEvents: null }, { traceEvents: 'x' }, { traceEvents: [null] }, { traceEvents: [1, 'a', {}] }, { traceEvents: [bad] }, unspeakable]) {
+    const line = blockingLog(head, trace, 4)
+    expect(line.startsWith(head), String(line)).toBe(true)
+    expect(line).not.toMatch(/key=|fictional|#f\b/)
+  }
+  expect(blockingLog(head, { traceEvents: [bad] }, 4)).toBe(`${head}: the trace couldn't be read (Error: bad trace at https://reports.example/r?…)`)
+  expect(blockingLog(head, undefined, 4)).toBe(`${head}: no trace to read`)
+  // Over 50 ms once slowed by the try's own setting: a phone's is 4, a computer's 1; anything else counts as 1.
+  const events = [nav(1, 1), x('RunTask', 300, 20)]
+  expect(blockingLog(head, { traceEvents: events }, 4)).toBe(`${head}, its tasks over 12.5 ms as measured\n  20 ms at 300 ms: no step of 1 ms or more`)
+  for (const slowdown of [1, undefined, 0, -4, '4']) expect(blockingLog(head, { traceEvents: events }, slowdown)).toBe(`${head}, its tasks over 50 ms as measured\n  (none in the trace)`)
+})
+
+test("the spec prints the log only for a try already over its budget, after the budget's own check", () => {
+  const spec = readFileSync(new URL('../e2e/lighthouse.spec.ts', import.meta.url), 'utf8')
+  const calls = spec.split('\n').filter(l => l.includes('blockingLog('))
+  expect(calls.map(l => l.trim().replace(/blockingLog\(.*/, ''))).toEqual(['if (got.tbt > budget.tbt) console.log('])
+  expect(spec.indexOf('expect.soft(got.tbt')).toBeGreaterThan(0)
+  expect(spec.indexOf('expect.soft(got.tbt')).toBeLessThan(spec.indexOf('console.log(blockingLog('))
 })
