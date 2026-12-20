@@ -31,15 +31,35 @@ const lower = (h: Record<string, string> = {}) => Object.fromEntries(Object.entr
 const REPORT_PATH = '/cdn-cgi/script_monitor/report'
 const REPORT_ONLY = 'content-security-policy-report-only'
 /**
+ * The site's own report-only policy, on every response since 26 Nov (#1874: the worker's browser-headers.ts and
+ * public/_headers; a test holds it to both). It names base-uri and object-src only, with no default-src, so no break of
+ * a script file or a request (MONITOR_BREAKS) can be its. From then on every load the monitor sampled carried the two
+ * policies, and none was read as the monitor's: 28 of 28 tries that failed on `inspector-issues` in the live checks of
+ * 19 and 20 Dec were such loads.
+ */
+export const OWN_REPORT_ONLY = "base-uri 'self'; object-src 'none'; report-uri /api/csp-report"
+/**
+ * A report-only header that is the site's own policy and one other, joined as two fields come (by a new line in the
+ * protocol's log, or a comma and a space): the other. Any other header: itself.
+ */
+function besideOwn(header: string): string {
+  for (const join of ['\n', ', ']) {
+    if (header.startsWith(OWN_REPORT_ONLY + join)) return header.slice(OWN_REPORT_ONLY.length + join.length)
+    if (header.endsWith(join + OWN_REPORT_ONLY)) return header.slice(0, -(join.length + OWN_REPORT_ONLY.length))
+  }
+  return header
+}
+/**
  * The script monitor's policy on a document, its report address cut to its path (the address's query is the zone's), or
- * nothing. It is the monitor's only when it is the whole report-only header, directive for directive as Cloudflare
- * documents it, reporting to Cloudflare's host or the page's own, with no policy enforced beside it. It may also name
- * one group with `report-to`, as the live responses do, when the `reporting-endpoints` header gives that group the same
- * kind of address.
+ * nothing. It is the monitor's only when it is the whole report-only header, or the whole of it but the site's own
+ * policy (OWN_REPORT_ONLY), directive for directive as Cloudflare documents it, reporting to Cloudflare's host or the
+ * page's own, with no policy enforced beside it. It may also name one group with `report-to`, as the live responses do,
+ * when the `reporting-endpoints` header gives that group the same kind of address.
  */
 export function monitorPolicy(headers: Record<string, string>, pageUrl: string): string | undefined {
-  const header = headers[REPORT_ONLY]
-  if (!header || headers['content-security-policy']) return undefined
+  const whole = headers[REPORT_ONLY]
+  if (!whole || headers['content-security-policy']) return undefined
+  const header = besideOwn(whole)
   // Two of a header come joined, by a comma or (in the protocol's log) a new line: a second policy isn't the monitor's.
   if (/[,\n]/.test(header)) return undefined
   // Only printable ASCII and the space or tab between words: CSP splits on ASCII whitespace alone, so a no-break space
@@ -87,9 +107,9 @@ export function endpoints(field: string): [string, string][] | undefined {
 
 /**
  * The policy a load ran under, when it is the monitor's: the page's own response has it (monitorPolicy), and no other
- * response of the load (a frame's document, a worker's script) has a report-only policy that isn't the monitor's too.
- * Chrome's issues don't say which policy they break, so another policy anywhere on the load leaves them unattributed:
- * nothing. A redirect's own headers, under the page's request, never applied to a document.
+ * response of the load (a frame's document, a worker's script) has a report-only policy that isn't the monitor's too,
+ * or the site's own (OWN_REPORT_ONLY). Chrome's issues don't say which policy they break, so another policy anywhere on
+ * the load leaves them unattributed: nothing. A redirect's own headers, under the page's request, never applied to a document.
  */
 export function loadPolicy(log: readonly Event[], page: string): string | undefined {
   const of = (e: Event) => (e.params ?? {}) as Params
@@ -115,7 +135,8 @@ export function loadPolicy(log: readonly Event[], page: string): string | undefi
   const own = log.filter(e => (e.method === 'Network.responseReceived' || e.method === 'Network.responseReceivedExtraInfo') && of(e).requestId === of(main!).requestId && (status(e) === of(main!).response?.status || !hop(e)))
   const foreign = [...others.values(), own].some(events => events.some(e => {
     const headers = headersOf(e)
-    if (headers[REPORT_ONLY] === undefined) return false
+    // None, or the site's own alone (every script file and frame of the site has it): none of the breaks excused is its.
+    if (headers[REPORT_ONLY] === undefined || headers[REPORT_ONLY] === OWN_REPORT_ONLY) return false
     // Its own `reporting-endpoints` and those beside it at its status must agree: one given elsewhere for the same
     // response could be the one the browser used (Codex's read of c377661b0).
     const given = [...new Set(events.filter(x => status(x) === status(e)).map(x => headersOf(x)['reporting-endpoints']).filter(v => v !== undefined))]
@@ -148,7 +169,8 @@ const MONITOR_BREAKS = ['script-src', 'script-src-elem', 'worker-src', 'connect-
 
 /**
  * Whether every issue Chrome logged on the load is a break of a report-only policy that only the monitor's could be,
- * while the monitor's is the only report-only policy on the load (loadPolicy): then none of them is the page's. An issue of another kind, a
+ * while the monitor's is the only report-only policy on the load but the site's own, which can't make them (loadPolicy):
+ * then none of them is the page's. An issue of another kind, a
  * policy enforced (as one in a `<meta>` would be), or a break the monitor's policy can't make: they are the page's.
  */
 export function onlyMonitorBreaks(issues: Issues | undefined, policy: string | undefined): boolean {
