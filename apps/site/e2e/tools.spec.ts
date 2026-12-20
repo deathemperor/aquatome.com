@@ -212,13 +212,17 @@ test('Chihiros page: what shows before its script stays where it is: the card fo
 // area that moved times the farthest move in it, so a font swap's 27 px landing in that frame counted the whole block
 // from the presets down at 0.42 of the screen (live, 20 December: 0.128 twice, over the budget of 0.1).
 test('Chihiros page: its script, let in once the page is drawn, moves nothing on the first screen, in every language', async ({ page }) => {
-  for (const path of ['/cong-cu/den-chihiros/', '/id/alat/lampu-chihiros/', '/th/tools/chihiros-light/', '/ms/alat/lampu-chihiros/']) {
+  test.slow() // eight loads: four languages, by day and at night
+  // By day the light is on, at night off, which takes more words in the caption the script writes.
+  for (const at of ['2026-12-18T15:00:00', '2026-12-18T07:00:00']) for (const path of ['/cong-cu/den-chihiros/', '/id/alat/lampu-chihiros/', '/th/tools/chihiros-light/', '/ms/alat/lampu-chihiros/']) {
+    await page.clock.setFixedTime(new Date(at))
     let letIn!: () => void
     const held = new Promise<void>(r => (letIn = r))
     await page.route(/\/_astro\/.*\.js/, async r => { await held; await r.continue() })
     await page.goto(path, { waitUntil: 'commit' })
-    await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0)
     await page.evaluate(async () => {
+      // Drawn: the first paint, through an observer (page.clock stands in for performance's own list, empty then).
+      await new Promise<void>(r => new PerformanceObserver(l => { if (l.getEntriesByName('first-contentful-paint').length) r() }).observe({ type: 'paint', buffered: true }))
       await document.fonts.ready
       await new Promise(r => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 500))
       const w = window as unknown as { shift: number }
@@ -227,11 +231,11 @@ test('Chihiros page: its script, let in once the page is drawn, moves nothing on
     })
     const hours = await page.locator('#ch-hours').textContent()
     letIn()
-    await expect(page.locator('#ch-now'), `${path}: the page's script has run`).not.toBeEmpty()
+    await expect(page.locator('#ch-now'), `${path} at ${at.slice(11, 16)}: the page's script has run`).not.toBeEmpty()
     await expect(page.locator('#tl-on')).toBeVisible()
     await page.evaluate(() => new Promise(r => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 300)))
-    await expect(page.locator('#ch-hours'), `${path}: the script writes the line of hours the page came with`).toHaveText(hours!)
-    expect(await page.evaluate(() => (window as unknown as { shift: number }).shift), `${path}: layout shift once the script has run`).toBe(0)
+    await expect(page.locator('#ch-hours'), `${path} at ${at.slice(11, 16)}: the script writes the line of hours the page came with`).toHaveText(hours!)
+    expect(await page.evaluate(() => (window as unknown as { shift: number }).shift), `${path} at ${at.slice(11, 16)}: layout shift once the script has run`).toBe(0)
     await page.unroute(/\/_astro\/.*\.js/)
   }
 })
