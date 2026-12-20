@@ -4,6 +4,7 @@ import desktopConfig from 'lighthouse/core/config/desktop-config.js'
 import { routeLine } from './edge'
 import { loadPolicy, onlyMonitorBreaks, policyNames, scoreWith } from './lighthouse-edge'
 import { documentHeaders, headerLines } from './lighthouse-headers'
+import { longTasks } from './lighthouse-tasks'
 import { lighthouseFlags } from './lighthouse-flags'
 import { indexed, LIVE, onePerKind, sourcePages, templateOf } from './pages'
 
@@ -92,6 +93,8 @@ for (const path of pages) {
       expect.soft(got.cls, `cumulative layout shift on a ${form}`).toBeLessThanOrEqual(budget.cls)
       expect.soft(got.js, `the site's own scripts, KB`).toBeLessThanOrEqual(budget.js)
       expect.soft(got.dom, 'page elements').toBeLessThanOrEqual(budget.dom)
+      // A load over its blocking-time budget prints what ran in its long tasks (lighthouse-tasks.ts). The check is unchanged.
+      if (got.tbt > budget.tbt) console.log(`${form} ${path}: blocking time ${got.tbt} ms, its long tasks as measured\n${longTasks(result!.artifacts.Trace.traceEvents).map(t => `  ${t}`).join('\n') || '  (none over 50 ms in the trace)'}`)
       // A load that missed a budget prints its document's own headers, to tell what the edge added to that response
       // (lighthouse-headers.ts). The check is unchanged.
       if (info.errors.length) console.log(`${form} ${path}: the document's headers\n${headerLines(documentHeaders(result!.artifacts.DevtoolsLog, lhr.mainDocumentUrl ?? lhr.finalDisplayedUrl)).join('\n') || '  (none found in the log)'}`)
