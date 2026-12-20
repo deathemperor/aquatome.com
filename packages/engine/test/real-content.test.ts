@@ -3400,7 +3400,7 @@ test.each(Object.entries(SOLD_HERE))('foreign products: %s names its medicine, n
   for (const x of said) expect(t.body).toContain(x)
   for (const x of inNote) expect(note).toContain(x)
   // The label is the note's word, but for the one dose the body was ruled to give by it.
-  expect(said.reduce((b, x) => b.replaceAll(x, ''), t.body)).not.toMatch(/theo nhãn|shop trong nước/iu)
+  expect(said.reduce((b, x) => b.replaceAll(x, ''), t.body ?? '')).not.toMatch(/theo nhãn|shop trong nước/iu)
   expect(html.startsWith(`<p><strong>${AQUATOME_NOTE}</strong> `)).toBe(true)
   expect(note.replace(AQUATOME_NOTE, '')).not.toMatch(/video|bài gốc|ở mỹ|ở việt nam|không bán|khó mua|Maracyn|ParaCleanse/iu)
   // No figure, and for a fish with no symptoms the note names nothing.
