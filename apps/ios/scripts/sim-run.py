@@ -241,6 +241,8 @@ def main():
         forward(signum, None)
     threading.Thread(target=quiet, daemon=True).start()
     code = child.wait()
+    # Let go here rather than by ending: a process quiet() is starting shares the lock until its exec, and would keep the turn.
+    fcntl.flock(lock, fcntl.LOCK_UN)
     sys.exit(128 - code if code < 0 else code)
 
 

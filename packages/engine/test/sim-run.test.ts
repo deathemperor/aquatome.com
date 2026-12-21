@@ -79,6 +79,34 @@ sim_run.main()
   expect(existsSync(`${dir}/stopped`)).toBe(true)
 }, slow(30_000))
 
+// On 2026-12-20 a run's turn outlived it by moments, and the next one waited: a process this script was starting (quiet's ps)
+// shares its descriptors, the lock's too, between its fork and its exec. Here one is caught there on purpose and stays.
+test('the turn passes on when the command ends, whatever this script was starting', () => {
+  const dir = home()
+  const harness = `
+import importlib.util, os, sys, time
+spec = importlib.util.spec_from_file_location("sim_run", ${JSON.stringify(SIM_RUN)})
+sim_run = importlib.util.module_from_spec(spec); spec.loader.exec_module(sim_run)
+def forked():
+    if os.fork() == 0:
+        with open(${JSON.stringify(`${dir}/pid.new`)}, "w") as f: f.write(str(os.getpid()))
+        os.rename(${JSON.stringify(`${dir}/pid.new`)}, ${JSON.stringify(`${dir}/pid`)})
+        time.sleep(60)
+        os._exit(0)
+sim_run.quiet = forked
+sys.argv = ["sim-run.py", "sh", "-c", ${JSON.stringify(`until [ -f ${dir}/pid ]; do sleep 0.02; done`)}]
+sim_run.main()
+`
+  const r = spawnSync('python3', ['-I', '-c', harness], { env: { ...process.env, HOME: dir }, stdio: 'ignore', timeout: slow(20_000) })
+  const left = readFileSync(`${dir}/pid`, 'utf8')
+  const alive = spawnSync('kill', ['-0', left]).status === 0
+  const free = spawnSync('python3', ['-I', '-c', 'import fcntl, sys; fcntl.flock(open(sys.argv[1]), fcntl.LOCK_EX | fcntl.LOCK_NB)', `${dir}/.cache/aquatome/sim.lock`]).status === 0
+  if (alive) spawnSync('kill', ['-9', left])
+  expect(r.status).toBe(0)
+  expect(alive).toBe(true)
+  expect(free).toBe(true)
+}, slow(30_000))
+
 // A stand-in for macOS's sysctl: a 16-core Mac, and the cores it leaves to work, one reading a call, the last one kept.
 const hot = (masks: number[]) => {
   const dir = home()
@@ -310,7 +338,8 @@ test("the runner's second ask ends the command, so nothing is left running when 
 test('at most two copies of a simulator', () => {
   const dir = home()
   writeFileSync(join(dir, 'fake'), '#!/bin/sh\necho "$@"\n', { mode: 0o755 })
-  const args = (...a: string[]) => spawnSync(SIM_RUN, [join(dir, 'fake'), ...a], { env: { ...process.env, HOME: dir }, encoding: 'utf8' }).stdout.trim()
+  // Each call its own home, so none waits in another's queue and prints that before the arguments.
+  const args = (...a: string[]) => spawnSync(SIM_RUN, [join(dir, 'fake'), ...a], { env: { ...process.env, HOME: home() }, encoding: 'utf8' }).stdout.trim()
   expect(args('test', '-parallel-testing-worker-count', '3')).toBe('test -parallel-testing-worker-count 2')
   expect(args('test', '-parallel-testing-worker-count', '1')).toBe('test -parallel-testing-worker-count 1')
   expect(args('test', '-maximum-parallel-testing-workers', '8')).toBe('test -maximum-parallel-testing-workers 2')
