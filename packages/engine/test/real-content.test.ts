@@ -3024,6 +3024,9 @@ test.each([
 // nothing shows or says what feeds it (the chief of staff's call). And a bare, lit LED chip on two crocodile clips, off a held
 // guide on hanging a lamp: nothing shows or says what feeds that either (the chief of staff's call). And a still of the
 // plywood tank guide, too soft to be drawn: two of six reads name two wires joined by hand at a wall plate.
+// And a circuit board with a joint closed with tape on a thin lead at its edge, off the guide on an LED light made at home:
+// a guide's words on its supply cover only a still of its own device, and nothing shows or says what feeds this one. Both it
+// and the LED chip are stock photos, so each is barred on every guide (the chief of staff, 21 Dec).
 test.each([
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1600-hd.webp', t: 1600, emptied: 'Van một chiều và cách đi dây khí' },
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1260-hd.webp', t: 1260, emptied: 'Trải nền hạt thủy tinh' },
@@ -3042,7 +3045,8 @@ test.each([
   { id: 'youtube-e0oyJw7PaL4', url: 'https://media.aquatome.com/video/e0oyJw7PaL4/at240-hd.webp', t: 240, emptied: 'Các loại đèn đã thử và giá tham khảo' },
   { id: 'youtube-SkR_Mbh3qzE', url: 'https://media.aquatome.com/video/SkR_Mbh3qzE/at65-hd.webp', t: 65, emptied: 'Vì sao betta cần sưởi' },
   { id: 'youtube-UK4S3ZFTTS8', url: 'https://media.aquatome.com/video/UK4S3ZFTTS8/at545-hd.webp', t: 545, emptied: '' },
-  { id: 'youtube-xU-Lb0cpV9U', url: 'https://commons.wikimedia.org/wiki/File:High_Power_COB-LED_with_low_current_at_5pct.JPG', t: undefined, emptied: '' },
+  { id: 'youtube-xU-Lb0cpV9U', url: 'https://commons.wikimedia.org/wiki/File:High_Power_COB-LED_with_low_current_at_5pct.JPG', t: undefined, emptied: '', everywhere: true },
+  { id: 'youtube-lnOzt5QoSzY', url: 'https://commons.wikimedia.org/wiki/File:Circuit_board_2.jpg', t: undefined, emptied: 'Đấu dây các mạch', everywhere: true },
   { id: 'youtube-6FDUfglurns', url: 'https://media.aquatome.com/video/6FDUfglurns/at420-hd.webp', t: 420, emptied: '' },
 ])('$id shows no $url', async ({ id, url, t, emptied, everywhere }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
@@ -3099,7 +3103,8 @@ test('every frame taken off is barred with every second within 10 of it, but for
 // out of hold stores the file. A held guide doesn't show; the ones still storing it are named here, owed a mend before the
 // reader-fit gate lets them out (gate.ts), and a guide let out still storing it fails here. On 21 Dec the held ones were
 // mended too (the floodlight off 5, the sump off 15; the chief of staff), so none is named, and a held guide storing one fails.
-// The 21 Dec look's three (the float switch, the lamp's ballast, the LED strip's driver) were stored by no held guide.
+// The 21 Dec look's three (the float switch, the lamp's ballast, the LED strip's driver) were stored by no held guide, nor were
+// that day's last two (the LED chip on clips, the circuit board).
 const BARRED_EVERYWHERE: Record<string, string[]> = {
   'https://commons.wikimedia.org/wiki/File:20250228_LeereLampenfassung_DSC02672_fromRaw_PtrQs.jpg': [],
   'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG': [],
@@ -3107,6 +3112,8 @@ const BARRED_EVERYWHERE: Record<string, string[]> = {
   'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg': [],
   'https://commons.wikimedia.org/wiki/File:Cold-cathode_fluorescent_lamp_connected_to_transformer.jpg': [],
   'https://commons.wikimedia.org/wiki/File:How_to_wire_LED-strip.JPG': [],
+  'https://commons.wikimedia.org/wiki/File:High_Power_COB-LED_with_low_current_at_5pct.JPG': [],
+  'https://commons.wikimedia.org/wiki/File:Circuit_board_2.jpg': [],
 }
 test.each(Object.entries(BARRED_EVERYWHERE))('no guide out of hold stores %s, and the picture step bars it on every guide', async (url, owed) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))

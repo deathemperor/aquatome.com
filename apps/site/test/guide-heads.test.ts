@@ -62,7 +62,10 @@ test('a guide picked by hand shows only its own photos and its pick, the same in
     const g = all[lang].guides.find(x => x.id === id)
     if (!g) continue
     const head = guideImage(all[lang], g)
-    if (own(g).length) { expect(head?.url, `${lang} ${id}`).toBe(own(g)[0]); continue }
+    // Not one the calendar keeps off cards, which no card shows (withOffCards): an engine run may bring one already held onto a
+    // guide with no photo of its own, and the pick stands then.
+    const mine = own(g).filter(u => !Object.hasOwn(avoid, u))
+    if (mine.length) { expect(head?.url, `${lang} ${id}`).toBe(mine[0]); continue }
     if (pick === null) { expect(head, `${lang} ${id}`).toBeUndefined(); continue }
     const [kind, page] = pick.split('/')
     const x = (kind === 'species' ? all[lang].species : kind === 'plant' ? all[lang].plants : all[lang].breeds).find(p => p.id === page)
@@ -117,6 +120,20 @@ test('the pictures of video guides held off cards are the ones named here', () =
     .flatMap(g => [...g.photos, ...(g.video!.figures ?? []).flatMap(f => f.moments)].map(p => p.url))
   // Only a hold nobody named: an engine run may take a named still out of its guide, and that holds nothing up.
   expect([...new Set(pictures)].filter(u => Object.hasOwn(avoid, u) && !named.has(u)).sort()).toEqual([])
+})
+
+// The same for an article guide's own photo that a person holds. An engine run holds nothing in a person's name, but it may
+// bring a photo already held onto a guide, and no head changes by that: so neither the photos of a fish's, plant's or
+// breed's page nor the wholesaler's lettered banners, held as a kind since 15 Nov, are asked about.
+test("the article guides' own photos a person holds off cards are the ones named here", () => {
+  const named = new Set([
+    'https://media.aquatome.com/aquariumbreeder/b40dca8c4c2540cf.webp', // a line diagram of a snail with English labels
+    'https://media.aquatome.com/2hraquarist/8a54f19dbc68c9c7.webp', // two photos joined, their seam across the card
+  ])
+  const onPages = new Set(LANGS.flatMap(lang => [...all[lang].species, ...all[lang].plants, ...all[lang].breeds]).flatMap(x => x.photos.map(p => p.url)))
+  const photos = LANGS.flatMap(lang => all[lang].guides).filter(g => !g.video).flatMap(g => g.photos.map(p => p.url))
+  const byHand = (u: string) => Object.hasOwn(avoid, u) && !/^(engine: |a wholesaler's logo banner)/.test(avoid[u]!)
+  expect([...new Set(photos)].filter(u => byHand(u) && !onPages.has(u) && !named.has(u)).sort()).toEqual([])
 })
 
 // The chief of staff, 16 Nov 2026: a face that stands for more than one fish never takes a head the calendar keeps off
