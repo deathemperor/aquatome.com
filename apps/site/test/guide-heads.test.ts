@@ -62,7 +62,10 @@ test('a guide picked by hand shows only its own photos and its pick, the same in
     const g = all[lang].guides.find(x => x.id === id)
     if (!g) continue
     const head = guideImage(all[lang], g)
-    if (own(g).length) { expect(head?.url, `${lang} ${id}`).toBe(own(g)[0]); continue }
+    // Not one the calendar keeps off cards, which no card shows (withOffCards): an engine run may bring one already held onto a
+    // guide with no photo of its own, and the pick stands then.
+    const mine = own(g).filter(u => !Object.hasOwn(avoid, u))
+    if (mine.length) { expect(head?.url, `${lang} ${id}`).toBe(mine[0]); continue }
     if (pick === null) { expect(head, `${lang} ${id}`).toBeUndefined(); continue }
     const [kind, page] = pick.split('/')
     const x = (kind === 'species' ? all[lang].species : kind === 'plant' ? all[lang].plants : all[lang].breeds).find(p => p.id === page)
