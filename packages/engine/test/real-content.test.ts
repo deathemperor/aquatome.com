@@ -3027,6 +3027,11 @@ test.each([
 // And a circuit board with a joint closed with tape on a thin lead at its edge, off the guide on an LED light made at home:
 // a guide's words on its supply cover only a still of its own device, and nothing shows or says what feeds this one. Both it
 // and the LED chip are stock photos, so each is barred on every guide (the chief of staff, 21 Dec).
+// And three video guides' heads where a reader can take a fish for dead, with no words beside it that say otherwise: a dark
+// animal on the gravel under an algae scrubber, a pale shape flat on a shop tank's gravel, and a pale fish on the floor among
+// red ones. A fish lies for as long as its scene runs, so each scene is barred whole. Its cut was not measured, which needs
+// the video, so the bar runs up to the nearest still that shows another scene, the widest it can be. The third video comes
+// back to its scene, so all of it is barred but the two seconds whose stills stand (the chief of staff, 21 Dec).
 test.each([
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1600-hd.webp', t: 1600, emptied: 'Van một chiều và cách đi dây khí' },
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1260-hd.webp', t: 1260, emptied: 'Trải nền hạt thủy tinh' },
@@ -3048,7 +3053,10 @@ test.each([
   { id: 'youtube-xU-Lb0cpV9U', url: 'https://commons.wikimedia.org/wiki/File:High_Power_COB-LED_with_low_current_at_5pct.JPG', t: undefined, emptied: '', everywhere: true },
   { id: 'youtube-lnOzt5QoSzY', url: 'https://commons.wikimedia.org/wiki/File:Circuit_board_2.jpg', t: undefined, emptied: 'Đấu dây các mạch', everywhere: true },
   { id: 'youtube-6FDUfglurns', url: 'https://media.aquatome.com/video/6FDUfglurns/at420-hd.webp', t: 420, emptied: '' },
-])('$id shows no $url', async ({ id, url, t, emptied, everywhere }) => {
+  { id: 'youtube--PSAFtluTy4', url: 'https://media.aquatome.com/video/-PSAFtluTy4/at24-hd.webp', t: 24, emptied: 'Gỡ rêu bằng tay và dụng cụ', scene: [0, 65] },
+  { id: 'youtube-MHdRdN3t0i8', url: 'https://media.aquatome.com/video/MHdRdN3t0i8/at440-hd.webp', t: 440, emptied: '', scene: [0, 599] },
+  { id: 'youtube-uHt88QgoeZY', url: 'https://media.aquatome.com/video/uHt88QgoeZY/at44-hd.webp', t: 44, emptied: 'Dấu hiệu cá, tép nhảy ra ngoài', scene: [0, 133], but: [0, 20] },
+])('$id shows no $url', async ({ id, url, t, emptied, everywhere, scene, but }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const entity = await readFile(join(root, 'content/guides', id, 'entity.json'), 'utf8')
   const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[]; seconds?: number[] }>
@@ -3058,6 +3066,8 @@ test.each([
   if (everywhere) expect(list[url] && !('guides' in list[url])).toBe(true)
   else expect(list[url]?.guides).toEqual([id])
   if (t !== undefined) for (const s of [t - 10, t, t + 10]) if (!LEFT_OPEN[url]?.seconds.includes(s)) expect(list[url]?.seconds).toContain(s)
+  // A scene barred whole: every second of it but the ones named, whose own stills stand.
+  if (scene) expect(Array.from({ length: scene[1]! - scene[0]! + 1 }, (_, i) => scene[0]! + i).filter(s => !list[url]?.seconds?.includes(s))).toEqual(but ?? [])
   // The guide keeps its list of figures, even an empty one, so the picture step passes it by; a part whose only picture went
   // keeps no figure under its heading. Not once the engine has written the guide again since: a body no person fixed starts
   // with no list, and stays so while YouTube or Commons refuses the step, which then fills it outside the barred seconds.

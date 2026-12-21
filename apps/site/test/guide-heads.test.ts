@@ -78,6 +78,10 @@ test('a guide picked by hand shows only its own photos and its pick, the same in
 // every language it is in, credited to the channel; a pick naming a still the guide doesn't have, or one the stills' bar
 // doesn't show (a person in it, soft, small), fails here, not quietly on the site. The stock photo taken off its part
 // (the engine's refused list, which its runs read) stays off.
+// A pick on a guide whose body no person fixed is named here with its day: once the engine writes that guide again it starts
+// with no stills, and its new ones wait for their own look, so the still may be gone or not shown yet. The site then shows
+// the guide's usual pictures (framePicked), and that isn't a mistake in the pick. A guide not named here is held to its pick.
+const PICKED: Record<string, string> = { 'youtube-MHdRdN3t0i8': '2026-12-21', 'youtube-uHt88QgoeZY': '2026-12-21' }
 test("a video guide picked by hand opens on its own video's still at that second, and on nothing else, in every language", () => {
   const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
   for (const [id, t] of Object.entries(frames as Record<string, number>)) {
@@ -85,11 +89,12 @@ test("a video guide picked by hand opens on its own video's still at that second
     expect(langs, id).toContain('vi')
     for (const lang of langs) {
       const g = all[lang].guides.find(x => x.id === id)!
+      expect((g.video?.figures ?? []).flatMap(f => f.photo ? [f.photo.url] : []).filter(u => u in refused), `${lang} ${id}: a refused photo on a part`).toEqual([])
       const still = (g.video?.figures ?? []).flatMap(f => f.moments).find(m => m.t === t)
+      if (PICKED[id] && !all.vi.guides.find(x => x.id === id)!.t.bodyFixed && g.updatedAt > PICKED[id] && !(still && stillShown(still))) continue
       expect(still, `${lang} ${id} has a still at ${t} s`).toBeDefined()
       expect(stillShown(still!), `${lang} ${id}: the still at ${t} s passes the stills' bar`).toBe(true)
       expect(guideImages(all[lang], g), `${lang} ${id}`).toEqual([expect.objectContaining({ url: still!.url, thumb: thumbOf(still!.url), licence: 'YouTube', author: g.video!.channel, source: 'youtube' })])
-      expect((g.video?.figures ?? []).flatMap(f => f.photo ? [f.photo.url] : []).filter(u => u in refused), `${lang} ${id}: a refused photo on a part`).toEqual([])
     }
   }
 })
@@ -115,6 +120,7 @@ test("a video guide's card is its first still, else what its title names, and ne
 test('the pictures of video guides held off cards are the ones named here', () => {
   const named = new Set([
     'https://media.aquatome.com/video/SkR_Mbh3qzE/at310-hd.webp', // a shelf of empty bowls, which its guide says to pass over
+    'https://media.aquatome.com/video/iMdL-mkSSJY/at30-hd.webp', // a butterfly fish still at the surface, as its part's words say it lies
   ])
   const pictures = LANGS.flatMap(lang => all[lang].guides).filter(g => g.video)
     .flatMap(g => [...g.photos, ...(g.video!.figures ?? []).flatMap(f => f.moments)].map(p => p.url))
@@ -143,6 +149,26 @@ test("the guide on what to buy before a betta never opens on the shelf of bowls 
     expect(guideImages(all[lang], g).map(p => p.url), lang).not.toContain(shelf)
   expect(avoid[shelf]).toBeDefined()
   expect(avoid[shelf]).not.toMatch(/^engine: /)
+}, slow(300_000))
+
+// The chief of staff, 21 Dec 2026, after a look at every guide's head for a fish a reader can take for dead: a head stands
+// alone, with no words beside it. Where the text beside the picture says the fish lies so (a butterfly fish still at the
+// surface, loach fry hiding between stones), the picture stays there and is held off heads, share images and cards, in a
+// person's entry, which the engine keeps when it rebuilds its own. Where nothing says so, it is off the guide: an article's
+// own photo on the engine's refused list, which every step that takes an article's photos passes over (a video's still is
+// barred by its seconds: real-content.test.ts).
+test('no guide opens on a fish that lies as if dead: two are held off heads, and three articles lost the photo', () => {
+  const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
+  const media = 'https://media.aquatome.com/'
+  const held = { 'youtube-iMdL-mkSSJY': `${media}video/iMdL-mkSSJY/at30-hd.webp`, 'loachesonline-articles-breeding-experience-with-pangio-oblonga': `${media}loachesonline/990ebe630a8db10c.webp` }
+  const off = ['bc77965ec1846e9c', '3daae828484670c9', 'cc9dfd39494f663f'].map(x => `${media}aquariumcoop/${x}.webp`)
+  for (const [id, url] of Object.entries(held)) {
+    expect(avoid[url], url).toBeDefined()
+    expect(avoid[url], url).not.toMatch(/^engine: /)
+    for (const lang of LANGS) for (const g of all[lang].guides.filter(x => x.id === id)) expect(guideImages(all[lang], g).map(p => p.url), `${lang} ${id}`).not.toContain(url)
+  }
+  expect(off.filter(url => !refused[url])).toEqual([])
+  for (const lang of LANGS) expect(all[lang].guides.flatMap(g => [...own(g), ...guideImages(all[lang], g).map(p => p.url)]).filter(url => off.includes(url)), lang).toEqual([])
 }, slow(300_000))
 
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has
