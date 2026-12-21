@@ -3285,7 +3285,7 @@ test.each([
   ['youtube-nzNkqajWZ3s', 'cho máy chìm trong nước.', /treo bằng (?:chính )?dây điện/iu],
   ['youtube-m72wqXnyMsM', 'dán dây dọc theo khung', /ghim dây/iu],
   ['aquatome-may-sui-oxy-cong-dung-co-ton-dien-khong-su-co-vao-nuoc-va-cach-tao-oxy-khi-khong', 'Đừng tháo máy ra hay cắm điện chạy thử:', /Đừng mở máy/u],
-  ['youtube-2SNoSUs_m-I', 'Bài này dành cho báo khói chạy pin. Báo khói chạy điện 220 V thì đừng mở ra.</strong></p><h3>Các bước làm</h3>', null],
+  ['youtube-2SNoSUs_m-I', 'Loại không rút pin ra được cũng đừng mở vỏ.</strong></p><p>Chỉ đem báo khói cũ ra chế khi cái mới đã treo vào chỗ của nó.</p><h3>Các bước làm</h3>', null],
 ])('%s keeps a person\'s hands off mains power', async (file, says, never) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const t = JSON.parse(await readFile(join(root, 'content/guides', file, 'vi.json'), 'utf8')) as Translation
@@ -3293,6 +3293,18 @@ test.each([
   if (says) expect(said).toContain(says)
   if (never) expect(said).not.toMatch(never)
   expect(t).toHaveProperty('bodyFixed', true)
+})
+
+// 21 Dec 2026 (the chief of staff, after 15:31): the two guides that make a water alarm from a smoke alarm say which alarm to open, before
+// any step that opens it: one on a battery that comes out, never one on the mains (with a backup battery too) or with a sealed battery. They
+// say it by what the eye sees, a plug or a wire from the ceiling or the wall: three blind readers of "nối điện 220 V" had to know that much
+// themselves. The home's new alarm goes up first. The second guide, which had no such line and let any siren in, also leaves the smoke
+// sensor whole and no longer says the current stays at the water's surface (test/fixtures/alarm-gate-vi-1221.json).
+test('the two smoke-alarm guides say which alarm may be opened, before the step that opens it', () => {
+  handFixesHold('alarm-gate-vi-1221.json', '')
+  const body = (JSON.parse(readFileSync(fileURLToPath(new URL('../../../content/guides/youtube-gfgUPBApY7s/vi.json', import.meta.url)), 'utf8')) as Translation).body
+  expect(body.indexOf('thì đừng mở vỏ ra')).toBeGreaterThan(0)
+  expect(body.indexOf('thì đừng mở vỏ ra')).toBeLessThan(body.indexOf('Mở vỏ ra'))
 })
 
 // The two steps no pattern can tell from harmless words (mains.ts): a whole filter put under water, and a lamp's cord pinned to a frame. A
