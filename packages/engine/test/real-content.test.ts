@@ -1890,6 +1890,15 @@ test('nine more Vietnamese guides say to unplug a pump, skimmer or filter before
   expect(Object.keys(fixture)).toHaveLength(9)
 })
 
+// 21 Dec 2026 (the chief of staff): the dark-start guide says some tanks have a skimmer and some don't, so its line at the emptying
+// opens on that case, and the step that sucks the last water out, an item of its own, carries the line too
+// (test/fixtures/skimmer-vi-1221.json).
+test('the dark-start guide says to unplug a skimmer, where the tank has one, at the emptying and at the last of the water', () => {
+  handFixesHold('skimmer-vi-1221.json', '', 'vi')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/skimmer-vi-1221.json', import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.values(fixture).flat()).toHaveLength(2)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form's eighteenth Vietnamese batch, backlog texts with Page Recovery's recorded rows.
 // A hand lifts a bottle filter out to rinse its media, takes media from a running tank's filter, pulls a powerhead's bottle off to
 // change its floss, puts GFO into a canister or reactor or changes it, pours media back into a filter, takes a filter out for a
