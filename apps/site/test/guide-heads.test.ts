@@ -98,9 +98,25 @@ test("a video guide's card is its first still, else what its title names, and ne
   for (const lang of LANGS) for (const g of all[lang].guides) {
     if (!g.video || g.id in frames) continue
     const pics = guideImages(all[lang], g).map(p => p.url), stills = own(g)
-    if (stills.length) expect(pics[0], `${lang} ${g.id}`).toBe(stills[0])
+    // A still the calendar keeps off cards gives way to the next, as a borrowed head does (headOf above; the chief of staff, 21 Dec).
+    const first = stills.find(u => !Object.hasOwn(avoid, u))
+    if (first) expect(pics[0], `${lang} ${g.id}`).toBe(first)
     expect(pics.filter(u => parts(g).includes(u) && !stills.includes(u)), `${lang} ${g.id}`).toEqual([])
   }
+})
+
+// The chief of staff, 21 Dec 2026: no guide's head changes without their word. The check above asks for the first still that
+// isn't held off cards, so a hold on a video guide's still moves its head with nothing red there, and for a guide whose
+// every still is held it compares no head at all. This one covers both: a video guide's still (or own photo) put on the
+// calendar's list fails here until it is named here.
+test('the pictures of video guides held off cards are the ones named here', () => {
+  const named = new Set([
+    'https://media.aquatome.com/video/SkR_Mbh3qzE/at310-hd.webp', // a shelf of empty bowls, which its guide says to pass over
+  ])
+  const pictures = LANGS.flatMap(lang => all[lang].guides).filter(g => g.video)
+    .flatMap(g => [...g.photos, ...(g.video!.figures ?? []).flatMap(f => f.moments)].map(p => p.url))
+  // Only a hold nobody named: an engine run may take a named still out of its guide, and that holds nothing up.
+  expect([...new Set(pictures)].filter(u => Object.hasOwn(avoid, u) && !named.has(u)).sort()).toEqual([])
 })
 
 // The chief of staff, 16 Nov 2026: a face that stands for more than one fish never takes a head the calendar keeps off
@@ -113,6 +129,17 @@ test("a guide card never shows a photo the calendar keeps off cards, and a borro
   const held = withOffCards({ ...all.vi }, { [head]: 'a test' })
   expect(guideImages(held, g).map(p => p.url)).not.toContain(head)
   expect(guideImages(all.vi, g).map(p => p.url)).toContain(head)
+}, slow(300_000))
+
+// The chief of staff, 21 Dec 2026: the guide on what to buy before a betta says to pass over bowls and jars, so its video's
+// still of a shelf of them for sale never stands for it: no head, no share image, no card. It stays under its part, which
+// speaks of them. The hold is a person's entry, which the engine keeps when it rebuilds its own.
+test("the guide on what to buy before a betta never opens on the shelf of bowls its text says to pass over", () => {
+  const shelf = 'https://media.aquatome.com/video/SkR_Mbh3qzE/at310-hd.webp'
+  for (const lang of LANGS) for (const g of all[lang].guides.filter(x => x.id === 'youtube-SkR_Mbh3qzE'))
+    expect(guideImages(all[lang], g).map(p => p.url), lang).not.toContain(shelf)
+  expect(avoid[shelf]).toBeDefined()
+  expect(avoid[shelf]).not.toMatch(/^engine: /)
 }, slow(300_000))
 
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has
