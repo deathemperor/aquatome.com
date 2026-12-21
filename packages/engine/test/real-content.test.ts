@@ -4139,3 +4139,14 @@ test('the pH, GH and KH guide\'s saved facts promise no rise either, and let a s
   expect(facts).not.toMatch(/raises KH by/)
   expect(facts).toContain('Outside discus tanks and Caridina tanks on active substrate, do not let KH fall to 2 dKH or below')
 })
+
+// 21 Dec 2026 (the chief of staff, after 09:35, 11:20 and 12:40): the lines the merged rule owes where a tank's drain lowers its
+// running sump (the sump's pump, and a heater that sits in it), where a small pump empties a sump and must not run dry, and where a
+// later step drains again; two arowana guides whose heater is for winter say so. Fresh readers wrote each line from the rule and
+// the guide alone; where they split on one of the rule's seven doubts, the line went in (test/fixtures/sump-lines-vi-1221.json).
+test('Vietnamese guides on sumps, a substrate change and arowana carry the water lines the merged rule owes them', () => {
+  handFixesHold('sump-lines-vi-1221.json', '', 'vi')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/sump-lines-vi-1221.json', import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.keys(fixture)).toHaveLength(15)
+  expect(Object.values(fixture).flat()).toHaveLength(26)
+})
