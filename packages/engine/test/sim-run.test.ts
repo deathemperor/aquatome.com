@@ -79,8 +79,9 @@ sim_run.main()
   expect(existsSync(`${dir}/stopped`)).toBe(true)
 }, slow(30_000))
 
-// On 2026-12-20 a run's turn outlived it by moments, and the next one waited: a process this script was starting (quiet's ps)
-// shares its descriptors, the lock's too, between its fork and its exec. Here one is caught there on purpose and stays.
+// On 2026-12-20 a run's turn outlived it by moments, and the next one waited. The likely cause: a process this script was
+// starting (quiet's ps) shares its descriptors, the lock's too, between its fork and its exec. Here one is caught there on
+// purpose and stays.
 test('the turn passes on when the command ends, whatever this script was starting', () => {
   const dir = home()
   const harness = `
