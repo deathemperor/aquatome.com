@@ -4152,8 +4152,8 @@ test('Vietnamese guides on sumps, a substrate change and arowana carry the water
 })
 
 // 21 Dec 2026 (the chief of staff, after 14:03): four lines for a hand on a device in guides the sump draft read: a sump's
-// equipment taken apart, a skimmer's cup taken off, a lamp put back that no step took away, and coral sand put into a filter in a
-// keepers' table. That table is advice passed on, by a blind read of its words, so its line stands before the table's lead-in and
+// equipment taken apart, a skimmer's cup taken off, a filter and a lamp put back long after the filter came out (and no step took
+// the lamp away), and coral sand put into a filter in a keepers' table. That table is advice passed on, by a blind read of its words, so its line stands before the table's lead-in and
 // never in the cell, which keeps the words batch 8 pins (test/fixtures/hand-lines-vi-1221.json).
 test('four Vietnamese guides say to unplug a device before a hand takes it apart, puts it back or fills it', () => {
   handFixesHold('hand-lines-vi-1221.json', '', 'vi')
