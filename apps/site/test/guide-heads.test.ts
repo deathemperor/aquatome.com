@@ -78,6 +78,10 @@ test('a guide picked by hand shows only its own photos and its pick, the same in
 // every language it is in, credited to the channel; a pick naming a still the guide doesn't have, or one the stills' bar
 // doesn't show (a person in it, soft, small), fails here, not quietly on the site. The stock photo taken off its part
 // (the engine's refused list, which its runs read) stays off.
+// A pick on a guide whose body no person fixed is named here with its day: once the engine writes that guide again it starts
+// with no stills, and its new ones wait for their own look, so the still may be gone or not shown yet. The site then shows
+// the guide's usual pictures (framePicked), and that isn't a mistake in the pick. A guide not named here is held to its pick.
+const PICKED: Record<string, string> = { 'youtube-MHdRdN3t0i8': '2026-12-21', 'youtube-uHt88QgoeZY': '2026-12-21' }
 test("a video guide picked by hand opens on its own video's still at that second, and on nothing else, in every language", () => {
   const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
   for (const [id, t] of Object.entries(frames as Record<string, number>)) {
@@ -85,11 +89,12 @@ test("a video guide picked by hand opens on its own video's still at that second
     expect(langs, id).toContain('vi')
     for (const lang of langs) {
       const g = all[lang].guides.find(x => x.id === id)!
+      expect((g.video?.figures ?? []).flatMap(f => f.photo ? [f.photo.url] : []).filter(u => u in refused), `${lang} ${id}: a refused photo on a part`).toEqual([])
       const still = (g.video?.figures ?? []).flatMap(f => f.moments).find(m => m.t === t)
+      if (PICKED[id] && !all.vi.guides.find(x => x.id === id)!.t.bodyFixed && g.updatedAt > PICKED[id] && !(still && stillShown(still))) continue
       expect(still, `${lang} ${id} has a still at ${t} s`).toBeDefined()
       expect(stillShown(still!), `${lang} ${id}: the still at ${t} s passes the stills' bar`).toBe(true)
       expect(guideImages(all[lang], g), `${lang} ${id}`).toEqual([expect.objectContaining({ url: still!.url, thumb: thumbOf(still!.url), licence: 'YouTube', author: g.video!.channel, source: 'youtube' })])
-      expect((g.video?.figures ?? []).flatMap(f => f.photo ? [f.photo.url] : []).filter(u => u in refused), `${lang} ${id}: a refused photo on a part`).toEqual([])
     }
   }
 })
