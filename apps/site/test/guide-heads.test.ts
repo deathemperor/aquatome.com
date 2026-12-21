@@ -120,10 +120,10 @@ test("a guide card never shows a photo the calendar keeps off cards, and a borro
 // speaks of them. The hold is a person's entry, which the engine keeps when it rebuilds its own.
 test("the guide on what to buy before a betta never opens on the shelf of bowls its text says to pass over", () => {
   const shelf = 'https://media.aquatome.com/video/SkR_Mbh3qzE/at310-hd.webp'
-  expect(avoid[shelf]).toBeDefined()
-  expect(avoid[shelf]).not.toMatch(/^engine: /)
   for (const lang of LANGS) for (const g of all[lang].guides.filter(x => x.id === 'youtube-SkR_Mbh3qzE'))
     expect(guideImages(all[lang], g).map(p => p.url), lang).not.toContain(shelf)
+  expect(avoid[shelf]).toBeDefined()
+  expect(avoid[shelf]).not.toMatch(/^engine: /)
 }, slow(300_000))
 
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has
