@@ -113,6 +113,25 @@ test("a video guide's card is its first still, else what its title names, and ne
   }
 })
 
+// The chief of staff, 21 Dec 2026: pictures where a reader can take a fish for dead when they stand alone, which stay under
+// their parts: words beside it say that it rests, how its kind lives or that it is being treated or taken, or as many readers
+// clear it as name one. content/curation.json has each one's reason.
+const STAY_OFF_CARDS = [
+  'video/9_o6AAKAABU/at820-hd.webp', // rays flat on a dark floor
+  'video/9QSxJymRBak/at20-hd.webp', // two rays on a glass floor
+  'video/JQiui3Wmurs/at1010-hd.webp', // a pale fish low on gravel
+  'video/2EvDsbrS9Dg/p2-SmlfSGVyb24uanBn.webp', // a heron at its bill, a part's stock photo
+  'video/wICf_0o6ys4/at315-hd.webp', // three orange shapes in a tub, its part on treating sick fish
+  'video/KYQc-uWNhEA/at220-hd.webp', // a betta under its nest
+  'video/KYQc-uWNhEA/p7-NwYXduaW5nLmpwZw.webp', // two bettas spawning, a part's stock photo
+  'video/9_o6AAKAABU/at900-hd.webp', // three rays on the floor
+  'video/TfHU7I5OGbY/at3040-hd.webp', // two loaches along the rock
+  'video/hQgZb6U3iPw/at170-hd.webp', // a pale fish on the sand by a shell
+  'video/0MzfLrSqfXY/at125-hd.webp', // loaches stretched out on sand
+  'aquariumcoop/04b2124c7c2253ce.webp', // a puffer lying still, an article's own photo
+  'video/MHdRdN3t0i8/at810-hd.webp', // cave fish under the duckweed
+].map(x => `https://media.aquatome.com/${x}`)
+
 // The chief of staff, 21 Dec 2026: no guide's head changes without their word. The check above asks for the first still that
 // isn't held off cards, so a hold on a video guide's still moves its head with nothing red there, and for a guide whose
 // every still is held it compares no head at all. This one covers both: a video guide's still (or own photo) put on the
@@ -121,6 +140,7 @@ test('the pictures of video guides held off cards are the ones named here', () =
   const named = new Set([
     'https://media.aquatome.com/video/SkR_Mbh3qzE/at310-hd.webp', // a shelf of empty bowls, which its guide says to pass over
     'https://media.aquatome.com/video/iMdL-mkSSJY/at30-hd.webp', // a butterfly fish still at the surface, as its part's words say it lies
+    ...STAY_OFF_CARDS,
   ])
   const pictures = LANGS.flatMap(lang => all[lang].guides).filter(g => g.video)
     .flatMap(g => [...g.photos, ...(g.video!.figures ?? []).flatMap(f => f.moments)].map(p => p.url))
@@ -157,7 +177,7 @@ test("the guide on what to buy before a betta never opens on the shelf of bowls 
 // person's entry, which the engine keeps when it rebuilds its own. Where nothing says so, it is off the guide: an article's
 // own photo on the engine's refused list, which every step that takes an article's photos passes over (a video's still is
 // barred by its seconds: real-content.test.ts).
-test('no guide opens on a fish that lies as if dead: two are held off heads, and three articles lost the photo', () => {
+test('the pictures named here, where a reader can take a fish for dead, lead no guide: two are held off heads, and three articles lost the photo', () => {
   const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
   const media = 'https://media.aquatome.com/'
   const held = { 'youtube-iMdL-mkSSJY': `${media}video/iMdL-mkSSJY/at30-hd.webp`, 'loachesonline-articles-breeding-experience-with-pangio-oblonga': `${media}loachesonline/990ebe630a8db10c.webp` }
@@ -169,6 +189,12 @@ test('no guide opens on a fish that lies as if dead: two are held off heads, and
   }
   expect(off.filter(url => !refused[url])).toEqual([])
   for (const lang of LANGS) expect(all[lang].guides.flatMap(g => [...own(g), ...guideImages(all[lang], g).map(p => p.url)]).filter(url => off.includes(url)), lang).toEqual([])
+}, slow(300_000))
+
+test('the pictures that stay under their parts, where a reader can take a fish for dead, never stand alone: no head, no share image, no card', () => {
+  // Each in a person's entry, which the engine keeps when it rebuilds its own.
+  for (const url of STAY_OFF_CARDS) { expect(avoid[url], url).toBeDefined(); expect(avoid[url], url).not.toMatch(/^engine: /) }
+  for (const lang of LANGS) for (const g of all[lang].guides) expect(guideImages(all[lang], g).map(p => p.url).filter(u => STAY_OFF_CARDS.includes(u)), `${lang} ${g.id}`).toEqual([])
 }, slow(300_000))
 
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has
