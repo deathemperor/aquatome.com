@@ -79,7 +79,7 @@ final class V2FlowTests: XCTestCase {
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Đã ghi: bật 13:00, tắt 19:00."), object: notice)], timeout: 10), .completed, "light schedule didn't write: \(notice.label)")
 
     // Save a plant page to read later (also adds it to recent reads), from its page's ⋯, and keep a guide shelf offline.
-    // Last: on iOS 26.5 the search tab collapses the other tab buttons.
+    // Last, as the second launch looks for it last.
     app.openTab("Tìm kiếm")
     XCTAssertTrue(app.handbookShown(timeout: 10), "no handbook on Tìm kiếm")
     let field = app.searchFields.firstMatch

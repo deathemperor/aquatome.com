@@ -667,16 +667,16 @@ final class HandbookFlowTests: XCTestCase {
   func testTheTabBarStaysWholeWhileAScreenScrolls() {
     let app = launch()
     let tabs = app.tabBars.buttons
-    XCTAssertTrue(tabs.firstMatch.waitForExistence(timeout: 5))
-    // On iOS 26 the search tab folds the others into one button.
-    let names = tabs.allElementsBoundByIndex.map { $0.label }, all = tabs.count, frame = app.tabBars.firstMatch.frame
+    XCTAssertTrue(tabs["Tìm kiếm"].waitForExistence(timeout: 5))
+    let all = tabs.count, frame = app.tabBars.firstMatch.frame
+    XCTAssertEqual(all, 5)
     func staysWhole(_ swipe: () -> Void, _ doing: String) {
       swipe()
       // Long enough for a bar that was going to shrink to have shrunk.
       _ = XCTWaiter.wait(for: [XCTestExpectation(description: "still")], timeout: 1)
       XCTAssertEqual(tabs.count, all, "the tab bar shrank \(doing)")
       XCTAssertEqual(app.tabBars.firstMatch.frame, frame, "the tab bar moved \(doing)")
-      for name in names { XCTAssertTrue(tabs[name].isHittable, "\(name) isn't there \(doing)") }
+      for name in ["Hôm nay", "Khám phá", "Bể của tôi", "Đèn", "Tìm kiếm"] { XCTAssertTrue(tabs[name].isHittable, "\(name) isn't there \(doing)") }
     }
     staysWhole({ app.swipeUp() }, "scrolling down Tìm's home")
     staysWhole({ app.swipeUp() }, "scrolling further down Tìm's home")

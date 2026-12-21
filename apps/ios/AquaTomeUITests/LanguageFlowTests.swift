@@ -76,12 +76,8 @@ final class LanguageFlowTests: XCTestCase {
     XCTAssertFalse(item(app, Self.vi.fish).exists, "a Vietnamese name on Tìm in Thai")
     app.pageBack.tap()
 
-    // On iOS 26 the search tab folds the others into one button: their names are read once another tab is in front.
-    let vi = Words(fish: Self.vi.fish, sheet: Self.vi.sheet, done: Self.vi.done, privacy: Self.vi.privacy, tabs: ["Tìm kiếm"])
-    pick(app, "Tiếng Việt", vi, tab: "Tìm kiếm")
+    pick(app, "Tiếng Việt", Self.vi, tab: "Tìm kiếm")
     XCTAssertTrue(openEveryFish(app, Self.vi.fish).exists, "Tìm's fish aren't in Vietnamese again")
-    app.openTab("Bể của tôi")
-    for t in Self.vi.tabs { XCTAssertTrue(app.tabBars.buttons[t].waitForExistence(timeout: 5), "no \(t) in the tab bar") }
   }
 
   /// "Theo máy" on a phone in Thai: Tiếng Việt picked, then Theo máy (in the menu's Vietnamese) gives the phone's Thai
