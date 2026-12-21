@@ -59,7 +59,8 @@ final class LanguageFlowTests: XCTestCase {
     XCTAssertFalse(fish(app, Self.th.fish).exists, "a Thai name on Khám phá in Vietnamese")
   }
 
-  /// The search tab: a fish's page open on it (from its every-fish shelf), Thai picked from Bể của tôi, then Tiếng Việt again.
+  /// The search tab: a fish's page open on it (from its every-fish shelf), Thai picked from Bể của tôi, then Tiếng Việt
+  /// again from the search tab itself.
   func testAPickedLanguageShowsAtOnceOnTheSearchTab() {
     let app = launch(.search)
     openEveryFish(app, Self.vi.fish).tap()
@@ -68,15 +69,19 @@ final class LanguageFlowTests: XCTestCase {
 
     pick(app, "ภาษาไทย", Self.th)
     // Named by iOS: the last.
-    app.tabBars.buttons.allElementsBoundByIndex.last?.tap()
+    guard let search = app.tabBars.buttons.allElementsBoundByIndex.last else { return XCTFail("no tab bar in Thai") }
+    search.tap()
     XCTAssertFalse(app.pageBack.exists, "the page opened before is still there")
     XCTAssertTrue(openEveryFish(app, Self.th.fish).exists, "Tìm's fish aren't in Thai")
     XCTAssertFalse(item(app, Self.vi.fish).exists, "a Vietnamese name on Tìm in Thai")
-    app.openTab("ตู้ของฉัน")
+    app.pageBack.tap()
 
-    pick(app, "Tiếng Việt", Self.vi)
-    app.tabBars.buttons.allElementsBoundByIndex.last?.tap()
+    // On iOS 26 the search tab folds the others into one button: their names are read once another tab is in front.
+    let vi = Words(fish: Self.vi.fish, sheet: Self.vi.sheet, done: Self.vi.done, privacy: Self.vi.privacy, tabs: ["Tìm kiếm"])
+    pick(app, "Tiếng Việt", vi, tab: "Tìm kiếm")
     XCTAssertTrue(openEveryFish(app, Self.vi.fish).exists, "Tìm's fish aren't in Vietnamese again")
+    app.openTab("Bể của tôi")
+    for t in Self.vi.tabs { XCTAssertTrue(app.tabBars.buttons[t].waitForExistence(timeout: 5), "no \(t) in the tab bar") }
   }
 
   /// "Theo máy" on a phone in Thai: Tiếng Việt picked, then Theo máy (in the menu's Vietnamese) gives the phone's Thai

@@ -389,8 +389,10 @@ final class TanksFlowTests: XCTestCase {
       .matching(NSPredicate(format: "label CONTAINS %@", "Cá neon")).firstMatch
     XCTAssertTrue(app.scrolledDown(to: fish).isHittable)
     fish.tap()
+    // The page's one add button, by its words and by its id.
     let put = app.buttons["Thêm vào bể"]
     XCTAssertTrue(app.scrolledDown(to: put).isHittable)
+    XCTAssertTrue(app.scrolledDown(to: app.buttons["put-on-tank"]).isHittable)
     put.tap()
     let count = app.textFields["put-count"]
     XCTAssertTrue(count.waitForExistence(timeout: 5))

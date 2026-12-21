@@ -68,7 +68,7 @@ struct AquaTomeApp: App {
       try? FileManager.default.removeItem(at: ChatModel.file)
     }
     // `-seed-old-look-preference`: the choice the old look's switch stored, still on the phones that had it, which nothing
-    // reads now (TodayCardsFlowTests).
+    // reads now (TodayCardsFlowTests, V2FlowTests).
     if ProcessInfo.processInfo.arguments.contains("-seed-old-look-preference") {
       UserDefaults.standard.set(false, forKey: "v2")
     }

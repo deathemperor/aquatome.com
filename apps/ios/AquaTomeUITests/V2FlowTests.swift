@@ -1,7 +1,7 @@
 import UIKit
 import XCTest
 
-/// The app's Hôm nay, Khám phá and search tabs, their navigation and handbook pages.
+/// The app's Hôm nay, Khám phá and search tabs, their navigation, handbook pages, and upgrade from the old look.
 final class V2FlowTests: XCTestCase {
   private func launch(_ args: String...) -> XCUIApplication {
     let app = XCUIApplication()
@@ -18,6 +18,213 @@ final class V2FlowTests: XCTestCase {
     XCTAssertTrue(app.tabBars.buttons["Bể của tôi"].exists)
     XCTAssertTrue(app.tabBars.buttons["Đèn"].exists)
     XCTAssertTrue(app.tabBars.buttons["Tìm kiếm"].exists)
+  }
+
+  /// An installation left in the old look (the choice its switch stored) opens in v2 after updating, offers no old-look
+  /// switch, and keeps the account, tanks, saved pages, offline downloads, devices (light and smart plug), and app links.
+  /// The first launch makes them all in the one look there is; the second, with nothing seeded again, has them.
+  func testAnUpgradeFromTheOldLookOpensTheNewLookKeepingAccountTanksSavedDevicesAndLinks() {
+    let app = launch("-seed-tanks", "plug", "-seed-tuya-keys", "-fake-accounts", "on", "-reset-fake-server", "-seed-old-look-preference")
+    app.launchForFlow()
+    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "the app didn't open")
+
+    // Sign in and wait for the first sync so account and tanks persist.
+    app.openAccount()
+    app.scrollToAndTap("apple-sign-in")
+    let status = app.staticTexts["account-status"]
+    XCTAssertTrue(status.waitForExistence(timeout: 10), "account didn't sign in")
+    let synced = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in (Int(status.value as? String ?? "") ?? 0) >= 1 }, object: nil)
+    XCTAssertEqual(XCTWaiter.wait(for: [synced], timeout: 10), .completed, "account didn't finish syncing")
+    app.closeAccount()
+
+    // Confirm tank and smart plug.
+    app.openTab("Bể của tôi")
+    let firstTank = app.buttons.matching(identifier: "tank").matching(NSPredicate(format: "label BEGINSWITH %@", "Bể 60")).firstMatch
+    XCTAssertTrue(firstTank.waitForExistence(timeout: 5), "the first launch didn't load the tank")
+    firstTank.tap()
+    XCTAssertTrue(app.staticTexts["plug-name"].waitForExistence(timeout: 5), "the first launch didn't load the smart plug")
+    XCTAssertEqual(app.staticTexts["plug-name"].label, "Ổ cắm bể 60")
+    app.navigationBars.buttons.element(boundBy: 0).tap()
+
+    // Connect and write a schedule to a Chihiros light so it is saved on this device.
+    app.openTab("Đèn")
+    app.buttons["scan"].tap()
+    let foundLight = app.buttons["light"].firstMatch
+    XCTAssertTrue(foundLight.waitForExistence(timeout: 5), "no light found on Đèn")
+    foundLight.tap()
+    let notice = app.descendants(matching: .any)["notice"].firstMatch
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Đã kết nối"), object: notice)], timeout: 5), .completed, "light didn't connect")
+    let preset = app.descendants(matching: .any)["preset-new"].firstMatch
+    let window = app.windows.firstMatch.frame
+    let pinned = ["notice", "summary", "write"].map { app.descendants(matching: .any)[$0].firstMatch }
+      .filter { $0.exists }.map { $0.frame.minY }.min() ?? window.maxY
+    let navBar = app.navigationBars.firstMatch
+    let topEdge = navBar.exists ? navBar.frame.maxY + 8 : window.minY
+    let bottomEdge = min(window.maxY - window.height / 5, pinned - 16)
+    let rightEdge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: min(0.65, bottomEdge / window.height)))
+    repeatUntil(preset.exists && preset.frame.minY > topEdge && preset.frame.maxY < bottomEdge, times: 14) {
+      rightEdge.press(forDuration: 0.05, thenDragTo: rightEdge.withOffset(CGVector(dx: 0, dy: -window.height / 4)),
+                      withVelocity: .default, thenHoldForDuration: 0.2)
+    }
+    XCTAssertTrue(preset.exists && preset.isHittable && preset.frame.maxY < bottomEdge, "preset-new wasn't scrolled clear of the pinned bars")
+    preset.tap()
+    let hours = app.descendants(matching: .any)["hours"].firstMatch
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Đèn sáng 6 tiếng mỗi ngày, sáng hẳn 5 tiếng."), object: hours)], timeout: 5), .completed, "preset-new didn't apply: \(hours.label)")
+    let write = app.buttons["write"]
+    XCTAssertTrue(write.waitForExistence(timeout: 5), "no write button")
+    write.tap()
+    let confirm = app.alerts.buttons["Ghi lịch"]
+    XCTAssertTrue(confirm.waitForExistence(timeout: 5), "no write confirmation alert")
+    confirm.tap()
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Đã ghi: bật 13:00, tắt 19:00."), object: notice)], timeout: 10), .completed, "light schedule didn't write: \(notice.label)")
+
+    // Save a plant page to read later (also adds it to recent reads), from its page's ⋯, and keep a guide shelf offline.
+    // Last: on iOS 26.5 the search tab collapses the other tab buttons.
+    app.openTab("Tìm kiếm")
+    XCTAssertTrue(app.handbookShown(timeout: 10), "no handbook on Tìm kiếm")
+    let field = app.searchFields.firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 5), "no search field on Tìm kiếm")
+    field.tap()
+    field.typeText("rotala")
+    let rotala = app.descendants(matching: .any).matching(identifier: "item").matching(NSPredicate(format: "label BEGINSWITH %@", "Rotala đỏ")).firstMatch
+    XCTAssertTrue(rotala.waitForExistence(timeout: 5), "Rotala đỏ not found in Tìm kiếm")
+    rotala.tap()
+    let more = app.buttons["page-more"], saveButton = app.buttons["Lưu để đọc sau"], saved = app.buttons["Bỏ lưu"]
+    XCTAssertTrue(more.waitForExistence(timeout: 5), "no ⋯ on Rotala đỏ")
+    more.tap()
+    XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "no save-for-later in Rotala đỏ's ⋯")
+    saveButton.tap()
+    XCTAssertTrue(saveButton.waitForNonExistence(timeout: 3), "the ⋯ stayed open")
+    more.tap()
+    XCTAssertTrue(saved.waitForExistence(timeout: 3), "Rotala đỏ didn't mark saved")
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+    XCTAssertTrue(saved.waitForNonExistence(timeout: 3), "the ⋯ didn't close")
+    app.pageBack.tap()
+    let closeSearch = app.buttons.matching(NSPredicate(format: "label IN {'Đóng', 'Hủy'}")).firstMatch
+    XCTAssertTrue(closeSearch.waitForExistence(timeout: 5), "no way to close search")
+    closeSearch.tap()
+
+    let topic = app.buttons.matching(NSPredicate(format: "identifier == 'shelf' AND label BEGINSWITH %@", "Chăm sóc")).firstMatch
+    app.scrolledDown(to: topic).tap()
+    XCTAssertTrue(app.navigationBars["Chăm sóc"].waitForExistence(timeout: 5), "not the topic's guides")
+    app.buttons["keep-offline"].tap()
+    XCTAssertTrue(app.buttons["Đã tải về đọc offline"].waitForExistence(timeout: 10), "Chăm sóc wasn't kept offline")
+    app.navigationBars.buttons.element(boundBy: 0).tap()
+    app.terminate()
+
+    // Relaunch without -reset-defaults: the persisted "v2" = false preference must be ignored.
+    let upgraded = XCUIApplication()
+    upgraded.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-fake-accounts", "on", "-seed-tuya-keys"]
+    upgraded.launchForFlow()
+    XCTAssertTrue(upgraded.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "the saved preference opened the old look")
+    XCTAssertTrue(upgraded.tabBars.buttons["Khám phá"].exists)
+    XCTAssertTrue(upgraded.tabBars.buttons["Bể của tôi"].exists)
+    XCTAssertTrue(upgraded.tabBars.buttons["Đèn"].exists)
+    XCTAssertFalse(upgraded.tabBars.buttons["Tìm"].exists, "the old look's Tìm tab opened after upgrade")
+
+    // Account survived, offline downloads survived, and the old-look switch is absent from Tài khoản.
+    upgraded.openAccount()
+    XCTAssertTrue(upgraded.staticTexts["account-status"].waitForExistence(timeout: 10), "upgrade lost the signed-in account")
+    var sawKept = upgraded.buttons["kept-row"].exists
+    let version = upgraded.descendants(matching: .any)["app-version"].firstMatch
+    let oldLook = upgraded.switches["old-look-switch"]
+    let from = upgraded.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+    let to = upgraded.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+    repeatUntil(version.exists && version.isHittable, times: 14) {
+      XCTAssertFalse(oldLook.exists, "the old look's switch is still offered")
+      if upgraded.buttons["kept-row"].exists { sawKept = true }
+      from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.1)
+    }
+    XCTAssertTrue(version.exists && version.isHittable, "the account's settings didn't reach the end")
+    XCTAssertFalse(oldLook.exists, "the old look's switch is still offered")
+    XCTAssertTrue(sawKept || upgraded.buttons["kept-row"].exists, "upgrade lost the offline downloads row")
+    upgraded.closeAccount()
+
+    // Tank and smart plug survived.
+    upgraded.openTab("Bể của tôi")
+    let upgradedTank = upgraded.buttons.matching(identifier: "tank").matching(NSPredicate(format: "label BEGINSWITH %@", "Bể 60")).firstMatch
+    XCTAssertTrue(upgradedTank.waitForExistence(timeout: 5), "upgrade lost the tank")
+    upgradedTank.tap()
+    XCTAssertTrue(upgraded.staticTexts["plug-name"].waitForExistence(timeout: 5), "upgrade lost the smart plug")
+    XCTAssertEqual(upgraded.staticTexts["plug-name"].label, "Ổ cắm bể 60")
+    XCTAssertTrue(upgraded.staticTexts["outlet-title-switch_1"].waitForExistence(timeout: 5), "upgrade lost the plug's outlets")
+    upgraded.navigationBars.buttons.element(boundBy: 0).tap()
+
+    // Saved Chihiros light and its written schedule survived.
+    upgraded.openTab("Đèn")
+    let cardTitle = upgraded.descendants(matching: .any)["card-title"].firstMatch
+    XCTAssertTrue(cardTitle.waitForExistence(timeout: 5), "no light card after upgrade")
+    XCTAssertTrue(cardTitle.label.contains("Đèn đã lưu trên máy này"), cardTitle.label)
+    let savedMeta = upgraded.descendants(matching: .any)["saved-meta"].firstMatch
+    XCTAssertTrue(savedMeta.waitForExistence(timeout: 5), "upgrade lost the saved light's schedule")
+    XCTAssertTrue(savedMeta.label.contains("WRGB II Slim · lịch 13:00–19:00 · 40%"), savedMeta.label)
+
+    // Saved page and offline chip survived on Khám phá.
+    upgraded.openTab("Khám phá")
+    let savedOnBrowse = upgraded.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Rotala đỏ")).firstMatch
+    repeatUntil(savedOnBrowse.exists && savedOnBrowse.isHittable, times: 8) { upgraded.swipeUp() }
+    XCTAssertTrue(savedOnBrowse.exists, "upgrade lost the saved page on Khám phá")
+    let keptChip = upgraded.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Đã tải để đọc offline")).firstMatch
+    repeatUntil(keptChip.exists && keptChip.isHittable, times: 6) { upgraded.swipeUp() }
+    XCTAssertTrue(keptChip.exists, "upgrade lost the offline downloads chip on Khám phá")
+
+    // External links route to v2's destinations after upgrading.
+    follow(upgraded, URL(string: "aquatome://open?url=" + "https://aquatome.com/ca/ca-neon/".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!)
+    XCTAssertTrue(upgraded.descendants(matching: .any)["v2-species"].waitForExistence(timeout: 5), "the fish link didn't open in v2")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: upgraded.tabBars.buttons["Khám phá"])], timeout: 5), .completed, "the fish link opened on another tab")
+    follow(upgraded, URL(string: "aquatome://open?url=" + "https://aquatome.com/cong-cu/be-cua-toi/".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!)
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: upgraded.tabBars.buttons["Bể của tôi"])], timeout: 5), .completed, "the tanks link didn't open Bể của tôi")
+    follow(upgraded, URL(string: "aquatome://")!)
+    XCTAssertTrue(upgraded.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 5), "the home link didn't open Hôm nay's top")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: upgraded.tabBars.buttons["Hôm nay"])], timeout: 5), .completed, "the home link opened on another tab")
+
+    // Check Tìm kiếm last (on iOS 26.5 the search tab collapses the other tab buttons).
+    upgraded.openTab("Tìm kiếm")
+    let allSaved = upgraded.descendants(matching: .any)["all-saved"].firstMatch
+    XCTAssertTrue(allSaved.waitForExistence(timeout: 5) || upgraded.scrolledDown(to: allSaved).exists, "upgrade lost Đã lưu để đọc sau on Tìm kiếm")
+    allSaved.tap()
+    XCTAssertTrue(upgraded.descendants(matching: .any).matching(identifier: "item").matching(NSPredicate(format: "label BEGINSWITH %@", "Rotala đỏ")).firstMatch.waitForExistence(timeout: 5), "Rotala đỏ missing from saved list")
+  }
+
+  /// An installation left in the old look (the choice its switch stored) with a chosen app language opens in v2 in that
+  /// same language after updating.
+  func testAnUpgradeFromTheOldLookKeepsTheChosenLanguage() {
+    let app = launch("-seed-old-look-preference")
+    app.launchForFlow()
+    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "the app didn't open")
+
+    app.openAccount()
+    app.scrollToAndTap("language")
+    let thai = app.buttons["ภาษาไทย"].firstMatch
+    XCTAssertTrue(thai.waitForExistence(timeout: 5), "no ภาษาไทย in the language menu")
+    thai.tap()
+    XCTAssertTrue(app.navigationBars["บัญชี"].waitForExistence(timeout: 5), "the sheet didn't switch to Thai")
+    app.closeAccount()
+    XCTAssertTrue(app.tabBars.buttons["วันนี้"].waitForExistence(timeout: 5), "the tabs didn't switch to Thai")
+    app.terminate()
+
+    // Relaunch without -AppleLanguages or -reset-defaults: persisted Thai applies.
+    let upgraded = XCUIApplication()
+    upgraded.launchArguments = ["-fixed-handbook"]
+    upgraded.launchForFlow()
+    XCTAssertTrue(upgraded.tabBars.buttons["วันนี้"].waitForExistence(timeout: 10), "the upgraded app didn't open in v2 in Thai")
+    XCTAssertTrue(upgraded.tabBars.buttons["วันนี้"].isSelected, "Hôm nay in Thai isn't in front")
+    XCTAssertTrue(upgraded.tabBars.buttons["สำรวจ"].exists, "missing Khám phá in Thai")
+    XCTAssertTrue(upgraded.tabBars.buttons["ตู้ของฉัน"].exists, "missing Bể của tôi in Thai")
+    XCTAssertTrue(upgraded.tabBars.buttons["ไฟ"].exists, "missing Đèn in Thai")
+    XCTAssertEqual(upgraded.tabBars.buttons.count, 5, "v2 should have five tabs after upgrade")
+    upgraded.openAccount()
+    XCTAssertTrue(upgraded.navigationBars["บัญชี"].waitForExistence(timeout: 5), "Tài khoản isn't in Thai after upgrade")
+    let languageRow = upgraded.descendants(matching: .any)["language"].firstMatch
+    XCTAssertTrue(upgraded.scrolledDown(to: languageRow).exists, "no language row on Tài khoản")
+    XCTAssertTrue(languageRow.label.contains("ภาษาไทย") || (languageRow.value as? String)?.contains("ภาษาไทย") == true,
+                  "language row didn't keep Thai: \(languageRow.label) / \(String(describing: languageRow.value))")
+    let privacy = upgraded.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "สถิติไม่รวมบัญชี")).firstMatch
+    XCTAssertTrue(upgraded.scrolledDown(to: privacy).exists, "the sheet's privacy line isn't in Thai after upgrade")
+    XCTAssertFalse(upgraded.switches["old-look-switch"].exists, "the old look's switch is still offered in Thai")
+    upgraded.closeAccount()
+    upgraded.openTab("สำรวจ")
+    XCTAssertTrue(upgraded.scrollViews.staticTexts["สำรวจ"].firstMatch.waitForExistence(timeout: 5), "Khám phá isn't in Thai after upgrade")
   }
 
   func testATankCardOpensTheTankInV2() {
