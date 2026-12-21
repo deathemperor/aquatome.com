@@ -3020,6 +3020,10 @@ test.each([
 // three can't tell (the chief of staff's call). The guide's next still, at 155 s, leads it now.
 // And the head and share image of the guide on what to buy before a betta: of six fresh reads of that still alone, six name
 // one fish flat on the bottom of its cup, its fins spread and slack (the chief of staff's call). A swimming betta leads it.
+// And a shop's wall box off the bonsai tank guide, no head: of six reads, two name loose wire ends fanned out under it, and
+// nothing shows or says what feeds it (the chief of staff's call). And a bare, lit LED chip on two crocodile clips, off a held
+// guide on hanging a lamp: nothing shows or says what feeds that either (the chief of staff's call). And a still of the
+// plywood tank guide, too soft to be drawn: two of six reads name two wires joined by hand at a wall plate.
 test.each([
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1600-hd.webp', t: 1600, emptied: 'Van một chiều và cách đi dây khí' },
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1260-hd.webp', t: 1260, emptied: 'Trải nền hạt thủy tinh' },
@@ -3037,6 +3041,9 @@ test.each([
   { id: 'youtube-A-FCn_K1X5g', url: 'https://commons.wikimedia.org/wiki/File:Eleocharis_parvula-3-veda_aquarium-bengaluru-India.jpg', t: undefined, emptied: 'Trồng cây ao và bổ sung phân' },
   { id: 'youtube-e0oyJw7PaL4', url: 'https://media.aquatome.com/video/e0oyJw7PaL4/at240-hd.webp', t: 240, emptied: 'Các loại đèn đã thử và giá tham khảo' },
   { id: 'youtube-SkR_Mbh3qzE', url: 'https://media.aquatome.com/video/SkR_Mbh3qzE/at65-hd.webp', t: 65, emptied: 'Vì sao betta cần sưởi' },
+  { id: 'youtube-UK4S3ZFTTS8', url: 'https://media.aquatome.com/video/UK4S3ZFTTS8/at545-hd.webp', t: 545, emptied: '' },
+  { id: 'youtube-xU-Lb0cpV9U', url: 'https://commons.wikimedia.org/wiki/File:High_Power_COB-LED_with_low_current_at_5pct.JPG', t: undefined, emptied: '' },
+  { id: 'youtube-6FDUfglurns', url: 'https://media.aquatome.com/video/6FDUfglurns/at420-hd.webp', t: 420, emptied: '' },
 ])('$id shows no $url', async ({ id, url, t, emptied, everywhere }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const entity = await readFile(join(root, 'content/guides', id, 'entity.json'), 'utf8')
@@ -3046,7 +3053,7 @@ test.each([
   // page says, for its guide alone.
   if (everywhere) expect(list[url] && !('guides' in list[url])).toBe(true)
   else expect(list[url]?.guides).toEqual([id])
-  if (t !== undefined) for (const s of [t - 10, t, t + 10]) expect(list[url]?.seconds).toContain(s)
+  if (t !== undefined) for (const s of [t - 10, t, t + 10]) if (!LEFT_OPEN[url]?.seconds.includes(s)) expect(list[url]?.seconds).toContain(s)
   // The guide keeps its list of figures, even an empty one, so the picture step passes it by; a part whose only picture went
   // keeps no figure under its heading.
   const figures = (JSON.parse(entity) as GuideEntity).video?.figures
@@ -3054,6 +3061,29 @@ test.each([
   if (emptied) expect(figures?.map(f => f.heading)).not.toContain(emptied)
   // Nor does it keep another still inside the seconds barred with this one.
   if (t !== undefined) expect(figures?.flatMap(f => f.moments.map(m => m.t)).filter(s => list[url]?.seconds?.includes(s))).toEqual([])
+})
+
+// The chief of staff, 21 Dec 2026: a frame taken off is barred with every second from 10 before it to 10 after. The picture
+// step cuts frames 5 seconds before a planned time and 5 and 10 after it, so a guide written again could land beside a single
+// barred second and bring the same picture back. A second left open is named here with its reason: its own still was looked at.
+const barredSpan = (t: number) => Array.from({ length: 21 }, (_, i) => t - 10 + i).filter(s => s >= 0)
+const LEFT_OPEN: Record<string, { seconds: number[]; why: string }> = {
+  'https://media.aquatome.com/video/UK4S3ZFTTS8/at545-hd.webp': { seconds: [555], why: 'the still at 555 s is clean, the wall box out of its frame, and it stays' },
+  'https://media.aquatome.com/video/6FDUfglurns/at420-hd.webp': { seconds: [410], why: 'the still at 410 s is clean, the tank seen from its other end with no socket or cord, and it stays' },
+}
+test('every frame taken off is barred with every second within 10 of it, but for the ones named as left open', async () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const list = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { seconds?: number[] }>
+  const at = (url: string) => /^https:\/\/media\.aquatome\.com\/video\/[^/]+\/a?t(\d+)(?:-hd)?\.webp$/.exec(url)?.[1]
+  const open: Record<string, number[]> = {}
+  for (const [url, { seconds }] of Object.entries(list)) {
+    const t = at(url)
+    if (t === undefined) { expect(seconds, url).toBeUndefined(); continue }
+    const missing = barredSpan(Number(t)).filter(s => !seconds?.includes(s))
+    if (missing.length) open[url] = missing
+  }
+  // Exact both ways: a second missing that isn't named fails, and so does one named here that is barred after all.
+  expect(open).toEqual(Object.fromEntries(Object.entries(LEFT_OPEN).map(([url, o]) => [url, o.seconds])))
 })
 
 // The chief of staff, 20 Dec 2026: a stock photo taken off for what it shows (mains wiring made by hand, left bare or opened)
@@ -3135,12 +3165,14 @@ test.each([
   expect(t.summary?.join('\n')).toContain('Cây sưởi thì dùng đúng như hãng chỉ dẫn.')
   expect(t.nameFixed).toBe(true)
   expect(`${t.name}\n${t.cover}`).not.toMatch(/tự làm sưởi|ghép sưởi|giấu sưởi/iu)
-  // No still of the film on the page, and each one listed so the picture step leaves it off; no heater among its equipment
+  // No still of the film on the page, and each one listed so the picture step leaves it off, with every second within 10 of it;
+  // the guide keeps its list of figures, even an empty one, so the step passes it by. No heater among its equipment.
   const e = JSON.parse(await readFile(join(root, 'content/guides', file, 'entity.json'), 'utf8')) as GuideEntity
+  expect(Array.isArray(e.video?.figures)).toBe(true)
   expect((e.video?.figures ?? []).flatMap(f => f.moments ?? [])).toEqual([])
   expect((e.video?.gear ?? []).filter(g => g.category === 'suoi')).toEqual([])
   const off = JSON.parse(await readFile(join(root, 'engine-state/_part-photos-off.json'), 'utf8')) as Record<string, { guides?: string[]; seconds?: number[] }>
-  for (const sec of heater) expect(off[`https://media.aquatome.com/video/${file.slice(8)}/at${sec}-hd.webp`], `${sec} s`).toMatchObject({ guides: [file], seconds: [sec] })
+  for (const sec of heater) expect(off[`https://media.aquatome.com/video/${file.slice(8)}/at${sec}-hd.webp`], `${sec} s`).toMatchObject({ guides: [file], seconds: expect.arrayContaining(barredSpan(sec)) })
 })
 
 // The chief of staff, 16 Nov 2026: no email address in any file under content/, in any field, a page's text or a video's
