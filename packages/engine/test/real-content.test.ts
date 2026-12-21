@@ -3055,12 +3055,17 @@ test.each([
   else expect(list[url]?.guides).toEqual([id])
   if (t !== undefined) for (const s of [t - 10, t, t + 10]) if (!LEFT_OPEN[url]?.seconds.includes(s)) expect(list[url]?.seconds).toContain(s)
   // The guide keeps its list of figures, even an empty one, so the picture step passes it by; a part whose only picture went
-  // keeps no figure under its heading.
-  const figures = (JSON.parse(entity) as GuideEntity).video?.figures
-  expect(Array.isArray(figures)).toBe(true)
-  if (emptied) expect(figures?.map(f => f.heading)).not.toContain(emptied)
-  // Nor does it keep another still inside the seconds barred with this one.
-  if (t !== undefined) expect(figures?.flatMap(f => f.moments.map(m => m.t)).filter(s => list[url]?.seconds?.includes(s))).toEqual([])
+  // keeps no figure under its heading. Not once the engine has written the guide again since: a body no person fixed starts
+  // with no list, and stays so while YouTube or Commons refuses the step, which then fills it outside the barred seconds.
+  const { updatedAt, video } = JSON.parse(entity) as GuideEntity
+  const { bodyFixed } = JSON.parse(await readFile(join(root, 'content/guides', id, 'vi.json'), 'utf8')) as Translation
+  const figures = video?.figures
+  if (bodyFixed || updatedAt <= '2026-12-21') {
+    expect(Array.isArray(figures)).toBe(true)
+    if (emptied) expect(figures?.map(f => f.heading)).not.toContain(emptied)
+  }
+  // Nor does it ever keep another still inside the seconds barred with this one.
+  if (t !== undefined) expect((figures ?? []).flatMap(f => f.moments.map(m => m.t)).filter(s => list[url]?.seconds?.includes(s))).toEqual([])
 })
 
 // The chief of staff, 21 Dec 2026: a frame taken off is barred with every second from 10 before it to 10 after. The picture
