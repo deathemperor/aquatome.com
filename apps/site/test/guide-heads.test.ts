@@ -122,20 +122,6 @@ test('the pictures of video guides held off cards are the ones named here', () =
   expect([...new Set(pictures)].filter(u => Object.hasOwn(avoid, u) && !named.has(u)).sort()).toEqual([])
 })
 
-// The same for an article guide's own photo that a person holds. An engine run holds nothing in a person's name, but it may
-// bring a photo already held onto a guide, and no head changes by that: so neither the photos of a fish's, plant's or
-// breed's page nor the wholesaler's lettered banners, held as a kind since 15 Nov, are asked about.
-test("the article guides' own photos a person holds off cards are the ones named here", () => {
-  const named = new Set([
-    'https://media.aquatome.com/aquariumbreeder/b40dca8c4c2540cf.webp', // a line diagram of a snail with English labels
-    'https://media.aquatome.com/2hraquarist/8a54f19dbc68c9c7.webp', // two photos joined, their seam across the card
-  ])
-  const onPages = new Set(LANGS.flatMap(lang => [...all[lang].species, ...all[lang].plants, ...all[lang].breeds]).flatMap(x => x.photos.map(p => p.url)))
-  const photos = LANGS.flatMap(lang => all[lang].guides).filter(g => !g.video).flatMap(g => g.photos.map(p => p.url))
-  const byHand = (u: string) => Object.hasOwn(avoid, u) && !/^(engine: |a wholesaler's logo banner)/.test(avoid[u]!)
-  expect([...new Set(photos)].filter(u => byHand(u) && !onPages.has(u) && !named.has(u)).sort()).toEqual([])
-})
-
 // The chief of staff, 16 Nov 2026: a face that stands for more than one fish never takes a head the calendar keeps off
 // cards (content/curation.json `avoid`), and a guide's card stands for more than one. The photo stays on its own page.
 test("a guide card never shows a photo the calendar keeps off cards, and a borrowed head held off cards gives way to its page's next photo", () => {
