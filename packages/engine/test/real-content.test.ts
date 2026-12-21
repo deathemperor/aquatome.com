@@ -2265,6 +2265,19 @@ test('13 Vietnamese guides, and the bowl guide in Indonesian and Thai, carry the
   for (const f of ['merged-misses-id-1221.json', 'merged-misses-th-1221.json']) expect(read(f)['aquatome-nuoi-ca-trong-binh-chau-khong-loc-khong-sui-oxy-loai-nao-song-duoc-va-cach-cham']).toHaveLength(2)
 })
 
+// 21 Dec 2026 (the chief of staff, 09:40): where a Vietnamese guide carries one of our lines before a step that its Indonesian or
+// Thai text also has, that text carries the line in its own ruled words. Two Indonesian guides (dropsy's prevention, the old-tank
+// item of a mass death) and four Thai ones (the 50% and 75% steps for flowerhorns, a mini tank's used media in its body and its
+// first answer, carbon left in during dosing, the week between washing a filter and changing water); each line read by a fresh
+// reader in its language (test/fixtures/others-gaps-{id,th}-1221.json).
+test('two Indonesian and four Thai guides carry the line their Vietnamese text has before the same step', () => {
+  handFixesHold('others-gaps-id-1221.json', '', 'id')
+  handFixesHold('others-gaps-th-1221.json', '', 'th')
+  const read = (f: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`./fixtures/${f}`, import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.keys(read('others-gaps-id-1221.json'))).toHaveLength(2)
+  expect(Object.keys(read('others-gaps-th-1221.json'))).toHaveLength(4)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Thai, fourth draft, its fills written by a fresh Thai keeper and read by
 // another. Five Thai texts had a hand change a lamp's old bulb, clean a pump's impeller chamber, wash a filter's media or take
 // carbon out before dosing, with nothing said of its power; two that change half the water or a range that reaches it, in guides
