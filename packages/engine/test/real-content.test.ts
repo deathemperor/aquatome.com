@@ -2249,6 +2249,22 @@ test('four more Vietnamese video guides say to unplug the heater, and on one the
   expect(Object.keys(fixture)).toHaveLength(4)
 })
 
+// 21 Dec 2026 (the chief of staff, after 09:03, 09:18 and 09:35): lines owed under the rule already merged that the pages
+// didn't carry. Changes of "a lot of water" with no figure and no "nhiều" (a drip system's first change, a discus move's, a tank
+// moved, a low-oxygen rescue, an overflow weir's drain), three with "nhiều" (an unfiltered bowl's quick fix, a rich substrate's
+// first weeks, a quarantine tank with nothing to seed it), a refit, the Endler weeks' repeats, two lines placed or worded off the
+// rule (a leaning clause, a winter-only heater) and a sump's backdrop that takes the pump's line, not a filter's
+// (test/fixtures/merged-misses-vi-1221.json); the bowl guide's Indonesian and Thai copies take its two heater lines too
+// (merged-misses-id-1221.json, merged-misses-th-1221.json).
+test('13 Vietnamese guides, and the bowl guide in Indonesian and Thai, carry the water lines the merged rule owes them', () => {
+  handFixesHold('merged-misses-vi-1221.json', '', 'vi')
+  handFixesHold('merged-misses-id-1221.json', '', 'id')
+  handFixesHold('merged-misses-th-1221.json', '', 'th')
+  const read = (f: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`./fixtures/${f}`, import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.keys(read('merged-misses-vi-1221.json'))).toHaveLength(13)
+  for (const f of ['merged-misses-id-1221.json', 'merged-misses-th-1221.json']) expect(read(f)['aquatome-nuoi-ca-trong-binh-chau-khong-loc-khong-sui-oxy-loai-nao-song-duoc-va-cach-cham']).toHaveLength(2)
+})
+
 // 19 Dec 2026 (the chief of staff): the unplug form in Thai, fourth draft, its fills written by a fresh Thai keeper and read by
 // another. Five Thai texts had a hand change a lamp's old bulb, clean a pump's impeller chamber, wash a filter's media or take
 // carbon out before dosing, with nothing said of its power; two that change half the water or a range that reaches it, in guides
