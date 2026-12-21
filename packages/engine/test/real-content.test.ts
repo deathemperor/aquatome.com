@@ -3508,7 +3508,7 @@ test.each([
 test.each([
   ['youtube-ERomxf3YVHs', `<h3>Rửa vật liệu lọc thế nào để không chết vi sinh</h3><p>${UNPLUG}</p><p>Vật liệu lọc`, 3],
   ['youtube-K2U29-mR8a0', `Vệ sinh rất nhẹ nhàng. ${UNPLUG} Khi bông bẩn, bạn lấy ra, giũ sơ`, 3],
-  ['youtube-4GFdgPkH4WI', '<li>Hút xong thì rút phích trước khi mang bình lọc đi rửa.</li>', 2],
+  ['youtube-4GFdgPkH4WI', '<li>Hút xong thì rút phích lọc thùng trước khi mang bình lọc đi rửa.</li>', 2],
   ['youtube-YCRZbn1Wbrg', '<li>Rút phích lọc váng loại chạy điện trước khi lấy ra khỏi bể. Thả ống lily, sủi CO2 hoặc lọc váng vào xô', 2],
 ] as const)('%s says to unplug before a hand goes to a device', async (file, near, parts) => {
   const t = JSON.parse(await readFile(join(fileURLToPath(new URL('../../../', import.meta.url)), 'content/guides', file, 'vi.json'), 'utf8')) as Translation
@@ -3527,7 +3527,7 @@ test('youtube-YCRZbn1Wbrg\'s summary says to unplug the skimmer before it comes 
 // The canister guide's answer says the same as its step, under the answers' own mark.
 test('youtube-4GFdgPkH4WI\'s answer says to unplug before the canister goes to be washed', async () => {
   const t = JSON.parse(await readFile(join(fileURLToPath(new URL('../../../', import.meta.url)), 'content/guides/youtube-4GFdgPkH4WI/vi.json'), 'utf8')) as Translation
-  expect(t.faq?.[0]?.a).toContain('Hút xong thì rút phích trước khi mang bình lọc đi rửa.')
+  expect(t.faq?.[0]?.a).toContain('Hút xong thì rút phích lọc thùng trước khi mang bình lọc đi rửa.')
   expect(t).toHaveProperty('faqFixed', true)
 })
 
@@ -4318,4 +4318,14 @@ test.each([['vi', 6, 17], ['id', 3, 8], ['ms', 2, 4], ['th', 2, 2]] as const)('t
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL(`./fixtures/sweep-water-2-${lang}-1221.json`, import.meta.url)), 'utf8')) as Record<string, unknown[]>
   expect(Object.keys(fixture)).toHaveLength(texts)
   expect(Object.values(fixture).flat()).toHaveLength(places)
+})
+
+// The same day, the sweep's third draft: the readers who read whole pages for the water lines also found hands at work on a running
+// device with no line (media taken from another tank's filter, a canister's pipes taken off, floss or coral put in, a filter washed
+// as the keeper's part). Thirteen Vietnamese guides say to unplug it now (test/fixtures/sweep-hand-vi-1221.json).
+test('thirteen Vietnamese guides say to unplug a filter or a pump before a hand takes it apart, washes it or changes its media', () => {
+  handFixesHold('sweep-hand-vi-1221.json', '', 'vi')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/sweep-hand-vi-1221.json', import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.keys(fixture)).toHaveLength(13)
+  expect(Object.values(fixture).flat()).toHaveLength(21)
 })
