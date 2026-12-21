@@ -18,6 +18,7 @@ final class V2FlowTests: XCTestCase {
     XCTAssertTrue(app.tabBars.buttons["Bể của tôi"].exists)
     XCTAssertTrue(app.tabBars.buttons["Đèn"].exists)
     XCTAssertTrue(app.tabBars.buttons["Tìm kiếm"].exists)
+    XCTAssertFalse(app.tabBars.buttons["Tìm"].exists, "the old look's Tìm tab by default")
   }
 
   /// An installation left in the old look (the choice its switch stored) opens in v2 after updating, offers no old-look
