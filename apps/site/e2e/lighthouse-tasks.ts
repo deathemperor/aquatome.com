@@ -21,9 +21,9 @@ const address = (url: string) => cap(url.replace(/\/\/[^/@]*@/g, '//').replace(/
 /**
  * The tasks over `over` ms on the page's main thread (the one that logs the page's last navigation, as Lighthouse takes
  * it), from Lighthouse's trace (`artifacts.Trace.traceEvents`), the ten longest at most, in the order they ran: when each
- * started after the navigation, how long it ran, and its longest steps, a script's address and line (as the trace gives
- * it) where it has them. Times are as measured: Lighthouse slows a phone's processor four times over in its blocking
- * time, so the spec asks for the tasks over 50 ms once slowed.
+ * started after the navigation, how long it ran, and its longest steps, a script's address, line and column (as the trace
+ * gives them: one line can hold several inline scripts) where it has them. Times are as measured: Lighthouse slows a
+ * phone's processor four times over in its blocking time, so the spec asks for the tasks over 50 ms once slowed.
  */
 export function longTasks(events: readonly Event[] = [], over = 50): string[] {
   const nav = events.findLast(e => e.name === 'navigationStart' && e.args?.data?.isLoadingMainFrame === true && /^https?:/.test(String(e.args.data.documentLoaderURL ?? '')))
@@ -34,8 +34,9 @@ export function longTasks(events: readonly Event[] = [], over = 50): string[] {
     const end = task.ts + task.dur!
     const steps = thread.filter(e => !TASK.has(e.name) && e.ts >= task.ts && e.ts + e.dur! <= end && e.dur! >= 1000)
       .sort((a, b) => b.dur! - a.dur!).slice(0, 6).map(e => {
-        const { url, lineNumber, functionName, type } = e.args?.data ?? {}
-        const where = typeof url === 'string' && url ? ` ${address(url)}${typeof lineNumber === 'number' ? `:${lineNumber}` : ''}` : ''
+        const { url, lineNumber, columnNumber, functionName, type } = e.args?.data ?? {}
+        const line = typeof lineNumber === 'number' ? `:${lineNumber}${typeof columnNumber === 'number' ? `:${columnNumber}` : ''}` : ''
+        const where = typeof url === 'string' && url ? ` ${address(url)}${line}` : ''
         return `${cap(e.name, 60)}${where}${typeof functionName === 'string' && functionName ? ` ${cap(functionName, 60)}` : ''}${typeof type === 'string' ? ` (${cap(type, 30)})` : ''} ${ms(e.dur!)} ms`
       })
     return `${ms(task.dur!)} ms at ${ms(task.ts - nav.ts)} ms: ${steps.join(', ') || 'no step of 1 ms or more'}`

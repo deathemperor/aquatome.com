@@ -16,7 +16,7 @@ test("a long task on the page's main thread prints when it began, how long it ra
     nav(1, 1),
     x('RunTask', 334, 867),
     x('ParseHTML', 334, 866, { url: PAGE }),
-    x('EvaluateScript', 340, 850, { url: PAGE, lineNumber: 12 }),
+    x('EvaluateScript', 340, 850, { url: PAGE, lineNumber: 12, columnNumber: 615 }),
     x('v8.compile', 340, 0.5, { url: PAGE }),
     x('RunTask', 1300, 40),
     x('RunTask', 2001, 60),
@@ -24,10 +24,26 @@ test("a long task on the page's main thread prints when it began, how long it ra
     x('EventDispatch', 2058, 2, { type: 'scroll' }),
   ]
   expect(longTasks(events)).toEqual([
-    `867 ms at 334 ms: ParseHTML ${PAGE} 866 ms, EvaluateScript ${PAGE}:12 850 ms`,
+    `867 ms at 334 ms: ParseHTML ${PAGE} 866 ms, EvaluateScript ${PAGE}:12:615 850 ms`,
     '60 ms at 2001 ms: FunctionCall https://aquatome.com/_astro/filter-list.js:3 load 55 ms, EventDispatch (scroll) 2 ms',
   ])
   expect(longTasks(events, 1000)).toEqual([])
+})
+
+// 20 Dec 14:43Z (GitHub): the log named /cay/ line 11, the page's last, which holds four inline scripts; the column tells
+// them apart. A column with no line means nothing, so it prints only with one.
+test("a script's step prints its column after its line, and no column without a line", () => {
+  const events = [
+    nav(1, 1),
+    x('RunTask', 180, 210),
+    x('EvaluateScript', 180, 204, { url: PAGE, lineNumber: 9, columnNumber: 3088 }),
+    x('RunTask', 400, 60),
+    x('EvaluateScript', 400, 55, { url: PAGE, columnNumber: 3088 }),
+  ]
+  expect(longTasks(events)).toEqual([
+    `210 ms at 180 ms: EvaluateScript ${PAGE}:9:3088 204 ms`,
+    `60 ms at 400 ms: EvaluateScript ${PAGE} 55 ms`,
+  ])
 })
 
 test("only the page's own main thread counts: not a frame's, another process's, or the blank page before it", () => {
