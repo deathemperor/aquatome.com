@@ -935,10 +935,7 @@
     ]
   },
   "https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg": {
-    "why": "another kind of float switch (a tilt float, cut open) than the one its part explains; not for mains power: nothing in it is connected (the chief of staff, 20 Dec)",
-    "guides": [
-      "youtube-VdIT8peLndI"
-    ]
+    "why": "OPENED only: a cable float switch with its case open and its switch and terminals showing, named by four fresh readers at the same place; a cable float switch is treated as a mains device (the chief of staff, 21 Dec)"
   },
   "https://media.aquatome.com/video/SAO9fY_5ATA/at1260-hd.webp": {
     "why": "a cord at the closed stand's rear that can't be told from the one cord the cut set-up left out (an extension socket inside the stand), on a guide whose wiring step was taken off; can't be told not to show it, so it goes, with every second within 10 of it (the chief of staff's test, 20 Dec)",
@@ -1028,7 +1025,7 @@
     ]
   },
   "https://commons.wikimedia.org/wiki/File:Reef_Aquarium_New_Sump.jpg": {
-    "why": "a sump on a building site with a bare or open wire end at its wall and loose wall wiring beside a tool's cord, described by three fresh readers on their own; first off the float guide, where no float is in it (the chief of staff, 20 Dec); barred on every guide, on what it shows"
+    "why": "of six fresh reads of the picture alone, two name an unfitted cable end with a wire loop at the open wall; four can't tell, and two of those, on a closer look, saw an intact sheath and a fitting by the pump; kept off on the chief of staff's call (21 Dec); first off the float guide, where no float is in it (the chief of staff, 20 Dec); barred on every guide, on what it shows"
   },
   "https://commons.wikimedia.org/wiki/File:20250228_LeereLampenfassung_DSC02672_fromRaw_PtrQs.jpg": {
     "why": "a lamp socket whose cord is joined by hand at connector blocks (the chief of staff, 20 Dec); barred on every guide, on what it shows"
@@ -1041,5 +1038,11 @@
     "guides": [
       "youtube-A-FCn_K1X5g"
     ]
+  },
+  "https://commons.wikimedia.org/wiki/File:Cold-cathode_fluorescent_lamp_connected_to_transformer.jpg": {
+    "why": "OPENED only: a lamp's ballast and lamp holder out of any housing, their wiring showing, named by four fresh readers at the same place; a lamp's ballast is treated as a mains device (the chief of staff, 21 Dec)"
+  },
+  "https://commons.wikimedia.org/wiki/File:How_to_wire_LED-strip.JPG": {
+    "why": "MADE BY HAND: a mains cord's stripped wires fitted into a driver's screw terminals, named by four fresh readers at the same place (the chief of staff, 21 Dec)"
   }
 }

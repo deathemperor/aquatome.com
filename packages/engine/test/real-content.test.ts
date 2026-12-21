@@ -2981,16 +2981,25 @@ test.each([
 // part is never a guide's head (lib/mentions.ts guideImages). On the baby-turtle pond guide, a hair-grass bed on round granules
 // whose on-screen caption calls it the gravel bed, where the page says to use only fine sand and gravel too big to swallow,
 // since a turtle eats the middle sizes and can die of them: a don't-do of that page, so barred for that guide only.
+// On 21 Dec a look at every section stock photo stored by a guide out of hold, each read alone by fresh readers, took off
+// three more, each barred on every guide (the chief of staff): the cut-open float switch, now for what it shows (its case open,
+// its switch and terminals in view), off the float guide where it stood under two parts; a lamp's ballast and lamp holder out
+// of any housing, off the shop-light guide; and an LED strip's driver with a mains cord's stripped wires in its screw
+// terminals, off the LED-tube guide.
 test.each([
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1600-hd.webp', t: 1600, emptied: 'Van một chiều và cách đi dây khí' },
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1260-hd.webp', t: 1260, emptied: 'Trải nền hạt thủy tinh' },
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1280-hd.webp', t: 1280, emptied: '' },
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1340-hd.webp', t: 1340, emptied: 'Lọc sủi tầng sôi cho bể bàn trà' },
-  { id: 'youtube-VdIT8peLndI', url: 'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg', t: undefined, emptied: 'Phao, relay và adapter làm gì' },
+  { id: 'youtube-VdIT8peLndI', url: 'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg', t: undefined, emptied: 'Phao, relay và adapter làm gì', everywhere: true },
   { id: 'youtube-VdIT8peLndI', url: 'https://commons.wikimedia.org/wiki/File:Reef_Aquarium_New_Sump.jpg', t: undefined, emptied: 'Lắp phao lên bể và giữ an toàn', everywhere: true },
   { id: 'youtube--kWRT3X_uPE', url: 'https://commons.wikimedia.org/wiki/File:20250228_LeereLampenfassung_DSC02672_fromRaw_PtrQs.jpg', t: undefined, emptied: 'Lắp đui đèn vào chao', everywhere: true },
   { id: 'youtube-LU_y6OK2qK0', url: 'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG', t: undefined, emptied: 'Vì sao đèn pha LED dùng được cho bể thủy sinh', everywhere: true },
   { id: 'youtube-arwgrqnRe-o', url: 'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG', t: undefined, emptied: 'Chọn đèn cho bể nước đen', everywhere: true },
+  { id: 'youtube-HLrQzpFLI5U', url: 'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg', t: undefined, emptied: 'Phao điện là gì và hoạt động ra sao', everywhere: true },
+  { id: 'youtube-HLrQzpFLI5U', url: 'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg', t: undefined, emptied: 'Chiều lắp phao quyết định khi nào còi kêu', everywhere: true },
+  { id: 'youtube-eAYYKYfvtX0', url: 'https://commons.wikimedia.org/wiki/File:Cold-cathode_fluorescent_lamp_connected_to_transformer.jpg', t: undefined, emptied: 'Lắp máng đèn', everywhere: true },
+  { id: 'youtube-_EYC3obFY4w', url: 'https://commons.wikimedia.org/wiki/File:How_to_wire_LED-strip.JPG', t: undefined, emptied: 'Vì sao nên quấn dây LED quanh ống PVC', everywhere: true },
   { id: 'youtube-A-FCn_K1X5g', url: 'https://commons.wikimedia.org/wiki/File:Eleocharis_parvula-3-veda_aquarium-bengaluru-India.jpg', t: undefined, emptied: 'Trồng cây ao và bổ sung phân' },
 ])('$id shows no $url', async ({ id, url, t, emptied, everywhere }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
@@ -3017,10 +3026,14 @@ test.each([
 // out of hold stores the file. A held guide doesn't show; the ones still storing it are named here, owed a mend before the
 // reader-fit gate lets them out (gate.ts), and a guide let out still storing it fails here. On 21 Dec the held ones were
 // mended too (the floodlight off 5, the sump off 15; the chief of staff), so none is named, and a held guide storing one fails.
+// The 21 Dec look's three (the float switch, the lamp's ballast, the LED strip's driver) were stored by no held guide.
 const BARRED_EVERYWHERE: Record<string, string[]> = {
   'https://commons.wikimedia.org/wiki/File:20250228_LeereLampenfassung_DSC02672_fromRaw_PtrQs.jpg': [],
   'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG': [],
   'https://commons.wikimedia.org/wiki/File:Reef_Aquarium_New_Sump.jpg': [],
+  'https://commons.wikimedia.org/wiki/File:Float_switch_off.jpg': [],
+  'https://commons.wikimedia.org/wiki/File:Cold-cathode_fluorescent_lamp_connected_to_transformer.jpg': [],
+  'https://commons.wikimedia.org/wiki/File:How_to_wire_LED-strip.JPG': [],
 }
 test.each(Object.entries(BARRED_EVERYWHERE))('no guide out of hold stores %s, and the picture step bars it on every guide', async (url, owed) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
