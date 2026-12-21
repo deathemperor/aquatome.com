@@ -98,9 +98,23 @@ test("a video guide's card is its first still, else what its title names, and ne
   for (const lang of LANGS) for (const g of all[lang].guides) {
     if (!g.video || g.id in frames) continue
     const pics = guideImages(all[lang], g).map(p => p.url), stills = own(g)
-    if (stills.length) expect(pics[0], `${lang} ${g.id}`).toBe(stills[0])
+    // A still the calendar keeps off cards gives way to the next, as a borrowed head does (headOf above; the chief of staff, 21 Dec).
+    const first = stills.find(u => !Object.hasOwn(avoid, u))
+    if (first) expect(pics[0], `${lang} ${g.id}`).toBe(first)
     expect(pics.filter(u => parts(g).includes(u) && !stills.includes(u)), `${lang} ${g.id}`).toEqual([])
   }
+})
+
+// The chief of staff, 21 Dec 2026: no guide's head changes without their word. The check above asks for the first still that
+// isn't held off cards, so a hold on a video guide's still moves its head with nothing red there, and for a guide whose
+// every still is held it compares no head at all. This one covers both: a video guide's still (or own photo) put on the
+// calendar's list fails here until it is named here.
+test('the pictures of video guides held off cards are the ones named here', () => {
+  const pictures = LANGS.flatMap(lang => all[lang].guides).filter(g => g.video)
+    .flatMap(g => [...g.photos, ...(g.video!.figures ?? []).flatMap(f => f.moments)].map(p => p.url))
+  expect([...new Set(pictures)].filter(u => Object.hasOwn(avoid, u)).sort()).toEqual([
+    'https://media.aquatome.com/video/SkR_Mbh3qzE/at310-hd.webp', // a shelf of empty bowls, which its guide says to pass over
+  ])
 })
 
 // The chief of staff, 16 Nov 2026: a face that stands for more than one fish never takes a head the calendar keeps off
