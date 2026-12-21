@@ -68,6 +68,24 @@ rewrite_tree() {
   fi
 }
 
+# GitHub's runner image also lists Microsoft's own package source. On 21 Dec 2026 it answered two jobs with a 403, and
+# apt-get update, which stops on a source that fails, stopped the browser install with it. Every package Chromium and
+# WebKit need comes from Ubuntu's, so that source is set aside before the install: apt skips a file ending in .disabled.
+# Only on GitHub's own machine, which is thrown away after its job; anywhere else the source is someone's, and stays. So
+# does a file that names another host too.
+drop_microsoft() {
+  local root=$1 f hosts
+  if [ "${RUNNER_ENVIRONMENT:-}" != github-hosted ]; then return 0; fi
+  shopt -s nullglob
+  for f in "$root"/sources.list.d/*.list "$root"/sources.list.d/*.sources; do
+    hosts=$(grep -v '^[[:space:]]*#' "$f" | grep -oE 'https?://[^/[:space:]]+' | sort -u) || true
+    if [ "$hosts" != https://packages.microsoft.com ]; then continue; fi
+    echo "Microsoft's package source is set aside for this job: $f"
+    if [ -w "${f%/*}" ]; then mv "$f" "$f.disabled"; else sudo -n mv "$f" "$f.disabled"; fi
+  done
+  shopt -u nullglob
+}
+
 if [ "${1:-}" = "--rewrite" ]; then
   if [ -z "${2:-}" ] || [ ! -d "$2" ]; then
     echo "usage: scripts/install-browser.sh --rewrite <directory>" >&2
@@ -85,10 +103,12 @@ case "${1:-}" in
     ;;
 esac
 
+apt=${INSTALL_BROWSER_APT:-/etc/apt} # a test's own folder
 if ! getent hosts archive.ubuntu.com >/dev/null 2>&1; then
   echo "Ubuntu's package hosts do not resolve; pointing apt at a second mirror for this job: $mirror"
-  rewrite_tree /etc/apt
+  rewrite_tree "$apt"
 fi
+drop_microsoft "$apt"
 
 cd "$(dirname "$0")/.."
 exec pnpm --filter site exec playwright install --with-deps "$1"
