@@ -16,6 +16,11 @@
       "in": "body",
       "gone": "Muốn thay nước thì rút phích hai bơm RW-15 trước khi mực nước hạ xuống tới hai bơm đó, đừng để bơm thổi luồng chạy khi không còn ngập nước.",
       "now": "Muốn thay nước thì rút phích hai sưởi 300 W, bơm hồi DCT 8000 và hai bơm RW-15 trước khi mực nước hạ xuống tới mấy thứ đó, đừng để sưởi hay bơm chạy khi không còn ngập nước."
+    },
+    {
+      "in": "body",
+      "gone": "Ở mức hiện tại thì nó chỉ giãn lịch thay nước ra",
+      "now": "Ở mức hiện tại thì mỗi lần thay nước, rút phích hai sưởi 300 W, bơm hồi DCT 8000 và hai bơm RW-15 trước khi mực nước hạ xuống tới mấy thứ đó, đừng để sưởi hay bơm chạy khi không còn ngập nước. Ở mức hiện tại, hệ nhỏ giọt chỉ giãn lịch thay nước ra"
     }
   ],
   "youtube-s2qLCc-Dp7w": [
@@ -106,6 +111,11 @@
       "in": "body",
       "gone": "<li>Thay nước nhiều và đủ thường xuyên",
       "now": "<li>Bể có sump thì rút phích máy bơm của sump trước khi mực nước hạ xuống tới nó, đừng để bơm chạy khi không còn ngập nước. Thay nước nhiều và đủ thường xuyên"
+    },
+    {
+      "in": "body",
+      "gone": "<strong>Quan trọng:</strong> Đừng nghĩ có skimmer",
+      "now": "<strong>Quan trọng:</strong> Bể có sump thì rút phích máy bơm của sump trước khi mực nước hạ xuống tới nó, đừng để bơm chạy khi không còn ngập nước. Đừng nghĩ có skimmer"
     }
   ],
   "youtube-T5_vo8kH-JA": [
@@ -139,6 +149,13 @@
       "in": "body",
       "gone": "<li>Thay 30–50% nước mỗi tuần, không để",
       "now": "<li>Bể có cắm sưởi thì rút phích cây sưởi trước khi mực nước hạ xuống tới nó, đừng để sưởi chạy khi không còn ngập nước. Thay 30–50% nước mỗi tuần, không để"
+    }
+  ],
+  "youtube-4o4QdaCguWQ": [
+    {
+      "in": "body",
+      "gone": "<li><strong>Bể dưới:</strong> xả nước từ bể cũ sang",
+      "now": "<li><strong>Bể dưới:</strong> rút phích máy bơm của bể cũ trước khi mực nước hạ xuống tới nó, đừng để bơm chạy khi không còn ngập nước. Xả nước từ bể cũ sang"
     }
   ]
 }
