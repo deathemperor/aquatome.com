@@ -3002,6 +3002,9 @@ test.each([
 // its switch and terminals in view), off the float guide where it stood under two parts; a lamp's ballast and lamp holder out
 // of any housing, off the shop-light guide; and an LED strip's driver with a mains cord's stripped wires in its screw
 // terminals, off the LED-tube guide.
+// The same day's look at the video frames took off the head and share image of a guide on cheap tank lights: of six fresh
+// reads of that still alone, three name loose wire ends with nothing fitted on them at the top of a hung ceiling lamp, and
+// three can't tell (the chief of staff's call). The guide's next still, at 155 s, leads it now.
 test.each([
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1600-hd.webp', t: 1600, emptied: 'Van một chiều và cách đi dây khí' },
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1260-hd.webp', t: 1260, emptied: 'Trải nền hạt thủy tinh' },
@@ -3017,6 +3020,7 @@ test.each([
   { id: 'youtube-eAYYKYfvtX0', url: 'https://commons.wikimedia.org/wiki/File:Cold-cathode_fluorescent_lamp_connected_to_transformer.jpg', t: undefined, emptied: 'Lắp máng đèn', everywhere: true },
   { id: 'youtube-_EYC3obFY4w', url: 'https://commons.wikimedia.org/wiki/File:How_to_wire_LED-strip.JPG', t: undefined, emptied: 'Vì sao nên quấn dây LED quanh ống PVC', everywhere: true },
   { id: 'youtube-A-FCn_K1X5g', url: 'https://commons.wikimedia.org/wiki/File:Eleocharis_parvula-3-veda_aquarium-bengaluru-India.jpg', t: undefined, emptied: 'Trồng cây ao và bổ sung phân' },
+  { id: 'youtube-e0oyJw7PaL4', url: 'https://media.aquatome.com/video/e0oyJw7PaL4/at240-hd.webp', t: 240, emptied: 'Các loại đèn đã thử và giá tham khảo' },
 ])('$id shows no $url', async ({ id, url, t, emptied, everywhere }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const entity = await readFile(join(root, 'content/guides', id, 'entity.json'), 'utf8')
@@ -3032,6 +3036,8 @@ test.each([
   const figures = (JSON.parse(entity) as GuideEntity).video?.figures
   expect(Array.isArray(figures)).toBe(true)
   if (emptied) expect(figures?.map(f => f.heading)).not.toContain(emptied)
+  // Nor does it keep another still inside the seconds barred with this one.
+  if (t !== undefined) expect(figures?.flatMap(f => f.moments.map(m => m.t)).filter(s => list[url]?.seconds?.includes(s))).toEqual([])
 })
 
 // The chief of staff, 20 Dec 2026: a stock photo taken off for what it shows (mains wiring made by hand, left bare or opened)
