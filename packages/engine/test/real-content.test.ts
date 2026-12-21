@@ -4308,3 +4308,14 @@ test('fifteen Vietnamese guides say to unplug the heater, the pump or the filter
   expect(Object.keys(fixture)).toHaveLength(15)
   expect(Object.values(fixture).flat()).toHaveLength(26)
 })
+
+// The same day, the sweep's second draft: thirteen more texts that readers can open (six Vietnamese, three Indonesian, two Malay, two
+// Thai). At a step that lowers the water, the unplug line was missing, stood ahead of a whole list, or left a device out. It stands in
+// or right before its own step now, in fresh readers' words, and eighteen older pins follow the text they hold
+// (test/fixtures/sweep-water-2-{vi,id,ms,th}-1221.json).
+test.each([['vi', 6, 17], ['id', 3, 8], ['ms', 2, 4], ['th', 2, 2]] as const)('the sweep\'s second draft holds in %s: the unplug line stands in the step that lowers the water', (lang, texts, places) => {
+  handFixesHold(`sweep-water-2-${lang}-1221.json`, '', lang)
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL(`./fixtures/sweep-water-2-${lang}-1221.json`, import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.keys(fixture)).toHaveLength(texts)
+  expect(Object.values(fixture).flat()).toHaveLength(places)
+})
