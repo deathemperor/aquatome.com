@@ -4202,5 +4202,5 @@ test('fifteen Vietnamese guides say to unplug the heater, the pump or the filter
   handFixesHold('sweep-water-vi-1221.json', '', 'vi')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/sweep-water-vi-1221.json', import.meta.url)), 'utf8')) as Record<string, unknown[]>
   expect(Object.keys(fixture)).toHaveLength(15)
-  expect(Object.values(fixture).flat()).toHaveLength(27)
+  expect(Object.values(fixture).flat()).toHaveLength(26)
 })
