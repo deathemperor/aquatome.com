@@ -90,16 +90,8 @@ final class V2FlowTests: XCTestCase {
     let rotala = app.descendants(matching: .any).matching(identifier: "item").matching(NSPredicate(format: "label BEGINSWITH %@", "Rotala đỏ")).firstMatch
     XCTAssertTrue(rotala.waitForExistence(timeout: 5), "Rotala đỏ not found in Tìm kiếm")
     rotala.tap()
-    let more = app.buttons["page-more"], saveButton = app.buttons["Lưu để đọc sau"], saved = app.buttons["Bỏ lưu"]
-    XCTAssertTrue(more.waitForExistence(timeout: 5), "no ⋯ on Rotala đỏ")
-    more.tap()
-    XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "no save-for-later in Rotala đỏ's ⋯")
-    saveButton.tap()
-    XCTAssertTrue(saveButton.waitForNonExistence(timeout: 3), "the ⋯ stayed open")
-    more.tap()
-    XCTAssertTrue(saved.waitForExistence(timeout: 3), "Rotala đỏ didn't mark saved")
-    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
-    XCTAssertTrue(saved.waitForNonExistence(timeout: 3), "the ⋯ didn't close")
+    app.moreSays("Lưu để đọc sau", tap: true)
+    app.moreSays("Bỏ lưu")
     app.pageBack.tap()
     let closeSearch = app.buttons.matching(NSPredicate(format: "label IN {'Đóng', 'Hủy'}")).firstMatch
     XCTAssertTrue(closeSearch.waitForExistence(timeout: 5), "no way to close search")

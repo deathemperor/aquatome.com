@@ -655,9 +655,7 @@ final class PageShotsFlowTests: XCTestCase {
       let guide = app.descendants(matching: .any).matching(identifier: "item").matching(NSPredicate(format: "label BEGINSWITH 'Nuôi cá neon'")).firstMatch
       XCTAssertTrue(guide.waitForExistence(timeout: 5), "the guide not found")
       guide.tap()
-      let save = app.buttons["save-for-later"]
-      XCTAssertTrue(save.waitForExistence(timeout: 5), "the guide didn't open")
-      save.tap()
+      app.moreSays("Lưu để đọc sau", tap: true)
       app.navigationBars.buttons.element(boundBy: 0).tap()
       let close = app.buttons.matching(NSPredicate(format: "label IN {'Đóng', 'Hủy'}")).firstMatch
       XCTAssertTrue(close.waitForExistence(timeout: 5), "no way out of the search")

@@ -8,8 +8,8 @@ final class ReadingFlowTests: XCTestCase {
   func testSavesAGuideToReadLaterKeptAfterARelaunchAndTakesItOff() {
     var app = launch()
     openGuide(app)
-    app.buttons["save-for-later"].tap()
-    XCTAssertEqual(app.buttons["save-for-later"].label, "Bỏ lưu", "not saved")
+    app.moreSays("Lưu để đọc sau", tap: true)
+    app.moreSays("Bỏ lưu")
     back(app)
     XCTAssertTrue(savedRow(app).waitForExistence(timeout: 5), "not listed as saved")
 
@@ -78,8 +78,7 @@ final class ReadingFlowTests: XCTestCase {
   private func openGuide(_ app: XCUIApplication) {
     search(app, "nuoi ca neon")
     item(app, "Nuôi cá neon").tap()
-    XCTAssertTrue(app.buttons["save-for-later"].waitForExistence(timeout: 5))
-    XCTAssertEqual(app.buttons["save-for-later"].label, "Lưu để đọc sau")
+    app.moreSays("Lưu để đọc sau")
   }
 
   /// Back to the Tìm tab, and out of the search, which stays after a page (the reading lists show before a search).

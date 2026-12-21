@@ -68,8 +68,8 @@ final class ViAtRootFlowTests: XCTestCase {
   func testAReadingListSavedUnderViShowsAndOpensOnceTheIndexIsAtTheRoot() {
     var app = launch(atRoot: false)
     openGuide(app)
-    app.buttons["save-for-later"].tap()
-    XCTAssertEqual(app.buttons["save-for-later"].label, "Bỏ lưu", "not saved")
+    app.moreSays("Lưu để đọc sau", tap: true)
+    app.moreSays("Bỏ lưu")
     app.terminate()
 
     app = launch(reset: false)
@@ -80,7 +80,7 @@ final class ViAtRootFlowTests: XCTestCase {
     saved.tap()
     app.descendants(matching: .any).matching(identifier: "item").matching(NSPredicate(format: "label BEGINSWITH 'Nuôi cá neon'")).firstMatch.tap()
     XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 5), "the saved guide didn't open")
-    XCTAssertEqual(app.buttons["save-for-later"].label, "Bỏ lưu", "not saved at its new path")
+    app.moreSays("Bỏ lưu")
   }
 
   // MARK: Helpers
