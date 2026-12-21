@@ -1695,8 +1695,8 @@ test('six more guides say to unplug a lamp, a filter or a pump before a hand tak
 // 19 Dec 2026 (the chief of staff): the unplug form's eighth batch, Page Recovery's batches 11 and 14: a hand moves an Eheim canister
 // to another tank, changes a filter's floss or cleans its media, uses adsorbent in it or cleans a betta's filter, each now with
 // "Rút phích {thiết bị} trước khi {việc}."; two weekly changes that reach half the water, in guides that name a heater, carry the
-// bared-heater sentence; and the arowana's keepers' table loses the fill batch 1 put there, since a keepers' report is outside
-// the edge (the chief of staff, 12:05), so batch 1's fixture drops that row (test/fixtures/unplug-batch8-1219.json).
+// bared-heater sentence; and the arowana's keepers' table loses the fill batch 1 put in its cell, so batch 1's fixture drops that
+// row (test/fixtures/unplug-batch8-1219.json). That table's line stands before its lead-in (hand-lines-vi-1221.json).
 test('five more guides say to unplug a filter or a heater before a hand moves it, changes its floss or the water goes down', () => {
   handFixesHold('unplug-batch8-1219.json', '')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch8-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
@@ -1727,8 +1727,8 @@ test('nine more Vietnamese guides say to unplug a filter or its pump before a ha
 // 19 Dec 2026 (the chief of staff, 20:37: the plain misses are mended now, ahead of the act, which conforms under both drafts):
 // the unplug form's twenty-third Vietnamese batch. Page Recovery's plain rows and the borderline places that sorted in, for seven
 // pages that already carried a line: a later step on another occasion (a when-to-change list, a power-back step, a cartridge, a
-// carbon change), a bulb in a credited prevention list, and a pump's schedule after a frame. The arowana keepers' table stays
-// without one (batch 8's check) (test/fixtures/unplug-batch23-1219.json).
+// carbon change), a bulb in a credited prevention list, and a pump's schedule after a frame. The arowana keepers' table
+// has none in its cell (batch 8's check): its line stands before its lead-in (test/fixtures/unplug-batch23-1219.json).
 test('seven more Vietnamese guides say to unplug a filter, pump or lamp at each later step that opens it or changes its media', () => {
   handFixesHold('unplug-batch23-1219.json', '')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/unplug-batch23-1219.json', import.meta.url)), 'utf8')) as Record<string, unknown>
@@ -4159,4 +4159,11 @@ test('four Vietnamese guides say to unplug a device before a hand takes it apart
   handFixesHold('hand-lines-vi-1221.json', '', 'vi')
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/hand-lines-vi-1221.json', import.meta.url)), 'utf8')) as Record<string, unknown[]>
   expect(Object.keys(fixture)).toHaveLength(4)
+})
+
+// The same day (the chief of staff, after 15:13): the arowana guide's Indonesian and Thai copies hold the same table and the same
+// act, so each carries the same line in the same place, in its language's ruled words (test/fixtures/hand-lines-{id,th}-1221.json).
+test('the arowana guide says to unplug the filter before coral sand goes into it in Indonesian and Thai too', () => {
+  handFixesHold('hand-lines-id-1221.json', '', 'id')
+  handFixesHold('hand-lines-th-1221.json', '', 'th')
 })
