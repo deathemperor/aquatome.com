@@ -22,8 +22,8 @@ const address = (url: string) => cap(url.replace(/\/\/[^/@]*@/g, '//').replace(/
  * The tasks over `over` ms on the page's main thread (the one that logs the page's last navigation, as Lighthouse takes
  * it), from Lighthouse's trace (`artifacts.Trace.traceEvents`), the ten longest at most, in the order they ran: when each
  * started after the navigation, how long it ran, and its longest steps, a script's address, line and column (as the trace
- * gives them: one line can hold several inline scripts) where it has them. Times are as measured: Lighthouse slows a phone's processor four times over in its blocking
- * time, so the spec asks for the tasks over 50 ms once slowed.
+ * gives them: one line can hold several inline scripts) where it has them. Times are as measured: Lighthouse slows a
+ * phone's processor four times over in its blocking time, so the spec asks for the tasks over 50 ms once slowed.
  */
 export function longTasks(events: readonly Event[] = [], over = 50): string[] {
   const nav = events.findLast(e => e.name === 'navigationStart' && e.args?.data?.isLoadingMainFrame === true && /^https?:/.test(String(e.args.data.documentLoaderURL ?? '')))
