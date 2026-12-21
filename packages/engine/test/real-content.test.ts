@@ -3041,6 +3041,11 @@ test.each([
 // red ones. A fish lies for as long as its scene runs, so each scene is barred whole. Its cut was not measured, which needs
 // the video, so the bar runs up to the nearest still that shows another scene, the widest it can be. The third video comes
 // back to its scene, so all of it is barred but the two seconds whose stills stand (the chief of staff, 21 Dec).
+// And 24 pictures under guides' parts, off 29 places, where a reader can take a fish for dead: of six fresh reads of each
+// alone, two or more name one and fewer clear it, no words beside it (its caption's or its part's) say that it rests or how
+// its kind lives, and its part is not on a fish sick, treated, taken or dead. Two are stock photos, barred on every guide. A
+// still is barred up to the nearest stills that show another scene, or for ten seconds either side where another still of
+// its scene stands. The ones that stay by that rule are held off cards (guide-heads.test.ts) (the chief of staff, 21 Dec).
 test.each([
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1600-hd.webp', t: 1600, emptied: 'Van một chiều và cách đi dây khí' },
   { id: 'youtube-SAO9fY_5ATA', url: 'https://media.aquatome.com/video/SAO9fY_5ATA/at1260-hd.webp', t: 1260, emptied: 'Trải nền hạt thủy tinh' },
@@ -3065,6 +3070,35 @@ test.each([
   { id: 'youtube--PSAFtluTy4', url: 'https://media.aquatome.com/video/-PSAFtluTy4/at24-hd.webp', t: 24, emptied: 'Gỡ rêu bằng tay và dụng cụ', scene: [0, 65] },
   { id: 'youtube-MHdRdN3t0i8', url: 'https://media.aquatome.com/video/MHdRdN3t0i8/at440-hd.webp', t: 440, emptied: '', scene: [0, 599] },
   { id: 'youtube-uHt88QgoeZY', url: 'https://media.aquatome.com/video/uHt88QgoeZY/at44-hd.webp', t: 44, emptied: 'Dấu hiệu cá, tép nhảy ra ngoài', scene: [0, 133], but: [0, 20] },
+  { id: 'youtube-mmg1EIMdbkU', url: 'https://commons.wikimedia.org/wiki/File:Moenkhausia_costae_(ZSM-007586).jpg', t: undefined, emptied: '', everywhere: true },
+  { id: 'youtube--bQ0WmRct84', url: 'https://media.aquatome.com/video/-bQ0WmRct84/at195-hd.webp', t: 195, emptied: '', scene: [166, 205], but: [205] },
+  { id: 'youtube-2Spfw4pWphk', url: 'https://media.aquatome.com/video/2Spfw4pWphk/at460-hd.webp', t: 460, emptied: '', scene: [381, 519] },
+  { id: 'youtube-dNppH_3q7uw', url: 'https://media.aquatome.com/video/dNppH_3q7uw/at130-hd.webp', t: 130, emptied: '', scene: [96, 144] },
+  { id: 'youtube-8afh_cil1IM', url: 'https://commons.wikimedia.org/wiki/File:The_complete_aquarium_book;_the_care_and_breeding_of_goldfish_and_tropical_fishes_(1936)_(20049231384).jpg', t: undefined, emptied: 'Bảo vệ cá và giảm đèn trong lúc xử lý', everywhere: true },
+  { id: 'youtube-jPF9kXcR3ZA', url: 'https://commons.wikimedia.org/wiki/File:The_complete_aquarium_book;_the_care_and_breeding_of_goldfish_and_tropical_fishes_(1936)_(20049231384).jpg', t: undefined, emptied: '', everywhere: true },
+  { id: 'youtube-mSA2Qe9dv44', url: 'https://commons.wikimedia.org/wiki/File:The_complete_aquarium_book;_the_care_and_breeding_of_goldfish_and_tropical_fishes_(1936)_(20049231384).jpg', t: undefined, emptied: '', everywhere: true },
+  { id: 'youtube-Fu2brnj_kuk', url: 'https://commons.wikimedia.org/wiki/File:The_complete_aquarium_book;_the_care_and_breeding_of_goldfish_and_tropical_fishes_(1936)_(20049231384).jpg', t: undefined, emptied: '', everywhere: true },
+  { id: 'youtube-an_VB8nHpk4', url: 'https://commons.wikimedia.org/wiki/File:The_complete_aquarium_book;_the_care_and_breeding_of_goldfish_and_tropical_fishes_(1936)_(20049231384).jpg', t: undefined, emptied: '', everywhere: true },
+  { id: 'youtube-EOoIy3lGrxY', url: 'https://commons.wikimedia.org/wiki/File:The_complete_aquarium_book;_the_care_and_breeding_of_goldfish_and_tropical_fishes_(1936)_(20049231384).jpg', t: undefined, emptied: 'Gửi cá sang bể tạm thế nào cho đỡ sốc', everywhere: true },
+  { id: 'youtube-ERomxf3YVHs', url: 'https://media.aquatome.com/video/ERomxf3YVHs/at395-hd.webp', t: 395, emptied: '' },
+  { id: 'youtube-LU_y6OK2qK0', url: 'https://media.aquatome.com/video/LU_y6OK2qK0/at95-hd.webp', t: 95, emptied: 'Đèn pha khác đèn thủy sinh chuyên dụng ở đâu', scene: [6, 374] },
+  { id: 'youtube-0KkgA9W52kQ', url: 'https://media.aquatome.com/video/0KkgA9W52kQ/at705-hd.webp', t: 705, emptied: '' },
+  { id: 'youtube-0MzfLrSqfXY', url: 'https://media.aquatome.com/video/0MzfLrSqfXY/at80-hd.webp', t: 80, emptied: '' },
+  { id: 'youtube-6SZOh445BG8', url: 'https://media.aquatome.com/video/6SZOh445BG8/at465-hd.webp', t: 465, emptied: '' },
+  { id: 'youtube-CB0xdwzxQ_4', url: 'https://media.aquatome.com/video/CB0xdwzxQ_4/at480-hd.webp', t: 480, emptied: '', scene: [470, 609], but: [470] },
+  { id: 'youtube-CB0xdwzxQ_4', url: 'https://media.aquatome.com/video/CB0xdwzxQ_4/at610-hd.webp', t: 610, emptied: '', scene: [481, 634] },
+  { id: 'youtube-Gqf_mMnUbUU', url: 'https://media.aquatome.com/video/Gqf_mMnUbUU/at106-hd.webp', t: 106, emptied: '', scene: [87, 158] },
+  { id: 'youtube-Jf2NkrQm6pg', url: 'https://media.aquatome.com/video/Jf2NkrQm6pg/at205-hd.webp', t: 205, emptied: 'Dùng thuốc và muối khi cách ly', scene: [166, 244] },
+  { id: 'youtube-LEFJcwQdUvU', url: 'https://media.aquatome.com/video/LEFJcwQdUvU/at60-hd.webp', t: 60, emptied: '' },
+  { id: 'youtube-RSG9M7lgzG8', url: 'https://media.aquatome.com/video/RSG9M7lgzG8/at95-hd.webp', t: 95, emptied: '' },
+  { id: 'youtube-Z09QE4PpB9Q', url: 'https://media.aquatome.com/video/Z09QE4PpB9Q/at840-hd.webp', t: 840, emptied: '', scene: [830, 956], but: [830] },
+  { id: 'youtube-d1IqnjVMBnI', url: 'https://media.aquatome.com/video/d1IqnjVMBnI/at180-hd.webp', t: 180, emptied: '', scene: [136, 229] },
+  { id: 'youtube-oTi2e3FQKHE', url: 'https://media.aquatome.com/video/oTi2e3FQKHE/at90-hd.webp', t: 90, emptied: '' },
+  { id: 'youtube-oTi2e3FQKHE', url: 'https://media.aquatome.com/video/oTi2e3FQKHE/at420-hd.webp', t: 420, emptied: '', scene: [401, 479] },
+  { id: 'youtube-tPF5788brsw', url: 'https://media.aquatome.com/video/tPF5788brsw/at250-hd.webp', t: 250, emptied: '', scene: [236, 284] },
+  { id: 'youtube-u7kayU6-NGY', url: 'https://media.aquatome.com/video/u7kayU6-NGY/at310-hd.webp', t: 310, emptied: 'Chân bể', scene: [271, 354] },
+  { id: 'youtube-wICf_0o6ys4', url: 'https://media.aquatome.com/video/wICf_0o6ys4/at500-hd.webp', t: 500, emptied: '' },
+  { id: 'youtube-NOEpK-M6av4', url: 'https://media.aquatome.com/video/NOEpK-M6av4/at155-hd.webp', t: 155, emptied: '', scene: [131, 384] },
 ])('$id shows no $url', async ({ id, url, t, emptied, everywhere, scene, but }) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
   const entity = await readFile(join(root, 'content/guides', id, 'entity.json'), 'utf8')
@@ -3098,6 +3132,15 @@ const barredSpan = (t: number) => Array.from({ length: 21 }, (_, i) => t - 10 + 
 const LEFT_OPEN: Record<string, { seconds: number[]; why: string }> = {
   'https://media.aquatome.com/video/UK4S3ZFTTS8/at545-hd.webp': { seconds: [555], why: 'the still at 555 s is clean, the wall box out of its frame, and it stays' },
   'https://media.aquatome.com/video/6FDUfglurns/at420-hd.webp': { seconds: [410], why: 'the still at 410 s is clean, the tank seen from its other end with no socket or cord, and it stays' },
+  'https://media.aquatome.com/video/-bQ0WmRct84/at195-hd.webp': { seconds: [205], why: 'the still at 205 s shows a red bucket: none of its six readers names a fish so' },
+  'https://media.aquatome.com/video/0MzfLrSqfXY/at80-hd.webp': { seconds: [75], why: 'of six reads of its own still one names a fish so, and it takes two to take a picture off' },
+  'https://media.aquatome.com/video/6SZOh445BG8/at465-hd.webp': { seconds: [470], why: 'of six reads of its own still one names a fish so, and it takes two to take a picture off' },
+  'https://media.aquatome.com/video/CB0xdwzxQ_4/at480-hd.webp': { seconds: [470], why: 'the still at 470 s shows two bettas in cups: three of its six readers clear it, and none names a fish so' },
+  'https://media.aquatome.com/video/LEFJcwQdUvU/at60-hd.webp': { seconds: [66], why: 'of six reads of its own still one names a fish so, and it takes two to take a picture off' },
+  'https://media.aquatome.com/video/RSG9M7lgzG8/at95-hd.webp': { seconds: [88], why: 'the still at 88 s shows the small tank on its stand: none of its six readers names a fish so' },
+  'https://media.aquatome.com/video/Z09QE4PpB9Q/at840-hd.webp': { seconds: [830], why: 'the still at 830 s was read and cleared' },
+  'https://media.aquatome.com/video/oTi2e3FQKHE/at90-hd.webp': { seconds: [80], why: 'the still at 80 s was read and cleared' },
+  'https://media.aquatome.com/video/wICf_0o6ys4/at500-hd.webp': { seconds: [505], why: 'the still at 505 s was read and cleared' },
 }
 test('every frame taken off is barred with every second within 10 of it, but for the ones named as left open', async () => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
@@ -3123,7 +3166,8 @@ test('every frame taken off is barred with every second within 10 of it, but for
 // reader-fit gate lets them out (gate.ts), and a guide let out still storing it fails here. On 21 Dec the held ones were
 // mended too (the floodlight off 5, the sump off 15; the chief of staff), so none is named, and a held guide storing one fails.
 // The 21 Dec look's three (the float switch, the lamp's ballast, the LED strip's driver) were stored by no held guide, nor were
-// that day's last two (the LED chip on clips, the circuit board).
+// that day's last two (the LED chip on clips, the circuit board), nor two where a reader can take a fish for dead (a specimen
+// out of water, an old plate).
 const BARRED_EVERYWHERE: Record<string, string[]> = {
   'https://commons.wikimedia.org/wiki/File:20250228_LeereLampenfassung_DSC02672_fromRaw_PtrQs.jpg': [],
   'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG': [],
@@ -3133,6 +3177,8 @@ const BARRED_EVERYWHERE: Record<string, string[]> = {
   'https://commons.wikimedia.org/wiki/File:How_to_wire_LED-strip.JPG': [],
   'https://commons.wikimedia.org/wiki/File:High_Power_COB-LED_with_low_current_at_5pct.JPG': [],
   'https://commons.wikimedia.org/wiki/File:Circuit_board_2.jpg': [],
+  'https://commons.wikimedia.org/wiki/File:Moenkhausia_costae_(ZSM-007586).jpg': [],
+  'https://commons.wikimedia.org/wiki/File:The_complete_aquarium_book;_the_care_and_breeding_of_goldfish_and_tropical_fishes_(1936)_(20049231384).jpg': [],
 }
 test.each(Object.entries(BARRED_EVERYWHERE))('no guide out of hold stores %s, and the picture step bars it on every guide', async (url, owed) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
