@@ -110,11 +110,13 @@ test("a video guide's card is its first still, else what its title names, and ne
 // every still is held it compares no head at all. This one covers both: a video guide's still (or own photo) put on the
 // calendar's list fails here until it is named here.
 test('the pictures of video guides held off cards are the ones named here', () => {
-  const pictures = LANGS.flatMap(lang => all[lang].guides).filter(g => g.video)
-    .flatMap(g => [...g.photos, ...(g.video!.figures ?? []).flatMap(f => f.moments)].map(p => p.url))
-  expect([...new Set(pictures)].filter(u => Object.hasOwn(avoid, u)).sort()).toEqual([
+  const named = new Set([
     'https://media.aquatome.com/video/SkR_Mbh3qzE/at310-hd.webp', // a shelf of empty bowls, which its guide says to pass over
   ])
+  const pictures = LANGS.flatMap(lang => all[lang].guides).filter(g => g.video)
+    .flatMap(g => [...g.photos, ...(g.video!.figures ?? []).flatMap(f => f.moments)].map(p => p.url))
+  // Only a hold nobody named: an engine run may take a named still out of its guide, and that holds nothing up.
+  expect([...new Set(pictures)].filter(u => Object.hasOwn(avoid, u) && !named.has(u)).sort()).toEqual([])
 })
 
 // The chief of staff, 16 Nov 2026: a face that stands for more than one fish never takes a head the calendar keeps off
