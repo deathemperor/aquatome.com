@@ -3014,12 +3014,13 @@ test.each([
 // joined by hand, the floodlight's bare cable end, and the sump with a bare or open wire end at its wall, on 31 guides more.
 // The list bars each on every guide (an entry with no `guides`), so the picture step never picks it again. That bar works only
 // when a guide's parts are picked (video-images.ts), never on parts already stored, so this check guards the guides: none
-// out of hold stores the file. A held guide doesn't show, and is not mended while held; the ones still storing it are named
-// here, owed a mend before the reader-fit gate lets them out (gate.ts), and a guide let out still storing it fails here.
+// out of hold stores the file. A held guide doesn't show; the ones still storing it are named here, owed a mend before the
+// reader-fit gate lets them out (gate.ts), and a guide let out still storing it fails here. On 21 Dec the held ones were
+// mended too (the floodlight off 5, the sump off 15; the chief of staff), so none is named, and a held guide storing one fails.
 const BARRED_EVERYWHERE: Record<string, string[]> = {
   'https://commons.wikimedia.org/wiki/File:20250228_LeereLampenfassung_DSC02672_fromRaw_PtrQs.jpg': [],
-  'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG': ['youtube-8qCMy4BnnDI', 'youtube-HlXrfMjRcQI', 'youtube-MCLyq24fzNM', 'youtube-hTfXauFaDLI', 'youtube-mccSmIuItEY'],
-  'https://commons.wikimedia.org/wiki/File:Reef_Aquarium_New_Sump.jpg': ['youtube-1EQVn77sxxs', 'youtube-6YgGYE7yY58', 'youtube-BsRyej3Zte8', 'youtube-CGBA4x51scg', 'youtube-F4nXzlFE7IQ', 'youtube-OGS_wL6OhlI', 'youtube-SIMNLeXB8Pc', 'youtube-SUZinoLGW48', 'youtube-Z9SsF6Hb_gU', 'youtube-b8huWJuFeL0', 'youtube-e5tjn3Tm2fQ', 'youtube-hPicG4pgGmI', 'youtube-lM3-zxjaako', 'youtube-tqgAOTIOaE4', 'youtube-x4ODUkeSMNM'],
+  'https://commons.wikimedia.org/wiki/File:Led_flood_outdoor_lamp.JPG': [],
+  'https://commons.wikimedia.org/wiki/File:Reef_Aquarium_New_Sump.jpg': [],
 }
 test.each(Object.entries(BARRED_EVERYWHERE))('no guide out of hold stores %s, and the picture step bars it on every guide', async (url, owed) => {
   const root = fileURLToPath(new URL('../../../', import.meta.url))
