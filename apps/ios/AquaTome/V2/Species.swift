@@ -69,16 +69,18 @@ struct SpeciesPage: View {
   @State private var gridAt: PhotoGrid.Place?
   /// Its readers' photos, as the site answered: nil until it has. Shared by its readers' part and the grid.
   @State private var readerPhotos: [Readers.Photo]?
-  /// The page's first words have reached the bar: the band behind it shows.
+  /// How much of the band behind the bar is there, over a banner: by how near the page's first words are to it.
+  @State private var band = BandAmount()
+  /// The band is half there or more: what stands on the photo at rest has turned.
   @State private var scrolled = false
+  /// The band's foot, as `ClearUnderTopBar` draws it.
+  @ScaledMetric(relativeTo: .body) private var foot = BandAmount.foot
   /// The name itself has gone under the bar: the bar says it from here, not above the name still on the page.
   @State private var nameGone = false
   /// The page's width and place, the bar's middle, its buttons' inner edges and the name's own width, for the name in the bar.
   @State private var width: CGFloat = 0
   /// The screen's height the page scrolls in, from its top under the status bar.
   @State private var viewport: CGFloat = 0
-  /// The page has moved from its top: over a whole head, the band comes now, as the photo goes under the bar.
-  @State private var moved = false
   @State private var origin = CGPoint.zero
   @State private var barMid: CGFloat = 0
   /// Where the bar's buttons on the right begin.
@@ -226,18 +228,9 @@ struct SpeciesPage: View {
     // The page's own buttons, in the same places all the way down, in iOS's glass as its back button is (`round`).
     // A shade behind the status bar and the bar until the band comes: iOS's back button and the owner's Mục lục stand on the
     // photo with no circle of ours, so it holds through the bar for them (Design, 12 Nov: iOS's back on a white photo from
-    // 2.4:1 to 3.5:1; `PageTop`). Under Reduce Motion it goes at once.
+    // 2.4:1 to 3.5:1; `PageTop`).
     .overlay(alignment: .top) {
-      if hero != nil, wholeHead == nil {
-        LinearGradient(stops: [.init(color: .black.opacity(PageTop.shadeOpacity), location: 0),
-                               .init(color: .black.opacity(PageTop.shadeHeldOpacity), location: PageTop.shadeHeld),
-                               .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
-          .frame(height: PageTop.shadeHeight)
-          .ignoresSafeArea(edges: .top)
-          .opacity(scrolled ? 0 : 1)
-          .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: scrolled)
-          .allowsHitTesting(false)
-      }
+      if hero != nil, wholeHead == nil { TopShade(band: band) }
     }
     // Its colour off the tab as it starts to leave, iOS's edge swipe included; on again if the swipe is let go of.
     .background {
@@ -255,9 +248,9 @@ struct SpeciesPage: View {
       }
     }
     // The band in the page's colour while that's under it, so white doesn't cut the colour; then the screen's.
-    // Over a whole head, as soon as the page moves: the photo goes up under it. Not before, when its fade would lie on the
-    // photo's top.
-    .modifier(ClearUnderTopBar(shown: scrolled || (wholeHead != nil && moved), ground: colourAt.top ? colour : Color(.systemBackground)))
+    // Over a whole head or no photo, as soon as the page moves: the photo or the name goes up under it. Not before, when its
+    // foot would lie on them.
+    .modifier(ClearAsItScrolls(hero == nil ? .plain : wholeHead != nil ? .photoBelow : .told(band), ground: colourAt.top ? colour : Color(.systemBackground)))
     // The name in the bar once it has left the page, on the colour too, in the bar's middle. The page's own, not iOS's
     // title: with the bar's buttons on no glass, on the colour, iOS set its title beside the back button, and moved it to
     // the middle as the glass came. Placed as iOS's is (`barName`); a name wider than the room is cut short. At the bar's
@@ -327,7 +320,6 @@ struct SpeciesPage: View {
     }
     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, h in viewport = h }
-    .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 0.5 } action: { _, m in moved = m }
     .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { origin = $0 }
     .onChange(of: colourAt.foot) { if front { standOnColour() } }
     .onChange(of: colour) { if front { standOnColour() } }
@@ -597,10 +589,11 @@ struct SpeciesPage: View {
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.horizontal, 20)
     .padding(.top, 4)
-    // The first words reach the bar: the band comes now, so no words go under the status bar or the round buttons on the
-    // way up, however many lines they run to.
-    .onGeometryChange(for: Bool.self) { [barFoot] in $0.frame(in: .scrollView).minY < barFoot } action: { under in
-      withAnimation(.easeInOut(duration: 0.2)) { scrolled = under }
+    // As the first words near the bar, the band comes, all of it there as they reach its foot: no words go under the status
+    // bar or the round buttons on the way up, however many lines they run to.
+    .onGeometryChange(for: Double.self) { [barFoot, foot] in BandAmount.near($0.frame(in: .scrollView).minY, bar: barFoot, foot: foot) } action: { near in
+      band.at = near
+      scrolled = near >= 0.5
     }
   }
 

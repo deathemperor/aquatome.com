@@ -165,8 +165,6 @@ private extension View {
 
 enum V2Fade {
   static let height: CGFloat = 24
-  /// iOS stops growing a large title short of the largest text, so how far it takes to go up stops too.
-  static let largeTitleAtMost: CGFloat = 72
 }
 
 extension View {

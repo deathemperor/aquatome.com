@@ -27,6 +27,7 @@ final class ReadingFlowTests: XCTestCase {
     }
     saved.tap()
     XCTAssertTrue(app.navigationBars["Đã lưu để đọc sau"].waitForExistence(timeout: 5), "their list didn't open")
+    XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "saved").count, 1, "the list's name is on more than the list")
     let guide = item(app, "Nuôi cá neon")
     guide.swipeLeft()
     app.buttons["Bỏ lưu"].tap()
