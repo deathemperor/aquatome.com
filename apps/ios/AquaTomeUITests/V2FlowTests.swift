@@ -38,6 +38,30 @@ final class V2FlowTests: XCTestCase {
     XCTAssertEqual(XCTWaiter.wait(for: [synced], timeout: 10), .completed, "account didn't finish syncing")
     app.closeAccount()
 
+    // Save a plant page to read later (also adds it to recent reads), from its page's ⋯, and keep a guide shelf offline.
+    app.openTab("Tìm kiếm")
+    XCTAssertTrue(app.handbookShown(timeout: 10), "no handbook on Tìm kiếm")
+    let field = app.searchFields.firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 5), "no search field on Tìm kiếm")
+    field.tap()
+    field.typeText("rotala")
+    let rotala = app.descendants(matching: .any).matching(identifier: "item").matching(NSPredicate(format: "label BEGINSWITH %@", "Rotala đỏ")).firstMatch
+    XCTAssertTrue(rotala.waitForExistence(timeout: 5), "Rotala đỏ not found in Tìm kiếm")
+    rotala.tap()
+    app.moreSays("Lưu để đọc sau", tap: true)
+    app.moreSays("Bỏ lưu")
+    app.pageBack.tap()
+    let closeSearch = app.buttons.matching(NSPredicate(format: "label IN {'Đóng', 'Hủy'}")).firstMatch
+    XCTAssertTrue(closeSearch.waitForExistence(timeout: 5), "no way to close search")
+    closeSearch.tap()
+
+    let topic = app.buttons.matching(NSPredicate(format: "identifier == 'shelf' AND label BEGINSWITH %@", "Chăm sóc")).firstMatch
+    app.scrolledDown(to: topic).tap()
+    XCTAssertTrue(app.navigationBars["Chăm sóc"].waitForExistence(timeout: 5), "not the topic's guides")
+    app.buttons["keep-offline"].tap()
+    XCTAssertTrue(app.buttons["Đã tải về đọc offline"].waitForExistence(timeout: 10), "Chăm sóc wasn't kept offline")
+    app.navigationBars.buttons.element(boundBy: 0).tap()
+
     // Confirm tank and smart plug.
     app.openTab("Bể của tôi")
     let firstTank = app.buttons.matching(identifier: "tank").matching(NSPredicate(format: "label BEGINSWITH %@", "Bể 60")).firstMatch
@@ -78,31 +102,6 @@ final class V2FlowTests: XCTestCase {
     XCTAssertTrue(confirm.waitForExistence(timeout: 5), "no write confirmation alert")
     confirm.tap()
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Đã ghi: bật 13:00, tắt 19:00."), object: notice)], timeout: 10), .completed, "light schedule didn't write: \(notice.label)")
-
-    // Save a plant page to read later (also adds it to recent reads), from its page's ⋯, and keep a guide shelf offline.
-    // Last, as the second launch looks for it last.
-    app.openTab("Tìm kiếm")
-    XCTAssertTrue(app.handbookShown(timeout: 10), "no handbook on Tìm kiếm")
-    let field = app.searchFields.firstMatch
-    XCTAssertTrue(field.waitForExistence(timeout: 5), "no search field on Tìm kiếm")
-    field.tap()
-    field.typeText("rotala")
-    let rotala = app.descendants(matching: .any).matching(identifier: "item").matching(NSPredicate(format: "label BEGINSWITH %@", "Rotala đỏ")).firstMatch
-    XCTAssertTrue(rotala.waitForExistence(timeout: 5), "Rotala đỏ not found in Tìm kiếm")
-    rotala.tap()
-    app.moreSays("Lưu để đọc sau", tap: true)
-    app.moreSays("Bỏ lưu")
-    app.pageBack.tap()
-    let closeSearch = app.buttons.matching(NSPredicate(format: "label IN {'Đóng', 'Hủy'}")).firstMatch
-    XCTAssertTrue(closeSearch.waitForExistence(timeout: 5), "no way to close search")
-    closeSearch.tap()
-
-    let topic = app.buttons.matching(NSPredicate(format: "identifier == 'shelf' AND label BEGINSWITH %@", "Chăm sóc")).firstMatch
-    app.scrolledDown(to: topic).tap()
-    XCTAssertTrue(app.navigationBars["Chăm sóc"].waitForExistence(timeout: 5), "not the topic's guides")
-    app.buttons["keep-offline"].tap()
-    XCTAssertTrue(app.buttons["Đã tải về đọc offline"].waitForExistence(timeout: 10), "Chăm sóc wasn't kept offline")
-    app.navigationBars.buttons.element(boundBy: 0).tap()
     app.terminate()
 
     // Relaunch without -reset-defaults: the persisted "v2" = false preference must be ignored.

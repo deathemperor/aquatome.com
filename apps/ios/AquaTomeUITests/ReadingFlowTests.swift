@@ -37,6 +37,23 @@ final class ReadingFlowTests: XCTestCase {
     XCTAssertFalse(savedRow(app).exists, "still a row for saved pages")
   }
 
+  /// A guide with no photo at its head keeps its bookmark in the bar: tapped there, it says so, and the guide is listed.
+  func testSavesAGuideWithNoPhotoAtItsHeadFromItsBar() {
+    let app = launch()
+    search(app, "han che reu")
+    item(app, "Cách hạn chế rêu hại").tap()
+    XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 5), "the guide isn't drawn by the app")
+    let save = app.navigationBars.buttons["save-for-later"]
+    XCTAssertTrue(save.waitForExistence(timeout: 5), "no bookmark in the bar")
+    XCTAssertEqual(save.label, "Lưu để đọc sau")
+    save.tap()
+    XCTAssertEqual(save.label, "Bỏ lưu", "not saved")
+    back(app)
+    let saved = savedRow(app)
+    XCTAssertTrue(saved.waitForExistence(timeout: 5), "not listed as saved")
+    XCTAssertTrue(saved.label.contains("1"), saved.label)
+  }
+
   func testListsThePagesReadLastNewestFirst() {
     let app = launch()
     XCTAssertTrue(app.handbookShown(), "no handbook")
