@@ -4192,3 +4192,15 @@ test('the arowana guide says to unplug the filter before coral sand goes into it
   handFixesHold('hand-lines-id-1221.json', '', 'id')
   handFixesHold('hand-lines-th-1221.json', '', 'th')
 })
+
+// The same day (the chief of staff, after 15:58): a program sorted every guide that readers can open for a step that takes half
+// of a tank's water or more, or empties it, with no unplug line of ours in that step. Fresh readers read each page in doubt
+// whole against the merged rule. The first 15 Vietnamese guides they found carry the line now, before the water goes down.
+// Four lines for a hand on a filter move before their act, and two lines on pages where only some tanks run a heater open on
+// "bể có cắm sưởi thì" (test/fixtures/sweep-water-vi-1221.json).
+test('fifteen Vietnamese guides say to unplug the heater, the pump or the filter before most of the water goes out', () => {
+  handFixesHold('sweep-water-vi-1221.json', '', 'vi')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/sweep-water-vi-1221.json', import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.keys(fixture)).toHaveLength(15)
+  expect(Object.values(fixture).flat()).toHaveLength(27)
+})
