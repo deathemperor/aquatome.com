@@ -150,7 +150,7 @@ final class TankVolumeFlowTests: XCTestCase {
   /// A page's link to the tool opens the app's screen on the tab it's in: here a tank's guide, on the tanks tab.
   func testOpensFromAPagesLinkOnTheTabInFront() {
     let app = launch("-seed-tanks", "life")
-    app.openTab("Bể của tôi")
+    app.leaveSearchHome(to: "Bể của tôi")
     app.buttons["tank"].firstMatch.tap()
     let guide = app.buttons.matching(identifier: "tank-guide").firstMatch
     repeatUntil(guide.exists && guide.isHittable, times: 6) { app.swipeUp() }

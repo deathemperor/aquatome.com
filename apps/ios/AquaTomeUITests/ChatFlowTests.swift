@@ -440,7 +440,7 @@ final class ChatFlowTests: XCTestCase {
     app.leavePage()
     // Out of the search, its words gone, then Hôm nay's profile button.
     for word in ["Đóng", "Hủy"] where app.buttons[word].firstMatch.waitForExistence(timeout: 2) { app.buttons[word].firstMatch.tap() }
-    app.openTab("Hôm nay")
+    app.leaveSearchHome(to: "Hôm nay")
     app.openAccount()
     let apple = element(app, "apple-sign-in")
     reveal(app, apple)

@@ -66,7 +66,7 @@ final class NativePageFlowTests: XCTestCase {
   /// From the tanks tab, a link in a guide pushes its page on the tanks tab, not on the Tìm tab.
   func testALinkFromTheTanksTabOpensOnTheTanksTab() {
     let app = launch("-seed-tanks", "life") // "Bể cá neon": a guide names its neons
-    app.openTab("Bể của tôi")
+    app.leaveSearchHome(to: "Bể của tôi")
     app.buttons["tank"].firstMatch.tap()
     let guide = app.buttons.matching(identifier: "tank-guide").firstMatch
     repeatUntil(guide.exists && guide.isHittable, times: 6) { app.swipeUp() }
@@ -323,7 +323,7 @@ final class NativePageFlowTests: XCTestCase {
   /// From the tanks tab, the group's shelf opens on the tanks tab too, as a page does.
   func testAGroupFromTheTanksTabOpensOnTheTanksTab() {
     let app = launch("-seed-tanks", "life") // "Bể cá neon": a guide names its neons
-    app.openTab("Bể của tôi")
+    app.leaveSearchHome(to: "Bể của tôi")
     app.buttons["tank"].firstMatch.tap()
     let guide = app.buttons.matching(identifier: "tank-guide").firstMatch
     repeatUntil(guide.exists && guide.isHittable, times: 6) { app.swipeUp() }

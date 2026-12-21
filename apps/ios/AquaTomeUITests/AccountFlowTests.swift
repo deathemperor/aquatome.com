@@ -453,7 +453,7 @@ final class AccountFlowTests: XCTestCase {
     app.buttons["account-done"].tap()
     XCTAssertTrue(app.buttons["account-done"].waitForNonExistence(timeout: 5), "Xong didn't close the sheet")
 
-    tanksTab(app)
+    app.leaveSearchHome(to: "Bể của tôi", last: "Đèn")
     let hint = app.buttons["sign-in-hint"]
     XCTAssertTrue(hint.waitForExistence(timeout: 5), "no hint to sign in on a new phone")
     XCTAssertEqual(oneLine(hint.label), "Đã lưu bể trên aquatome.com hoặc máy khác? Đăng nhập để lấy về")

@@ -120,7 +120,7 @@ final class ScrollEndFlowTests: XCTestCase {
 
   func testTheLightsTitleReadsCleanlyAtTheLargestText() {
     let app = launch(["-on-search", "-full-pages"] + Self.largest)
-    app.openTab("Đèn")
+    app.leaveSearchHome(to: "Đèn")
     downAWay(app)
     app.titleReadsCleanly("Đèn, the largest text")
   }

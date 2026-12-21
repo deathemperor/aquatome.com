@@ -662,21 +662,20 @@ final class HandbookFlowTests: XCTestCase {
     XCTAssertTrue(app.webViews.staticTexts["/vi/ca/ca-dia/"].waitForExistence(timeout: 15), "not the stand-in page")
   }
 
-  /// The tab bar stays whole and where it is while a screen scrolls, down and back, on Tìm's home and on a page, as the
-  /// App Store's does (the owner, 7 Nov).
+  /// The tab bar keeps its tabs and its place while a screen scrolls, down and back, on Tìm's home and on a page, as the
+  /// App Store's does (the owner, 7 Nov): whole on both on iOS 27; on iOS 26 its one button on Tìm's home, whole on a page.
   func testTheTabBarStaysWholeWhileAScreenScrolls() {
     let app = launch()
-    let tabs = app.tabBars.buttons
-    XCTAssertTrue(tabs["Tìm kiếm"].waitForExistence(timeout: 5))
-    let all = tabs.count, frame = app.tabBars.firstMatch.frame
-    XCTAssertEqual(all, 5)
+    let tabs = app.tabBars.buttons, all = ["Hôm nay", "Khám phá", "Bể của tôi", "Đèn", "Tìm kiếm"]
+    app.searchHomeBar()
+    var names = searchFoldsTheBar ? ["Hôm nay"] : all, frame = app.tabBars.firstMatch.frame
     func staysWhole(_ swipe: () -> Void, _ doing: String) {
       swipe()
       // Long enough for a bar that was going to shrink to have shrunk.
       _ = XCTWaiter.wait(for: [XCTestExpectation(description: "still")], timeout: 1)
-      XCTAssertEqual(tabs.count, all, "the tab bar shrank \(doing)")
+      XCTAssertEqual(tabs.count, names.count, "the tab bar's tabs changed \(doing)")
       XCTAssertEqual(app.tabBars.firstMatch.frame, frame, "the tab bar moved \(doing)")
-      for name in ["Hôm nay", "Khám phá", "Bể của tôi", "Đèn", "Tìm kiếm"] { XCTAssertTrue(tabs[name].isHittable, "\(name) isn't there \(doing)") }
+      for name in names { XCTAssertTrue(tabs[name].isHittable, "\(name) isn't there \(doing)") }
     }
     staysWhole({ app.swipeUp() }, "scrolling down Tìm's home")
     staysWhole({ app.swipeUp() }, "scrolling further down Tìm's home")
@@ -689,6 +688,9 @@ final class HandbookFlowTests: XCTestCase {
     XCTAssertTrue(row.waitForExistence(timeout: 5), "no Cá neon")
     row.tap()
     XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 5), "the page didn't open")
+    app.barHas(5, "with a page open")
+    // Where it folds, the whole bar is another one: its own place, kept while the page scrolls.
+    if searchFoldsTheBar { (names, frame) = (all, app.tabBars.firstMatch.frame) }
     staysWhole({ app.swipeUp() }, "scrolling down a page")
     staysWhole({ app.swipeUp() }, "scrolling further down a page")
     staysWhole({ app.swipeDown() }, "scrolling back up a page")

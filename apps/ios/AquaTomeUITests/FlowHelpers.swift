@@ -4,6 +4,21 @@ import XCTest
 /// (`-on-search`, `-full-pages`).
 enum Start { case today, search }
 
+/// iOS 26 folds the tab bar into one button while the search tab's home is in front (at rest, scrolled, on a search's
+/// results; with a page open on the tab it is whole). The button is the tab the search tab was reached from, or the first
+/// tab after a launch there or a language picked there. iOS 27 keeps all five. Read on 26.5 and 27.2, 22 Dec: any other
+/// iOS fails here until its bar is read too.
+var searchFoldsTheBar: Bool {
+  let ios = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+  switch ios {
+  case 26: return true
+  case 27: return false
+  default:
+    XCTFail("the tab bar on the search tab's home hasn't been read on iOS \(ios)")
+    return false
+  }
+}
+
 extension XCUIApplication {
   /// Launches the app for a flow on `start`, with UIKit's animations off (`-no-animations`, AquaTomeApp): XCUITest waits for each one to end after every tap and swipe. Last, so it never
   /// comes between another argument and its value. Not for PerformanceTests, which measure the app as a reader sees it.
@@ -38,6 +53,34 @@ extension XCUIApplication {
     XCTAssertTrue(save.waitForExistence(timeout: 3), "no \(words) in the ⋯", file: file, line: line)
     if tap { save.tap() } else { coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap() }
     XCTAssertTrue(save.waitForNonExistence(timeout: 3), "the ⋯ stayed open", file: file, line: line)
+  }
+
+  /// The tab bar comes to have exactly `n` buttons.
+  func barHas(_ n: Int, _ when: String, file: StaticString = #filePath, line: UInt = #line) {
+    let exactly = XCTNSPredicateExpectation(predicate: NSPredicate(format: "count == \(n)"), object: tabBars.buttons)
+    XCTAssertEqual(XCTWaiter.wait(for: [exactly], timeout: 5), .completed, "\(tabBars.buttons.count) buttons in the tab bar, not \(n), \(when)",
+                   file: file, line: line)
+  }
+
+  /// The tab bar with the search tab's home in front, as this iOS draws it: `last` alone (the tab it was reached from) where
+  /// it folds, else all five with the search tab chosen. The other iOS's shape fails.
+  func searchHomeBar(last: String = "Hôm nay", file: StaticString = #filePath, line: UInt = #line) {
+    barHas(searchFoldsTheBar ? 1 : 5, "on the search tab's home", file: file, line: line)
+    XCTAssertTrue(tabBars.buttons[last].exists, "no \(last) in the tab bar on the search tab's home", file: file, line: line)
+    if !searchFoldsTheBar { XCTAssertTrue(tabBars.buttons["Tìm kiếm"].isSelected, "the search tab isn't in front", file: file, line: line) }
+  }
+
+  /// From the search tab's home, no sheet over it, to another tab: the bar's shape there first, unfolded by its one button
+  /// where it folds. To that button's own tab, `openTab`'s tap is the one tap: a second would take the tab to its top.
+  /// `name` is in the bar by then, so `openTab`'s own wait gives a late tab no longer.
+  func leaveSearchHome(to name: String, last: String = "Hôm nay", file: StaticString = #filePath, line: UInt = #line) {
+    searchHomeBar(last: last, file: file, line: line)
+    if searchFoldsTheBar, name != last {
+      tabBars.buttons[last].tap()
+      barHas(5, "once \(last) is tapped", file: file, line: line)
+    }
+    XCTAssertTrue(tabBars.buttons[name].exists, "no tab \(name)", file: file, line: line)
+    openTab(name, file: file, line: line)
   }
 
   /// Tìm's home has the handbook: its first shelf's chips, on the first screen under the tools.

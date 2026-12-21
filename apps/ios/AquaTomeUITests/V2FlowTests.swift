@@ -63,7 +63,7 @@ final class V2FlowTests: XCTestCase {
     app.navigationBars.buttons.element(boundBy: 0).tap()
 
     // Confirm tank and smart plug.
-    app.openTab("Bể của tôi")
+    app.leaveSearchHome(to: "Bể của tôi")
     let firstTank = app.buttons.matching(identifier: "tank").matching(NSPredicate(format: "label BEGINSWITH %@", "Bể 60")).firstMatch
     XCTAssertTrue(firstTank.waitForExistence(timeout: 5), "the first launch didn't load the tank")
     firstTank.tap()
@@ -1905,7 +1905,7 @@ final class V2FlowTests: XCTestCase {
     app.inked(app.searchFields.firstMatch, "Tìm's field at rest")
     app.inked(account(), "Tìm's account button")
     for tab in ["Hôm nay", "Khám phá", "Bể của tôi", "Đèn"] {
-      app.openTab(tab)
+      if tab == "Hôm nay" { app.leaveSearchHome(to: tab) } else { app.openTab(tab) }
       // Hôm nay's and Khám phá's in the page; the others iOS's, in the bar.
       let title = tab == "Hôm nay" || tab == "Khám phá" ? app.scrollViews.staticTexts[tab].firstMatch : app.navigationBars.staticTexts[tab].firstMatch
       XCTAssertTrue(title.waitForExistence(timeout: 5), "no title on \(tab)")

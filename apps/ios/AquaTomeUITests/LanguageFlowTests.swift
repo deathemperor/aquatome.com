@@ -78,6 +78,10 @@ final class LanguageFlowTests: XCTestCase {
 
     pick(app, "Tiếng Việt", Self.vi, tab: "Tìm kiếm")
     XCTAssertTrue(openEveryFish(app, Self.vi.fish).exists, "Tìm's fish aren't in Vietnamese again")
+    // With a page open on the search tab the bar is whole on every iOS: each tab's name, the search tab's own among them.
+    app.barHas(5, "with a page open on the search tab")
+    for t in Self.vi.tabs + ["Tìm kiếm"] { XCTAssertTrue(app.tabBars.buttons[t].exists, "no \(t) in the tab bar") }
+    XCTAssertTrue(app.tabBars.buttons["Tìm kiếm"].isSelected, "the search tab isn't in front")
   }
 
   /// "Theo máy" on a phone in Thai: Tiếng Việt picked, then Theo máy (in the menu's Vietnamese) gives the phone's Thai
@@ -298,7 +302,8 @@ final class LanguageFlowTests: XCTestCase {
   }
 
   /// A language picked in the sheet, opened from the tab in front: the sheet stays open in its words, and once closed the
-  /// tab bar is in them with the same tab in front (`tab`, else the one in `words` at the same place as before).
+  /// tab bar is in them with the same tab in front (`tab`, else the one in `words` at the same place as before). On the
+  /// search tab's home the bar is also in this iOS's shape: folded, its one button is the first tab, in the new words.
   private func pick(_ app: XCUIApplication, _ name: String, _ words: Words, tab: String? = nil,
                     file: StaticString = #filePath, line: UInt = #line) {
     let before = app.tabBars.buttons.allElementsBoundByIndex.firstIndex { $0.isSelected }
@@ -312,6 +317,10 @@ final class LanguageFlowTests: XCTestCase {
     }
     app.buttons["account-done"].tap()
     XCTAssertTrue(app.buttons["account-done"].waitForNonExistence(timeout: 5), "the sheet didn't close", file: file, line: line)
+    if tab == "Tìm kiếm" {
+      app.searchHomeBar(last: words.tabs[0], file: file, line: line)
+      if searchFoldsTheBar { return }
+    }
     for t in words.tabs {
       XCTAssertTrue(app.tabBars.buttons[t].waitForExistence(timeout: 5), "no \(t) in the tab bar", file: file, line: line)
     }

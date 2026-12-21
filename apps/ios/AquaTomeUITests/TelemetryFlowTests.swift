@@ -95,7 +95,7 @@ final class TelemetryFlowTests: XCTestCase {
   func testWithNoTanksAndSignedOutTheSwitchIsInTheSheetAndOffEmptiesTheQueue() {
     // The Worker down: the tabs opened wait in the queue's file.
     let app = launch("-on-search", "-full-pages", "-site-telemetry", "-telemetry-down")
-    app.openTab("Bể của tôi")
+    app.leaveSearchHome(to: "Bể của tôi")
     XCTAssertTrue(app.buttons["add-first"].waitForExistence(timeout: 5), "not the empty tanks tab")
     leaveAndComeBack(app)
     expectQueue(app, "kept")

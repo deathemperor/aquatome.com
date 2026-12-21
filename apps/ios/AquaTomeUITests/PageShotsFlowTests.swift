@@ -1020,7 +1020,7 @@ final class PageShotsFlowTests: XCTestCase {
   /// "Đèn" Smart Life turns off every night: the outlet picked and its warning shown. One screen.
   private func shootLightCard(_ name: String) {
     let app = launch(dark: false, size: nil, ["-seed-tanks", "plug", "-seed-tuya-keys", "-stand-in-timer", "enabled", "-fake-clock-unset"])
-    app.openTab("Đèn")
+    app.leaveSearchHome(to: "Đèn")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
     XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")

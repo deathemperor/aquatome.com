@@ -171,7 +171,7 @@ final class TankLifeFlowTests: XCTestCase {
   /// The same new tank, the fish's page from Tìm while Bể của tôi has a tank open: that stack replaced while it isn't shown.
   func testANewTankMadeFromAPageWhileAnotherTankIsOpenIsSeenOnTheTankItOpens() {
     let app = launchAnimated("-seed-tanks", "life", "-on-search", "-full-pages")
-    app.openTab("Bể của tôi")
+    app.leaveSearchHome(to: "Bể của tôi")
     app.buttons["tank"].firstMatch.tap()
     XCTAssertTrue(app.navigationBars["Bể cá neon"].waitForExistence(timeout: 5), "the tank didn't open")
     app.openTab("Tìm kiếm")
@@ -197,7 +197,7 @@ final class TankLifeFlowTests: XCTestCase {
 
   func testAddsAFishFromTheTankChangesItsNumberAndTakesItOffKeptAfterARelaunch() {
     var app = launch("-seed-tanks", "life", "-on-search", "-full-pages")
-    app.openTab("Bể của tôi")
+    app.leaveSearchHome(to: "Bể của tôi")
     app.buttons["tank"].firstMatch.tap()
     app.buttons["add-life"].tap()
     let field = app.searchFields.firstMatch
@@ -234,7 +234,7 @@ final class TankLifeFlowTests: XCTestCase {
 
     app.terminate()
     app = launch(reset: false, "-on-search", "-full-pages")
-    app.openTab("Bể của tôi")
+    app.leaveSearchHome(to: "Bể của tôi")
     app.buttons["tank"].firstMatch.tap()
     XCTAssertTrue(life(app, "Cá ngựa vằn").waitForExistence(timeout: 5), "the fish wasn't kept")
     XCTAssertTrue(life(app, "Cá ngựa vằn").label.contains("× 10"))
