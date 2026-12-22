@@ -9,11 +9,18 @@ Usage:
                                                 a change read against main on one Mac: whether the fling's peak memory
                                                 shows a rise (apps/ios/README.md, "Reading a change on one Mac")
 
-A RESULT may also be xcresulttool's metrics saved as JSON (a run's artifact, or a test's).
+A RESULT may also be xcresulttool's output saved as JSON (a run's artifact, or a test's): its metrics alone, or
+{"metrics": ..., "tests": ...} with the tests' tree beside them.
 
 Medians, not averages: a CI runner that stalls for one of the five runs shouldn't fail the check. A budgeted metric
 the result doesn't have, or reads as 0, fails too (the test didn't run, Xcode renamed the metric, or the machine has
 no such counter): a budget never checks nothing.
+
+A method tried more than once (xcodebuild's -retry-tests-on-failure) can leave a set of measurements for each attempt,
+in the metrics in the order the attempts ran and with nothing else to tell them apart. Every set is read, none silently
+dropped: with more than one, the check says so and budgets the worse median of each measure; a set reading 0 among them
+fails as one alone does. An attempt that failed before its measurements were kept leaves no set at all: the tests'
+tree names each attempt (First Run, Retry 1, with its result), and the check names the one that left none.
 """
 import json, os, subprocess, sys
 from statistics import median
@@ -37,42 +44,79 @@ def app_size_kb(app):
     return total / 1000
 
 
-def metrics(result):
+def results(result):
+    """The metrics, and the tests' tree where the result has it (None in a JSON of the metrics alone)."""
     if not result.endswith('.xcresult'):
-        return json.load(open(result))
-    return json.loads(subprocess.run(['xcrun', 'xcresulttool', 'get', 'test-results', 'metrics', '--path', result],
-                                     check=True, capture_output=True, text=True).stdout)
+        data = json.load(open(result))
+        return (data['metrics'], data.get('tests')) if isinstance(data, dict) else (data, None)
+    get = lambda what: json.loads(subprocess.run(['xcrun', 'xcresulttool', 'get', 'test-results', what, '--path', result],
+                                                 check=True, capture_output=True, text=True).stdout)
+    return get('metrics'), get('tests')
 
 
-def measured(xcresult):
+def attempts(tests):
+    """Each test's attempts by the tests' tree, in order: {test: [(name, result), ...]}, for a test tried more than once."""
     found = {}
-    for test in metrics(xcresult):
-        for run in test.get('testRuns', []):
-            for m in run.get('metrics', []):
-                found[(test['testIdentifier'], m['identifier'])] = m['measurements']
+    def walk(node):
+        tries = [(c.get('name', ''), c.get('result', '')) for c in node.get('children', []) if c.get('nodeType') == 'Repetition']
+        if node.get('nodeType') == 'Test Case' and tries:
+            found[node.get('nodeIdentifier', node.get('name', ''))] = tries
+        for c in node.get('children', []):
+            walk(c)
+    for node in (tests or {}).get('testNodes', []):
+        walk(node)
     return found
 
 
-def check(values, app):
-    rows, failed = [], False
+def measured(result):
+    """Every set of each method's measurements, in the order they ran: ({(test, metric): [set, ...]}, its attempts)."""
+    metrics, tests = results(result)
+    found = {}
+    for test in metrics:
+        for run in test.get('testRuns', []):
+            for m in run.get('metrics', []):
+                found.setdefault((test['testIdentifier'], m['identifier']), []).append(m['measurements'])
+    return found, attempts(tests)
+
+
+def number(v):
+    return f'{v:.3f}'.rstrip('0').rstrip('.')
+
+
+def check(found, app):
+    values, tried = found
+    rows, notes, failed = [], [], False
     for key, b in budgets().items():
         if b['test'] == 'bundle':
             value = app_size_kb(app)
-        elif key in values and median(values[key]) > 0:
-            value = median(values[key])
         else:
-            # Missing, or 0: a counter the machine doesn't have (CPU instructions read 0 on the hosted runners' VMs).
-            rows.append((b['name'], 'not measured', b['max'], b['unit'], '✘'))
-            failed = True
-            continue
+            medians = [median(s) if s else 0 for s in values.get(key, [])]
+            if not medians or min(medians) <= 0:
+                # Missing, or 0 in a set: a counter the machine doesn't have (CPU instructions read 0 on the hosted runners'
+                # VMs), and it would read 0 in every attempt.
+                rows.append((b['name'], 'not measured', b['max'], b['unit'], '✘'))
+                failed = True
+                continue
+            value = max(medians)
+            if len(medians) > 1:
+                notes.append(f"{b['name']}: {len(medians)} sets, one an attempt, in the order they ran, medians "
+                             f"{', '.join(number(m) for m in medians)} {b['unit']}: the worse budgeted")
         over = value > b['max']
         failed |= over
-        rows.append((b['name'], f'{value:.3f}'.rstrip('0').rstrip('.'), b['max'], b['unit'], '✘' if over else '✔'))
+        rows.append((b['name'], number(value), b['max'], b['unit'], '✘' if over else '✔'))
+    for test in sorted({b['test'] for b in budgets().values() if b['test'] != 'bundle'}):
+        tries = tried.get(test, [])
+        sets = max((len(v) for (t, _), v in values.items() if t == test), default=0)
+        if len(tries) > sets:
+            left = [f'{n} ({r})' for n, r in tries if r != 'Passed'][:len(tries) - sets]
+            notes.append(f"{test}: {len(tries)} attempts ({', '.join(f'{n} {r}' for n, r in tries)}), {sets} set(s) of "
+                         f"measurements: {', '.join(left)} failed before its measurements were kept")
     table = ['| | measured | budget | |', '|---|---|---|---|'] + [f'| {n} | {v}{" " + u if v != "not measured" else ""} | {m} {u} | {ok} |' for n, v, m, u, ok in rows]
-    print('\n'.join(table))
+    out = '\n'.join(table + ([''] + [f'- {n}' for n in notes] if notes else []))
+    print(out)
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
-            f.write('### App performance budgets\n\n' + '\n'.join(table) + '\n')
+            f.write('### App performance budgets\n\n' + out + '\n')
     if failed:
         sys.exit('over budget, or a budgeted measurement is missing: fix the app, not the budget (governance, Mobile apps rule 5)')
 
@@ -108,11 +152,13 @@ def paired(results):
         sys.exit(2)
     runs = []
     for i, r in enumerate(results):
-        values = measured(r).get(PEAK)
-        if not values:
+        sets = measured(r)[0].get(PEAK)
+        if not sets:
             print(f'{r}: no peak memory of {PEAK[0]} in it', file=sys.stderr)
             sys.exit(2)
-        runs.append(('main' if i % 2 == 0 else 'change', r, sorted(values)))
+        if len(sets) > 1:
+            print(f'{os.path.basename(r)}: {len(sets)} sets of the peak in it (one an attempt): the worse read')
+        runs.append(('main' if i % 2 == 0 else 'change', r, sorted(max(sets, key=median))))
     kb = lambda v: f'{v:,.0f}'
     for n, (which, r, v) in enumerate(runs, 1):
         print(f'{n}. {which:6} {kb(median(v))} kB ({kb(v[0])}-{kb(v[-1])}), {os.path.basename(r)}')
