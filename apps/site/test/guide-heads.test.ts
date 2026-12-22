@@ -235,7 +235,8 @@ test("the two bettas spawning stand under their guide's part, and in no album an
 
 // The chief of staff, 22 Dec 2026: a fish page's photo in which six reads found a fish a person could take for dead comes
 // off, with its copies, from every page, album and guide in every language. Each is on the engine's refused list, so no run
-// brings it back. The twenty pages it leaves with no photo of their own are on the list of pages first in line for one.
+// brings it back. The twenty pages it leaves with no photo of their own are on the list of pages first in line for one,
+// while they still have none.
 const DEAD_LOOK_OFF = [
   'aquariumbreeder/1d134577f10962da', 'bwaquatics/f2046f256901a819', 'commons/03045451ec655491',
   'commons/210aaefda8ced161', 'commons/3368eeafb203fe1b', 'commons/3b460d9b2b61368f', 'commons/555eb50401616e48',
@@ -269,8 +270,11 @@ test('the photos that read as a dead fish are refused, and on no page, album or 
     expect(shown.filter(u => DEAD_LOOK_OFF.includes(u)), lang).toEqual([])
     expect(c.guides.flatMap(g => guideImages(c, g)).map(p => p.url).filter(u => DEAD_LOOK_OFF.includes(u)), lang).toEqual([])
   }
+  // A page leaves that list only when it is gone, folded into another or renamed (listEmptied, emptied-pages.ts), and one that
+  // has a photo of its own again needn't stay on it.
   const emptied = JSON.parse(readFileSync(new URL('../../../engine-state/_priority-emptied.json', import.meta.url), 'utf8')) as Record<string, string>
-  expect(DEAD_LOOK_EMPTIED.filter(p => !emptied[p])).toEqual([])
+  const page = new Map(all.vi.species.map(s => [`species/${s.id}`, s] as const))
+  expect(DEAD_LOOK_EMPTIED.filter(p => !emptied[p] && page.has(p) && !page.get(p)!.photos.length)).toEqual([])
 }, slow(300_000))
 
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has
