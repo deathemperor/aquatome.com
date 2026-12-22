@@ -4340,3 +4340,15 @@ test('fifteen more Vietnamese guides say to unplug a filter, a pump or a lamp be
   expect(Object.keys(fixture)).toHaveLength(15)
   expect(Object.values(fixture).flat()).toHaveLength(43)
 })
+
+// The same day, the lines the chief of staff's rulings of the day settle or add: a warning not to soak a whole filter where a guide
+// gives the bucket way; an unplug line where a hand works on a running filter or pump the page left unnamed, and the plug-back after
+// it where the page keeps that filter running in a bucket; the heater's line in one case where a page warms the water and names no
+// heater; and a skimmer, a sump's pump or an open filter box joined to the line at the step that lowers the water
+// (test/fixtures/sweep-rulings-{vi,id,ms,th}-1222.json).
+test.each([['vi', 14, 19], ['id', 1, 1], ['ms', 1, 1], ['th', 1, 1]] as const)('the day\'s ruled lines hold in %s: the warning, the hand lines and the water lines stand where the rulings put them', (lang, texts, places) => {
+  handFixesHold(`sweep-rulings-${lang}-1222.json`, '', lang)
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL(`./fixtures/sweep-rulings-${lang}-1222.json`, import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.keys(fixture)).toHaveLength(texts)
+  expect(Object.values(fixture).flat()).toHaveLength(places)
+})
