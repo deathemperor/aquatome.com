@@ -216,6 +216,23 @@ test('the pictures that stay under their parts, where a reader can take a fish f
   for (const lang of LANGS) for (const g of all[lang].guides) expect(guideImages(all[lang], g).map(p => p.url).filter(u => STAY_OFF_CARDS.includes(u)), `${lang} ${g.id}`).toEqual([])
 }, slow(300_000))
 
+// The chief of staff, 22 Dec 2026: the two bettas spawning stay under their guide's part, whose caption says what they do,
+// and nowhere else. Not in the betta page's album, whose words name one male. Not in the page's text either, where nothing
+// ties the photo to the part on breeding. Both copies are on the engine's refused list, which the album's and the page's
+// photo steps honour.
+test("the two bettas spawning stand under their guide's part, and in no album and on no fish page", () => {
+  const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
+  const off = ['commons/68c0938df0b97751.webp', 'seriouslyfish/dbda9af50c31faee.webp'].map(x => `https://media.aquatome.com/${x}`)
+  expect(off.filter(u => !refused[u])).toEqual([])
+  for (const lang of LANGS) {
+    const c = all[lang]
+    const shown = [...c.species, ...c.plants, ...c.breeds].flatMap(x => [...x.photos, ...(c.galleries[x.id] ?? [])]).map(p => p.url)
+    expect(shown.filter(u => off.includes(u)), lang).toEqual([])
+  }
+  const guide = all.vi.guides.find(g => g.id === 'youtube-KYQc-uWNhEA')!
+  expect(guide.video!.figures!.map(f => f.photo?.url)).toContain('https://media.aquatome.com/video/KYQc-uWNhEA/p7-NwYXduaW5nLmpwZw.webp')
+}, slow(300_000))
+
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has
 // none still shows one; none only where no part has a picture.
 test("a series' card is its first part that has a picture", () => {
