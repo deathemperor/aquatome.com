@@ -4352,3 +4352,14 @@ test.each([['vi', 14, 19], ['id', 1, 1], ['ms', 1, 1], ['th', 1, 1]] as const)('
   expect(Object.keys(fixture)).toHaveLength(texts)
   expect(Object.values(fixture).flat()).toHaveLength(places)
 })
+
+// The same day, step 4: the doubts the whole-page readers left, each settled by a second fresh reader and, where the two split, a
+// third. A filter taken out later, a filter cleaned as the keeper's part in an answer, a drum filter's floss changed by its own pump,
+// a lamp chain's limit read from the lamp, and replacing a pump in the Thai pump-trouble guide now carry their lines
+// (test/fixtures/sweep-doubts-{vi,th}-1222.json).
+test.each([['vi', 4, 8], ['th', 1, 2]] as const)('step 4\'s settled doubts hold in %s: each line stands where its readers put it', (lang, texts, places) => {
+  handFixesHold(`sweep-doubts-${lang}-1222.json`, '', lang)
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL(`./fixtures/sweep-doubts-${lang}-1222.json`, import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.keys(fixture)).toHaveLength(texts)
+  expect(Object.values(fixture).flat()).toHaveLength(places)
+})
