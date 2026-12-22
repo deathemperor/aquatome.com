@@ -4329,3 +4329,14 @@ test('thirteen Vietnamese guides say to unplug a filter or a pump before a hand 
   expect(Object.keys(fixture)).toHaveLength(13)
   expect(Object.values(fixture).flat()).toHaveLength(21)
 })
+
+// 22 Dec 2026, the sweep's fourth draft: fifteen more Vietnamese pages the whole-page readers found with a hand at work on a running
+// filter, pump or lamp and no line (a canister lifted out, a home-made filter's lid opened, a sponge squeezed while the tank fills).
+// Each says to unplug it now, in the readers' words, and the pages' own lines that stood away from their act move to it
+// (test/fixtures/sweep-hand-2-vi-1222.json).
+test('fifteen more Vietnamese guides say to unplug a filter, a pump or a lamp before a hand opens it, washes it or takes it out', () => {
+  handFixesHold('sweep-hand-2-vi-1222.json', '', 'vi')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/sweep-hand-2-vi-1222.json', import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.keys(fixture)).toHaveLength(15)
+  expect(Object.values(fixture).flat()).toHaveLength(43)
+})
