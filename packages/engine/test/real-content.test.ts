@@ -3329,6 +3329,45 @@ test.each([
   expect(off.filter(o => o.guides?.includes(file)).length).toBeGreaterThanOrEqual(3)
 })
 
+// 22 Dec 2026 (the chief of staff): the rule never writes "ngâm hay nhúng cả cái lọc … hoặc cả cái bơm vào nước khi hãng không ghi
+// là ngâm được". A rescape guide had the reader stand its filter, a canister, in a bin of water and plug it in. Two guides had the
+// whole filter soaked in a bucket. Three more told it so that a reader could take it the same way. A sentence that warns against
+// it, a notice to a reader who already did it, and a maker's say-so are not the act.
+const SOAKED: Record<string, RegExp> = {
+  vi: /(?:ngâm|nhúng)(?: hay nhúng)?(?: cả| nguyên)? (?:cái |bộ )?lọc(?! (?:mút|thô|cơ))|(?<![Kk]hay )[Ll]ọc (?:nên |được )?(?:đặt|thả|cho|ngâm) (?:vào|trong) (?:một )?(?:thùng|xô)|cho lọc vào (?:một )?(?:xô|thùng)|[Ll]ọc[^.<]{0,30}chạy[^.<]{0,20}trong (?:một )?(?:thùng nước|xô)|chỗ ngâm lọc|tháo lọc ra(?:,| và) ngâm/u,
+  id: /(?:rendam|celup)\w*[^.<]{0,20}\bfilter\b(?! (?:media|busa|spons))|keluarkan filter dan rendam|filter[^.<]{0,30}(?:jalan|menyala)[^.<]{0,20}di (?:dalam )?ember/u,
+  ms: /(?:rendam|celup)\w*[^.<]{0,20}\bpenapis\b(?! media)|keluarkan penapis dan rendam/u,
+  th: /(?:แช่|จุ่ม)(?:ทั้ง)?(?:ตัว)?(?:เครื่อง)?กรอง(?!ฟองน้ำ)/u,
+}
+const NOT_SOAKING = /[Đđ]ừng|không ghi|[Jj]angan|ห้าม|อย่า|Bạn đã ngâm|Pernah merendam|boleh direndam/u
+test('no page in any language has a reader stand, soak or run a whole filter in water', async () => {
+  const root = fileURLToPath(new URL('../../../content/', import.meta.url))
+  const said: string[] = []
+  for (const kind of await readdir(root, { withFileTypes: true })) {
+    if (!kind.isDirectory()) continue
+    for (const item of await readdir(join(root, kind.name))) for (const [lang, soaked] of Object.entries(SOAKED)) {
+      const raw = await readFile(join(root, kind.name, item, `${lang}.json`), 'utf8').catch(() => '')
+      if (!raw) continue
+      const t = JSON.parse(raw) as Translation
+      const texts: unknown[] = [t.name, t.cover, t.body, ...t.summary ?? [], ...(t.faq ?? []).flatMap(f => [f.q, f.a])]
+      for (const text of texts.filter((x): x is string => typeof x === 'string'))
+        for (const s of text.split(/(?<=[.!?])\s+|<\/li>|<\/p>|<\/td>|\n/u)) {
+          const x = s.replace(/<[^>]+>/gu, '')
+          if (soaked.test(x) && !NOT_SOAKING.test(x)) said.push(`${kind.name}/${item} ${lang}: ${x}`)
+        }
+    }
+  }
+  expect(said).toEqual([])
+})
+// Those six guides in the ruled words (test/fixtures/soak-{vi,id}-1222.json). The rescape guide's own filter is a canister, by the
+// gear stored from its video, so only its two pipes go in the bucket. The snail guide's sources aren't stored, and the substrate
+// guide's says "move your filter to the buckets", so the soak is out with nothing in its place. Where a text told the reader to do
+// it, a notice tells one who already did to unplug first, and not to plug a soaked filter in again unless its maker allows it.
+test('six guides keep a whole filter out of the water, and tell a reader who soaked one what to do', () => {
+  handFixesHold('soak-vi-1222.json', '', 'vi')
+  handFixesHold('soak-id-1222.json', '', 'id')
+})
+
 // 19 Dec 2026 (the chief of staff): the held guides are read too, before a cycle can open one. Seven had the reader wire a lamp: three swapped
 // a floodlight's mains cord for a black one, three lengthened a cord or joined it in a box, one fitted a lamp's cord and plug. Out, with an
 // electrician in its place; the three whose swap was for looks are silent without it, so theirs is the line for a silent text.
