@@ -278,6 +278,45 @@ test('the photos that read as a dead fish are refused, and on no page, album or 
   expect(DEAD_LOOK_EMPTIED.filter(p => !emptied[p] && here.has(p) && !own.has(p))).toEqual([])
 }, slow(300_000))
 
+// The chief of staff, 22 Dec 2026, on the albums the readers went through next: an album photo in which six reads, or the first
+// four, found a fish a person could take for dead comes off, with its copies, from every page, album and guide in every
+// language, and is on the engine's refused list. Every page it came from had no photo of its own, so each stays on the list
+// of pages first in line for one.
+const DEAD_LOOK_ALBUMS_OFF = [
+  'commons/0653fe0db7d4a48b', 'inaturalist/105601892', 'inaturalist/107112552', 'inaturalist/1128638',
+  'inaturalist/116944946', 'inaturalist/116944956', 'inaturalist/124917137', 'inaturalist/127621638',
+  'inaturalist/128995928', 'inaturalist/136936192', 'inaturalist/139977932', 'inaturalist/139978049',
+  'inaturalist/169535417', 'inaturalist/169706918', 'inaturalist/169707014', 'inaturalist/172708595',
+  'inaturalist/172923155', 'inaturalist/173567463', 'inaturalist/173567494', 'inaturalist/190650607',
+  'inaturalist/20292398', 'inaturalist/203730701', 'inaturalist/204767082', 'inaturalist/20845329', 'inaturalist/20845529',
+  'inaturalist/21395055', 'inaturalist/216738808', 'inaturalist/217542478', 'inaturalist/241156186',
+  'inaturalist/246252790', 'inaturalist/246252803', 'inaturalist/249427343', 'inaturalist/26734676', 'inaturalist/28503056',
+  'inaturalist/299463887', 'inaturalist/398132140', 'inaturalist/404816340', 'inaturalist/40971455', 'inaturalist/43715116',
+  'inaturalist/43715196', 'inaturalist/4402832', 'inaturalist/46536194', 'inaturalist/56895571', 'inaturalist/612535926',
+  'inaturalist/652759072', 'inaturalist/663901019', 'inaturalist/71446796', 'inaturalist/73028266', 'inaturalist/744704932',
+  'inaturalist/82014700', 'inaturalist/89034267', 'inaturalist/89035211', 'inaturalist/90064018', 'inaturalist/90064030',
+  'inaturalist/98844090',
+].map(x => `https://media.aquatome.com/${x}.webp`)
+const DEAD_LOOK_ALBUM_PAGES: string[] = [
+  'atractosteus-tristoechus', 'belontia-hasselti', 'betta-pulchra', 'hemiodontichthys-acipenserinus', 'monopterus-albus',
+  'papyrocranus-afer', 'synbranchus-marmoratus',
+].map(id => `species/${id}`)
+test('the album photos that read as a dead fish are refused, and on no page, album or guide in any language', () => {
+  const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
+  expect(DEAD_LOOK_ALBUMS_OFF.filter(u => !refused[u])).toEqual([])
+  for (const lang of LANGS) {
+    const c = all[lang]
+    const shown = [...c.species, ...c.plants, ...c.breeds].flatMap(x => [...x.photos, ...(c.galleries[x.id] ?? [])]).map(p => p.url)
+    expect(shown.filter(u => DEAD_LOOK_ALBUMS_OFF.includes(u)), lang).toEqual([])
+    expect(c.guides.flatMap(g => guideImages(c, g)).map(p => p.url).filter(u => DEAD_LOOK_ALBUMS_OFF.includes(u)), lang).toEqual([])
+  }
+  // On that list, or has a photo of its own, or is no longer a page (listEmptied, emptied-pages.ts).
+  const emptied = JSON.parse(readFileSync(new URL('../../../engine-state/_priority-emptied.json', import.meta.url), 'utf8')) as Record<string, string>
+  const here = new Set(all.vi.species.map(s => `species/${s.id}`))
+  const own = new Set(all.vi.species.filter(s => s.photos.length).map(s => `species/${s.id}`))
+  expect(DEAD_LOOK_ALBUM_PAGES.filter(p => !emptied[p] && here.has(p) && !own.has(p))).toEqual([])
+}, slow(300_000))
+
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has
 // none still shows one; none only where no part has a picture.
 test("a series' card is its first part that has a picture", () => {
