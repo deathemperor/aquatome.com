@@ -83,7 +83,11 @@ final class OfflineFlowTests: XCTestCase {
     XCTAssertTrue(kept.label.contains("1 trang"), kept.label)
     kept.tap()
     app.buttons["unkeep-all"].tap()
+    // The list stays up with none kept (its title is its own), so its going shows the back was taken.
+    let list = app.navigationBars["Đã tải để đọc offline"]
+    XCTAssertTrue(list.waitForExistence(timeout: 5), "not on the kept list before its back")
     app.navigationBars.buttons.element(boundBy: 0).tap()
+    XCTAssertTrue(list.waitForNonExistence(timeout: 5), "the kept list's back didn't leave it")
     // The kept list is on Khám phá's stack: its back lands there, and Tìm's home is its tab's.
     XCTAssertTrue(app.descendants(matching: .any)["v2-browse"].waitForExistence(timeout: 5) && app.tabBars.buttons["Khám phá"].isSelected, "the kept list's back isn't on Khám phá")
     app.openTab("Tìm kiếm")
