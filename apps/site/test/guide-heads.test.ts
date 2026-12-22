@@ -273,8 +273,9 @@ test('the photos that read as a dead fish are refused, and on no page, album or 
   // A page leaves that list only when it is gone, folded into another or renamed (listEmptied, emptied-pages.ts), and one that
   // has a photo of its own again needn't stay on it.
   const emptied = JSON.parse(readFileSync(new URL('../../../engine-state/_priority-emptied.json', import.meta.url), 'utf8')) as Record<string, string>
-  const page = new Map(all.vi.species.map(s => [`species/${s.id}`, s] as const))
-  expect(DEAD_LOOK_EMPTIED.filter(p => !emptied[p] && page.has(p) && !page.get(p)!.photos.length)).toEqual([])
+  const here = new Set(all.vi.species.map(s => `species/${s.id}`))
+  const own = new Set(all.vi.species.filter(s => s.photos.length).map(s => `species/${s.id}`))
+  expect(DEAD_LOOK_EMPTIED.filter(p => !emptied[p] && here.has(p) && !own.has(p))).toEqual([])
 }, slow(300_000))
 
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has
