@@ -40,7 +40,7 @@ final class V2FlowTests: XCTestCase {
 
     // Save a plant page to read later (also adds it to recent reads), from its page's ⋯, and keep a guide shelf offline.
     app.openTab("Tìm kiếm")
-    XCTAssertTrue(app.handbookShown(timeout: 10), "no handbook on Tìm kiếm")
+    XCTAssertTrue(app.handbookShown(timeout: 10) && app.descendants(matching: .any).matching(identifier: "shelf").allElementsBoundByIndex.contains { $0.isHittable }, "no handbook on Tìm kiếm's home")
     let field = app.searchFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 5), "no search field on Tìm kiếm")
     field.tap()

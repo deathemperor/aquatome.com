@@ -51,12 +51,12 @@ final class ReadingFlowTests: XCTestCase {
     back(app)
     let saved = savedRow(app)
     XCTAssertTrue(saved.waitForExistence(timeout: 5), "not listed as saved")
-    XCTAssertTrue(saved.label.contains("1"), saved.label)
+    XCTAssertTrue(saved.label.hasPrefix("Đã lưu để đọc sau") && saved.label.contains("1"), saved.label)
   }
 
   func testListsThePagesReadLastNewestFirst() {
     let app = launch()
-    XCTAssertTrue(app.handbookShown(), "no handbook")
+    XCTAssertTrue(app.handbookShown() && app.descendants(matching: .any).matching(identifier: "shelf").allElementsBoundByIndex.contains { $0.isHittable }, "no handbook on Tìm's home")
     XCTAssertFalse(app.staticTexts["Đọc tiếp"].exists, "something read already")
     openGuide(app)
     back(app)
@@ -79,7 +79,7 @@ final class ReadingFlowTests: XCTestCase {
     openGuide(app)
     app.terminate()
     app = launch()
-    XCTAssertTrue(app.handbookShown(), "no handbook")
+    XCTAssertTrue(app.handbookShown() && app.descendants(matching: .any).matching(identifier: "shelf").allElementsBoundByIndex.contains { $0.isHittable }, "no handbook on Tìm's home")
     XCTAssertFalse(app.staticTexts["Đọc tiếp"].exists, "a page read before the reset")
   }
 

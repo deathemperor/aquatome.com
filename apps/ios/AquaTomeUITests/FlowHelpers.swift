@@ -45,12 +45,13 @@ extension XCUIApplication {
   }
 
   /// What the open page's ⋯ says of saving it ("Lưu để đọc sau", or "Bỏ lưu" once saved), tapped or only read, and the ⋯
-  /// closed: a page with a photo at its head has no bookmark in its bar.
+  /// closed: a page with a photo at its head has no bookmark in its bar. The item by its id, its words read at once.
   func moreSays(_ words: String, tap: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
-    let more = buttons["page-more"], save = buttons[words]
+    let more = buttons["page-more"], save = buttons["save-for-later"]
     XCTAssertTrue(more.waitForExistence(timeout: 5), "no ⋯ on the page", file: file, line: line)
     more.tap()
-    XCTAssertTrue(save.waitForExistence(timeout: 3), "no \(words) in the ⋯", file: file, line: line)
+    XCTAssertTrue(save.waitForExistence(timeout: 3), "no save in the ⋯", file: file, line: line)
+    XCTAssertEqual(save.label, words, "the ⋯'s save isn't \(words)", file: file, line: line)
     if tap { save.tap() } else { coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap() }
     XCTAssertTrue(save.waitForNonExistence(timeout: 3), "the ⋯ stayed open", file: file, line: line)
   }

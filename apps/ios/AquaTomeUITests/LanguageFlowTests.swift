@@ -68,9 +68,7 @@ final class LanguageFlowTests: XCTestCase {
     app.openTab("Bể của tôi")
 
     pick(app, "ภาษาไทย", Self.th)
-    // Named by iOS: the last.
-    guard let search = app.tabBars.buttons.allElementsBoundByIndex.last else { return XCTFail("no tab bar in Thai") }
-    search.tap()
+    app.openTab("ค้นหา")
     XCTAssertFalse(app.pageBack.exists, "the page opened before is still there")
     XCTAssertTrue(openEveryFish(app, Self.th.fish).exists, "Tìm's fish aren't in Thai")
     XCTAssertFalse(item(app, Self.vi.fish).exists, "a Vietnamese name on Tìm in Thai")
