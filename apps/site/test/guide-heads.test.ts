@@ -233,6 +233,51 @@ test("the two bettas spawning stand under their guide's part, and in no album an
   expect(guide.video!.figures!.map(f => f.photo?.url)).toContain('https://media.aquatome.com/video/KYQc-uWNhEA/p7-NwYXduaW5nLmpwZw.webp')
 }, slow(300_000))
 
+// The chief of staff, 22 Dec 2026: a fish page's photo in which six reads found a fish a person could take for dead comes
+// off, with its copies, from every page, album and guide in every language. Each is on the engine's refused list, so no run
+// brings it back. The twenty pages it leaves with no photo of their own are on the list of pages first in line for one,
+// while they still have none.
+const DEAD_LOOK_OFF = [
+  'aquariumbreeder/1d134577f10962da', 'bwaquatics/f2046f256901a819', 'commons/03045451ec655491',
+  'commons/210aaefda8ced161', 'commons/3368eeafb203fe1b', 'commons/3b460d9b2b61368f', 'commons/555eb50401616e48',
+  'commons/5cd6bc58073c7ecd', 'commons/600cf22ff8752850', 'commons/618961beb219e7b2', 'commons/833c7c2bc5352270',
+  'commons/87bc3d56b351b9ae', 'commons/9e2ea185bfd6713c', 'commons/b722c7253e7494cf', 'commons/e8d4fa52e1b9e183',
+  'commons/eec490fd7b73aaa5', 'glaser/06071983774d707c', 'glaser/a917bfa8da55eed6', 'inaturalist/100615791',
+  'inaturalist/107112568', 'inaturalist/160251048', 'inaturalist/172923166', 'inaturalist/224141889',
+  'inaturalist/248756053', 'inaturalist/320749645', 'inaturalist/340049379', 'inaturalist/404816204',
+  'inaturalist/463510303', 'inaturalist/5587164', 'inaturalist/592314823', 'inaturalist/616951330',
+  'inaturalist/655000511', 'inaturalist/664172351', 'inaturalist/666944236', 'panitvong/inat-179197659',
+  'panitvong/inat-192754945', 'scotcat/218a6bceed2babf7', 'scotcat/2347ca5a43988d44', 'scotcat/62433b36c0a6ef20',
+  'scotcat/706ec3a4e0f3d7c6', 'scotcat/750c4eeb107baab0', 'scotcat/88fe273aaf98dfd8', 'scotcat/92f8e4e814f1bc36',
+  'scotcat/a0a1480bbcde6e2b', 'scotcat/bce3fa723cbd9feb', 'scotcat/d1658f8d19419a70', 'scotcat/de00e4b2acdeebc2',
+  'scotcat/ed5bcf5e27e2584d', 'scotcat/f8ad06aeffc4772c', 'scotcat/ff894021bbb7695b', 'seriouslyfish/1e1b2d95d08113ae',
+  'seriouslyfish/4e97ed1c22764372', 'seriouslyfish/a9fd4fd96dc8cdde', 'seriouslyfish/ad3b91095030db02',
+  'seriouslyfish/e71903871220ddb3',
+].map(x => `https://media.aquatome.com/${x}.webp`)
+const DEAD_LOOK_EMPTIED = [
+  'astroblepus-itae', 'atractosteus-tristoechus', 'belontia-hasselti', 'betta-pulchra', 'enneacampus-ansorgii',
+  'farlowella-oxyrryncha', 'hemibagrus-planiceps', 'hemiodontichthys-acipenserinus', 'heterotis-niloticus',
+  'listrura-nematopteryx', 'macrobrachium-dayanum', 'monopterus-albus', 'oreoglanis-siamensis', 'pangio-doriae',
+  'papyrocranus-afer', 'protopterus-dolloi', 'pseudobunocephalus-timbira', 'rasbora-elegans', 'sciades-proops',
+  'synbranchus-marmoratus',
+].map(id => `species/${id}`)
+test('the photos that read as a dead fish are refused, and on no page, album or guide in any language', () => {
+  const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
+  expect(DEAD_LOOK_OFF.filter(u => !refused[u])).toEqual([])
+  for (const lang of LANGS) {
+    const c = all[lang]
+    const shown = [...c.species, ...c.plants, ...c.breeds].flatMap(x => [...x.photos, ...(c.galleries[x.id] ?? [])]).map(p => p.url)
+    expect(shown.filter(u => DEAD_LOOK_OFF.includes(u)), lang).toEqual([])
+    expect(c.guides.flatMap(g => guideImages(c, g)).map(p => p.url).filter(u => DEAD_LOOK_OFF.includes(u)), lang).toEqual([])
+  }
+  // A page leaves that list only when it is gone, folded into another or renamed (listEmptied, emptied-pages.ts), and one that
+  // has a photo of its own again needn't stay on it.
+  const emptied = JSON.parse(readFileSync(new URL('../../../engine-state/_priority-emptied.json', import.meta.url), 'utf8')) as Record<string, string>
+  const here = new Set(all.vi.species.map(s => `species/${s.id}`))
+  const own = new Set(all.vi.species.filter(s => s.photos.length).map(s => `species/${s.id}`))
+  expect(DEAD_LOOK_EMPTIED.filter(p => !emptied[p] && here.has(p) && !own.has(p))).toEqual([])
+}, slow(300_000))
+
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has
 // none still shows one; none only where no part has a picture.
 test("a series' card is its first part that has a picture", () => {
