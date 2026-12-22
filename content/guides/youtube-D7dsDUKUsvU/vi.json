@@ -14,7 +14,7 @@
   "faq": [
     {
       "q": "Dỡ bể set lại thì có phải chạy vi sinh lại từ đầu không?",
-      "a": "Không cần, miễn là lọc vẫn chạy trong lúc dỡ bể. Thả ống hút và ống xả của lọc vào một xô nước để lọc tiếp tục chạy. Vi sinh trong lọc còn sống, nên lắp lại vào bể mới là có thể thả cá gần như ngay."
+      "a": "Không cần, miễn là lọc vẫn chạy trong lúc dỡ bể. Rút phích lọc trước khi lấy ống hút và ống xả ra khỏi bể. Thả ống hút và ống xả của lọc vào một xô nước rồi cắm điện lại để lọc tiếp tục chạy. Vi sinh trong lọc còn sống, nên lắp lại vào bể mới là có thể thả cá gần như ngay."
     },
     {
       "q": "Bỏ phân nền vào túi lưới thì rễ cây có ăn xuống được không?",
@@ -37,5 +37,6 @@
       "youtube": 0.6
     }
   },
-  "bodyFixed": true
+  "bodyFixed": true,
+  "faqFixed": true
 }
