@@ -4374,3 +4374,14 @@ test('the morning\'s hand lines hold: the refit unplug after the plug-back, the 
   expect(Object.keys(fixture)).toHaveLength(3)
   expect(Object.values(fixture).flat()).toHaveLength(6)
 })
+
+// Wed 23 Dec, the hand draft's second part: 50JGkDV2v2A's planting step empties a tank whose filter runs on in a bucket. One line
+// for the heater, the floor cable and both canisters stands before the page's "Trước khi trồng," sentence, and the plug-back names
+// only the canister whose hoses are in the bucket; the summary and the answer unplug both canisters before the hoses come out
+// (test/fixtures/hand-unplug-2-vi-1223.json).
+test('the planting step\'s lines hold: every device the emptying endangers unplugged, and only the canister in the bucket plugged back', () => {
+  handFixesHold('hand-unplug-2-vi-1223.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/hand-unplug-2-vi-1223.json', import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.keys(fixture)).toHaveLength(1)
+  expect(Object.values(fixture).flat()).toHaveLength(3)
+})
