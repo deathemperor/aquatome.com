@@ -1145,6 +1145,21 @@ final class ChatFlowTests: XCTestCase {
     XCTAssertTrue(element(delApp, "chat-answer").waitForExistence(timeout: 15), "deleted tank chat not askable")
   }
 
+  /// The chat's card counts a tank's devices as its row does: every live device of any kind (a light and a CO2
+  /// controller here), not lights and plugs alone; the deleted plug counts on neither.
+  func testSavedTankChatCountsEveryDeviceAsItsRowDoes() {
+    let app = launch("-seed-tanks", "row-compatibility")
+    app.openTab("Bể của tôi")
+    let row = app.buttons.matching(identifier: "tank").matching(NSPredicate(format: "label CONTAINS %@", "Bể 60")).firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 5), "no tank row Bể 60")
+    XCTAssertTrue(row.label.contains("2 thiết bị"), row.label)
+    openTankRow(app, "Bể 60")
+    element(app, "chat-entry").tap()
+    let about = element(app, "chat-about")
+    XCTAssertTrue(about.waitForExistence(timeout: 5))
+    XCTAssertTrue(about.label.contains("2\u{00A0}thiết bị"), about.label)
+  }
+
   /// Dark mode troubleshooting turn + Dark AX5 entry & text-only tank header parity captures.
   func testSavedTankChatDarkTroubleshootingAndAX5() {
     let tankId = "00000000-0000-4000-8000-000000000301"
