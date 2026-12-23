@@ -1406,6 +1406,16 @@ const handFixesHold = (fixture: string, prefix = 'youtube-', lang = 'vi') => {
 }
 test('the hand fixes to the 17 held video guides hold: each cut line is gone, each rewrite or care fact put back is there', () => handFixesHold('held-video-fixes.json'))
 
+// Wed 23 Dec, H3: the betta care guide's credited study table changes all the water each day of a treatment (rule line 97:
+// 100% empties the tank), so the line before it names the heater and the filter (line 110), in each language's ruled words
+// (test/fixtures/hand-empty-h3-{vi,id,ms,th}-1223.json; the Thai page is held).
+test('the betta care guide\'s hand line before its 100% water changes names the heater and the filter, in four languages', () => {
+  handFixesHold('hand-empty-h3-vi-1223.json', '')
+  handFixesHold('hand-empty-h3-id-1223.json', '', 'id')
+  handFixesHold('hand-empty-h3-ms-1223.json', '', 'ms')
+  handFixesHold('hand-empty-h3-th-1223.json', '', 'th')
+})
+
 // 20 Dec 2026 (the Photo Sourcing lead's reader): a video guide called its jewel cichlids "cá hồng két châu Phi", a parrot cichlid's
 // word that no page of ours gives a Hemichromis. They take the species page's own other name, "cá hồng ngọc châu Phi"
 // (hemichromis-bimaculatus), in the summary, the body and a question (test/fixtures/jewel-name-1220.json).
