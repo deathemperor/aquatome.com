@@ -2,7 +2,7 @@ import XCTest
 
 /// Screenshots of the handbook's pages, from top to bottom, for a pull request's before and after (docs/governance.md):
 /// kept with the run (`shot-…`), and put in the `ios-page-shots` artifact by apps/ios/scripts/shots.py. A fish, a plant,
-/// a guide, a video series and a kind of kit, in light, the fish and the kit in dark too, the fish's top at a large text
+/// a guide, a glossary term (light and dark), a video series and a kind of kit, in light, the fish and the kit in dark too, the fish's top at a large text
 /// size, and a guide's video playing in its page (the stand-in player); the fish-ID screen with its guesses, light and
 /// dark; the chat, empty, waiting and answered with one of each kind of block, light, dark and at the largest text; photos
 /// as stand-ins (`-fixed-pictures`). Also the Tài khoản sheet with the ways to sign in, in light and in
@@ -27,6 +27,10 @@ final class PageShotsFlowTests: XCTestCase {
   func testAFishInLargeText() { shoot("fish-large", "ca neon", "Cá neon", large: true, screens: 3) }
   func testAPlant() { shoot("plant-light", "rotala", "Rotala đỏ") }
   func testAGuide() { shoot("guide-light", "nuoi ca neon", "Nuôi cá neon trong bể nhỏ") }
+  func testAGlossaryTerm() { shoot("glossary-light", "dem ph", "Đệm pH", more: ["-glossary-related"]) }
+  func testAGlossaryTermInTheDark() { shoot("glossary-dark", "dem ph", "Đệm pH", dark: true, more: ["-glossary-related"]) }
+  func testATodayCard() { shootTodayCard("today-card-light", today: "2026-12-14", dark: false) }
+  func testATodayCardInTheDark() { shootTodayCard("today-card-dark", today: "2026-12-15", dark: true) }
   func testAVideoSeries() { shoot("series-light", "reu hai tu a", "Rêu hại từ A đến Z") }
   func testASearch() { shootSearch("search-light", more: ["-familiar", "5"]) }
   func testASearchInTheDark() { shootSearch("search-dark", dark: true, more: ["-familiar", "5"]) }
@@ -60,7 +64,7 @@ final class PageShotsFlowTests: XCTestCase {
     XCTAssertLessThan(Date().timeIntervalSince(start), 8, "the Week Aqua screen was slow to open")
     scan.tap()
     let lights = app.buttons.matching(identifier: "wa-light")
-    XCTAssertTrue(lights.element(boundBy: 2).waitForExistence(timeout: 5), "the three 5746 lights weren't found")
+    XCTAssertTrue(lights.element(boundBy: 2).waitForExistence(timeout: 20), "the three 5746 lights weren't found")
     for i in 0..<3 { lights.element(boundBy: i).tap() }
     app.buttons["wa-connect"].tap()
     XCTAssertTrue(app.staticTexts["wa-title"].waitForExistence(timeout: 10), "the group didn't connect")
@@ -313,6 +317,18 @@ final class PageShotsFlowTests: XCTestCase {
     snap("tank-sand-without-dimensions")
     XCTAssertTrue(hasSandBand(sand.screenshot().image), "sand must show in the fallback tank drawing")
     XCTAssertFalse(hasSandBand(empty.screenshot().image), "the tank with no substrate has no band")
+  }
+
+  @MainActor func testTheTankRowShowsAnUnknownSubstrateInItsFacts() {
+    let app = launch(dark: false, ["-seed-tanks", "row-compatibility"], look: .v2)
+    app.openTab("Bể của tôi")
+    let row = app.buttons["tank"].firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    snap("tank-unknown-substrate")
+    XCTAssertTrue(row.label.contains("64,8 lít · akadama"), row.label)
+    // VoiceOver reads the label, then the value: the name is in them once.
+    let spoken = [row.label, row.value as? String ?? ""].joined(separator: " | ")
+    XCTAssertEqual(spoken.components(separatedBy: "akadama").count - 1, 1, spoken)
   }
 
   private func hasSandBand(_ image: UIImage) -> Bool {
@@ -726,6 +742,25 @@ final class PageShotsFlowTests: XCTestCase {
     capture(app, name, dark: dark, large: large, screens: screens)
   }
 
+  private func shootTodayCard(_ name: String, today: String, dark: Bool) {
+    let app = launch(dark: dark, size: nil, ["-today-cards", "-today", today], look: .v2)
+    let id = today == "2026-12-15" ? "v2-today-card-event" : "v2-today-card-trivia"
+    let card = app.scrolledDown(to: app.buttons[id].firstMatch)
+    XCTAssertTrue(card.waitForExistence(timeout: 5), "\(name): card missing")
+    let tabBar = app.tabBars.firstMatch
+    if tabBar.exists && tabBar.isHittable {
+      let limit = tabBar.frame.minY - 16
+      let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72))
+      repeatUntil(card.frame.midY < limit, times: 6) {
+        start.press(forDuration: 0.08, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -110)), withVelocity: .slow,
+                    thenHoldForDuration: 0.15)
+      }
+    }
+    card.tap()
+    XCTAssertTrue(app.descendants(matching: .any)["v2-today-card-post"].waitForExistence(timeout: 5), "\(name): post missing")
+    capture(app, name, dark: dark, screens: 4)
+  }
+
   /// The fish-ID screen, signed in on the stand-in server, with the stand-in's guesses for a photo as if picked.
   private func shootFishId(_ name: String, dark: Bool = false) {
     let app = launch(dark: dark, size: nil, ["-fake-accounts", "on", "-reset-fake-server", "-picked-photo"])
@@ -1002,7 +1037,7 @@ final class PageShotsFlowTests: XCTestCase {
     app.openTab("Đèn")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     let pick = app.descendants(matching: .any)["pick-outlet"].firstMatch
     XCTAssertTrue(pick.waitForExistence(timeout: 10), "no outlet to pick")
@@ -1019,11 +1054,11 @@ final class PageShotsFlowTests: XCTestCase {
   }
 
   private func launch(dark: Bool, size: String? = nil, _ more: [String] = [], look: Look = .old,
-                      environment: [String: String] = [:]) -> XCUIApplication {
+                      environment: [String: String] = [:], reset: Bool = true) -> XCUIApplication {
     let app = XCUIApplication()
     // Dark by the app's own switch: the runner's appearance setting (XCUIDevice) left the shots light.
-    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-fixed-pictures"]
-      + (dark ? ["-dark"] : [])
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-fixed-pictures"]
+      + (reset ? ["-reset-defaults"] : []) + (dark ? ["-dark"] : [])
       + (size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? []) + more
     app.launchEnvironment.merge(environment) { _, override in override }
     app.launchForFlow(look)
@@ -1105,6 +1140,114 @@ final class PageShotsFlowTests: XCTestCase {
     link.tap()
     settle()
     snap("\(name)-03")
+  }
+
+  func testTheTankStoreCannotBeOpened() {
+    let app = launch(dark: false, ["-seed-tanks", "unreadable"], look: .v2)
+    app.openTab("Bể của tôi")
+    XCTAssertTrue(app.staticTexts["Không mở được danh sách bể"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["tank-store-retry"].isHittable)
+    settle()
+    snap("tank-store-unavailable")
+  }
+
+  func testTheTankReminderEditor() { shootReminders("tank-reminders-light") }
+  func testTheTankReminderEditorInTheDark() { shootReminders("tank-reminders-dark", dark: true) }
+  func testTheTankReminderEditorInTheLargestText() { shootReminders("tank-reminders-largest", size: largest) }
+  func testTheTankReminderEditorInTheDarkAtTheLargestText() { shootReminders("tank-reminders-dark-largest", dark: true, size: largest) }
+
+  private func shootReminders(_ name: String, dark: Bool = false, size: String? = nil) {
+    let openTank = { (app: XCUIApplication) in
+      app.openTab("Bể của tôi")
+      let tank = app.buttons["tank"].firstMatch
+      XCTAssertTrue(tank.waitForExistence(timeout: 5))
+      tank.tap()
+    }
+
+    let args = ["-seed-tanks", "life"]
+    var app = launch(dark: dark, size: size, args, look: .v2)
+    openTank(app)
+    let add = app.buttons["tank-reminder-add"]
+    XCTAssertTrue(app.scrolledDown(to: add).isHittable)
+    snap(name + "-empty")
+    add.tap()
+    var save = app.buttons["tank-reminder-save"]
+    XCTAssertTrue(save.waitForExistence(timeout: 5))
+    capture(app, name + "-add", dark: dark, large: true, screens: size == nil ? 1 : 3)
+    app.buttons["Hủy"].tap()
+    let life = app.buttons["life"].firstMatch
+    XCTAssertTrue(app.scrolledDown(to: life).isHittable)
+    snap(name + "-reference-list")
+    app.buttons["edit"].tap()
+    XCTAssertTrue(app.buttons["save"].waitForExistence(timeout: 5))
+    snap(name + "-reference-form")
+
+    // What a tank says of a notice that isn't set: the waiting line as a reminder is saved, the others at the next opening.
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    gates.open("tank-notices-tries")
+    for (mode, says) in [("silent", "unanswered"), ("refuses", "refused"), ("unknown", "restart")] {
+      app.terminate()
+      app = launch(dark: dark, size: size, args + ["-tank-notices", mode, "-test-gates", gates.path], look: .v2, reset: mode == "silent")
+      openTank(app)
+      let add = app.buttons["tank-reminder-add"]
+      XCTAssertTrue(app.scrolledDown(to: add).isHittable)
+      if mode == "silent" {
+        add.tap()
+        let notify = app.switches["tank-reminder-notify"]
+        if size != nil { app.swipeUp() } // the switch whole, not half under the screen's edge
+        XCTAssertTrue(app.scrolledDown(to: notify).isHittable)
+        notify.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertEqual(notify.value as? String, "1", "the switch didn't turn on")
+        app.buttons["tank-reminder-save"].tap()
+      }
+      let line = app.staticTexts["tank-reminder-line"]
+      if size != nil { app.swipeUp() } // under the list, which fills the screen: not drawn until it's scrolled to
+      XCTAssertTrue(line.waitForExistence(timeout: 15), "nothing says the notice isn't set (\(says))")
+      XCTAssertTrue(app.scrolledDown(to: mode == "refuses" ? app.buttons["tank-reminder-schedule-retry"] : line).exists)
+      if size != nil { // the line whole, which takes most of the screen: its top just under the bar
+        repeatUntil(abs(line.frame.minY - 130) < 30, times: 6) {
+          let by = min(max(130 - line.frame.minY, -350), 350)
+          let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: by < 0 ? 0.75 : 0.25))
+          from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: by)), withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+      }
+      snap(name + "-" + says)
+    }
+
+    app.terminate()
+    app = launch(dark: dark, size: size, args + ["-seed-tank-reminders", "-tank-reminder-notifications-off"], look: .v2)
+    openTank(app)
+    let rows = app.buttons.matching(identifier: "tank-reminder")
+    let overdue = rows.matching(NSPredicate(format: "label CONTAINS %@", "Thay nước")).firstMatch
+    let completed = rows.matching(NSPredicate(format: "label CONTAINS %@", "Đã làm")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: overdue).isHittable)
+    XCTAssertTrue(overdue.label.contains("Quá hạn"), overdue.label)
+    snap(name + "-populated")
+    XCTAssertTrue(app.scrolledDown(to: completed).isHittable)
+    snap(name + "-completed")
+    let settings = app.buttons["tank-reminder-settings"]
+    XCTAssertTrue(app.scrolledDown(to: settings).isHittable, "no Settings action while notification permission is denied")
+    snap(name + "-settings")
+    repeatUntil(overdue.isHittable, times: 8) { app.swipeDown(velocity: .slow) }
+    XCTAssertTrue(overdue.isHittable)
+    overdue.tap()
+    save = app.buttons["tank-reminder-save"]
+    XCTAssertTrue(save.waitForExistence(timeout: 5))
+    if size != nil {
+      let width = app.windows.firstMatch.frame
+      for id in ["tank-reminder-date", "tank-reminder-time"] {
+        let control = app.descendants(matching: .any)[id].firstMatch
+        XCTAssertTrue(control.exists, "\(id) is missing")
+        XCTAssertGreaterThanOrEqual(control.frame.minX, width.minX + 20, "\(id) extends past the form's left edge")
+        XCTAssertLessThanOrEqual(control.frame.maxX, width.maxX - 20, "\(id) extends past the form's right edge")
+      }
+    }
+    capture(app, name + "-edit", dark: dark, large: true, screens: size == nil ? 2 : 5)
+    if size != nil {
+      let delete = app.buttons["Xóa lời nhắc"]
+      XCTAssertTrue(app.scrolledDown(to: delete).isHittable, "delete is unreachable in the largest text")
+    }
   }
 
   private func snap(_ name: String) {

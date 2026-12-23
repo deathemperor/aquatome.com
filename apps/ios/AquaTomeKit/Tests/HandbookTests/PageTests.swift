@@ -41,6 +41,52 @@ private func json(_ d: PageDoc) -> [String: Any] {
     j["photos"] = t.photos
     o["talk"] = j
   }
+  o["term"] = d.term.map(json)
+  return o
+}
+/// A term's page in its parts, written back as the site writes it (PageDoc.Term).
+private func json(_ t: PageDoc.Term) -> [String: Any] {
+  let pictured = { (p: PageDoc.Term.Pictured) -> [String: Any] in
+    var j: [String: Any] = ["img": json(p.img)]
+    j["caption"] = p.caption
+    return j
+  }
+  let link = { (l: PageDoc.Term.Link) -> [String: Any] in ["text": l.text, "href": l.href] }
+  let card = { (c: PageDoc.Card) -> [String: Any] in
+    var j: [String: Any] = ["path": c.path, "name": c.name]
+    j["sub"] = c.sub
+    j["img"] = c.img.map(json)
+    return j
+  }
+  var o: [String: Any] = ["en": t.en.map(json), "photos": t.photos.map(pictured), "links": t.links.map(link), "jumps": t.jumps.map(link),
+                          "body": t.body.map(json)]
+  o["aka"] = t.aka
+  if !t.definition.isEmpty { o["definition"] = t.definition.map(json) }
+  o["kinds"] = t.kinds.map { k -> [String: Any] in
+    ["id": k.id, "title": k.title, "count": k.count, "intro": k.intro.map(json), "items": k.items.map { i -> [String: Any] in
+      var j: [String: Any] = ["id": i.id, "name": i.name, "line": i.line, "text": i.text.map(json)]
+      j["aka"] = i.aka
+      j["photo"] = i.photo.map(pictured)
+      return j
+    }]
+  }
+  o["related"] = t.related.map { r -> [String: Any] in
+    ["id": r.id, "title": r.title, "items": r.items.map { i -> [String: Any] in
+      var j: [String: Any] = ["path": i.path, "name": i.name]
+      j["line"] = i.line
+      return j
+    }]
+  }
+  o["used"] = t.used.map { u -> [String: Any] in
+    var j: [String: Any] = ["id": u.id, "title": u.title, "groups": u.groups.map { g -> [String: Any] in ["title": g.title, "items": g.items.map(card)] }]
+    j["more"] = u.more.map(link)
+    return j
+  }
+  o["refs"] = t.refs.map { r -> [String: Any] in
+    var j: [String: Any] = ["id": r.id, "title": r.title, "items": r.items.map { ["title": $0.title, "url": $0.url] }, "shown": r.shown]
+    j["more"] = r.more
+    return j
+  }
   return o
 }
 private func json(_ r: PageDoc.Run) -> Any {

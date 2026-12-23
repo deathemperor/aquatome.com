@@ -2,6 +2,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { slugify, type GuideEntity } from '@aq/schema'
 import type { Llm } from './claude'
+import { hardProducts } from './market'
 
 export type Gear = NonNullable<NonNullable<GuideEntity['video']>['gear']>[number]
 export type Kit = { category: string; name: string; types: { id: string; name: string }[] }
@@ -50,7 +51,11 @@ ${v.description.slice(0, 3000)}
 Transcript:
 ${transcript.slice(0, 100_000)}`
 
-/** Taxa and kit in a video (Claude reads the transcript); invalid categories, types and names are dropped. */
+/**
+ * Taxa and kit in a video (Claude reads the transcript); invalid categories, types and names are dropped, and so is a product
+ * the market table calls hard to find here: the guide lists the kit with a shop search beside each (video guides are
+ * Vietnamese only).
+ */
 export async function extractVideoItems(llm: Llm, v: Parameters<typeof prompt>[0], transcript: string, kit: Kit[]): Promise<VideoItems> {
   const r = await llm<VideoItems>({ system: 'You catalogue aquarium videos. Reply only with JSON.', prompt: prompt(v, transcript, kit), schema: SCHEMA })
   const cats = new Map(kit.map(k => [k.category, new Set(k.types.map(t => t.id))]))
@@ -62,7 +67,7 @@ export async function extractVideoItems(llm: Llm, v: Parameters<typeof prompt>[0
     const brand = g.brand?.trim() || undefined
     const model = brand ? g.model?.trim() || undefined : undefined
     const key = [category, type, brand?.toLowerCase(), model?.toLowerCase()].join('|')
-    if (seen.has(key) || (!brand && !type && category === 'khac')) return []
+    if (seen.has(key) || (!brand && !type && category === 'khac') || hardProducts('vi', `${brand ?? ''} ${model ?? ''}`).length) return []
     seen.add(key)
     return [{ category, ...(type ? { type } : {}), ...(brand ? { brand } : {}), ...(model ? { model } : {}), ...(Number.isFinite(g.t) && g.t! >= 0 ? { t: Math.round(g.t!) } : {}) }]
   })

@@ -43,6 +43,81 @@ test('one distinct picture is enough for an album', () => {
   expect(hasAlbum([])).toBe(false)
 })
 
+// The Design Lead, 19 Dec 2026: a tap on a page's big photo opens the viewer on it, at 1. On 778 of 2,385 fish pages the
+// gallery hadn't it, on 173 it came later, and 1,153 have no gallery.
+test('a page\'s big photo is the first of its album, once, wherever its gallery has it; the strip under it still shows eight', () => {
+  const plant = base.plants.find(p => p.id === PLANT)!, lead = plant.photos[0]!, photo = (i: number) => ({ ...lead, url: `https://media.aquatome.com/x/${i}.webp` })
+  const ten = Array.from({ length: 10 }, (_, i) => photo(i)), copy = photo(99)
+  const of = (gallery: typeof ten, o = {}) => plantParts('vi', { ...base, galleries: { ...base.galleries, [PLANT]: gallery }, pictureHashes: { [lead.url]: SAME[0]!, [copy.url]: SAME[1]! } }, plant, o)
+  for (const [where, gallery] of [['not in it', ten], ['in the middle', [...ten.slice(0, 4), lead, ...ten.slice(4)]], ['another file of it', [...ten.slice(0, 4), copy, ...ten.slice(4)]]] as const) {
+    const p = of([...gallery])
+    expect(p.gallery, where).toEqual([lead, ...ten])
+    expect(p.strip, where).toEqual([null, ...ten.slice(0, 8)])
+  }
+  expect(of([]).gallery).toEqual([lead])
+  // The app's copy keeps the gallery's own order, and its count.
+  expect(of(ten, { app: true }).gallery).toEqual(ten)
+  expect(of(ten, { app: true }).strip).toEqual(ten.slice(0, 8))
+})
+
+// The Design Lead, 19 Dec 2026, on the first build: Cá betta's big photo opened with its source's English words in place of
+// the album's Vietnamese caption of the same picture (49 fish), and 1,502 other pages' with words no page had shown.
+test('a big photo opens with the album\'s words for that picture, else its own, and only those in the page\'s language', () => {
+  const ours = 'Cá betta đực đuôi hồng xanh trong bể nền đá tối', theirs = 'Siamese fighting fish (Betta splendens)', malay = 'Ikan laga jantan berekor merah jambu'
+  const plant = base.plants.find(p => p.id === PLANT)!, { caption: _, ...bare } = plant.photos[0]!
+  const says = (lead?: string, same?: string, { url = bare.url, captions }: { url?: string; captions?: Set<string> } = {}) => {
+    const photo = (caption?: string, url = bare.url) => ({ ...bare, url, ...(caption ? { caption } : {}) })
+    const c = { galleries: { [PLANT]: [photo('Cây khác', 'https://media.aquatome.com/x/1.webp'), ...(same === undefined ? [] : [photo(same, url)])] }, pictureHashes: { [bare.url]: SAME[0]!, [`${bare.url}?2`]: SAME[1]! }, captions }
+    return albumOf(c, 'plants', { id: PLANT }, photo(lead))[0]!.caption
+  }
+  // The album has the picture, by its address or as another file: its words.
+  expect(says(theirs, ours)).toBe(ours)
+  expect(says(theirs, ours, { url: `${bare.url}?2` })).toBe(ours)
+  expect(says(ours, '')).toBe(ours) // the album's copy has none, and the photo's own is ours
+  // It hasn't: the photo's own, if they are Vietnamese; not an English line that names a place here.
+  expect(says(ours)).toBe(ours)
+  expect(says(theirs)).toBeUndefined()
+  expect(says('Male specimen from Đồng Tháp province, southern Vietnam.')).toBeUndefined()
+  // Ours in letters other languages share, told by a small word: the album's copy, or the photo's own.
+  expect(says(theirs, 'Hoa trên thân cây')).toBe('Hoa trên thân cây')
+  expect(says('Hoa trên thân cây')).toBe('Hoa trên thân cây')
+  // The album's own words may be a source's too, and then the photo's, if those are ours.
+  expect(says(ours, 'Captive-raised juvenile.')).toBe(ours)
+  expect(says(undefined, 'Captive-raised juvenile.')).toBeUndefined()
+  // Another language: only the captions translated for it.
+  const captions = new Set([malay])
+  expect(says(theirs, malay, { captions })).toBe(malay)
+  expect(says(malay, undefined, { captions })).toBe(malay)
+  expect(says(theirs, undefined, { captions })).toBeUndefined()
+})
+
+// Until 19 Dec 2026 three fish's albums said "451802-brevibora-schwarm" and the like: a partner's photo comes with its file's
+// name. And six of our captions stood in Vietnamese on Malay pages, not translated yet.
+test('an album\'s other photos say our words in the page\'s language, or nothing: the app\'s copy too', () => {
+  const plant = base.plants.find(p => p.id === PLANT)!, { caption: _, ...bare } = plant.photos[0]!
+  const photo = (caption: string, i: number, source?: 'glaser') => ({ ...bare, url: `https://media.aquatome.com/x/${i}.webp`, caption, ...(source ? { source } : {}) })
+  const words = ['451802-brevibora-schwarm', 'Brevibora dorsiocellata', 'Specimen from the Río Nanay, Peru.']
+  const gallery = [...words.map((w, i) => photo(w, i, 'glaser')), photo('Süßwasserfisch im Tiergarten Schönbrunn', 3), photo('Hoa trên thân cây', 4), photo('Tép đỏ', 5), photo('Bunga di batang', 6)]
+  const says = (captions?: Set<string>, lead?: typeof bare) => albumOf({ galleries: { [PLANT]: gallery }, pictureHashes: {}, ...(captions ? { captions } : {}) }, 'plants', plant, lead).map(p => p.caption)
+  const none = [undefined, undefined, undefined, undefined]
+  expect(says()).toEqual([...none, 'Hoa trên thân cây', 'Tép đỏ', undefined])
+  expect(says(new Set(['Bunga di batang']))).toEqual([...none, undefined, undefined, 'Bunga di batang'])
+  expect(says(undefined, bare)).toEqual([undefined, ...none, 'Hoa trên thân cây', 'Tép đỏ', undefined])
+  // The six of ours that only small words tell, and an English line that names a place of ours.
+  const six = ['Hai bông hoa tím trên cành Bacopa caroliniana', 'Lá chia thùy và hoa Rau má Brazil', 'Hai bông hoa vàng Ludwigia lá kim cùng lá xanh', 'Hoa Murdannia keisak trên lá dài', 'Lá và hoa Nymphoides hydrophylla trong ao', 'Lá tròn và bông hoa Peperomia prostrata trên thân cây']
+  const keeps = (words: string[]) => albumOf({ galleries: { [PLANT]: words.map((w, i) => photo(w, i)) }, pictureHashes: {} }, 'plants', plant).map(p => p.caption)
+  expect(keeps(six)).toEqual(six)
+  for (const w of ['bông', 'cành', 'cùng', 'trong', 'và', 'trên', 'cây']) expect(keeps([`Hoa ${w} la`]), w).toEqual([`Hoa ${w} la`])
+  expect(keeps(['Male specimen from Đồng Tháp province, southern Vietnam.'])).toEqual([undefined])
+  expect(albumOf({ galleries: { [PLANT]: gallery }, pictureHashes: {} }, 'plants', plant)[0]).toMatchObject({ author: bare.author, licence: bare.licence, source: 'glaser' }) // its credit stays
+})
+
+test('another language\'s content says which captions are ours, translated; Vietnamese content needs no list', async () => {
+  const ms = await loadAll({ root: fileURLToPath(new URL('./fixture-content', import.meta.url)), lang: 'ms', publicBuild: false })
+  expect([...ms.captions!]).toContain('Ikan laga jantan merah')
+  expect(base.captions).toBeUndefined()
+})
+
 test('a plant shows a strip only when the album adds a picture to its lead', () => {
   const plant = base.plants.find(p => p.id === PLANT)!
   const lead = plant.photos[0]!
@@ -60,7 +135,7 @@ test('an album keeps its gallery\'s order, a marked Glaser photo first included'
   const clean = base.galleries[PLANT]![0]!
   const marked = { ...base.galleries[PLANT]![1]!, source: 'glaser' as const }
   const content = { ...base, galleries: { [PLANT]: [marked, clean] }, pictureHashes: {} }
-  expect(albumOf(content, 'plants', { id: PLANT })).toEqual([marked, clean])
+  expect(albumOf(content, 'plants', { id: PLANT }).map(p => p.url)).toEqual([marked.url, clean.url])
 })
 
 test('the browser fixtures have a two-photo album with its lead and a lead-only album', async () => {

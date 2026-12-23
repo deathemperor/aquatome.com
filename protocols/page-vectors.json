@@ -1,5 +1,5 @@
 {
-  "$comment": "Cases for the app page format (packages/schema/src/app-page.ts, protocols/page.schema.json). html: a page's HTML as shown, and the blocks apps/site/src/lib/page-blocks.ts makes of it (unknown: what it could not convert). shards: which shard of /app/pages/<lang>/<kind>-<n>.json a path is in, for that many shards. docs: whole pages; valid ones are as the site writes them, the others a reader must still show, with the blocks it shows (web: \"open on the web\"). added: whole pages with the blocks and fields added after the first app that reads the format (fish, plant, glossary, video series and equipment pages: gallery, trust, mates, climate, cards, videos; a fish's where and aka; a summary's text (one paragraph, also its only item), mistakes and by; a source list's note; a gallery photo's thumb). Each is valid as the site writes it; older is what an app that predates them shows (web for each block it doesn't know, in its place; the fields it doesn't know left out). The fish, plant, video series and equipment cases are the fixture build's pages (/app/pages/vi/), with their older: apps/site/test/page-vectors.test.ts fails while they differ, and UPDATE_VECTORS=1 pnpm --filter site test rewrites them (edit only their notes here). The glossary case is written by hand. levels: the shards an app index gives (each kind's shard count n and level) and the kinds an app that knows appLevel draws itself (draws, in any order): those whose level is at or below its own; it opens the others' pages on the web.",
+  "$comment": "Cases for the app page format (packages/schema/src/app-page.ts, protocols/page.schema.json). html: a page's HTML as shown, and the blocks apps/site/src/lib/page-blocks.ts makes of it (unknown: what it could not convert). shards: which shard of /app/pages/<lang>/<kind>-<n>.json a path is in, for that many shards. docs: whole pages; valid ones are as the site writes them, the others a reader must still show, with the blocks it shows (web: \"open on the web\"). added: whole pages with the blocks and fields added after the first app that reads the format (fish, plant, glossary, video series and equipment pages: gallery, trust, mates, climate, cards, videos; a fish's where and aka; a summary's text (one paragraph, also its only item), mistakes and by; a source list's note; a gallery photo's thumb; a glossary term's page in its parts, term). Each is valid as the site writes it; older is what an app that predates them shows (web for each block it doesn't know, in its place; the fields it doesn't know left out). The fish, plant, video series and equipment cases are the fixture build's pages (/app/pages/vi/), with their older: apps/site/test/page-vectors.test.ts fails while they differ, and UPDATE_VECTORS=1 pnpm --filter site test rewrites them (edit only their notes here). The glossary cases are written by hand: the one with term is the fixture build's Cá đàn as it was when written, not held to the build. levels: the shards an app index gives (each kind's shard count n and level) and the kinds an app that knows appLevel draws itself (draws, in any order): those whose level is at or below its own; it opens the others' pages on the web.",
   "html": [
     {
       "note": "paragraphs and a heading with its table-of-contents id; spaces as a browser shows them",
@@ -3375,6 +3375,347 @@
       "older": [
         "p",
         "p"
+      ]
+    },
+    {
+      "note": "a glossary term's page in its parts (term), as its web page draws them: its names, its photo (the widest scene) then its other one, its meaning, the parts to jump to, its kinds apart from its text (those with a photo first), the rest of its text with the web page's addresses, the terms to see next, the pages that use it with their pictures and its sources. An app that knows term draws the page from it; the blocks are the whole page for the apps before it and the site's chat, the meaning before the photo, and an app before level 2 reads them all",
+      "doc": {
+        "v": 1,
+        "kind": "glossary",
+        "path": "/vi/thuat-ngu/ca-dan/",
+        "title": "Cá đàn",
+        "term": {
+          "en": [
+            "Tiếng Anh: ",
+            {
+              "text": "Shoaling fish",
+              "b": true
+            }
+          ],
+          "photos": [
+            {
+              "img": {
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Danio_Margaritatus_malle_%28zoom%29.jpg/960px-Danio_Margaritatus_malle_%28zoom%29.jpg",
+                "w": 960,
+                "h": 720,
+                "alt": "Cá trân châu đực (Danio margaritatus), một loài cá đàn.",
+                "credit": {
+                  "text": "Ảnh: Cisamarc",
+                  "licence": "CC BY-SA 3.0",
+                  "url": "https://commons.wikimedia.org/wiki/File:Danio_Margaritatus_malle_(zoom).jpg"
+                }
+              },
+              "caption": "Cá trân châu đực (Danio margaritatus), một loài cá đàn."
+            },
+            {
+              "img": {
+                "src": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Boraras-brigittae-3191524164.jpg",
+                "w": 800,
+                "h": 600,
+                "alt": "Một đàn Boraras brigittae, loài cá đàn nhỏ, bơi giữa cây.",
+                "credit": {
+                  "text": "Ảnh: Fantomeno 14",
+                  "licence": "CC0",
+                  "url": "https://commons.wikimedia.org/wiki/File:Boraras-brigittae-3191524164.jpg"
+                }
+              },
+              "caption": "Một đàn Boraras brigittae, loài cá đàn nhỏ, bơi giữa cây."
+            }
+          ],
+          "definition": [
+            "Loài cá sống và bơi theo nhóm, cần nuôi số lượng lớn."
+          ],
+          "links": [],
+          "jumps": [
+            {
+              "href": "#cac-loai",
+              "text": "Các loại"
+            },
+            {
+              "href": "#trong-be-cua-ban",
+              "text": "Trong bể của bạn"
+            },
+            {
+              "href": "#dung-trong",
+              "text": "Dùng trong 2"
+            }
+          ],
+          "kinds": {
+            "id": "cac-loai",
+            "title": "Các loại",
+            "count": "2 loại",
+            "intro": [],
+            "items": [
+              {
+                "id": "ca-neon",
+                "name": "Cá neon",
+                "aka": "neon tetra",
+                "line": "Bơi thành đàn chặt khi có cá lạ.",
+                "text": [
+                  {
+                    "t": "p",
+                    "c": [
+                      "Bơi thành đàn chặt khi có cá lạ."
+                    ]
+                  }
+                ],
+                "photo": {
+                  "img": {
+                    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Neonsalmler_Paracheirodon_innesi.jpg/960px-Neonsalmler_Paracheirodon_innesi.jpg",
+                    "w": 960,
+                    "h": 636,
+                    "alt": "Cá neon: sọc xanh ánh kim chạy dọc thân, nửa sau thân đỏ.",
+                    "credit": {
+                      "text": "Ảnh: Holger Krisp",
+                      "licence": "CC BY 3.0",
+                      "url": "https://commons.wikimedia.org/wiki/File:Neonsalmler_Paracheirodon_innesi.jpg"
+                    }
+                  },
+                  "caption": "Sọc xanh ánh kim chạy dọc thân, nửa sau thân đỏ."
+                }
+              },
+              {
+                "id": "ca-tran-chau",
+                "name": "Cá trân châu",
+                "aka": "celestial pearl danio",
+                "line": "Bơi ở tầng giữa, cần nhiều cây.",
+                "text": [
+                  {
+                    "t": "p",
+                    "c": [
+                      "Bơi ở tầng giữa, cần nhiều cây."
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "body": [
+            {
+              "t": "h",
+              "text": "Trong bể của bạn",
+              "id": "trong-be-cua-ban"
+            },
+            {
+              "t": "p",
+              "c": [
+                "Nuôi ít nhất 6 con cùng loài; nuôi ít hơn, cá nhút nhát và hay trốn. Giữ ",
+                {
+                  "text": "pH",
+                  "href": "/vi/thuat-ngu/ph/",
+                  "tip": {
+                    "term": "pH",
+                    "text": "Thang đo độ chua – kiềm của nước, 7 là trung tính."
+                  }
+                },
+                " ổn định."
+              ]
+            }
+          ],
+          "related": {
+            "id": "xem-them",
+            "title": "Xem thêm",
+            "items": [
+              {
+                "path": "/vi/thuat-ngu/chu-trinh-nito/",
+                "name": "Chu trình nitơ",
+                "line": "Quá trình vi sinh chuyển amoniac thành nitrit rồi nitrat."
+              },
+              {
+                "path": "/vi/thuat-ngu/ph/",
+                "name": "pH",
+                "line": "Thang đo độ chua – kiềm của nước, 7 là trung tính."
+              }
+            ]
+          },
+          "used": {
+            "id": "dung-trong",
+            "title": "Dùng trong 2 trang",
+            "groups": [
+              {
+                "title": "Loài cá (2)",
+                "items": [
+                  {
+                    "path": "/vi/ca/ca-neon-xanh/",
+                    "name": "Cá neon xanh",
+                    "sub": "Paracheirodon innesi"
+                  },
+                  {
+                    "path": "/vi/ca/ca-neon-vua/",
+                    "name": "Cá neon vua",
+                    "sub": "Paracheirodon axelrodi",
+                    "img": {
+                      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Cardinal_Paracheirodon_axelrodi_%283%29.jpg/500px-Cardinal_Paracheirodon_axelrodi_%283%29.jpg",
+                      "w": 960,
+                      "h": 758,
+                      "credit": {
+                        "text": "Ảnh: CHUCAO",
+                        "licence": "CC BY-SA 3.0",
+                        "url": "https://commons.wikimedia.org/wiki/File:Cardinal_Paracheirodon_axelrodi_(3).jpg"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "refs": {
+            "id": "nguon",
+            "title": "Nguồn tham khảo",
+            "items": [
+              {
+                "title": "Shoal",
+                "url": "https://www.seriouslyfish.com/glossary/shoal"
+              },
+              {
+                "title": "Cá bầy đàn: nuôi bao nhiêu con là đủ",
+                "url": "https://example.com/ca-dan"
+              }
+            ],
+            "shown": 5
+          }
+        },
+        "blocks": [
+          {
+            "t": "p",
+            "c": [
+              "Tiếng Anh: Shoaling fish"
+            ]
+          },
+          {
+            "t": "p",
+            "c": [
+              "Loài cá sống và bơi theo nhóm, cần nuôi số lượng lớn."
+            ]
+          },
+          {
+            "t": "figure",
+            "img": {
+              "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Danio_Margaritatus_malle_%28zoom%29.jpg/960px-Danio_Margaritatus_malle_%28zoom%29.jpg",
+              "w": 960,
+              "h": 720,
+              "alt": "Cá trân châu đực (Danio margaritatus), một loài cá đàn.",
+              "credit": {
+                "text": "Ảnh: Cisamarc",
+                "licence": "CC BY-SA 3.0",
+                "url": "https://commons.wikimedia.org/wiki/File:Danio_Margaritatus_malle_(zoom).jpg"
+              }
+            },
+            "caption": [
+              "Cá trân châu đực (Danio margaritatus), một loài cá đàn."
+            ]
+          },
+          {
+            "t": "h",
+            "text": "Trong bể của bạn"
+          },
+          {
+            "t": "p",
+            "c": [
+              "Nuôi ít nhất 6 con cùng loài; nuôi ít hơn, cá nhút nhát và hay trốn. Giữ ",
+              {
+                "text": "pH",
+                "href": "/vi/thuat-ngu/ph/",
+                "tip": {
+                  "term": "pH",
+                  "text": "Thang đo độ chua – kiềm của nước, 7 là trung tính."
+                }
+              },
+              " ổn định."
+            ]
+          },
+          {
+            "t": "h",
+            "text": "Các loại"
+          },
+          {
+            "t": "list",
+            "items": [
+              [
+                {
+                  "t": "p",
+                  "c": [
+                    {
+                      "text": "Cá trân châu",
+                      "b": true
+                    },
+                    " (",
+                    {
+                      "text": "celestial pearl danio",
+                      "href": "/vi/ca/ca-galaxy/"
+                    },
+                    "): bơi ở tầng giữa, cần nhiều cây."
+                  ]
+                }
+              ],
+              [
+                {
+                  "t": "p",
+                  "c": [
+                    {
+                      "text": "Cá neon",
+                      "b": true
+                    },
+                    " (",
+                    {
+                      "text": "neon tetra",
+                      "href": "/vi/ca/ca-neon-xanh/"
+                    },
+                    "): bơi thành đàn chặt khi có cá lạ."
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "t": "pages",
+            "title": "Xem thêm",
+            "paths": [
+              "/vi/thuat-ngu/chu-trinh-nito/",
+              "/vi/thuat-ngu/ph/"
+            ]
+          },
+          {
+            "t": "h",
+            "text": "Dùng trong 2 trang"
+          },
+          {
+            "t": "pages",
+            "title": "Loài cá (2)",
+            "paths": [
+              "/vi/ca/ca-neon-xanh/",
+              "/vi/ca/ca-neon-vua/"
+            ]
+          },
+          {
+            "t": "refs",
+            "title": "Nguồn tham khảo",
+            "id": "nguon",
+            "items": [
+              {
+                "title": "Shoal",
+                "url": "https://www.seriouslyfish.com/glossary/shoal"
+              },
+              {
+                "title": "Cá bầy đàn: nuôi bao nhiêu con là đủ",
+                "url": "https://example.com/ca-dan"
+              }
+            ]
+          }
+        ]
+      },
+      "older": [
+        "p",
+        "p",
+        "figure",
+        "h",
+        "p",
+        "h",
+        "list",
+        "pages",
+        "h",
+        "pages",
+        "refs"
       ]
     },
     {

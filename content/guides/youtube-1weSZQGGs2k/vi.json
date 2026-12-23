@@ -8,7 +8,7 @@
     "Bát riparium để rễ cây ngập trong nước, còn thân lá vươn lên trên miệng bát.",
     "Rễ cây hút dinh dưỡng trong nước để lớn, nên bát giữ được nước sạch và ổn định mà không cần lọc.",
     "Lũa xếp thành một cái kệ thấp hơn miệng bát để đỡ cây phía trên mặt nước.",
-    "Cây bắt đầu sống thủy canh, sau đó rễ mới xuống tới lớp phân nền dưới đáy.",
+    "Lúc đầu cây hút dinh dưỡng trong nước, về sau rễ mới mọc xuống tới lớp phân nền dưới đáy.",
     "Khi trồng, cần để ý cả độ chắc của cây lẫn lượng ánh sáng xuống được trong bát.",
     "Cua Thái tí hon thích bò và sống trong đám rễ, và loài này không có hứng thú rời khỏi bát."
   ],
@@ -46,5 +46,18 @@
       "youtube": 0.95
     }
   },
-  "bodyFixed": true
+  "bodyFixed": true,
+  "localNote": {
+    "html": "<p><strong>Ghi chú của AquaTome cho bạn đọc ở Việt Nam:</strong> Ổ cắm loại thường không tự ngắt điện khi có người bị giật, nên chỉ cắm máy khoan vào ổ cắm có chống giật, và đừng cắm hay rút phích khi tay còn ướt.</p>",
+    "refs": [
+      {
+        "url": "https://reefbuilders.com/2024/05/13/what-you-need-to-know-about-aquariums-and-electrical-safety",
+        "title": "What You Need to Know about Aquariums and Electrical Safety"
+      },
+      {
+        "url": "https://www.manualslib.fr/manual/476039/Sicce-Syncra-Adv-5-5.html?page=12",
+        "title": "Important Safety Instructions - Sicce Syncra ADV 5.5 Manuel d'instructions"
+      }
+    ]
+  }
 }

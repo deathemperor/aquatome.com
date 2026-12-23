@@ -35,6 +35,21 @@ test('Vietnamese captions of pages the language has are translated, with the pag
   expect(prompts[1]).not.toContain('màu đỏ')
 })
 
+// Six flower captions stayed in Vietnamese on Malay pages until 19 Dec 2026: none of their letters is Vietnamese alone.
+test("an album's caption is translated whatever its letters; a partner's photo's isn't", async () => {
+  const root = await mkdtemp(join(tmpdir(), 'aq-cap-album-'))
+  await mkdir(join(root, 'content/plants/bacopa'), { recursive: true })
+  await mkdir(join(root, 'content/gallery'))
+  await writeFile(join(root, 'content/plants/bacopa/entity.json'), JSON.stringify({ photos: [photo('Río Tajo')] }))
+  await writeFile(join(root, 'content/plants/bacopa/ms.json'), JSON.stringify({ name: 'Bacopa' }))
+  await writeFile(join(root, 'content/gallery/bacopa.json'), JSON.stringify({ photos: [photo('Hai bông hoa tím trên cành Bacopa'), { ...photo('451802-bacopa-mann'), source: 'glaser' }, photo('Bacopa in der Zuchtform')] }))
+  const prompts: string[] = []
+  const llm = (async ({ prompt }: { prompt: string }) => { prompts.push(prompt); return { captions: [{ n: 1, text: 'Dua bunga ungu pada batang Bacopa' }] } }) as unknown as Llm
+  await localizeCaptions(root, llm, 'ms')
+  expect(prompts.map(p => p.trim().split('\n').filter(l => /^\d+\. /.test(l)))).toEqual([['1. Hai bông hoa tím trên cành Bacopa']])
+  expect(JSON.parse(await readFile(join(root, 'content/captions/ms.json'), 'utf8'))).toEqual({ 'Hai bông hoa tím trên cành Bacopa': 'Dua bunga ungu pada batang Bacopa' })
+})
+
 test("a guide's Vietnamese photo captions (its diagrams) are translated once the guide is in the language", async () => {
   const root = await mkdtemp(join(tmpdir(), 'aq-cap-guide-'))
   await mkdir(join(root, 'content/guides/g1'), { recursive: true })

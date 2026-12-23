@@ -62,7 +62,10 @@ test('a guide picked by hand shows only its own photos and its pick, the same in
     const g = all[lang].guides.find(x => x.id === id)
     if (!g) continue
     const head = guideImage(all[lang], g)
-    if (own(g).length) { expect(head?.url, `${lang} ${id}`).toBe(own(g)[0]); continue }
+    // Not one the calendar keeps off cards, which no card shows (withOffCards): an engine run may bring one already held onto a
+    // guide with no photo of its own, and the pick stands then.
+    const mine = own(g).filter(u => !Object.hasOwn(avoid, u))
+    if (mine.length) { expect(head?.url, `${lang} ${id}`).toBe(mine[0]); continue }
     if (pick === null) { expect(head, `${lang} ${id}`).toBeUndefined(); continue }
     const [kind, page] = pick.split('/')
     const x = (kind === 'species' ? all[lang].species : kind === 'plant' ? all[lang].plants : all[lang].breeds).find(p => p.id === page)
@@ -75,6 +78,10 @@ test('a guide picked by hand shows only its own photos and its pick, the same in
 // every language it is in, credited to the channel; a pick naming a still the guide doesn't have, or one the stills' bar
 // doesn't show (a person in it, soft, small), fails here, not quietly on the site. The stock photo taken off its part
 // (the engine's refused list, which its runs read) stays off.
+// A pick on a guide whose body no person fixed is named here with its day: once the engine writes that guide again it starts
+// with no stills, and its new ones wait for their own look, so the still may be gone or not shown yet. The site then shows
+// the guide's usual pictures (framePicked), and that isn't a mistake in the pick. A guide not named here is held to its pick.
+const PICKED: Record<string, string> = { 'youtube-MHdRdN3t0i8': '2026-12-21', 'youtube-uHt88QgoeZY': '2026-12-21' }
 test("a video guide picked by hand opens on its own video's still at that second, and on nothing else, in every language", () => {
   const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
   for (const [id, t] of Object.entries(frames as Record<string, number>)) {
@@ -82,11 +89,12 @@ test("a video guide picked by hand opens on its own video's still at that second
     expect(langs, id).toContain('vi')
     for (const lang of langs) {
       const g = all[lang].guides.find(x => x.id === id)!
+      expect((g.video?.figures ?? []).flatMap(f => f.photo ? [f.photo.url] : []).filter(u => u in refused), `${lang} ${id}: a refused photo on a part`).toEqual([])
       const still = (g.video?.figures ?? []).flatMap(f => f.moments).find(m => m.t === t)
+      if (PICKED[id] && !all.vi.guides.find(x => x.id === id)!.t.bodyFixed && g.updatedAt > PICKED[id] && !(still && stillShown(still))) continue
       expect(still, `${lang} ${id} has a still at ${t} s`).toBeDefined()
       expect(stillShown(still!), `${lang} ${id}: the still at ${t} s passes the stills' bar`).toBe(true)
       expect(guideImages(all[lang], g), `${lang} ${id}`).toEqual([expect.objectContaining({ url: still!.url, thumb: thumbOf(still!.url), licence: 'YouTube', author: g.video!.channel, source: 'youtube' })])
-      expect((g.video?.figures ?? []).flatMap(f => f.photo ? [f.photo.url] : []).filter(u => u in refused), `${lang} ${id}: a refused photo on a part`).toEqual([])
     }
   }
 })
@@ -98,9 +106,65 @@ test("a video guide's card is its first still, else what its title names, and ne
   for (const lang of LANGS) for (const g of all[lang].guides) {
     if (!g.video || g.id in frames) continue
     const pics = guideImages(all[lang], g).map(p => p.url), stills = own(g)
-    if (stills.length) expect(pics[0], `${lang} ${g.id}`).toBe(stills[0])
+    // A still the calendar keeps off cards gives way to the next, as a borrowed head does (headOf above; the chief of staff, 21 Dec).
+    const first = stills.find(u => !Object.hasOwn(avoid, u))
+    if (first) expect(pics[0], `${lang} ${g.id}`).toBe(first)
     expect(pics.filter(u => parts(g).includes(u) && !stills.includes(u)), `${lang} ${g.id}`).toEqual([])
   }
+})
+
+// The chief of staff, 21 Dec 2026: pictures where a reader can take a fish for dead when they stand alone, which stay under
+// their parts: words beside it say that it rests, how its kind lives or that it is being treated or taken, or as many readers
+// clear it as name one. content/curation.json has each one's reason.
+const STAY_OFF_CARDS = [
+  'video/9_o6AAKAABU/at820-hd.webp', // rays flat on a dark floor
+  'video/9QSxJymRBak/at20-hd.webp', // two rays on a glass floor
+  'video/JQiui3Wmurs/at1010-hd.webp', // a pale fish low on gravel
+  'video/2EvDsbrS9Dg/p2-SmlfSGVyb24uanBn.webp', // a heron at its bill, a part's stock photo
+  'video/wICf_0o6ys4/at315-hd.webp', // three orange shapes in a tub, its part on treating sick fish
+  'video/KYQc-uWNhEA/at220-hd.webp', // a betta under its nest
+  'video/KYQc-uWNhEA/p7-NwYXduaW5nLmpwZw.webp', // two bettas spawning, a part's stock photo
+  'video/9_o6AAKAABU/at900-hd.webp', // three rays on the floor
+  'video/TfHU7I5OGbY/at3040-hd.webp', // two loaches along the rock
+  'video/hQgZb6U3iPw/at170-hd.webp', // a pale fish on the sand by a shell
+  'video/0MzfLrSqfXY/at125-hd.webp', // loaches stretched out on sand
+  'aquariumcoop/04b2124c7c2253ce.webp', // a puffer lying still, an article's own photo
+  'video/MHdRdN3t0i8/at810-hd.webp', // cave fish under the duckweed
+].map(x => `https://media.aquatome.com/${x}`)
+
+// The chief of staff, 21 Dec 2026: no guide's head changes without their word. The check above asks for the first still that
+// isn't held off cards, so a hold on a video guide's still moves its head with nothing red there, and for a guide whose
+// every still is held it compares no head at all. This one covers both: a video guide's still (or own photo) put on the
+// calendar's list fails here until it is named here.
+test('the pictures of video guides held off cards are the ones named here', () => {
+  const named = new Set([
+    'https://media.aquatome.com/video/SkR_Mbh3qzE/at310-hd.webp', // a shelf of empty bowls, which its guide says to pass over
+    'https://media.aquatome.com/video/iMdL-mkSSJY/at30-hd.webp', // a butterfly fish still at the surface, as its part's words say it lies
+    ...STAY_OFF_CARDS,
+  ])
+  const pictures = LANGS.flatMap(lang => all[lang].guides).filter(g => g.video)
+    .flatMap(g => [...g.photos, ...(g.video!.figures ?? []).flatMap(f => f.moments)].map(p => p.url))
+  // Only a hold nobody named: an engine run may take a named still out of its guide, and that holds nothing up.
+  expect([...new Set(pictures)].filter(u => Object.hasOwn(avoid, u) && !named.has(u)).sort()).toEqual([])
+})
+
+// The same for an article guide's own photo that a person holds. An engine run holds nothing in a person's name, but it may
+// bring a photo already held onto a guide, and no head changes by that: so neither the photos of a fish's, plant's or
+// breed's page nor the wholesaler's lettered banners, held as a kind since 15 Nov, are asked about.
+test("the article guides' own photos a person holds off cards are the ones named here", () => {
+  const named = new Set([
+    'aquariumbreeder/b40dca8c4c2540cf.webp', // a line diagram of a snail with English labels
+    '2hraquarist/8a54f19dbc68c9c7.webp', // two photos joined, their seam across the card
+    'loachesonline/990ebe630a8db10c.webp', // loach fry among the gravel, as its text says they hide between stones
+    'aquariumcoop/04b2124c7c2253ce.webp', // a puffer lying still
+    // Held on their fish's pages: the engine's photo step brings either onto a guide whose source page shows it.
+    'seriouslyfish/df72499a9847ce5d.webp',
+    'seriouslyfish/24e3739ae989c261.webp',
+  ].map(x => `https://media.aquatome.com/${x}`))
+  const onPages = new Set(LANGS.flatMap(lang => [...all[lang].species, ...all[lang].plants, ...all[lang].breeds]).flatMap(x => x.photos.map(p => p.url)))
+  const photos = LANGS.flatMap(lang => all[lang].guides).filter(g => !g.video).flatMap(g => g.photos.map(p => p.url))
+  const byHand = (u: string) => Object.hasOwn(avoid, u) && !/^(engine: |a wholesaler's logo banner)/.test(avoid[u]!)
+  expect([...new Set(photos)].filter(u => byHand(u) && !onPages.has(u) && !named.has(u)).sort()).toEqual([])
 })
 
 // The chief of staff, 16 Nov 2026: a face that stands for more than one fish never takes a head the calendar keeps off
@@ -113,6 +177,172 @@ test("a guide card never shows a photo the calendar keeps off cards, and a borro
   const held = withOffCards({ ...all.vi }, { [head]: 'a test' })
   expect(guideImages(held, g).map(p => p.url)).not.toContain(head)
   expect(guideImages(all.vi, g).map(p => p.url)).toContain(head)
+}, slow(300_000))
+
+// The chief of staff, 21 Dec 2026: the guide on what to buy before a betta says to pass over bowls and jars, so its video's
+// still of a shelf of them for sale never stands for it: no head, no share image, no card. It stays under its part, which
+// speaks of them. The hold is a person's entry, which the engine keeps when it rebuilds its own.
+test("the guide on what to buy before a betta never opens on the shelf of bowls its text says to pass over", () => {
+  const shelf = 'https://media.aquatome.com/video/SkR_Mbh3qzE/at310-hd.webp'
+  for (const lang of LANGS) for (const g of all[lang].guides.filter(x => x.id === 'youtube-SkR_Mbh3qzE'))
+    expect(guideImages(all[lang], g).map(p => p.url), lang).not.toContain(shelf)
+  expect(avoid[shelf]).toBeDefined()
+  expect(avoid[shelf]).not.toMatch(/^engine: /)
+}, slow(300_000))
+
+// The chief of staff, 21 Dec 2026, after a look at every guide's head for a fish a reader can take for dead: a head stands
+// alone, with no words beside it. Where the text beside the picture says the fish lies so (a butterfly fish still at the
+// surface, loach fry hiding between stones), the picture stays there and is held off heads, share images and cards, in a
+// person's entry, which the engine keeps when it rebuilds its own. Where nothing says so, it is off the guide: an article's
+// own photo on the engine's refused list, which every step that takes an article's photos passes over (a video's still is
+// barred by its seconds: real-content.test.ts).
+test('the pictures named here, where a reader can take a fish for dead, lead no guide: two are held off heads, and three articles lost the photo', () => {
+  const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
+  const media = 'https://media.aquatome.com/'
+  const held = { 'youtube-iMdL-mkSSJY': `${media}video/iMdL-mkSSJY/at30-hd.webp`, 'loachesonline-articles-breeding-experience-with-pangio-oblonga': `${media}loachesonline/990ebe630a8db10c.webp` }
+  const off = ['bc77965ec1846e9c', '3daae828484670c9', 'cc9dfd39494f663f'].map(x => `${media}aquariumcoop/${x}.webp`)
+  for (const [id, url] of Object.entries(held)) {
+    expect(avoid[url], url).toBeDefined()
+    expect(avoid[url], url).not.toMatch(/^engine: /)
+    for (const lang of LANGS) for (const g of all[lang].guides.filter(x => x.id === id)) expect(guideImages(all[lang], g).map(p => p.url), `${lang} ${id}`).not.toContain(url)
+  }
+  expect(off.filter(url => !refused[url])).toEqual([])
+  for (const lang of LANGS) expect(all[lang].guides.flatMap(g => [...own(g), ...guideImages(all[lang], g).map(p => p.url)]).filter(url => off.includes(url)), lang).toEqual([])
+}, slow(300_000))
+
+test('the pictures that stay under their parts, where a reader can take a fish for dead, never stand alone: no head, no share image, no card', () => {
+  // Each in a person's entry, which the engine keeps when it rebuilds its own.
+  for (const url of STAY_OFF_CARDS) { expect(avoid[url], url).toBeDefined(); expect(avoid[url], url).not.toMatch(/^engine: /) }
+  for (const lang of LANGS) for (const g of all[lang].guides) expect(guideImages(all[lang], g).map(p => p.url).filter(u => STAY_OFF_CARDS.includes(u)), `${lang} ${g.id}`).toEqual([])
+}, slow(300_000))
+
+// The chief of staff, 22 Dec 2026: the two bettas spawning stay under their guide's part, whose caption says what they do,
+// and nowhere else. Not in the betta page's album, whose words name one male. Not in the page's text either, where nothing
+// ties the photo to the part on breeding. Both copies are on the engine's refused list, which the album's and the page's
+// photo steps honour.
+test("the two bettas spawning stand under their guide's part, and in no album and on no fish page", () => {
+  const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
+  const off = ['commons/68c0938df0b97751.webp', 'seriouslyfish/dbda9af50c31faee.webp'].map(x => `https://media.aquatome.com/${x}`)
+  expect(off.filter(u => !refused[u])).toEqual([])
+  for (const lang of LANGS) {
+    const c = all[lang]
+    const shown = [...c.species, ...c.plants, ...c.breeds].flatMap(x => [...x.photos, ...(c.galleries[x.id] ?? [])]).map(p => p.url)
+    expect(shown.filter(u => off.includes(u)), lang).toEqual([])
+  }
+  const guide = all.vi.guides.find(g => g.id === 'youtube-KYQc-uWNhEA')!
+  expect(guide.video!.figures!.map(f => f.photo?.url)).toContain('https://media.aquatome.com/video/KYQc-uWNhEA/p7-NwYXduaW5nLmpwZw.webp')
+}, slow(300_000))
+
+// The chief of staff, 22 Dec 2026: a fish page's photo in which six reads found a fish a person could take for dead comes
+// off, with its copies, from every page, album and guide in every language. Each is on the engine's refused list, so no run
+// brings it back. The twenty pages it leaves with no photo of their own are on the list of pages first in line for one,
+// while they still have none.
+const DEAD_LOOK_OFF = [
+  'aquariumbreeder/1d134577f10962da', 'bwaquatics/f2046f256901a819', 'commons/03045451ec655491',
+  'commons/210aaefda8ced161', 'commons/3368eeafb203fe1b', 'commons/3b460d9b2b61368f', 'commons/555eb50401616e48',
+  'commons/5cd6bc58073c7ecd', 'commons/600cf22ff8752850', 'commons/618961beb219e7b2', 'commons/833c7c2bc5352270',
+  'commons/87bc3d56b351b9ae', 'commons/9e2ea185bfd6713c', 'commons/b722c7253e7494cf', 'commons/e8d4fa52e1b9e183',
+  'commons/eec490fd7b73aaa5', 'glaser/06071983774d707c', 'glaser/a917bfa8da55eed6', 'inaturalist/100615791',
+  'inaturalist/107112568', 'inaturalist/160251048', 'inaturalist/172923166', 'inaturalist/224141889',
+  'inaturalist/248756053', 'inaturalist/320749645', 'inaturalist/340049379', 'inaturalist/404816204',
+  'inaturalist/463510303', 'inaturalist/5587164', 'inaturalist/592314823', 'inaturalist/616951330',
+  'inaturalist/655000511', 'inaturalist/664172351', 'inaturalist/666944236', 'panitvong/inat-179197659',
+  'panitvong/inat-192754945', 'scotcat/218a6bceed2babf7', 'scotcat/2347ca5a43988d44', 'scotcat/62433b36c0a6ef20',
+  'scotcat/706ec3a4e0f3d7c6', 'scotcat/750c4eeb107baab0', 'scotcat/88fe273aaf98dfd8', 'scotcat/92f8e4e814f1bc36',
+  'scotcat/a0a1480bbcde6e2b', 'scotcat/bce3fa723cbd9feb', 'scotcat/d1658f8d19419a70', 'scotcat/de00e4b2acdeebc2',
+  'scotcat/ed5bcf5e27e2584d', 'scotcat/f8ad06aeffc4772c', 'scotcat/ff894021bbb7695b', 'seriouslyfish/1e1b2d95d08113ae',
+  'seriouslyfish/4e97ed1c22764372', 'seriouslyfish/a9fd4fd96dc8cdde', 'seriouslyfish/ad3b91095030db02',
+  'seriouslyfish/e71903871220ddb3',
+].map(x => `https://media.aquatome.com/${x}.webp`)
+const DEAD_LOOK_EMPTIED = [
+  'astroblepus-itae', 'atractosteus-tristoechus', 'belontia-hasselti', 'betta-pulchra', 'enneacampus-ansorgii',
+  'farlowella-oxyrryncha', 'hemibagrus-planiceps', 'hemiodontichthys-acipenserinus', 'heterotis-niloticus',
+  'listrura-nematopteryx', 'macrobrachium-dayanum', 'monopterus-albus', 'oreoglanis-siamensis', 'pangio-doriae',
+  'papyrocranus-afer', 'protopterus-dolloi', 'pseudobunocephalus-timbira', 'rasbora-elegans', 'sciades-proops',
+  'synbranchus-marmoratus',
+].map(id => `species/${id}`)
+test('the photos that read as a dead fish are refused, and on no page, album or guide in any language', () => {
+  const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
+  expect(DEAD_LOOK_OFF.filter(u => !refused[u])).toEqual([])
+  for (const lang of LANGS) {
+    const c = all[lang]
+    const shown = [...c.species, ...c.plants, ...c.breeds].flatMap(x => [...x.photos, ...(c.galleries[x.id] ?? [])]).map(p => p.url)
+    expect(shown.filter(u => DEAD_LOOK_OFF.includes(u)), lang).toEqual([])
+    expect(c.guides.flatMap(g => guideImages(c, g)).map(p => p.url).filter(u => DEAD_LOOK_OFF.includes(u)), lang).toEqual([])
+  }
+  // A page leaves that list only when it is gone, folded into another or renamed (listEmptied, emptied-pages.ts), and one that
+  // has a photo of its own again needn't stay on it.
+  const emptied = JSON.parse(readFileSync(new URL('../../../engine-state/_priority-emptied.json', import.meta.url), 'utf8')) as Record<string, string>
+  const here = new Set(all.vi.species.map(s => `species/${s.id}`))
+  const own = new Set(all.vi.species.filter(s => s.photos.length).map(s => `species/${s.id}`))
+  expect(DEAD_LOOK_EMPTIED.filter(p => !emptied[p] && here.has(p) && !own.has(p))).toEqual([])
+}, slow(300_000))
+
+// The chief of staff, 22 Dec 2026, on the albums the readers went through next: an album photo in which six reads, or the first
+// four, found a fish a person could take for dead comes off, with its copies, from every page, album and guide in every
+// language, and is on the engine's refused list. Every page it came from had no photo of its own, so each stays on the list
+// of pages first in line for one.
+const DEAD_LOOK_ALBUMS_OFF = [
+  'commons/0653fe0db7d4a48b', 'inaturalist/105601892', 'inaturalist/107112552', 'inaturalist/1128638',
+  'inaturalist/116944946', 'inaturalist/116944956', 'inaturalist/124917137', 'inaturalist/127621638',
+  'inaturalist/128995928', 'inaturalist/136936192', 'inaturalist/139977932', 'inaturalist/139978049',
+  'inaturalist/169535417', 'inaturalist/169706918', 'inaturalist/169707014', 'inaturalist/172708595',
+  'inaturalist/172923155', 'inaturalist/173567463', 'inaturalist/173567494', 'inaturalist/190650607',
+  'inaturalist/20292398', 'inaturalist/203730701', 'inaturalist/204767082', 'inaturalist/20845329', 'inaturalist/20845529',
+  'inaturalist/21395055', 'inaturalist/216738808', 'inaturalist/217542478', 'inaturalist/241156186',
+  'inaturalist/246252790', 'inaturalist/246252803', 'inaturalist/249427343', 'inaturalist/26734676', 'inaturalist/28503056',
+  'inaturalist/299463887', 'inaturalist/398132140', 'inaturalist/404816340', 'inaturalist/40971455', 'inaturalist/43715116',
+  'inaturalist/43715196', 'inaturalist/4402832', 'inaturalist/46536194', 'inaturalist/56895571', 'inaturalist/612535926',
+  'inaturalist/652759072', 'inaturalist/663901019', 'inaturalist/71446796', 'inaturalist/73028266', 'inaturalist/744704932',
+  'inaturalist/82014700', 'inaturalist/89034267', 'inaturalist/89035211', 'inaturalist/90064018', 'inaturalist/90064030',
+  'inaturalist/98844090',
+].map(x => `https://media.aquatome.com/${x}.webp`)
+const DEAD_LOOK_ALBUM_PAGES: string[] = [
+  'atractosteus-tristoechus', 'belontia-hasselti', 'betta-pulchra', 'hemiodontichthys-acipenserinus', 'monopterus-albus',
+  'papyrocranus-afer', 'synbranchus-marmoratus',
+].map(id => `species/${id}`)
+test('the album photos that read as a dead fish are refused, and on no page, album or guide in any language', () => {
+  const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
+  expect(DEAD_LOOK_ALBUMS_OFF.filter(u => !refused[u])).toEqual([])
+  for (const lang of LANGS) {
+    const c = all[lang]
+    const shown = [...c.species, ...c.plants, ...c.breeds].flatMap(x => [...x.photos, ...(c.galleries[x.id] ?? [])]).map(p => p.url)
+    expect(shown.filter(u => DEAD_LOOK_ALBUMS_OFF.includes(u)), lang).toEqual([])
+    expect(c.guides.flatMap(g => guideImages(c, g)).map(p => p.url).filter(u => DEAD_LOOK_ALBUMS_OFF.includes(u)), lang).toEqual([])
+  }
+  // On that list, or has a photo of its own, or is no longer a page (listEmptied, emptied-pages.ts).
+  const emptied = JSON.parse(readFileSync(new URL('../../../engine-state/_priority-emptied.json', import.meta.url), 'utf8')) as Record<string, string>
+  const here = new Set(all.vi.species.map(s => `species/${s.id}`))
+  const own = new Set(all.vi.species.filter(s => s.photos.length).map(s => `species/${s.id}`))
+  expect(DEAD_LOOK_ALBUM_PAGES.filter(p => !emptied[p] && here.has(p) && !own.has(p))).toEqual([])
+}, slow(300_000))
+
+// The chief of staff, 23 Dec 2026, on ScotCat's pictures the readers went through: a picture a fish page shows in its text, in
+// which six reads, or the first four, found a fish a person could take for dead, comes off that page in every language and is
+// on the engine's refused list. None was a page's first photo, and each page kept a photo of its own.
+const DEAD_LOOK_TEXT_OFF = [
+  'scotcat/2ed930ae06076d13', 'scotcat/36eae0d74f1955fc', 'scotcat/40045ad9f6c0d225', 'scotcat/56d72585e02d3d84',
+  'scotcat/648717c1f959f9fc', 'scotcat/8a1bed12e600c754', 'scotcat/b8665eb54a4d81e4',
+].map(x => `https://media.aquatome.com/${x}.webp`)
+const DEAD_LOOK_TEXT_PAGES: string[] = [
+  'belonoglanis-tenuis', 'bunocephalus-larai', 'chaca-chaca', 'glyptothorax-cavia', 'phractura-ansorgii', 'rineloricaria-fallax',
+  'xyliphius-sofiae',
+]
+test("the pictures in a fish page's text that read as a dead fish are refused, and on no page, album or guide in any language", () => {
+  const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
+  expect(DEAD_LOOK_TEXT_OFF.filter(u => !refused[u])).toEqual([])
+  for (const lang of LANGS) {
+    const c = all[lang]
+    const shown = [...c.species, ...c.plants, ...c.breeds].flatMap(x => [...x.photos, ...(c.galleries[x.id] ?? [])]).map(p => p.url)
+    expect(shown.filter(u => DEAD_LOOK_TEXT_OFF.includes(u)), lang).toEqual([])
+    expect(c.guides.flatMap(g => guideImages(c, g)).map(p => p.url).filter(u => DEAD_LOOK_TEXT_OFF.includes(u)), lang).toEqual([])
+  }
+  // Each page has a photo of its own, or is on the list of pages first in line for one, or is no longer a page
+  // (listEmptied, emptied-pages.ts).
+  const emptied = JSON.parse(readFileSync(new URL('../../../engine-state/_priority-emptied.json', import.meta.url), 'utf8')) as Record<string, string>
+  const here = new Set(all.vi.species.map(s => s.id))
+  const own = new Set(all.vi.species.filter(s => s.photos.length).map(s => s.id))
+  expect(DEAD_LOOK_TEXT_PAGES.filter(id => here.has(id) && !own.has(id) && !emptied[`species/${id}`])).toEqual([])
 }, slow(300_000))
 
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has

@@ -313,7 +313,7 @@ private struct PieceHeight {
       line + text(s)
     case .web:
       44
-    case .facts, .readers, .gallery:
+    case .facts, .readers, .gallery, .termPhotos, .link, .jumps, .kindsHead, .kinds, .cardHead, .related, .used, .refs:
       0
     }
   }
@@ -454,9 +454,9 @@ struct V2Piece: View {
       .accessibilityIdentifier("v2-part-elsewhere")
     case let .table(head, rows):
       TablePart(head: head, rows: rows)
-    case .facts, .readers, .gallery:
+    case .facts, .readers, .gallery, .termPhotos, .link, .jumps, .kindsHead, .kinds, .cardHead, .related, .used, .refs:
       // Drawn by the page itself (its facts strip, its readers' part, its photos' row under the name), never in a section
-      // (PagePart).
+      // (PagePart); a term's own parts, by a term's page alone.
       EmptyView()
     }
   }

@@ -278,6 +278,7 @@ final class LightFlowTests: XCTestCase {
   func testALightThatDropsWhileBeingReadCanBeConnectedAgain() {
     let app = launch("-fake-drop-reading")
     tap(app, "scan")
+    XCTAssertTrue(app.buttons["light"].firstMatch.waitForExistence(timeout: 20), "no light found")
     tap(app, "light")
     expect(app, "notice", contains: "Mất kết nối với đèn.")
     XCTAssertTrue(element(app, "scan").waitForExistence(timeout: 5), "the card stayed on “Đang kết nối…”")
@@ -289,6 +290,7 @@ final class LightFlowTests: XCTestCase {
   func testASavedLightsButtonGoesUnderItsWordsAtTheLargestText() {
     let app = launch("-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
     tap(app, "scan")
+    XCTAssertTrue(app.buttons["light"].firstMatch.waitForExistence(timeout: 20), "no light found")
     tap(app, "light")
     expect(app, "notice", contains: "Đã kết nối")
     tap(app, "disconnect")
@@ -344,7 +346,7 @@ final class LightFlowTests: XCTestCase {
     let app = launch("-fake-slower")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     XCTAssertTrue(app.buttons["disconnect"].waitForExistence(timeout: 5), "not connecting")
     XCTAssertEqual(app.buttons["disconnect"].label, "Hủy", "already connected: not a disconnect while reading")
@@ -639,7 +641,7 @@ final class LightFlowTests: XCTestCase {
     let app = launch(indonesian: true)
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     expect(app, "notice", contains: "terhubung") // its status read: Đã kết nối
     tap(app, "write")
@@ -818,7 +820,7 @@ final class LightFlowTests: XCTestCase {
     // The Chihiros screen still finds its own light only.
     app.navigationBars.buttons.firstMatch.tap()
     tap(app, "scan")
-    XCTAssertTrue(app.buttons["light"].firstMatch.waitForExistence(timeout: 5), "no Chihiros light found")
+    XCTAssertTrue(app.buttons["light"].firstMatch.waitForExistence(timeout: 20), "no Chihiros light found")
     XCTAssertEqual(app.buttons.matching(identifier: "light").count, 1, "Week Aqua lights listed with the Chihiros one")
   }
 
@@ -1133,24 +1135,32 @@ final class LightFlowTests: XCTestCase {
     expect(app, "lamp-status", contains: "Đang gửi “Xanh lá”")
   }
 
-  /// Signing out while a colour waits its turn (the light's gap made a minute, `-lamp-gap`): the one waiting never goes.
+  /// Signing out while a colour waits its turn: the one waiting never goes, even after the gap is released.
   /// Read from the phone's one broadcaster, on Đèn whoever is signed in: the card may be built anew after a sign-out.
-  func testSigningOutDropsWhatWaits() {
-    let app = signedIn("-lamp-gap", "60")
+  @MainActor func testSigningOutDropsWhatWaits() {
+    let gates = LampGates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = signedIn("-lamp-gap", "8", "-lamp-gap-held", "-test-gates", gates.path)
     tap(app, "lamp-red")
-    let red = Date()
+    expect(app, "lamp-status", contains: "Đã gửi “Đỏ”, 100% lúc", timeout: 30)
     tap(app, "lamp-green")
-    expect(app, "lamp-status", contains: "Đang gửi “Xanh lá”, 100%…")
+    expect(app, "lamp-status", contains: "Đang gửi “Xanh lá”, 100%…", timeout: 30)
     app.openAccount()
     let out = app.descendants(matching: .any)["sign-out"].firstMatch
     repeatUntil(out.exists && out.isHittable, times: 10) { app.swipeUp() }
     out.tap()
     XCTAssertTrue(app.signedOut(), "not signed out")
-    XCTAssertLessThan(Date().timeIntervalSince(red), 60, "signed out after green's turn: the check proves nothing")
     app.closeAccount()
-    // Past green's turn (red's 3 s, then the minute's gap): the lamp was started once, for red.
-    _ = XCTWaiter.wait(for: [XCTestExpectation(description: "green's turn passes")], timeout: max(0, 68 - Date().timeIntervalSince(red)))
-    wait(app, "lamp-starts", NSPredicate(format: "label == '1'"), "one broadcast, red's", file: #filePath, line: #line)
+
+    // The debug gate only delays green. Open it and watch past the lamp's gap so a surviving send fails the test.
+    let starts = element(app, "lamp-starts")
+    XCTAssertTrue(starts.waitForExistence(timeout: 15), "lamp-starts missing after closing Account")
+    XCTAssertEqual(starts.label, "1", "only red should have started before the gap opens")
+    gates.open("lamp-gap")
+    let anotherBroadcast = expectation(for: NSPredicate(format: "label != '1'"), evaluatedWith: starts)
+    anotherBroadcast.isInverted = true
+    XCTAssertEqual(XCTWaiter.wait(for: [anotherBroadcast], timeout: 12), .completed, "green started after sign-out")
+    XCTAssertEqual(starts.label, "1", "green started after sign-out")
   }
 
   /// Signed out on another tab while the card's send is on air (held five minutes here): it stops at the sign-out, not
@@ -1204,7 +1214,7 @@ final class LightFlowTests: XCTestCase {
   private func findWeekAqua(_ app: XCUIApplication) {
     openWeekAqua(app, scrolledTo(app, "weekaqua"))
     tap(app, "wa-scan")
-    XCTAssertTrue(app.buttons.matching(identifier: "wa-light").element(boundBy: 2).waitForExistence(timeout: 5), "the three 5746 lights weren't found")
+    XCTAssertTrue(app.buttons.matching(identifier: "wa-light").element(boundBy: 2).waitForExistence(timeout: 20), "the three 5746 lights weren't found")
   }
 
   /// Opens the Week Aqua screen from its row on Đèn, in moments: from the top of Đèn it once froze the app before the
@@ -1287,7 +1297,8 @@ final class LightFlowTests: XCTestCase {
   private func connect(_ app: XCUIApplication) {
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
-    XCTAssertTrue(light.waitForExistence(timeout: 5), "no light found")
+    // 5 s is one look on GitHub's Macs, begun before the light came (18 Dec).
+    XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
     light.tap()
     expect(app, "notice", contains: "Đã kết nối")
   }

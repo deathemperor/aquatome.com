@@ -31,6 +31,7 @@ Quy tắc:
   - forum: "một bài trên diễn đàn"
   - farm: "tài liệu nuôi cá thương phẩm"
   - other: "một nguồn"
+- {{MAINS_VI}}
 - Không chẩn đoán thay người đọc: nói dấu hiệu nào giống bệnh nào và cách phân biệt nếu dữ kiện có.
 - Khi các nguồn ghi khác nhau, nói rõ là khác nhau và nêu cả hai.
 - Không nhắc đến người viết, kênh, video hay "theo tác giả". Không viết giá cụ thể.

@@ -4,7 +4,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { glossaryKinds, GlossarySchema, metricPage, QUALITY_THRESHOLD, toneKey, TranslationSchema, type GlossaryEntity, type GuideEntity, type Translation } from '@aq/schema'
 import type { Llm } from './claude'
-import { VI_STYLE as STYLE } from './phrases'
+import { namesPrompt, VI_STYLE as STYLE } from './phrases'
 import { refusedSite } from './cycle-only'
 import { isMarketplace } from './marketplaces'
 import { logReviews, readReviews } from './review-log'
@@ -16,6 +16,7 @@ import { genera, judgeKindNames, kindNames } from './glossary-names'
 import { FACTS_SCHEMA, researchPrompt, siteOf, type TopicFacts, viFacts } from './topics'
 import { withoutRefused } from './refused-sources'
 import { givenAsName } from './glossary-other-names'
+import { ownName, pairCheck, speciesPages } from './glossary-pairs'
 
 const WRITE = withTanks(readFileSync(new URL('./prompts/glossary-entry.md', import.meta.url), 'utf8'))
 /**
@@ -83,7 +84,7 @@ const RULES = `GLOSSARY RULES. Below are a Vietnamese glossary ENTRY about a fis
 3. A word is used against a TERM's definition: tannins that lower pH a little do not soften water (hardness is GH and KH), and so on.
 4. A thing is said in more than one place (a step such as boiling, a warning such as rot, a number): it should be said once, in one place. Or the remark that sources or shops disagree appears more than once, or another line takes a side on what it says they disagree on: it should be said once, with what the keeper can do about it only where the FACTS say what to do; where they don't, it is said once and left (about one kind alone, in that kind's item). Never ask for advice the FACTS don't give.
 5. A kind in KINDS that the FACTS describe is missing; a kind is without the English name the FACTS give it; an English name is given that the FACTS don't give.
-6. An animal or plant in PAGES is called by anything but its page's name, the first name on its line. One with no line in PAGES, or a group of them (a genus, "plecos", "pencilfish"), is called by anything but its scientific name as the FACTS write it: an English name, or a Vietnamese name the writer made up. Case doesn't count: mid-sentence a page's name starts in lower case like any common noun ("như cá neon vua"). A name under KIND WORDS (a kind word before a scientific name, already checked against the site's table of kind words) keeps this rule: don't note it. When you note this rule, quote the name itself first, as Rule 6: "<the name>" in "<the sentence>": …, one note for each name.
+6. A name under SETTLED NAMES, the owner's own, comes before everything below in this rule and before every other rule here: an animal or a group named there is called by that name, page or no page, whatever the FACTS call it, alone or followed by its scientific name in brackets as the FACTS write it. Never note it; note any other name given to that animal, but for its page's own name in PAGES. For the rest: an animal or plant in PAGES is called by anything but its page's name, the first name on its line (or the part of it before its own bracket), alone or followed by its scientific name in brackets exactly as its line writes it: don't note that pair. Any other name in brackets after it, an English one, a synonym or a genus cut short, breaks this rule. One with no line in PAGES, or a group of them (a genus, "plecos (Loricariidae)"), is called by anything but its scientific name as the FACTS write it: an English name, or a Vietnamese name the writer made up. But a fish group (not one species) the FACTS name only in English, with no scientific name for it there and no page of its own, is called as Vietnamese keepers name the group, in lower case ("cá betta, cá tetra và cá rasbora" for "bettas, tetras, rasboras", "cá da trơn" for "catfish", "cá họ chép" for "cyprinids", "cá lau kiếng" or "cá tỳ bà" for "plecos", "cichlid" or "cá cichlid" for "cichlids"): don't note it, unless it only puts "cá" before the FACTS' English words where keepers have a name of their own ("cá catfish", "cá dwarf cichlid"), or the sentence says of one species what a fact says of the group, or of the group what a fact says of one species. Nor note a name in a sentence THIS TERM orders word for word. Case doesn't count: mid-sentence a page's name starts in lower case like any common noun ("như cá neon vua"). A name under KIND WORDS (a kind word before a scientific name, already checked against the site's table of kind words) keeps this rule: don't note it. When you note this rule, quote the name itself first, as Rule 6: "<the name>" in "<the sentence>": …, one note for each name.
 7. The kinds sold in Vietnam (KINDS, local) don't come first, or one says less than the FACTS give while a foreign name gets more. A kind's item isn't in this order, where the FACTS say these: what it is, how it looks, whether it sinks and colours the water, what it is used for, then its other names (a remark that no English name was found goes last). A kind's own key facts (it sinks at once, it colours the water for long) sit elsewhere and not in its item.
 8. A brand or a product's name (a maker's, as in "Zoo Med Mopani"), where the kind's name is enough.
 9. A remark on safety that leaves a keeper unsure whether to use it in a tank ("the leaves are poisonous, the wood less so"), where the FACTS say how it is used in tanks.
@@ -93,6 +94,7 @@ const RULES = `GLOSSARY RULES. Below are a Vietnamese glossary ENTRY about a fis
 13. An amount is given for a medicine: a dose, a part or a multiple of one ("nửa liều", "gấp đôi"), or how long a course lasts. A medicine is a drug or a treatment for a disease or a pest: an antibiotic, a parasite treatment, aquarium salt used as a treatment, an algaecide. A fertiliser, a water conditioner (thiosulfate) and the water values a keeper aims for (nitrate, phosphate, pH, a water change's share) are not. Note the amount wherever it stands. Don't note a sentence for where it sends the reader (a guide under OPEN GUIDES, or the label): those are checked apart. Don't note an entry for lacking a dose line.
 14. Under a heading, the first sentence that goes back to a source already named calls it "… này" ("tiệm này", "hội này") while two sources of its kind are named before it: it should say which one ("Tiệm thứ nhất", "Tiệm thứ hai").
 15. A section holds what its heading doesn't say: under "Trong bể của bạn", anything but what the thing does in the tank, its numbers and its signs there; under "Nên làm gì", anything but what the reader does; or mistakes stand under "Sai lầm hay gặp" where no fact calls them common. It should be headed by what it holds, in two to five words, or "Sai lầm cần tránh".
+16. An animal or plant in PAGES is first named, outside headings and a sentence that only points to another page, without its scientific name in brackets after its page's name, as its line writes it ("cá neon Việt Nam (Tanichthys micagemmae)"), or a later mention repeats the brackets. Not a page whose name already holds its scientific name, and not a group.
 Start each note with the number of the rule it breaks, as "Rule 4: …" or "Rules 4 and 12: …". Reply {"notes": [...]}, empty if the entry keeps every rule.`
 const RULES_SCHEMA = { type: 'object', required: ['notes'], properties: { notes: { type: 'array', items: { type: 'string' } } } }
 
@@ -112,9 +114,12 @@ export type Draft = { score: number; broken: number; notes: string[]; entry: Ent
  * from the reader until a rewrite clears it; advice goes to the rewrite and never stops a save. Chemicals, terms used
  * against their definitions, brands, safety, comparisons the facts don't make and "rêu" for algae stop, as facts do. So
  * does an amount for a medicine (the chief of staff, 20 Nov 2026); a credit after a heading that doesn't say which source,
- * and a heading that doesn't say what its section holds, are advice.
+ * and a heading that doesn't say what its section holds, are advice. So is a page's name first written without its
+ * scientific name in brackets (rule 16, the chief of staff's ruling of 22 Nov 2026): code can't tell a page's name from
+ * the same words used of a group, and every entry saved before the ruling names its fish without one. A pair that isn't
+ * the page's name and its scientific name exactly is rule 6's, and stops (glossary-pairs.ts).
  */
-export const RULE_SIDE: Record<number, 'stop' | 'advice'> = { 1: 'stop', 2: 'stop', 3: 'stop', 4: 'advice', 5: 'stop', 6: 'stop', 7: 'advice', 8: 'stop', 9: 'stop', 10: 'stop', 11: 'stop', 12: 'advice', 13: 'stop', 14: 'advice', 15: 'advice' }
+export const RULE_SIDE: Record<number, 'stop' | 'advice'> = { 1: 'stop', 2: 'stop', 3: 'stop', 4: 'advice', 5: 'stop', 6: 'stop', 7: 'advice', 8: 'stop', 9: 'stop', 10: 'stop', 11: 'stop', 12: 'advice', 13: 'stop', 14: 'advice', 15: 'advice', 16: 'advice' }
 /** A rules note stops a save when a rule it names stops, or when it names none. */
 export const stops = (note: string) => { const r = ruleNumbers(note); return !r.length || r.some(x => RULE_SIDE[x] !== 'advice') }
 
@@ -179,6 +184,12 @@ export function lengthNotes(body: string, kinds = 0, own?: number): { notes: str
   }
   return { notes: out, stop: n > Math.round(target * 1.15) }
 }
+
+/**
+ * The names a rewrite may not drop, from pageNames' lines: each page's, the part before its own bracket ("Cá betta" of "Cá
+ * betta (cá xiêm)") as the pair writes it, and its scientific name.
+ */
+export const pageLabels = (pages: string[]) => pages.flatMap(l => { const [name = '', ...rest] = l.split(' | '); return [ownName({ name }), ...rest.slice(0, 1)] })
 
 /**
  * The site's pages for the animals and plants a text names: a page one of whose names of two words or more (its own, its
@@ -396,6 +407,10 @@ export async function makeGlossaryEntry(root: string, d: { research: Llm; llm: L
   const guides = await openDiseaseGuides(root)
   const entries = others.map(x => x.name)
   const pass = (text: string) => houseForm(text, guides) || pointerForm(text, entries)
+  // Each "page name (scientific name)" an entry writes, checked against every fish and plant page exactly; the reads are
+  // told the pairs that hold, so a page's name alone later in the entry means its species (glossary-pairs.ts).
+  const store = await speciesPages(root)
+  const pairsOf = (e: { definition: string; body: string }) => pairCheck(e, store, pass).pairs
   const terms = others.map(x => `${x.id}: ${x.name}: ${x.definition}`).join('\n')
   const kinds = [
     asks.local?.length ? `--- LOẠI BÁN Ở VIỆT NAM ---\n${asks.local.join('\n')}` : '',
@@ -412,16 +427,16 @@ export async function makeGlossaryEntry(root: string, d: { research: Llm; llm: L
   // for word (the chief of staff, 14 Nov 2026: Lũa's three whole rewrites each brought fresh notes and didn't converge).
   const write = (notes?: string[], before?: Entry) => d.llm<Entry>({
     system: 'You write Vietnamese aquarium glossary entries from facts. Reply only with JSON.', model: o.writeModel ?? 'opus', schema: ENTRY_SCHEMA,
-    prompt: `${WRITE}\n\n${STYLE}${notes?.length ? `\n\nBản trước có chỗ vượt quá dữ kiện, phạm quy tắc hoặc quá dài. Sửa bản trước, không viết lại: chỉ sửa, gộp hay bỏ những câu mà ghi chú trích hoặc chỉ tới, và giữ nguyên từng chữ mọi câu khác. Quá dài thì bỏ hoặc rút gọn câu, không viết lại câu khác. Chỉ thêm câu khi ghi chú nói thiếu, và chỉ viết điều dữ kiện có. Các ghi chú:\n${notes.map(n => `- ${n}`).join('\n')}${before ? `\n\n--- BẢN TRƯỚC ---\n${JSON.stringify(before)}` : ''}` : ''}${kinds}\n\n--- TRANG CỦA AQUATOME (tên trang | tên khác) ---\n${pages.join('\n')}\n\n--- BÀI CHỮA BỆNH ĐANG MỞ (tên bài) ---\n${guides.map(g => g.title).join('\n') || '(không có bài nào)'}\n\n--- CÁC THUẬT NGỮ KHÁC (id: tên: định nghĩa) ---\n${terms}\n\n--- DỮ KIỆN ---\n${JSON.stringify(forWriter)}`,
+    prompt: `${WRITE}\n\n${STYLE}${notes?.length ? `\n\nBản trước có chỗ vượt quá dữ kiện, phạm quy tắc hoặc quá dài. Sửa bản trước, không viết lại: chỉ sửa, gộp hay bỏ những câu mà ghi chú trích hoặc chỉ tới, và giữ nguyên từng chữ mọi câu khác. "related" giữ nguyên, trừ khi ghi chú hoặc "CHO MỤC NÀY" nêu một id cần thêm hay bỏ. Quá dài thì bỏ hoặc rút gọn câu, không viết lại câu khác. Chỉ thêm câu khi ghi chú nói thiếu, và chỉ viết điều dữ kiện có. Các ghi chú:\n${notes.map(n => `- ${n}`).join('\n')}${before ? `\n\n--- BẢN TRƯỚC ---\n${JSON.stringify(before)}` : ''}` : ''}${kinds}\n\n--- TRANG CỦA AQUATOME (tên trang | tên khoa học | tên khác) ---\n${pages.join('\n')}\n\n--- BÀI CHỮA BỆNH ĐANG MỞ (tên bài) ---\n${guides.map(g => g.title).join('\n') || '(không có bài nào)'}\n\n--- CÁC THUẬT NGỮ KHÁC (id: tên: định nghĩa) ---\n${terms}\n\n--- DỮ KIỆN ---\n${JSON.stringify(forWriter)}`,
   })
   const rules = async (e: Entry) => {
     const k = kindNames(e, taxa)
     const notes = (await d.llm<{ notes?: string[] }>({
       system: 'You check a Vietnamese glossary entry against house rules. Reply only with JSON.', model: 'opus', schema: RULES_SCHEMA,
-      prompt: `${RULES}\n\n--- KINDS ---\nlocal: ${(asks.local ?? []).join('; ') || '(none named)'}\nforeign: ${(asks.foreign ?? []).join('; ') || '(none named)'}\n\n--- THIS TERM ---\n${(asks.write ?? []).join('\n') || '(nothing more)'}\n\n--- PAGES ---\n${pages.join('\n') || '(none)'}\n\n--- OPEN GUIDES ---\n${guides.map(g => g.title).join('\n') || '(none)'}\n\n--- KIND WORDS ---\n${k.fit.map(x => x.name).join('\n') || '(none)'}\n\n--- TERMS ---\n${terms}\n\n--- FACTS ---\n${JSON.stringify(forWriter)}\n\n--- ENTRY ---\n${JSON.stringify(e)}`,
+      prompt: `${RULES}\n\n--- KINDS ---\nlocal: ${(asks.local ?? []).join('; ') || '(none named)'}\nforeign: ${(asks.foreign ?? []).join('; ') || '(none named)'}\n\n--- THIS TERM ---\n${(asks.write ?? []).join('\n') || '(nothing more)'}\n\n--- PAGES ---\n${pages.join('\n') || '(none)'}\n\n--- SETTLED NAMES ---\n${namesPrompt()}\n\n--- OPEN GUIDES ---\n${guides.map(g => g.title).join('\n') || '(none)'}\n\n--- KIND WORDS ---\n${k.fit.map(x => x.name).join('\n') || '(none)'}\n\n--- TERMS ---\n${terms}\n\n--- FACTS ---\n${JSON.stringify(forWriter)}\n\n--- ENTRY ---\n${JSON.stringify(e)}`,
     })).notes ?? []
     // Rule 13's pointers are checked in code: a sentence that sends the reader to a guide is the house form by an open one.
-    return [...judgeKindNames(notes, k, ruleNumbers), ...guideNotes(e, guides), ...siteNotes(e, forWriter.sources.map(x => x.site))]
+    return [...judgeKindNames(notes, k, ruleNumbers), ...guideNotes(e, guides), ...siteNotes(e, forWriter.sources.map(x => x.site)), ...pairCheck(e, store, pass).notes]
   }
   // The length is counted before any paid read (the chief of staff, 15 Nov 2026: dry food and Artemia each paid about $3 of
   // reads to stop on a word count). An entry past its stop can't be saved, so it isn't read: its length notes go back to the
@@ -431,7 +446,7 @@ export async function makeGlossaryEntry(root: string, d: { research: Llm; llm: L
   const check = async (e: Entry): Promise<Checked> => {
     const long = size(e)
     if (long.stop) return { score: 0, notes: long.notes, broken: long.notes.length, stops: 1, unread: true }
-    const [f, r] = await Promise.all([checkSentences(d.llm, forCheck, e, pass), rules(e)])
+    const [f, r] = await Promise.all([checkSentences(d.llm, forCheck, e, pass, pairsOf), rules(e)])
     const unborne = f.stops.map(stopNote)
     return { score: f.score, notes: [...unborne, ...r, ...long.notes], broken: r.length + long.notes.length, stops: unborne.length + r.filter(stops).length + (long.stop ? 1 : 0), loose: f.loose, stopped: f.stops }
   }
@@ -462,14 +477,14 @@ export async function makeGlossaryEntry(root: string, d: { research: Llm; llm: L
   // free line lets go stops it (the chief of staff, 16 Nov 2026: Artemia's and dry food's runs from their drafts saved what
   // a stopped revise had cut). A term with no written entry yet has nothing to hold it to.
   const saving: Entry | null = (o.fromDraft || o.accept) && vi.body ? { definition: vi.definition ?? '', altNames: [], body: vi.body, related: entity.related ?? [] } : null
-  const dropsFrom = (base: Entry, e: Entry, freed: NonNullable<Checked['stopped']>) => droppedInRewrite(base, e, forWriter, freed, [...pages.flatMap(l => l.split(' | ').slice(0, 2)), ...kindNames(base, taxa).fit.map(k => k.name)], asks.free)
+  const dropsFrom = (base: Entry, e: Entry, freed: NonNullable<Checked['stopped']>) => droppedInRewrite(base, e, forWriter, freed, [...pageLabels(pages), ...kindNames(base, taxa).fit.map(k => k.name)], asks.free)
   // A sentence of the saved entry the fact check stops may go, as in a revision, whose first read is of that entry. A kept
   // draft's path reads the saved entry only when the draft drops something from it, and once (Fable's read, 16 Nov 2026).
   let savedStops: NonNullable<Checked['stopped']> | undefined
   const heldTo = async (base: Entry, e: Entry, freed: NonNullable<Checked['stopped']>) => {
     const lost = dropsFrom(base, e, freed)
     if (o.revise || !lost.length) return lost
-    savedStops ??= (await checkSentences(d.llm, forCheck, base, pass)).stops
+    savedStops ??= (await checkSentences(d.llm, forCheck, base, pass, pairsOf)).stops
     return dropsFrom(base, e, [...freed, ...savedStops])
   }
   if (o.accept) {
@@ -518,7 +533,7 @@ export async function makeGlossaryEntry(root: string, d: { research: Llm; llm: L
       // Its rewordings may not take the entry past its length, or make one already past it longer (the chief of staff, 15 Nov
       // 2026: Artemia's took 455 words to 480, past its stop): an entry with no note on its length keeps none, or is no longer.
       const before = words(w.body), fits = (e: Entry) => words(e.body) <= before || !size(e).notes.some(n => n.startsWith('The entry is'))
-      const m = await rewordLoose(d.llm, o.writeModel ?? 'opus', forCheck, w, review.loose, { rules, names: [...pages.flatMap(l => l.split(' | ').slice(0, 2)), ...kindNames(w, taxa).fit.map(k => k.name)], fits, pass })
+      const m = await rewordLoose(d.llm, o.writeModel ?? 'opus', forCheck, w, review.loose, { rules, names: [...pageLabels(pages), ...kindNames(w, taxa).fit.map(k => k.name)], fits, pass, pairsOf })
       w = m.entry
       review.notes = [...m.stops.map(stopNote), ...m.log, ...review.notes]
       review.stops = stopping(review) + m.stops.length
@@ -569,7 +584,9 @@ export async function makeGlossaryEntry(root: string, d: { research: Llm; llm: L
     if (otherKeys.has(toneKey(n)) || (i >= vi.altNames.length && linked.has(toneKey(n)))) { if (fresh) variants.push(n) } else if (fresh) { otherKeys.add(toneKey(n)); altNames.push(n) }
   })
   const ids = new Set(others.map(x => x.id))
-  const next: GlossaryEntity = GlossarySchema.parse({ ...entity, refs, related: [...new Set(w.related)].filter(r => ids.has(r)).slice(0, 6) })
+  // The writer is asked for two to six. A term's own line can name one more for a full list (Nước đen's "biotope", its
+  // seventh, was cut here unseen: the outside read of #1963, 18 Dec 2026).
+  const next: GlossaryEntity = GlossarySchema.parse({ ...entity, refs, related: [...new Set(w.related)].filter(r => ids.has(r)).slice(0, 8) })
   // A body cut by hand (bodyFixed: what rested on a refused site alone, the chief of staff, 16 Nov 2026) is the step's
   // again once it writes the entry: the writer sees no refused site's facts (offLimits), and the text is read before it goes
   // live. So the mark goes with the save and doesn't outlive the cut. Not with an accepted draft: it is saved as it was

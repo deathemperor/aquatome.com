@@ -19,6 +19,7 @@ final class TanksModel {
 
   private(set) var store = TankStore()
   private(set) var problem: Problem?
+  let care = TankCare()
   private let file: URL
   /// Readers' demand (docs/my-tanks-sync.md): where a save sends what it put on a tank without a page, and whether the
   /// handbook has a page for one (then it isn't sent), asked once its index is read. The app sets them.
@@ -34,8 +35,38 @@ final class TanksModel {
   init(file: URL = TanksModel.defaultFile()) {
     self.file = file
     load()
+    #if DEBUG
+    let args = ProcessInfo.processInfo.arguments
+    if let seed = args.firstIndex(of: "-seed-tanks"), args.indices.contains(seed + 1), args[seed + 1] == "unwritable" {
+      let directory = file.deletingLastPathComponent()
+      let fm = FileManager.default
+      try? fm.createDirectory(at: directory.deletingLastPathComponent(), withIntermediateDirectories: true)
+      fm.createFile(atPath: directory.path, contents: Data())
+    }
+    if args.contains("-seed-tank-reminders"),
+       let tank = args.contains("-seed-reminder-on-second-tank") ? tanks.dropFirst().first : tanks.first {
+      care.seedExamples(for: tank)
+    }
+    #endif
   }
 
+  func refreshReminders() {
+    if problem == .unreadable { load() }
+    // Reconcile deletions only after reading the tank store.
+    guard canEdit else { return }
+    care.refresh(tanks: tanks)
+  }
+
+  func retryStore() {
+    #if DEBUG
+    if ProcessInfo.processInfo.arguments.contains("-test-gates"), TestGate.isOpen("tank-store-readable") {
+      try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: file.deletingLastPathComponent().path)
+    }
+    #endif
+    refreshReminders()
+  }
+
+  var reminderToOpen: TankReminder? { canEdit ? care.notificationToOpen : nil }
   var tanks: [Tank] { store.liveTanks }
   func devices(in tank: Tank) -> [Device] { store.devices(in: tank.id) }
   /// The chat's check of a tank, on the way to that tank's page, which takes it.
@@ -104,10 +135,19 @@ final class TanksModel {
     var s = store
     try s.deleteTank(id)
     try commit(s)
+    care.tankDeleted(id, tanks: tanks)
   }
 
   /// A sync's result (AccountModel): the account's store with the phone's changes since, saved as an edit is.
   func commitSynced(_ s: TankStore) throws { try commit(s) }
+
+  #if DEBUG
+  func testSyncDeleting(_ id: String) throws {
+    var changed = store
+    try changed.deleteTank(id)
+    try commitSynced(changed)
+  }
+  #endif
 
   // MARK: Plugs on a tank (docs/smart-plugs.md): records only; what a plug reports is never kept
 
@@ -230,9 +270,17 @@ final class TanksModel {
   }
 
   private func load() {
-    guard FileManager.default.fileExists(atPath: file.path) else { return } // none yet
-    // A file there that can't be read (or read yet) is kept as it is, like one that can't be understood.
-    do { store = try TankStore(data: Data(contentsOf: file)) } catch TankStoreError.unknownVersion { problem = .newerStore } catch { problem = .unreadable }
+    do {
+      store = try TankStore(data: Data(contentsOf: file))
+      problem = nil
+    } catch CocoaError.fileReadNoSuchFile {
+      store = TankStore()
+      problem = nil
+    } catch TankStoreError.unknownVersion {
+      problem = .newerStore
+    } catch {
+      problem = .unreadable
+    }
   }
 
   static func defaultFile() -> URL {
@@ -251,7 +299,10 @@ final class TanksModel {
   static func prepareForTests(_ args: [String], file: URL = defaultFile()) {
     let dir = file.deletingLastPathComponent()
     let fm = FileManager.default
-    if args.contains("-reset-defaults") { try? fm.removeItem(at: dir) }
+    if args.contains("-reset-defaults") {
+      try? fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: dir.path)
+      try? fm.removeItem(at: dir)
+    }
     guard let i = args.firstIndex(of: "-seed-tanks"), i + 1 < args.count else { return }
     switch args[i + 1] {
     case "rows", "rows-signed-out":
@@ -260,7 +311,7 @@ final class TanksModel {
     case "chat-tank":
       try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
       try? Data(Self.chatTankFixture.utf8).write(to: file)
-    case "newer", "unreadable", "litres", "life", "plant-match", "fish-quantities", "other-quantities", "substrate-without-size", "many", "clash", "plug", "breed", "two", "master":
+    case "newer", "unreadable", "litres", "life", "plant-match", "fish-quantities", "other-quantities", "substrate-without-size", "row-compatibility", "many", "clash", "plug", "breed", "two", "master":
       let many = (["paracheirodon-innesi"] + (1...19).map { "loai-thu-nghiem-\($0)" }).map { #"{"id":"\#($0)","count":2}"# }.joined(separator: ",")
       let store = [
         "newer": #"{"v":2,"tanks":[],"devices":[]}"#,
@@ -271,6 +322,7 @@ final class TanksModel {
         "fish-quantities": Self.fishQuantityFixture,
         "other-quantities": Self.otherQuantityFixture,
         "substrate-without-size": Self.substrateWithoutSizeFixture,
+        "row-compatibility": Self.rowCompatibilityFixture,
         "many": #"{"v":1,"tanks":[{"id":"00000000-0000-4000-8000-000000000004","name":"Bể đông","species":["# + many + #"],"plants":[],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}],"devices":[]}"#,
         "clash": #"{"v":1,"tanks":[{"id":"00000000-0000-4000-8000-000000000003","name":"Bể 60","dims":{"l":60,"w":30,"h":36},"species":[{"id":"symphysodon-aequifasciatus","count":2},{"id":"paracheirodon-innesi","count":12}],"plants":[],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}],"devices":[]}"#,
         "plug": #"{"v":1,"tanks":[{"id":"00000000-0000-4000-8000-000000000005","name":"Bể 60","species":[],"plants":[],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}],"devices":[{"id":"00000000-0000-4000-8000-000000000040","tankId":"00000000-0000-4000-8000-000000000005","kind":"plug","brand":"tuya","remoteId":"fake-strip-1","nickname":"Ổ cắm bể 60","outlets":[{"code":"switch_1","label":"Đèn"},{"code":"switch_2","label":"CO2"},{"code":"switch_3"}],"createdAt":"2026-10-01T08:00:00.000Z","updatedAt":"2026-10-01T08:00:00.000Z"}]}"#,
@@ -281,8 +333,8 @@ final class TanksModel {
       ][args[i + 1]]!
       try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
       try? Data(store.utf8).write(to: file)
-    case "unwritable":
-      fm.createFile(atPath: dir.path, contents: Data()) // a file where the folder goes
+    case "inaccessible":
+      try? fm.setAttributes([.posixPermissions: 0o000], ofItemAtPath: dir.path)
     default: break
     }
   }
@@ -319,6 +371,16 @@ final class TanksModel {
     {"id":"00000000-0000-4000-8000-000000000321","tankId":"00000000-0000-4000-8000-000000000301","kind":"light","brand":"chihiros","model":"WRGB II Slim","nickname":"Đèn bể 60","createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
     {"id":"00000000-0000-4000-8000-000000000322","tankId":"00000000-0000-4000-8000-000000000301","kind":"plug","brand":"tuya","remoteId":"fake-strip-1","nickname":"Ổ cắm bể 60","outlets":[{"code":"switch_1","label":"Đèn"},{"code":"switch_2","label":"Lọc"}],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
     {"id":"00000000-0000-4000-8000-000000000323","tankId":"00000000-0000-4000-8000-000000000305","kind":"light","brand":"chihiros","model":"C2 RGB","nickname":"Đèn bể trống","createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"}
+  ]}
+  """
+
+  private static let rowCompatibilityFixture = """
+  {"v":1,"tanks":[
+    {"id":"00000000-0000-4000-8000-000000000116","name":"Bể 60","substrate":"akadama","dims":{"l":60,"w":30,"h":36},"species":[],"plants":[],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"}
+  ],"devices":[
+    {"id":"00000000-0000-4000-8000-000000000204","tankId":"00000000-0000-4000-8000-000000000116","kind":"light","createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
+    {"id":"00000000-0000-4000-8000-000000000205","tankId":"00000000-0000-4000-8000-000000000116","kind":"co2-controller","createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
+    {"id":"00000000-0000-4000-8000-000000000206","tankId":"00000000-0000-4000-8000-000000000116","kind":"plug","createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-02T08:00:00.000Z","deletedAt":"2026-11-02T08:00:00.000Z"}
   ]}
   """
 

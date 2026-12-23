@@ -2,7 +2,7 @@ import { piece, PieceAdmissionError } from './pieces'
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { awaitsScreen, GuideSchema, isAllowedLicence, PHOTO_SCREEN_FILE, type PhotoScreenEntry, isOwnerCrop, mayPublish, setsCookies, ownerCropApproved, ownerCropCanonical, metricPage, PlaceSchema, PlantSchema, SOURCE_IDS, SpeciesSchema, TranslationSchema, judgeQuality, nameKey, retiredTo, slugify, speciesDepth, type ChangelogEntry, type Photo, type Section, type SourceId, type Translation } from '@aq/schema'
+import { awaitsScreen, deadScreenPhotoUrls, GuideSchema, IMAGE_SWITCHES, isNonCommercial, mayPublishLicence, PHOTO_SCREEN_FILE, photoRejections, publicPhotoVersion, type PhotoScreenEntry, isOwnerCrop, mayPublish, photoAddressSet, setsCookies, ownerCropApproved, ownerCropCanonical, metricPage, PlaceSchema, PlantSchema, SOURCE_IDS, SpeciesSchema, TranslationSchema, judgeQuality, nameKey, retiredTo, slugify, speciesDepth, type ChangelogEntry, type Photo, type Section, type SourceId, type Translation } from '@aq/schema'
 import type { z } from 'zod'
 import { across, LARGE_PX } from './curation'
 import { cardGaps } from './card-fill'
@@ -19,6 +19,7 @@ import { ensurePlaces, guideId, mergePlant, mergeSpecies, writeGuide } from './m
 import { METRIC_KINDS } from './metric'
 import { htmlToOutline, isChallenge, type PageImage } from './outline'
 import { namePictureLines, readLineReads, writeLineReads } from './publisher-credits'
+import { storedTitles, titledAs } from './photo-named'
 import { findPhotos } from './photos'
 import { withSections } from './guide-sections'
 import { processPage, type ProcessedPage } from './process'
@@ -27,11 +28,13 @@ import { rewriteVi, VI_WRITE } from './vi-rewrite'
 import { QUALITY_THRESHOLD, gate, reviewTranslation, steadyRead, WRITER_BAND } from './quality'
 import { logReviews, type Review } from './review-log'
 import { holdForSecondLook } from './last-photo'
-import { linkedPhotos, mayTake, pickSourcePhotos, storeSourcePhotos, type CreditTerms, type Media } from './source-photos'
+import { readPhotoIntakeBlocks, readPhotoWaits, readRecoveryRetention, readReviewedPhotoVersion, versionRejection } from './photo-visibility'
+import { linkedPhotos, mayTake, pickSourcePhotos, sourcePhotoInventory, storeSourcePhotos, type CreditTerms, type Media } from './source-photos'
 import { snapshotHash, writeSnapshot } from './snapshot'
 import { ARCHIVE_POLITE, archiveStops } from './archive'
 import { SOURCES, sourceById, type SourceConfig } from './sources'
 import { BROWSER_GONE, attemptsAfter, errorKind, loadState, moveToArchive, needsFetch, noteBlock, saveState, setSourceBlock, sourceBlockedSince, sourcesOnArchive, type UrlState } from './state'
+import { pageWaits, twinOf } from './twin-pages'
 import { findVideos, readVideoRejected } from './videos'
 import { popularFirst } from './shops'
 import { acceptedNames, addSourceNames, candidates, resolveWanted, wantedFirst, wantedIn, withPopular, type Wanted } from './wanted'
@@ -108,18 +111,36 @@ export const approvedCrop = (page: string, scientificName: string, approvals?: P
  * since they turn on its switches and stored checks: an altered photo with no original while those switches are off, and
  * an approved crop whose stored checks fail. No page held either on 14 Nov 2026.
  */
-export const hiddenFromReaders = (blocked: Record<string, unknown>, sources: Partial<Record<SourceId, { publish?: boolean | 'photos'; permission?: { markRemoval?: { allowed?: boolean } } }>>) => (p: Photo) =>
-  p.url in blocked || setsCookies(p.url) || (!p.source && !isAllowedLicence(p.licence)) ||
+export const hiddenFromReaders = (blocked: Record<string, unknown>, sources: Partial<Record<SourceId, { publish?: boolean | 'photos'; permission?: { markRemoval?: { allowed?: boolean; date?: string } } }>>, allowInat = false) => (p: Photo) =>
+  p.url in blocked || setsCookies(p.url) || (!p.source && !mayPublishLicence(p, allowInat)) ||
   (!!p.source && (!mayPublish(sources[p.source], 'photos') || (isOwnerCrop(p) && sources[p.source]?.permission?.markRemoval?.allowed === false)))
-export type ReadKeeps = { owned?: (p: Photo) => boolean; gone?: (p: Photo) => boolean; waits?: (p: Photo) => boolean }
+export type ReadKeeps = { owned?: (p: Photo) => boolean; gone?: (p: Photo) => boolean; waits?: (p: Photo) => boolean; recovery?: (p: Photo) => boolean; nonCommercial?: (p: Photo) => boolean; servedAddress?: (p: Photo) => string | undefined }
 /**
  * A photo the watermark screen still owes a look (schema's awaitsScreen): the build shows it only once the screen has
  * judged it clean, and then by itself. With no screen record, nothing waits, as in a build that has none.
  */
 export const waitsForScreen = (screen: Record<string, PhotoScreenEntry> | undefined) => (p: Photo) => !!screen && awaitsScreen(p.url, screen[p.url])
 /** What a re-read of a page keeps, the same on every path that merges one (the run and the content backfill). */
-export const readKeeps = (page: string, scientificName: string, blocked: Record<string, unknown>, sources: Parameters<typeof hiddenFromReaders>[1], screen?: Record<string, PhotoScreenEntry>): ReadKeeps =>
-  ({ owned: approvedCrop(page, scientificName), gone: hiddenFromReaders(blocked, sources), waits: waitsForScreen(screen) })
+export const readKeeps = (page: string, scientificName: string, blocked: Record<string, string>, sources: Parameters<typeof hiddenFromReaders>[1], screen?: Record<string, PhotoScreenEntry>, photoWaits?: (url: string) => boolean, pendingRefusal?: (url: string) => boolean, reviewed?: (url: string) => boolean): ReadKeeps => {
+  const gone = hiddenFromReaders({}, sources, IMAGE_SWITCHES.inatNonCommercial)
+  const listed = photoRejections(blocked, screen, reviewed)
+  const selected = (p: Photo) => {
+    const permission = p.source ? sources[p.source]?.permission?.markRemoval : undefined
+    return publicPhotoVersion(p, IMAGE_SWITCHES, permission && { allowed: permission.allowed === true, date: permission.date })
+  }
+  return {
+    owned: approvedCrop(page, scientificName),
+    gone: p => {
+      const shown = selected(p)
+      const storedReason = listed(p.url)?.[1]
+      return !shown || gone(shown) || !!listed(shown.url) || !!(storedReason && !versionRejection(storedReason))
+    },
+    waits: p => { const shown = selected(p); return !!shown && (photoWaits?.(shown.url) ?? waitsForScreen(screen)(shown)) },
+    nonCommercial: p => isNonCommercial(selected(p)?.licence ?? ''),
+    servedAddress: p => selected(p)?.url,
+    recovery: p => deadScreenPhotoUrls(p).some(url => pendingRefusal?.(url) || listed(url)?.[1].startsWith('waiting:') === true),
+  }
+}
 
 /**
  * This page's fresh photos replace its old ones; source photos first (registry order), open-licence photos after. A head
@@ -143,23 +164,35 @@ export const mergeRead = (prev: Photo[], source: SourceId, url: string, fresh: P
   // A photo the build shows, or will by itself once the watermark screen has judged it clean; and one it shows now.
   const shows = (p: Photo) => !p.generated && !o.gone?.(p) && (!isOwnerCrop(p) || owned(p))
   const seen = (p: Photo) => shows(p) && !waits(p)
-  const replaced = (p: Photo) => p.source === source && p.sourceUrl === url && !owned(p)
-  const merged = [...fresh, ...prev.filter(p => !replaced(p))].map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map(x => x.p)
+  const visible = (ps: Photo[]) => {
+    const ready = ps.filter(seen)
+    return ready.length > 1 && o.nonCommercial ? ready.filter(p => !o.nonCommercial?.(p)) : ready
+  }
+  const freshAddress = photoAddressSet(fresh.map(p => o.servedAddress?.(p) ?? p.url))
+  const keptBefore = new Set(prev.filter(p => {
+    if (o.recovery?.(p)) return true
+    const served = o.servedAddress?.(p)
+    return !!served && served !== p.url && freshAddress(served) && shows(p) && waits(p)
+  }))
+  const recovery = (p: Photo) => keptBefore.has(p)
+  const replaced = (p: Photo) => p.source === source && p.sourceUrl === url && !owned(p) && !recovery(p)
+  const recoverable = photoAddressSet(prev.filter(recovery).flatMap(deadScreenPhotoUrls))
+  const merged = [...fresh.filter(p => !deadScreenPhotoUrls(p).some(recoverable)), ...prev.filter(p => !replaced(p))].map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map(x => x.p)
   const head = prev[0] && !replaced(prev[0]) && across(prev[0].large ?? prev[0], 'square') >= LARGE_PX ? prev[0] : undefined
   const all = head ? [head, ...merged.filter(p => p.url !== head.url)] : merged
   // The owner's crops first inside the cap, every other photo in its order after them.
   const crops = all.filter(owned).slice(0, MAX_PHOTOS), room = MAX_PHOTOS - crops.length
-  const rest = all.filter(p => !owned(p))
-  const others = new Set([...rest.filter(seen), ...rest.filter(p => shows(p) && !seen(p)), ...rest.filter(p => !shows(p))].slice(0, room))
+  const rest = all.filter(p => !owned(p) && !recovery(p))
+  const others = new Set([...all.filter(p => !owned(p) && recovery(p)), ...rest.filter(seen), ...rest.filter(p => shows(p) && !seen(p)), ...rest.filter(p => !shows(p))].slice(0, room))
   const photos = all.filter(p => crops.includes(p) || others.has(p))
-  const left = prev.filter(seen)
+  const left = visible(prev)
   // Nothing a reader could see left: the seen ones from before stay, held, behind the owner's crops (kept even when the
   // build hides them); photos waiting for the watermark screen stay behind those, the read's own and the page's old ones
   // (an old one the read replaced is held too); and a generated photo the read kept stays behind them, as it would
   // without this rule. With none of these, none at all, and the caller looks to Commons.
-  if (photos.some(seen)) return { photos, held: [] }
+  if (visible(photos).length) return { photos, held: [] }
   const waiting = [...photos, ...prev].filter(p => shows(p) && waits(p) && !owned(p))
-  const both = [...photos.filter(owned), ...left.filter(p => !owned(p)), ...waiting, ...photos.filter(p => p.generated)]
+  const both = [...photos.filter(owned), ...left.filter(p => !owned(p)), ...photos.filter(recovery), ...waiting, ...photos.filter(p => p.generated)]
   const kept = both.filter((p, i) => both.findIndex(q => q.url === p.url) === i).slice(0, MAX_PHOTOS)
   return { photos: kept, held: kept.filter(p => prev.includes(p) && replaced(p)) }
 }
@@ -241,9 +274,21 @@ function combineQuality(prev: Translation['quality'] | undefined, source: Source
   return { score: min, indexable: min >= QUALITY_THRESHOLD, bySource }
 }
 
-/** A source already has a fuller page about this entity than the one being processed (e.g. species profile vs a news item). */
-const outranked = (sections: Section[] | undefined, source: SourceId, url: string, incoming: number) =>
-  (sections ?? []).filter(x => x.source === source && x.sourceUrl !== url).length > incoming
+/**
+ * A source already has a better page about this entity than the one being processed: a fuller one (a species profile over a
+ * news item), or, whatever their lengths, one whose title names the fish where this one's names its look-alike (`titled`,
+ * photo-named.ts titledAs). Until 18 Dec 2026 only the length counted, and Seriously Fish's "cf." and "sp." pages took the
+ * place of its own pages on three fish, text, figures and name. An old part kept for a language (`was`, old-parts.ts) is no
+ * page of the source's any more: 37 fish had one from another of its pages that day, and it never keeps a newer read out.
+ */
+const outranked = (sections: Section[] | undefined, source: SourceId, url: string, incoming: number, titled: (url: string) => number = () => 0) => {
+  const there = (sections ?? []).filter(x => !x.was && x.source === source && x.sourceUrl !== url)
+  if (!there.length || !incoming) return there.length > 0
+  const was = Math.min(...there.map(x => titled(x.sourceUrl))), is = titled(url)
+  return was === is ? there.length > incoming : was < is
+}
+
+const hasText = (sections: Section[] | undefined) => !!sections?.some(x => x.html.trim())
 
 /**
  * Optional enrichment never fails a page. A refusal is not "nothing found": the archive's stops the source, and
@@ -262,15 +307,24 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
   const contentRoot = join(root, 'content')
   const s = store(contentRoot)
   const glossary = await glossaryTerms(s)
-  const sourceNames = (await readJson<Partial<Record<SourceId, { name: string; publish?: boolean | 'photos'; permission?: CreditTerms & { markRemoval?: { allowed?: boolean } } }>>>(join(contentRoot, 'sources.json'))) ?? {}
+  const sourceNames = (await readJson<Partial<Record<SourceId, { name: string; publish?: boolean | 'photos'; permission?: CreditTerms & { markRemoval?: { allowed?: boolean; date?: string } } }>>>(join(contentRoot, 'sources.json'))) ?? {}
   const gbifCache: Record<string, Taxon | null> = {}
-  const blocked = (await readJson<Record<string, string>>(join(root, 'engine-state/_photo-rejected.json'))) ?? {}
-  const screen = await readJson<Record<string, PhotoScreenEntry>>(join(root, 'engine-state', PHOTO_SCREEN_FILE))
+  const readPhotoState = async () => {
+    const blocked = await readPhotoIntakeBlocks(root)
+    const screen = await readJson<Record<string, PhotoScreenEntry>>(join(root, 'engine-state', PHOTO_SCREEN_FILE))
+    const [photoWaits, pendingRefusal, reviewed] = await Promise.all([
+      readPhotoWaits(root, { rejected: blocked, watermarks: screen, freshOwn: true }), readRecoveryRetention(root), readReviewedPhotoVersion(root),
+    ])
+    return { blocked, screen, photoWaits, pendingRefusal, reviewed }
+  }
+  let photoState = await readPhotoState()
+  let stored: ReturnType<typeof sourcePhotoInventory> | undefined
   const deadline = opts.maxMinutes ? deps.now().getTime() + opts.maxMinutes * 60_000 : Infinity
   const report: RunReport = { perSource: {}, needsHuman: [], movedToArchive: [], changed: [], errors: [], shopText: [] }
   const today = () => deps.now().toISOString().slice(0, 10)
   // What a re-read keeps of a page's photos (mergeRead): the owner's approved crops; never a never-again photo, or one whose source no longer lets us show photos.
-  const keeps = (page: string, scientificName: string): ReadKeeps => readKeeps(page, scientificName, blocked, sourceNames, screen)
+  const keeps = (page: string, scientificName: string): ReadKeeps =>
+    readKeeps(page, scientificName, photoState.blocked, sourceNames, photoState.screen, photoState.photoWaits, photoState.pendingRefusal, photoState.reviewed)
   // A re-read that would leave a page with no photo keeps the old ones, each held for a person's second look (mergeRead).
   const holdLast = (held: Photo[], page: string) => holdForSecondLook(root, new Map(held.map(p => [p.url, { why: "rejected: the source's page no longer shows it", pages: [page] }])), 'the pages rewrite', today())
   // Source pages whose credits a read still has to learn (credit-reads.ts): read only on their own turn, like any page.
@@ -289,7 +343,13 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
   // `missed`: the picture pages (ScotCat's) whose request failed. The page then stays on the list for its own turn, so
   // those pictures' lines are read then; what this read named stays named.
   const lineRead = async (source: SourceId, url: string, images: PageImage[], missed: readonly string[]) => {
-    const n = await namePictureLines(root, source, sourceNames[source]?.name ?? source, images, url, k => deps.media.urlFor(k), sourceNames[source]?.permission ?? {})
+    let n: number
+    try {
+      n = await namePictureLines(root, source, sourceNames[source]?.name ?? source, images, url, k => deps.media.urlFor(k), sourceNames[source]?.permission ?? {})
+    } finally {
+      // A line read can update several files, including copies of photos already in the inventory.
+      stored = undefined
+    }
     if (n) console.log(`line read: ${url}: ${n} photo places named from its pictures' lines`)
     if (missed.length) {
       await lineTurn(url)
@@ -338,6 +398,7 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
   }, new Map() as Wanted)
   const onSource: Record<string, string> = {}
   const varietyPages = await readVarietyPages(root)
+  const titleOf = storedTitles(join(root, 'sources'))
   const videoRejected = await readVideoRejected(root)
 
   /** The site's Vietnamese style over the first translation (VI_WRITE, scripts/eval-translate.ts); unchanged if the output is
@@ -372,15 +433,23 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
     return { page, score: tries.at(-1)!.score, tries }
   }
 
+  // Source pages this run holds for a person (twin-pages.ts). Any other read that finishes takes its page off that list.
+  const heldPages = new Set<string>()
+
   /** Write the processed page; returns entity ids (`kind/id`) or null when it isn't usable content. */
   async function apply(source: SourceId, url: string, page: ProcessedPage, score: number, images: PageImage[], bytes: Deps['fetcher']['bytes']): Promise<string[] | null> {
     const now = today()
     const minWidth = sourceById(source).minPhotoWidth
     const sourceName = sourceNames[source]?.name ?? source
     const terms = sourceNames[source]?.permission
+    const blocked = photoState.blocked
     const photoDeps = { bytes, media: deps.media, blocked, refusedCredits: terms?.refusedCredits, coveredCredits: terms?.coveredCredits }
-    const sourcePhotos = (names: string[], existing: Photo[], max?: number) =>
-      storeSourcePhotos(source, sourceName, url, pickSourcePhotos(images, url, names, max, page.kind === 'guide' ? 'guide' : 'subject', minWidth, mayTake(source, sourceName, photoDeps, existing)), photoDeps, existing, max ?? 4)
+    const sourcePhotos = async (names: string[], existing: Photo[], max?: number) => {
+      const picked = pickSourcePhotos(images, url, names, max, page.kind === 'guide' ? 'guide' : 'subject', minWidth, mayTake(source, sourceName, photoDeps, existing))
+      if (!picked.length) return []
+      const inventory = await (stored ??= sourcePhotoInventory(root))
+      return storeSourcePhotos(source, sourceName, url, picked, { ...photoDeps, ...inventory }, existing, max ?? 4)
+    }
     const log = (kind: ChangelogEntry['kind'], id: string, existed: boolean) => {
       const e: ChangelogEntry = { date: now, kind, id, source, action: existed ? 'updated' : 'new' }
       report.changed.push(e)
@@ -398,8 +467,20 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
         return null
       }
       const existing = await s.read<z.infer<typeof SpeciesSchema>>('species', slugify(taxon.canonicalName))
-      if (outranked(existing.entity?.sections, source, url, page.sections.length)) return [`species/${slugify(taxon.canonicalName)}`]
+      // No second page for a fish that likely has one under another name: its source page waits for a person (twin-pages.ts).
+      const twin = existing.entity ? undefined : await twinOf(root, taxon, [page.scientificName!, ...page.synonyms])
+      if (twin) {
+        heldPages.add(url)
+        await pageWaits(root, url, { name: taxon.canonicalName, twin, at: now })
+        return null
+      }
+      if (outranked(existing.entity?.sections, source, url, page.sections.length, u => titledAs(titleOf({ source, sourceUrl: u }) ?? '', taxon.canonicalName, existing.entity?.lNumber))) return [`species/${slugify(taxon.canonicalName)}`]
       const item = mergeSpecies(existing, page, { source, url, taxon, now, takenSlugs: new Set([...await s.taken('species', existing.vi?.slug), ...await s.taken('breeds')]), takenNames: new Set([...await s.takenNames('species', slugify(taxon.canonicalName)), ...await s.takenNames('breeds')]), quality: combineQuality(existing.vi?.quality, source, score) })
+      // A newer read with no text of its own for the fish (a shop's stock list, all of it cut) never takes a page's last text.
+      if (!hasText(item.entity.sections) && hasText(existing.entity?.sections)) {
+        report.shopText.push(`species/${item.entity.id}: the newer read of ${source} has no text left, the page keeps what it had`)
+        return [`species/${item.entity.id}`]
+      }
       // Judged on depth at every merge too, as the public build shows it (published sources): a thin page is out of search.
       item.vi.quality = judgeQuality(item.vi.quality, item.vi.quality.indexable, speciesDepth(item.entity.sections.filter(x => mayPublish(sourceNames[x.source], 'text'))).deep)
       const held: Photo[] = []
@@ -574,7 +655,11 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
         if (hash !== prev?.hash || r.capturedAt) await writeSnapshot(root, id, url, o, deps.now(), r.capturedAt)
         // A page whose credits are still to learn, read now on its own turn: what this read shows decides (credit-reads.ts).
         // Its own try: a failure here is ours, not the page's, so the page keeps its read and its turn, and its credits wait for the next one.
-        if (creditWaiting.has(url)) await creditRead(id, url, o.images).catch((e: unknown) => { report.errors.push(`${url}: credits not read, the page waits for its next turn: ${(e as Error).message.slice(0, 200)}`) })
+        if (creditWaiting.has(url)) {
+          await creditRead(id, url, o.images).catch((e: unknown) => { report.errors.push(`${url}: credits not read, the page waits for its next turn: ${(e as Error).message.slice(0, 200)}`) })
+          photoState = await readPhotoState()
+          stored = undefined
+        }
         // The page's pictures, read once for both the line read and the page's photos: ScotCat's from each picture's own page.
         let linked: Promise<{ images: PageImage[]; missed: string[] }> | undefined
         const pictures = () => (linked ??= (async () => {
@@ -594,6 +679,8 @@ export async function runEngine(deps: Deps, opts: { sources?: SourceId[]; limit?
           const { page, score, tries } = await translate({ source: id, url, title: o.title, outline: o.outline, glossary })
           const { images } = await pictures()
           const entityIds = await apply(id, url, page, score, images, bytes)
+          // Only here, once the read is done: Wikimedia refusing midway leaves it waiting.
+          if (!heldPages.has(url)) await pageWaits(root, url, null)
           // The last translation reviewed is the page's, unless another source outranks this one there; a page is reviewed per source.
           for (const e of entityIds ?? []) {
             const on = (await readJson<Translation>(join(contentRoot, e, 'vi.json')))?.quality?.bySource?.[id] === score

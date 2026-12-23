@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { isVietnamese, isVietnameseTitle, langOf, LINK_MARK, localizeLinks, localizePath, routeIn, translator } from '../src/lib/i18n'
 import { OTHER_LANGS } from '@aq/schema/langs'
+import { readsVietnamese } from '@aq/schema/text'
 
 test('a page file mounted in each language', () => {
   expect(routeIn('vi', 'index.astro')).toBe('/') // Vietnamese pages are at the root
@@ -206,9 +207,15 @@ test('language menu: this page in that language, else the nearest page the langu
 
 // A source's title or name is Vietnamese when it's written in Vietnamese, not when it names a Vietnamese place: the
 // reader's find on #1681, an English article about Sóc Trăng's brine shrimp that a Malay page would have called Vietnamese.
+const TITLES_VI = ['Thức Ăn Cá Cảnh - Vi Sinh Cá Cảnh Aquarium Care', 'Cách Nuôi Ấu Trùng Artemia Làm Thức ăn Cho Cá', 'Chợ Thủy Sinh', 'Diễn Đàn Cá Cảnh', 'Cá bầy đàn: nuôi bao nhiêu con là đủ', 'Cá Betta Dạ Quang GloFish – Betta\'s House', 'Tép ong đỏ (Crystal Red Bee – CRS) – Shrimp Touch', 'Halfmoon Việt Nam: Betta Halfmoon', 'Cá Koi – Mytour']
+const TITLES_NOT = ['Sóc Trăng farmers reap bumper crop of brine shrimp eggs', 'Shoal', 'Seriously Fish', 'Frozen Fish Food Guide: Types, Storage and Feeding Tips', 'Pakan beku untuk ikan hias']
 test('a source titled in Vietnamese is Vietnamese; one that only names a Vietnamese place or fish isn\'t', () => {
-  for (const s of ['Thức Ăn Cá Cảnh - Vi Sinh Cá Cảnh Aquarium Care', 'Cách Nuôi Ấu Trùng Artemia Làm Thức ăn Cho Cá', 'Chợ Thủy Sinh', 'Diễn Đàn Cá Cảnh', 'Cá bầy đàn: nuôi bao nhiêu con là đủ', 'Cá Betta Dạ Quang GloFish – Betta\'s House', 'Tép ong đỏ (Crystal Red Bee – CRS) – Shrimp Touch', 'Halfmoon Việt Nam: Betta Halfmoon', 'Cá Koi – Mytour'])
-    expect(isVietnameseTitle(s), s).toBe(true)
-  for (const s of ['Sóc Trăng farmers reap bumper crop of brine shrimp eggs', 'Shoal', 'Seriously Fish', 'Frozen Fish Food Guide: Types, Storage and Feeding Tips', 'Pakan beku untuk ikan hias'])
-    expect(isVietnameseTitle(s), s).toBe(false)
+  for (const s of TITLES_VI) expect(isVietnameseTitle(s), s).toBe(true)
+  for (const s of TITLES_NOT) expect(isVietnameseTitle(s), s).toBe(false)
+})
+
+// A caption's rule (@aq/schema/text readsVietnamese) keeps its own copy of the English words: this file is an input of the
+// app's runs, which a change to the photos' captions shouldn't start. The two read every title the same.
+test('a caption reads as Vietnamese as a source\'s title does', () => {
+  for (const s of [...TITLES_VI, ...TITLES_NOT]) expect(readsVietnamese(s), s).toBe(isVietnameseTitle(s))
 })

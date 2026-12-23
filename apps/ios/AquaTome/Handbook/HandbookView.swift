@@ -80,6 +80,7 @@ struct HandbookView: View {
       // Without it, a blank page with SwiftUI's warning triangle.
       .navigationDestination(for: Post.self) { PageView(item: $0.item, url: handbook.url($0.item)) }
       .navigationDestination(for: PostList.self) { BrowseView(browse: $0.browse) }
+      .navigationDestination(for: CardPost.self) { $0.page }
       .navigationDestination(for: Browse.self) { BrowseView(browse: $0) }
       .navigationDestination(for: VolumeTool.self) { TankVolumeView(query: $0.query) }
       .navigationDestination(for: FishIdRoute.self) { _ in FishIdView() }
@@ -305,6 +306,7 @@ struct Row: View {
   var chevron = false
   /// In a panel of rows (the page's "pages" block): its margins inside what answers a tap, none dead at its edges.
   var inPanel = false
+  var showTermDefinition = false
   @Environment(HandbookModel.self) private var handbook
   @Environment(\.openScreen) private var openScreen
 
@@ -318,14 +320,15 @@ struct Row: View {
 
   private var label: some View {
     HStack {
-      ItemRow(item: item)
+      ItemRow(item: item, showTermDefinition: inPanel || showTermDefinition)
       if chevron {
         Spacer()
-        Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+        Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
       }
     }
     .padding(.horizontal, inPanel ? 12 : 0)
     .padding(.vertical, inPanel ? 10 : 0)
+    .frame(minHeight: inPanel ? 44 : nil)
     // The whole row answers a tap, the space before the chevron too (a plain button takes only what it draws).
     .contentShape(.rect)
   }
@@ -345,19 +348,34 @@ struct StatusText: View {
 
 struct ItemRow: View {
   let item: HandbookIndex.Item
+  var showTermDefinition = false
   @Environment(\.dynamicTypeSize) private var size
 
   var body: some View {
     // At the accessibility text sizes, no picture: beside one, the name and the scientific name broke mid-word.
-    let pictured = !size.isAccessibilitySize
+    // Related glossary terms (`Xem thêm`) also omit the placeholder box and show their published definition underneath.
+    let relatedTerm = showTermDefinition && item.kind == .glossary
+    let pictured = !size.isAccessibilitySize && !relatedTerm
     let lengthInLine = !pictured && item.sub == nil && item.video != nil
     HStack(spacing: 12) {
       if pictured { picture }
       VStack(alignment: .leading, spacing: 2) {
-        Text(item.name).foregroundStyle(.primary)
+        Text(item.name)
+          .font(relatedTerm ? .body.weight(.medium) : .body)
+          .foregroundStyle(relatedTerm ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+          .multilineTextAlignment(.leading)
         // A scientific name in italics; a video series' channel; else what it is (a video guide: a video, and its length
-        // when there's no picture to show it on).
-        if let sub = item.subUnderName { Text(sub).font(.caption).italic(item.kind != .video).foregroundStyle(.secondary) }
+        // when there's no picture to show it on). Related glossary terms show only their published definition when present.
+        if relatedTerm {
+          if let definition = item.definition {
+            Text(verbatim: definition)
+              .font(.caption)
+              .foregroundStyle(.secondary)
+              .lineLimit(size.isAccessibilitySize ? nil : 2)
+              .multilineTextAlignment(.leading)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+        } else if let sub = item.subUnderName { Text(sub).font(.caption).italic(item.kind != .video).foregroundStyle(.secondary) }
         else if lengthInLine, let s = item.video { Text(verbatim: "\(HandbookIndex.Kind.video.title) · \(clock(s))").font(.caption).foregroundStyle(.secondary) }
         else { Text(item.video != nil ? HandbookIndex.Kind.video.title : item.kindTitle).font(.caption).foregroundStyle(.secondary) }
       }

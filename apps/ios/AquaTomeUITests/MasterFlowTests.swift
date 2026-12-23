@@ -212,17 +212,15 @@ final class MasterFlowTests: XCTestCase {
   }
 
   func testAnEndWhileTheAppWasClosedPutsThePlugsBackAndTheLampWaitsForTraLai() {
-    // Ends 15 s after the press; the app closed then, so away at the end.
-    let args = ["-master-ends-in", "15"]
-    let app = launch(args)
+    let app = launch()
     make(app, end: "60", light: true)
     tap(app, "master-start")
     expect(app, "master-log", contains: "lamp on+white", timeout: 40)
     XCTAssertTrue(element(app, "master-end").waitForExistence(timeout: 10), "not running")
-    // Closed before the end, opened well after it.
+    // Closed during its hour, opened after it: away at the end. The button's clock is what moves on. A real end 15 s after
+    // the press came before the line above could look, on GitHub's Macs, where a look takes 5 to 8 s (18 Dec).
     app.terminate()
-    RunLoop.current.run(until: Date().addingTimeInterval(20))
-    let again = launch(args, signIn: false, reset: false)
+    let again = launch(["-master-clock-ahead", "3660"], signIn: false, reset: false)
     // The lamp waits, near it, for Trả lại. (The stand-in cloud starts afresh at a launch, its light's outlet on again:
     // left as it is, and said so.)
     expect(again, "master-problems", contains: "Đèn chưa về như cũ: đứng gần đèn rồi bấm Trả lại.", timeout: 40)
@@ -344,19 +342,24 @@ final class MasterFlowTests: XCTestCase {
   // MARK: Codex's second read (17 Nov): each fails without its fix
 
   func testSigningOutBetweenTheLampsOnAndItsColourSendsNoColour() {
-    // The lamp's colour waits 30 s after its "on" (a debug launch argument): the owner signs out once "on" has gone. It
-    // used to be checked once, before the lamp's first recording.
-    let app = launch(["-lamp-colour-wait", "30"])
+    // The lamp's colour waits after its "on" until the test opens `lamp-colour` (`-lamp-colour-held` + `-test-gates`):
+    // the owner signs out once "on" has gone, however slow the runner. It used to be checked once, before the lamp's
+    // first recording.
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch(["-lamp-colour-held", "-test-gates", gates.path])
     make(app, end: "60")
     tap(app, "master-start")
-    expect(app, "master-lamp-sent", contains: "on", timeout: 20)
+    expect(app, "master-lamp-sent", contains: "on", timeout: 30)
     // The plugs' steps (CO2, then the fan) gone too, so the sign-out stops only the colour (Codex, 17 Nov: a fan step
     // not sent yet said "Chưa gửi" rightly).
-    expect(app, "master-log", contains: "switch_3 off", timeout: 20)
+    expect(app, "master-log", contains: "switch_3 off", timeout: 30)
+    expect(app, "master-lamp-sent", lacks: "white")
     app.openAccount()
     app.scrollToAndTap("sign-out")
     XCTAssertTrue(app.signedOut(), "still signed in")
-    RunLoop.current.run(until: Date().addingTimeInterval(35))
+    gates.open("lamp-colour")
+    RunLoop.current.run(until: Date().addingTimeInterval(2))
     app.signInWithStandInApple()
     app.openTab("Đèn")
     // Its "on" went, so the card says the lamp is on and its colour didn't follow, never that nothing was sent (the
@@ -367,19 +370,25 @@ final class MasterFlowTests: XCTestCase {
   }
 
   func testSigningOutWhileBluetoothIsntReadySendsNothingToTheLamp() {
-    // Bluetooth isn't ready until 40 s after the first broadcast is asked for (a debug launch argument, as at the first
-    // send after a launch): the lamp's "on" waits there, and the owner signs out meanwhile. It's asked again as the
-    // broadcast begins, so nothing goes (Codex, 17 Nov: the check ran before the wait).
-    let app = launch(["-fake-lamp-waits", "40"])
+    // Bluetooth isn't ready until the test opens `lamp-bluetooth` (`-fake-lamp-wait-gated` + `-test-gates`, as at the
+    // first send after a launch): the lamp's "on" waits there, and the owner signs out meanwhile, however slow the
+    // runner. It's asked again as the broadcast begins, so nothing goes (Codex, 17 Nov: the check ran before the wait).
+    let gates = Gates()
+    defer { try? FileManager.default.removeItem(atPath: gates.path) }
+    let app = launch(["-fake-lamp-wait-gated", "-test-gates", gates.path])
     make(app, end: "60")
     tap(app, "master-start")
-    // Its "on" asked of the air, which waits for Bluetooth: then the sign-out.
-    expect(app, "master-lamp-asked", contains: "on", timeout: 15)
+    // Its "on" asked of the air, which waits for Bluetooth, and plugs done: then the sign-out.
+    expect(app, "master-lamp-asked", contains: "on", timeout: 30)
+    expect(app, "master-log", contains: "switch_3 off", timeout: 30)
+    let sentBefore = element(app, "master-lamp-sent")
+    XCTAssertFalse(sentBefore.exists && sentBefore.label.contains("on"), sentBefore.exists ? sentBefore.label : "")
     app.openAccount()
     app.scrollToAndTap("sign-out")
     XCTAssertTrue(app.signedOut(), "still signed in")
-    // Past the wait, so the answer comes while signed out (Fable, 17 Nov: 20 s was tight for a busy runner).
-    RunLoop.current.run(until: Date().addingTimeInterval(45))
+    // Open Bluetooth while signed out so the answer comes while signed out.
+    gates.open("lamp-bluetooth")
+    RunLoop.current.run(until: Date().addingTimeInterval(2))
     app.signInWithStandInApple()
     app.openTab("Đèn")
     expect(app, "master-problems", contains: "Chưa gửi vì bạn đã đăng xuất.", timeout: 40)
@@ -581,7 +590,9 @@ final class MasterFlowTests: XCTestCase {
   private func tap(_ app: XCUIApplication, _ id: String, file: StaticString = #filePath, line: UInt = #line) {
     let e = reveal(app, id, file: file, line: line)
     let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: e)
-    XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 30), .completed, "\(id) never enabled", file: file, line: line)
+    if XCTWaiter.wait(for: [enabled], timeout: 30) != .completed, !e.isEnabled {
+      XCTFail("\(id) never enabled", file: file, line: line)
+    }
     e.tap()
   }
 
@@ -599,7 +610,7 @@ final class MasterFlowTests: XCTestCase {
         let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.65))
         from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -window.height / 3)), withVelocity: .default, thenHoldForDuration: 0.2)
       }
-      XCTAssertTrue(e.waitForExistence(timeout: 5), "\(id) missing", file: file, line: line)
+      XCTAssertTrue(e.exists || e.waitForExistence(timeout: 15), "\(id) missing", file: file, line: line)
     }
     let pinned = ["notice", "write"].map { element(app, $0) }.filter { $0.exists }.map { $0.frame.minY }.min() ?? .infinity
     let bar = app.navigationBars.firstMatch
@@ -622,10 +633,16 @@ final class MasterFlowTests: XCTestCase {
     return e
   }
 
-  private func expect(_ app: XCUIApplication, _ id: String, contains text: String, timeout: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) {
+  private func expect(_ app: XCUIApplication, _ id: String, contains text: String, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line) {
     let e = element(app, id)
     let found = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", text), object: e)
-    XCTAssertEqual(XCTWaiter.wait(for: [found], timeout: timeout), .completed, "\(id): no “\(text)” in “\(e.exists ? e.label : "(missing)")”", file: file, line: line)
+    // Checked once more after the wait (as LightFlowTests.wait does, PR #212): on a slow CI runner one accessibility
+    // lookup can take ~9 s, exhausting a tight waiter even when the expected label is already on screen (Sun 13 Dec).
+    guard XCTWaiter.wait(for: [found], timeout: timeout) != .completed else { return }
+    let got = e.exists ? e.label : nil
+    if got?.contains(text) != true {
+      XCTFail("\(id): no “\(text)” in “\(got ?? "(missing)")”", file: file, line: line)
+    }
   }
 
   private func expect(_ app: XCUIApplication, _ id: String, lacks text: String, file: StaticString = #filePath, line: UInt = #line) {

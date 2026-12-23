@@ -5,10 +5,11 @@ import { EquipmentSchema, QUALITY_THRESHOLD } from '@aq/schema'
 import { isVietnamese } from '@aq/schema/text'
 import { LlmError, type Llm } from './claude'
 import { TARGETS, type TargetLang } from './localize'
+import { withMains } from './mains'
 import { lastKept, logReviews } from './review-log'
 import { sanitizeHtml } from './sanitize'
 
-const WRITE = readFileSync(new URL('./prompts/equipment-intl.md', import.meta.url), 'utf8')
+const WRITE = withMains(readFileSync(new URL('./prompts/equipment-intl.md', import.meta.url), 'utf8'))
 const REVIEW = readFileSync(new URL('./prompts/equipment-intl-review.md', import.meta.url), 'utf8')
 type Text = { name: string; lead: string; intro: string; types: { id: string; name: string; desc: string; pick: string }[]; choose: string[]; mistakes: string[]; faq: { q: string; a: string }[] }
 const str = { type: 'string' }
@@ -27,7 +28,9 @@ const fill = (s: string, lang: TargetLang) => s.replaceAll('{{LANG}}', TARGETS[l
  * The equipment buying guides (content/equipment/<category>.json) in another site language: translated from the
  * Vietnamese, leaving out what is only about Vietnam, scored against it (one retry on the reviewer's notes; the better one
  * is kept, indexable at the usual threshold). content/equipment/<lang>/<category>.json keeps the guide's photos and type
- * matching as they are. Guides already done are skipped unless redo.
+ * matching as they are. Guides already done are skipped unless redo. The writer takes the rule on mains power (mains.ts),
+ * whose unplug lines the Vietnamese gear pages carry; the guard on guides (safety-read.ts) doesn't hold gear pages. No run of
+ * `localize-equipment`, a redo or not, without the chief of staff's line (19 Dec 2026).
  */
 export async function localizeEquipment(root: string, llm: Llm, lang: TargetLang, o: { only?: string[]; redo?: boolean; model?: string; /** Stop after this many guides made. */ limit?: number } = {}) {
   const dir = join(root, 'content/equipment')

@@ -262,7 +262,8 @@ final class OwnerFlowTests: XCTestCase {
     XCTAssertTrue(shown(), "the chart isn't on screen")
     // A finger that starts on the chart and goes up scrolls the page, as anywhere else.
     let top = columns.frame.minY
-    columns.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 0.05, thenDragTo: columns.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -1.2)))
+    let chartStart = columns.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+    chartStart.press(forDuration: 0.05, thenDragTo: chartStart.withOffset(CGVector(dx: 0, dy: -220)))
     XCTAssertLessThan(columns.frame.minY, top - 100, "the page didn't scroll from the chart")
     // Back where it was, by as much as it went, with a finger below the chart held at the end so the page doesn't coast:
     // a chart scrolled up but still "on screen" can have its columns under the navigation bar, where a tap misses them.
@@ -443,6 +444,48 @@ final class OwnerFlowTests: XCTestCase {
     let closed = expectation(for: NSPredicate(format: "value == 'More'"), evaluatedWith: notes)
     wait(for: [closed], timeout: 5)
     XCTAssertEqual(notes.frame.height, folded, accuracy: 1, "not two lines again")
+  }
+
+  /// Content and engine wraps its heading across 2 lines at the largest text without truncating in the nav bar,
+  /// draws the Quality summary as key-value rows, and reveals the inline bar title once scrolled past.
+  func testContentAndEngineWrapsItsHeadingAtTheLargestTextAndShowsItInTheBarWhenScrolled() {
+    let app = launch("-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
+    signIn(app)
+    open(app, "owner-dashboard")
+    let pages = card(app, "pages")
+    repeatUntil(pages.isHittable, times: 12) { app.swipeUp(velocity: .slow) }
+    pages.tap()
+
+    let buildNote = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "From the build of")).firstMatch
+    XCTAssertTrue(buildNote.waitForExistence(timeout: 10), "Content and engine didn't load")
+
+    let scroll = app.scrollViews["owner-section-scroll"]
+    let heading = scroll.staticTexts["Content and engine"]
+    XCTAssertTrue(heading.waitForExistence(timeout: 5), "Content and engine heading should render in the scroll view at AX5")
+    XCTAssertTrue(heading.isHittable, "the AX5 heading isn't visible at rest")
+    // Single-line AX5 largeTitle is ~60-75 pt tall; two wrapped lines are well over 100 pt.
+    XCTAssertGreaterThan(heading.frame.height, 100, "Content and engine did not wrap to 2 lines at AX5 (height \(heading.frame.height))")
+    XCTAssertLessThan(heading.frame.maxY, buildNote.frame.minY + 4, "heading should sit above the build note")
+    XCTAssertFalse(app.navigationBars["Content and engine"].exists, "inline bar duplicated the title while the top heading is visible")
+
+    for (key, expected) in [
+      ("Pages with data", "Pages with data, 120"),
+      ("Ranked", "Ranked, 34, 20+ tabs or 100+ impressions in 28 days"),
+      ("Search Console", "Search Console, 2026-10-10 to 2026-11-06"),
+    ] {
+      let row = figure(app, key)
+      repeatUntil(row.exists && row.isHittable, times: 10) { scroll.swipeUp(velocity: .slow) }
+      XCTAssertTrue(row.exists, "missing Quality summary row \(key)")
+      XCTAssertEqual(row.label, expected)
+    }
+
+    let inlineBar = app.navigationBars["Content and engine"]
+    repeatUntil(inlineBar.exists, times: 6) { scroll.swipeUp(velocity: .slow) }
+    XCTAssertTrue(inlineBar.exists, "inline bar didn't show Content and engine once scrolled past the heading")
+
+    repeatUntil(heading.exists && heading.isHittable && !inlineBar.exists, times: 14) { scroll.swipeDown(velocity: .slow) }
+    XCTAssertTrue(heading.isHittable, "scrolling back didn't restore the top heading")
+    XCTAssertFalse(inlineBar.exists, "inline bar didn't clear after scrolling back to top")
   }
 
   /// Fish ID for another period, from the bar's menu: every figure of the page is for it.

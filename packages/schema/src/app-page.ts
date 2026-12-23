@@ -209,6 +209,61 @@ export const Video = z.object({
   poster: Image.optional(),
 })
 
+/**
+ * A link that is a row of its own: a glossary term's material page or the guide that treats it ("Xem trang Lũa: … →"),
+ * a part of its page to jump to (`#id`), the search for every page that names it.
+ */
+export const LinkRow = z.object({ text: z.string(), href: z.string() })
+/** A photo with the words its page prints under it; its credit is the image's. */
+export const Pictured = z.object({ img: Image, caption: z.string().optional() })
+/**
+ * A glossary term's page, every part of it, as its web page draws it (pages/thuat-ngu/[slug].astro; the Design Lead's
+ * drawing, docs/design/glossary.md). An app that reads it draws the page from it alone; `blocks` stay the whole page for
+ * the apps before it. Each part an `id` the web page's own, which `jumps` lead to.
+ * - `aka`, its other names ("Tên khác: …"); `en`, its English name with its Latin or chemical one ("Tiếng Anh: …").
+ * - `photos`: its own photo first (the widest scene of it), then its others; none that a kind's card holds.
+ * - `definition`, what it means, with its links; `links`, its material's page and the guide that treats it.
+ * - `jumps`: its parts, its kinds first, then the pages that use it last, in its heading's words; none for a term of fewer
+ *   than two parts.
+ * - `kinds`: each kind of it, those with a photo first (the closest photo of the thing), each with its one line of what
+ *   it looks like and its whole text; `count`, how many, as the page says it ("5 loại").
+ * - `body`: the rest of its text, each heading with its address.
+ * - `related`: the terms to see next, each with its meaning's first sentence (`line`).
+ * - `used`: the pages that use it, by kind, each kind's count in its title: three of each, or all of them where they come
+ *   to six or fewer, each row with the picture the page shows by it; `more`, the search for the rest.
+ * - `refs`: its sources, the first `shown` in view, the rest folded under `more` ("Xem cả 8 nguồn").
+ */
+export const Term = z.object({
+  aka: z.string().optional(),
+  en: Text,
+  photos: z.array(Pictured),
+  definition: Text.optional(),
+  links: z.array(LinkRow),
+  jumps: z.array(LinkRow),
+  kinds: z.object({
+    id: z.string(),
+    title: z.string(),
+    count: z.string(),
+    intro: z.array(Block),
+    items: z.array(z.object({ id: z.string(), name: z.string(), aka: z.string().optional(), line: z.string(), text: z.array(Block), photo: Pictured.optional() })),
+  }).optional(),
+  body: z.array(Block),
+  related: z.object({ id: z.string(), title: z.string(), items: z.array(z.object({ path: z.string(), name: z.string(), line: z.string().optional() })) }).optional(),
+  used: z.object({
+    id: z.string(),
+    title: z.string(),
+    groups: z.array(z.object({ title: z.string(), items: z.array(z.object({ path: z.string(), name: z.string(), sub: z.string().optional(), img: Image.optional() })) })),
+    more: LinkRow.optional(),
+  }).optional(),
+  refs: z.object({
+    id: z.string(),
+    title: z.string(),
+    items: z.array(z.object({ title: z.string(), url: z.string() })),
+    shown: z.number().int().positive(),
+    more: z.string().optional(),
+  }).optional(),
+})
+
 export const PageDoc = z.object({
   v: z.literal(PAGE_VERSION),
   kind: z.enum(['guide', 'fish', 'plant', 'glossary', 'video', 'equipment']),
@@ -241,6 +296,8 @@ export const PageDoc = z.object({
    * readers' photos (`/_p?e=`). One it lacks, the page has no such section.
    */
   talk: z.object({ comments: z.string().optional(), photos: z.string().optional() }).optional(),
+  /** A glossary term's page in its parts (`Term`): an app that knows it draws the page from it, not from `blocks`. */
+  term: Term.optional(),
   blocks: z.array(Block),
 })
 

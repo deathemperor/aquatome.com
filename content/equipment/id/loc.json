@@ -64,7 +64,7 @@
       "name": "Filter canister (filter eksternal)",
       "match": "thùng|ngoài|ngoại|canister|lớn|công suất",
       "desc": "<p>Tabung tertutup yang diletakkan di bawah kabinet, dengan selang inlet dan outlet yang terhubung ke akuarium. Menampung banyak media filter, senyap, dan tidak memakan tempat di dalam akuarium, sehingga disukai untuk aquascape dan akuarium mulai 60 cm.</p>",
-      "pick": "Pilih debit yang tertera di kemasan sekitar 4–6 kali volume akuarium per jam (akuarium 120 liter: filter 500–700 L/jam). Bersihkan 1–2 bulan sekali.",
+      "pick": "Pilih debit yang tertera di kemasan sekitar 4–6 kali volume akuarium per jam (akuarium 120 liter: filter 500–700 L/jam). Bersihkan 1–2 bulan sekali. Cabut steker filter canister sebelum membersihkan filter itu.",
       "buy": "lọc thùng bể cá",
       "photo": {
         "url": "https://media.aquatome.com/commons/ddd1a46ad1595bb5.webp",
@@ -122,7 +122,7 @@
   ],
   "mistakes": [
     "<p>Mencuci media filter dengan air keran berklorin: bakteri mati, akuarium \"mengulang siklus\", dan ikan mati massal.</p>",
-    "<p>Mengganti seluruh kapas dan ring keramik sekaligus. Ganti bergantian, sebagian demi sebagian.</p>",
+    "<p>Mengganti seluruh kapas dan ring keramik sekaligus. Ganti bergantian, sebagian demi sebagian. Cabut steker filter bertenaga listrik sebelum mengganti kapas dan ring keramik.</p>",
     "<p>Langsung memasukkan ikan begitu filter baru dipasang. Akuarium baru butuh 3–6 minggu agar bakteri berkembang.</p>",
     "<p>Mematikan filter semalaman supaya senyap: bakteri yang kekurangan oksigen akan mati dalam beberapa jam.</p>"
   ],
@@ -133,7 +133,7 @@
     },
     {
       "q": "Seberapa sering filter perlu dibersihkan?",
-      "a": "<p>Saat arusnya jelas melemah, biasanya 2–4 minggu untuk filter spons dan filter gantung, 1–2 bulan untuk filter canister. Selalu cuci media di dalam air akuarium yang baru saja dibuang saat ganti air.</p>"
+      "a": "<p>Saat arusnya jelas melemah, biasanya 2–4 minggu untuk filter spons dan filter gantung, 1–2 bulan untuk filter canister. Selalu cuci media di dalam air akuarium yang baru saja dibuang saat ganti air. Cabut steker filter gantung atau filter canister sebelum membersihkan filter itu dan mencuci media.</p>"
     },
     {
       "q": "Apakah filter harus menyala siang dan malam?",
