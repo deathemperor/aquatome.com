@@ -319,6 +319,18 @@ final class PageShotsFlowTests: XCTestCase {
     XCTAssertFalse(hasSandBand(empty.screenshot().image), "the tank with no substrate has no band")
   }
 
+  @MainActor func testTheTankRowShowsAnUnknownSubstrateInItsFacts() {
+    let app = launch(dark: false, ["-seed-tanks", "row-compatibility"], look: .v2)
+    app.openTab("Bể của tôi")
+    let row = app.buttons["tank"].firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    snap("tank-unknown-substrate")
+    XCTAssertTrue(row.label.contains("64,8 lít · akadama"), row.label)
+    // VoiceOver reads the label, then the value: the name is in them once.
+    let spoken = [row.label, row.value as? String ?? ""].joined(separator: " | ")
+    XCTAssertEqual(spoken.components(separatedBy: "akadama").count - 1, 1, spoken)
+  }
+
   private func hasSandBand(_ image: UIImage) -> Bool {
     let width = 128, height = 32
     var pixels = [UInt8](repeating: 0, count: width * height * 4)
