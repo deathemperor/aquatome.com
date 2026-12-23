@@ -4386,6 +4386,18 @@ test('the planting step\'s lines hold: every device the emptying endangers unplu
   expect(Object.values(fixture).flat()).toHaveLength(3)
 })
 
+// Wed 23 Dec, H2a: the water line in marked Vietnamese summary items and answers that themselves order the change (rule
+// line 49: the body's words, its own sentence right before the order), on sixteen guides; a heater kept only in a case
+// names the case (line 84; the chief of staff's 17:09 on the white spot guide), and a repeat in one item says each time
+// at this level (line 81); three bodies take the same case as their summary or answer (the chief of staff's 17:18), and the
+// new substrate tank's body names its level after an ammonia figure (17:28) (test/fixtures/hand-water-h2a-vi-1223.json).
+test('the water lines hold in the marked summaries, answers and four bodies of sixteen Vietnamese guides', () => {
+  handFixesHold('hand-water-h2a-vi-1223.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/hand-water-h2a-vi-1223.json', import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.keys(fixture)).toHaveLength(16)
+  expect(Object.values(fixture).flat()).toHaveLength(22)
+})
+
 // Wed 23 Dec, the hand draft of the skimmer at half the water on marked Vietnamese pages: a surface skimmer in the tank takes its
 // line at a change of half the water or more and at a large change with no figure, plain where the tank has it and opened by
 // "Bể có … thì" where the page only offers it; and the cleaning list's repeat heater unplug comes out
