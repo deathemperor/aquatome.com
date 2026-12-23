@@ -4396,3 +4396,13 @@ test('the skimmer\'s hand lines hold at half the water and at a large change, an
   expect(Object.keys(fixture)).toHaveLength(6)
   expect(Object.values(fixture).flat()).toHaveLength(9)
 })
+
+// Wed 23 Dec, H1b: the surface skimmer's line at a large change on two more marked Vietnamese pages, by the chief of staff's
+// 16:12 rulings: in a summary's chain and the second tank's recap just before the change, after a step's "Lau xong,", and the
+// repeat of a 50% change in the same paragraph and in an answer that repeats its schedule (test/fixtures/hand-skimmer-h1b-vi-1223.json).
+test('the skimmer\'s hand lines hold at a large change on the maintenance and algae guides, repeats included', () => {
+  handFixesHold('hand-skimmer-h1b-vi-1223.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/hand-skimmer-h1b-vi-1223.json', import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.keys(fixture)).toHaveLength(2)
+  expect(Object.values(fixture).flat()).toHaveLength(7)
+})
