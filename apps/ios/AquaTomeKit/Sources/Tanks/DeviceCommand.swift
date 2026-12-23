@@ -96,12 +96,12 @@ extension TankStore {
   /// The Love Ecology lamp kept on a tank, if it is.
   public var loveEcology: Device? { liveDevices.first { $0.isLoveEcology } }
 
-  /// The Love Ecology lamp's record: the one kept, or a new one on the first tank (a new tank named `tankName` when there is
-  /// none), so a command can name it.
+  /// The Love Ecology lamp's record: the one kept, or a new one on `tank`, else on the first tank (a new tank named
+  /// `tankName` when there is none), so a command can name it.
   @discardableResult
-  public mutating func keepLoveEcology(tankName: String, now: Date = Date()) throws -> Device {
+  public mutating func keepLoveEcology(on tank: String? = nil, tankName: String, now: Date = Date()) throws -> Device {
     if let d = loveEcology { return d }
-    let t = try ensureTank(name: tankName, now: now)
-    return try addDevice(tankId: t.id, kind: "light", brand: loveEcologyBrand, model: "Love Ecology", now: now)
+    let id = try tank.flatMap { id in liveTanks.first { $0.id == id }?.id } ?? ensureTank(name: tankName, now: now).id
+    return try addDevice(tankId: id, kind: "light", brand: loveEcologyBrand, model: "Love Ecology", now: now)
   }
 }

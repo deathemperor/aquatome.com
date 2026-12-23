@@ -407,8 +407,8 @@ private struct TankDetail: View {
 
   @ViewBuilder private var tank: some View {
     if let t = tanks.tanks.first(where: { $0.id == id }) {
-      // The Love Ecology lamp is on Đèn's own card and the master button: nothing to connect to here.
-      let lights = tanks.devices(in: t).filter { $0.kind == "light" && !$0.isLoveEcology }
+      // The Love Ecology light has a row once any keeper may keep one (docs/design/light-any-keeper.md).
+      let lights = tanks.devices(in: t).filter { $0.kind == "light" && (!$0.isLoveEcology || LoveEcologyModel.anyKeeper) }
       List {
         Section("Thông tin bể") {
           let f = facts(t)
@@ -475,15 +475,25 @@ private struct TankDetail: View {
 
 /// A light on the tank opens on the Đèn tab: connected to, as from Đèn's saved lights, when no light is; the one
 /// connected, or another light that is, is shown as it is (connecting one more would leave that one hanging). A Week
-/// Aqua light opens the Week Aqua screen, connecting the tank's Week Aqua lights together, as the group they are.
+/// Aqua light opens the Week Aqua screen, connecting the tank's Week Aqua lights together, as the group they are. The Love
+/// Ecology light has nothing to connect to: its card on Đèn, which only an account may see.
 private struct LightButton: View {
   let device: Device
   let tankLights: [Device]
   @Environment(LightsModel.self) private var lights
+  @Environment(LoveEcologyModel.self) private var lamp
+  @Environment(AccountModel.self) private var account
   @Environment(\.openScreen) private var openScreen
+  private var signsIn: Bool { device.isLoveEcology && !LoveEcologyModel.mayUse(account) }
 
   var body: some View {
     Button {
+      if device.isLoveEcology {
+        if signsIn { return openScreen(.account) }
+        lights.weekAqua.isOpen = false
+        lamp.sought = true
+        return openScreen(.lights)
+      }
       openScreen(.lights)
       if device.isWeekAqua {
         let wa = lights.weekAqua
@@ -500,16 +510,29 @@ private struct LightButton: View {
         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary).accessibilityHidden(true)
       }
     }
-    .accessibilityHint(Text("Mở trong tab Đèn"))
+    .accessibilityHint(signsIn ? Text("Mở Tài khoản") : Text("Mở trong tab Đèn"))
     .accessibilityIdentifier("tank-light")
   }
 }
 
 private struct LightRow: View {
   let device: Device
+  @Environment(LoveEcologyModel.self) private var lamp
+  @Environment(AccountModel.self) private var account
 
   var body: some View {
-    if device.isWeekAqua { weekAqua } else { chihiros }
+    if device.isLoveEcology { loveEcology } else if device.isWeekAqua { weekAqua } else { chihiros }
+  }
+
+  /// What this phone last sent it, in its card's words: it never says what the light shows.
+  private var loveEcology: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text("Đèn Love Ecology")
+      Group {
+        if LoveEcologyModel.mayUse(account) { Text(verbatim: LoveEcologyModel.words(lamp.past)) } else { Text("Đăng nhập để dùng đèn này.") }
+      }
+      .font(.caption).foregroundStyle(.secondary)
+    }
   }
 
   /// What AquaTome last sent it: the light can't say what it shows.

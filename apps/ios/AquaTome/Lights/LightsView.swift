@@ -9,6 +9,10 @@ struct LightsView: View {
   @Environment(LightsModel.self) private var lights
   @Environment(\.scenePhase) private var phase
   @Environment(\.dynamicTypeSize) private var size
+  @Environment(LoveEcologyModel.self) private var lamp
+  @State private var trying = false
+  /// The lamps kept from here: the screen is drawn anew after each, at its top, where the lamp's card is.
+  @State private var keptLamps = 0
 
   var body: some View {
     // At the largest text sizes a bar pinned to the bottom would leave little of the screen: the write bar goes after the
@@ -24,9 +28,10 @@ struct LightsView: View {
           // The master button first, above every light (the owner's account alone).
           MasterCard()
           if weekAquaFirst { WeekAquaEntry().modifier(Panel()) }
-          LoveEcologyCard()
+          LoveEcologyCard().id(ScrollsToLamp.card)
           LightCard()
           if !weekAquaFirst { WeekAquaEntry().modifier(Panel()) }
+          LoveEcologyEntry { trying = true }
           ScheduleSection()
           ColourSection().modifier(Panel())
           if !pinned { WriteBar(pinned: false) }
@@ -40,12 +45,21 @@ struct LightsView: View {
         }
         .padding()
       }
+      .id(keptLamps)
+      .modifier(ScrollsToLamp())
       .scrollDisabled(lights.draggingHandle)
       .background(Color(.systemGroupedBackground))
       .modifier(ClearUnderLargeTitle(ground: Color(.systemGroupedBackground)))
       .navigationTitle("Đèn")
       .profileButton()
       .navigationDestination(for: WeekAquaModel.Screen.self) { _ in WeekAquaView() }
+      .sheet(isPresented: $trying) {
+        LampTrySheet(last: lamp.kept.out) { device in
+          lights.kept(device)
+          keptLamps += 1
+        }
+        .ownerScreen("sheet lamp-try")
+      }
       // What just happened, and writing what is set, stay in view wherever the screen is scrolled (the site's write bar
       // is fixed to the bottom on a phone too).
       .safeAreaInset(edge: .bottom) { VStack(spacing: 0) { NoticeBar(); if pinned { WriteBar(pinned: true) } } }
@@ -59,6 +73,27 @@ struct LightsView: View {
         Text(verbatim: lights.sentFrames.joined(separator: " | ")).font(.system(size: 1)).opacity(0.01).accessibilityIdentifier("frames")
       }
       #endif
+    }
+  }
+}
+
+/// Đèn asked for from the Love Ecology light's row on its tank's page: scrolled until the top of the light's card is in
+/// view, as the master button and Week Aqua's row can stand above it.
+private struct ScrollsToLamp: ViewModifier {
+  static let card = "lamp-card"
+  @Environment(LoveEcologyModel.self) private var lamp
+
+  func body(content: Content) -> some View {
+    ScrollViewReader { proxy in
+      content.onChange(of: lamp.sought, initial: true) {
+        guard lamp.sought else { return }
+        lamp.sought = false
+        Task {
+          // Once Đèn is laid out: it may never have been opened.
+          try? await Task.sleep(for: .milliseconds(100))
+          withAnimation { proxy.scrollTo(Self.card, anchor: .top) }
+        }
+      }
     }
   }
 }

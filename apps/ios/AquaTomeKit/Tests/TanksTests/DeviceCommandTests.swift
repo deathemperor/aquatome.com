@@ -76,6 +76,12 @@ func keepsTheLamp() throws {
   #expect(d.isLoveEcology && d.bleName == nil && d.brand == "loveecology")
   #expect(try empty.keepLoveEcology(tankName: "Bể của tôi", now: m0).id == d.id && empty.liveDevices.count == 1)
   var s = try store()
+  // On the tank a keeper tried it at; one deleted since is the first again.
+  var two = s
+  let second = try two.addTank(name: "Bể 90", now: m0), other = two
+  #expect(try two.keepLoveEcology(on: second.id, tankName: "Bể của tôi", now: m0).tankId == second.id)
+  two = other
+  #expect(try two.keepLoveEcology(on: "00000000-0000-4000-8000-0000000000ff", tankName: "Bể của tôi", now: m0).tankId == two.liveTanks[0].id)
   #expect(try s.keepLoveEcology(tankName: "Bể của tôi", now: m0).tankId == s.liveTanks[0].id && s.liveTanks.count == 1)
   #expect(Known.brand.contains(loveEcologyBrand))
 }

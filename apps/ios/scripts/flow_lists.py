@@ -153,13 +153,16 @@ CONNECT_SENT = 'TelemetryFlowTests/testConnectingTheLightIsSentWithoutTheLightsN
 LANGUAGE_LIGHTS = ['LanguageFlowTests/' + t for t in (
     'testAPickedLanguageShowsAtOnceOnV2', 'testBackToVietnameseFromThaiReachesThePresetsAndAFieldsHint',
     'testTheAccountThePlugsAndTheLightStayAcrossASwitch', 'testTheUndoOfASchedulesWriteStaysAcrossASwitch')]
+LAMP_ROW = 'LightFlowTests/testAKeptLoveEcologyLightHasARowOnItsTanksPage'
 LOVE_ECOLOGY = ['LightFlowTests/' + t for t in (
     'testTheOwnersLoveEcologyLightTakesOffThenAColour', 'testTheLoveEcologyCardKeepsWhatWasSentAndWhatLeavingCutOff',
     'testKhacsWheelSendsOncePerDragAndIsTwoValuesToAdjust', 'testAKeptRecordWithoutALevelOrWithAHueBelowZeroStillReads',
     'testLeavingTheLightsScreenDropsWhatWaits', 'testAStartThatDoesntAnswerGivesUpAndItsLateAnswerCreditsNothing',
     'testSigningOutDropsWhatWaits', 'testSigningOutOnAnotherTabStopsTheCardsSendOnAir',
     'testAStartBluetoothHadThatNeverAnswersIsNotSaidNotSent',
-    'testWhatWaitsAfterAStartBluetoothCutStillWaitsTheGap')]
+    'testWhatWaitsAfterAStartBluetoothCutStillWaitsTheGap', 'testAKeeperTriesTheirOwnLoveEcologyLightAndKeepsIt',
+    'testATryNeverSendsAColourTwiceRunningAndTwoNoesKeepNothing', 'testATryThatDoesntGoSaysWhyOnItsPage',
+    'testNoLoveEcologyLightForAnyKeeperUntilItsSwitchIsOn')] + [LAMP_ROW]
 # The master button's flows that share the lamp's broadcast with the Love Ecology card: its put-back to the colour the
 # card sent, the card's send its lamp step cuts short, and the light's gap both ways (the card's next send after the
 # step, seen or not; the step after the card's send).
@@ -244,7 +247,7 @@ REACH = {
     APP + 'Handbook/ReaderSafety.swift': ['ReaderPostFlowTests', 'NativePageFlowTests'],
     APP + 'Tanks/': TANKS_TAB,
     # The tanks list, which the page shots also take (empty, and with a tank), for a change's before and after.
-    APP + 'Tanks/TanksView.swift': TANKS_TAB + shots('tanks'),
+    APP + 'Tanks/TanksView.swift': TANKS_TAB + [LAMP_ROW] + shots('tanks'),
     # The check's section, which the tank-mates tool shows too.
     APP + 'Tanks/TankCheckView.swift': ['TankCheckFlowTests', 'TankMatesFlowTests',
                                         'TankLifeFlowTests/testAddsAFishWithoutAPageByNameSendsItOnceAndKeepsItAfterARelaunch'],

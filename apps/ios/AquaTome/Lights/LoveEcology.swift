@@ -10,7 +10,8 @@ import UIKit
 /// replays did that the owner watched work (31 Oct, 6 Nov; docs/research/aquarium-device-control.md); colours are built
 /// anew at the card's brightness, as a white was that the light took from the Mac on 14 Nov, and the owner's trial row
 /// tries a built on and off. iOS broadcasts only while the app is in front. The owner's account alone sees it: whether
-/// the recordings work on anyone else's light is untested.
+/// the recordings work on anyone else's light is untested. A keeper finds out with their own (LampTrySheet), once
+/// `LoveEcologyModel.anyKeeper` lets them.
 @MainActor
 protocol LampAir: AnyObject {
   /// Broadcasts the 16-bit service UUIDs (4 hex digits each), in order, until `stop`. `done` says whether it started.
@@ -240,6 +241,11 @@ final class LoveEcologyModel {
     var level = 100
     /// Byte 0 of the last colour built, so a relaunch goes on from it.
     var byte0: UInt8?
+    /// The last swatch that went out, or may have: a try takes another colour (LampTry).
+    var out: String?
+    /// What a keeper said of the first Tắt sent to their light ("Đèn có tắt không?"), by the light's record: one forgotten
+    /// and tried again is asked anew.
+    var offWorks: [String: Bool] = [:]
 
     init() {}
 
@@ -251,6 +257,8 @@ final class LoveEcologyModel {
       wheel = try c.decodeIfPresent(Wheel.self, forKey: .wheel)
       level = min(max(try c.decodeIfPresent(Int.self, forKey: .level) ?? 100, 1), 100)
       byte0 = try c.decodeIfPresent(UInt8.self, forKey: .byte0)
+      out = try c.decodeIfPresent(String.self, forKey: .out)
+      offWorks = try c.decodeIfPresent([String: Bool].self, forKey: .offWorks) ?? [:]
     }
   }
 
@@ -272,8 +280,14 @@ final class LoveEcologyModel {
     #endif
     return seconds
   }
-  /// How long a start's answer may take: Bluetooth says within a moment whether a broadcast started, or never.
-  static let answer: Duration = .seconds(5)
+  /// How long a start's answer may take: Bluetooth says within a moment whether a broadcast started, or never; a minute
+  /// while iOS is asking the keeper whether AquaTome may use it.
+  static var answer: Duration {
+    #if !targetEnvironment(simulator)
+    if CBManager.authorization == .notDetermined { return .seconds(60) }
+    #endif
+    return .seconds(5)
+  }
   #if DEBUG
   /// `-lamp-drag-holds` in a debug build: a drag's pause and lift send nothing, so its words ("Ngừng kéo để gửi…") stay
   /// for the Design Lead's screenshot of a drag (a test's finger lifts before it can take one).
@@ -300,7 +314,13 @@ final class LoveEcologyModel {
     didSet {
       switch line {
       case .moving, .going: break
-      default: settled = line
+      default:
+        settled = line
+        if let told = attemptEnded {
+          attemptEnded = nil
+          // Once the line has settled: leaving the app says "cut", then by what.
+          Task { told(line) }
+        }
       }
       #if DEBUG
       shown = Array((shown + [words]).suffix(40))
@@ -319,6 +339,8 @@ final class LoveEcologyModel {
   private(set) var kept: Kept {
     didSet { if let data = try? JSONEncoder().encode(kept) { UserDefaults.standard.set(String(decoding: data, as: UTF8.self), forKey: Self.key) } }
   }
+  /// The one on air has started: a try's bar fills (LampTrySheet).
+  private(set) var airing = false
   /// The commands broadcast (`cyan@35`, `wheel@35`, `off`), for the UI tests.
   private(set) var sent: [String] = []
 
@@ -340,14 +362,27 @@ final class LoveEcologyModel {
   /// tap on the same command keeps its send and a late answer credits nothing.
   @ObservationIgnored private var latest = 0
   /// The line once nothing is moving or going: what it says again when what waits is dropped.
-  @ObservationIgnored private var settled: Line
+  @ObservationIgnored private var settled: Line {
+    didSet {
+      switch settled {
+      case .sent(let t), .last(let t): past = .last(t)
+      case .never, .cut, .problem(.cut): past = settled
+      case .moving, .going, .problem: break
+      }
+    }
+  }
+  /// What the light's row on its tank's page says (LightRow): what this phone last sent whole, or the send that was cut
+  /// since. One under way, or one that never started, leaves it as it was.
+  private(set) var past: Line
+  /// The row was tapped: Đèn scrolls to the card (ScrollsToLamp).
+  var sought = false
   /// The master button's steps are going out: nothing of the card's starts meanwhile.
   @ObservationIgnored private var held = false
   /// Inside `stopOnAir`'s stop: a start's answer told then doesn't send what waits.
   @ObservationIgnored private var stopping = false
   @ObservationIgnored private var listening: (any NSObjectProtocol)?
   @ObservationIgnored private var account: AccountModel?
-  /// The account was the owner's when last heard.
+  /// The account could use the card when last heard.
   @ObservationIgnored private var owned = false
 
   init() {
@@ -359,6 +394,7 @@ final class LoveEcologyModel {
     let line: Line = kept.last.map { .last($0) } ?? .never
     self.line = line
     settled = line
+    past = line
   }
 
   /// Bật, Tắt, a trial or a swatch: goes at once unless one is on air or just ended.
@@ -367,6 +403,21 @@ final class LoveEcologyModel {
     stopDragging()
     queue(Send(choice: choice, level: level), tap: true)
   }
+
+  /// A try's colour (LampTrySheet), at half brightness: a dim tank isn't met with full light. `ended` is told the line
+  /// its send left, once.
+  func attempt(_ colour: String, ended: @escaping @MainActor (Line) -> Void) {
+    level = 50
+    attemptEnded = ended
+    tap(.swatch(colour))
+  }
+  @ObservationIgnored private var attemptEnded: (@MainActor (Line) -> Void)?
+
+  /// "Đèn có tắt không?": a colour a light took doesn't prove it takes Tắt, so the first that went whole is asked about.
+  func asksOff(of light: Device) -> Bool {
+    if case .sent(let s) = line { s.send.choice == .recording("off") && kept.offWorks[light.id] == nil } else { false }
+  }
+  func answerOff(_ works: Bool, of light: Device) { kept.offWorks[light.id] = works }
 
   /// The slider moved: the card's colour at the new level, sent once the finger pauses or lifts.
   func slide(to level: Int) {
@@ -439,8 +490,21 @@ final class LoveEcologyModel {
   /// Whether the card is for this account: the owner's, signed in.
   static func owns(_ account: AccountModel) -> Bool { account.owner.isOwner == true && account.user != nil }
 
+  /// Any signed-in keeper may try AquaTome on their own light, and gets its card. Off until the owner says yes: whether a
+  /// light takes the commands of a phone it wasn't set up with is untested. Debug builds: `-love-ecology-any-keeper`.
+  static let anyKeeper: Bool = {
+    #if DEBUG
+    ProcessInfo.processInfo.arguments.contains("-love-ecology-any-keeper")
+    #else
+    false
+    #endif
+  }()
+
+  /// Whether this account may send the light anything: the owner's, or a keeper's while `anyKeeper`.
+  static func mayUse(_ account: AccountModel) -> Bool { owns(account) || anyKeeper && account.user != nil }
+
   /// The account the card shows for, heard from then on, whatever screen is showing (a tab off screen may not run the
-  /// card's own checks): signed out, or no longer the owner's, the card's broadcast stops.
+  /// card's own checks): signed out, or no longer one that may use it, the card's broadcast stops.
   func watch(_ account: AccountModel) {
     guard self.account !== account else { return }
     self.account = account
@@ -449,7 +513,7 @@ final class LoveEcologyModel {
 
   private func track() {
     guard let account else { return }
-    let owns = withObservationTracking { Self.owns(account) } onChange: { [weak self] in
+    let owns = withObservationTracking { Self.mayUse(account) } onChange: { [weak self] in
       // Told before the change: read again after it.
       Task { @MainActor [weak self] in self?.track() }
     }
@@ -483,6 +547,7 @@ final class LoveEcologyModel {
     LampRadio.stop(by: self)
     stopping = false
     latest += 1
+    airing = false
     guard onAir?.n == q.n else { return }
     onAir = nil
     unknown(q)
@@ -574,6 +639,8 @@ final class LoveEcologyModel {
         if !self.stopping { self.next() }
         return
       }
+      self.airing = true
+      self.went(q.send)
       self.sent.append(Self.entry(q.send, command))
       Self.remember(q.send)
       // Held to its end whatever the screen does: a broadcast left going would go on until the app left the front.
@@ -588,6 +655,7 @@ final class LoveEcologyModel {
         let whole = LampRadio.holds(self)
         LampRadio.stop(by: self)
         self.onAir = nil
+        self.airing = false
         if whole { self.ended(q) } else { self.unknown(q) }
         self.next()
       }
@@ -612,12 +680,17 @@ final class LoveEcologyModel {
   /// another): it isn't known whether the light took it. A line naming a newer send, or a drag, keeps it, and goes back to
   /// this one if that is dropped. What's kept stays as it was (the last sent whole).
   private func unknown(_ q: Queued) {
+    went(q.send)
     guard named == q.n || (named == nil && dragging == nil) else {
       settled = .problem(.cut)
       return
     }
     named = nil
     line = .problem(.cut)
+  }
+
+  private func went(_ s: Send) {
+    if case .swatch(let id) = s.choice { kept.out = id }
   }
 
   /// A recording as it is, or a colour built with the next byte 0.
@@ -784,9 +857,12 @@ extension LoveEcologyModel {
 }
 
 /// The light's card on the Đèn tab: on and off as recorded, the eight colours and any other from a wheel, built at the
-/// slider's level. It says what this phone sent, never what the light shows. The owner's account alone.
+/// slider's level. It says what this phone sent, never what the light shows. The owner's account's, and a keeper's whose
+/// own light took a try (LampTrySheet, docs/design/light-any-keeper.md).
 struct LoveEcologyCard: View {
   @Environment(AccountModel.self) private var account
+  @Environment(TanksModel.self) private var tanks
+  @Environment(LightsModel.self) private var lights
   @Environment(MasterModel.self) private var master
   @Environment(\.dynamicTypeSize) private var size
   @Environment(\.colorScheme) private var scheme
@@ -798,28 +874,33 @@ struct LoveEcologyCard: View {
   @Environment(LoveEcologyModel.self) private var lamp
   @State private var wheel = false
 
-  /// The owner's account alone.
-  private var shown: Bool { LoveEcologyModel.owns(account) && !LoveEcologyModel.commands.isEmpty }
+  private var shown: Bool { (LoveEcologyModel.owns(account) || theirs != nil) && !LoveEcologyModel.commands.isEmpty }
+  /// Another keeper's own light, kept on a tank: nil on the owner's account.
+  private var theirs: Device? { LoveEcologyModel.owns(account) || !LoveEcologyModel.mayUse(account) ? nil : tanks.store.loveEcology }
 
   var body: some View {
     if shown {
       VStack(alignment: .leading, spacing: 12) {
-        Text("Đèn Love Ecology").font(.title3.weight(.semibold))
+        VStack(alignment: .leading, spacing: 2) {
+          Text("Đèn Love Ecology").font(.title3.weight(.semibold))
+          if let tank = theirs.flatMap({ tanks.store.tank($0.tankId) }) {
+            Text(verbatim: tank.name).font(.subheadline).foregroundStyle(.secondary).accessibilityIdentifier("lamp-tank")
+          }
+        }
         Text("Đứng gần đèn, giữ ứng dụng mở khi gửi. Đèn không báo lại, nên AquaTome chỉ biết những gì máy này đã gửi. Hẹn giờ vẫn đặt trong ứng dụng Fish lamp.")
           .font(.subheadline).foregroundStyle(.secondary)
-        HStack(spacing: 12) {
-          ForEach(["on", "off"], id: \.self) { id in
-            let c = LoveEcologyModel.Choice.recording(id)
-            Button { lamp.tap(c) } label: {
-              // The word keeps its room while a spinner stands in for it, so the button doesn't change size.
-              Text(LoveEcologyModel.name(id)).opacity(lamp.spinning(c) ? 0 : 1).overlay { if lamp.spinning(c) { ProgressView() } }
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered).controlSize(.large)
-            .disabled(master.sending)
-            .accessibilityLabel(LoveEcologyModel.name(id))
-            .accessibilityIdentifier("lamp-\(id)")
+        if let d = theirs, lamp.kept.offWorks[d.id] == false {
+          Text("Đèn của bạn chưa nhận lệnh bật tắt của AquaTome. Bật tắt trong ứng dụng Fish lamp.")
+            .font(.subheadline).foregroundStyle(.secondary).accessibilityIdentifier("lamp-no-off")
+        } else if let d = theirs {
+          // One over the other where a longer language's words don't fit side by side.
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { onAndOff }
+            VStack(spacing: 8) { onAndOff }
           }
+          if lamp.asksOff(of: d), case .sent(let s) = lamp.line { askOff(s.at, of: d) }
+        } else {
+          HStack(spacing: 12) { onAndOff }
         }
         // No swatch is marked as chosen: a ring would read as the light's colour the morning after Fish lamp changed it.
         LazyVGrid(columns: [GridItem(.adaptive(minimum: size.isAccessibilitySize ? 150 : cell), spacing: 4, alignment: .top)], spacing: 12) {
@@ -850,21 +931,32 @@ struct LoveEcologyCard: View {
         } onLift: { lamp.lift() }
         .disabled(master.sending)
         LampLine(lamp: lamp)
-        // The owner's trial of on and off built anew (14 Nov), the light's answer seen by eye: it says nothing back. Taken
-        // out once they have been tried. Not translated: the owner's.
-        VStack(alignment: .leading, spacing: 8) {
-          Text(verbatim: "Thử lệnh tự tạo").font(.subheadline.weight(.semibold))
-          LazyVGrid(columns: [GridItem(.adaptive(minimum: size.isAccessibilitySize ? 220 : 140), alignment: .top)], spacing: 8) {
-            ForEach(LoveEcologyModel.trials) { c in
-              let choice = LoveEcologyModel.Choice.recording(c.id)
-              Button { lamp.tap(choice) } label: {
-                Text(verbatim: LoveEcologyModel.name(c.id)).opacity(lamp.spinning(choice) ? 0 : 1)
-                  .overlay { if lamp.spinning(choice) { ProgressView() } }
-                  .frame(maxWidth: .infinity)
+        if theirs != nil {
+          Button("Quên đèn này") {
+            lamp.stop()
+            // Two phones that each kept it before they synced left two records of the one light.
+            for d in tanks.store.liveDevices where d.isLoveEcology { lights.forget(d) }
+          }
+          .font(.caption).buttonStyle(.borderless).tint(.secondary)
+          .frame(minHeight: 44).contentShape(Rectangle())
+          .accessibilityIdentifier("lamp-forget")
+        } else {
+          // The owner's trial of on and off built anew (14 Nov), the light's answer seen by eye: it says nothing back. Taken
+          // out once they have been tried. Not translated: the owner's.
+          VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: "Thử lệnh tự tạo").font(.subheadline.weight(.semibold))
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: size.isAccessibilitySize ? 220 : 140), alignment: .top)], spacing: 8) {
+              ForEach(LoveEcologyModel.trials) { c in
+                let choice = LoveEcologyModel.Choice.recording(c.id)
+                Button { lamp.tap(choice) } label: {
+                  Text(verbatim: LoveEcologyModel.name(c.id)).opacity(lamp.spinning(choice) ? 0 : 1)
+                    .overlay { if lamp.spinning(choice) { ProgressView() } }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .disabled(master.sending)
+                .accessibilityIdentifier("lamp-\(c.id)")
               }
-              .buttonStyle(.bordered)
-              .disabled(master.sending)
-              .accessibilityIdentifier("lamp-\(c.id)")
             }
           }
         }
@@ -885,7 +977,9 @@ struct LoveEcologyCard: View {
       .onChange(of: lamp.line) {
         switch lamp.line {
         case .never, .moving: break
-        default: AccessibilityNotification.Announcement(lamp.words).post()
+        default:
+          let asks = theirs.map(lamp.asksOff) == true ? " " + String(localized: "Đèn có tắt không?", bundle: .app) : ""
+          AccessibilityNotification.Announcement(lamp.words + asks).post()
         }
       }
       #if DEBUG
@@ -899,7 +993,33 @@ struct LoveEcologyCard: View {
     }
   }
 
-  private var ring: Color { .primary.opacity(scheme == .dark ? 0.5 : 0.25) }
+  private var onAndOff: some View {
+    ForEach(["on", "off"], id: \.self) { id in
+      let c = LoveEcologyModel.Choice.recording(id)
+      Button { lamp.tap(c) } label: {
+        // The word keeps its room while a spinner stands in for it, so the button doesn't change size.
+        Text(LoveEcologyModel.name(id)).opacity(lamp.spinning(c) ? 0 : 1).overlay { if lamp.spinning(c) { ProgressView() } }
+          .frame(maxWidth: .infinity)
+      }
+      .buttonStyle(.bordered).controlSize(.large)
+      .disabled(master.sending)
+      .accessibilityLabel(LoveEcologyModel.name(id))
+      .accessibilityIdentifier("lamp-\(id)")
+    }
+  }
+
+  /// Once: on and off are the owner's recordings, and a colour a light took says nothing of them.
+  private func askOff(_ at: Date, of light: Device) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Divider()
+      Text("Đèn có tắt không?").font(.headline).accessibilityIdentifier("lamp-asks-off")
+      Text("Đã gửi “Tắt” lúc \(LoveEcologyModel.clock(at)). Hỏi một lần, vì chưa rõ đèn của bạn có nhận lệnh này không.")
+        .font(.footnote).foregroundStyle(.secondary)
+      YesOrNo(yes: { lamp.answerOff(true, of: light) }, no: { lamp.answerOff(false, of: light) })
+    }
+  }
+
+  private var ring: Color { LampTrySheet.ring(scheme) }
 
   private func swatch(_ name: String, spinning: Bool, @ViewBuilder face: () -> some View) -> some View {
     VStack(spacing: 4) {

@@ -990,6 +990,229 @@ final class LightFlowTests: XCTestCase {
     }
   }
 
+  // MARK: A Love Ecology light of any keeper's (docs/design/light-any-keeper.md), on the stand-in broadcaster
+
+  /// Đèn for a signed-in keeper who isn't the owner, with two tanks.
+  private func keeper(_ args: String...) -> XCUIApplication {
+    let app = launch(["-fake-accounts", "on", "-reset-fake-server", "-love-ecology-any-keeper", "-seed-tanks", "two"] + args)
+    XCTAssertFalse(element(app, "lamp-try").waitForExistence(timeout: 2), "the way in before signing in")
+    app.openAccount()
+    app.signInWithStandInApple()
+    app.openTab("Đèn")
+    return app
+  }
+
+  private func openTheTry(_ app: XCUIApplication) {
+    tap(app, "lamp-try")
+    expect(app, "lamp-try-title", contains: "Thử với đèn của bạn")
+  }
+
+  /// The page names `colour`, sends it, and asks about it.
+  private func tryColour(_ app: XCUIApplication, _ colour: String, from button: String = "lamp-try-send", file: StaticString = #filePath, line: UInt = #line) {
+    if button == "lamp-try-send" {
+      XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", colour)).firstMatch.exists, "the page doesn't name \(colour)", file: file, line: line)
+    }
+    element(app, button).tap()
+    let asks = app.staticTexts["Đèn có chuyển sang \(colour) không?"]
+    XCTAssertTrue(asks.waitForExistence(timeout: 20), "it didn't ask about \(colour)", file: file, line: line)
+  }
+
+  func testAKeeperTriesTheirOwnLoveEcologyLightAndKeepsIt() {
+    let app = keeper()
+    XCTAssertTrue(scrolledTo(app, "lamp-try").exists, "no way in")
+    XCTAssertFalse(element(app, "lamp-off").exists, "the card before a light is kept")
+    openTheTry(app)
+    let tank = element(app, "lamp-try-tank")
+    XCTAssertGreaterThanOrEqual(heightOnPixels(tank), 44)
+    // At its edge, over the word: the area takes taps, not only its frame.
+    tank.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 3)).tap()
+    XCTAssertTrue(app.buttons["Bể nước đen"].firstMatch.waitForExistence(timeout: 5), "a tap at its edge opens nothing")
+    app.buttons["Bể nước đen"].firstMatch.tap()
+    XCTAssertTrue(app.staticTexts["Đèn cùng loại ở gần (bể khác, nhà bên) cũng có thể đổi màu."].exists, "the neighbour's light isn't named before the send")
+    tryColour(app, "màu cam")
+    let yes = element(app, "lamp-yes"), no = element(app, "lamp-no")
+    XCTAssertEqual(yes.frame.width, no.frame.width, accuracy: 1)
+    XCTAssertEqual(yes.frame.height, no.frame.height, accuracy: 1)
+    yes.tap()
+    // The card, at its colour and half brightness, on the tank picked; none of the owner's trials.
+    expect(app, "notice", contains: "Đã lưu đèn vào Bể nước đen.")
+    expect(app, "lamp-tank", contains: "Bể nước đen")
+    expect(app, "lamp-status", contains: "Đã gửi “Cam”, 50% lúc")
+    expect(app, "lamp-level", value: "50%")
+    XCTAssertFalse(element(app, "lamp-trial-off").exists, "the owner's trial row")
+    XCTAssertFalse(element(app, "lamp-try").exists, "the way in with a light kept")
+
+    // The first Tắt is asked about; no takes Bật and Tắt away, and the colours stay.
+    tap(app, "lamp-off")
+    XCTAssertTrue(element(app, "lamp-asks-off").waitForExistence(timeout: 20), "the first Tắt isn't asked about")
+    tap(app, "lamp-no")
+    XCTAssertTrue(element(app, "lamp-no-off").waitForExistence(timeout: 5), "it doesn't say the light takes no Tắt")
+    XCTAssertFalse(element(app, "lamp-off").exists)
+    XCTAssertTrue(scrolledTo(app, "lamp-blue").exists, "the colours went too")
+
+    // Forgotten: the way in is back, and a light tried again gets Bật and Tắt back.
+    tap(app, "lamp-forget")
+    expect(app, "notice", contains: "Đã quên đèn trên máy này.")
+    XCTAssertFalse(element(app, "lamp-tank").exists, "the card of a light forgotten")
+    app.openTab("Bể của tôi")
+    app.buttons.matching(NSPredicate(format: "identifier == 'tank' AND label CONTAINS %@", "Bể nước đen")).firstMatch.tap()
+    XCTAssertTrue(element(app, "facts").waitForExistence(timeout: 5))
+    XCTAssertFalse(element(app, "tank-light").exists, "the row of a light forgotten")
+    app.openTab("Đèn")
+    openTheTry(app)
+    tryColour(app, "màu xanh dương")
+    element(app, "lamp-yes").tap()
+    XCTAssertTrue(element(app, "lamp-off").waitForExistence(timeout: 5), "a light kept again has no Tắt")
+  }
+
+  /// Each send takes the other colour, or a light that took the last shows nothing and its keeper answers no.
+  func testATryNeverSendsAColourTwiceRunningAndTwoNoesKeepNothing() {
+    let app = keeper()
+    openTheTry(app)
+    tryColour(app, "màu cam")
+    tryColour(app, "màu xanh dương", from: "lamp-try-again")
+    element(app, "lamp-no").tap()
+    expect(app, "lamp-try-title", contains: "Thử lại ở gần hơn")
+    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Lần này là màu cam")).firstMatch.exists, "it names the colour just sent")
+    // Closed and opened again: from the start, still the other colour.
+    element(app, "lamp-try-x").tap()
+    openTheTry(app)
+    tryColour(app, "màu cam")
+    element(app, "lamp-no").tap()
+    expect(app, "lamp-try-title", contains: "Thử lại ở gần hơn")
+    tryColour(app, "màu xanh dương")
+    element(app, "lamp-no").tap()
+    expect(app, "lamp-try-title", contains: "Đèn của bạn chưa dùng được với AquaTome")
+    XCTAssertEqual(element(app, "lamp-try-sent").label, "orange@50 blue@50 orange@50 blue@50")
+    element(app, "lamp-try-restart").tap()
+    expect(app, "lamp-try-title", contains: "Thử với đèn của bạn")
+    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "màu cam")).firstMatch.exists)
+    element(app, "lamp-try-x").tap()
+    XCTAssertTrue(scrolledTo(app, "lamp-try").exists, "the way in went with nothing kept")
+    XCTAssertFalse(element(app, "lamp-tank").exists, "a light that took nothing was kept")
+  }
+
+  /// A send that didn't go says why on the page it came from, and is no answer; tapped again with nothing changed, it says
+  /// so again.
+  func testATryThatDoesntGoSaysWhyOnItsPage() {
+    var app = keeper("-fake-lamp-off")
+    openTheTry(app)
+    for n in 1...2 {
+      element(app, "lamp-try-send").tap()
+      wait(app, "lamp-starts", NSPredicate(format: "label == %@", "\(n)"), "try \(n)", file: #filePath, line: #line)
+      expect(app, "lamp-try-problem", contains: "Bật Bluetooth để gửi lệnh tới đèn.")
+      expect(app, "lamp-try-title", contains: "Thử với đèn của bạn")
+    }
+    app.terminate()
+
+    app = keeper("-fake-lamp-refused")
+    openTheTry(app)
+    element(app, "lamp-try-send").tap()
+    expect(app, "lamp-try-problem", contains: "AquaTome chưa được dùng Bluetooth.")
+    XCTAssertTrue(element(app, "lamp-try-settings").exists, "no way to Cài đặt")
+    XCTAssertFalse(element(app, "lamp-try-send").exists)
+    app.terminate()
+
+    // The app left while the first is on air, which stops it there: it may have gone, so the next is the other colour.
+    app = keeper("-lamp-on-air", "60")
+    openTheTry(app)
+    element(app, "lamp-try-send").tap()
+    expect(app, "lamp-try-sent", contains: "orange@50")
+    XCUIDevice.shared.press(.home)
+    XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10))
+    app.activate()
+    expect(app, "lamp-try-problem", contains: "Lệnh bị ngắt vì bạn rời ứng dụng.")
+    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "đổi sang màu xanh dương")).firstMatch.exists, "the colour cut part-way is sent again")
+  }
+
+  /// A kept light's row on its tank's page says what this phone last sent it, whole or cut, and not a send under way or one
+  /// that never started. A tap opens its card and sends nothing; signed out, it opens Tài khoản.
+  func testAKeptLoveEcologyLightHasARowOnItsTanksPage() {
+    let any = ["-fake-accounts", "on", "-love-ecology-any-keeper"]
+    // Each send stays on air until the test lets it end, however slow the looks in between.
+    let gates = LampGates()
+    var app = launch(any + ["-reset-fake-server", "-seed-tanks", "lamp", "-lamp-on-air-held", "-test-gates", gates.path])
+    let row = element(app, "tank-light"), title = app.staticTexts["Đèn Love Ecology"]
+    app.openTab("Bể của tôi")
+    app.buttons["tank"].firstMatch.tap()
+    expect(app, "tank-light", contains: "Đèn Love Ecology, Đăng nhập để dùng đèn này.")
+    row.tap()
+    app.signInWithStandInApple()
+    app.openTab("Đèn")
+    openWeekAqua(app, scrolledTo(app, "weekaqua"))
+    app.openTab("Bể của tôi")
+    expect(app, "tank-light", contains: "Chưa gửi lệnh nào từ máy này")
+    row.tap()
+    XCTAssertTrue(app.navigationBars["Đèn"].waitForExistence(timeout: 5), "it doesn't open Đèn, or leaves Week Aqua's screen there")
+    XCTAssertTrue(title.waitForExistence(timeout: 5) && title.isHittable, "its card isn't in view")
+    XCTAssertFalse(element(app, "disconnect").exists, "it connected to a light")
+    XCTAssertEqual(element(app, "lamp-starts").label, "0", "the tap sent something")
+
+    tap(app, "lamp-orange")
+    expect(app, "lamp-sent", contains: "orange@100")
+    app.openTab("Bể của tôi")
+    XCTAssertTrue(row.label.contains("Chưa gửi lệnh nào từ máy này"), "said before it went whole: \(row.label)")
+    gates.open("lamp-on-air")
+    expect(app, "tank-light", contains: "Lần cuối máy này gửi: “Cam”, 100% · ", timeout: 20)
+    gates.close("lamp-on-air")
+    app.openTab("Đèn")
+    tap(app, "lamp-blue")
+    expect(app, "lamp-sent", contains: "blue@100")
+    leaveAndComeBack(app)
+    expect(app, "lamp-status", contains: "Gửi “Xanh dương”, 100% bị ngắt vì bạn rời ứng dụng.")
+    app.openTab("Bể của tôi")
+    expect(app, "tank-light", contains: "Gửi “Xanh dương”, 100% bị ngắt vì bạn rời ứng dụng.")
+    XCTAssertFalse(row.label.contains("Cam"), "an older send called the last")
+    app.terminate()
+
+    // The owner's too, at the largest text, where the master button's card fills the screen above it. Bluetooth off now. The
+    // app keeps that this account isn't the owner's (OwnerAccess.notOwner): overridden, so it asks again.
+    app = launch(any + ["-fake-owner", "ui-apple", "-owner.notOwner", "no one", "-fake-lamp-off", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"],
+                 reset: false)
+    XCTAssertTrue(element(app, "master-create").waitForExistence(timeout: 20), "not the owner")
+    app.openTab("Bể của tôi")
+    app.buttons["tank"].firstMatch.tap()
+    let again = element(app, "tank-light"), card = app.staticTexts["Đèn Love Ecology"]
+    XCTAssertTrue(app.scrolledDown(to: again).isHittable, "no row for the owner")
+    again.tap()
+    XCTAssertTrue(card.waitForExistence(timeout: 5))
+    // In the upper half, not at one height: 26.5 stops the large title's height lower than 27.2 does.
+    let atTop = NSPredicate { _, _ in card.isHittable && card.frame.minY < app.frame.midY }
+    XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: atTop, evaluatedWith: nil)], timeout: 30), .completed, "its card isn't scrolled to: \(card.frame)")
+    tap(app, "lamp-orange")
+    expect(app, "lamp-status", contains: "Bật Bluetooth để gửi lệnh tới đèn.")
+    app.openTab("Bể của tôi")
+    expect(app, "tank-light", contains: "Lần cuối máy này gửi: “Cam”, 100% · ")
+    app.scrollToAndTap("delete")
+    XCTAssertTrue(app.staticTexts["Xóa bể “Bể 60” cùng 1 đèn đã lưu trên bể?"].waitForExistence(timeout: 5), "the light isn't counted in what goes")
+  }
+
+  /// Until the owner says yes, Đèn is as it was: no way in and no card for a keeper, with a light on their tank or none;
+  /// and the owner's card is the same with it on.
+  func testNoLoveEcologyLightForAnyKeeperUntilItsSwitchIsOn() {
+    var app = launch("-fake-accounts", "on", "-reset-fake-server", "-seed-tanks", "lamp")
+    app.openAccount()
+    app.signInWithStandInApple()
+    app.openTab("Đèn")
+    XCTAssertTrue(element(app, "weekaqua").waitForExistence(timeout: 5))
+    XCTAssertFalse(element(app, "lamp-try").exists, "the way in, with its switch off")
+    XCTAssertFalse(element(app, "lamp-level").exists, "another keeper's card, with its switch off")
+    app.openTab("Bể của tôi")
+    app.buttons["tank"].firstMatch.tap()
+    XCTAssertTrue(element(app, "facts").waitForExistence(timeout: 5))
+    XCTAssertFalse(element(app, "tank-light").exists, "its row on the tank's page, with its switch off")
+    app.terminate()
+
+    app = launch("-fake-accounts", "on", "-reset-fake-server", "-seed-tanks", "lamp", "-fake-owner", "ui-apple", "-love-ecology-any-keeper")
+    app.openAccount()
+    app.signInWithStandInApple()
+    app.openTab("Đèn")
+    tap(app, "lamp-off")
+    expect(app, "lamp-status", contains: "Đã gửi “Tắt” lúc")
+    for id in ["lamp-asks-off", "lamp-tank", "lamp-forget", "lamp-try"] { XCTAssertFalse(element(app, id).exists, "\(id) on the owner's card") }
+    XCTAssertTrue(scrolledTo(app, "lamp-trial-off").exists, "the owner's trial row went")
+  }
+
   /// What this phone last sent to the Love Ecology light comes back after a relaunch, with the slider where it was; and
   /// leaving the app while a colour waits its turn cuts it off: back in the app the line says so, and "Gửi lại" sends it.
   func testTheLoveEcologyCardKeepsWhatWasSentAndWhatLeavingCutOff() {
@@ -1494,5 +1717,10 @@ private struct LampGates {
 
   func open(_ name: String) {
     XCTAssertTrue(FileManager.default.createFile(atPath: (path as NSString).appendingPathComponent(name), contents: Data()), "gate \(name) not opened")
+  }
+
+  /// Holds what comes next there again.
+  func close(_ name: String) {
+    XCTAssertNoThrow(try FileManager.default.removeItem(atPath: (path as NSString).appendingPathComponent(name)))
   }
 }

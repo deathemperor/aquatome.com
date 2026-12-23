@@ -36,6 +36,16 @@ private func light(_ change: (inout Device) -> Void = { _ in }) throws -> (TankS
   #expect(again.map(\.id) == lights.map(\.id) && s.liveDevices.count == 3)
 }
 
+// Saved at one instant, its lights would go by their random ids: ten lights in the order found by chance is 1 in 3.6 million.
+@Test func aGroupIsListedInTheOrderItWasFoundAfterASync() throws {
+  var s = TankStore()
+  let ten = (0..<10).map { (address: "A1:B2:C3:D4:E5:0\($0)", bleName: "WEEKAQUA3.0") }
+  try s.metWeekAqua(ten, model: "Week Aqua 5746", tankName: "Bể", now: met)
+  #expect(TankStore.merge(kept: s, incoming: s).liveDevices.map(\.bleAddress) == ten.map(\.address))
+  // The server makes a record created after its last change as old as that change (clampFuture, worker/accounts/tanks.ts).
+  #expect(s.liveDevices.allSatisfy { $0.createdAt <= $0.updatedAt } && valid(s))
+}
+
 @Test func anAddressIsKeptInUppercaseAndFoundInAnyCase() throws {
   var s = TankStore()
   let d = try s.metWeekAqua([(address: "a1:b2:c3:d4:e5:fa", bleName: "WEEKAQUA3.0")], model: "Week Aqua 5746", tankName: "Bể", now: met)[0]
