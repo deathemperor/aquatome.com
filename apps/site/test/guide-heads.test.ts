@@ -317,6 +317,34 @@ test('the album photos that read as a dead fish are refused, and on no page, alb
   expect(DEAD_LOOK_ALBUM_PAGES.filter(p => !emptied[p] && here.has(p) && !own.has(p))).toEqual([])
 }, slow(300_000))
 
+// The chief of staff, 23 Dec 2026, on ScotCat's pictures the readers went through: a picture a fish page shows in its text, in
+// which six reads, or the first four, found a fish a person could take for dead, comes off that page in every language and is
+// on the engine's refused list. None was a page's first photo, and each page kept a photo of its own.
+const DEAD_LOOK_TEXT_OFF = [
+  'scotcat/2ed930ae06076d13', 'scotcat/36eae0d74f1955fc', 'scotcat/40045ad9f6c0d225', 'scotcat/56d72585e02d3d84',
+  'scotcat/648717c1f959f9fc', 'scotcat/8a1bed12e600c754', 'scotcat/b8665eb54a4d81e4',
+].map(x => `https://media.aquatome.com/${x}.webp`)
+const DEAD_LOOK_TEXT_PAGES: string[] = [
+  'belonoglanis-tenuis', 'bunocephalus-larai', 'chaca-chaca', 'glyptothorax-cavia', 'phractura-ansorgii', 'rineloricaria-fallax',
+  'xyliphius-sofiae',
+]
+test("the pictures in a fish page's text that read as a dead fish are refused, and on no page, album or guide in any language", () => {
+  const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
+  expect(DEAD_LOOK_TEXT_OFF.filter(u => !refused[u])).toEqual([])
+  for (const lang of LANGS) {
+    const c = all[lang]
+    const shown = [...c.species, ...c.plants, ...c.breeds].flatMap(x => [...x.photos, ...(c.galleries[x.id] ?? [])]).map(p => p.url)
+    expect(shown.filter(u => DEAD_LOOK_TEXT_OFF.includes(u)), lang).toEqual([])
+    expect(c.guides.flatMap(g => guideImages(c, g)).map(p => p.url).filter(u => DEAD_LOOK_TEXT_OFF.includes(u)), lang).toEqual([])
+  }
+  // Each page has a photo of its own, or is on the list of pages first in line for one, or is no longer a page
+  // (listEmptied, emptied-pages.ts).
+  const emptied = JSON.parse(readFileSync(new URL('../../../engine-state/_priority-emptied.json', import.meta.url), 'utf8')) as Record<string, string>
+  const here = new Set(all.vi.species.map(s => s.id))
+  const own = new Set(all.vi.species.filter(s => s.photos.length).map(s => s.id))
+  expect(DEAD_LOOK_TEXT_PAGES.filter(id => here.has(id) && !own.has(id) && !emptied[`species/${id}`])).toEqual([])
+}, slow(300_000))
+
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has
 // none still shows one; none only where no part has a picture.
 test("a series' card is its first part that has a picture", () => {
