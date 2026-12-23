@@ -4385,3 +4385,14 @@ test('the planting step\'s lines hold: every device the emptying endangers unplu
   expect(Object.keys(fixture)).toHaveLength(1)
   expect(Object.values(fixture).flat()).toHaveLength(3)
 })
+
+// Wed 23 Dec, the hand draft of the skimmer at half the water on marked Vietnamese pages: a surface skimmer in the tank takes its
+// line at a change of half the water or more and at a large change with no figure, plain where the tank has it and opened by
+// "Bể có … thì" where the page only offers it; and the cleaning list's repeat heater unplug comes out
+// (test/fixtures/hand-skimmer-vi-1223.json).
+test('the skimmer\'s hand lines hold at half the water and at a large change, and the repeat heater unplug is gone', () => {
+  handFixesHold('hand-skimmer-vi-1223.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/hand-skimmer-vi-1223.json', import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.keys(fixture)).toHaveLength(6)
+  expect(Object.values(fixture).flat()).toHaveLength(9)
+})
