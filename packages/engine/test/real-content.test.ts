@@ -4363,3 +4363,14 @@ test.each([['vi', 4, 8], ['th', 1, 2]] as const)('step 4\'s settled doubts hold 
   expect(Object.keys(fixture)).toHaveLength(texts)
   expect(Object.values(fixture).flat()).toHaveLength(places)
 })
+
+// Wed 23 Dec, the hand draft of the chief of staff's morning rulings: the bucket answer's refit unplug, its own sentence after the
+// plug-back and before the refit, then plugged back in once the new tank is filled, before the fish go in, with the canister by the
+// page's own name on both unplugs; a skimmer whose presence the page leaves open, in brackets beside the filter at each line that
+// lowers the water; a tank's own skimmer first in the drain's line (test/fixtures/hand-unplug-vi-1223.json).
+test('the morning\'s hand lines hold: the refit unplug after the plug-back, the skimmer in brackets and first where the rulings put it', () => {
+  handFixesHold('hand-unplug-vi-1223.json', '')
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/hand-unplug-vi-1223.json', import.meta.url)), 'utf8')) as Record<string, unknown[]>
+  expect(Object.keys(fixture)).toHaveLength(3)
+  expect(Object.values(fixture).flat()).toHaveLength(6)
+})
