@@ -345,6 +345,130 @@ test("the pictures in a fish page's text that read as a dead fish are refused, a
   expect(DEAD_LOOK_TEXT_PAGES.filter(id => here.has(id) && !own.has(id) && !emptied[`species/${id}`])).toEqual([])
 }, slow(300_000))
 
+// The chief of staff, 23 Dec 2026, on iNaturalist's album photos: one in which every read, or the reads before the
+// two closer looks, found a fish a person could take for dead comes off, with its copies, from every page, album and
+// guide in every language, and is on the engine's refused list.
+const DEAD_LOOK_INAT_OFF = [
+  'inaturalist/105171892', 'inaturalist/107110043', 'inaturalist/107801652', 'inaturalist/109904081',
+  'inaturalist/109905718', 'inaturalist/110660506', 'inaturalist/110678857', 'inaturalist/110733309',
+  'inaturalist/110733320', 'inaturalist/110802250', 'inaturalist/110802254', 'inaturalist/111694176',
+  'inaturalist/112214421', 'inaturalist/113721369', 'inaturalist/115187513', 'inaturalist/123392102',
+  'inaturalist/130041687', 'inaturalist/130041777', 'inaturalist/14053445', 'inaturalist/14085881',
+  'inaturalist/141733590', 'inaturalist/142580868', 'inaturalist/142803381', 'inaturalist/146545490',
+  'inaturalist/147011896', 'inaturalist/151485173', 'inaturalist/158142713', 'inaturalist/158881603',
+  'inaturalist/158881651', 'inaturalist/159786595', 'inaturalist/161822294', 'inaturalist/163970851',
+  'inaturalist/164083379', 'inaturalist/165619803', 'inaturalist/167491728', 'inaturalist/167491950',
+  'inaturalist/168842952', 'inaturalist/169306254', 'inaturalist/171394962', 'inaturalist/17259726',
+  'inaturalist/174759627', 'inaturalist/175222367', 'inaturalist/183079268', 'inaturalist/184201468',
+  'inaturalist/184201520', 'inaturalist/184997852', 'inaturalist/18656569', 'inaturalist/19250115',
+  'inaturalist/19250157', 'inaturalist/200680905', 'inaturalist/201400400', 'inaturalist/203504556',
+  'inaturalist/204082778', 'inaturalist/204286976', 'inaturalist/204287002', 'inaturalist/204287031',
+  'inaturalist/208309754', 'inaturalist/208988073', 'inaturalist/211327605', 'inaturalist/211660356',
+  'inaturalist/21326952', 'inaturalist/214572161', 'inaturalist/216478332', 'inaturalist/216478368',
+  'inaturalist/216484493', 'inaturalist/217361555', 'inaturalist/218820179', 'inaturalist/220982469',
+  'inaturalist/225433023', 'inaturalist/225433040', 'inaturalist/225433128', 'inaturalist/226384322',
+  'inaturalist/228391730', 'inaturalist/228391787', 'inaturalist/228583970', 'inaturalist/229091589',
+  'inaturalist/230446236', 'inaturalist/231601765', 'inaturalist/232976355', 'inaturalist/234862923',
+  'inaturalist/235490536', 'inaturalist/235490545', 'inaturalist/238422766', 'inaturalist/245252913',
+  'inaturalist/245252942', 'inaturalist/246085070', 'inaturalist/24755444', 'inaturalist/250977634',
+  'inaturalist/251314051', 'inaturalist/25407251', 'inaturalist/258919627', 'inaturalist/259968410',
+  'inaturalist/2610794', 'inaturalist/261121843', 'inaturalist/26210713', 'inaturalist/262592037',
+  'inaturalist/262745731', 'inaturalist/265260763', 'inaturalist/26666729', 'inaturalist/26666803',
+  'inaturalist/267217636', 'inaturalist/273192924', 'inaturalist/282868651', 'inaturalist/285086575',
+  'inaturalist/287819803', 'inaturalist/287820887', 'inaturalist/288012739', 'inaturalist/28855810',
+  'inaturalist/28855813', 'inaturalist/28855816', 'inaturalist/28855819', 'inaturalist/28971815',
+  'inaturalist/291426676', 'inaturalist/293213368', 'inaturalist/295490651', 'inaturalist/296283112',
+  'inaturalist/296283525', 'inaturalist/296283535', 'inaturalist/301475654', 'inaturalist/301524127',
+  'inaturalist/303960046', 'inaturalist/303960064', 'inaturalist/303960087', 'inaturalist/304071640',
+  'inaturalist/304558652', 'inaturalist/321595943', 'inaturalist/322360063', 'inaturalist/322697370',
+  'inaturalist/323260430', 'inaturalist/323597743', 'inaturalist/32438978', 'inaturalist/331945679',
+  'inaturalist/333296937', 'inaturalist/333931357', 'inaturalist/342222708', 'inaturalist/342222709',
+  'inaturalist/343044348', 'inaturalist/343044480', 'inaturalist/344412433', 'inaturalist/344412472',
+  'inaturalist/344412479', 'inaturalist/347158791', 'inaturalist/347158793', 'inaturalist/348008050',
+  'inaturalist/348885015', 'inaturalist/350454848', 'inaturalist/350894935', 'inaturalist/352332286',
+  'inaturalist/353457309', 'inaturalist/356269656', 'inaturalist/35724184', 'inaturalist/35724191',
+  'inaturalist/358536722', 'inaturalist/360672988', 'inaturalist/360673792', 'inaturalist/364440269',
+  'inaturalist/365345278', 'inaturalist/367146545', 'inaturalist/367146549', 'inaturalist/36850803',
+  'inaturalist/369699971', 'inaturalist/370173473', 'inaturalist/371599588', 'inaturalist/37544097',
+  'inaturalist/389552355', 'inaturalist/394411580', 'inaturalist/400922546', 'inaturalist/409255578',
+  'inaturalist/416842463', 'inaturalist/418719915', 'inaturalist/42117881', 'inaturalist/421279337',
+  'inaturalist/42481458', 'inaturalist/427337940', 'inaturalist/428109543', 'inaturalist/434068981',
+  'inaturalist/439599008', 'inaturalist/441398253', 'inaturalist/443237946', 'inaturalist/444977546',
+  'inaturalist/445554485', 'inaturalist/44906894', 'inaturalist/44950111', 'inaturalist/44950260',
+  'inaturalist/449919958', 'inaturalist/455005984', 'inaturalist/455880163', 'inaturalist/457829754',
+  'inaturalist/46074232', 'inaturalist/46320155', 'inaturalist/472502981', 'inaturalist/473606191',
+  'inaturalist/474038457', 'inaturalist/477239365', 'inaturalist/478597948', 'inaturalist/479377947',
+  'inaturalist/48372322', 'inaturalist/48807828', 'inaturalist/490614687', 'inaturalist/492192922',
+  'inaturalist/494400665', 'inaturalist/495743362', 'inaturalist/49681251', 'inaturalist/49681264',
+  'inaturalist/497707504', 'inaturalist/505525672', 'inaturalist/51862072', 'inaturalist/523076298',
+  'inaturalist/523076319', 'inaturalist/529620111', 'inaturalist/53178955', 'inaturalist/531968402',
+  'inaturalist/537971168', 'inaturalist/54508053', 'inaturalist/552636971', 'inaturalist/55659886',
+  'inaturalist/559157339', 'inaturalist/560659756', 'inaturalist/560875750', 'inaturalist/561782647',
+  'inaturalist/56412196', 'inaturalist/564823734', 'inaturalist/571128094', 'inaturalist/57138769',
+  'inaturalist/571661366', 'inaturalist/572645364', 'inaturalist/582870027', 'inaturalist/591552903',
+  'inaturalist/597090770', 'inaturalist/603154015', 'inaturalist/604133127', 'inaturalist/6059053',
+  'inaturalist/608386783', 'inaturalist/608386802', 'inaturalist/613478044', 'inaturalist/613853049',
+  'inaturalist/618953691', 'inaturalist/618953753', 'inaturalist/625626528', 'inaturalist/626562962',
+  'inaturalist/6286600', 'inaturalist/637346599', 'inaturalist/638001032', 'inaturalist/638414207',
+  'inaturalist/64089989', 'inaturalist/641184278', 'inaturalist/641184282', 'inaturalist/641546672',
+  'inaturalist/642407786', 'inaturalist/645023616', 'inaturalist/646382351', 'inaturalist/64686415',
+  'inaturalist/652524671', 'inaturalist/65469494', 'inaturalist/65478484', 'inaturalist/65478486',
+  'inaturalist/65478488', 'inaturalist/654836322', 'inaturalist/656413146', 'inaturalist/66665789',
+  'inaturalist/666939521', 'inaturalist/667057731', 'inaturalist/668133554', 'inaturalist/668730959',
+  'inaturalist/68773983', 'inaturalist/688379897', 'inaturalist/70385006', 'inaturalist/712771997',
+  'inaturalist/724929492', 'inaturalist/724929523', 'inaturalist/725025425', 'inaturalist/727231729',
+  'inaturalist/727231760', 'inaturalist/727250495', 'inaturalist/728489825', 'inaturalist/729506149',
+  'inaturalist/73051707', 'inaturalist/735490787', 'inaturalist/740173019', 'inaturalist/740787571',
+  'inaturalist/762819977', 'inaturalist/76615039', 'inaturalist/7772887', 'inaturalist/77858646',
+  'inaturalist/78401380', 'inaturalist/83330100', 'inaturalist/86185556', 'inaturalist/89433613', 'inaturalist/9105135',
+  'inaturalist/91286215', 'inaturalist/92364112', 'inaturalist/99278101',
+].map(x => `https://media.aquatome.com/${x}.webp`)
+const DEAD_LOOK_INAT_PAGES = [
+  'acheilognathus-macropterus', 'amatitlania-nigrofasciata', 'ameiurus-melas', 'amia-calva', 'amphilophus-labiatus',
+  'anabas-testudineus', 'aplocheilus-lineatus', 'ariopsis-felis', 'astronotus-ocellatus', 'atractosteus-spatula',
+  'auchenoglanis-occidentalis', 'bagre-marinus', 'barbus-barbus', 'betta-anabatoides', 'betta-apollon',
+  'betta-imbellis', 'betta-kuehnei', 'betta-raja', 'betta-splendens', 'boulengerella-maculata', 'butis-butis',
+  'carassius-auratus', 'channa-argus', 'channa-asiatica', 'channa-bankanensis', 'channa-micropeltes',
+  'cherax-destructor', 'chitala-ornata', 'chrosomus-erythrogaster', 'cirrhinus-molitorella', 'clarias-batrachus',
+  'clarias-gariepinus', 'cnidoglanis-macrocephalus', 'corydoras-paleatus', 'cryptoheros-cutteri',
+  'cyprinodon-variegatus', 'cyprinus-rubrofuscus', 'danio-rerio', 'dermogenys-pusilla', 'dermogenys-siamensis',
+  'devario-assamensis', 'dichotomyctere-nigroviridis', 'elassoma-zonatum', 'enneacanthus-gloriosus',
+  'etheostoma-caeruleum', 'etheostoma-fusiforme', 'etroplus-maculatus', 'gymnogeophagus-meridionalis',
+  'hemiancistrus-aspidolepis', 'herichthys-carpintis', 'herichthys-cyanoguttatus', 'heterandria-formosa',
+  'heterotilapia-buttikoferi', 'hippichthys-spicifer', 'iksookimia-hugowolfeldi', 'lacustricola-katangae',
+  'lepidosiren-paradoxa', 'lepisosteus-oculatus', 'lepomis-gibbosus', 'lepomis-megalotis', 'leucaspius-delineatus',
+  'lucania-goodei', 'macrognathus-siamensis', 'macropodus-opercularis', 'mastacembelus-armatus',
+  'melanotaenia-splendida', 'melanotaenia-trifasciata', 'microphis-leiaspis', 'microphis-lineatus',
+  'misgurnus-anguillicaudatus', 'nematogenys-inermis', 'neoarius-graeffei', 'neoceratodus-forsteri',
+  'notropis-chrosomus', 'noturus-elegans', 'noturus-eleutherus', 'noturus-insignis', 'noturus-leptacanthus',
+  'oreochromis-niloticus', 'oryzias-latipes', 'osphronemus-goramy', 'osteoglossum-bicirrhosum',
+  'pangasianodon-hypophthalmus', 'paramisgurnus-dabryanus', 'paravandellia-oxyptera', 'phoxinus-phoxinus',
+  'pimephales-promelas', 'poecilia-latipinna', 'poecilia-mexicana', 'poecilia-reticulata', 'poecilia-sphenops',
+  'poecilia-wingei', 'potamorrhaphis-guianensis', 'protopterus-aethiopicus-congicus', 'pseudomugil-furcatus',
+  'pseudomugil-signifer', 'pseudophallus-mindii', 'pseudorasbora-parva', 'puntius-titteya', 'sarotherodon-melanotheron',
+  'scatophagus-argus', 'scleropages-formosus', 'silurus-glanis', 'sphaerichthys-osphromenoides',
+  'sphoeroides-annulatus', 'stiphodon-atropurpureus', 'symphysodon-aequifasciatus', 'taenioides-cirratus',
+  'takifugu-ocellatus', 'tanichthys-albonubes', 'terapon-jarbua', 'tinca-tinca', 'toxotes-jaculatrix',
+  'trichopodus-leerii', 'trichopodus-trichopterus', 'trichopsis-vittata', 'umbra-pygmaea', 'xenotoca-variata',
+  'xiphophorus-hellerii', 'xiphophorus-maculatus', 'xiphophorus-variatus', 'zacco-platypus',
+]
+test('the iNaturalist album photos that read as a dead fish are refused, and on no page, album or guide in any language', () => {
+  const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
+  expect(DEAD_LOOK_INAT_OFF.filter(u => !refused[u])).toEqual([])
+  for (const lang of LANGS) {
+    const c = all[lang]
+    const shown = [...c.species, ...c.plants, ...c.breeds].flatMap(x => [...x.photos, ...(c.galleries[x.id] ?? [])]).map(p => p.url)
+    expect(shown.filter(u => DEAD_LOOK_INAT_OFF.includes(u)), lang).toEqual([])
+    expect(c.guides.flatMap(g => guideImages(c, g)).map(p => p.url).filter(u => DEAD_LOOK_INAT_OFF.includes(u)), lang).toEqual([])
+  }
+  // Each page it came from still shows a photo, its own or its album's, or is on the list of pages first in line for one,
+  // or is no longer a page (listEmptied, emptied-pages.ts).
+  const emptied = JSON.parse(readFileSync(new URL('../../../engine-state/_priority-emptied.json', import.meta.url), 'utf8')) as Record<string, string>
+  const here = new Set(all.vi.species.map(s => s.id))
+  const shows = new Set(all.vi.species.filter(s => s.photos.length || (all.vi.galleries[s.id] ?? []).length).map(s => s.id))
+  expect(DEAD_LOOK_INAT_PAGES.filter(id => here.has(id) && !shows.has(id) && !emptied[`species/${id}`])).toEqual([])
+}, slow(300_000))
+
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has
 // none still shows one; none only where no part has a picture.
 test("a series' card is its first part that has a picture", () => {
