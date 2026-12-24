@@ -1431,6 +1431,17 @@ test('the water lines hold in the marked Indonesian, Malay and Thai summaries an
   handFixesHold('hand-water-h2b-th-1224.json', '', 'th')
 })
 
+// Thu 24 Dec: the bacteria guide names a skimmer only in a maker's recipe ("switch off UV, skimmer and ozone"), so a surface
+// skimmer the tank may have (rule lines 101, 104, 125), and its emergency change is capped at 50%, which reaches half: its body
+// and its summary item unplug the skimmer under its case in a sentence of its own after the heater's, in four languages (the
+// chief of staff's hand form; test/fixtures/hand-skimmer-bacteria-{vi,id,ms,th}-1224.json).
+test('the bacteria guide\'s emergency change unplugs the skimmer under its case, in its body and its summary', () => {
+  handFixesHold('hand-skimmer-bacteria-vi-1224.json', '')
+  handFixesHold('hand-skimmer-bacteria-id-1224.json', '', 'id')
+  handFixesHold('hand-skimmer-bacteria-ms-1224.json', '', 'ms')
+  handFixesHold('hand-skimmer-bacteria-th-1224.json', '', 'th')
+})
+
 // 20 Dec 2026 (the Photo Sourcing lead's reader): a video guide called its jewel cichlids "cá hồng két châu Phi", a parrot cichlid's
 // word that no page of ours gives a Hemichromis. They take the species page's own other name, "cá hồng ngọc châu Phi"
 // (hemichromis-bimaculatus), in the summary, the body and a question (test/fixtures/jewel-name-1220.json).
