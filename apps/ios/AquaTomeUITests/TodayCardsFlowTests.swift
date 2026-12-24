@@ -148,11 +148,11 @@ final class TodayCardsFlowTests: XCTestCase {
     XCTAssertFalse(offlineApp.images["v2-photo-missing"].exists, "offline photo card must fall back to words-only with no missing-photo icon")
   }
 
-  /// An app left in the old look (the stored choice its switch wrote) opens in the new look, and a card's page there: the
-  /// fish's page opened from it, and the card's page behind that, not a blank one. With the switch gone the look no longer
-  /// changes while the app runs, so no card's page reaches the old look's Tìm (`CardPost.page`).
+  /// An app left in the old look (the stored choice its switch wrote, still on the phones that had it) opens on Hôm nay, and
+  /// a card's page there: the fish's page opened from it, and the card's page behind that, not a blank one. The old look
+  /// is gone, and nothing reads that choice.
   func testACardsPageInAnAppLeftInTheOldLookOpensInTheNewLook() {
-    let app = launch(today: "2026-12-14", extra: ["-fixed-pictures", "-seed-old-look-preference"], look: nil)
+    let app = launch(today: "2026-12-14", extra: ["-fixed-pictures", "-seed-old-look-preference"])
     let card = scrollClearOfTabBar(app, to: app.buttons["v2-today-card-trivia"].firstMatch)
     XCTAssertTrue(card.waitForExistence(timeout: 5) && card.isHittable, "no card on Hôm nay in an app left in the old look")
     XCTAssertFalse(app.tabBars.buttons["Tìm"].exists, "the old look's Tìm tab, from the stored choice")
@@ -168,16 +168,14 @@ final class TodayCardsFlowTests: XCTestCase {
     capture(app, "today-card-photo-post-left-old-look")
   }
 
-  /// `look`: nil for a test whose look comes from what is stored, which one named at launch would override.
-  private func launch(today: String, extra: [String] = [], animations: Bool = false, look: Look? = .v2) -> XCUIApplication {
+  private func launch(today: String, extra: [String] = [], animations: Bool = false) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults",
                            "-fixed-handbook", "-today-cards", "-today", today] + extra
     if animations {
-      app.launchArguments += ["-v2", Look.v2.rawValue]
       app.launch()
     } else {
-      app.launchForFlow(look)
+      app.launchForFlow()
     }
     return app
   }

@@ -9,13 +9,13 @@ final class ScrollEndFlowTests: XCTestCase {
   override func setUp() { continueAfterFailure = false }
 
   func testTimsHomeEndsAboveTheTabBar() {
-    let app = launch(["-v2", "NO"])
+    let app = launch(["-on-search", "-full-pages"])
     XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10), "not Tìm's home")
     ends(app, "Tìm's home")
   }
 
   func testASearchsResultsEndAboveTheTabBar() {
-    let app = launch(["-v2", "NO"])
+    let app = launch(["-on-search", "-full-pages"])
     let field = app.searchFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 10), "no search field")
     field.tap()
@@ -31,7 +31,7 @@ final class ScrollEndFlowTests: XCTestCase {
   func testAKindOfKitEndsAboveTheTabBar() { pageEnds("loc", "Lọc", "a kind of kit", ["-equipment"]) }
 
   func testALongListEndsAboveTheTabBar() {
-    let app = launch(["-v2", "NO", "-equipment"])
+    let app = launch(["-on-search", "-full-pages", "-equipment"])
     open(app, "loc", "Lọc")
     let all = app.descendants(matching: .any)["pages-all"]
     repeatUntil(all.exists && all.isHittable, times: 12) { app.swipeUp() }
@@ -41,7 +41,7 @@ final class ScrollEndFlowTests: XCTestCase {
   }
 
   func testWhatsNewEndsAboveTheTabBar() {
-    let app = launch(["-v2", "NO", "-whats-new"])
+    let app = launch(["-on-search", "-full-pages", "-whats-new"])
     let row = app.descendants(matching: .any)["all-latest"]
     XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10), "not Tìm's home")
     repeatUntil(row.exists && row.isHittable, times: 8) { app.swipeUp() }
@@ -51,21 +51,21 @@ final class ScrollEndFlowTests: XCTestCase {
   }
 
   func testTheFishIdToolEndsAboveTheTabBar() {
-    let app = launch(["-v2", "NO"])
+    let app = launch(["-on-search", "-full-pages"])
     open(app, "nhan dien", "Đây là cá gì?")
     XCTAssertTrue(app.descendants(matching: .any)["fish-id"].waitForExistence(timeout: 10), "not the fish-ID screen")
     ends(app, "the fish-ID tool")
   }
 
   func testTheTankVolumeToolEndsAboveTheTabBar() {
-    let app = launch(["-v2", "NO"])
+    let app = launch(["-on-search", "-full-pages"])
     open(app, "the tich be", "Bể bao nhiêu lít?")
     XCTAssertTrue(app.navigationBars["Bể bao nhiêu lít?"].waitForExistence(timeout: 5), "the tool's screen didn't open")
     ends(app, "the tank volume tool")
   }
 
   func testTheTankMatesToolEndsAboveTheTabBar() {
-    let app = launch(["-v2", "NO"])
+    let app = launch(["-on-search", "-full-pages"])
     open(app, "ca neon", "Cá neon")
     let link = app.links["Kiểm tra nuôi chung với loài khác →"].firstMatch
     repeatUntil(link.exists && link.isHittable, times: 12) { app.swipeUp() }
@@ -112,15 +112,15 @@ final class ScrollEndFlowTests: XCTestCase {
   func testAFishsTitleReadsCleanlyAtTheLargestText() { pageTitleReads("a fish's page, the largest text", Self.largest) }
 
   func testTimsTitleReadsCleanlyAtTheLargestText() {
-    let app = launch(["-v2", "NO"] + Self.largest)
+    let app = launch(["-on-search", "-full-pages"] + Self.largest)
     XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10), "not Tìm's home")
     downAWay(app)
     app.titleReadsCleanly("Tìm's home, the largest text")
   }
 
   func testTheLightsTitleReadsCleanlyAtTheLargestText() {
-    let app = launch(["-v2", "NO"] + Self.largest)
-    app.openTab("Đèn")
+    let app = launch(["-on-search", "-full-pages"] + Self.largest)
+    app.leaveSearchHome(to: "Đèn")
     downAWay(app)
     app.titleReadsCleanly("Đèn, the largest text")
   }
@@ -128,7 +128,7 @@ final class ScrollEndFlowTests: XCTestCase {
   // v2, the app's look (the owner, 8 Nov): its tabs lay their own band behind the bar (ClearUnderTopBar).
   // The band behind the bar comes only once a large title has gone up: at rest it would stand over the title (10 Nov).
   func testLargeTitlesAreOnScreenAtRest() {
-    let app = launch(["-v2", "YES", "-seed-tanks", "life"])
+    let app = launch(["-seed-tanks", "life"])
     for (tab, title) in [("Bể của tôi", "Bể của tôi"), ("Đèn", "Đèn")] {
       app.openTab(tab)
       app.largeTitleIsOnScreen(title)
@@ -156,7 +156,7 @@ final class ScrollEndFlowTests: XCTestCase {
   }
 
   private func pageTitleReads(_ screen: String, _ more: [String] = [], file: StaticString = #filePath, line: UInt = #line) {
-    let app = launch(["-v2", "NO"] + more)
+    let app = launch(["-on-search", "-full-pages"] + more)
     open(app, "ca neon", "Cá neon")
     XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 10), "\(screen) didn't open", file: file, line: line)
     downAWay(app)
@@ -165,7 +165,7 @@ final class ScrollEndFlowTests: XCTestCase {
 
   /// A tab of v2's, part-way down.
   private func v2TitleReads(_ tab: String, _ screen: String, _ more: [String] = [], file: StaticString = #filePath, line: UInt = #line) {
-    let app = launch(["-v2", "YES"] + more)
+    let app = launch(more)
     app.openTab(tab)
     downAWay(app)
     app.titleReadsCleanly(screen, file: file, line: line)
@@ -180,7 +180,7 @@ final class ScrollEndFlowTests: XCTestCase {
   }
 
   private func pageEnds(_ query: String, _ name: String, _ screen: String, _ more: [String] = []) {
-    let app = launch(["-v2", "NO"] + more)
+    let app = launch(["-on-search", "-full-pages"] + more)
     open(app, query, name)
     XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 10), "\(screen) didn't open")
     ends(app, screen)

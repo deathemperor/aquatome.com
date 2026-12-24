@@ -66,7 +66,7 @@ final class NativePageFlowTests: XCTestCase {
   /// From the tanks tab, a link in a guide pushes its page on the tanks tab, not on the Tìm tab.
   func testALinkFromTheTanksTabOpensOnTheTanksTab() {
     let app = launch("-seed-tanks", "life") // "Bể cá neon": a guide names its neons
-    app.openTab("Bể của tôi")
+    app.leaveSearchHome(to: "Bể của tôi")
     app.buttons["tank"].firstMatch.tap()
     let guide = app.buttons.matching(identifier: "tank-guide").firstMatch
     repeatUntil(guide.exists && guide.isHittable, times: 6) { app.swipeUp() }
@@ -88,7 +88,7 @@ final class NativePageFlowTests: XCTestCase {
     reveal(app, tool)
     tool.tap()
     XCTAssertTrue(app.buttons["add-first"].waitForExistence(timeout: 5), "not the tanks tab")
-    app.openTab("Tìm")
+    app.openTab("Tìm kiếm")
     XCTAssertTrue(app.navigationBars["Nuôi cá neon trong bể nhỏ"].waitForExistence(timeout: 5), "the tool's web page was pushed on the Tìm tab")
   }
 
@@ -323,7 +323,7 @@ final class NativePageFlowTests: XCTestCase {
   /// From the tanks tab, the group's shelf opens on the tanks tab too, as a page does.
   func testAGroupFromTheTanksTabOpensOnTheTanksTab() {
     let app = launch("-seed-tanks", "life") // "Bể cá neon": a guide names its neons
-    app.openTab("Bể của tôi")
+    app.leaveSearchHome(to: "Bể của tôi")
     app.buttons["tank"].firstMatch.tap()
     let guide = app.buttons.matching(identifier: "tank-guide").firstMatch
     repeatUntil(guide.exists && guide.isHittable, times: 6) { app.swipeUp() }
@@ -598,7 +598,7 @@ final class NativePageFlowTests: XCTestCase {
   private func launch(_ more: String...) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook"] + more
-    app.launchForFlow(.old)
+    app.launchForFlow(.search)
     return app
   }
 

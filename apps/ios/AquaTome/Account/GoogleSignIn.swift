@@ -37,11 +37,7 @@ final class SystemGoogleSignIn: NSObject, GoogleSignIn, ASWebAuthenticationPrese
         else if (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin { finish(.failure(GoogleSignInCancelled())) }
         else { finish(.failure(error ?? URLError(.badServerResponse))) }
       }
-      let s = if #available(iOS 17.4, *) {
-        ASWebAuthenticationSession(url: url, callback: .customScheme(GoogleOAuth.callbackScheme), completionHandler: done)
-      } else {
-        ASWebAuthenticationSession(url: url, callbackURLScheme: GoogleOAuth.callbackScheme, completionHandler: done)
-      }
+      let s = ASWebAuthenticationSession(url: url, callback: .customScheme(GoogleOAuth.callbackScheme), completionHandler: done)
       s.presentationContextProvider = self
       session = s
       if !s.start() { finish(.failure(URLError(.cannotLoadFromNetwork))) }

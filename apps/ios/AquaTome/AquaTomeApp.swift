@@ -25,7 +25,13 @@ struct AquaTomeApp: App {
   @State private var loveEcology: LoveEcologyModel
   @State private var tab = Tab.handbook
   /// v2's tab in front (V2Root), kept here so a language picked while the app runs leaves it in front.
-  @State private var v2Tab = V2Tab.today
+  @State private var v2Tab: V2Tab = {
+    #if DEBUG
+    // UI tests (`-on-search`): open on the search tab, for a flow that starts from the handbook's list.
+    if ProcessInfo.processInfo.arguments.contains("-on-search") { return .search }
+    #endif
+    return .today
+  }()
   /// The language shown (AppLanguageNow): picked in the Tài khoản sheet, at once.
   @State private var language = AppLanguageNow.shared
   @State private var tanksPath = NavigationPath()
@@ -61,6 +67,8 @@ struct AquaTomeApp: App {
       try? FileManager.default.removeItem(at: TelemetryModel.file)
       try? FileManager.default.removeItem(at: ChatModel.file)
     }
+    // `-seed-old-look-preference`: the choice the old look's switch stored, still on the phones that had it, which nothing
+    // reads now (TodayCardsFlowTests, V2FlowTests).
     if ProcessInfo.processInfo.arguments.contains("-seed-old-look-preference") {
       UserDefaults.standard.set(false, forKey: "v2")
     }
@@ -110,24 +118,7 @@ struct AquaTomeApp: App {
 
   var body: some Scene {
     WindowGroup {
-      let tabs = Group {
-        // iOS 17 still uses the three-tab shell.
-        if #available(iOS 18, *), V2Switch.enabled {
-          V2Root(tab: $tab, handbookPath: $handbookPath, tanksPath: $tanksPath, selection: $v2Tab, lang: language.code)
-        } else {
-          TabView(selection: $tab) {
-            HandbookView(path: $handbookPath)
-              .tabItem { Label("Tìm", systemImage: "magnifyingglass") }
-              .tag(Tab.handbook)
-            TanksView(path: $tanksPath)
-              .tabItem { Label("Bể của tôi", systemImage: "fish") }
-              .tag(Tab.tanks)
-            LightsView()
-              .tabItem { Label("Đèn", systemImage: "lightbulb") }
-              .tag(Tab.lights)
-          }
-        }
-      }
+      let tabs = V2Root(tab: $tab, handbookPath: $handbookPath, tanksPath: $tanksPath, selection: $v2Tab)
       // A language picked in the Tài khoản sheet: every tab drawn again in it, at its first screen (`speak`), as opening
       // the app in it would. Here, under the sheet, which stays open, and over nothing that runs once a launch.
       .id(language.code)

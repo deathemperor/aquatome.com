@@ -42,7 +42,7 @@ final class OnePageFlowTests: XCTestCase {
   private func launch() -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-kit", "-series", "9"]
-    app.launchForFlow(.v2)
+    app.launchForFlow()
     return app
   }
 

@@ -3,7 +3,6 @@ import SwiftUI
 
 /// The folds worked out for one copy of a page, which is what their places in a part's pieces are places in: a newer copy
 /// comes with a page of its own. Kept across the app, a part that had got shorter was drawn past its end.
-@available(iOS 18, *)
 final class FoldMemo {
   fileprivate var worked: [String: V2Section.Fold] = [:]
 }
@@ -19,7 +18,6 @@ final class FoldMemo {
 /// Where it folds is worked out from its pieces' words and photos before it's drawn, not measured after: drawn whole and
 /// then shrunk, a part moved what was laid out under it, so a chip's jump landed past its part. Worked out once for a part
 /// at a width and a text size: the page draws again as its bar changes on the way down.
-@available(iOS 18, *)
 struct V2Section: View {
   /// The part's, for the fold worked out once.
   let key: String
@@ -174,7 +172,6 @@ struct V2Section: View {
 /// and weight. The fade is the words' own, so they fade into whatever is behind them. A tap on it, as on "thêm", opens the
 /// part, as the App Store's does; a link in it still goes where it goes. Measured off the owner's capture of the App Store
 /// (11 Nov), at the body's size and so in em at any size.
-@available(iOS 18, *)
 private struct FoldedText: View {
   let piece: NativePage.Piece
   let lines: Int?
@@ -376,7 +373,6 @@ private struct ListLines: View {
 /// A piece of the page (NativePage.Piece, as v1's page has it) on v2's species page: its text at the reader's size, its
 /// photos and tables in the page's width, its videos played in place, and a part this app can't draw as a link to v1's
 /// page at that point, never missing.
-@available(iOS 18, *)
 struct V2Piece: View {
   let piece: NativePage.Piece
   /// A link of a photo's or a card's.

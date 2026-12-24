@@ -4,7 +4,7 @@ import XCTest
 /// and its words change under the finger; every tab goes back to its first screen in that language, as opening the app in
 /// it would, the tab in front staying in front; the lights, the plugs and the account stay as they were. The language is
 /// read off the app's words (the tab bar, the sheet's title, SwiftUI's own) and off the handbook's (a fish's name in the
-/// test index: Cá neon, ปลานีออน), on v2 and on the old look, and "Theo máy" both ways.
+/// test index: Cá neon, ปลานีออน), and "Theo máy" both ways.
 final class LanguageFlowTests: XCTestCase {
   override func setUp() { continueAfterFailure = false }
 
@@ -23,10 +23,9 @@ final class LanguageFlowTests: XCTestCase {
                                 tabs: ["วันนี้", "สำรวจ", "ตู้ของฉัน", "ไฟ"])
 
   /// v2: a post open on Hôm nay, a fish's page on Khám phá and Week Aqua's screen on Đèn, Thai picked from Bể của tôi,
-  /// then Tiếng Việt again. None comes back on any tab (v2 hands Hôm nay's open post to Khám phá when it goes, but not for
-  /// a language). Đèn's stack is the lights' own, above the redraw: it stayed open (Codex, 21 Nov).
+  /// then Tiếng Việt again. None comes back on any tab Đèn's stack is the lights' own, above the redraw: it stayed open (Codex, 21 Nov).
   func testAPickedLanguageShowsAtOnceOnV2() {
-    let app = launch(.v2, "-plan", "-today", "2026-11-15", "-seed-tanks", "litres")
+    let app = launch(.today, "-plan", "-today", "2026-11-15", "-seed-tanks", "litres")
     let card = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(card.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     card.tap()
@@ -60,31 +59,33 @@ final class LanguageFlowTests: XCTestCase {
     XCTAssertFalse(fish(app, Self.th.fish).exists, "a Thai name on Khám phá in Vietnamese")
   }
 
-  /// The old look: a fish's page open on Tìm (from its every-fish shelf), Thai picked from Bể của tôi, then Tiếng Việt
-  /// again from Tìm.
-  func testAPickedLanguageShowsAtOnceOnTheOldLook() {
-    let app = launch(.old)
+  /// The search tab: a fish's page open on it (from its every-fish shelf), Thai picked from Bể của tôi, then Tiếng Việt
+  /// again from the search tab itself.
+  func testAPickedLanguageShowsAtOnceOnTheSearchTab() {
+    let app = launch(.search)
     openEveryFish(app, Self.vi.fish).tap()
     XCTAssertTrue(app.pageBack.waitForExistence(timeout: 5), "Cá neon's page didn't open")
     app.openTab("Bể của tôi")
 
-    let th = Words(fish: Self.th.fish, sheet: Self.th.sheet, done: Self.th.done, privacy: Self.th.privacy, tabs: ["ค้นหา", "ตู้ของฉัน", "ไฟ"])
-    pick(app, "ภาษาไทย", th)
+    pick(app, "ภาษาไทย", Self.th)
     app.openTab("ค้นหา")
     XCTAssertFalse(app.pageBack.exists, "the page opened before is still there")
     XCTAssertTrue(openEveryFish(app, Self.th.fish).exists, "Tìm's fish aren't in Thai")
     XCTAssertFalse(item(app, Self.vi.fish).exists, "a Vietnamese name on Tìm in Thai")
     app.pageBack.tap()
 
-    let vi = Words(fish: Self.vi.fish, sheet: Self.vi.sheet, done: Self.vi.done, privacy: Self.vi.privacy, tabs: ["Tìm", "Bể của tôi", "Đèn"])
-    pick(app, "Tiếng Việt", vi, tab: "Tìm")
+    pick(app, "Tiếng Việt", Self.vi, tab: "Tìm kiếm")
     XCTAssertTrue(openEveryFish(app, Self.vi.fish).exists, "Tìm's fish aren't in Vietnamese again")
+    // With a page open on the search tab the bar is whole on every iOS: each tab's name, the search tab's own among them.
+    app.barHas(5, "with a page open on the search tab")
+    for t in Self.vi.tabs + ["Tìm kiếm"] { XCTAssertTrue(app.tabBars.buttons[t].exists, "no \(t) in the tab bar") }
+    XCTAssertTrue(app.tabBars.buttons["Tìm kiếm"].isSelected, "the search tab isn't in front")
   }
 
   /// "Theo máy" on a phone in Thai: Tiếng Việt picked, then Theo máy (in the menu's Vietnamese) gives the phone's Thai
   /// back, at once.
   func testTheoMayGivesThePhonesLanguageBackAtOnce() {
-    let app = launch(.v2, phone: "th")
+    let app = launch(.today, phone: "th")
     XCTAssertTrue(app.tabBars.buttons["ตู้ของฉัน"].waitForExistence(timeout: 10), "the app didn't open in the phone's Thai")
     app.openTab("ตู้ของฉัน")
     pick(app, "Tiếng Việt", Self.vi)
@@ -94,7 +95,7 @@ final class LanguageFlowTests: XCTestCase {
   /// "Theo máy" on a phone in Vietnamese: Thai picked, then Theo máy (in the menu's Thai) gives the phone's Vietnamese
   /// back, at once.
   func testTheoMayFromAnotherLanguageGoesBackToThePhones() {
-    let app = launch(.v2)
+    let app = launch()
     app.openTab("Bể của tôi")
     pick(app, "ภาษาไทย", Self.th)
     pick(app, "ตามเครื่อง", Self.vi)
@@ -104,7 +105,7 @@ final class LanguageFlowTests: XCTestCase {
   /// a preset's name on Đèn and a name field's hint, come back in Vietnamese, whose .lproj has no strings of its own (its
   /// keys are the Vietnamese).
   func testBackToVietnameseFromThaiReachesThePresetsAndAFieldsHint() {
-    let app = launch(.v2, phone: "th")
+    let app = launch(.today, phone: "th")
     app.openTab("ไฟ")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
@@ -130,7 +131,7 @@ final class LanguageFlowTests: XCTestCase {
   /// What must not drop: the account signed in, a plug on a tank and its outlets, the light connected (nothing more sent to
   /// it), across Thai and back.
   func testTheAccountThePlugsAndTheLightStayAcrossASwitch() {
-    let app = launch(.v2, "-fake-accounts", "on", "-reset-fake-server", "-seed-tuya-keys")
+    let app = launch(.today, "-fake-accounts", "on", "-reset-fake-server", "-seed-tuya-keys")
     app.openTab("Bể của tôi")
     XCTAssertTrue(app.buttons["add-first"].waitForExistence(timeout: 5), "not a new phone")
     app.buttons["add-first"].tap()
@@ -194,7 +195,7 @@ final class LanguageFlowTests: XCTestCase {
   /// notice stays too, as the light is still so; and today's colour until the schedule's off (`-now 08:00`, before its on),
   /// and Thai again: its notice stays, before its end.
   func testTheUndoOfASchedulesWriteStaysAcrossASwitch() {
-    let app = launch(.v2, "-now", "08:00")
+    let app = launch(.today, "-now", "08:00")
     app.openTab("Đèn")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
@@ -246,7 +247,7 @@ final class LanguageFlowTests: XCTestCase {
   func testTheLampsColourOnAirEndsAtItsTimeAcrossASwitch() {
     let gates = Gates()
     defer { try? FileManager.default.removeItem(atPath: gates.path) }
-    let app = launch(.v2, "-fake-accounts", "on", "-reset-fake-server", "-fake-owner", "ui-apple",
+    let app = launch(.today, "-fake-accounts", "on", "-reset-fake-server", "-fake-owner", "ui-apple",
                      "-lamp-on-air-held", "-test-gates", gates.path)
     app.openAccount()
     app.signInWithStandInApple()
@@ -271,7 +272,7 @@ final class LanguageFlowTests: XCTestCase {
   /// The sheet and a tab's first screen in each language at the largest text, Thai and Malay among them: shots kept with
   /// the run (`language-<code>-sheet`, `language-<code>-tab`).
   func testEachLanguageAtTheLargestText() {
-    let app = launch(.v2, "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
+    let app = launch(.today, "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
     app.openTab("Khám phá")
     for (name, code, tab) in [("Bahasa Indonesia", "id", "Jelajahi"), ("ภาษาไทย", "th", "สำรวจ"), ("Bahasa Melayu", "ms", "Teroka"),
                               ("Tiếng Việt", "vi", "Khám phá")] {
@@ -290,16 +291,17 @@ final class LanguageFlowTests: XCTestCase {
 
   // MARK: Helpers
 
-  private func launch(_ look: Look, phone: String = "vi", _ args: String...) -> XCUIApplication {
+  private func launch(_ start: Start = .today, phone: String = "vi", _ args: String...) -> XCUIApplication {
     let app = XCUIApplication()
     let locale = ["vi": "vi_VN", "th": "th_TH"][phone] ?? "vi_VN"
     app.launchArguments = ["-AppleLanguages", "(\(phone))", "-AppleLocale", locale, "-fixed-handbook", "-reset-defaults"] + args
-    app.launchForFlow(look)
+    app.launchForFlow(start)
     return app
   }
 
   /// A language picked in the sheet, opened from the tab in front: the sheet stays open in its words, and once closed the
-  /// tab bar is in them with the same tab in front (`tab`, else the one in `words` at the same place as before).
+  /// tab bar is in them with the same tab in front (`tab`, else the one in `words` at the same place as before). On the
+  /// search tab's home the bar is also in this iOS's shape: folded, its one button is the first tab, in the new words.
   private func pick(_ app: XCUIApplication, _ name: String, _ words: Words, tab: String? = nil,
                     file: StaticString = #filePath, line: UInt = #line) {
     let before = app.tabBars.buttons.allElementsBoundByIndex.firstIndex { $0.isSelected }
@@ -313,6 +315,10 @@ final class LanguageFlowTests: XCTestCase {
     }
     app.buttons["account-done"].tap()
     XCTAssertTrue(app.buttons["account-done"].waitForNonExistence(timeout: 5), "the sheet didn't close", file: file, line: line)
+    if tab == "Tìm kiếm" {
+      app.searchHomeBar(last: words.tabs[0], file: file, line: line)
+      if searchFoldsTheBar { return }
+    }
     for t in words.tabs {
       XCTAssertTrue(app.tabBars.buttons[t].waitForExistence(timeout: 5), "no \(t) in the tab bar", file: file, line: line)
     }
@@ -341,7 +347,7 @@ final class LanguageFlowTests: XCTestCase {
 
   private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
 
-  /// Tìm's every-fish shelf (the old look), opened from its home, and the fish named so on it.
+  /// Tìm's every-fish shelf, opened from its home, and the fish named so on it.
   private func openEveryFish(_ app: XCUIApplication, _ name: String) -> XCUIElement {
     let all = app.homeRow("all-fish")
     XCTAssertTrue(all.exists, "no Tất cả loài on Tìm")

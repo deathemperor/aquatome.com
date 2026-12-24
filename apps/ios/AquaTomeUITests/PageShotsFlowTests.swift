@@ -40,7 +40,7 @@ final class PageShotsFlowTests: XCTestCase {
   func testTheLightsTab() { shootLights("lights-light") }
   func testTheLightsTabInTheDark() { shootLights("lights-dark", dark: true) }
   private func shootLights(_ name: String, dark: Bool = false) {
-    let app = launch(dark: dark, size: nil, look: .v2)
+    let app = launch(dark: dark, size: nil, start: .today)
     app.openTab("Đèn")
     XCTAssertTrue(app.navigationBars["Đèn"].waitForExistence(timeout: 5), "the lights tab isn't titled Đèn")
     let entry = app.descendants(matching: .any)["weekaqua"]
@@ -52,7 +52,7 @@ final class PageShotsFlowTests: XCTestCase {
   func testTheWeekAquaScreenInTheDark() { shootWeekAqua("weekaqua-dark", dark: true) }
   /// The Week Aqua screen with the simulator's group connected (`-fake-weekaqua`), top to bottom, in v2.
   private func shootWeekAqua(_ name: String, dark: Bool = false) {
-    let app = launch(dark: dark, size: nil, ["-fake-weekaqua"], look: .v2)
+    let app = launch(dark: dark, size: nil, ["-fake-weekaqua"], start: .today)
     app.openTab("Đèn")
     let entry = app.descendants(matching: .any)["weekaqua"]
     XCTAssertTrue(entry.waitForExistence(timeout: 5), "no Week Aqua row on the lights tab")
@@ -128,7 +128,7 @@ final class PageShotsFlowTests: XCTestCase {
   /// For Design's parity (15 Nov): a species card's page and iOS's back to the chat, where it was left; then a long section
   /// opened, its "Thu gọn" in view and measured. v2, light.
   func testTheChatsOpenSectionAndBackFromACardsPage() {
-    let app = launch(dark: false, size: nil, ["-fake-accounts", "on", "-reset-fake-server", "-chat-blocks"], look: .v2)
+    let app = launch(dark: false, size: nil, ["-fake-accounts", "on", "-reset-fake-server", "-chat-blocks"], start: .today)
     let tabs = app.tabBars.buttons
     XCTAssertTrue(tabs.firstMatch.waitForExistence(timeout: 10), "no tabs")
     tabs.element(boundBy: tabs.count - 1).tap()
@@ -243,7 +243,7 @@ final class PageShotsFlowTests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-fake-accounts", "on",
                            "-reset-fake-server"]
-    app.launchForFlow(.v2)
+    app.launchForFlow()
     app.openTab("Bể của tôi")
     let first = app.buttons["add-first"]
     XCTAssertTrue(first.waitForExistence(timeout: 5), "no tanks tab")
@@ -281,7 +281,7 @@ final class PageShotsFlowTests: XCTestCase {
   @MainActor func testTheTankRowsWithUnknownShrimpAndSnailQuantitiesAtAX5() { shootQuantities("tank-other-quantities-ax5", fish: false, size: largest) }
 
   @MainActor func testTheTankRowWithRepeatedPlantNames() {
-    let app = launch(dark: false, ["-seed-tanks", "plant-match"], look: .v2)
+    let app = launch(dark: false, ["-seed-tanks", "plant-match"], start: .today)
     app.openTab("Bể của tôi")
     let row = app.buttons.matching(identifier: "tank").firstMatch
     let count = NSPredicate(format: "label CONTAINS %@", "3 loại cây")
@@ -291,7 +291,7 @@ final class PageShotsFlowTests: XCTestCase {
   }
 
   @MainActor func testTheTankRowWithAnUncountedSeaSlug() {
-    let app = launch(dark: false, ["-seed-tanks", "substrate-without-size", "-tank-sea-slug"], look: .v2)
+    let app = launch(dark: false, ["-seed-tanks", "substrate-without-size", "-tank-sea-slug"], start: .today)
     app.openTab("Bể của tôi")
     let row = app.buttons.matching(identifier: "tank").firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 5))
@@ -305,7 +305,7 @@ final class PageShotsFlowTests: XCTestCase {
   }
 
   @MainActor func testTheTankRowWithSandAndNoDimensions() {
-    let app = launch(dark: false, ["-seed-tanks", "substrate-without-size", "-tank-sea-slug"], look: .v2)
+    let app = launch(dark: false, ["-seed-tanks", "substrate-without-size", "-tank-sea-slug"], start: .today)
     app.openTab("Bể của tôi")
     let rows = app.buttons.matching(identifier: "tank")
     let sand = rows.matching(NSPredicate(format: "label BEGINSWITH %@", "Bể sên")).firstMatch
@@ -349,7 +349,7 @@ final class PageShotsFlowTests: XCTestCase {
   }
 
   @MainActor private func shootQuantities(_ name: String, fish: Bool, size: String? = nil) {
-    let app = launch(dark: false, size: size, ["-seed-tanks", fish ? "fish-quantities" : "other-quantities"], look: .v2)
+    let app = launch(dark: false, size: size, ["-seed-tanks", fish ? "fish-quantities" : "other-quantities"], start: .today)
     app.openTab("Bể của tôi")
     let rows = app.buttons.matching(identifier: "tank")
     let expected = fish ? [
@@ -383,7 +383,7 @@ final class PageShotsFlowTests: XCTestCase {
 
   @MainActor private func shootTankRows(_ name: String, dark: Bool = false, size: String? = nil, signedOut: Bool = false) {
     let seed = signedOut ? "rows-signed-out" : "rows"
-    let app = launch(dark: dark, size: size, ["-seed-tanks", seed, "-fake-accounts", "on", "-reset-fake-server"], look: .v2)
+    let app = launch(dark: dark, size: size, ["-seed-tanks", seed, "-fake-accounts", "on", "-reset-fake-server"], start: .today)
     if !signedOut {
       app.openAccount()
       app.signInWithStandInApple()
@@ -449,7 +449,7 @@ final class PageShotsFlowTests: XCTestCase {
   private func shootTabBar(_ name: String, overText: Bool, dark: Bool = false) {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults"] + (dark ? ["-dark"] : [])
-    app.launchForFlow(.old)
+    app.launchForFlow(.search)
     let field = app.searchFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 30), "no home")
     XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "item").firstMatch.waitForExistence(timeout: 30), "the handbook didn't come")
@@ -472,7 +472,7 @@ final class PageShotsFlowTests: XCTestCase {
   /// reaches the bar. Hôm nay's own feed (a post has no tab bar), Khám phá's first guide, Bể của tôi's tank, the Đèn tab itself, and the
   /// neon's page from a search. A shot where a page didn't open shows where it stopped, for the shots to say so.
   private func shootBarOverText(_ name: String, dark: Bool = false) {
-    let app = launch(dark: dark, size: nil, ["-seed-tanks", "life"], look: .v2)
+    let app = launch(dark: dark, size: nil, ["-seed-tanks", "life"], start: .today)
     var n = 0
     func shot(_ tab: String) {
       // Up most of a screen twice, slowly: the page's text under the bar, not flung past it.
@@ -522,7 +522,7 @@ final class PageShotsFlowTests: XCTestCase {
   private func shootWhatsNew(_ name: String, dark: Bool = false) {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-fixed-pictures", "-whats-new"] + (dark ? ["-dark"] : [])
-    app.launchForFlow(.old)
+    app.launchForFlow(.search)
     let row = app.descendants(matching: .any)["all-latest"]
     XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5), "no home")
     repeatUntil(row.exists && row.isHittable, times: 8) { app.swipeUp() }
@@ -548,7 +548,7 @@ final class PageShotsFlowTests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(\(lang.code))", "-AppleLocale", lang.locale, "-reset-defaults", "-fixed-handbook",
                            "-fixed-pictures"] + (dark ? ["-dark"] : []) + (size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? [])
-    app.launchForFlow(.v2)
+    app.launchForFlow()
     let fish = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     var n = 0
@@ -583,7 +583,7 @@ final class PageShotsFlowTests: XCTestCase {
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults"]
       + (live.map { ["-index-file", $0] } ?? ["-fixed-handbook", "-fixed-pictures"])
       + (dark ? ["-dark"] : []) + (size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? [])
-    app.launchForFlow(.v2)
+    app.launchForFlow()
     var n = 0
     func shot() {
       n += 1
@@ -667,9 +667,7 @@ final class PageShotsFlowTests: XCTestCase {
       let guide = app.descendants(matching: .any).matching(identifier: "item").matching(NSPredicate(format: "label BEGINSWITH 'Nuôi cá neon'")).firstMatch
       XCTAssertTrue(guide.waitForExistence(timeout: 5), "the guide not found")
       guide.tap()
-      let save = app.buttons["save-for-later"]
-      XCTAssertTrue(save.waitForExistence(timeout: 5), "the guide didn't open")
-      save.tap()
+      app.moreSays("Lưu để đọc sau", tap: true)
       app.navigationBars.buttons.element(boundBy: 0).tap()
       let close = app.buttons.matching(NSPredicate(format: "label IN {'Đóng', 'Hủy'}")).firstMatch
       XCTAssertTrue(close.waitForExistence(timeout: 5), "no way out of the search")
@@ -712,7 +710,7 @@ final class PageShotsFlowTests: XCTestCase {
   private func shootIcons(_ name: String, dark: Bool = false) {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-app-icons"] + (dark ? ["-dark"] : [])
-    app.launchForFlow(.old)
+    app.launchForFlow(.search)
     XCTAssertTrue(app.buttons["app-icon-default"].waitForExistence(timeout: 10), "the picker didn't open")
     for n in 1...2 {
       settle()
@@ -743,7 +741,7 @@ final class PageShotsFlowTests: XCTestCase {
   }
 
   private func shootTodayCard(_ name: String, today: String, dark: Bool) {
-    let app = launch(dark: dark, size: nil, ["-today-cards", "-today", today], look: .v2)
+    let app = launch(dark: dark, size: nil, ["-today-cards", "-today", today], start: .today)
     let id = today == "2026-12-15" ? "v2-today-card-event" : "v2-today-card-trivia"
     let card = app.scrolledDown(to: app.buttons[id].firstMatch)
     XCTAssertTrue(card.waitForExistence(timeout: 5), "\(name): card missing")
@@ -888,7 +886,7 @@ final class PageShotsFlowTests: XCTestCase {
                           more: [String] = [], bell: Bool = false, needs: Bool = false, screens: Int? = nil,
                           fitCards: Bool = true, overview: String? = nil, readersMessage: String? = nil) {
     let environment = overview.map { ["AQ_OWNER_OVERVIEW": $0] } ?? [:]
-    let app = launch(dark: dark, size: size, XCUIApplication.standInOwner + more, look: .v2, environment: environment)
+    let app = launch(dark: dark, size: size, XCUIApplication.standInOwner + more, start: .today, environment: environment)
     app.openAccount()
     app.signInWithStandInApple()
     app.scrollToAndTap("owner-dashboard")
@@ -1013,7 +1011,7 @@ final class PageShotsFlowTests: XCTestCase {
   /// `then`, after typing, gives what shows once the screen is there: a result row unless it says otherwise.
   private func shootSearch(_ name: String, dark: Bool = false, size: String? = nil, more: [String] = [], typing query: String = "ca\n",
                            then: ((XCUIApplication) -> XCUIElement)? = nil) {
-    let app = launch(dark: dark, size: size, more, look: .v2)
+    let app = launch(dark: dark, size: size, more, start: .today)
     app.openTab("Tìm kiếm")
     let field = app.searchFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 5), "no search field")
@@ -1034,7 +1032,7 @@ final class PageShotsFlowTests: XCTestCase {
   /// "Đèn" Smart Life turns off every night: the outlet picked and its warning shown. One screen.
   private func shootLightCard(_ name: String) {
     let app = launch(dark: false, size: nil, ["-seed-tanks", "plug", "-seed-tuya-keys", "-stand-in-timer", "enabled", "-fake-clock-unset"])
-    app.openTab("Đèn")
+    app.leaveSearchHome(to: "Đèn")
     app.buttons["scan"].tap()
     let light = app.buttons["light"].firstMatch
     XCTAssertTrue(light.waitForExistence(timeout: 20), "no light found")
@@ -1053,7 +1051,7 @@ final class PageShotsFlowTests: XCTestCase {
     add(a)
   }
 
-  private func launch(dark: Bool, size: String? = nil, _ more: [String] = [], look: Look = .old,
+  private func launch(dark: Bool, size: String? = nil, _ more: [String] = [], start: Start = .search,
                       environment: [String: String] = [:], reset: Bool = true) -> XCUIApplication {
     let app = XCUIApplication()
     // Dark by the app's own switch: the runner's appearance setting (XCUIDevice) left the shots light.
@@ -1061,7 +1059,7 @@ final class PageShotsFlowTests: XCTestCase {
       + (reset ? ["-reset-defaults"] : []) + (dark ? ["-dark"] : [])
       + (size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? []) + more
     app.launchEnvironment.merge(environment) { _, override in override }
-    app.launchForFlow(look)
+    app.launchForFlow(start)
     return app
   }
 
@@ -1143,7 +1141,7 @@ final class PageShotsFlowTests: XCTestCase {
   }
 
   func testTheTankStoreCannotBeOpened() {
-    let app = launch(dark: false, ["-seed-tanks", "unreadable"], look: .v2)
+    let app = launch(dark: false, ["-seed-tanks", "unreadable"], start: .today)
     app.openTab("Bể của tôi")
     XCTAssertTrue(app.staticTexts["Không mở được danh sách bể"].waitForExistence(timeout: 5))
     XCTAssertTrue(app.buttons["tank-store-retry"].isHittable)
@@ -1165,7 +1163,7 @@ final class PageShotsFlowTests: XCTestCase {
     }
 
     let args = ["-seed-tanks", "life"]
-    var app = launch(dark: dark, size: size, args, look: .v2)
+    var app = launch(dark: dark, size: size, args, start: .today)
     openTank(app)
     let add = app.buttons["tank-reminder-add"]
     XCTAssertTrue(app.scrolledDown(to: add).isHittable)
@@ -1188,7 +1186,7 @@ final class PageShotsFlowTests: XCTestCase {
     gates.open("tank-notices-tries")
     for (mode, says) in [("silent", "unanswered"), ("refuses", "refused"), ("unknown", "restart")] {
       app.terminate()
-      app = launch(dark: dark, size: size, args + ["-tank-notices", mode, "-test-gates", gates.path], look: .v2, reset: mode == "silent")
+      app = launch(dark: dark, size: size, args + ["-tank-notices", mode, "-test-gates", gates.path], start: .today, reset: mode == "silent")
       openTank(app)
       let add = app.buttons["tank-reminder-add"]
       XCTAssertTrue(app.scrolledDown(to: add).isHittable)
@@ -1216,7 +1214,7 @@ final class PageShotsFlowTests: XCTestCase {
     }
 
     app.terminate()
-    app = launch(dark: dark, size: size, args + ["-seed-tank-reminders", "-tank-reminder-notifications-off"], look: .v2)
+    app = launch(dark: dark, size: size, args + ["-seed-tank-reminders", "-tank-reminder-notifications-off"], start: .today)
     openTank(app)
     let rows = app.buttons.matching(identifier: "tank-reminder")
     let overdue = rows.matching(NSPredicate(format: "label CONTAINS %@", "Thay nước")).firstMatch
@@ -1269,7 +1267,7 @@ final class PageShotsFlowTests: XCTestCase {
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook", "-fixed-pictures"]
       + (dark ? ["-dark"] : [])
       + (large ? ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"] : [])
-    app.launchForFlow(.old)
+    app.launchForFlow(.search)
     let field = app.searchFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 5), "no search field")
     field.tap()

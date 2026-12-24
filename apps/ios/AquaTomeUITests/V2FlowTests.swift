@@ -12,44 +12,45 @@ final class V2FlowTests: XCTestCase {
   /// The app opens on Hôm nay with the current tabs on a clean installation.
   func testV2IsTheLookByDefault() {
     let app = launch()
-    app.launchForFlow(nil)
+    app.launchForFlow()
     XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "v2 isn't the look by default")
     XCTAssertTrue(app.tabBars.buttons["Khám phá"].exists)
     XCTAssertTrue(app.tabBars.buttons["Bể của tôi"].exists)
     XCTAssertTrue(app.tabBars.buttons["Đèn"].exists)
+    XCTAssertTrue(app.tabBars.buttons["Tìm kiếm"].exists)
     XCTAssertFalse(app.tabBars.buttons["Tìm"].exists, "the old look's Tìm tab by default")
   }
 
-  /// An installation left in the old look opens in v2 after updating, offers no old-look switch, and keeps the account,
-  /// tanks, saved pages, offline downloads, devices (light and smart plug), and app links.
+  /// An installation left in the old look (the choice its switch stored) opens in v2 after updating, offers no old-look
+  /// switch, and keeps the account, tanks, saved pages, offline downloads, devices (light and smart plug), and app links.
+  /// The first launch makes them all in the one look there is; the second, with nothing seeded again, has them.
   func testAnUpgradeFromTheOldLookOpensTheNewLookKeepingAccountTanksSavedDevicesAndLinks() {
     let app = launch("-seed-tanks", "plug", "-seed-tuya-keys", "-fake-accounts", "on", "-reset-fake-server", "-seed-old-look-preference")
-    app.launchForFlow(.old)
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 10), "the old shell didn't open")
+    app.launchForFlow()
+    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "the app didn't open")
 
-    // Sign in on the old look and wait for the first sync so account and tanks persist.
+    // Sign in and wait for the first sync so account and tanks persist.
     app.openAccount()
     app.scrollToAndTap("apple-sign-in")
     let status = app.staticTexts["account-status"]
-    XCTAssertTrue(status.waitForExistence(timeout: 10), "account didn't sign in on the old look")
+    XCTAssertTrue(status.waitForExistence(timeout: 10), "account didn't sign in")
     let synced = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in (Int(status.value as? String ?? "") ?? 0) >= 1 }, object: nil)
     XCTAssertEqual(XCTWaiter.wait(for: [synced], timeout: 10), .completed, "account didn't finish syncing")
     app.closeAccount()
 
-    // Save a plant page to read later (also adds it to recent reads) and keep a guide shelf offline.
-    XCTAssertTrue(app.handbookShown(timeout: 10), "no handbook on Tìm")
+    // Save a plant page to read later (also adds it to recent reads), from its page's ⋯, and keep a guide shelf offline.
+    app.openTab("Tìm kiếm")
+    XCTAssertTrue(app.handbookShown(timeout: 10) && app.descendants(matching: .any).matching(identifier: "shelf").allElementsBoundByIndex.contains { $0.isHittable }, "no handbook on Tìm kiếm's home")
     let field = app.searchFields.firstMatch
-    XCTAssertTrue(field.waitForExistence(timeout: 5), "no search field on Tìm")
+    XCTAssertTrue(field.waitForExistence(timeout: 5), "no search field on Tìm kiếm")
     field.tap()
     field.typeText("rotala")
     let rotala = app.descendants(matching: .any).matching(identifier: "item").matching(NSPredicate(format: "label BEGINSWITH %@", "Rotala đỏ")).firstMatch
-    XCTAssertTrue(rotala.waitForExistence(timeout: 5), "Rotala đỏ not found in Tìm")
+    XCTAssertTrue(rotala.waitForExistence(timeout: 5), "Rotala đỏ not found in Tìm kiếm")
     rotala.tap()
-    let saveButton = app.buttons["save-for-later"]
-    XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "no save-for-later button on Rotala đỏ")
-    saveButton.tap()
-    XCTAssertEqual(saveButton.label, "Bỏ lưu", "Rotala đỏ didn't mark saved")
-    app.navigationBars.buttons.element(boundBy: 0).tap()
+    app.moreSays("Lưu để đọc sau", tap: true)
+    app.moreSays("Bỏ lưu")
+    app.pageBack.tap()
     let closeSearch = app.buttons.matching(NSPredicate(format: "label IN {'Đóng', 'Hủy'}")).firstMatch
     XCTAssertTrue(closeSearch.waitForExistence(timeout: 5), "no way to close search")
     closeSearch.tap()
@@ -61,12 +62,12 @@ final class V2FlowTests: XCTestCase {
     XCTAssertTrue(app.buttons["Đã tải về đọc offline"].waitForExistence(timeout: 10), "Chăm sóc wasn't kept offline")
     app.navigationBars.buttons.element(boundBy: 0).tap()
 
-    // Confirm tank and smart plug on the old look.
-    app.openTab("Bể của tôi")
-    let oldTank = app.buttons.matching(identifier: "tank").matching(NSPredicate(format: "label BEGINSWITH %@", "Bể 60")).firstMatch
-    XCTAssertTrue(oldTank.waitForExistence(timeout: 5), "the old shell didn't load the tank")
-    oldTank.tap()
-    XCTAssertTrue(app.staticTexts["plug-name"].waitForExistence(timeout: 5), "the old shell didn't load the smart plug")
+    // Confirm tank and smart plug.
+    app.leaveSearchHome(to: "Bể của tôi")
+    let firstTank = app.buttons.matching(identifier: "tank").matching(NSPredicate(format: "label BEGINSWITH %@", "Bể 60")).firstMatch
+    XCTAssertTrue(firstTank.waitForExistence(timeout: 5), "the first launch didn't load the tank")
+    firstTank.tap()
+    XCTAssertTrue(app.staticTexts["plug-name"].waitForExistence(timeout: 5), "the first launch didn't load the smart plug")
     XCTAssertEqual(app.staticTexts["plug-name"].label, "Ổ cắm bể 60")
     app.navigationBars.buttons.element(boundBy: 0).tap()
 
@@ -103,10 +104,10 @@ final class V2FlowTests: XCTestCase {
     XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Đã ghi: bật 13:00, tắt 19:00."), object: notice)], timeout: 10), .completed, "light schedule didn't write: \(notice.label)")
     app.terminate()
 
-    // Relaunch without -reset-defaults or -v2: the persisted "v2" = false preference must be ignored.
+    // Relaunch without -reset-defaults: the persisted "v2" = false preference must be ignored.
     let upgraded = XCUIApplication()
     upgraded.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-fake-accounts", "on", "-seed-tuya-keys"]
-    upgraded.launchForFlow(nil)
+    upgraded.launchForFlow()
     XCTAssertTrue(upgraded.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "the saved preference opened the old look")
     XCTAssertTrue(upgraded.tabBars.buttons["Khám phá"].exists)
     XCTAssertTrue(upgraded.tabBars.buttons["Bể của tôi"].exists)
@@ -177,11 +178,12 @@ final class V2FlowTests: XCTestCase {
     XCTAssertTrue(upgraded.descendants(matching: .any).matching(identifier: "item").matching(NSPredicate(format: "label BEGINSWITH %@", "Rotala đỏ")).firstMatch.waitForExistence(timeout: 5), "Rotala đỏ missing from saved list")
   }
 
-  /// An installation left in the old look with a chosen app language opens in v2 in that same language after updating.
+  /// An installation left in the old look (the choice its switch stored) with a chosen app language opens in v2 in that
+  /// same language after updating.
   func testAnUpgradeFromTheOldLookKeepsTheChosenLanguage() {
     let app = launch("-seed-old-look-preference")
-    app.launchForFlow(.old)
-    XCTAssertTrue(app.tabBars.buttons["Tìm"].waitForExistence(timeout: 10), "the old shell didn't open")
+    app.launchForFlow()
+    XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "the app didn't open")
 
     app.openAccount()
     app.scrollToAndTap("language")
@@ -190,13 +192,13 @@ final class V2FlowTests: XCTestCase {
     thai.tap()
     XCTAssertTrue(app.navigationBars["บัญชี"].waitForExistence(timeout: 5), "the sheet didn't switch to Thai")
     app.closeAccount()
-    XCTAssertTrue(app.tabBars.buttons["ค้นหา"].waitForExistence(timeout: 5), "the old shell didn't switch to Thai")
+    XCTAssertTrue(app.tabBars.buttons["วันนี้"].waitForExistence(timeout: 5), "the tabs didn't switch to Thai")
     app.terminate()
 
-    // Relaunch without -AppleLanguages, -reset-defaults, or -v2: persisted Thai and v2 both apply.
+    // Relaunch without -AppleLanguages or -reset-defaults: persisted Thai applies.
     let upgraded = XCUIApplication()
     upgraded.launchArguments = ["-fixed-handbook"]
-    upgraded.launchForFlow(nil)
+    upgraded.launchForFlow()
     XCTAssertTrue(upgraded.tabBars.buttons["วันนี้"].waitForExistence(timeout: 10), "the upgraded app didn't open in v2 in Thai")
     XCTAssertTrue(upgraded.tabBars.buttons["วันนี้"].isSelected, "Hôm nay in Thai isn't in front")
     XCTAssertTrue(upgraded.tabBars.buttons["สำรวจ"].exists, "missing Khám phá in Thai")
@@ -218,7 +220,7 @@ final class V2FlowTests: XCTestCase {
   }
 
   func testATankCardOpensTheTankInV2() {
-    let app = launch("-seed-tanks", "clash", "-v2", "YES")
+    let app = launch("-seed-tanks", "clash")
     app.launchForFlow()
     let card = app.buttons["v2-tank-card"]
     repeatUntil(card.exists && card.isHittable, times: 8) { app.swipeUp() }
@@ -269,7 +271,7 @@ final class V2FlowTests: XCTestCase {
   }
 
   func testTheHomeFromOutsideIsHomNaysTop() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     let fish = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
@@ -284,7 +286,7 @@ final class V2FlowTests: XCTestCase {
   /// "Đóng", the only way out, with no ✕ at the right and no tab bar; still so once scrolled; and back on Hôm nay, the tab
   /// bar again. The guide's story and the fish of the day, with animations on, as a reader has them.
   func testAHomNayPostIsPushedFullScreenWithIOSsBackAsItsClose() {
-    var app = launch("-v2", "YES", "-plan", "-today", "2026-11-13", "-long-part", "-fixed-pictures", "-white-pictures", "-appearance", "light")
+    var app = launch("-plan", "-today", "2026-11-13", "-long-part", "-fixed-pictures", "-white-pictures", "-appearance", "light")
     app.launch()
     let story = openForSwipe(.homNayPost, app)
     assertPostClose(app, "the story", overHeader: true)
@@ -300,7 +302,7 @@ final class V2FlowTests: XCTestCase {
     XCTAssertEqual(XCTWaiter.wait(for: [shown], timeout: 5), .completed, "no tab bar back on Hôm nay")
     postShot("post-return-to-today")
     // Use the default fish, whose whole article is available in the fixed handbook.
-    app = launch("-v2", "YES", "-fixed-pictures", "-appearance", "light")
+    app = launch("-fixed-pictures", "-appearance", "light")
     app.launch()
     let fish = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
@@ -351,7 +353,7 @@ final class V2FlowTests: XCTestCase {
   /// The editors' day (`-plan`): their fish, their guide and their story in their words, not Hôm nay's own picks (Cá neon,
   /// and the neon guide under its own title), and the story opens its page.
   func testHomNayShowsTheEditorsDay() {
-    let app = launch("-v2", "YES", "-plan", "-today", "2026-11-13")
+    let app = launch("-plan", "-today", "2026-11-13")
     app.launchForFlow()
     let fish = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
@@ -371,7 +373,7 @@ final class V2FlowTests: XCTestCase {
 
   /// A day the editors planned without a fish has no fish card: not one of Hôm nay's own picks in its place.
   func testADayPlannedWithoutAFishShowsNone() {
-    let app = launch("-v2", "YES", "-plan", "-today", "2026-11-14")
+    let app = launch("-plan", "-today", "2026-11-14")
     app.launchForFlow()
     let guide = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
     XCTAssertTrue(guide.waitForExistence(timeout: 10), "not the editors' guide")
@@ -381,7 +383,7 @@ final class V2FlowTests: XCTestCase {
   /// A guide opens on its photo and name however long its page takes to be read, not on an empty screen with a spinner: the
   /// card zoomed into that, black in dark mode (the owner's report on build 339).
   func testAGuideOpensOnItsPhotoAndNameWhileItsPageIsRead() {
-    let app = launch("-v2", "YES", "-plan", "-today", "2026-11-14", "-slow-pages")
+    let app = launch("-plan", "-today", "2026-11-14", "-slow-pages")
     app.launchForFlow()
     let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
     XCTAssertTrue(card.waitForExistence(timeout: 10), "not the editors' guide")
@@ -394,7 +396,7 @@ final class V2FlowTests: XCTestCase {
 
   /// A date the editors haven't planned has Hôm nay's own picks: for a reader with no fish yet, Cá neon.
   func testADayNotPlannedHasHomNaysOwnPicks() {
-    let app = launch("-v2", "YES", "-plan", "-today", "2026-11-15")
+    let app = launch("-plan", "-today", "2026-11-15")
     app.launchForFlow()
     let fish = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on a day not planned")
@@ -406,7 +408,7 @@ final class V2FlowTests: XCTestCase {
   func testHomNayFindsTheEditorsDayOnAThaiCalendar() {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "th_TH@calendar=buddhist", "-fixed-handbook", "-reset-defaults",
-                           "-v2", "YES", "-plan", "-today", "2026-11-13"]
+                           "-plan", "-today", "2026-11-13"]
     app.launchForFlow()
     let fish = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
@@ -416,7 +418,7 @@ final class V2FlowTests: XCTestCase {
   /// At the largest text, a guide's or a story's card with a photo grows to hold its words: none cut to one line over an
   /// empty band between it and the next card ("Cách hạn…", council round 2). The cards stand the page's 28 pt apart.
   func testAGuidesCardWithAPhotoHoldsItsWordsAtTheLargestText() {
-    let app = launch("-v2", "YES", "-plan", "-today", "2026-11-13", "-fixed-pictures",
+    let app = launch("-plan", "-today", "2026-11-13", "-fixed-pictures",
                      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
     app.launchForFlow()
     func card(_ words: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch }
@@ -432,7 +434,7 @@ final class V2FlowTests: XCTestCase {
   /// not the tank card's green: one card twice.
   func testAPlannedCardWhosePhotoDoesntComeKeepsItsOwnGround() {
     // No `-fixed-pictures`: with the fixed index, no photo comes.
-    let app = launch("-v2", "YES", "-plan", "-today", "2026-11-13")
+    let app = launch("-plan", "-today", "2026-11-13")
     app.launchForFlow()
     for words in ["Cách hạn chế rêu hại", "Đàn neon đầu tiên"] {
       let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
@@ -447,7 +449,7 @@ final class V2FlowTests: XCTestCase {
   /// circle, and grows no bigger than at the largest size before the accessibility ones: not a play triangle out past its
   /// circle, not a quarter of the screen of decoration. It leads each card the same way, over its eyebrow.
   func testACardsMarkHoldsItsSymbolAndStaysSmallAtTheLargestText() {
-    let app = launch("-v2", "YES", "-plan", "-today", "2026-11-14", "-fixed-pictures",
+    let app = launch("-plan", "-today", "2026-11-14", "-fixed-pictures",
                      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
     app.launchForFlow()
     for words in ["Nuôi cá neon trong bể nhỏ", "Ít rêu hơn khi bể đủ cây", "Rêu hại từ A đến Z"] {
@@ -468,7 +470,7 @@ final class V2FlowTests: XCTestCase {
   }
 
   func testALinkFromOutsideOpensItsPageOnKhamPha() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     follow(app, URL(string: "aquatome://open?url=" + "https://aquatome.com/ca/ca-neon/".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!)
@@ -480,7 +482,7 @@ final class V2FlowTests: XCTestCase {
   /// The account's kept row replaces a nested Khám phá path from Hôm nay. The guide shelf is kept offline from Khám phá.
   func testTheSheetsKeptRowOpensItsShelfOnKhamPhaFromHomNay() {
     let app = launch("-newer-part")
-    app.launchForFlow(nil)
+    app.launchForFlow()
     XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "v2 didn't open")
     app.openTab("Khám phá")
     let topic = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Chăm sóc")).firstMatch
@@ -512,7 +514,7 @@ final class V2FlowTests: XCTestCase {
   }
 
   func testAFishsPageCreditsItsPhotosAndItsTankMatesOpen() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     follow(app, URL(string: "aquatome://open?url=" + "https://aquatome.com/ca/ca-neon/".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!)
@@ -542,7 +544,7 @@ final class V2FlowTests: XCTestCase {
   /// phá, a tank-mate's row on another page and a search. A fish from each is v2's page. (Only a part v2 can't draw offers
   /// v1's page, at that part: "Xem phần này ở trang đầy đủ".)
   func testNoPageOffersTheWholePageWhereverItsOpenedFrom() {
-    let app = launch("-v2", "YES", "-plan", "-today", "2026-11-13")
+    let app = launch("-plan", "-today", "2026-11-13")
     app.launchForFlow()
     let species = app.descendants(matching: .any)["v2-species"]
     let fish = app.buttons["v2-fish-of-the-day"]
@@ -682,7 +684,7 @@ final class V2FlowTests: XCTestCase {
   func testAPageThatGotShorterOpensAgainInTheSameRun() {
     func opened(_ more: String...) -> XCUIApplication {
       let app = XCUIApplication()
-      app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults", "-v2", "YES", "-keep-pages"] + more
+      app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults", "-keep-pages"] + more
       app.launchForFlow()
       XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
       return app
@@ -916,7 +918,7 @@ final class V2FlowTests: XCTestCase {
 
   @MainActor private func noPagesWordsReadUnderTheTabBar(_ more: String...) throws {
     // The editors' day with its story (`-plan`, `-today`) for the post; the neon's long part, words enough to reach the bar.
-    let app = launch("-v2", "YES", "-plan", "-today", "2026-11-13", "-long-part", "-seed-tanks", "many")
+    let app = launch("-plan", "-today", "2026-11-13", "-long-part", "-seed-tanks", "many")
     app.launchArguments += more
     app.launchForFlow()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
@@ -965,7 +967,7 @@ final class V2FlowTests: XCTestCase {
     // the bar on every phone. Khám phá's rows are white and its cards pale, which change the bar's place little under any
     // glass: the owner's trial check, on them, read 0.14% on iOS 27.2 (#1502, 19 Nov), the owner's iOS, where it couldn't
     // tell glass from none, and on this change 0.0 under the bar with 6.6% above it on main (27.2, 20 Nov).
-    let app = launch("-v2", "YES", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL")
+    let app = launch("-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL")
     app.launchForFlow()
     let card = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(card.waitForExistence(timeout: 10), "no Hôm nay")
@@ -1095,7 +1097,7 @@ final class V2FlowTests: XCTestCase {
   /// A plant's page has its care in its card as a fish's has its figures: how hard, its light, its CO₂, how fast it grows.
   func testAPlantsPageHasItsCareInItsCard() {
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults", "-v2", "YES"]
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults"]
     app.launchForFlow()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     follow(app, URL(string: "aquatome://open?url=" + "https://aquatome.com/cay/rotala-do/".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!)
@@ -1147,7 +1149,7 @@ final class V2FlowTests: XCTestCase {
   }
 
   func testAFishsPageReportsHowFarItIsRead() {
-    let app = launch("-site-telemetry", "-v2", "YES")
+    let app = launch("-site-telemetry")
     app.launchForFlow()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     follow(app, URL(string: "aquatome://open?url=" + "https://aquatome.com/ca/ca-neon/".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!)
@@ -1167,7 +1169,7 @@ final class V2FlowTests: XCTestCase {
 
   /// A fish's page whose text hasn't come (the site's page in its place) and is left unread isn't read to the end.
   func testAFishsPageOpenedAndLeftUnreadReportsNoDepthPastTheScreen() {
-    let app = launch("-site-telemetry", "-pages-later", "-v2", "YES")
+    let app = launch("-site-telemetry", "-pages-later")
     app.launchForFlow()
     let card = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(card.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
@@ -1190,7 +1192,7 @@ final class V2FlowTests: XCTestCase {
   /// v1's). Before: "Không tải được trang. Kiểm tra kết nối mạng." and "Thử lại". Opened from Hôm nay: a link brings Khám
   /// phá in front, which reads the whole index first.
   func testAFishsPageTheAppCantDrawShowsTheSitesPage() {
-    let app = launch("-pages-count", "1", "-v2", "YES")
+    let app = launch("-pages-count", "1")
     app.launchForFlow()
     let card = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(card.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
@@ -1219,7 +1221,7 @@ final class V2FlowTests: XCTestCase {
   }
 
   func testAFishWhoseWebFallbackFailsIsNotInRecentReads() {
-    let app = launch("-pages-count", "1", "-unavailable-web-page", "-v2", "YES")
+    let app = launch("-pages-count", "1", "-unavailable-web-page")
     app.launchForFlow()
     let card = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(card.waitForExistence(timeout: 10))
@@ -1288,7 +1290,7 @@ final class V2FlowTests: XCTestCase {
 
   /// The search tab shows its screen, not the tab that was in front.
   func testTheSearchTabReplacesTheTabInFront() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     app.openTab("Đèn")
     XCTAssertTrue(app.navigationBars["Đèn"].waitForExistence(timeout: 5), "no Đèn")
@@ -1306,7 +1308,7 @@ final class V2FlowTests: XCTestCase {
   /// The owner's report (10 Nov, iOS 27.2, dark): "Search page but search is hidden". The field waited behind a pull, and a grey
   /// band with a line stood over the title. At rest, with no pull: the field is there to tap, and the bar is on the page's black.
   func testTheSearchTabShowsItsFieldWithNoBandAtRest() {
-    let app = launch("-v2", "YES", "-dark")
+    let app = launch("-dark")
     app.launchForFlow()
     app.openTab("Tìm kiếm")
     let field = app.searchFields.firstMatch
@@ -1316,7 +1318,7 @@ final class V2FlowTests: XCTestCase {
   }
 
   func testTheTabBarStaysWholeWhileScrolling() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     let fish = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
@@ -1337,7 +1339,7 @@ final class V2FlowTests: XCTestCase {
   /// iOS 26's own swipe from the middle takes a pushed page back, as in Settings: the app sets nothing on iOS's swipes (the
   /// chief, 12 Nov). A scroll up the page that leans a little scrolls it and stays.
   func testIOSsSwipeFromTheMiddleGoesBackAndASlantedScrollStays() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launch()
     var wrong: [String] = []
     for page in [SwipedPage.fishFromKhamPha, .guideFromKhamPha] {
@@ -1369,7 +1371,7 @@ final class V2FlowTests: XCTestCase {
   /// post's ✕, and no tab bar. Back one page at a time ends on the post, then on Hôm nay. A page pushed elsewhere has the
   /// tab bar and iOS's back.
   func testAPageInsideAHomNayPostHasIOSsBackAndNoTabBar() {
-    let app = launch("-v2", "YES", "-plan", "-today", "2026-11-13")
+    let app = launch("-plan", "-today", "2026-11-13")
     app.launchForFlow()
     let tab = app.tabBars.buttons["Hôm nay"]
     let story = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Đàn neon đầu tiên")).firstMatch
@@ -1404,7 +1406,7 @@ final class V2FlowTests: XCTestCase {
   /// grid, from its banner, and the post again after it. Before, only the pages its stack pushes hid it. Then the post's
   /// link to another tab ("Xem trong Bể của tôi →") leaves it open: back on Hôm nay, the post with its ✕ (Design, 17 Nov).
   func testThePhotoGridInsideAPostHasNoTabBarAndATabsLinkLeavesThePostOpen() {
-    let app = launch("-v2", "YES", "-large-gallery", "-fixed-pictures", "-seed-tanks", "litres")
+    let app = launch("-large-gallery", "-fixed-pictures", "-seed-tanks", "litres")
     app.launchForFlow()
     let tab = app.tabBars.buttons["Hôm nay"], fish = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
@@ -1431,7 +1433,7 @@ final class V2FlowTests: XCTestCase {
   func testEveryCardTheSpecListsOpensAPost() {
     // The editors' day (`-plan`, `-today`) for the guide; the site's what's new with photos (`-whats-new`,
     // `-wide-pictures`) for "Mới cập nhật", where Rotala đỏ is then a row.
-    let app = launch("-v2", "YES", "-plan", "-today", "2026-11-13", "-whats-new", "-wide-pictures")
+    let app = launch("-plan", "-today", "2026-11-13", "-whats-new", "-wide-pictures")
     app.launchForFlow()
     let tab = app.tabBars.buttons["Hôm nay"], back = app.navigationBars.buttons["BackButton"]
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no Hôm nay")
@@ -1460,7 +1462,7 @@ final class V2FlowTests: XCTestCase {
   /// end, the fish of the day's last row ("Ảnh và giấy phép", 44 tall) ends the page's own 40 points and the home
   /// indicator's 34 above the foot (74), not 24 more for a fade that isn't there (98).
   func testAPostRunsToTheScreensFoot() {
-    let app = launch("-v2", "YES", "-appearance", "light")
+    let app = launch("-appearance", "light")
     app.launchForFlow()
     let fish = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
@@ -1485,7 +1487,7 @@ final class V2FlowTests: XCTestCase {
   }
 
   func testAFastEdgeSwipeAcrossAPostsPhotoRowClosesThePost() {
-    let app = launch("-v2", "YES", "-plan", "-today", "2026-11-15", "-large-gallery", "-fixed-pictures")
+    let app = launch("-plan", "-today", "2026-11-15", "-large-gallery", "-fixed-pictures")
     app.launch()
     let card = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(card.waitForExistence(timeout: 10))
@@ -1507,7 +1509,7 @@ final class V2FlowTests: XCTestCase {
   /// has gone: only a page pushed straight on Hôm nay would read it, and none is. The card lists pages with a photo
   /// (`-wide-pictures`) from the site's what's new (`-whats-new`).
   func testTheLatestListIsAPostAndAPageFromItNeverReadsDong() {
-    let app = launch("-v2", "YES", "-whats-new", "-wide-pictures")
+    let app = launch("-whats-new", "-wide-pictures")
     app.launchForFlow()
     let tab = app.tabBars.buttons["Hôm nay"], back = app.navigationBars.buttons["BackButton"]
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no Hôm nay")
@@ -1536,7 +1538,7 @@ final class V2FlowTests: XCTestCase {
   /// From the left edge over a row that scrolls sideways (the photos, the chips), iOS's swipe still goes back, at each pace.
   func testFromTheLeftEdgeOverASidewaysRowThePageGoesBack() throws {
     try XCTSkipIf(true, "Rows as iOS has them in this build: a swipe from the very edge over a row scrolls the row, 0 of 12 back with the row piece on (27.2, 13 Nov); the fallback approved by the chief of staff, 13 Nov 2026, the limit in What to Test. The row piece comes back reworked.")
-    let app = launch("-v2", "YES", "-long-part")
+    let app = launch("-long-part")
     app.launch()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     var missed: [String] = []
@@ -1572,7 +1574,7 @@ final class V2FlowTests: XCTestCase {
   /// a swipe up that starts on it scrolls the page.
   func testASwipeOnAStripDoesntGoBack() {
     // With animations on, as a swipe back needs.
-    let app = launch("-v2", "YES", "-long-part")
+    let app = launch("-long-part")
     app.launch()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     follow(app, URL(string: "aquatome://open?url=" + "https://aquatome.com/ca/ca-neon/".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!)
@@ -1624,7 +1626,7 @@ final class V2FlowTests: XCTestCase {
 
   /// A thumb going up the page from its edge, drifting in, scrolls it and stays; across from the edge, back.
   func testAFishsPageGoesBackByTheEdgeSwipe() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launch()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     follow(app, URL(string: "aquatome://open?url=" + "https://aquatome.com/ca/ca-neon/".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!)
@@ -1644,7 +1646,7 @@ final class V2FlowTests: XCTestCase {
   /// there's no photo at all: the fixture's index has none, so none on Hôm nay. (The place is hidden from VoiceOver, which
   /// the tests can't see: they still find it.)
   func testAPhotoThatDoesntComeShowsItsPlace() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     XCTAssertFalse(app.images["v2-photo-missing"].exists, "a photo's place on Hôm nay, where nothing has a photo")
@@ -1665,7 +1667,7 @@ final class V2FlowTests: XCTestCase {
   /// The same fish's page opened over itself (a link to it from outside, the page open): its colour stays under the tab bar,
   /// not cleared by the one under it going.
   func testAFishsPageOpenedOverItselfKeepsItsColourUnderTheTabBar() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     let neon = URL(string: "aquatome://open?url=" + "https://aquatome.com/ca/ca-neon/".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!
@@ -1685,7 +1687,7 @@ final class V2FlowTests: XCTestCase {
 
   /// Back from a fish's page to the fish's page under it: that page's colour under the tab bar again, not white.
   func testBackToAFishsPageKeepsItsColourUnderTheTabBar() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     func open(_ path: String) {
@@ -1717,7 +1719,7 @@ final class V2FlowTests: XCTestCase {
   }
 
   private func checkFiguresOnThePageColour(appearance: String) {
-    let app = launch("-v2", "YES", "-appearance", appearance, "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL")
+    let app = launch("-appearance", appearance, "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL")
     app.launchForFlow()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     follow(app, URL(string: "aquatome://open?url=" + "https://aquatome.com/ca/ca-neon/".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!)
@@ -1747,7 +1749,7 @@ final class V2FlowTests: XCTestCase {
   /// head's colour (Design's parity, 14 Nov). Before, it was bare dots there: not over the photo, so no dark circle, and in
   /// glass only once scrolled. The stand-in photo is 8:3, which goes whole (`-wide-pictures`, as WholePhotoFlowTests).
   func testAWholeHeadsMoreIsInGlassAtRest() {
-    let app = launch("-v2", "YES", "-fixed-pictures", "-wide-pictures")
+    let app = launch("-fixed-pictures", "-wide-pictures")
     app.launchForFlow()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     follow(app, URL(string: "aquatome://open?url=" + "https://aquatome.com/ca/ca-neon/".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!)
@@ -1771,7 +1773,7 @@ final class V2FlowTests: XCTestCase {
   /// middle as the colour goes. On the colour the back and the ⋯ are in iOS's glass alike; after it iOS can keep the dark
   /// scheme, white on the white band.
   func testAFishsPageBarReadsOnItsColourAndAfterIt() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     follow(app, URL(string: "aquatome://open?url=" + "https://aquatome.com/ca/ca-neon/".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!)
@@ -1832,7 +1834,7 @@ final class V2FlowTests: XCTestCase {
   /// Hôm nay has no bar (spec-titles.md): once a card passes under the clock, a band of the page's ground stands behind it
   /// and the clock reads on it. A dark card under it once turned the clock white on the white band.
   func testHomNaysClockReadsOnItsBandWhileACardPassesUnderIt() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     let fish = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(fish.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
@@ -1860,7 +1862,7 @@ final class V2FlowTests: XCTestCase {
   /// left with the account button on its line, and no bar. Scrolled 600 points, both gone and no name in a bar: nothing at
   /// the top but the clock.
   func testHomNaysAndKhamPhasHeadersScrollAwayWithThePage() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     for tab in ["Hôm nay", "Khám phá"] {
@@ -1885,7 +1887,7 @@ final class V2FlowTests: XCTestCase {
   /// opened after a launch with animations on, where iOS drew it small and centred (10 Nov), its field shown at rest too.
   func testEveryTabsTitleIsBigAtTheLeftAtRest() {
     // Tanks enough for Bể của tôi to scroll.
-    let app = launch("-v2", "YES", "-seed-tanks", "many")
+    let app = launch("-seed-tanks", "many")
     app.launch()
     // The open tab's account button: each tab has its own, and the others' stay in the tree.
     func account() -> XCUIElement {
@@ -1903,7 +1905,7 @@ final class V2FlowTests: XCTestCase {
     app.inked(app.searchFields.firstMatch, "Tìm's field at rest")
     app.inked(account(), "Tìm's account button")
     for tab in ["Hôm nay", "Khám phá", "Bể của tôi", "Đèn"] {
-      app.openTab(tab)
+      if tab == "Hôm nay" { app.leaveSearchHome(to: tab) } else { app.openTab(tab) }
       // Hôm nay's and Khám phá's in the page; the others iOS's, in the bar.
       let title = tab == "Hôm nay" || tab == "Khám phá" ? app.scrollViews.staticTexts[tab].firstMatch : app.navigationBars.staticTexts[tab].firstMatch
       XCTAssertTrue(title.waitForExistence(timeout: 5), "no title on \(tab)")
@@ -1929,7 +1931,7 @@ final class V2FlowTests: XCTestCase {
   /// A list's title is drawn, not only there (a band shown at rest stood over Tìm's big title, 17 Nov): "Tất cả loài", from
   /// Khám phá's "Xem tất cả".
   func testAListsTitleIsDrawn() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     app.openTab("Khám phá")
     let more = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Xem tất cả")).firstMatch
@@ -1941,7 +1943,7 @@ final class V2FlowTests: XCTestCase {
   /// A page pushed from Khám phá has iOS's bar, its back button named "Khám phá"; back by the edge swipe, from a fish's page
   /// and from a group's, Khám phá has no bar and is where it was (spec-titles.md: no bar flashing on the way back).
   func testBackFromAPageKhamPhaHasNoBarAndIsWhereItWas() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     app.openTab("Khám phá")
     let heading = app.scrollViews.staticTexts["Khám phá"].firstMatch
@@ -1974,7 +1976,7 @@ final class V2FlowTests: XCTestCase {
   /// Back from a Hôm nay post, Hôm nay has no bar (spec-titles.md: no bar flashing on the way back).
   func testBackFromAHomNayPostHomNayHasNoBar() {
     // With animations on, as a reader closes it.
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launch()
     let card = app.buttons["v2-fish-of-the-day"]
     XCTAssertTrue(card.waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
@@ -1996,7 +1998,7 @@ final class V2FlowTests: XCTestCase {
 
   /// A page's end stops above the fade over the tab bar: the last of Khám phá isn't dimmed for good.
   func testAPagesEndClearsTheFadeOverTheTabBar() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     app.openTab("Khám phá")
     let last = app.buttons["Thuật ngữ"]
@@ -2011,7 +2013,7 @@ final class V2FlowTests: XCTestCase {
   /// every size on iOS 26, 20 Nov), a tap under it, with a card behind, opens nothing. At the other sizes the page under
   /// the glass is seen, and live. On 26 at L, where the tap opened the card behind until the fade.
   @MainActor func testATapUnderTheTabBarOpensNothing() throws {
-    let app = launch("-v2", "YES", "-UIPreferredContentSizeCategoryName", softEdgeHolds ? "UICTContentSizeCategoryAccessibilityXL" : "UICTContentSizeCategoryL")
+    let app = launch("-UIPreferredContentSizeCategoryName", softEdgeHolds ? "UICTContentSizeCategoryAccessibilityXL" : "UICTContentSizeCategoryL")
     app.launchForFlow()
     // Hôm nay's cards drawn before one is sought behind the tap point.
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
@@ -2046,7 +2048,7 @@ final class V2FlowTests: XCTestCase {
     for size in [[], ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]] {
       let app = XCUIApplication()
       app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-fixed-pictures", "-reset-defaults",
-                             "-v2", "YES"] + size
+                             ] + size
       app.launchForFlow()
       app.openTab("Khám phá")
       let title = app.scrollViews.staticTexts["Khám phá"].firstMatch, chips = app.buttons.matching(identifier: "v2-chip")
@@ -2110,7 +2112,7 @@ final class V2FlowTests: XCTestCase {
     var gaps: [CGFloat] = []
     for more in [[], ["-no-chips"]] {
       let app = XCUIApplication()
-      app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults", "-v2", "YES"] + more
+      app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults"] + more
       app.launchForFlow()
       app.openTab("Khám phá")
       let title = app.scrollViews.staticTexts["Khám phá"].firstMatch, shelf = app.scrollViews.staticTexts["Loài quen thuộc"].firstMatch
@@ -2130,7 +2132,7 @@ final class V2FlowTests: XCTestCase {
   func testAChipOpensItsGroupAsItsSizeSays() {
     // Square photos, as many are: a 3:2 card covers with one, some of it laid out above and below the card (Design, 17
     // Nov: the first card's photo took the taps of the photo line above it, which opened that card's fish).
-    let app = launch("-v2", "YES", "-equipment", "-fixed-pictures", "-square-pictures")
+    let app = launch("-equipment", "-fixed-pictures", "-square-pictures")
     app.launchForFlow()
     app.openTab("Khám phá")
     func chip(_ name: String) -> XCUIElement { app.buttons.matching(identifier: "v2-chip").matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
@@ -2206,7 +2208,7 @@ final class V2FlowTests: XCTestCase {
   /// own page, not its species' (Design, 17 Nov). Square photos: the species' card under the line overflows its box, as
   /// Dĩa's did on the site.
   func testABreedsPhotoLineOpensTheBreedsPage() {
-    let app = launch("-v2", "YES", "-breeds", "-fixed-pictures", "-square-pictures")
+    let app = launch("-breeds", "-fixed-pictures", "-square-pictures")
     app.launchForFlow()
     app.openTab("Khám phá")
     let dia = app.buttons.matching(identifier: "v2-chip").matching(NSPredicate(format: "label BEGINSWITH %@", "Dĩa,")).firstMatch
@@ -2225,7 +2227,7 @@ final class V2FlowTests: XCTestCase {
   /// points up, its big title folded into the bar): its title big and drawn, its lines where they were.
   func testAGroupsPageIsBackAsItWasLeft() {
     // `-equipment`: Cá nhỏ's third page, Cá thử 1, is one of the kit's fish.
-    let app = launch("-v2", "YES", "-equipment", "-fixed-pictures", "-square-pictures")
+    let app = launch("-equipment", "-fixed-pictures", "-square-pictures")
     app.launchForFlow()
     app.openTab("Khám phá")
     let chip = app.buttons.matching(identifier: "v2-chip").matching(NSPredicate(format: "label BEGINSWITH %@", "Cá nhỏ")).firstMatch
@@ -2245,7 +2247,7 @@ final class V2FlowTests: XCTestCase {
   }
 
   func testAPageReadIsOnOneShelfOfKhamPha() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     app.openTab("Khám phá")
     let neon = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cá neon"))
@@ -2258,7 +2260,7 @@ final class V2FlowTests: XCTestCase {
   }
 
   func testAPageJustReadTakesItsPlaceOnKhamPhaOnlyNextTime() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     app.launchForFlow()
     app.openTab("Khám phá")
     let neon = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cá neon")).firstMatch
@@ -2278,7 +2280,7 @@ final class V2FlowTests: XCTestCase {
   /// "Đọc gần đây" shows the 30 pages read last, and its "Xem tất cả" every page kept, newest first (the owner, 15 Nov:
   /// "Increase display of recently view to 30. Recording of recently viewed need to be big too").
   func testReadLastShowsThe30ReadLastAndItsListAllOfThem() {
-    let app = launch("-v2", "YES", "-familiar", "40", "-read-familiar", "35")
+    let app = launch("-familiar", "40", "-read-familiar", "35")
     app.launchForFlow()
     app.openTab("Khám phá")
     let title = app.staticTexts["Đọc gần đây"]
@@ -2392,7 +2394,7 @@ final class V2FlowTests: XCTestCase {
   /// The neon's page on v2, opened from a link.
   private func openNeon(_ args: String...) -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults", "-v2", "YES"] + args
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults"] + args
     app.launchForFlow()
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")
     follow(app, URL(string: "aquatome://open?url=" + "https://aquatome.com/ca/ca-neon/".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!)
@@ -2414,7 +2416,7 @@ final class V2FlowTests: XCTestCase {
   /// The neon's page, signed in as the owner (the stand-in Apple's, `-fake-owner`); `animated`, as a reader sees it.
   private func ownersNeon(animated: Bool = false, _ args: String...) -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults", "-v2", "YES",
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults",
                            "-fake-accounts", "on", "-reset-fake-server", "-fake-owner", "ui-apple"] + args
     if animated { app.launch() } else { app.launchForFlow() }
     XCTAssertTrue(app.buttons["v2-fish-of-the-day"].waitForExistence(timeout: 10), "no fish of the day on Hôm nay")

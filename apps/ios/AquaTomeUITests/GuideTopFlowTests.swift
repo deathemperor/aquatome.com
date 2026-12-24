@@ -229,14 +229,14 @@ final class GuideTopFlowTests: XCTestCase {
 
   private func launch(_ more: String...) -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults", "-v2", "YES"] + more
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults"] + more
     return app
   }
 
   /// Signed in as the owner (the stand-in Apple's, `-fake-owner`), on Hôm nay.
   private func owner(_ more: String...) -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults", "-v2", "YES",
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults",
                            "-fake-accounts", "on", "-reset-fake-server", "-fake-owner", "ui-apple"] + more
     app.launchForFlow()
     XCTAssertTrue(app.tabBars.buttons["Hôm nay"].waitForExistence(timeout: 10), "not v2")

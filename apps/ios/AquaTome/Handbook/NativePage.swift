@@ -18,7 +18,7 @@ struct NativePage: View {
   /// A fish's or plant's, while the chat is on: asking about it, under its facts.
   var ask: ChatRoute?
   let web: () -> Void
-  /// Told whether the page's name is on the screen (iOS 18 on): the bar shows it only once it has scrolled away.
+  /// Told whether the page's name is on the screen: the bar shows it only once it has scrolled away.
   var nameInView: (Bool) -> Void = { _ in }
   /// The page's path on the site, for the app's anonymous telemetry (PageReading).
   var path: String?
@@ -1228,11 +1228,11 @@ func clock(_ s: Int) -> String {
   s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)
 }
 
-/// Reports whether a view is on the screen as the page scrolls, where the system can say (iOS 18 on).
+/// Reports whether a view is on the screen as the page scrolls.
 private struct InView: ViewModifier {
   let report: ((Bool) -> Void)?
   func body(content: Content) -> some View {
-    if #available(iOS 18, *), let report {
+    if let report {
       content.onScrollVisibilityChange(threshold: 0.3, report)
     } else {
       content
@@ -1253,20 +1253,16 @@ private struct PassesBar: ViewModifier {
   }
 }
 
-/// Reports the share of the page seen down to as it scrolls past each of the site beacon's marks, 50 and 90% (iOS 18
-/// on; as the site's pages measure it: the bottom of the screen against the page's height).
+/// Reports the share of the page seen down to as it scrolls past each of the site beacon's marks, 50 and 90% (as
+/// the site's pages measure it: the bottom of the screen against the page's height).
 private struct SeenDown: ViewModifier {
   let report: (Double) -> Void
   func body(content: Content) -> some View {
-    if #available(iOS 18, *) {
-      content.onScrollGeometryChange(for: Int.self) { g in
-        let share = g.contentSize.height > 0 ? 100 * g.visibleRect.maxY / g.contentSize.height : 0
-        return Event.depths.last { share >= Double($0) } ?? 0
-      } action: { _, mark in
-        report(Double(mark) / 100)
-      }
-    } else {
-      content
+    content.onScrollGeometryChange(for: Int.self) { g in
+      let share = g.contentSize.height > 0 ? 100 * g.visibleRect.maxY / g.contentSize.height : 0
+      return Event.depths.last { share >= Double($0) } ?? 0
+    } action: { _, mark in
+      report(Double(mark) / 100)
     }
   }
 }

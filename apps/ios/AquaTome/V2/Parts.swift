@@ -444,7 +444,7 @@ struct ClearUnderTopBar: ViewModifier {
 }
 
 /// `ClearUnderTopBar` for a screen with iOS's large title: the band comes once the title has gone up into the bar, when the
-/// page's words are under the bar. A screen starting inline needs the band as soon as it scrolls. iOS 17 has no edge to replace.
+/// page's words are under the bar. A screen starting inline needs the band as soon as it scrolls.
 struct ClearUnderLargeTitle: ViewModifier {
   var ground = Color(.systemBackground)
   var startsInline = false
@@ -452,14 +452,10 @@ struct ClearUnderLargeTitle: ViewModifier {
   @ScaledMetric(relativeTo: .largeTitle) private var titleHeight: CGFloat = 44
 
   func body(content: Content) -> some View {
-    if #available(iOS 18, *) {
-      let scrollBeforeFade: CGFloat = startsInline ? 1 : min(titleHeight, V2Fade.largeTitleAtMost)
-      content
-        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > scrollBeforeFade } action: { _, gone in titleGone = gone }
-        .modifier(ClearUnderTopBar(shown: titleGone, ground: ground))
-    } else {
-      content
-    }
+    let scrollBeforeFade: CGFloat = startsInline ? 1 : min(titleHeight, V2Fade.largeTitleAtMost)
+    content
+      .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > scrollBeforeFade } action: { _, gone in titleGone = gone }
+      .modifier(ClearUnderTopBar(shown: titleGone, ground: ground))
   }
 }
 
@@ -494,13 +490,9 @@ struct ClearUnderClock: ViewModifier {
   @State private var under = false
 
   func body(content: Content) -> some View {
-    if #available(iOS 18, *) {
-      content
-        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 0.5 } action: { _, u in under = u }
-        .modifier(ClearUnderTopBar(shown: under))
-    } else {
-      content
-    }
+    content
+      .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 0.5 } action: { _, u in under = u }
+      .modifier(ClearUnderTopBar(shown: under))
   }
 }
 
@@ -511,11 +503,9 @@ extension ShapeStyle where Self == Color {
 
 extension View {
   /// A shelf's far edge: its sliver of the next card stays a hint, its words too faint to read cut through.
-  @available(iOS 18, *)
   func v2ShelfEdge() -> some View { modifier(ShelfEdge()) }
 }
 
-@available(iOS 18, *)
 private struct ShelfEdge: ViewModifier {
   /// The shelf's last card, whole at its end.
   @State private var atEnd = false

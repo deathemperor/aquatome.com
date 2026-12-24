@@ -83,7 +83,14 @@ final class OfflineFlowTests: XCTestCase {
     XCTAssertTrue(kept.label.contains("1 trang"), kept.label)
     kept.tap()
     app.buttons["unkeep-all"].tap()
+    // The list stays up with none kept (its title is its own), so its going shows the back was taken.
+    let list = app.navigationBars["Đã tải để đọc offline"]
+    XCTAssertTrue(list.waitForExistence(timeout: 5), "not on the kept list before its back")
     app.navigationBars.buttons.element(boundBy: 0).tap()
+    XCTAssertTrue(list.waitForNonExistence(timeout: 5), "the kept list's back didn't leave it")
+    // The kept list is on Khám phá's stack: its back lands there, and Tìm's home is its tab's.
+    XCTAssertTrue(app.descendants(matching: .any)["v2-browse"].waitForExistence(timeout: 5) && app.tabBars.buttons["Khám phá"].isSelected, "the kept list's back isn't on Khám phá")
+    app.openTab("Tìm kiếm")
     // The keep was stopped (its pictures would come after the removal): its shelf offers to keep again.
     openShelf(app)
     XCTAssertTrue(app.buttons["Tải về đọc offline"].waitForExistence(timeout: 5), "the keep goes on after the removal")
@@ -97,8 +104,8 @@ final class OfflineFlowTests: XCTestCase {
     // Next launch the index has the guides in 2 shards: the kept shard is another count's file.
     app.terminate()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-pages-count", "2"]
-    app.launchForFlow(.old)
-    XCTAssertTrue(app.handbookShown(), "no handbook")
+    app.launchForFlow(.search)
+    XCTAssertTrue(app.handbookShown() && app.descendants(matching: .any).matching(identifier: "shelf").allElementsBoundByIndex.contains { $0.isHittable }, "no handbook on Tìm's home")
     XCTAssertFalse(keptRow(app).exists, "listed as kept")
     app.buttons["account-done"].tap()
     openShelf(app)
@@ -128,7 +135,7 @@ final class OfflineFlowTests: XCTestCase {
   private func launch(_ more: [String] = [], reset: Bool = true) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook"] + (reset ? ["-reset-defaults"] : []) + more
-    app.launchForFlow(.old)
+    app.launchForFlow(.search)
     return app
   }
 
@@ -143,7 +150,7 @@ final class OfflineFlowTests: XCTestCase {
   /// the home's pick too, so the home has no "Tất cả hướng dẫn".)
   private func openGuides(_ more: String..., reset: Bool = true) -> XCUIApplication {
     let app = launch(more, reset: reset)
-    XCTAssertTrue(app.handbookShown(), "no handbook")
+    XCTAssertTrue(app.handbookShown() && app.descendants(matching: .any).matching(identifier: "shelf").allElementsBoundByIndex.contains { $0.isHittable }, "no handbook on Tìm's home")
     openShelf(app)
     return app
   }

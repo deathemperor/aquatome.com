@@ -43,7 +43,7 @@ final class TanksFlowTests: XCTestCase {
   func testTankRowsRetryWhenTheHandbookWasUnavailableOnLaunch() {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-reset-defaults",
-                           "-v2", "YES", "-seed-tanks", "clash", "-index-fail-first"]
+                           "-seed-tanks", "clash", "-index-fail-first"]
     app.launchForFlow()
     XCTAssertTrue(text(app, "Không tải được cẩm nang").waitForExistence(timeout: 5))
     app.openTab("Bể của tôi")
@@ -150,14 +150,9 @@ final class TanksFlowTests: XCTestCase {
   // A phone in a language the app doesn't have (English): the app's words are Vietnamese, and so are its numbers. Once the
   // app had Malay, iOS made its locale Malay's (8 Nov): a decimal took Malay's point (64.8 lít), and the words looked up
   // through a LocalizedStringResource (a field's prompt, Đèn's presets) came in Malay.
-  func testAPhoneInEnglishGetsTheAppsWordsAndDecimals() { phoneInEnglish(["-v2", Look.old.rawValue]) }
-  /// v2, the app's look (the owner, 8 Nov), whose tabs hold the same screens; the one above, the old look, which a
-  /// reader can still switch on.
-  func testAPhoneInEnglishGetsTheAppsWordsAndDecimalsInV2() { phoneInEnglish(["-v2", "YES"]) }
-
-  private func phoneInEnglish(_ more: [String] = []) {
+  func testAPhoneInEnglishGetsTheAppsWordsAndDecimals() {
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-fixed-handbook", "-reset-defaults"] + more
+    app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-fixed-handbook", "-reset-defaults"]
     app.launchForFlow()
     app.openTab("Bể của tôi")
     XCTAssertTrue(app.buttons["add-first"].waitForExistence(timeout: 5), "the empty state")
@@ -393,25 +388,18 @@ final class TanksFlowTests: XCTestCase {
   }
 
   func testTheSpeciesPageKeepsItsFishCountDraftUntilTheReminderCanOpen() {
-    checkSpeciesPageDraft(v2: "YES")
-  }
-
-  func testTheOriginalHandbookPageKeepsItsFishCountDraftUntilTheReminderCanOpen() {
-    checkSpeciesPageDraft(v2: "NO")
-  }
-
-  private func checkSpeciesPageDraft(v2: String) {
     let gates = Gates()
     defer { try? FileManager.default.removeItem(atPath: gates.path) }
-    let app = launch("-seed-tanks", "life", "-v2", v2, "-seed-tank-reminders",
-                     "-test-gates", gates.path, "-open-tank-reminder-on-gate")
+    let app = launch("-seed-tanks", "life", "-seed-tank-reminders", "-test-gates", gates.path, "-open-tank-reminder-on-gate")
     app.buttons["tank"].firstMatch.tap()
     let fish = app.buttons.matching(identifier: "life")
       .matching(NSPredicate(format: "label CONTAINS %@", "Cá neon")).firstMatch
     XCTAssertTrue(app.scrolledDown(to: fish).isHittable)
     fish.tap()
-    let put = v2 == "YES" ? app.buttons["Thêm vào bể"] : app.buttons["put-on-tank"]
+    // The page's one add button, by its words and by its id.
+    let put = app.buttons["Thêm vào bể"]
     XCTAssertTrue(app.scrolledDown(to: put).isHittable)
+    XCTAssertTrue(app.scrolledDown(to: app.buttons["put-on-tank"]).isHittable)
     put.tap()
     let count = app.textFields["put-count"]
     XCTAssertTrue(count.waitForExistence(timeout: 5))
@@ -758,7 +746,7 @@ final class TanksFlowTests: XCTestCase {
   func testAReminderNotificationAtLaunchOpensItsTankAndEditor() {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook",
-                           "-v2", "YES", "-seed-tanks", "two", "-seed-tank-reminders", "-open-tank-reminder-at-launch"]
+                           "-seed-tanks", "two", "-seed-tank-reminders", "-open-tank-reminder-at-launch"]
     app.launchForFlow()
     let kind = app.buttons["tank-reminder-kind"]
     XCTAssertTrue(kind.waitForExistence(timeout: 10), "the notification didn't present a reminder")

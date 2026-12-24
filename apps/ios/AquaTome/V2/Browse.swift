@@ -6,7 +6,6 @@ import SwiftUI
 /// the guides to start with and guides by subject; the video series; equipment; the tools and the glossary. Each shelf
 /// has its whole list one tap away, and a page is on one shelf only. Links from pages and from
 /// outside the app open here, as on v1's Tìm.
-@available(iOS 18, *)
 struct BrowseHome: View {
   @Binding var path: NavigationPath
   /// The tab in front. "Đã lưu" and "Đọc gần đây" are as they were when it came to the front, so a page just read or saved

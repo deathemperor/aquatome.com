@@ -48,7 +48,7 @@ final class ReaderPostFlowTests: XCTestCase {
     app.buttons["Đóng"].tap()
     // Away to another tab and back: the page reads its comments again, as the site had them before.
     app.openTab("Bể của tôi")
-    app.openTab("Tìm")
+    app.openTab("Tìm kiếm")
     XCTAssertTrue(app.navigationBars["Cá neon"].waitForExistence(timeout: 5), "not back on the page")
     let comments = app.descendants(matching: .any).matching(identifier: "comment")
     let mine = comments.matching(NSPredicate(format: "label ENDSWITH %@", "\nĐàn 12 con khỏe.")).firstMatch
@@ -314,7 +314,7 @@ final class ReaderPostFlowTests: XCTestCase {
     XCTAssertTrue(app.descendants(matching: .any)["blocked-none"].firstMatch.waitForExistence(timeout: 5), "the page doesn't say nobody is blocked")
     app.navigationBars.buttons.element(boundBy: 0).tap()
     XCTAssertTrue(gone(row), "the row stayed with no one blocked")
-    app.openTab("Tìm")
+    app.openTab("Tìm kiếm")
     XCTAssertTrue(comment(app, "Minh").waitForExistence(timeout: 5), "let back, still hidden")
   }
 
@@ -336,8 +336,8 @@ final class ReaderPostFlowTests: XCTestCase {
     // Not reset: the same phone, still signed in to the stand-in server's account.
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN"] + (reset ? ["-reset-defaults", "-reset-fake-server"] : [])
       + ["-fixed-handbook", "-fake-accounts", accounts] + more
-    // The old look's: every flow here reaches its page through Tìm's search.
-    app.launchForFlow(.old)
+    // Every flow here reaches its page through Tìm's search.
+    app.launchForFlow(.search)
     return app
   }
 

@@ -71,7 +71,7 @@ final class StoreShotsFlowTests: XCTestCase {
 
   /// 1, 3, 2: the Tìm home, a search typed without accents, and the fish it finds with its facts.
   private func handbook(_ l: Lang) {
-    let app = launch(l)
+    let app = launch(l, on: .search)
     XCTAssertTrue(element(app, "shelf").waitForExistence(timeout: 30), "the handbook's index didn't load")
     shoot(l, 1, "home", settle: 3)
     let field = app.searchFields.firstMatch
@@ -174,10 +174,10 @@ final class StoreShotsFlowTests: XCTestCase {
 
   // MARK: Helpers
 
-  private func launch(_ l: Lang, _ args: String...) -> XCUIApplication {
+  private func launch(_ l: Lang, on start: Start = .today, _ args: String...) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(\(l.code))", "-AppleLocale", l.locale, "-reset-defaults"] + args
-    app.launchForFlow(.old)
+    app.launchForFlow(start)
     return app
   }
 

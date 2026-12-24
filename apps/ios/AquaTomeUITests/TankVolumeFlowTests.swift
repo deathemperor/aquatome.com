@@ -130,7 +130,7 @@ final class TankVolumeFlowTests: XCTestCase {
     XCTAssertEqual(app.staticTexts["facts"].label, "60 × 30 × 36 cm · 64,8 lít")
 
     // Back to the tool, still open on the Tìm tab: a cylinder onto the same tank, now picked.
-    app.openTab("Tìm")
+    app.openTab("Tìm kiếm")
     XCTAssertTrue(app.navigationBars["Bể bao nhiêu lít?"].waitForExistence(timeout: 5))
     shape(app, "Trụ tròn")
     field(app, "d").clearAndType("40")
@@ -150,7 +150,7 @@ final class TankVolumeFlowTests: XCTestCase {
   /// A page's link to the tool opens the app's screen on the tab it's in: here a tank's guide, on the tanks tab.
   func testOpensFromAPagesLinkOnTheTabInFront() {
     let app = launch("-seed-tanks", "life")
-    app.openTab("Bể của tôi")
+    app.leaveSearchHome(to: "Bể của tôi")
     app.buttons["tank"].firstMatch.tap()
     let guide = app.buttons.matching(identifier: "tank-guide").firstMatch
     repeatUntil(guide.exists && guide.isHittable, times: 6) { app.swipeUp() }
@@ -170,7 +170,7 @@ final class TankVolumeFlowTests: XCTestCase {
   private func launch(_ more: String...) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-reset-defaults", "-fixed-handbook"] + more
-    app.launchForFlow(.old)
+    app.launchForFlow(.search)
     return app
   }
 

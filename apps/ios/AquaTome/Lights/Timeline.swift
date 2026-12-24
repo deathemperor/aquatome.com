@@ -110,7 +110,7 @@ private struct NowMark: View {
 
 /// A sideways drag on a handle; up or down, a drag that starts on one is the page's, and Đèn scrolls. As a SwiftUI drag,
 /// even beside the page's (`simultaneousGesture`), a handle held every swipe that began on it, so Đèn stopped part-way
-/// down once the Week Aqua row put the 12:00 handle where a swipe begins (14 Nov). From iOS 18 it is a UIKit gesture,
+/// down once the Week Aqua row put the 12:00 handle where a swipe begins (14 Nov). It is a UIKit gesture,
 /// which gives a drag up as soon as the finger goes more up or down than sideways. The page holds still while a handle moves
 /// (`LightsModel.draggingHandle`). `moved`: how far the finger has gone sideways since it touched down.
 private struct SideDrag: ViewModifier {
@@ -119,21 +119,16 @@ private struct SideDrag: ViewModifier {
   let ended: @MainActor () -> Void
 
   func body(content: Content) -> some View {
-    if #available(iOS 18.0, *) {
-      content.gesture(SidePan { dx in
-        if !lights.draggingHandle { lights.draggingHandle = true }
-        moved(dx)
-      } ended: {
-        lights.draggingHandle = false
-        ended()
-      })
-    } else {
-      content.gesture(DragGesture(minimumDistance: 4).onChanged { moved($0.translation.width) }.onEnded { _ in ended() })
-    }
+    content.gesture(SidePan { dx in
+      if !lights.draggingHandle { lights.draggingHandle = true }
+      moved(dx)
+    } ended: {
+      lights.draggingHandle = false
+      ended()
+    })
   }
 }
 
-@available(iOS 18.0, *)
 private struct SidePan: UIGestureRecognizerRepresentable {
   let moved: @MainActor (CGFloat) -> Void
   let ended: @MainActor () -> Void

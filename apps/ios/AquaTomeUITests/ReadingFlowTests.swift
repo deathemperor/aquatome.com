@@ -8,8 +8,8 @@ final class ReadingFlowTests: XCTestCase {
   func testSavesAGuideToReadLaterKeptAfterARelaunchAndTakesItOff() {
     var app = launch()
     openGuide(app)
-    app.buttons["save-for-later"].tap()
-    XCTAssertEqual(app.buttons["save-for-later"].label, "Bỏ lưu", "not saved")
+    app.moreSays("Lưu để đọc sau", tap: true)
+    app.moreSays("Bỏ lưu")
     back(app)
     XCTAssertTrue(savedRow(app).waitForExistence(timeout: 5), "not listed as saved")
 
@@ -37,9 +37,26 @@ final class ReadingFlowTests: XCTestCase {
     XCTAssertFalse(savedRow(app).exists, "still a row for saved pages")
   }
 
+  /// A guide with no photo at its head keeps its bookmark in the bar: tapped there, it says so, and the guide is listed.
+  func testSavesAGuideWithNoPhotoAtItsHeadFromItsBar() {
+    let app = launch()
+    search(app, "han che reu")
+    item(app, "Cách hạn chế rêu hại").tap()
+    XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 5), "the guide isn't drawn by the app")
+    let save = app.navigationBars.buttons["save-for-later"]
+    XCTAssertTrue(save.waitForExistence(timeout: 5), "no bookmark in the bar")
+    XCTAssertEqual(save.label, "Lưu để đọc sau")
+    save.tap()
+    XCTAssertEqual(save.label, "Bỏ lưu", "not saved")
+    back(app)
+    let saved = savedRow(app)
+    XCTAssertTrue(saved.waitForExistence(timeout: 5), "not listed as saved")
+    XCTAssertTrue(saved.label.hasPrefix("Đã lưu để đọc sau") && saved.label.contains("1"), saved.label)
+  }
+
   func testListsThePagesReadLastNewestFirst() {
     let app = launch()
-    XCTAssertTrue(app.handbookShown(), "no handbook")
+    XCTAssertTrue(app.handbookShown() && app.descendants(matching: .any).matching(identifier: "shelf").allElementsBoundByIndex.contains { $0.isHittable }, "no handbook on Tìm's home")
     XCTAssertFalse(app.staticTexts["Đọc tiếp"].exists, "something read already")
     openGuide(app)
     back(app)
@@ -62,7 +79,7 @@ final class ReadingFlowTests: XCTestCase {
     openGuide(app)
     app.terminate()
     app = launch()
-    XCTAssertTrue(app.handbookShown(), "no handbook")
+    XCTAssertTrue(app.handbookShown() && app.descendants(matching: .any).matching(identifier: "shelf").allElementsBoundByIndex.contains { $0.isHittable }, "no handbook on Tìm's home")
     XCTAssertFalse(app.staticTexts["Đọc tiếp"].exists, "a page read before the reset")
   }
 
@@ -71,15 +88,14 @@ final class ReadingFlowTests: XCTestCase {
   private func launch(reset: Bool = true) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook"] + (reset ? ["-reset-defaults"] : [])
-    app.launchForFlow(.old)
+    app.launchForFlow(.search)
     return app
   }
 
   private func openGuide(_ app: XCUIApplication) {
     search(app, "nuoi ca neon")
     item(app, "Nuôi cá neon").tap()
-    XCTAssertTrue(app.buttons["save-for-later"].waitForExistence(timeout: 5))
-    XCTAssertEqual(app.buttons["save-for-later"].label, "Lưu để đọc sau")
+    app.moreSays("Lưu để đọc sau")
   }
 
   /// Back to the Tìm tab, and out of the search, which stays after a page (the reading lists show before a search).

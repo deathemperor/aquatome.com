@@ -200,7 +200,7 @@ final class OwnerFlowTests: XCTestCase {
 
   /// v2, the app's look (the owner, 8 Nov): the dashboard opens from its profile button, as from v1's.
   func testTheDashboardOpensInV2() {
-    let app = launch("-v2", "YES")
+    let app = launch()
     signIn(app)
     open(app, "owner-dashboard")
     XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 10), "not the dashboard")
@@ -754,7 +754,7 @@ final class OwnerFlowTests: XCTestCase {
   /// the Tài khoản sheet.
   private func launch(owner: String = "ui-apple", overview: String? = nil, _ args: String...) -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-v2", "YES", "-fake-accounts", "on", "-reset-defaults",
+    app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fixed-handbook", "-fake-accounts", "on", "-reset-defaults",
                            "-reset-fake-server", "-fake-owner", owner] + args
     if let overview { app.launchEnvironment["AQ_OWNER_OVERVIEW"] = overview }
     app.launch()
@@ -785,7 +785,7 @@ final class OwnerFlowTests: XCTestCase {
   /// v2, the owner's default: the report names v2's tab, the page on it and its item, and its picture is what the screen
   /// shows. A page left for another tab is no longer named: a post, left by its own link (it has no tab bar).
   func testTheReportNamesV2sScreenAndThePageOnIt() {
-    let app = launch(owner: "ui-apple", "-v2", "YES", "-seed-tanks", "litres")
+    let app = launch(owner: "ui-apple", "-seed-tanks", "litres")
     signIn(app)
     app.closeAccount()
     XCTAssertTrue(app.tabBars.buttons["Hôm nay"].isSelected, "v2 didn't open on Hôm nay")
@@ -817,7 +817,7 @@ final class OwnerFlowTests: XCTestCase {
   /// The chat, pushed over a fish's page on Hôm nay: the report names the chat, which conversation and which answer was on
   /// the screen, and back on the fish's page names that again. Before, the chat was reported as the tab under it.
   func testTheReportNamesTheChatOverHomNayItsConversationAndItsAnswer() {
-    let app = launch(owner: "ui-apple", "-v2", "YES")
+    let app = launch(owner: "ui-apple")
     signIn(app)
     app.closeAccount()
     let any = app.descendants(matching: .any)
@@ -846,7 +846,7 @@ final class OwnerFlowTests: XCTestCase {
 
   /// A fish found on Tìm kiếm: the tab, the page and its slug, not Tìm kiếm alone.
   func testTheReportNamesAFishPageOverTimKiemWithItsSlug() {
-    let app = launch(owner: "ui-apple", "-v2", "YES")
+    let app = launch(owner: "ui-apple")
     signIn(app)
     app.closeAccount()
     let tabs = app.tabBars.buttons
@@ -866,7 +866,7 @@ final class OwnerFlowTests: XCTestCase {
 
   /// A screen opened inside a sheet: the owner's dashboard in the Tài khoản sheet was reported as the account.
   func testTheReportNamesTheDashboardInsideTheAccountSheet() {
-    let app = launch(owner: "ui-apple", "-v2", "YES")
+    let app = launch(owner: "ui-apple")
     signIn(app)
     XCTAssertTrue(report(app).hasPrefix("v2 today / account · "), "the account sheet itself")
     open(app, "owner-dashboard")

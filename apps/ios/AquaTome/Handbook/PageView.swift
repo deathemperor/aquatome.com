@@ -45,11 +45,8 @@ struct PageView: View {
   /// The heading it was opened at (a chat section's "Đọc tiếp").
   @State private var heading: String?
   /// The name under the page's photo on the screen: the bar's name hidden, not said twice. In view at first where the
-  /// page says when it scrolls away (iOS 18 on): a page opens on its name, and the bar shouldn't show it then fade.
-  @State private var nameInView: Bool = {
-    if #available(iOS 18, *) { return true }
-    return false
-  }()
+  /// page says when it scrolls away: a page opens on its name, and the bar shouldn't show it then fade.
+  @State private var nameInView = true
 
   var body: some View {
     // A taxon or origin page: the app's shelf of the fish it lists (HandbookShelves.page(at:)); the web page if the
@@ -192,10 +189,10 @@ struct PageView: View {
   }
 
   /// A guide's or a kind of kit's page the app draws in v2, with a photo at its head: a fish page's lighter top (the photo
-  /// under the bar and the status bar, iOS's back, one ⋯), and the owner's navigator on a long one. Every other page, and
-  /// the old look, keeps its top.
+  /// under the bar and the status bar, iOS's back, one ⋯), and the owner's navigator on a long one. Every other page keeps
+  /// its top.
   private var lighter: Bool {
-    guard #available(iOS 18, *), V2Switch.enabled, !webOnly else { return false }
+    guard !webOnly else { return false }
     guard item.kind == .guide || item.kind == .equipment, handbook.drawsItself(item), !onWeb else { return false }
     guard let first = pieces?.first else { return !tried && item.img != nil }
     if case .photo(_, _, _, _, _, _, _, true) = first { return true }
