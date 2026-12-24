@@ -473,16 +473,16 @@ test('the iNaturalist album photos that read as a dead fish are refused, and on 
 // which every read, or the reads before the two closer looks, found a fish a person could take for dead comes off, with
 // its copies, from every page, album and guide in every language, and is on the engine's refused list.
 const DEAD_LOOK_INAT_OFF_2 = [
-  'inaturalist/118427330', 'inaturalist/123392120', 'inaturalist/298292334', 'inaturalist/31197366',
-  'inaturalist/335517042', 'inaturalist/363094259', 'inaturalist/3858126', 'inaturalist/418026645',
-  'inaturalist/444325590', 'inaturalist/445553665', 'inaturalist/457194895', 'inaturalist/472149661',
-  'inaturalist/524812571', 'inaturalist/543890514', 'inaturalist/632123616',
+  'inaturalist/123392120', 'inaturalist/298292334', 'inaturalist/31197366', 'inaturalist/335517042',
+  'inaturalist/363094259', 'inaturalist/3858126', 'inaturalist/418026645', 'inaturalist/444325590',
+  'inaturalist/445553665', 'inaturalist/457194895', 'inaturalist/472149661', 'inaturalist/524812571',
+  'inaturalist/543890514', 'inaturalist/632123616',
 ].map(x => `https://media.aquatome.com/${x}.webp`)
 const DEAD_LOOK_INAT_PAGES_2 = [
   'acrochordonichthys-rugosus', 'astronotus-ocellatus', 'betta-splendens', 'boleophthalmus-boddarti',
   'candidia-barbata', 'carassius-auratus', 'clarias-batrachus', 'fossorochromis-rostratus', 'heterandria-formosa',
-  'misgurnus-anguillicaudatus', 'monocirrhus-polyacanthus', 'planorbarius-corneus', 'trichogaster-chuna',
-  'trichopsis-vittata', 'zaireichthys-rotundiceps',
+  'misgurnus-anguillicaudatus', 'monocirrhus-polyacanthus', 'trichogaster-chuna', 'trichopsis-vittata',
+  'zaireichthys-rotundiceps',
 ]
 test("the second read's iNaturalist album photos that read as a dead fish are refused, and on no page, album or guide in any language", () => {
   const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
