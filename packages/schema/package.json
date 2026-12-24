@@ -26,7 +26,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "node-html-parser": "^9.0.5",
+    "node-html-parser": "^9.0.22",
     "zod": "^4.6.7"
   },
   "devDependencies": {
