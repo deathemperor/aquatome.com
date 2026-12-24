@@ -469,6 +469,38 @@ test('the iNaturalist album photos that read as a dead fish are refused, and on 
   expect(DEAD_LOOK_INAT_PAGES.filter(id => here.has(id) && !shows.has(id) && !emptied[`species/${id}`])).toEqual([])
 }, slow(300_000))
 
+// The chief of staff, 24 Dec 2026: the iNaturalist album photos that had one read get a second, on the same rule. One in
+// which every read, or the reads before the two closer looks, found a fish a person could take for dead comes off, with
+// its copies, from every page, album and guide in every language, and is on the engine's refused list.
+const DEAD_LOOK_INAT_OFF_2 = [
+  'inaturalist/118427330', 'inaturalist/123392120', 'inaturalist/298292334', 'inaturalist/31197366',
+  'inaturalist/335517042', 'inaturalist/363094259', 'inaturalist/3858126', 'inaturalist/418026645',
+  'inaturalist/444325590', 'inaturalist/445553665', 'inaturalist/457194895', 'inaturalist/472149661',
+  'inaturalist/524812571', 'inaturalist/543890514', 'inaturalist/632123616',
+].map(x => `https://media.aquatome.com/${x}.webp`)
+const DEAD_LOOK_INAT_PAGES_2 = [
+  'acrochordonichthys-rugosus', 'astronotus-ocellatus', 'betta-splendens', 'boleophthalmus-boddarti',
+  'candidia-barbata', 'carassius-auratus', 'clarias-batrachus', 'fossorochromis-rostratus', 'heterandria-formosa',
+  'misgurnus-anguillicaudatus', 'monocirrhus-polyacanthus', 'planorbarius-corneus', 'trichogaster-chuna',
+  'trichopsis-vittata', 'zaireichthys-rotundiceps',
+]
+test("the second read's iNaturalist album photos that read as a dead fish are refused, and on no page, album or guide in any language", () => {
+  const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
+  expect(DEAD_LOOK_INAT_OFF_2.filter(u => !refused[u])).toEqual([])
+  for (const lang of LANGS) {
+    const c = all[lang]
+    const shown = [...c.species, ...c.plants, ...c.breeds].flatMap(x => [...x.photos, ...(c.galleries[x.id] ?? [])]).map(p => p.url)
+    expect(shown.filter(u => DEAD_LOOK_INAT_OFF_2.includes(u)), lang).toEqual([])
+    expect(c.guides.flatMap(g => guideImages(c, g)).map(p => p.url).filter(u => DEAD_LOOK_INAT_OFF_2.includes(u)), lang).toEqual([])
+  }
+  // Each page it came from still shows a photo, its own or its album's, or is on the list of pages first in line for one,
+  // or is no longer a page (listEmptied, emptied-pages.ts).
+  const emptied = JSON.parse(readFileSync(new URL('../../../engine-state/_priority-emptied.json', import.meta.url), 'utf8')) as Record<string, string>
+  const here = new Set(all.vi.species.map(s => s.id))
+  const shows = new Set(all.vi.species.filter(s => s.photos.length || (all.vi.galleries[s.id] ?? []).length).map(s => s.id))
+  expect(DEAD_LOOK_INAT_PAGES_2.filter(id => here.has(id) && !shows.has(id) && !emptied[`species/${id}`])).toEqual([])
+}, slow(300_000))
+
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has
 // none still shows one; none only where no part has a picture.
 test("a series' card is its first part that has a picture", () => {
