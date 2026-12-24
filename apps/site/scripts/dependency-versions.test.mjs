@@ -19,3 +19,13 @@ test('the workspace lockfile has no affected css-what versions', () => {
     .map(([, version]) => version))
   assert.deepEqual([...affected], [])
 })
+
+test('the workspace lockfile has no affected domutils versions', () => {
+  const lock = readFileSync(new URL('../../../pnpm-lock.yaml', import.meta.url), 'utf8')
+  const versions = [...lock.matchAll(/^ {2}domutils@((\d+)\.(\d+)\.\d+(?:-[^ :(]+)?)(?=[:(])/gm)]
+  // Dependabot alert 33 (GHSA-qx47-vpjg-465w) is fixed in domutils 4.1.0.
+  const affected = new Set(versions
+    .filter(([, , major, minor]) => Number(major) < 4 || (Number(major) === 4 && Number(minor) < 1))
+    .map(([, version]) => version))
+  assert.deepEqual([...affected], [])
+})
