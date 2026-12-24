@@ -22,6 +22,8 @@ test('the build writes dist/_ab/content.json; the fixture build has no engine st
   expect(built).toMatchObject({ v: 1, publicBuild: false, engine: null })
   const same = (s: ContentStats) => ({ inventory: s.inventory, built: s.built, pages: s.pages, sources: s.sources, photos: s.photos, totals: s.totals })
   expect(same(built)).toEqual(same(stats))
+  // Beside it, its totals alone, for the daily cron (worker/admin/content.ts recordSnapshot).
+  expect(JSON.parse(readFileSync(join(DIST, '_ab', 'totals.json'), 'utf8'))).toEqual({ v: 1, totals: built.totals })
 })
 
 test('inventory: items per kind in content/, and how many have an Indonesian, a Thai and a Malay page', () => {

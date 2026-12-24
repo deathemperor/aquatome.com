@@ -6,20 +6,23 @@ import { added, clicksByKind, joinReads, listSnapshots, loadContentStats, loadLo
 import { keepTotals, readKept } from '../admin/content-shape'
 import { testD1 } from './d1'
 
-// The fixture build's own content.json (pnpm test builds the site first): the loaders read what the script wrote.
+// The fixture build's own content.json and totals.json (pnpm test builds the site first): the loaders read what the script wrote.
 const BODY = readFileSync(fileURLToPath(new URL('../../dist/_ab/content.json', import.meta.url).href), 'utf8')
+const TOTALS = readFileSync(fileURLToPath(new URL('../../dist/_ab/totals.json', import.meta.url).href), 'utf8')
 const STATS = JSON.parse(BODY) as ContentStats
 const NOW = new Date('2026-11-02T10:00:00Z')
 
-/** ASSETS as the binding answers: the file, or the build's 404 page. */
-const assets = (body: string | null = BODY) => {
+/** ASSETS as the binding answers: each file, or the build's 404 page. */
+const assets = (body: string | null = BODY, totals: string | null = TOTALS) => {
   const seen: string[] = []
+  const files: Record<string, string | null> = { '/_ab/content.json': body, '/_ab/totals.json': totals }
   return {
     seen,
     fetch: async (r: Request) => {
       seen.push(r.url)
-      return body !== null && new URL(r.url).pathname === '/_ab/content.json'
-        ? new Response(body, { headers: { 'content-type': 'application/json' } })
+      const file = files[new URL(r.url).pathname]
+      return typeof file === 'string'
+        ? new Response(file, { headers: { 'content-type': 'application/json' } })
         : new Response('<!doctype html><h1>404</h1>', { status: 404, headers: { 'content-type': 'text/html' } })
     },
   } as unknown as Fetcher & { seen: string[] }
@@ -163,13 +166,18 @@ test('affiliate clicks per page kind; a video guide\'s gear list names the guide
 
 test('growth: the day\'s totals kept under stats:YYYY-MM-DD with them as metadata, and every day read back in order', async () => {
   const store = kv()
-  expect(await recordSnapshot(store, assets(), 'https://aquatome.com', NOW)).toEqual(STATS.totals)
+  // From the build's totals.json alone, a few KB, not content.json (1.2 MB on the live site): on Workers' free plan a cron
+  // run has 10 ms of CPU for all its jobs.
+  const files = assets()
+  expect(await recordSnapshot(store, files, 'https://aquatome.com', NOW)).toEqual(STATS.totals)
+  expect(files.seen).toEqual(['https://aquatome.com/_ab/totals.json'])
+  await expect(recordSnapshot(kv(), assets(BODY, JSON.stringify({ v: 2 })), 'https://x.test', NOW)).rejects.toThrow('totals.json v2')
   // Kept as rows in the language table's order, with the order beside them: by name, seven languages would pass KV's 1 KB.
   const today = keepTotals(STATS.totals)
   expect(today.kinds.fish).toEqual(LANGS.map(l => STATS.totals.kinds.fish[l]))
   expect(today.langs).toEqual(LANGS)
   expect(store.m.get('stats:2026-11-02')).toEqual({ value: JSON.stringify(today), metadata: today })
-  // Days loaded without metadata are read one by one; a build without content.json records nothing. Days kept before
+  // Days loaded without metadata are read one by one; a build without totals.json records nothing. Days kept before
   // 2026-11-06 hold each count as [vi, id, th]: they read back by language, whether from the metadata or the value.
   // Malay joined later: those days count none of it.
   const noMs = Object.fromEntries(Object.entries(STATS.totals.kinds).map(([k, n]) => [k, { ...n, ms: 0 }])) as Totals['kinds']
@@ -177,7 +185,7 @@ test('growth: the day\'s totals kept under stats:YYYY-MM-DD with them as metadat
   const kept = { ...older, kinds: Object.fromEntries(Object.entries(older.kinds).map(([k, n]) => [k, [n.vi, n.id, n.th]])), built: [7, 2, 1] }
   await store.put('stats:2026-10-30', JSON.stringify(kept))
   await store.put('stats:2026-10-31', JSON.stringify(kept), { metadata: kept })
-  expect(await recordSnapshot(store, assets(null), 'https://aquatome.com', new Date('2026-11-03T20:17:00Z'))).toBeUndefined()
+  expect(await recordSnapshot(store, assets(BODY, null), 'https://aquatome.com', new Date('2026-11-03T20:17:00Z'))).toBeUndefined()
   const days = await listSnapshots(store)
   expect(days.map(d => d.day)).toEqual(['2026-10-30', '2026-10-31', '2026-11-02'])
   expect(days[0]!.totals).toEqual(older)
@@ -193,8 +201,11 @@ test('growth: the day\'s totals kept under stats:YYYY-MM-DD with them as metadat
 test('the daily cron records the snapshot beside its other jobs; one failing doesn\'t stop the rest', async () => {
   const worker = (await import('../index')).default
   const store = kv()
-  await worker.scheduled({} as ScheduledController, { AB: store, ASSETS: assets(), CANONICAL_HOST: 'aquatome.com' } as never)
+  const files = assets()
+  await worker.scheduled({} as ScheduledController, { AB: store, ASSETS: files, CANONICAL_HOST: 'aquatome.com' } as never)
   expect([...store.m.keys()]).toEqual([`stats:${new Date().toISOString().slice(0, 10)}`])
+  // The run reads no file of the build but the totals: never the whole content.json.
+  expect(files.seen).toEqual(['https://aquatome.com/_ab/totals.json'])
   const err = vi.spyOn(console, 'error').mockImplementation(() => {})
   const broken = { fetch: async () => { throw new Error('assets down') } } as unknown as Fetcher
   await expect(worker.scheduled({} as ScheduledController, { AB: kv(), ASSETS: broken } as never)).resolves.toBeUndefined()

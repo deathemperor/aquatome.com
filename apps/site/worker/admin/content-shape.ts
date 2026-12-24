@@ -148,10 +148,15 @@ export type LowPage = { path: string; kind: PageKind; score: number; review?: La
 /**
  * The shape of dist/_ab/reviews.json, written by scripts/content-stats.ts beside content.json and read only by the Worker's
  * content page (admin/content.ts loadLowScores): every built page out of search for its score, lowest score first.
- * Its own file, as the notes can run to a few KB a page: content.json, which every dashboard page and the nightly totals
- * read, stays small.
+ * Its own file, as the notes can run to a few KB a page: content.json, which every dashboard page reads, stays small.
  */
 export type LowScores = { v: 1; /** The score a page needs (@aq/schema QUALITY_THRESHOLD). */ bar: number; pages: LowPage[] }
+
+/**
+ * The shape of dist/_ab/totals.json, written by scripts/content-stats.ts beside content.json: its totals alone, a few KB,
+ * for the daily cron's snapshot (admin/content.ts recordSnapshot), which then never parses the whole content.json.
+ */
+export type TotalsFile = { v: 1; totals: Totals }
 
 export type ContentStats = {
   v: 1
