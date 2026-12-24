@@ -1416,6 +1416,21 @@ test('the betta care guide\'s hand line before its 100% water changes names the 
   handFixesHold('hand-empty-h3-th-1223.json', '', 'th')
 })
 
+// Thu 24 Dec, the hand draft after H3: a planted-tank video guide's makers' table changes all the water the day after set
+// and again on a schedule (Dennerle's row), so the line before the tip that leads into it unplugs the filter, and the
+// skimmer where there is one, each time at that level (rule lines 77, 81, 97, 110; test/fixtures/hand-table-o5ku-vi-1224.json).
+test('the planted-tank tips guide\'s line before its makers\' table unplugs the filter at each full change', () => {
+  handFixesHold('hand-table-o5ku-vi-1224.json', '')
+})
+// The same day: the Indonesian, Malay and Thai summary items and answers that order a change of half the water or more
+// carry their body's heater line, as the Vietnamese ones do since 23 Dec (the English rule's lines 48, 66, 164 d;
+// test/fixtures/hand-water-h2b-{id,ms,th}-1224.json).
+test('the water lines hold in the marked Indonesian, Malay and Thai summaries and answers', () => {
+  handFixesHold('hand-water-h2b-id-1224.json', '', 'id')
+  handFixesHold('hand-water-h2b-ms-1224.json', '', 'ms')
+  handFixesHold('hand-water-h2b-th-1224.json', '', 'th')
+})
+
 // 20 Dec 2026 (the Photo Sourcing lead's reader): a video guide called its jewel cichlids "cá hồng két châu Phi", a parrot cichlid's
 // word that no page of ours gives a Hemichromis. They take the species page's own other name, "cá hồng ngọc châu Phi"
 // (hemichromis-bimaculatus), in the summary, the body and a question (test/fixtures/jewel-name-1220.json).
