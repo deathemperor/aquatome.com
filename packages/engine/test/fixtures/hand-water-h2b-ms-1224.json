@@ -10,12 +10,24 @@
     {
       "in": "faq",
       "now": "Cabut plag pemanas sebelum paras air turun sehingga mencapai pemanas, jangan biarkan pemanas terus hidup ketika ia tidak lagi terendam dalam air. Tukar sekurang-kurangnya 50 peratus air, dan hentikan atau kurangkan pemberian makanan."
+    },
+    {
+      "in": "summary",
+      "gone": "Jika ammonia tinggi, tukar sekurang-kurangnya 50 peratus air",
+      "now": "Jika ammonia tinggi, cabut plag pemanas sebelum paras air turun sehingga mencapai pemanas, jangan biarkan pemanas terus hidup ketika ia tidak lagi terendam dalam air. Apabila ammonia tinggi, tukar sekurang-kurangnya 50 peratus air"
     }
   ],
   "aquatome-ca-ngoi-len-mat-nuoc-tho-gap-nguyen-nhan-va-cach-xu-ly": [
     {
       "in": "faq",
       "now": "Cabut plag pemanas sebelum paras air turun sehingga mencapai pemanas, jangan biarkan pemanas terus hidup ketika ia tidak lagi terendam dalam air. Sebuah majalah akuarium mencadangkan tukar air kecemasan"
+    }
+  ],
+  "aquatome-ca-bo-an-khong-chiu-an-nguyen-nhan-va-cach-xu-ly": [
+    {
+      "in": "faq",
+      "gone": "Uji air dahulu. Satu sumber menyarankan",
+      "now": "Uji air dahulu. Cabut plag pemanas sebelum paras air turun sehingga mencapai pemanas, jangan biarkan pemanas terus hidup ketika ia tidak lagi terendam dalam air. Satu sumber menyarankan"
     }
   ]
 }
