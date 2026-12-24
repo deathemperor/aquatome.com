@@ -279,11 +279,9 @@ struct Lockup: View {
       link {
         layout {
           if icon {
-            // A fish's colour worked out here too, so its page opens in it, not in green first.
-            V2Photo(src: item.img, box: item.imgBox, colour: item.kind == .fish ? { _ in } : nil)
+            thumbnail
               .frame(width: wide, height: tall)
               .clipShape(.rect(cornerRadius: tall * 0.23, style: .continuous))
-              .overlay { if item.img == nil { Image(systemName: item.kind.symbol).font(.title3).foregroundStyle(.secondary).accessibilityHidden(true) } }
               .overlay { RoundedRectangle(cornerRadius: tall * 0.23, style: .continuous).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
           }
           VStack(alignment: .leading, spacing: 2) {
@@ -323,6 +321,18 @@ struct Lockup: View {
       button
     }
     .putOnTankSheet(item, isPresented: $putting)
+  }
+
+  @ViewBuilder private var thumbnail: some View {
+    if item.img == nil, let cloth = GuideCoverCloth(item) {
+      GuideCover(cloth: cloth)
+    } else {
+      // A fish's colour worked out here too, so its page opens in it, not in green first.
+      V2Photo(src: item.img, box: item.imgBox, colour: item.kind == .fish ? { _ in } : nil)
+        .overlay {
+          if item.img == nil { Image(systemName: item.kind.symbol).font(.title3).foregroundStyle(.secondary).accessibilityHidden(true) }
+        }
+    }
   }
 
   @ViewBuilder private var button: some View {

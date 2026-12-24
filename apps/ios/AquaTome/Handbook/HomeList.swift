@@ -200,7 +200,7 @@ private struct Picks<Pick: View>: View {
     ScrollView(.horizontal, showsIndicators: false) {
       HStack(alignment: .top, spacing: 12) {
         ForEach(items) { item in
-          NavigationLink(value: item) { pick(item).frame(width: width, alignment: .leading) }.buttonStyle(.plain)
+          NavigationLink(value: item) { pick(item).frame(width: width, alignment: .leading).contentShape(.rect) }.buttonStyle(.plain)
         }
       }
       .padding(.trailing, 16)
@@ -257,7 +257,7 @@ private struct RecentCard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Photo(item: item)
+      CoveredPhoto(item: item)
       Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(.primary).lineLimit(2, reservesSpace: true)
       Text(item.video != nil ? HandbookIndex.Kind.video.title : item.kindTitle).font(.caption).foregroundStyle(.secondary)
     }
@@ -272,7 +272,7 @@ private struct GuideCard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      Photo(item: item)
+      CoveredPhoto(item: item)
       Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(.primary).lineLimit(3)
     }
     .accessibilityElement(children: .combine)
@@ -312,6 +312,24 @@ private struct Photo: View {
       .aspectRatio(4 / 3, contentMode: .fit)
       .overlay { if item.img == nil { Image(systemName: item.kind.symbol).font(.title2).foregroundStyle(.secondary) } }
       .clipShape(RoundedRectangle(cornerRadius: 10))
+  }
+}
+
+/// A guide card's photo: its category's cover where the guide has none (`GuideCover`), else as any card's. Not in
+/// `Photo`, which a long list draws for each of its fish: there it cost the fling through 800 fish 1 to 2 MB
+/// (PerformanceTests, on one Mac, 18 Dec).
+private struct CoveredPhoto: View {
+  let item: HandbookIndex.Item
+
+  var body: some View {
+    if item.img == nil, let cloth = GuideCoverCloth(item) {
+      GuideCover(cloth: cloth)
+        .aspectRatio(4 / 3, contentMode: .fit)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .contentShape(.rect)
+    } else {
+      Photo(item: item)
+    }
   }
 }
 

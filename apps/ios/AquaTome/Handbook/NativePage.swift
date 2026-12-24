@@ -821,14 +821,19 @@ struct CardsPart: View {
   var credits = true
   /// v2's rows (docs/design/v2-fish-page.md): a small photo, none where a page has none, and plain titles.
   var v2 = false
+  @Environment(HandbookModel.self) private var handbook
   @Environment(\.dynamicTypeSize) private var size
   @ScaledMetric(relativeTo: .body) private var thumb: CGFloat = 56
   /// The width each of a credit's numbers takes: 44 points to tap, as the app's other small controls have.
   @ScaledMetric(relativeTo: .caption2) private var number: CGFloat = 44
   private typealias CreditRow = (line: AttributedString, who: String, licence: String, profile: String?, urls: [String?])
 
+  private func cover(_ c: NativePage.Card) -> GuideCoverCloth? {
+    handbook.item(at: c.path).flatMap(GuideCoverCloth.init)
+  }
+
   var body: some View {
-    let thumbs = cards.contains { $0.img != nil }
+    let thumbs = cards.contains { $0.img != nil || cover($0) != nil }
     let credits = creditRows
     VStack(alignment: .leading, spacing: 8) {
       if let title {
@@ -909,7 +914,13 @@ struct CardsPart: View {
           Text(c.name).font(.callout)
           if let sub = HandbookIndex.Item.line(under: c.name, c.sub) { Text(sub).font(.footnote).foregroundStyle(.secondary) }
         }
-        let photo = c.img.map { V2Photo(src: $0.thumb ?? $0.src, box: $0.box).frame(width: 44, height: 33).clipShape(.rect(cornerRadius: 5)) }
+        let photo: AnyView? = if let img = c.img {
+          AnyView(V2Photo(src: img.thumb ?? img.src, box: img.box).frame(width: 44, height: 33).clipShape(.rect(cornerRadius: 5)))
+        } else if let cloth = cover(c) {
+          AnyView(GuideCover(cloth: cloth).frame(width: 44, height: 33).clipShape(.rect(cornerRadius: 5)))
+        } else {
+          nil
+        }
         if size.isAccessibilitySize {
           VStack(alignment: .leading, spacing: 8) {
             photo
@@ -937,6 +948,8 @@ struct CardsPart: View {
         if thumbs {
           if let img = c.img {
             V2Photo(src: img.thumb ?? img.src, box: img.box).frame(width: thumb, height: thumb).clipShape(.rect(cornerRadius: 10))
+          } else if let cloth = cover(c) {
+            GuideCover(cloth: cloth).frame(width: thumb, height: thumb).clipShape(.rect(cornerRadius: 10))
           } else {
             RoundedRectangle(cornerRadius: 10).fill(.fill.tertiary).frame(width: thumb, height: thumb)
           }
