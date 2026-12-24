@@ -78,7 +78,8 @@ SHOTS = {
               'testTheTankRowsInTheDarkAtTheLargestText', 'testTheTankRowsSignedOut',
               'testTheTankRowsWithUnknownFishQuantities', 'testTheTankRowsWithUnknownFishQuantitiesAtAX5',
               'testTheTankRowsWithUnknownShrimpAndSnailQuantities', 'testTheTankRowsWithUnknownShrimpAndSnailQuantitiesAtAX5',
-              'testTheTankRowWithRepeatedPlantNames', 'testTheTankRowWithAnUncountedSeaSlug', 'testTheTankRowWithSandAndNoDimensions'],
+              'testTheTankRowWithRepeatedPlantNames', 'testTheTankRowWithAnUncountedSeaSlug', 'testTheTankRowWithSandAndNoDimensions',
+              'testTheTankRowShowsAnUnknownSubstrateInItsFacts'],
     # The Tài khoản sheet signed out and signed in as the owner (whose row is on it).
     'account': ['testSigningIn', 'testSigningInInTheDark', 'testSigningInInTheLargestText', 'testTheAccountSignedIn',
                 'testTheAccountSignedInInTheDark', 'testTheAccountSignedInInTheLargestText'],
@@ -100,6 +101,8 @@ SHOTS = {
     # The chat screen: an answer with its cards, from the stand-in's recordings.
     'chat': ['testTheChat', 'testTheChatInTheDark', 'testTheChatInTheLargestText', 'testTheChatsOpenSectionAndBackFromACardsPage',
              'testTheReport', 'testTheReportInTheDark', 'testTheReportInTheLargestText'],
+    'tank-reminders': ['testTheTankStoreCannotBeOpened', 'testTheTankReminderEditor', 'testTheTankReminderEditorInTheDark',
+                       'testTheTankReminderEditorInTheLargestText', 'testTheTankReminderEditorInTheDarkAtTheLargestText'],
 }
 
 
@@ -112,7 +115,8 @@ HANDBOOK_SHOTS = shots('pages', 'video', 'viewer', 'search', 'tools', 'home', 't
 # Every screen of the handbook: its flows, and those that start from a page (a comment posted, a fish put on a tank).
 HANDBOOK_FLOWS = ['HandbookFlowTests', 'FactsCardFlowTests', 'GlossaryFlowTests', 'TodayCardsFlowTests', 'NativePageFlowTests',
                   'OfflineFlowTests', 'ReadingFlowTests', 'ReaderPostFlowTests', 'TankLifeFlowTests', 'FishIdFlowTests',
-                  'VideoFlowTests', 'ChatFlowTests', 'OnePageFlowTests', 'GlossaryTermTopFlowTests']
+                  'VideoFlowTests', 'ChatFlowTests', 'OnePageFlowTests', 'GlossaryTermTopFlowTests', 'GlossaryKindsFlowTests',
+                  'GlossaryLowerFlowTests']
 HANDBOOK_SCREENS = HANDBOOK_FLOWS + HANDBOOK_SHOTS
 # The handbook's model and the kit's Handbook: its screens, the tanks tab's parts that read it (the tank-mates check,
 # a tank's fish and plants, its guides), and the tank volume and tank-mates tools, which search and a page's links open
@@ -128,8 +132,8 @@ HANDBOOK_MODEL = HANDBOOK_SCREENS + ['TankCheckFlowTests', 'TanksFlowTests/testL
 PAGES = ['NativePageFlowTests', 'FactsCardFlowTests', 'GlossaryFlowTests', 'ReaderPostFlowTests', 'ReadingFlowTests',
          'PhotoGridFlowTests', 'TankLifeFlowTests', 'HandbookFlowTests/testAPageOpensInTheApp',
          'TanksFlowTests/testListsATanksFishAndPlantsAndOpensTheirPages', 'VideoFlowTests',
-         'TelemetryFlowTests', 'ChatFlowTests', 'GuideTopFlowTests', 'GlossaryTermTopFlowTests',
-         'V2FlowTests/testAGuideOpensOnItsPhotoAndNameWhileItsPageIsRead', 'GuideEdgeSwipeFlowTests',
+         'TelemetryFlowTests', 'ChatFlowTests', 'GuideTopFlowTests', 'GlossaryTermTopFlowTests', 'GlossaryKindsFlowTests',
+         'GlossaryLowerFlowTests', 'V2FlowTests/testAGuideOpensOnItsPhotoAndNameWhileItsPageIsRead', 'GuideEdgeSwipeFlowTests',
          'V2FlowTests/testNoPageOffersTheWholePageWhereverItsOpenedFrom'] + shots('pages', 'video', 'viewer', 'home', 'tab-bar')
 # The app's icon picker: its flows, and its shots.
 ICONS = ['AppIconFlowTests'] + shots('icons')
@@ -222,6 +226,8 @@ REACH = {
     # Its pictures are kept for offline too (PageImages).
     APP + 'Handbook/NativePage.swift': PAGES + ['OfflineFlowTests'],
     APP + 'Handbook/FactsCard.swift': ['FactsCardFlowTests', 'NativePageFlowTests'] + shots('pages'),
+    # Category covers for guides without photos: shown on Hôm nay, Khám phá, lists, and read-next/series cards.
+    APP + 'Handbook/GuideCover.swift': HANDBOOK_SCREENS + ['GuideTopFlowTests', 'V2FlowTests', 'BrowseShelvesFlowTests'] + shots('v2'),
     APP + 'Handbook/KeepOffline.swift': ['OfflineFlowTests'],
     # The photo grid: its flows, and its shots (with the viewer's, which it opens).
     APP + 'Handbook/PhotoGrid.swift': ['PhotoGridFlowTests'] + shots('viewer'),
@@ -251,6 +257,7 @@ REACH = {
                                    'V2FlowTests/testAFishPutOnATankFromItsPageOpensTheTank'],
     APP + 'Tanks/TankForm.swift': ['TanksFlowTests', 'TankLifeFlowTests', 'PlugFlowTests', 'AccountFlowTests'],
     # Its hint, set again on each update: the language flow that reads it after a switch too.
+    APP + 'Tanks/TankCare.swift': ['TanksFlowTests'] + shots('tank-reminders'),
     APP + 'Tanks/CappedField.swift': ['TanksFlowTests', 'TankLifeFlowTests', 'PlugFlowTests', 'AccountFlowTests',
                                       'LanguageFlowTests/testBackToVietnameseFromThaiReachesThePresetsAndAFieldsHint'],
     # The anonymous statistics: their own flows; and a light connected is one of the events sent.
@@ -303,6 +310,7 @@ REACH = {
     APP + 'Owner/OwnerEntry.swift': ['OwnerFlowTests', 'AccountFlowTests/testTheAccountIsInTheProfileSheetFromEveryTab']
                                     + shots('owner', 'account'),
     KIT + 'Sources/Handbook/': HANDBOOK_MODEL,
+    KIT + 'Sources/Handbook/GuideCoverCloth.swift': HANDBOOK_MODEL + ['V2FlowTests', 'BrowseShelvesFlowTests'] + shots('v2'),
     # The chat's contract, the event stream it's read from and the answer as the screen draws it: the chat's flows
     # (job `kit` tests them too).
     KIT + 'Sources/Handbook/Chat.swift': ['ChatFlowTests'] + shots('chat'),

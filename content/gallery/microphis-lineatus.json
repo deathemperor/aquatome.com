@@ -2,18 +2,6 @@
   "id": "microphis-lineatus",
   "photos": [
     {
-      "url": "https://media.aquatome.com/inaturalist/400922546.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/400922546-480.webp",
-      "width": 1024,
-      "height": 768,
-      "licence": "CC BY",
-      "author": "Nick Tobler (Cowturtle)",
-      "sourceUrl": "https://www.inaturalist.org/photos/400922546",
-      "caption": "Cá chìa vôi sông đuôi ngắn bơi trong bể kính",
-      "best": true,
-      "kind": "other"
-    },
-    {
       "url": "https://media.aquatome.com/inaturalist/708404908.webp",
       "thumb": "https://media.aquatome.com/inaturalist/708404908-480.webp",
       "width": 1024,
@@ -37,45 +25,6 @@
       "caption": "Cá chìa vôi sông bơi trên nền cát sỏi trong bể",
       "best": true,
       "kind": "other",
-      "setup": false
-    },
-    {
-      "url": "https://media.aquatome.com/inaturalist/304558652.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/304558652-480.webp",
-      "width": 1024,
-      "height": 695,
-      "licence": "CC BY-NC",
-      "author": "larvalfishguy",
-      "sourceUrl": "https://www.inaturalist.org/photos/304558652",
-      "caption": "Hai cá chìa vôi con trong khay chụp ảnh",
-      "best": true,
-      "kind": "juvenile",
-      "setup": true
-    },
-    {
-      "url": "https://media.aquatome.com/inaturalist/331945679.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/331945679-480.webp",
-      "width": 1024,
-      "height": 776,
-      "licence": "CC BY-NC",
-      "author": "larvalfishguy",
-      "sourceUrl": "https://www.inaturalist.org/photos/331945679",
-      "caption": "Nhóm cá chìa vôi con trong khay nước nhỏ",
-      "best": true,
-      "kind": "group",
-      "setup": true
-    },
-    {
-      "url": "https://media.aquatome.com/inaturalist/497707504.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/497707504-480.webp",
-      "width": 1024,
-      "height": 768,
-      "licence": "CC BY-NC",
-      "author": "larvalfishguy",
-      "sourceUrl": "https://www.inaturalist.org/photos/497707504",
-      "caption": "Cá chìa vôi sông bơi trong nước đục ở môi trường tự nhiên",
-      "best": true,
-      "kind": "habitat",
       "setup": false
     },
     {
@@ -105,19 +54,6 @@
       "setup": true
     },
     {
-      "url": "https://media.aquatome.com/inaturalist/626562962.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/626562962-480.webp",
-      "width": 1024,
-      "height": 768,
-      "licence": "CC BY-NC",
-      "author": "Rens de Graaf",
-      "sourceUrl": "https://www.inaturalist.org/photos/626562962",
-      "caption": "Cá chìa vôi sống bơi trong nước đục ngoài tự nhiên",
-      "best": true,
-      "kind": "habitat",
-      "setup": false
-    },
-    {
       "url": "https://media.aquatome.com/inaturalist/529777346.webp",
       "thumb": "https://media.aquatome.com/inaturalist/529777346-480.webp",
       "width": 1024,
@@ -142,19 +78,6 @@
       "best": true,
       "kind": "habitat",
       "setup": false
-    },
-    {
-      "url": "https://media.aquatome.com/inaturalist/613478044.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/613478044-480.webp",
-      "width": 1024,
-      "height": 768,
-      "licence": "CC BY-NC",
-      "author": "larvalfishguy",
-      "sourceUrl": "https://www.inaturalist.org/photos/613478044",
-      "caption": "Cá chìa vôi con mới nở nhìn nghiêng dưới kính hiển vi",
-      "best": true,
-      "kind": "juvenile",
-      "setup": true
     }
   ],
   "seen": 110,

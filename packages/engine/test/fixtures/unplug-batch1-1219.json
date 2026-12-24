@@ -113,8 +113,8 @@
     },
     {
       "in": "body",
-      "gone": "để rửa vật liệu lọc rồi mới lắp lại vào lọc.</p>",
-      "now": "để rửa vật liệu lọc rồi mới lắp lại vào lọc. Rút phích lọc loại chạy điện trước khi mở ra.</p>"
+      "gone": "Rửa vật liệu lọc bằng nước máy khá rủi ro nếu không biết cách làm.</p>",
+      "now": "Rửa vật liệu lọc bằng nước máy khá rủi ro nếu không biết cách làm. Rút phích lọc loại chạy điện trước khi rửa vật liệu lọc và trước khi lắp lại vào lọc.</p>"
     },
     {
       "in": "body",
@@ -149,15 +149,15 @@
   "aquatome-nuoi-ca-rong-arowana-trong-be-kich-thuoc-be-nuoc-thuc-an-va-benh-thuong-gap": [
     {
       "in": "body",
-      "gone": "<li>Thay nước và hút đáy đều đặn, vì cá rồng thải rất nhiều.",
-      "now": "<li>Rút phích cây sưởi trước khi mực nước hạ xuống tới nó, đừng để sưởi chạy khi không còn ngập nước. Thay nước và hút đáy đều đặn, vì cá rồng thải rất nhiều."
+      "gone": "<li>Thay nước và hút đáy đều đặn, vì cá rồng thải rất nhiều. Mức thay",
+      "now": "<li>Thay nước và hút đáy đều đặn, vì cá rồng thải rất nhiều. Ở bước thay 30–50% nước dưới đây, bể có cắm sưởi thì rút phích cây sưởi trước khi mực nước hạ xuống tới nó, đừng để sưởi chạy khi không còn ngập nước. Mức thay"
     }
   ],
   "youtube-d1IqnjVMBnI": [
     {
       "in": "body",
       "gone": "<li>Thay khoảng 50% nước, hai tuần một lần.</li><li>Thay bông lọc (cartridge) mỗi tháng một lần.</li>",
-      "now": "<li>Rút phích cây sưởi trước khi mực nước hạ xuống tới nó, đừng để sưởi chạy khi không còn ngập nước. Thay khoảng 50% nước, hai tuần một lần.</li><li>Rút phích lọc có động cơ trước khi thay bông lọc (cartridge) mỗi tháng một lần.</li>"
+      "now": "<li>Bể có cắm sưởi thì rút phích cây sưởi trước khi mực nước hạ xuống tới nó, đừng để sưởi chạy khi không còn ngập nước. Thay khoảng 50% nước, hai tuần một lần.</li><li>Rút phích lọc có động cơ trước khi thay bông lọc (cartridge) mỗi tháng một lần.</li>"
     },
     {
       "in": "summary",

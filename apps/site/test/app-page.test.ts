@@ -152,13 +152,15 @@ test('a term\'s copy holds its page in parts, the picture before the meaning', a
   expect(term.kinds!.items[0]!.photo!.caption).toBe('Sọc xanh ánh kim chạy dọc thân, nửa sau thân đỏ.')
   expect(term.body.filter(b => b.t === 'h')).toEqual([{ t: 'h', text: 'Trong bể của bạn', id: 'trong-be-cua-ban' }])
   expect(term.jumps.slice(0, 2)).toEqual([{ href: '#cac-loai', text: 'Các loại' }, { href: '#trong-be-cua-ban', text: 'Trong bể của bạn' }])
-  if (term.used) expect(term.jumps.at(-1)).toEqual({ href: '#dung-trong', text: `Dùng trong ${term.used.title.match(/\d+/)![0]}` })
+  if (term.used) expect(term.jumps.at(-1)).toEqual({ href: '#dung-trong', text: term.used.title })
   expect(term.refs).toMatchObject({ id: 'nguon', shown: 5, items: [{ title: 'Shoal' }, { title: 'Cá bầy đàn: nuôi bao nhiêu con là đủ' }] })
   expect(term.refs!.more).toBeUndefined()
   // The installed apps' blocks, which the chat reads too: the meaning before the picture, as before `term`, so a page's
   // first words still say what the term means; and only the one photo they have drawn.
   const ts = shoal.blocks.map(b => b.t)
-  expect(ts.indexOf('figure')).toBeGreaterThan(shoal.blocks.findIndex(b => b.t === 'p' && textOf(b.c) === textOf(term.definition)))
+  const meaning = shoal.blocks.findIndex(b => b.t === 'p' && textOf(b.c) === textOf(term.definition))
+  expect(meaning).toBeGreaterThan(-1)
+  expect(ts.indexOf('figure')).toBeGreaterThan(meaning)
   expect(ts.filter(t => t === 'figure')).toHaveLength(1)
   // A term of a meaning alone: no photo, no parts to jump to; its material's page a row of its own; its sources folded
   // past five.

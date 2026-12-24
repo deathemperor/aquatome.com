@@ -12,6 +12,12 @@ struct OwnerChart: View {
   /// A detail page can put the selected day's figures above the plot and label the card itself.
   var sectionTitle: String?
   var usesReadersBacking = false
+  /// Keep the scrubbable plot visible when every recorded day is 0 (e.g. a quiet week on Fish ID or Scoreboard).
+  var allowEmptyPlot = false
+  /// Optional inline note shown under an empty-but-interactive detail chart.
+  var emptyNote: String? = nil
+  /// Optional compact period-totals line shown above the selected-day readout (Growth multi-series charts).
+  var periodSummary: String? = nil
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.dynamicTypeSize) private var textSize
   /// The day picked: nil, today (or the last day).
@@ -23,24 +29,35 @@ struct OwnerChart: View {
   private static let columns: CGFloat = 130, room: CGFloat = 50
 
   private var onDetailPage: Bool { sectionTitle != nil }
-  private var darkReadersBacking: Bool { usesReadersBacking && colorScheme == .dark }
+  private var darkBacking: Bool { (usesReadersBacking || (onDetailPage && chart.whole != nil)) && colorScheme == .dark }
   private var plotHeight: CGFloat { onDetailPage ? (textSize.isAccessibilitySize ? 80 : 64) : Self.columns }
   private var roomAbovePlot: CGFloat { onDetailPage ? 0 : Self.room }
 
   var body: some View {
+    let drawPlot = !chart.isEmpty || (allowEmptyPlot && chart.hasMeasuredValues && !chart.labels.isEmpty)
     VStack(alignment: .leading, spacing: 6) {
       if titled {
         Text(verbatim: sectionTitle ?? (chart.unit == "usd" ? chart.title + " ($)" : chart.title))
           .font(.subheadline.weight(.semibold))
+          .foregroundStyle(onDetailPage && !usesReadersBacking ? Color.secondary : Color.primary)
       }
-      if chart.isEmpty {
+      if !drawPlot {
         Text(verbatim: chart.empty ?? "").foregroundStyle(.secondary)
       } else {
+        if onDetailPage, let periodSummary {
+          Text(verbatim: periodSummary)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .monospacedDigit()
+            .fixedSize(horizontal: false, vertical: true)
+        }
         if onDetailPage, let selected = chart.readouts[safe: shown] {
           sectionReadout(selected)
-            .padding(.top, 6)
+            .padding(.top, periodSummary == nil ? 4 : 2)
             .padding(.bottom, 4)
-            .accessibilityHidden(true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: [selected.title, selected.detail].filter { !$0.isEmpty }.joined(separator: "\n")))
+            .accessibilityIdentifier("owner-chart-day")
         }
         let (low, high) = range
         Canvas { ctx, size in draw(ctx, size, low, high) }
@@ -65,8 +82,15 @@ struct OwnerChart: View {
           // The colours' squares aren't words: VoiceOver gets the names.
           key.font(.caption).accessibilityLabel(Text(verbatim: (chart.series + [chart.whole].compactMap { $0 }).map(\.label).joined(separator: ", ")))
         }
-        if let m = chart.missing, chart.series.contains(where: { $0.values.contains(nil) }) {
+        if let m = chart.missing, chart.hasMissingValues {
           Text(verbatim: (onDetailPage ? "····· " : "— ") + m).font(.caption).foregroundStyle(.secondary)
+        }
+        if chart.isEmpty, let emptyNote {
+          Text(verbatim: emptyNote)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 2)
         }
       }
     }
@@ -110,14 +134,23 @@ struct OwnerChart: View {
     let when = details.first ?? ""
     let perDay = chart.labels[safe: shown] == "Today" && when.hasSuffix(", so far")
     let date = perDay ? String(when.dropLast(", so far".count)) : when
-    let words = value.title.split(separator: " ", maxSplits: 1)
-    let startsWithFigure = words.first?.first?.isNumber == true
-    let figure = startsWithFigure ? String(words[0]) : value.title
-    let unit = startsWithFigure && words.count == 2 ? String(words[1]) : ""
-    let summary = [unit + (perDay ? " today so far" : ""), details.dropFirst().joined(separator: " · ")]
-      .filter { !$0.isEmpty }.joined(separator: " · ")
-    let readout = Text(verbatim: figure).font(.subheadline.weight(.semibold)).monospacedDigit()
-      + Text(verbatim: summary.isEmpty ? "" : " " + summary).font(.footnote).foregroundStyle(.secondary)
+    let notCounted = value.title.hasSuffix(": not counted")
+    let notSaved = value.title.hasSuffix(": not saved that day") || value.title.hasSuffix(": not saved")
+    let readout: Text = {
+      if notCounted || notSaved {
+        return Text(verbatim: notCounted ? "Not counted" : "Not saved")
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(.secondary)
+      }
+      let words = value.title.split(separator: " ", maxSplits: 1)
+      let startsWithFigure = words.first?.first?.isNumber == true
+      let figure = startsWithFigure ? String(words[0]) : value.title
+      let unit = startsWithFigure && words.count == 2 ? String(words[1]) : ""
+      let summary = [unit + (perDay ? " today so far" : ""), details.dropFirst().joined(separator: " · ")]
+        .filter { !$0.isEmpty }.joined(separator: " · ")
+      return Text(verbatim: figure).font(.subheadline.weight(.semibold)).monospacedDigit()
+        + Text(verbatim: summary.isEmpty ? "" : " " + summary).font(.footnote).foregroundStyle(.secondary)
+    }()
     let day = Text(verbatim: date).font(.footnote).foregroundStyle(.secondary)
     let stacked = VStack(alignment: .leading, spacing: 2) { readout; day }
       .fixedSize(horizontal: false, vertical: true)
@@ -135,9 +168,10 @@ struct OwnerChart: View {
     }
   }
 
-  /// Each day's label under its column; past eight, the first and the last.
+  /// Each day's label under its column; past eight (five at AX sizes on detail pages), the first and the last.
   @ViewBuilder private var axis: some View {
-    if chart.count <= 8 {
+    let limit = onDetailPage && textSize.isAccessibilitySize ? 5 : 8
+    if chart.count <= limit {
       HStack(spacing: 0) {
         ForEach(chart.labels.indices, id: \.self) { i in
           Text(verbatim: chart.labels[i]).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
@@ -174,7 +208,11 @@ struct OwnerChart: View {
     let y = { (v: Double) in top + height * CGFloat((high - v) / (high - low)) }
     let one = chart.series.count == 1
     func shade(_ i: Int) -> Double {
-      if onDetailPage { return one && i != shown ? 0.55 : 1 }
+      if onDetailPage {
+        if usesReadersBacking { return one && i != shown ? 0.55 : 1 }
+        if i == chart.today { return i == shown ? 0.72 : 0.25 }
+        return one && i != shown ? 0.55 : 1
+      }
       let today = i == chart.today
       return one ? (i == shown ? (today ? 0.7 : 1) : today ? 0.25 : 0.4) : today ? 0.5 : 1
     }
@@ -184,11 +222,11 @@ struct OwnerChart: View {
       return CGRect(x: CGFloat(i) * step + gap / 2, y: t, width: step - gap, height: max(1, y(min(from, to)) - t))
     }
     for i in 0..<n {
-      if onDetailPage, let today = chart.today, i > today { continue }
+      if usesReadersBacking, let today = chart.today, i > today { continue }
       let whole = chart.whole?.values[safe: i] ?? nil
       if let whole, !onDetailPage || whole != 0 {
         let r = rect(i, 0, whole)
-        let backing = if darkReadersBacking {
+        let backing = if darkBacking {
           i == shown ? Self.darkPickedTabs : Self.darkTabs
         } else {
           onDetailPage ? Self.whole.opacity(i == shown ? 1 : 0.55) : Self.whole
@@ -199,15 +237,26 @@ struct OwnerChart: View {
         let values = chart.series.compactMap { $0.values[safe: i] ?? nil }
         if values.allSatisfy({ $0 == 0 }) {
           let r = rect(i, 0, 0)
-          let baseline = min(r.minY - 1, size.height - 1)
+          let baseline = min(max(r.minY - 1.5, top + 1.5), size.height - 1.5)
+          let pickedEmpty = !usesReadersBacking && i == shown
+          if pickedEmpty {
+            let guide = Path { p in
+              p.move(to: CGPoint(x: r.midX, y: top))
+              p.addLine(to: CGPoint(x: r.midX, y: baseline - 2))
+            }
+            ctx.stroke(guide, with: .color(.primary.opacity(0.22)), style: StrokeStyle(lineWidth: 1.5, dash: [2, 2]))
+          }
           if values.isEmpty && whole == nil {
             let tick = Path { p in
               p.move(to: CGPoint(x: r.minX, y: baseline))
               p.addLine(to: CGPoint(x: r.maxX, y: baseline))
             }
-            ctx.stroke(tick, with: .color(Self.mute), style: StrokeStyle(lineWidth: 2, dash: [2, 2]))
+            ctx.stroke(tick, with: .color(pickedEmpty ? Color.primary.opacity(0.65) : Self.mute), style: StrokeStyle(lineWidth: 2, dash: [2, 2]))
           } else {
-            ctx.fill(Path(CGRect(x: r.minX, y: baseline - 1, width: r.width, height: 2)), with: .color(Self.mute))
+            ctx.fill(
+              Path(roundedRect: CGRect(x: r.minX, y: baseline - 1.5, width: r.width, height: 3), cornerRadius: 1.5),
+              with: .color(pickedEmpty ? Color.primary.opacity(0.75) : Self.mute)
+            )
           }
         }
       }
@@ -233,7 +282,7 @@ struct OwnerChart: View {
     var t = Text(verbatim: "")
     for s in chart.series.indices { t = t + Text(verbatim: "● ").foregroundStyle(color(s)) + Text(verbatim: chart.series[s].label + "   ") }
     if let w = chart.whole {
-      t = t + Text(verbatim: "● ").foregroundStyle(darkReadersBacking ? Self.darkTabs : Self.whole) + Text(verbatim: w.label)
+      t = t + Text(verbatim: "● ").foregroundStyle(darkBacking ? Self.darkTabs : Self.whole) + Text(verbatim: w.label)
     }
     return t.foregroundStyle(.secondary)
   }
@@ -332,7 +381,7 @@ private struct ChartTouch: UIViewRepresentable {
   }
 }
 
-private extension Color {
+extension Color {
   init(light: UInt32, dark: UInt32) {
     func rgb(_ c: UInt32) -> UIColor { UIColor(red: CGFloat(c >> 16 & 0xff) / 255, green: CGFloat(c >> 8 & 0xff) / 255, blue: CGFloat(c & 0xff) / 255, alpha: 1) }
     self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? rgb(dark) : rgb(light) })

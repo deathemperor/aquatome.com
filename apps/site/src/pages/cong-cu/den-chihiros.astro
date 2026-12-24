@@ -120,14 +120,18 @@ const HOURS = [0, 3, 6, 9, 12, 15, 18, 21, 24]
               {HOURS.slice(1, -1).map(h => <line x1={h * 60} x2={h * 60} y1="0" y2="100" class="grid" />)}
               <path id="tl-curve" fill="url(#tl-fill)" d="" />
             </svg>
-            <div class="mark now" id="tl-now"><span>{t('Bây giờ')}</span></div>
+            {/* Hidden until the page's script places them, so they appear there instead of sliding across from the edge:
+                a jump that long made any other move in the same frame count several times over (0.128 on a desktop). */}
+            <div class="mark now" id="tl-now" hidden><span>{t('Bây giờ')}</span></div>
             <div class="mark play" id="tl-play" hidden></div>
-            <button type="button" class="handle" id="tl-on" role="slider" aria-valuemin="0" aria-valuemax="1440" aria-label={t('Giờ bật')}><span class="tip num"></span></button>
-            <button type="button" class="handle" id="tl-off" role="slider" aria-valuemin="0" aria-valuemax="1440" aria-label={t('Giờ tắt')}><span class="tip num"></span></button>
+            <button type="button" class="handle" id="tl-on" role="slider" aria-valuemin="0" aria-valuemax="1440" aria-label={t('Giờ bật')} hidden><span class="tip num"></span></button>
+            <button type="button" class="handle" id="tl-off" role="slider" aria-valuemin="0" aria-valuemax="1440" aria-label={t('Giờ tắt')} hidden><span class="tip num"></span></button>
           </div>
           <div class="hours num" aria-hidden="true">{HOURS.map(h => <span style={`left:${(h / 24) * 100}%`}>{h}h</span>)}</div>
 
-          <p id="ch-hours" class="out" aria-live="polite"></p>
+          {/* The line for the plan the page opens with (light-page.ts: 12:00 to 20:00, 30 minutes each way), so its script
+              writes the same words over it and pushes nothing down. */}
+          <p id="ch-hours" class="out" aria-live="polite">{t('Đèn sáng {h} tiếng mỗi ngày', { h: 8 })}{t(', sáng hẳn {h} tiếng', { h: 7 })}. {t('6–8 tiếng là vừa cho bể thủy sinh.')}</p>
 
           <div class="fields">
             <label>{t('Bật lúc')} <input name="on" type="time" value="12:00" step="300" required /></label>

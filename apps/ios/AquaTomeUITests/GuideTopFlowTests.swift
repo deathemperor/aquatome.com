@@ -160,12 +160,71 @@ final class GuideTopFlowTests: XCTestCase {
     XCTAssertTrue(app.navigationBars.staticTexts["Nuôi cá neon trong bể nhỏ"].exists, "no name in the bar once scrolled")
   }
 
+  /// A guide with no head photo (86 of 1,157 on 14 Nov), the owner on a long one: the same bar under iOS's own, back, Mục
+  /// lục beside it, one ⋯ holding save, share and the browser, and no bookmark; the page starts at its title under the bar.
+  /// Before: the old bar, the bookmark beside a ⋯ "Khác", and no Mục lục.
+  func testAGuideWithNoHeadPhotoHasTheSameBar() {
+    let app = owner("-long-guide", "-no-lead")
+    openGuide(app, checkCover: true)
+    let bar = app.navigationBars.firstMatch
+    XCTAssertFalse(bar.buttons["save-for-later"].exists, "a bookmark in the bar")
+    XCTAssertFalse(bar.buttons["Khác"].exists, "the old ⋯ in the bar")
+    let title = app.descendants(matching: .any)["page-navigator-title"].firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 5), "no Mục lục on a long guide with no head photo")
+    XCTAssertLessThan(title.frame.minX - bar.buttons.element(boundBy: 0).frame.maxX, 24, "Mục lục isn't beside the back button")
+    let page = app.descendants(matching: .any)["native-page"].firstMatch
+    let heading = page.staticTexts["Nuôi cá neon trong bể nhỏ"].firstMatch
+    XCTAssertTrue(heading.isHittable, "the guide's heading is out of view")
+    XCTAssertGreaterThanOrEqual(heading.frame.minY, bar.frame.maxY - 1, "the guide's heading starts under the bar")
+    capture(app, "guide-without-lead")
+    let more = bar.buttons["page-more"]
+    XCTAssertEqual(more.label, "Thêm")
+    more.tap()
+    let save = app.buttons["Lưu để đọc sau"], share = app.buttons["Chia sẻ"], web = app.buttons["Mở trong trình duyệt"]
+    XCTAssertTrue(save.waitForExistence(timeout: 3), "no save in the ⋯")
+    XCTAssertTrue(share.exists && web.exists, "not share and the browser in the ⋯")
+    capture(app, "guide-without-lead-menu")
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.58)).tap()
+    XCTAssertTrue(save.waitForNonExistence(timeout: 3), "the ⋯ menu didn't close")
+    app.pageBack.tap()
+    let returned = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
+    XCTAssertTrue(returned.waitForExistence(timeout: 5) && returned.isHittable, "Back didn't return to the guide shelf")
+  }
+
+  /// From Hôm nay, a guide with no head photo shows its category cloth cover (not rust) and opens with the post's ✕,
+  /// Mục lục beside it, single ⋯ menu, and title below the bar.
+  func testFromHomNayAPhotolessGuideHasBackMucLucAndMenu() {
+    let app = owner("-long-guide", "-no-lead", "-plan", "-today", "2026-11-14")
+    let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
+    repeatUntil(card.exists && card.isHittable, times: 6) { app.swipeUp() }
+    XCTAssertGreaterThan(coverFill(card.screenshot().image, onHomNay: true), 0.35, "Hôm nay's photo-less guide card didn't draw its care cloth")
+    card.tap()
+    let page = app.descendants(matching: .any)["native-page"].firstMatch
+    XCTAssertTrue(page.waitForExistence(timeout: 8), "the photo-less Hôm nay guide didn't open")
+    let bar = app.navigationBars.firstMatch
+    XCTAssertFalse(bar.buttons["save-for-later"].exists, "a bookmark in the bar")
+    XCTAssertFalse(bar.buttons["Khác"].exists, "the old ⋯ in the bar")
+    let title = app.descendants(matching: .any)["page-navigator-title"].firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 5), "no Mục lục on photo-less Hôm nay guide")
+    XCTAssertEqual(bar.buttons.element(boundBy: 0).identifier, "BackButton", "the bar's first button isn't iOS's back")
+    XCTAssertLessThan(title.frame.minX - bar.buttons.element(boundBy: 0).frame.maxX, 24, "Mục lục isn't beside the back button")
+    XCTAssertTrue(bar.buttons["page-more"].exists, "no ⋯")
+    let heading = page.staticTexts["Nuôi cá neon trong bể nhỏ"].firstMatch
+    XCTAssertTrue(heading.isHittable, "the photo-less Hôm nay guide's heading is out of view")
+    XCTAssertGreaterThanOrEqual(heading.frame.minY, bar.frame.maxY - 1, "the guide's heading starts under the bar")
+    capture(app, "guide-without-lead-hom-nay")
+  }
+
   /// From Hôm nay, the owner: the guide's card opens the same top, the post's ✕ (iOS's back) with Mục lục beside it, and
   /// the ⋯.
   func testFromHomNayTheOwnersGuideHasBackAndMucLuc() {
     let app = owner("-long-guide", "-plan", "-today", "2026-11-14")
     let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
     repeatUntil(card.exists && card.isHittable, times: 6) { app.swipeUp() }
+    let attachment = XCTAttachment(screenshot: card.screenshot())
+    attachment.name = "guide-cover-on-hom-nay"
+    attachment.lifetime = .keepAlways
+    add(attachment)
     card.tap()
     XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 8), "the guide didn't open")
     let bar = app.navigationBars.firstMatch
@@ -176,6 +235,81 @@ final class GuideTopFlowTests: XCTestCase {
     XCTAssertTrue(bar.buttons["page-more"].exists, "no ⋯")
     // The post's ✕ is iOS's back at the left (spec-post-push.md): the bar's first button.
     XCTAssertEqual(bar.buttons.element(boundBy: 0).identifier, "BackButton", "the bar's first button isn't iOS's back")
+  }
+
+  /// A photo-less guide's card on Hôm nay in the dark: its own size, not the screen's, and a tap beside its words opens it.
+  func testAPhotolessGuidesCardAnswersATapBesideItsWords() {
+    let app = launch("-plan", "-today", "2026-11-14", "-appearance", "dark")
+    app.launchForFlow()
+    let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: card).isHittable, "no photo-less Hôm nay guide")
+    XCTAssertLessThan(card.frame.width, app.frame.width - 30, "the card as wide as the screen")
+    XCTAssertLessThan(card.frame.height, app.frame.height * 0.5, "the card as tall as the screen")
+    card.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.1)).tap()
+    XCTAssertTrue(app.descendants(matching: .any)["native-page"].firstMatch.waitForExistence(timeout: 8), "a tap beside its words opened nothing")
+  }
+
+  func testTheGuideCoverInContextInLight() {
+    captureGuideCovers("light")
+  }
+
+  func testTheGuideCoverInContextInDark() {
+    captureGuideCovers("dark", "-dark")
+  }
+
+  func testTheGuideCoverInContextAtTheLargestText() {
+    captureGuideCovers("ax5", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
+  }
+
+  func testASetupGuideShowsItsCoverOnItsList() throws {
+    try captureSetupGuideCover("light")
+  }
+
+  func testASetupGuideShowsItsCoverOnItsListInDark() throws {
+    try captureSetupGuideCover("dark", "-dark")
+  }
+
+  private func captureSetupGuideCover(_ variant: String, _ args: String...) throws {
+    let index = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json")
+    try Data(#"""
+      {"version":1,"lang":"vi","items":[
+        {"kind":"guide","name":"Set bể thủy sinh đầu tiên","path":"/vi/huong-dan/set-be-thuy-sinh-dau-tien/","section":"setup"},
+        {"kind":"guide","name":"Chọn nền cho bể trồng cây","path":"/vi/huong-dan/chon-nen-cho-be-trong-cay/","section":"setup"}
+      ],"labels":{"section":{"setup":"Set bể"}}}
+      """#.utf8).write(to: index)
+    defer { try? FileManager.default.removeItem(at: index) }
+
+    let app = launch("-index-file", index.path)
+    app.launchArguments += args
+    app.launchForFlow()
+    app.openTab("Khám phá")
+    let setup = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Set bể")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: setup).isHittable, "no Set bể guide shelf")
+    setup.tap()
+    XCTAssertTrue(app.navigationBars["Set bể"].waitForExistence(timeout: 5), "not the Set bể list")
+    let guide = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Set bể thủy sinh đầu tiên")).firstMatch
+    XCTAssertTrue(guide.isHittable, "no photo-less guide in the list")
+    capture(app, "guide-cover-setup-list-\(variant)")
+  }
+
+  func testAReadNextGuideShowsItsCoverAtTheFootOfAGuide() {
+    let app = launch("-guide-cover-next")
+    app.launchForFlow()
+    app.openTab("Tìm kiếm")
+    let search = app.searchFields.firstMatch
+    XCTAssertTrue(search.waitForExistence(timeout: 5), "no search field")
+    search.tap()
+    search.typeText("reu hai")
+    let result = app.descendants(matching: .any).matching(identifier: "item")
+      .matching(NSPredicate(format: "label BEGINSWITH %@", "Cách hạn chế rêu hại")).firstMatch
+    XCTAssertTrue(result.waitForExistence(timeout: 5), "no algae guide")
+    result.tap()
+    let page = app.descendants(matching: .any)["native-page"].firstMatch
+    XCTAssertTrue(page.waitForExistence(timeout: 8), "the algae guide didn't open")
+    let next = page.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
+    revealCover(next, in: app)
+    XCTAssertTrue(page.staticTexts["Bài tiếp theo"].isHittable, "the read-next heading isn't visible")
+    capture(app, "guide-cover-read-next")
   }
 
   /// iOS's edge swipe goes back from a guide at rest, over its photo, and scrolled; slow and quick.
@@ -233,6 +367,37 @@ final class GuideTopFlowTests: XCTestCase {
     return app
   }
 
+  private func captureGuideCovers(_ variant: String, _ args: String...) {
+    let app = launch("-plan", "-today", "2026-11-14")
+    app.launchArguments += args
+    app.launchForFlow()
+    let guide = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
+    XCTAssertTrue(app.scrolledDown(to: guide).isHittable, "no photo-less Hôm nay guide")
+    XCTAssertGreaterThan(coverFill(guide.screenshot().image, onHomNay: true), 0.35, "Hôm nay's photo-less guide card didn't draw its care cloth")
+    capture(app, "guide-cover-hom-nay-\(variant)")
+    app.openTab("Khám phá")
+    revealCover(guide, in: app)
+    capture(app, "guide-cover-kham-pha-\(variant)")
+  }
+
+  private func revealCover(_ guide: XCUIElement, in app: XCUIApplication) {
+    XCTAssertTrue(app.scrolledDown(to: guide).isHittable, "no guide cover")
+    let clearOfTabBar = app.frame.maxY - 112
+    let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.53, dy: 0.74))
+    let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.53, dy: 0.58))
+    repeatUntil(guide.frame.maxY <= clearOfTabBar, times: 5) {
+      start.press(forDuration: 0.05, thenDragTo: end)
+    }
+    XCTAssertLessThanOrEqual(guide.frame.maxY, clearOfTabBar, "the guide cover is under the tab bar")
+  }
+
+  private func capture(_ app: XCUIApplication, _ name: String) {
+    let screenshot = XCTAttachment(screenshot: app.screenshot())
+    screenshot.name = name
+    screenshot.lifetime = .keepAlways
+    add(screenshot)
+  }
+
   /// Signed in as the owner (the stand-in Apple's, `-fake-owner`), on Hôm nay.
   private func owner(_ more: String...) -> XCUIApplication {
     let app = XCUIApplication()
@@ -248,13 +413,44 @@ final class GuideTopFlowTests: XCTestCase {
   }
 
   /// The neon guide from Khám phá's "Bắt đầu từ đây".
-  private func openGuide(_ app: XCUIApplication) {
+  private func openGuide(_ app: XCUIApplication, checkCover: Bool = false) {
     app.openTab("Khám phá")
     let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Nuôi cá neon trong bể nhỏ")).firstMatch
     XCTAssertTrue(card.waitForExistence(timeout: 10) || app.scrolledDown(to: card).exists, "no guide on Khám phá")
     if !card.isHittable { _ = app.scrolledDown(to: card) }
-    card.tap()
+    if checkCover {
+      let image = card.screenshot()
+      // The care palette's tone for nuoi-ca-neon. The neutral placeholder cannot occupy the card in either colour scheme.
+      XCTAssertGreaterThan(coverFill(image.image), 0.4, "the guide's cloth didn't fill the card")
+      let attachment = XCTAttachment(screenshot: image)
+      attachment.name = "guide-cover-on-the-shelf"
+      attachment.lifetime = .keepAlways
+      add(attachment)
+      card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.33)).tap()
+    } else {
+      card.tap()
+    }
     XCTAssertTrue(app.descendants(matching: .any)["native-page"].waitForExistence(timeout: 8), "the guide didn't open")
     XCTAssertTrue(app.navigationBars.buttons["page-more"].waitForExistence(timeout: 5), "not the guide's top")
+  }
+
+  private func coverFill(_ image: UIImage, onHomNay: Bool = false) -> Double {
+    guard let cg = image.cgImage, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return 0 }
+    let width = cg.width, height = cg.height
+    var bytes = [UInt8](repeating: 0, count: width * height * 4)
+    return bytes.withUnsafeMutableBytes { pixels in
+      guard let context = CGContext(data: pixels.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                    bytesPerRow: width * 4, space: space,
+                                    bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return 0 }
+      context.draw(cg, in: CGRect(x: 0, y: 0, width: width, height: height))
+      // Care cloth for `nuoi-ca-neon`: raw light (19,80,91) and dark (15,56,68); on Hôm nay light adds a 0.18 black scrim → (16,66,75).
+      let tones = onHomNay ? [(16, 66, 75), (15, 56, 68)] : [(19, 80, 91), (15, 56, 68)]
+      let count = stride(from: 0, to: pixels.count, by: 16).count { index in
+        tones.contains { red, green, blue in
+          abs(Int(pixels[index]) - red) < 6 && abs(Int(pixels[index + 1]) - green) < 6 && abs(Int(pixels[index + 2]) - blue) < 6
+        }
+      }
+      return Double(count) / Double(pixels.count / 16)
+    }
   }
 }

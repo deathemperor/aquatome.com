@@ -107,6 +107,15 @@ struct NativePage: View {
     case link(PageDoc.Term.Link)
     /// A term's parts to jump to, as chips (TermJumps).
     case jumps([PageDoc.Term.Link])
+    /// A term's kinds' heading, with how many (TermKindsHead), and the kinds as cards and rows of words (TermKinds).
+    case kindsHead(PageDoc.Term.Kinds)
+    case kinds(PageDoc.Term.Kinds)
+    /// The small heading over a card of a term's lower page (TermCardHead), and the cards: the terms to see next, the pages
+    /// that use it, its sources.
+    case cardHead(String, id: String)
+    case related([PageDoc.Term.Related])
+    case used(PageDoc.Term.Used)
+    case refs(PageDoc.Term.Refs)
   }
 
   /// A text's place on the page, which sets the space above it: a heading sits close to what it heads and far from what
@@ -220,9 +229,11 @@ struct NativePage: View {
     case .text(_, _, .title): i == 0 ? 12 : 20
     case _ where i == 0: 12
     case .text(_, _, .line): 4
-    case .text(_, _, .heading), .gallery, .fold: 40
+    case .text(_, _, .heading), .gallery, .fold, .kindsHead: 40
     case .text(_, _, .subheading), .facts, .more: 24
-    case .termPhotos, .jumps: 16
+    case .termPhotos, .jumps, .kinds: 16
+    case .cardHead: 28
+    case .related, .used, .refs: 10
     case .cards(.some, _, _): 20
     default: 12
     }
@@ -339,6 +350,20 @@ struct NativePage: View {
       TermLink(link: link)
     case let .jumps(jumps):
       TermJumps(jumps: jumps)
+    case let .kindsHead(kinds):
+      TermKindsHead(kinds: kinds, focus: $focus)
+        .id(kinds.id)
+    case let .kinds(kinds):
+      TermKinds(kinds)
+    case let .cardHead(title, id):
+      TermCardHead(title: title, id: id, focus: $focus)
+        .id(id)
+    case let .related(items):
+      TermRelated(items: items)
+    case let .used(used):
+      TermUsed(used: used)
+    case let .refs(refs):
+      TermRefs(refs: refs)
     }
   }
 
@@ -796,14 +821,19 @@ struct CardsPart: View {
   var credits = true
   /// v2's rows (docs/design/v2-fish-page.md): a small photo, none where a page has none, and plain titles.
   var v2 = false
+  @Environment(HandbookModel.self) private var handbook
   @Environment(\.dynamicTypeSize) private var size
   @ScaledMetric(relativeTo: .body) private var thumb: CGFloat = 56
   /// The width each of a credit's numbers takes: 44 points to tap, as the app's other small controls have.
   @ScaledMetric(relativeTo: .caption2) private var number: CGFloat = 44
   private typealias CreditRow = (line: AttributedString, who: String, licence: String, profile: String?, urls: [String?])
 
+  private func cover(_ c: NativePage.Card) -> GuideCoverCloth? {
+    handbook.item(at: c.path).flatMap(GuideCoverCloth.init)
+  }
+
   var body: some View {
-    let thumbs = cards.contains { $0.img != nil }
+    let thumbs = cards.contains { $0.img != nil || cover($0) != nil }
     let credits = creditRows
     VStack(alignment: .leading, spacing: 8) {
       if let title {
@@ -884,7 +914,13 @@ struct CardsPart: View {
           Text(c.name).font(.callout)
           if let sub = HandbookIndex.Item.line(under: c.name, c.sub) { Text(sub).font(.footnote).foregroundStyle(.secondary) }
         }
-        let photo = c.img.map { V2Photo(src: $0.thumb ?? $0.src, box: $0.box).frame(width: 44, height: 33).clipShape(.rect(cornerRadius: 5)) }
+        let photo: AnyView? = if let img = c.img {
+          AnyView(V2Photo(src: img.thumb ?? img.src, box: img.box).frame(width: 44, height: 33).clipShape(.rect(cornerRadius: 5)))
+        } else if let cloth = cover(c) {
+          AnyView(GuideCover(cloth: cloth).frame(width: 44, height: 33).clipShape(.rect(cornerRadius: 5)))
+        } else {
+          nil
+        }
         if size.isAccessibilitySize {
           VStack(alignment: .leading, spacing: 8) {
             photo
@@ -912,6 +948,8 @@ struct CardsPart: View {
         if thumbs {
           if let img = c.img {
             V2Photo(src: img.thumb ?? img.src, box: img.box).frame(width: thumb, height: thumb).clipShape(.rect(cornerRadius: 10))
+          } else if let cloth = cover(c) {
+            GuideCover(cloth: cloth).frame(width: thumb, height: thumb).clipShape(.rect(cornerRadius: 10))
           } else {
             RoundedRectangle(cornerRadius: 10).fill(.fill.tertiary).frame(width: thumb, height: thumb)
           }

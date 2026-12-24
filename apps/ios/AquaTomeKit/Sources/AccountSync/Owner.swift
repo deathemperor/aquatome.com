@@ -378,6 +378,21 @@ public enum Owner {
 
     /// Every value 0 or not recorded: nothing to draw.
     public var isEmpty: Bool { (series + [whole].compactMap { $0 }).allSatisfy { $0.values.allSatisfy { ($0 ?? 0) == 0 } } }
+
+    /// Whether any series (or whole) has at least one recorded numeric value, including 0.
+    public var hasMeasuredValues: Bool {
+      (series + [whole].compactMap { $0 }).contains { $0.values.contains { $0 != nil } }
+    }
+
+    /// Whether any series (or whole) has at least one unrecorded or future (nil) entry.
+    public var hasMissingValues: Bool {
+      (series + [whole].compactMap { $0 }).contains { $0.values.contains { $0 == nil } }
+    }
+
+    /// Sum of recorded values per series over the chart's window, in series order.
+    public func seriesTotals() -> [(label: String, total: Double)] {
+      series.map { ($0.label, $0.values.compactMap { $0 }.reduce(0, +)) }
+    }
   }
 
   public final class Series: Sendable {

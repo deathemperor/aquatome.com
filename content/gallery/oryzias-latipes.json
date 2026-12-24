@@ -108,18 +108,6 @@
       "kind": "habitat"
     },
     {
-      "url": "https://media.aquatome.com/inaturalist/666944236.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/666944236-480.webp",
-      "width": 1024,
-      "height": 771,
-      "licence": "CC BY",
-      "author": "Rainer Breitling",
-      "sourceUrl": "https://www.inaturalist.org/photos/666944236",
-      "caption": "Cá medaka màu trắng bạc nhìn từ trên xuống",
-      "best": true,
-      "kind": "form"
-    },
-    {
       "url": "https://media.aquatome.com/commons/8dd1d3e0f4d60ecd.webp",
       "thumb": "https://media.aquatome.com/commons/8dd1d3e0f4d60ecd-480.webp",
       "width": 816,
@@ -141,18 +129,6 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E3%83%92%E3%83%A1%E3%83%80%E3%82%AB.jpg",
       "caption": "Cá medaka vàng cam bơi trong bể kính",
       "best": true,
-      "kind": "form"
-    },
-    {
-      "url": "https://media.aquatome.com/inaturalist/666939521.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/666939521-480.webp",
-      "width": 1024,
-      "height": 762,
-      "licence": "CC BY",
-      "author": "Rainer Breitling",
-      "sourceUrl": "https://www.inaturalist.org/photos/666939521",
-      "caption": "Cá medaka vàng cam nhìn từ trên xuống trong bể",
-      "best": false,
       "kind": "form"
     },
     {
@@ -409,19 +385,6 @@
       "setup": true
     },
     {
-      "url": "https://media.aquatome.com/inaturalist/394411580.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/394411580-480.webp",
-      "width": 1024,
-      "height": 768,
-      "licence": "CC BY-NC",
-      "author": "Shin.YD -iKBM",
-      "sourceUrl": "https://www.inaturalist.org/photos/394411580",
-      "caption": "Cá medaka Nhật trưởng thành bơi trong khay trong suốt",
-      "best": true,
-      "kind": "other",
-      "setup": true
-    },
-    {
       "url": "https://media.aquatome.com/inaturalist/316259047.webp",
       "thumb": "https://media.aquatome.com/inaturalist/316259047-480.webp",
       "width": 1024,
@@ -482,19 +445,6 @@
       "author": "yah_japan",
       "sourceUrl": "https://www.inaturalist.org/photos/258955578",
       "caption": "Cá medaka nhìn nghiêng trong hộp chụp ảnh nhỏ",
-      "best": false,
-      "kind": "other",
-      "setup": true
-    },
-    {
-      "url": "https://media.aquatome.com/inaturalist/356269656.webp",
-      "thumb": "https://media.aquatome.com/inaturalist/356269656-480.webp",
-      "width": 1024,
-      "height": 768,
-      "licence": "CC BY-NC",
-      "author": "hakkahamushi",
-      "sourceUrl": "https://www.inaturalist.org/photos/356269656",
-      "caption": "Cá medaka Nhật nhỏ bơi trên khay lưới đen",
       "best": false,
       "kind": "other",
       "setup": true

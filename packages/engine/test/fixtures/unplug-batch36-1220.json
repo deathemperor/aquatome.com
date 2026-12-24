@@ -50,7 +50,7 @@
     },
     {
       "in": "body",
-      "now": "Rút phích lọc loại chạy điện trước khi mực nước hạ xuống, đừng để lọc chạy khi không còn nước. Rút bỏ toàn bộ nước."
+      "now": "<li>Rút phích lọc loại chạy điện (bể có gắn skimmer riêng thì rút thêm phích skimmer loại chạy điện) trước khi mực nước hạ xuống, đừng để lọc hay skimmer chạy khi không còn nước. Rút bỏ toàn bộ nước."
     }
   ],
   "youtube-Jf2NkrQm6pg": [
@@ -68,7 +68,8 @@
     },
     {
       "in": "body",
-      "now": "Rút phích cây sưởi trước khi ngâm mọi thứ trong dung dịch thuốc tẩy. Có thể dùng thuốc tẩy: pha dung dịch khoảng 10% và ngâm mọi thứ trong 10 phút."
+      "gone": "Rút phích cây sưởi trước khi ngâm mọi thứ trong dung dịch thuốc tẩy.",
+      "now": "<li>Có thể dùng thuốc tẩy: pha dung dịch khoảng 10% và ngâm mọi thứ trong 10 phút."
     }
   ],
   "youtube-AaUxNrrQxo8": [

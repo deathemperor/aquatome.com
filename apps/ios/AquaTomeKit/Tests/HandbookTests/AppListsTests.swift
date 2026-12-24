@@ -53,10 +53,12 @@ private func found(_ pattern: String, in code: [(file: String, lines: [Substring
   #expect(try found(#"V2Photo\(src:(?!.*box:)"#, in: code, except: ["Handbook/PageNavigator.swift"]) == [])
   // PageImage draws a photo at a ratio it's given: a page's photos at their own, YouTube's thumbnail at its 16:9, the
   // viewer's strip, v1's page head; a term's own photo at its own, its others to no taller than 4:3, the shape its web
-  // page cuts them to (the site marks no subject in a term's photo). A list's photo isn't one of them: draw it by V2Photo with its box.
+  // page cuts them to (the site marks no subject in a term's photo), and a kind's whole in its sheet. A list's photo
+  // isn't one of them: draw it by V2Photo with its box.
   let pictures = try found(#"PageImage\(src:"#, in: code).map { $0.prefix { $0 != ":" } }
   #expect(pictures.sorted() == ["Handbook/NativePage.swift", "Handbook/NativePage.swift", "Handbook/PagePlayer.swift",
-                                "Handbook/PhotoGrid.swift", "Handbook/PhotoViewer.swift", "Handbook/TermTop.swift", "V2/WholePage.swift"],
+                                "Handbook/PhotoGrid.swift", "Handbook/PhotoViewer.swift", "Handbook/TermKinds.swift", "Handbook/TermTop.swift",
+                                "V2/WholePage.swift"],
           "a new PageImage: a list's photo is drawn by V2Photo with its box")
 }
 
@@ -76,4 +78,16 @@ private func found(_ pattern: String, in code: [(file: String, lines: [Substring
   // under a name like "Cá bám đá Schistura spilota" it says it twice. The owner's dashboard's `sub` is another thing.
   let raw = #"(let \w+ = [\w.?]+\.sub\b(?! ==))|(Text\((verbatim: )?[\w.?]+\.sub\b)|(\.sub \?\?)|(\?\? [\w.]+\.sub\b)|(LatinName\(text: [\w.]+\.sub\b)"#
   #expect(try found(raw, in: try appCode().filter { !$0.file.hasPrefix("Owner/") }) == [])
+}
+
+@Test func everyPlaceholderUsesGuideCoverForGuides() throws {
+  // Any view that draws a fallback symbol (`item.kind.symbol`) when `item.img == nil`, plus Hôm nay's `GuideCard`
+  // (`V2/Today.swift`) and series/card rows (`Handbook/NativePage.swift`), must render `GuideCover` when
+  // `GuideCoverCloth(item)` is non-nil so photo-less guides never fall back to a grey symbol box or plain rust card.
+  let code = try appCode()
+  var required = Set(try found(#"item\.kind\.symbol"#, in: code).map { String($0.prefix { $0 != ":" }) })
+  #expect(required.count >= 4, "fewer than the four placeholder sites: the check reads nothing")
+  required.formUnion(["Handbook/NativePage.swift", "V2/Today.swift"])
+  let coverFiles = Set(try found(#"GuideCover\("#, in: code).map { String($0.prefix { $0 != ":" }) })
+  #expect(required.subtracting(coverFiles).sorted() == [])
 }

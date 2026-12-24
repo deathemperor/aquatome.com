@@ -245,32 +245,6 @@ struct LatinName: View {
   }
 }
 
-/// A page as one line of a shelf or a card: its photo as a rounded square (the page's "icon"), its name, a line, and its
-/// button, the same wherever the page shows: "Thêm" onto a tank for a fish or plant, "Đọc" for a guide, else "Xem". The
-/// name and photo open the page; the button is its own.
-/// "Thêm vào bể"'s sheet, whose "Xem trong Bể của tôi →" opens the tank once the sheet has closed, as v1's page does
-/// (PageView): changing the tab under a closing sheet is a race.
-private struct PutOnTankSheet: ViewModifier {
-  let item: HandbookIndex.Item
-  @Binding var putting: Bool
-  @Environment(\.openScreen) private var openScreen
-  @State private var openAfter: String?
-
-  func body(content: Content) -> some View {
-    content.sheet(isPresented: $putting, onDismiss: {
-      if let id = openAfter { openAfter = nil; openScreen(.tanks(id)) }
-    }) {
-      if let life = Life(item) { NavigationStack { PutOnTank(life: life, open: { openAfter = $0; putting = false }) } }
-    }
-  }
-}
-
-extension View {
-  func v2PutOnTank(_ item: HandbookIndex.Item, isPresented: Binding<Bool>) -> some View {
-    modifier(PutOnTankSheet(item: item, putting: isPresented))
-  }
-}
-
 struct Lockup: View {
   static let shelfThumbnailHeight: CGFloat = 56
   static var shelfThumbnailWidth: CGFloat { shelfThumbnailHeight * 1.5 }
@@ -305,11 +279,9 @@ struct Lockup: View {
       link {
         layout {
           if icon {
-            // A fish's colour worked out here too, so its page opens in it, not in green first.
-            V2Photo(src: item.img, box: item.imgBox, colour: item.kind == .fish ? { _ in } : nil)
+            thumbnail
               .frame(width: wide, height: tall)
               .clipShape(.rect(cornerRadius: tall * 0.23, style: .continuous))
-              .overlay { if item.img == nil { Image(systemName: item.kind.symbol).font(.title3).foregroundStyle(.secondary).accessibilityHidden(true) } }
               .overlay { RoundedRectangle(cornerRadius: tall * 0.23, style: .continuous).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
           }
           VStack(alignment: .leading, spacing: 2) {
@@ -348,7 +320,19 @@ struct Lockup: View {
       .accessibilityHidden(title != nil)
       button
     }
-    .v2PutOnTank(item, isPresented: $putting)
+    .putOnTankSheet(item, isPresented: $putting)
+  }
+
+  @ViewBuilder private var thumbnail: some View {
+    if item.img == nil, let cloth = GuideCoverCloth(item) {
+      GuideCover(cloth: cloth)
+    } else {
+      // A fish's colour worked out here too, so its page opens in it, not in green first.
+      V2Photo(src: item.img, box: item.imgBox, colour: item.kind == .fish ? { _ in } : nil)
+        .overlay {
+          if item.img == nil { Image(systemName: item.kind.symbol).font(.title3).foregroundStyle(.secondary).accessibilityHidden(true) }
+        }
+    }
   }
 
   @ViewBuilder private var button: some View {

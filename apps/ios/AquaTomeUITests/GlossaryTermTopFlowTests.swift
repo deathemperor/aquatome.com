@@ -3,10 +3,10 @@ import XCTest
 
 /// A glossary term's top in v2, as the Design Lead's drawing has it (docs/design/glossary.md §1, items 1–4), drawn from
 /// the page's parts (`term`, `-glossary-term`): its other names and English name under its name, its photo before its
-/// meaning across the column, its other photos two across under it (one across at the largest text), its material's
-/// link a row of its own after the meaning, then a chip for each part, a tap landing that part under the bar. A term with
-/// no photo and one part goes from its English name to its meaning, with no photo box and no chips. Each test keeps its
-/// screenshots (`glossary-…`) for Design's parity.
+/// meaning across the column, its other photos two across under it (one across at the largest text; a single one with
+/// its words beside it), its material's link a row of its own after the meaning, then a chip for each part, a tap landing
+/// that part under the bar. A term with no photo and one part goes from its English name to its meaning, with no photo
+/// box and no chips. Each test keeps its screenshots (`glossary-…`) for Design's parity.
 final class GlossaryTermTopFlowTests: XCTestCase {
   override func setUp() { continueAfterFailure = false }
 
@@ -57,7 +57,7 @@ final class GlossaryTermTopFlowTests: XCTestCase {
       XCTAssertGreaterThan(link.frame.minY, meaning.frame.maxY - 1, "the link not after the meaning")
       XCTAssertGreaterThanOrEqual(heightOnPixels(link), 44, "the link answers less than 44 points")
       XCTAssertEqual(chips.count, 3, "not a chip for each part")
-      XCTAssertEqual((0..<chips.count).map { chips.element(boundBy: $0).label }, ["Các loại nền", "Trong bể của bạn", "Dùng trong 4"])
+      XCTAssertEqual((0..<chips.count).map { chips.element(boundBy: $0).label }, ["Các loại nền", "Trong bể của bạn", "Dùng trong 4 trang"])
       for i in 0..<chips.count {
         let c = chips.element(boundBy: i)
         XCTAssertGreaterThanOrEqual(heightOnPixels(c), 44, "chip \(c.label) answers less than 44 points")
@@ -114,6 +114,31 @@ final class GlossaryTermTopFlowTests: XCTestCase {
     shot(app, "glossary-bare-light")
   }
 
+  /// Artemia has one other photo: its words in the half beside it, level with its top, not an empty half; under it at the
+  /// largest text.
+  func testASingleOtherPhotoHasItsWordsBesideIt() {
+    for size in ["L", "AccessibilityXXXL"] {
+      let app = launch("-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory\(size)")
+      open(app, "artemia", "Artemia")
+      let others = app.descendants(matching: .any).matching(identifier: "term-other-photo"), other = others.firstMatch
+      XCTAssertTrue(other.waitForExistence(timeout: 8), "no other photo")
+      XCTAssertEqual(others.count, 1)
+      let words = other.staticTexts.firstMatch, whole = other.frame
+      XCTAssertTrue(words.label.hasPrefix("Ấu trùng mới nở"), words.label)
+      XCTAssertGreaterThan(whole.width, app.frame.width - 48, "the photo and its words not across the column")
+      if size == "L" {
+        XCTAssertGreaterThan(words.frame.minX, whole.midX, "its words not in the half beside it")
+        XCTAssertEqual(words.frame.minY, whole.minY, accuracy: 4, "its words not level with its top")
+        XCTAssertEqual(whole.height, (whole.width - 12) / 2 * 3 / 4, accuracy: 2, "the photo not half the column wide")
+      } else {
+        XCTAssertGreaterThan(words.frame.minY, whole.minY + whole.width * 0.7, "its words not under it at the largest text")
+      }
+      repeatUntil(whole.height > app.frame.height / 2 ? words.isHittable : other.frame.maxY < app.frame.height * 0.8, times: 6) { drag(app) }
+      shot(app, size == "L" ? "glossary-one-other-light" : "glossary-one-other-ax5")
+      app.terminate()
+    }
+  }
+
   /// Sục khí's photo is square: the whole of it across the column, as on its web page, not cut to 4:3.
   func testATermsUprightPhotoIsWhole() {
     let app = launch()
@@ -122,7 +147,8 @@ final class GlossaryTermTopFlowTests: XCTestCase {
     XCTAssertTrue(photo.waitForExistence(timeout: 8), "no photo")
     let words = photo.staticTexts.firstMatch
     XCTAssertTrue(words.exists, "no words under the photo")
-    XCTAssertGreaterThanOrEqual(words.frame.minY - photo.frame.minY, photo.frame.width, "a square photo cut")
+    // Its words 6 points under it.
+    XCTAssertEqual(words.frame.minY - photo.frame.minY, photo.frame.width + 6, accuracy: 2, "a square photo not drawn square")
     shot(app, "glossary-square-light")
   }
 
