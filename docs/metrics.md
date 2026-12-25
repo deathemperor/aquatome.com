@@ -139,7 +139,7 @@ sends crash reports about a day late and they don't name the launch.
 | `pages.vi`, `.id`, `.th` | Pages the build wrote per language, the week's last reading | 3,845, 1,330, 1,312 |
 | `fullCards` | Fish pages whose card has temperature, pH and size | 1,107 of 1,458 |
 
-Source: each deploy's `content.json` and the nightly snapshots in KV. Pages are what readers can find, and the data card is
+Source: each deploy's `totals.json` and the nightly snapshots in KV. Pages are what readers can find, and the data card is
 what makes a fish page an answer. `fullCards` has no history before 2026-11-07. A page count says nothing about quality, and
 the card count ignores the other figures on a card, such as minimum tank.
 
