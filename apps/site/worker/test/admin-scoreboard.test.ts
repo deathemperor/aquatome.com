@@ -267,6 +267,26 @@ test('/_ab/thanh-cong.json: the dashboard token reads the scoreboard, nobody els
   expect(s.failed.beacon).toContain('AE_API_TOKEN') // no Analytics Engine here: said, not zero
 })
 
+test('the scoreboard reads the build\'s totals file alone, never the whole content file (a 10 ms CPU limit a request)', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json([])))
+  const seen: string[] = []
+  const files: Record<string, unknown> = {
+    '/_ab/totals.json': { v: 1, totals: { built: { vi: 12, id: 3, th: 2, ms: 1 }, fullCards: 5 } },
+    '/_ab/content.json': { v: 1, totals: { built: { vi: 99, id: 99, th: 99, ms: 99 }, fullCards: 99 } },
+  }
+  const ASSETS = { fetch: async (r: Request) => {
+    const path = new URL(r.url).pathname
+    seen.push(path)
+    return path in files ? Response.json(files[path]) : new Response(PAGE, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } })
+  } }
+  const r = await handle(get('/_ab/thanh-cong.json', { authorization: 'Bearer tok' }), env({ ASSETS } as never))
+  const s = (await r.json()) as ReturnType<typeof summariseScoreboard>
+  expect(seen.filter(p => p.endsWith('.json'))).toEqual(['/_ab/totals.json'])
+  expect(s.metrics.find(m => m.key === 'fullCards')?.weeks.at(-1)).toBe(5)
+  expect(s.metrics.find(m => m.key === 'pages.vi')?.weeks.at(-1)).toBe(12)
+  expect(s.failed.content).toBeUndefined()
+})
+
 test('/_ab/thanh-cong/: the owner\'s, like every dashboard page: the token opens no page, anyone else gets the sign-in', async () => {
   const e = env()
   for (const h of [browser, { ...browser, authorization: 'Bearer tok' }]) {
