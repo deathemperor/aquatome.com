@@ -288,22 +288,24 @@ const runHtml = (day: string, id: string): Load<string | undefined> => async (en
   const r = env.UPLOADS ? await readRun(env.UPLOADS, day, id) : null
   return r ? runPage(day, r, now, tz) : undefined
 }
+/** The content page's parts (/_ab/noi-dung/), each failing on its own; the probe's twin runs it too (worker/probe.ts). */
+export const loadContentPage = async (env: AdminEnv, url: URL, now: Date, tz: string) => {
+  const a = ae(env)
+  const [stats, low, snapshots] = await Promise.all([contentOf(env, url.origin), env.ASSETS ? soft('reviews', loadLowScores(env.ASSETS, url.origin)) : undefined, soft('snapshots', listSnapshots(env.AB))])
+  const off = (what: string): Soft<never> => (isFailed(stats) ? { failed: 'No content.json.' } : unset(what))
+  const [reads, talk, clicks, quality] = await Promise.all([
+    a && !isFailed(stats) ? soft('content reads', queryContentReads(a.account, a.token, stats, 30)) : off(NO_AE),
+    env.DB && !isFailed(stats) ? soft('content talk', talkByPage(env.DB, stats)) : off('D1'),
+    env.DB && !isFailed(stats) ? soft('content clicks', clicksByKind(env.DB, stats, now)) : off('D1'),
+    a && !isFailed(stats) ? soft('quality', loadQuality(env, url.origin, a, stats)) : off(NO_AE),
+  ])
+  return { now, tz, stats, low, reads, talk, clicks, snapshots, quality }
+}
 /** Each section: its loaders, side by side, each failing on its own; days and times in the viewer's zone `tz` (admin/time.ts). */
 const PAGES: Record<Exclude<AdminPath, '/_ab/'>, View> = {
   '/_ab/thanh-cong/': view(async (env, url, now, tz) => ({ tz, s: await loadScoreboard(env, url, now) }), d => scoreboardPage(d.s, d.tz), d => scoreboardSection(d.s)),
   '/_ab/thay-doi/': view((env, _url, now, tz) => loadChangelog(env.AB, now, tz), changelogPage, changelogSection),
-  '/_ab/noi-dung/': view(async (env, url, now, tz) => {
-    const a = ae(env)
-    const [stats, low, snapshots] = await Promise.all([contentOf(env, url.origin), env.ASSETS ? soft('reviews', loadLowScores(env.ASSETS, url.origin)) : undefined, soft('snapshots', listSnapshots(env.AB))])
-    const off = (what: string): Soft<never> => (isFailed(stats) ? { failed: 'No content.json.' } : unset(what))
-    const [reads, talk, clicks, quality] = await Promise.all([
-      a && !isFailed(stats) ? soft('content reads', queryContentReads(a.account, a.token, stats, 30)) : off(NO_AE),
-      env.DB && !isFailed(stats) ? soft('content talk', talkByPage(env.DB, stats)) : off('D1'),
-      env.DB && !isFailed(stats) ? soft('content clicks', clicksByKind(env.DB, stats, now)) : off('D1'),
-      a && !isFailed(stats) ? soft('quality', loadQuality(env, url.origin, a, stats)) : off(NO_AE),
-    ])
-    return { now, tz, stats, low, reads, talk, clicks, snapshots, quality }
-  }, contentPage, contentSection),
+  '/_ab/noi-dung/': view(loadContentPage, contentPage, contentSection),
   '/_ab/doc-gia/': view(async (env, _url, now, tz) => {
     const a = ae(env)
     const [r, asks] = a ? await Promise.all([soft('readers', queryReaders(a.account, a.token, 14, tz)), soft('language asks', queryAsks(a.account, a.token, 14))]) : []
