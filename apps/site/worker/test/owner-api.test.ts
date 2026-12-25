@@ -759,7 +759,7 @@ test('the overview\'s version 2: the tiles add up to their parts, found an answe
 
 // ——— The Worker: who opens it, and the replies ———
 
-/** The fixture build's content.json and reviews.json (pnpm test builds the site first), as the Worker reads them through ASSETS. */
+/** The fixture build's content.json, totals.json and reviews.json (pnpm test builds the site first), as the Worker reads them through ASSETS. */
 const builtFile = (name: string) => readFileSync(fileURLToPath(new URL(`../../dist/_ab/${name}`, import.meta.url).href), 'utf8')
 const DASH_TOKEN = 'dashtoken-0123456789abcdefABCDEF'
 function kv() {
@@ -804,7 +804,7 @@ async function worker(over: Partial<Record<string, unknown>> = {}) {
   await uploads.bucket.put(`fish-id/anon/${S.KEPT_ANON}`, new Uint8Array([0xff, 0xd8, 2]), meta('other', new Date(now.getTime() - 7_200_000).toISOString()))
   const ab = kv()
   await ab.ns.put('hidden', JSON.stringify({ '/ca/ca-x/': { at: '2026-11-03T03:00:00.000Z', note: 'ảnh nhầm loài' } }))
-  const files: Record<string, string> = { '/_ab/content.json': builtFile('content.json'), '/_ab/reviews.json': builtFile('reviews.json') }
+  const files: Record<string, string> = { '/_ab/content.json': builtFile('content.json'), '/_ab/totals.json': builtFile('totals.json'), '/_ab/reviews.json': builtFile('reviews.json') }
   const assets = { fetch: async (r: Request) => { const body = files[new URL(r.url).pathname]; return body ? new Response(body, { headers: { 'content-type': 'application/json' } }) : new Response('<h1>404</h1>', { status: 404, headers: { 'content-type': 'text/html' } }) } }
   const e = {
     ASSETS: assets, AB: ab.ns, DB: db, UPLOADS: uploads.bucket, MEDIA: media.bucket, EVENTS: { writeDataPoint: () => {} },

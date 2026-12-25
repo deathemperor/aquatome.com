@@ -17,7 +17,7 @@ import { lastMondayStart, mondayOf, queryAppWeeks, queryBeacon, queryChecks, que
 import { todayPage, type Today } from './admin/today'
 import { readChanges } from './daily/changelog'
 import { listReports } from './daily/log'
-import { clicksByKind, listSnapshots, loadContentStats, loadLowScores, pagesByRef, queryContentReads, talkByPage } from './admin/content'
+import { clicksByKind, listSnapshots, loadContentStats, loadLowScores, loadTotals, pagesByRef, queryContentReads, talkByPage } from './admin/content'
 import { commentPages } from './comments/photo'
 import { contentPage, contentSection } from './admin/content-page'
 import { loadGsc, loadSignals, qualityJson, queryQuality } from './admin/quality'
@@ -164,6 +164,12 @@ const contentOf = async (env: AdminEnv, origin: string) => {
   const s = await soft('content', loadContentStats(env.ASSETS, origin))
   return s === undefined ? { failed: 'This build has no content.json.' } : s
 }
+/** This deploy's totals.json (scripts/content-stats.ts): the scoreboard reads the totals alone, so never parses the whole content.json. */
+const totalsOf = async (env: AdminEnv, origin: string) => {
+  if (!env.ASSETS) return unset('ASSETS')
+  const t = await soft('totals', loadTotals(env.ASSETS, origin))
+  return t === undefined ? { failed: 'This build has no totals.json.' } : isFailed(t) ? t : { totals: t }
+}
 /**
  * Comments' photos on /_ab/anh-ban-doc/, each given its comment's page (`comment`): the page's key, and its address
  * from this build's content.json, read only when there is such a photo.
@@ -257,7 +263,7 @@ export async function loadScoreboard(env: AdminEnv, url: URL, now: Date): Promis
     a ? soft('scoreboard app', queryAppWeeks(a.account, a.token, from)) : unset(NO_AE),
     db ? soft('scoreboard community', queryCommunity(db, from)) : unset('D1'),
     db ? soft('scoreboard clicks', clicksByDay(db, now, clickDays)) : unset('D1'),
-    contentOf(env, url.origin),
+    totalsOf(env, url.origin),
     soft('snapshots', listSnapshots(env.AB)),
     soft('scoreboard checks', queryChecks(from)),
   ])

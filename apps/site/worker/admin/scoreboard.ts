@@ -257,7 +257,8 @@ export type ScoreboardInput = {
   /** clicks_daily by Vietnam's day (data.ts clicksByDay). */
   clicks: Soft<{ days: string[]; clicks: number[] }>
   app: Soft<AppWeeks>
-  content: Soft<ContentStats>
+  /** The build's totals.json alone (admin/content.ts loadTotals), not the whole content.json: its totals are all the scoreboard reads. */
+  content: Soft<Pick<ContentStats, 'totals'>>
   snapshots: Soft<Snapshot[]>
   checks: Soft<CheckIssue[]>
 }
@@ -386,7 +387,7 @@ export function scoreboardBlock(s: Scoreboard, w = WORDS): { title: string; line
 
 const PARTS: Record<Part, string> = {
   beacon: 'the readers’ figures (Analytics Engine)', community: 'accounts, comments and photos (D1)', clicks: 'redirects through /go/ (D1)',
-  app: 'the app’s telemetry (Analytics Engine)', content: 'the build’s content.json', checks: 'live check issues (GitHub)',
+  app: 'the app’s telemetry (Analytics Engine)', content: 'the build’s totals.json', checks: 'live check issues (GitHub)',
 }
 const GROUP_PARTS: Partial<Record<Group, Part[]>> = { reach: ['beacon'], act: ['clicks'], back: ['community'], community: ['community'], app: ['app'], supply: ['content'], guard: ['checks'] }
 
