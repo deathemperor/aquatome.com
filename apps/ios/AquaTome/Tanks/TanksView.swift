@@ -86,7 +86,7 @@ struct TanksView: View {
               ForEach(tanks.tanks) { t in
                 let showsSubstrate = t.substrate.map { !Known.substrate.contains($0) } ?? false
                 NavigationLink(value: t.id) {
-                  TankRow(tank: t, devices: tanks.devices(in: t).count, showsSubstrate: showsSubstrate)
+                  TankRow(tank: t, devices: TankSummary.deviceCount(t, in: tanks), showsSubstrate: showsSubstrate)
                 }
                   .accessibilityIdentifier("tank")
                   .accessibilityValue(Text(verbatim: showsSubstrate ? "" : (t.substrate.map(Substrate.label) ?? "")))
@@ -119,7 +119,7 @@ struct TanksView: View {
       .navigationTitle("Bể của tôi")
       // Before the toolbar below: the bar shows the last toolbar's buttons first, so this one comes after them.
       .profileButton()
-      .navigationDestination(for: String.self) { id in TankDetail(id: id) }
+      .navigationDestination(for: String.self) { id in TankDetail(id: id) { path.append($0) } }
       .navigationDestination(for: HandbookIndex.Item.self) { item in PageView(item: item, url: handbook.url(item)) }
       .navigationDestination(for: Browse.self) { BrowseView(browse: $0) }
       .navigationDestination(for: VolumeTool.self) { TankVolumeView(query: $0.query) }
@@ -146,7 +146,107 @@ struct TanksView: View {
       .sheet(isPresented: $adding, onDismiss: { tanks.care.closeTankForm(addFormToken) }) {
         TankForm(editing: nil).ownerScreen("sheet tank-form")
       }
+      #if DEBUG
+      .task {
+        // UI tests: open a saved-tank chat whose tank id is missing from `TanksModel` to verify deleted-tank fallback.
+        if ProcessInfo.processInfo.arguments.contains("-open-deleted-tank-chat"), path.isEmpty {
+          let missingId = "00000000-0000-4000-8000-000000000999"
+          path.append(ChatRoute(start: Chat.Start(from: .tank, tank: missingId),
+                                subject: ChatSubject(plant: false, name: "Bể cũ đã xóa", sci: nil, img: nil, guesses: nil, second: nil, fish: false, tankId: missingId)))
+        }
+      }
+      #endif
     }
+  }
+}
+
+/// Shared tank summary helpers used by `TankRow` and the saved-tank chat header & starter selector (`docs/design/chat.md`).
+@MainActor
+enum TankSummary {
+  static func hasLife(_ tank: Tank) -> Bool {
+    !tank.species.isEmpty || !tank.plants.isEmpty || !tank.unlisted.isEmpty
+  }
+
+  static func deviceCount(_ tank: Tank, in tanks: TanksModel) -> Int {
+    tanks.devices(in: tank).count
+  }
+
+  static func plantKinds(_ tank: Tank, handbook: HandbookModel) -> Int {
+    var known = Set(tank.plants)
+    var scientificNames = Set<String>()
+    var withoutScientificName = 0
+    for entry in tank.unlisted where entry.isPlant {
+      if let id = handbook.page(for: entry)?.contentId {
+        known.insert(id)
+      } else if let name = entry.sci.map(PageMatcher.sciKey), name.contains(" ") {
+        scientificNames.insert(name)
+      } else {
+        withoutScientificName += 1
+      }
+    }
+    return known.count + scientificNames.count + withoutScientificName
+  }
+
+  static func animalSummary(_ tank: Tank, handbook: HandbookModel) -> String? {
+    let listed = tank.species
+    let unlisted = tank.unlisted.filter { !$0.isPlant }
+    let quantities = listed.map(\.count) + unlisted.map(\.count)
+    guard !quantities.isEmpty else { return nil }
+    let known = quantities.compactMap { $0 }
+    let subtotal = known.reduce(0, +)
+    guard known.count != quantities.count else { return String(localized: "\(subtotal) con", bundle: .app) }
+
+    let missingAreFish = listed.filter { $0.count == nil }.allSatisfy { confirmedFish(handbook.page($0.id), handbook: handbook) }
+      && unlisted.filter { $0.count == nil }.allSatisfy { confirmedFish(handbook.page(for: $0), handbook: handbook) }
+    if known.isEmpty {
+      return missingAreFish ? String(localized: "Chưa ghi số lượng cá", bundle: .app) : String(localized: "Chưa ghi số lượng", bundle: .app)
+    }
+    return missingAreFish
+      ? String(localized: "Ít nhất \(subtotal) con · còn cá chưa ghi số lượng", bundle: .app)
+      : String(localized: "Ít nhất \(subtotal) con · chưa ghi đủ số lượng", bundle: .app)
+  }
+
+  static func hasWarning(_ tank: Tank, handbook: HandbookModel, using savedCheck: SavedTankCheck) -> Bool {
+    guard let report = savedCheck.read(tank, handbook: handbook) else { return false }
+    return report.verdict?.level == "no" || report.stocking?.level == "over"
+  }
+
+  /// Compact summary subtitle for `ChatHeader` (`docs/design/chat.md`, "Asking from a saved tank"): size/litres,
+  /// animal count, non-zero plant kinds, non-zero devices, and empty/bare fallbacks, keeping numbers bound to units.
+  static func chatSubtitle(_ tank: Tank, devices: Int, handbook: HandbookModel) -> String {
+    var parts = facts(tank, includeSubstrate: false)
+    if let animals = animalSummary(tank, handbook: handbook) { parts.append(animals) }
+    let plants = plantKinds(tank, handbook: handbook)
+    if plants > 0 { parts.append(String(localized: "\(plants) loại cây", bundle: .app)) }
+    if devices > 0 { parts.append(String(localized: "\(devices) thiết bị", bundle: .app)) }
+    if !hasLife(tank) {
+      if parts.isEmpty { return String(localized: "Chưa ghi cá hay kích thước", bundle: .app) }
+      parts.append(String(localized: "Chưa ghi cá hay cây", bundle: .app))
+    }
+    return bindNumberUnits(parts.joined(separator: " · "))
+  }
+
+  /// Replaces spaces between digits and following unit letters with non-breaking spaces (`64,8 lít` → `64,8\u{00A0}lít`).
+  static func bindNumberUnits(_ text: String) -> String {
+    let chars = Array(text)
+    guard chars.count >= 3 else { return text }
+    var out = ""
+    out.reserveCapacity(text.count)
+    for i in chars.indices {
+      if chars[i] == " ", i > 0, i + 1 < chars.count, chars[i - 1].isNumber, chars[i + 1].isLetter {
+        out.append("\u{00A0}")
+      } else {
+        out.append(chars[i])
+      }
+    }
+    return out
+  }
+
+  private static func confirmedFish(_ item: HandbookIndex.Item?, handbook: HandbookModel) -> Bool {
+    guard let item, item.isFish else { return false }
+    let species = item.of.flatMap(handbook.page) ?? item
+    // The handbook's fish category also holds animals with no recorded order.
+    return species.tax?.first?.isEmpty == false && species.isFish
   }
 }
 
@@ -159,9 +259,8 @@ private struct TankRow: View {
   @State private var savedCheck = SavedTankCheck()
 
   var body: some View {
-    let unlisted = tank.unlisted
-    let plants = plantKinds(unlisted.filter(\.isPlant))
-    let animalText = animalSummary(unlisted.filter { !$0.isPlant })
+    let plants = TankSummary.plantKinds(tank, handbook: handbook)
+    let animalText = TankSummary.animalSummary(tank, handbook: handbook).map { Text(verbatim: $0) }
     let plantsText = plants > 0 ? Text("\(plants) loại cây") : nil
     let devicesText = devices > 0 ? Text("\(devices) thiết bị") : nil
     HStack(alignment: .top, spacing: 8) {
@@ -204,47 +303,6 @@ private struct TankRow: View {
     .accessibilityElement(children: .combine)
   }
 
-  private func plantKinds(_ unlisted: [UnlistedEntry]) -> Int {
-    var known = Set(tank.plants)
-    var scientificNames = Set<String>()
-    var withoutScientificName = 0
-    for entry in unlisted {
-      if let id = handbook.page(for: entry)?.contentId {
-        known.insert(id)
-      } else if let name = entry.sci.map(PageMatcher.sciKey), name.contains(" ") {
-        scientificNames.insert(name)
-      } else {
-        withoutScientificName += 1
-      }
-    }
-    return known.count + scientificNames.count + withoutScientificName
-  }
-
-  private func animalSummary(_ unlisted: [UnlistedEntry]) -> Text? {
-    let listed = tank.species
-    let quantities = listed.map { $0.count } + unlisted.map(\.count)
-    guard !quantities.isEmpty else { return nil }
-    let known = quantities.compactMap { $0 }
-    let subtotal = known.reduce(0, +)
-    guard known.count != quantities.count else { return Text("\(subtotal) con") }
-
-    let missingAreFish = listed.filter { $0.count == nil }.allSatisfy { confirmedFish(handbook.page($0.id)) }
-      && unlisted.filter { $0.count == nil }.allSatisfy { confirmedFish(handbook.page(for: $0)) }
-    if known.isEmpty {
-      return missingAreFish ? Text("Chưa ghi số lượng cá") : Text("Chưa ghi số lượng")
-    }
-    return missingAreFish
-      ? Text("Ít nhất \(subtotal) con · còn cá chưa ghi số lượng")
-      : Text("Ít nhất \(subtotal) con · chưa ghi đủ số lượng")
-  }
-
-  private func confirmedFish(_ item: HandbookIndex.Item?) -> Bool {
-    guard let item, item.isFish else { return false }
-    let species = item.of.flatMap(handbook.page) ?? item
-    // The handbook's fish category also holds animals with no recorded order.
-    return species.tax?.first?.isEmpty == false && species.isFish
-  }
-
   @ViewBuilder private func count(_ text: Text?, icon: String) -> some View {
     if let text { rowPart(text, icon: icon) }
   }
@@ -268,14 +326,18 @@ private struct TankRow: View {
   }
 }
 
-private struct TankRowDrawing: View {
-  let tank: Tank
-  let plants: Int
+/// Proportional tank sketch shared by `TankRow` (`64 × 48`) and saved-tank `ChatHeader` (`52 × 40`).
+/// Pass `tank: nil` for a deleted tank's 2:1 empty outline (no substrate band or plant strokes).
+struct TankRowDrawing: View {
+  let tank: Tank?
+  var plants: Int = 0
+  var width: CGFloat = 64
+  var height: CGFloat = 48
   @Environment(\.colorScheme) private var scheme
 
   var body: some View {
     Canvas { context, size in
-      let aspect = tank.dims.map { $0.l / $0.h }.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+      let aspect = tank?.dims.map { $0.l / $0.h }.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
       let ratio = CGFloat(aspect ?? 2)
       let width = min(size.width - 2, (size.height - 2) * ratio)
       let height = width / ratio
@@ -290,7 +352,7 @@ private struct TankRowDrawing: View {
       if let band {
         inside.fill(Path(CGRect(x: box.minX, y: box.maxY - bandHeight, width: width, height: bandHeight)), with: .color(band))
       }
-      let strokes = min(plants, 5)
+      let strokes = tank == nil ? 0 : min(plants, 5)
       for i in 0..<strokes {
         let x = box.minX + width * CGFloat(i + 1) / CGFloat(strokes + 1)
         let y = box.maxY - bandHeight
@@ -303,12 +365,12 @@ private struct TankRowDrawing: View {
       }
       context.stroke(glass, with: .color(rim), lineWidth: 1.5)
     }
-    .frame(width: 64, height: 48)
+    .frame(width: width, height: height)
     .accessibilityHidden(true)
   }
 
   private var substrateColor: Color? {
-    switch tank.substrate {
+    switch tank?.substrate {
     case "soil": Color(red: 0.32, green: 0.22, blue: 0.15)
     case "sand": Color(red: 0.80, green: 0.71, blue: 0.51)
     case "gravel": Color(red: 0.54, green: 0.51, blue: 0.46)
@@ -331,8 +393,10 @@ func facts(_ t: Tank, includeSubstrate: Bool = true) -> [String] {
 
 private struct TankDetail: View {
   let id: String
+  let openChat: (ChatRoute) -> Void
   @Environment(TanksModel.self) private var tanks
   @Environment(HandbookModel.self) private var handbook
+  @Environment(ChatStore.self) private var chat
   @Environment(\.dismiss) private var dismiss
   @State private var sheet: DetailSheet?
   @State private var dismissingSheet = false
@@ -417,6 +481,14 @@ private struct TankDetail: View {
           let f = facts(t)
           Text(f.isEmpty ? String(localized: "Chưa có kích thước.", bundle: .app) : f.joined(separator: " · ")).accessibilityIdentifier("facts")
           if let n = t.notes { Text(n).accessibilityIdentifier("notes") }
+        }
+        if chat.on {
+          Section {
+            let route = ChatRoute(tank: t)
+            AskEntry(route: route) { openChat(route) }
+              .listRowBackground(Color.clear)
+              .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+          }
         }
         TankCareSection(tank: t) { sheet = .reminder($0) }
         // As the site lists them: fish (with how many), then plants, each opening its page (TankLife.swift).

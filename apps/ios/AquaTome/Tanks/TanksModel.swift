@@ -308,6 +308,9 @@ final class TanksModel {
     case "rows", "rows-signed-out":
       try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
       try? Data(rowFixture(signedOut: args[i + 1] == "rows-signed-out").utf8).write(to: file)
+    case "chat-tank":
+      try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+      try? Data(Self.chatTankFixture.utf8).write(to: file)
     case "newer", "unreadable", "litres", "life", "plant-match", "fish-quantities", "other-quantities", "substrate-without-size", "row-compatibility", "many", "clash", "plug", "breed", "two", "master":
       let many = (["paracheirodon-innesi"] + (1...19).map { "loai-thu-nghiem-\($0)" }).map { #"{"id":"\#($0)","count":2}"# }.joined(separator: ",")
       let store = [
@@ -355,6 +358,20 @@ final class TanksModel {
     {"id":"00000000-0000-4000-8000-000000000114","name":"Bể sên","substrate":"sand","species":[{"id":"costasiella-kuroshimae"}],"plants":[],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
     {"id":"00000000-0000-4000-8000-000000000115","name":"Bể trống","species":[],"plants":[],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"}
   ],"devices":[]}
+  """
+
+  private static let chatTankFixture = """
+  {"v":1,"tanks":[
+    {"id":"00000000-0000-4000-8000-000000000301","name":"Bể 60 phòng khách","dims":{"l":60,"w":30,"h":36},"substrate":"soil","notes":"Bể mới set 3 tuần, gần đây lá ráy hơi bám rêu nâu.","species":[{"id":"paracheirodon-innesi","count":10},{"id":"symphysodon-aequifasciatus","count":2}],"plants":[{"id":"rotala-rotundifolia"}],"unlisted":[{"id":"00000000-0000-4000-8000-000000000311","kind":"plant","name":"Ráy nana","sci":"Anubias barteri var. nana"}],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
+    {"id":"00000000-0000-4000-8000-000000000302","name":"Bể 90 phòng khách","dims":{"l":90,"w":45,"h":45},"substrate":"soil","species":[{"id":"paracheirodon-innesi","count":10}],"plants":[{"id":"rotala-rotundifolia"}],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
+    {"id":"00000000-0000-4000-8000-000000000303","name":"Bể mới 45 cm","dims":{"l":45,"w":30,"h":30},"species":[],"plants":[],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
+    {"id":"00000000-0000-4000-8000-000000000304","name":"Bể trống","species":[],"plants":[],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
+    {"id":"00000000-0000-4000-8000-000000000305","name":"Bể chỉ có đèn","species":[],"plants":[],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"}
+  ],"devices":[
+    {"id":"00000000-0000-4000-8000-000000000321","tankId":"00000000-0000-4000-8000-000000000301","kind":"light","brand":"chihiros","model":"WRGB II Slim","nickname":"Đèn bể 60","createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
+    {"id":"00000000-0000-4000-8000-000000000322","tankId":"00000000-0000-4000-8000-000000000301","kind":"plug","brand":"tuya","remoteId":"fake-strip-1","nickname":"Ổ cắm bể 60","outlets":[{"code":"switch_1","label":"Đèn"},{"code":"switch_2","label":"Lọc"}],"createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"},
+    {"id":"00000000-0000-4000-8000-000000000323","tankId":"00000000-0000-4000-8000-000000000305","kind":"light","brand":"chihiros","model":"C2 RGB","nickname":"Đèn bể trống","createdAt":"2026-11-01T08:00:00.000Z","updatedAt":"2026-11-01T08:00:00.000Z"}
+  ]}
   """
 
   private static let rowCompatibilityFixture = """

@@ -344,7 +344,23 @@ private func key(_ b: Chat.Block) -> String {
   let page = Chat.ask("?", conversation: UUID(), lang: "vi", start: Chat.Start(from: .species, about: "betta-splendens"), key: UUID(), site: site, token: "t", version: "1", ownCopy: nil)
   let pageSent = try #require(page.httpBody)
   let p = try #require(JSONSerialization.jsonObject(with: pageSent) as? [String: Any])
-  #expect(p["from"] as? String == "species" && p["about"] as? String == "betta-splendens" && p["identified"] == nil)
+  #expect(p["from"] as? String == "species" && p["about"] as? String == "betta-splendens" && p["tank"] == nil && p["identified"] == nil)
+
+  // From a saved tank: `from: "tank"` and `tank: <id>`, matching protocols/chat.openapi.json, plus Codable round-trip.
+  let tankId = "00000000-0000-4000-8000-000000000102"
+  let tankStart = Chat.Start(from: .tank, tank: tankId)
+  let tankReq = Chat.ask("Bể này ổn không?", conversation: UUID(), lang: "vi", start: tankStart, key: UUID(), site: site, token: "t", version: "1", ownCopy: nil)
+  let tankSent = try #require(tankReq.httpBody)
+  let t = try #require(JSONSerialization.jsonObject(with: tankSent) as? [String: Any])
+  #expect(t["from"] as? String == "tank" && t["tank"] as? String == tankId && t["about"] == nil && t["identified"] == nil)
+  #expect(Set(t.keys).isSubset(of: Set(question.keys)))
+  let fromEnum = try #require((question["from"] as? [String: Any])?["enum"] as? [String])
+  #expect(fromEnum.contains("tank"))
+  let encoded = try JSONEncoder().encode(tankStart)
+  #expect(try JSONDecoder().decode(Chat.Start.self, from: encoded) == tankStart)
+  // Legacy kept `chat.json` without a `tank` key still decodes cleanly.
+  let legacy = try JSONDecoder().decode(Chat.Start.self, from: Data(#"{"from":"species","about":"betta-splendens"}"#.utf8))
+  #expect(legacy == Chat.Start(from: .species, about: "betta-splendens"))
 }
 
 // MARK: The conversation

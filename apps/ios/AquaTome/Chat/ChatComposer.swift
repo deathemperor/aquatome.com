@@ -85,6 +85,9 @@ struct ChatComposer: View {
   /// At the largest text sizes, one that fits a line.
   private var placeholder: String {
     let s = model.route.subject
+    if model.route.start.from == .tank || s.fromTank {
+      return String(localized: "Hỏi về bể này…", bundle: .app)
+    }
     if size.isAccessibilitySize || s.fromPhoto {
       return s.plant ? String(localized: "Hỏi về cây này…", bundle: .app) : s.fish ? String(localized: "Hỏi về cá này…", bundle: .app) : String(localized: "Hỏi về loài này…", bundle: .app)
     }
@@ -221,33 +224,47 @@ private struct StopCard: View {
   }
 }
 
-/// The chat's entry under a fish's or plant's facts: "Hỏi về cá neon xanh", answered from the handbook.
+/// The chat's entry under a fish's, plant's or saved tank's facts: answered from the handbook.
 struct AskEntry: View {
   let route: ChatRoute
   /// On the colour under v2's photo: its line in the white the words around it have.
   var onColour = false
+  /// Inside a SwiftUI `List`, pushing via a `Button` avoids the trailing disclosure chevron `NavigationLink` adds to list cells.
+  var action: (() -> Void)? = nil
   @Environment(\.colorScheme) private var scheme
 
   var body: some View {
     VStack(spacing: 8) {
-      NavigationLink(value: route) {
-        HStack(spacing: 8) {
-          Image(systemName: "bubble.left.and.text.bubble.right.fill").accessibilityHidden(true)
-          Text("Hỏi về \(ChatNames.inSentence(route.subject.name))").multilineTextAlignment(.center)
+      Group {
+        if let action {
+          Button(action: action) { capsule }
+        } else {
+          NavigationLink(value: route) { capsule }
         }
-        .font(.body.weight(.semibold))
-        .foregroundStyle(scheme == .dark ? Color(red: 0, green: 0x24 / 255, blue: 0x1B / 255) : Color.white)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, minHeight: 50)
-        // The asset, not `.tint`: `.tint` keeps the phone's scheme under a page's colour, dark words on dark green.
-        .background(Color("AccentColor"), in: .capsule)
-        .contentShape(.capsule)
       }
       .buttonStyle(.plain)
       .accessibilityIdentifier("chat-entry")
       Text("Trả lời dựa trên cẩm nang AquaTome").font(.footnote)
         .foregroundStyle(onColour ? AnyShapeStyle(.white.opacity(0.75)) : AnyShapeStyle(.secondary)).multilineTextAlignment(.center)
     }
+  }
+
+  private var capsule: some View {
+    HStack(spacing: 8) {
+      Image(systemName: "bubble.left.and.text.bubble.right.fill").accessibilityHidden(true)
+      if route.start.from == .tank {
+        Text("Hỏi về bể này").multilineTextAlignment(.center)
+      } else {
+        Text("Hỏi về \(ChatNames.inSentence(route.subject.name))").multilineTextAlignment(.center)
+      }
+    }
+    .font(.body.weight(.semibold))
+    .foregroundStyle(scheme == .dark ? Color(red: 0, green: 0x24 / 255, blue: 0x1B / 255) : Color.white)
+    .padding(.horizontal, 20)
+    .padding(.vertical, 10)
+    .frame(maxWidth: .infinity, minHeight: 50)
+    // The asset, not `.tint`: `.tint` keeps the phone's scheme under a page's colour, dark words on dark green.
+    .background(Color("AccentColor"), in: .capsule)
+    .contentShape(.capsule)
   }
 }
