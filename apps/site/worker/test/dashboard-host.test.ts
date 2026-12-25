@@ -417,7 +417,7 @@ test('with a token: /_ab/<key>/ 301s to /<key>/, the query kept; anything else o
     expect([from, r.status, r.headers.get('location')]).toEqual([from, 301, to])
   }
   seen.length = 0
-  for (const p of ['/ca/x/', '/ca/', '/vi/', '/id/', '/huong-dan/x/', '/dang-nhap/', '/api/v1/session', '/go/shopee/', '/_e', '/_c', '/_p', '/.well-known/api-catalog', '/doc-gia', '/hidden/', '/fonts/', '/content.json', '/_ab/content.json', '/_ab/khong-co/', '/%5Fab/', '//_ab/', '//evil.test/', '/_auth', '/index.html']) {
+  for (const p of ['/ca/x/', '/ca/', '/vi/', '/id/', '/huong-dan/x/', '/dang-nhap/', '/api/v1/session', '/go/shopee/', '/_e', '/_c', '/_p', '/.well-known/api-catalog', '/doc-gia', '/hidden/', '/fonts/', '/content.json', '/_ab/content.json', '/totals.json', '/_ab/totals.json', '/_ab/khong-co/', '/%5Fab/', '//_ab/', '//evil.test/', '/_auth', '/index.html']) {
     expect((await dash(p, {}, e)).status, p).toBe(404)
   }
   expect(seen).toEqual([])

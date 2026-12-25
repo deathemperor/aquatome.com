@@ -2,7 +2,7 @@ import { LANGS, prefixedLang } from '@aq/schema/langs'
 import { withoutVi } from '../paths'
 import { isReader, querySessions, type Session } from '../readers'
 import { COUNTED, EVENTS, eventsSql, num } from './ae'
-import { keepTotals, readKept, type ByLang, type ContentStats, type EntityKind, type KeptTotals, type Lang, type LowScores, type PageKind, type PageRow, type Totals } from './content-shape'
+import { keepTotals, readKept, type ByLang, type ContentStats, type EntityKind, type KeptTotals, type Lang, type LowScores, type PageKind, type PageRow, type Totals, type TotalsFile } from './content-shape'
 
 export type * from './content-shape'
 
@@ -38,6 +38,20 @@ export async function loadLowScores(assets: Fetcher, origin: string): Promise<Lo
   const s = (await r.json()) as LowScores
   if (s?.v !== 1 || !Array.isArray(s.pages)) throw new Error(`reviews.json v${String(s?.v)}: this Worker reads v1`)
   return s
+}
+
+export const TOTALS_PATH = '/_ab/totals.json'
+
+/**
+ * The build's totals alone (dist/_ab/totals.json, scripts/content-stats.ts), read as content.json is and answered 404 to
+ * everyone else the same way. Undefined without the file.
+ */
+export async function loadTotals(assets: Fetcher, origin: string): Promise<Totals | undefined> {
+  const r = await assets.fetch(new Request(new URL(TOTALS_PATH, origin)))
+  if (!r.ok) return undefined // the build's 404 page
+  const s = (await r.json()) as TotalsFile
+  if (s?.v !== 1) throw new Error(`totals.json v${String(s?.v)}: this Worker reads v1`)
+  return s.totals
 }
 
 export type PageInfo = { path: string; title: string; kind: PageKind; id?: string }
@@ -257,14 +271,18 @@ export const SNAPSHOT_PREFIX = 'stats:'
 /** KV's limit for a key's metadata: a snapshot this small rides in it, so one list() returns every day. */
 export const METADATA_MAX = 1024
 
-/** Today's totals (UTC day) from this deploy's content.json, under stats:YYYY-MM-DD; the daily cron's. Undefined without the file. */
+/**
+ * Today's totals (UTC day) from this deploy's totals.json, under stats:YYYY-MM-DD; the daily cron's. Undefined without the
+ * file. Not content.json: on Workers' free plan a cron run has 10 ms of CPU for all its jobs, and that file is 1.2 MB
+ * on the live site.
+ */
 export async function recordSnapshot(kv: KVNamespace, assets: Fetcher, origin: string, now: Date): Promise<Totals | undefined> {
-  const s = await loadContentStats(assets, origin)
-  if (!s) return undefined
-  const kept = keepTotals(s.totals)
+  const totals = await loadTotals(assets, origin)
+  if (!totals) return undefined
+  const kept = keepTotals(totals)
   const body = JSON.stringify(kept)
   await kv.put(`${SNAPSHOT_PREFIX}${now.toISOString().slice(0, 10)}`, body, new TextEncoder().encode(body).length <= METADATA_MAX ? { metadata: kept } : {})
-  return s.totals
+  return totals
 }
 
 export type Snapshot = { day: string; totals: Totals }

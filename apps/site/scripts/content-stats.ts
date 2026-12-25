@@ -14,7 +14,7 @@ import { LANG, LANGS, OTHER_LANGS, type OtherLang } from '@aq/schema/langs'
 import { langOf, toVi } from '../src/lib/i18n.ts'
 import { pageSignals } from './page-signals.ts'
 import { VI_SECTIONS, withoutVi } from '../worker/paths.ts'
-import type { ByLang, ContentStats, EngineStats, EntityKind, Gap, GapKey, Lang, LastReview, LowPage, LowScores, PageKind, PageRow, PhotoStats, SourceRow, Totals } from '../worker/admin/content-shape.ts'
+import type { ByLang, ContentStats, EngineStats, EntityKind, Gap, GapKey, Lang, LastReview, LowPage, LowScores, PageKind, PageRow, PhotoStats, SourceRow, Totals, TotalsFile } from '../worker/admin/content-shape.ts'
 
 export const MAX_BYTES = 1_000_000
 const GAP_LIST = 50
@@ -449,6 +449,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(join(dist, '_ab', 'content.json'), body)
   const n = Object.values(stats.pages ?? {}).reduce((a, xs) => a + xs.length, 0)
   console.log(`content-stats: ${n} pages, ${Math.round(Buffer.byteLength(body) / 1024)} KB${stats.engine ? '' : ' (no engine state)'}`)
+  // The totals alone, for the daily cron's snapshot (worker/admin/content.ts recordSnapshot): a few KB to parse, not content.json.
+  const totalsBody = JSON.stringify({ v: 1, totals: stats.totals } satisfies TotalsFile)
+  writeFileSync(join(dist, '_ab', 'totals.json'), totalsBody)
+  console.log(`content-stats: totals, ${Buffer.byteLength(totalsBody)} bytes`)
   // The pages out of search for their score, for the content page's "Còn thiếu"; read, like content.json, by the Worker alone.
   const low = lowScores({ contentRoot, engineState, publicBuild, pages: stats.pages })
   const lowBody = JSON.stringify(low)
