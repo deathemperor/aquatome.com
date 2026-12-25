@@ -1,11 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { expect, test, vi } from 'vitest'
 import { handle, type Env } from '../index'
-import { adminRoute, loadContentPage, loadScoreboard, loadToday, type AdminEnv } from '../dashboard'
-import { contentPage } from '../admin/content-page'
-import { scoreboardPage } from '../admin/scoreboard'
-import { todayPage } from '../admin/today'
-import { dashboardJson } from '../owner-api'
+import { adminRoute, type AdminEnv } from '../dashboard'
+import { ownerApi } from '../owner-api'
+import { createSession } from '../accounts/session'
 import { probeRoute, PROBE_STATUS } from '../probe'
 import { PACK_BYTES, PACK_DIR, packOf, readPacked, type PackTable } from '../probe-pack'
 import { testD1 } from './d1'
@@ -27,13 +25,20 @@ test('a pack gives back each of its files whole, whatever the chunks, and nothin
   }
   expect(await readPacked(stream(PACK, 64), () => '/app/range/none.png')).toBeUndefined()
   expect(await readPacked(stream(PACK.slice(0, PACK.length - 1), 64), names => names.at(-1))).toBeUndefined()
+  // A file of no bytes, and a pack cut inside its header.
+  const withEmpty = packOf([['/a', bytes(0, 0)], ['/b', bytes(2, 9)]])
+  expect(await readPacked(stream(withEmpty, 3), names => names[0])).toEqual(new Uint8Array(0))
+  expect(await readPacked(stream(withEmpty, 3), names => names[1])).toEqual(bytes(2, 9))
+  expect(await readPacked(stream(PACK.slice(0, 6), 2), names => names[0])).toBeUndefined()
 })
 
-test('a pack stops being read once its file is in', async () => {
+test('a pack stops being read once its file is in, and its stream is cancelled', async () => {
   let pulled = 0
-  const body = new ReadableStream<Uint8Array>({ pull(c) { pulled++; c.enqueue(PACK.slice((pulled - 1) * 16, pulled * 16)) } })
+  let cancelled = false
+  const body = new ReadableStream<Uint8Array>({ pull(c) { pulled++; c.enqueue(PACK.slice((pulled - 1) * 16, pulled * 16)) }, cancel() { cancelled = true } })
   expect(await readPacked(body, names => names[0])).toEqual(FILES[0]![1])
   expect(pulled).toBeLessThan(PACK.length / 16)
+  expect(cancelled).toBe(true)
 })
 
 function env(over: Partial<Env> = {}) {
@@ -42,7 +47,7 @@ function env(over: Partial<Env> = {}) {
     ASSETS: { fetch: async (r: Request) => {
       const path = new URL(r.url).pathname
       seen.push(path)
-      return path === `${PACK_DIR}0.5.pack` ? new Response(PACK) : new Response('nf', { status: 404 })
+      return path === `${PACK_DIR}0.5.pack` ? new Response(PACK, { headers: { 'content-length': String(PACK.length) } }) : new Response('nf', { status: 404 })
     } },
     AB: { get: async () => null, put: async () => {}, list: async () => ({ keys: [], list_complete: true, cursor: '' }) },
     DB: testD1(), STAGING: '1', AB_DASH_TOKEN: 'tok', ...over,
@@ -69,7 +74,7 @@ test('with the token: 226 for a whole run, 400 for a bad ask, 503 when it fails,
   expect([floor.status, floor.headers.get('cache-control'), await floor.text()]).toEqual([PROBE_STATUS, 'no-store', ''])
   for (const [at, i] of [['first', 0], ['middle', 1], ['last', 2]] as const) {
     const r = await handle(get(`/_ab/probe/fold?pack=0.5&at=${at}`, BEARER), e)
-    expect([r.status, new Uint8Array(await r.arrayBuffer())], at).toEqual([PROBE_STATUS, FILES[i]![1]])
+    expect([r.status, r.headers.get('x-pack-bytes'), new Uint8Array(await r.arrayBuffer())], at).toEqual([PROBE_STATUS, String(PACK.length), FILES[i]![1]])
   }
   expect(seen).toEqual([`${PACK_DIR}0.5.pack`, `${PACK_DIR}0.5.pack`, `${PACK_DIR}0.5.pack`])
   for (const p of ['/_ab/probe/fold?pack=9&at=last', '/_ab/probe/fold?pack=0.5&at=end', '/_ab/probe/fold', '/_ab/probe/route?r=/_ab/noi-dung/', '/_ab/probe/route?r=app:noi-dung', '/_ab/probe/route?r=toString', '/_ab/probe/route', '/_ab/probe/nothing']) {
@@ -92,31 +97,37 @@ const built = { fetch: async (r: Request) => {
 } } as unknown as Fetcher
 const WHOLE = { ASSETS: built, AE_API_TOKEN: 't', CF_ACCOUNT_ID: 'a', UPLOADS: memoryR2().bucket, MEDIA: memoryR2().bucket, TURNSTILE_SECRET: 's', TURNSTILE_SITEKEY: 'k', COMMENT_HMAC_KEY: 'h' } as Partial<Env>
 
-test("a twin runs its route's own loads and render, answers their length alone, and 503 when a part failed", async () => {
+test("a twin runs its route's own loads and render, answers the length its route sends, and 503 when a part failed", async () => {
   // Analytics Engine and GitHub (the scoreboard's checks) answer empty.
   vi.stubGlobal('fetch', async (u: RequestInfo | URL) => Response.json(String(u instanceof Request ? u.url : u).startsWith('https://api.github.com/') ? [] : { data: [], meta: [], rows: 0 }))
   try {
-    const a = env(WHOLE).e as unknown as AdminEnv
-    const length = (s: string) => String(new TextEncoder().encode(s).length)
+    // The owner's account, signed in on the app, for the app's own route.
+    const db = testD1()
+    await db.prepare('INSERT INTO users (id, created_at) VALUES (?, ?)').bind('owner-1', '2026-11-01T00:00:00Z').run()
+    const session = await createSession(db, 'owner-1', 'app', NOW)
+    const a = env({ ...WHOLE, DB: db, OWNER_ACCOUNTS: 'owner-1' } as Partial<Env>).e as unknown as AdminEnv
     const ask = async (r: string, e = a) => {
       const res = await probeRoute(get(`/_ab/probe/route?r=${r}`, BEARER), new URL(`https://x.test/_ab/probe/route?r=${r}`), e, NOW)
       return [res.status, await res.text()]
     }
-    const tz = 'Asia/Ho_Chi_Minh'
-    const today = await loadToday(a, new URL('https://x.test/_ab/'), NOW, tz)
-    const quality = await adminRoute(get('/_ab/noi-dung/quality.json', BEARER), new URL('https://x.test/_ab/noi-dung/quality.json'), a, NOW)
-    expect(quality.status).toBe(200)
-    const want = {
-      overview: todayPage(today),
-      app: JSON.stringify(dashboardJson(today)),
-      content: contentPage(await loadContentPage(a, new URL('https://x.test/_ab/noi-dung/'), NOW, tz)),
-      scoreboard: scoreboardPage(await loadScoreboard(a, new URL('https://x.test/_ab/thanh-cong/'), NOW), tz),
-      quality: await quality.text(),
+    const sent = async (res: Response) => [res.status, String((await res.arrayBuffer()).byteLength)]
+    // Each route as the owner gets it: the pages behind Access (adminRoute's last argument), the app with its session.
+    const page = (p: string) => adminRoute(get(p), new URL(`https://x.test${p}`), a, NOW, true)
+    const routes: Record<string, () => Promise<Response>> = {
+      overview: () => page('/_ab/'),
+      app: () => ownerApi(get('/api/owner/dashboard', { authorization: `Bearer ${session}` }), new URL('https://x.test/api/owner/dashboard'), a, NOW),
+      content: () => page('/_ab/noi-dung/'),
+      scoreboard: () => page('/_ab/thanh-cong/'),
+      quality: () => adminRoute(get('/_ab/noi-dung/quality.json', BEARER), new URL('https://x.test/_ab/noi-dung/quality.json'), a, NOW),
     }
-    for (const [r, text] of Object.entries(want)) expect(await ask(r), r).toEqual([PROBE_STATUS, length(text)])
+    for (const [r, route] of Object.entries(routes)) {
+      const [status, length] = await sent(await route())
+      expect(status, r).toBe(200)
+      expect(await ask(r), r).toEqual([PROBE_STATUS, length])
+    }
     // Without Analytics Engine, each of the five has a part that failed: never 226.
     const noAe = env({ ...WHOLE, AE_API_TOKEN: undefined }).e as unknown as AdminEnv
-    for (const r of Object.keys(want)) expect((await ask(r, noAe))[0], r).toBe(503)
+    for (const r of Object.keys(routes)) expect((await ask(r, noAe))[0], r).toBe(503)
     expect(await ask('overview', noAe)).toEqual([503, expect.stringMatching(/^failed: .*readers/)])
   } finally {
     vi.unstubAllGlobals()

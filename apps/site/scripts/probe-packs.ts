@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PACK_BYTES, PACK_DIR, packOf } from '../worker/probe-pack.ts'
 
-const dist = resolve(fileURLToPath(new URL('..', import.meta.url)), 'dist')
+const dist = resolve(process.env.OUT_DIR ?? fileURLToPath(new URL('../dist', import.meta.url)))
 const maps = join(dist, 'app/range')
 const names = existsSync(maps) ? readdirSync(maps).filter(f => f.endsWith('.png')).sort() : []
 mkdirSync(join(dist, PACK_DIR), { recursive: true })
