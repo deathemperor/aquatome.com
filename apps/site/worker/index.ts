@@ -11,6 +11,7 @@ import { dashboardHostRoute } from './dashboard-host'
 import { changesRoute, dailyReportRoute } from './daily/api'
 import { feedbackQueue, sendFeedback } from './feedback'
 import { ownerApi } from './owner-api'
+import { probeRoute } from './probe'
 import { ourNetworkRoute, usLinkRoute, whoIs, type Who } from './us'
 import { APP_STORE_FROM } from './readers'
 import { searchConsoleRoute } from './admin/quality'
@@ -287,6 +288,8 @@ export async function handle(req: Request, env: FullEnv, wait: (p: Promise<unkno
   if (url.pathname === '/_ab/changelog') return changesRoute(req, env)
   // The owner's reports waiting for the Mac (worker/feedback.ts): the dashboard token only.
   if (url.pathname === '/_ab/feedback' || url.pathname.startsWith('/_ab/feedback/')) return finish(await feedbackQueue(req, url, env), env)
+  // The meter by route (worker/probe.ts): the dashboard token only, for the Mac's hit script; it answers 226.
+  if (url.pathname.startsWith('/_ab/probe/')) return probeRoute(req, url, env)
   // The owner's dashboard (worker/dashboard.ts): every /_ab path, each behind the token.
   if (url.pathname === '/_ab' || url.pathname.startsWith('/_ab/')) return adminRoute(req, url, env)
 
