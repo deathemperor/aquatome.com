@@ -34,4 +34,4 @@ for i in 1 2 3; do
   [ "$i" -lt 3 ] || exit 1
   echo "deploy failed, trying again in $((i * 30)) s"; sleep $((i * 30))
 done
-[ -f .hidden.json ] && shasum < .hidden.json | cut -c1-40 > "$HOME/.config/aquatome/hidden-deployed" || true
+[ -f .hidden.json ] && [ -d "$HOME/.config/aquatome" ] && shasum < .hidden.json | cut -c1-40 > "$HOME/.config/aquatome/hidden-deployed" || true

@@ -9,15 +9,25 @@ on:
 concurrency:
   group: deploy
   cancel-in-progress: false
+permissions: {}
 jobs:
   deploy:
     name: Test, build, check in a browser, upload
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     # The job's limit is only a backstop: over it, GitHub calls the run cancelled and nothing reports it. The step's own limit
-    # below fails the run, and a failed run is reported. Keep room for tests and setup and the optional post-upload notifier.
+    # below fails the run, and a failed run is reported. Keep room for tests, setup and the upload or handoff packing.
     timeout-minutes: 86
+    outputs:
+      release: ${{ steps.indexnow_pack.outputs.release }}
+      manifest_sha256: ${{ steps.indexnow_pack.outputs.manifest_sha256 }}
+      bundle_sha256: ${{ steps.indexnow_pack.outputs.bundle_sha256 }}
+      bundle_enc_sha256: ${{ steps.indexnow_pack.outputs.bundle_enc_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install Node, pnpm and the dependencies
         uses: ./.github/actions/setup
       - name: Claude CLI, the engine's config files, git identity
@@ -41,33 +51,38 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           # deploy.sh checks a fixed sample of the real pages in a browser before uploading them.
           E2E_GATE: '1'
-      - name: Save the IndexNow release manifest before production upload
-        if: github.ref == 'refs/heads/main' && vars.INDEXNOW_ENABLED == 'on'
-        timeout-minutes: 2
-        env:
-          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-          INDEXNOW_STATE_BUCKET: ${{ vars.INDEXNOW_STATE_BUCKET }}
-          INDEXNOW_STATE_ACCESS_KEY_ID: ${{ secrets.INDEXNOW_STATE_ACCESS_KEY_ID }}
-          INDEXNOW_STATE_SECRET_ACCESS_KEY: ${{ secrets.INDEXNOW_STATE_SECRET_ACCESS_KEY }}
-          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
-        run: node apps/site/scripts/indexnow.mjs stage apps/site/dist
       # A step of its own, with a limit of its own: a long build can't use up the upload's time, as it did on 10 Nov.
+      # With IndexNow off (or off main), upload runs directly here as before and all downstream IndexNow jobs are skipped.
       - name: Upload it to Cloudflare
         timeout-minutes: 10
+        if: github.ref != 'refs/heads/main' || vars.INDEXNOW_ENABLED != 'on'
         run: scripts/deploy.sh upload
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      - name: Notify IndexNow about the URLs changed by this deploy
-        if: success() && github.ref == 'refs/heads/main' && vars.INDEXNOW_ENABLED == 'on'
-        continue-on-error: true
-        timeout-minutes: 4
+      # With IndexNow on (main only), seal the checked build and manifest for the isolated staging and upload jobs.
+      - id: indexnow_pack
+        name: Seal the checked release and manifest for IndexNow
+        if: github.ref == 'refs/heads/main' && vars.INDEXNOW_ENABLED == 'on'
+        timeout-minutes: 5
         env:
-          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-          INDEXNOW_STATE_BUCKET: ${{ vars.INDEXNOW_STATE_BUCKET }}
-          INDEXNOW_STATE_ACCESS_KEY_ID: ${{ secrets.INDEXNOW_STATE_ACCESS_KEY_ID }}
-          INDEXNOW_STATE_SECRET_ACCESS_KEY: ${{ secrets.INDEXNOW_STATE_SECRET_ACCESS_KEY }}
-          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
-        run: node apps/site/scripts/indexnow.mjs notify
+          INDEXNOW_HANDOFF_KEY: ${{ secrets.INDEXNOW_HANDOFF_KEY }}
+        run: node apps/site/scripts/indexnow.mjs pack apps/site "$RUNNER_TEMP/indexnow-handoff"
+      - name: Hand the sealed manifest to the staging job
+        if: github.ref == 'refs/heads/main' && vars.INDEXNOW_ENABLED == 'on'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: indexnow-manifest-${{ steps.indexnow_pack.outputs.release }}
+          path: ${{ runner.temp }}/indexnow-handoff/manifest.enc
+          retention-days: 1
+          if-no-files-found: error
+      - name: Hand the sealed checked build to the upload job
+        if: github.ref == 'refs/heads/main' && vars.INDEXNOW_ENABLED == 'on'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-release-bundle-${{ steps.indexnow_pack.outputs.release }}
+          path: ${{ runner.temp }}/indexnow-handoff/bundle.enc
+          retention-days: 1
+          if-no-files-found: error
       - name: Keep the browser checks' report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -75,3 +90,63 @@ jobs:
           name: e2e-report
           path: apps/site/e2e-report
           if-no-files-found: ignore
+  indexnow-stage:
+    name: Stage the IndexNow release manifest
+    needs: deploy
+    if: github.ref == 'refs/heads/main' && vars.INDEXNOW_ENABLED == 'on'
+    permissions:
+      contents: read
+      id-token: write # Only the isolated journal jobs hold OIDC authority for the private Worker store.
+    uses: ./.github/workflows/indexnow-stage.yml
+    with:
+      handoff_release: ${{ needs.deploy.outputs.release }}
+      manifest_sha256: ${{ needs.deploy.outputs.manifest_sha256 }}
+      bundle_sha256: ${{ needs.deploy.outputs.bundle_sha256 }}
+    secrets:
+      INDEXNOW_HANDOFF_KEY: ${{ secrets.INDEXNOW_HANDOFF_KEY }}
+  upload:
+    name: Upload the checked release to Cloudflare
+    needs: [deploy, indexnow-stage]
+    if: github.ref == 'refs/heads/main' && vars.INDEXNOW_ENABLED == 'on'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Node, pnpm and the dependencies
+        uses: ./.github/actions/setup
+      - name: Fetch the sealed checked build
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: site-release-bundle-${{ needs.deploy.outputs.release }}
+          path: ${{ runner.temp }}/indexnow-handoff
+      - name: Verify and unpack the exact staged build
+        timeout-minutes: 3
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          INDEXNOW_HANDOFF_KEY: ${{ secrets.INDEXNOW_HANDOFF_KEY }}
+          INDEXNOW_HANDOFF_RELEASE: ${{ needs.deploy.outputs.release }}
+          INDEXNOW_STAGED_RELEASE: ${{ needs.indexnow-stage.outputs.staged_release }}
+          INDEXNOW_EXPECTED_BUNDLE_SHA256: ${{ needs.indexnow-stage.outputs.bundle_sha256 }}
+          INDEXNOW_EXPECTED_BUNDLE_ENC_SHA256: ${{ needs.deploy.outputs.bundle_enc_sha256 }}
+        run: node apps/site/scripts/indexnow.mjs unpack "$RUNNER_TEMP/indexnow-handoff/bundle.enc" apps/site
+      - name: Upload it to Cloudflare
+        timeout-minutes: 10
+        run: scripts/deploy.sh upload
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  indexnow-notify:
+    name: Notify IndexNow about changed URLs
+    needs: [indexnow-stage, upload]
+    if: github.ref == 'refs/heads/main' && vars.INDEXNOW_ENABLED == 'on'
+    permissions:
+      contents: read
+      id-token: write # Only the isolated journal jobs hold OIDC authority for the private Worker store.
+    uses: ./.github/workflows/indexnow-notify.yml
+    with:
+      staged_release: ${{ needs.indexnow-stage.outputs.staged_release }}
+    secrets:
+      INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}

@@ -1,0 +1,40 @@
+name: IndexNow notify
+# Isolated reusable workflow for post-upload IndexNow notification. Worker OIDC authorization pins job_workflow_ref and
+# job_workflow_sha to this file on main, keeping journal access out of setup, tests, build and upload jobs.
+on:
+  workflow_call:
+    inputs:
+      staged_release:
+        required: true
+        type: string
+    secrets:
+      INDEXNOW_KEY:
+        required: true
+permissions: {}
+jobs:
+  notify:
+    name: Notify IndexNow after production upload
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .nvmrc
+            apps/site/scripts/indexnow.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Notify IndexNow about the URLs changed by this deploy
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          INDEXNOW_STAGED_RELEASE: ${{ inputs.staged_release }}
+        run: node apps/site/scripts/indexnow.mjs notify
