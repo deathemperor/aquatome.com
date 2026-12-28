@@ -501,6 +501,80 @@ test("the second read's iNaturalist album photos that read as a dead fish are re
   expect(DEAD_LOOK_INAT_PAGES_2.filter(id => here.has(id) && !shows.has(id) && !emptied[`species/${id}`])).toEqual([])
 }, slow(300_000))
 
+// The chief of staff, 29 Dec 2026 (rulings qb and qj): the fish album round's first batch. A photo, a page's own or an
+// album's, in which every read, or the first read and the three fresh reads, found a fish (or the page's animal) a person
+// could take for dead comes off, with its copies, from every page, album and guide in every language, and is on the
+// engine's refused list, so no run brings it back.
+const DEAD_LOOK_ROUND_1_OFF = [
+  'bwaquatics/0246a65baeb8c5f3', 'bwaquatics/07331825d3058bed', 'commons/00fcf09115ead61a', 'commons/0c9c68c3630040fd',
+  'commons/0d5d6f7efb9b3638', 'commons/1a0ff3148a189ab0', 'commons/1c4f01f631a7d163', 'commons/1ced08b4a1a6d500',
+  'commons/21393f1ac015fcb1', 'commons/234dff36b34361de', 'commons/2375fc140c627ebe', 'commons/27c0fc8b12c95e92',
+  'commons/2ba48ff845c98549', 'commons/2c26b42ee46fe735', 'commons/35d22c3308bc5eae', 'commons/3643ff820fa0659f',
+  'commons/394d848ac29d7704', 'commons/420b60405e0de91d', 'commons/4df0dca3192ab9ea', 'commons/4e6d2b6efe36a006',
+  'commons/4ee290da538353aa', 'commons/5aae743bba5ec7d9', 'commons/5fffd3b33779839b', 'commons/62de714e7cbc9b67',
+  'commons/6a21aac459630df6', 'commons/6b87d1043562e699', 'commons/6ececc45fbfcf841', 'commons/70b86a85bb559b28',
+  'commons/7af5d9b8d4226395', 'commons/821af89610891617', 'commons/827bb3ddce01b3fb', 'commons/8b4679b353c468a2',
+  'commons/8cfcc41ecef75124', 'commons/a15db053c7514ce6', 'commons/a2769188d12caeb4', 'commons/ad0f98c4bb194fc4',
+  'commons/b04508b4c7671ade', 'commons/b761cd301b595b63', 'commons/c39e9bdc58a8ff91', 'commons/c44ffafade1179f0',
+  'commons/c4698a207a076cfe', 'commons/c48c0557cb2ba0b4', 'commons/cf7697582bcb2ac5', 'commons/d10edd54ab470607',
+  'commons/e000e9ffdecbc952', 'commons/e2aacd9755454d8b', 'commons/e2abc3bc9cc3e603', 'commons/e631c719e958466a',
+  'commons/e859ed68ed635a33', 'commons/e91d8be8f61b9938', 'commons/ea2460227e072635', 'commons/ec46a8af327340ea',
+  'commons/ef0b958fb6b5e450', 'commons/ef7d4536200c80ba', 'commons/f0341b5f219e0438', 'commons/f67ee4271397580e',
+  'commons/f7ffbcdc67597d8f', 'commons/fa0773c683815dc2', 'commons/fbe7fab6e946616f', 'commons/fe0ba89749cce846',
+  'gbif/3995154497-99912998176759ee', 'gbif/4034578816-319f8ec140f13b89', 'gbif/4155901096-5e080d3db6b2ae01',
+  'gbif/4956411873-aaae49463447b139', 'gbif/6150864875-15fa807cae3d204c', 'gbif/6151300818-f7a30c962c44dc38',
+  'glaser/75dbac3a6bbbc92c', 'glaser/e5d9a9671f8a7309', 'inaturalist/147698118', 'inaturalist/160357966',
+  'inaturalist/177220108', 'inaturalist/220155174', 'inaturalist/264989794', 'inaturalist/277794138',
+  'inaturalist/318736956', 'inaturalist/341710206', 'inaturalist/342586710', 'inaturalist/404816254',
+  'inaturalist/464093675', 'inaturalist/51451521', 'panitvong/inat-179197808', 'panitvong/inat-707069213',
+  'processed/604fb2b42a1f6f403b1e150476b3fed1', 'seriouslyfish/2084de80e5414e15', 'seriouslyfish/3b36ed665198b235',
+  'seriouslyfish/44eaef7a248a6a02', 'seriouslyfish/4c38d79ecd678cad', 'seriouslyfish/5c8d038f3b99aafc',
+  'seriouslyfish/717f10eb32d883b0', 'seriouslyfish/b874dd7f15a4ac8d', 'seriouslyfish/c22fd8df94607edf',
+].map(x => `https://media.aquatome.com/${x}.webp`)
+const DEAD_LOOK_ROUND_1_PAGES = [
+  'breeds/koi', 'species/akysis-prashadi', 'species/anableps-anableps', 'species/annamia-thuathienensis',
+  'species/aplocheilus-panchax', 'species/apricaphanius-baeticus', 'species/asellus-aquaticus',
+  'species/astacus-astacus', 'species/astronotus-ocellatus', 'species/atractosteus-tropicus', 'species/betta-brownorum',
+  'species/betta-splendens', 'species/betta-unimaculata', 'species/carnegiella-myersi', 'species/channa-baramensis',
+  'species/chitala-ornata', 'species/clarias-batrachus', 'species/clarias-gariepinus', 'species/copella-arnoldi',
+  'species/corydoras-pygmaeus', 'species/ctenolucius-hujeta', 'species/cyprinus-rubrofuscus',
+  'species/electrophorus-electricus', 'species/enteromius-fasciolatus', 'species/eriocheir-sinensis',
+  'species/hemigrammus-unilineatus', 'species/heterandria-formosa', 'species/hymenochirus-boettgeri',
+  'species/hymenochirus-curtipes', 'species/hypostomus-roseopunctatus', 'species/limnopilos-naiyanetri',
+  'species/liniparhomaloptera-disparis', 'species/macrobrachium-dayanum', 'species/macrobrachium-rosenbergii',
+  'species/monopterus-albus', 'species/myloplus-schomburgkii', 'species/neoarius-graeffei',
+  'species/neocaridina-davidi', 'species/neoceratodus-forsteri', 'species/neritina-pulligera',
+  'species/notopterus-notopterus', 'species/oreochromis-mossambicus', 'species/oryzias-javanicus',
+  'species/planorbella-duryi', 'species/polypterus-senegalus', 'species/procambarus-clarkii',
+  'species/protopterus-annectens', 'species/radix-rubiginosa', 'species/rhodeus-amarus',
+  'species/salminus-brasiliensis', 'species/sandelia-capensis', 'species/schistura-denisoni',
+  'species/schistura-spilota', 'species/seriatopora-hystrix', 'species/silurus-glanis', 'species/sphoeroides-annulatus',
+  'species/stiphodon-atropurpureus', 'species/sulcospira-testudinaria', 'species/toxotes-chatareus',
+  'species/xenopus-tropicalis', 'species/xiphophorus-hellerii', 'species/xiphophorus-maculatus',
+]
+const DEAD_LOOK_ROUND_1_EMPTIED: string[] = []
+test("the fish album round's first batch: photos that read as dead are refused, and on no page, album or guide in any language", () => {
+  const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
+  expect(DEAD_LOOK_ROUND_1_OFF.filter(u => !refused[u])).toEqual([])
+  for (const lang of LANGS) {
+    const c = all[lang]
+    const shown = [...c.species, ...c.plants, ...c.breeds].flatMap(x => [...x.photos, ...(c.galleries[x.id] ?? [])]).map(p => p.url)
+    expect(shown.filter(u => DEAD_LOOK_ROUND_1_OFF.includes(u)), lang).toEqual([])
+    expect(c.guides.flatMap(g => guideImages(c, g)).map(p => p.url).filter(u => DEAD_LOOK_ROUND_1_OFF.includes(u)), lang).toEqual([])
+  }
+  // Each page it came from still shows a photo, its own or its album's, or is on the list of pages first in line for one,
+  // or is no longer a page (listEmptied, emptied-pages.ts); and one it left with no photo of its own is on that list while
+  // it still has none.
+  const emptied = JSON.parse(readFileSync(new URL('../../../engine-state/_priority-emptied.json', import.meta.url), 'utf8')) as Record<string, string>
+  const v = all.vi
+  const pages = [...v.species.map(x => [`species/${x.id}`, x] as const), ...v.breeds.map(x => [`breeds/${x.id}`, x] as const), ...v.plants.map(x => [`plants/${x.id}`, x] as const)]
+  const here = new Set<string>(pages.map(([k]) => k))
+  const own = new Set<string>(pages.filter(([, x]) => x.photos.length).map(([k]) => k))
+  const shows = new Set<string>(pages.filter(([, x]) => x.photos.length || (v.galleries[x.id] ?? []).length).map(([k]) => k))
+  expect(DEAD_LOOK_ROUND_1_PAGES.filter(p => here.has(p) && !shows.has(p) && !emptied[p])).toEqual([])
+  expect(DEAD_LOOK_ROUND_1_EMPTIED.filter(p => here.has(p) && !own.has(p) && !emptied[p])).toEqual([])
+}, slow(300_000))
+
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has
 // none still shows one; none only where no part has a picture.
 test("a series' card is its first part that has a picture", () => {

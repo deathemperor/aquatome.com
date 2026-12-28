@@ -52,19 +52,6 @@
       "setup": false
     },
     {
-      "url": "https://media.aquatome.com/gbif/4155901096-5e080d3db6b2ae01.webp",
-      "thumb": "https://media.aquatome.com/gbif/4155901096-5e080d3db6b2ae01-480.webp",
-      "width": 1000,
-      "height": 750,
-      "licence": "CC BY-SA 4.0",
-      "author": "Tello Neckheim",
-      "sourceUrl": "https://www.gbif.org/occurrence/4155901096",
-      "caption": "Ốc đĩa California nhìn bên, thân đen và vỏ nâu",
-      "best": false,
-      "kind": "other",
-      "setup": false
-    },
-    {
       "url": "https://media.aquatome.com/commons/2ae9def27f3c5511.webp",
       "thumb": "https://media.aquatome.com/commons/2ae9def27f3c5511-480.webp",
       "width": 1200,
@@ -235,32 +222,6 @@
       "kind": "group"
     },
     {
-      "url": "https://media.aquatome.com/gbif/3995154497-99912998176759ee.webp",
-      "thumb": "https://media.aquatome.com/gbif/3995154497-99912998176759ee-480.webp",
-      "width": 1000,
-      "height": 750,
-      "licence": "CC BY-SA 4.0",
-      "author": "Tello Neckheim",
-      "sourceUrl": "https://www.gbif.org/occurrence/3995154497",
-      "caption": "Ba con ốc đĩa California trong cốc thủy tinh trong",
-      "best": true,
-      "kind": "group",
-      "setup": true
-    },
-    {
-      "url": "https://media.aquatome.com/gbif/6150864875-15fa807cae3d204c.webp",
-      "thumb": "https://media.aquatome.com/gbif/6150864875-15fa807cae3d204c-480.webp",
-      "width": 1000,
-      "height": 750,
-      "licence": "CC BY-SA 4.0",
-      "author": "Tello Neckheim",
-      "sourceUrl": "https://www.gbif.org/occurrence/6150864875",
-      "caption": "Hai ốc đĩa California trong cốc nhựa trong",
-      "best": false,
-      "kind": "pair",
-      "setup": true
-    },
-    {
       "url": "https://media.aquatome.com/commons/97db4a417a17edcb.webp",
       "thumb": "https://media.aquatome.com/commons/97db4a417a17edcb-480.webp",
       "width": 1200,
@@ -295,19 +256,6 @@
       "caption": "Ốc đĩa non màu nâu đốm bơi trong nước",
       "best": true,
       "kind": "juvenile"
-    },
-    {
-      "url": "https://media.aquatome.com/gbif/6151300818-f7a30c962c44dc38.webp",
-      "thumb": "https://media.aquatome.com/gbif/6151300818-f7a30c962c44dc38-480.webp",
-      "width": 750,
-      "height": 1000,
-      "licence": "CC BY-SA 4.0",
-      "author": "Tello Neckheim",
-      "sourceUrl": "https://www.gbif.org/occurrence/6151300818",
-      "caption": "Nhóm ốc đĩa California vàng nâu trong khay nước nông",
-      "best": true,
-      "kind": "group",
-      "setup": true
     }
   ],
   "seen": 98,
