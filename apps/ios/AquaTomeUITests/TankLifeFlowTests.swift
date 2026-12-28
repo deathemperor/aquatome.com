@@ -492,10 +492,27 @@ final class TankLifeFlowTests: XCTestCase {
     app.descendants(matching: .any).matching(identifier: "life").matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
   }
 
+  /// The first tank's page, dragged up until its "Thêm cá hoặc cây" is in the open between the bars. It comes after the
+  /// tank's facts, its "Hỏi về bể này", its reminders and every fish and plant on it, so it can start below the screen,
+  /// not yet drawn (iPhone 17, iOS 26.5: after the relaunch, three fish rows and a plant left it under the tab bar).
+  /// Slow drags of 300 pt, less than the open between the bars, so the row can't be passed over; ten of them go past
+  /// the page's end, and the check fails if the row never shows.
   private func openTank(_ app: XCUIApplication) {
     app.openTab("Bể của tôi")
     app.buttons["tank"].firstMatch.tap()
-    XCTAssertTrue(app.buttons["add-life"].waitForExistence(timeout: 5), "the tank didn't open")
+    XCTAssertTrue(app.staticTexts["Thông tin bể"].waitForExistence(timeout: 5), "the tank didn't open")
+    let add = app.buttons["add-life"], bar = app.navigationBars.firstMatch, tabs = app.tabBars.firstMatch
+    XCTAssertTrue(bar.exists, "no navigation bar on the tank's page to keep Thêm cá hoặc cây clear of")
+    func inTheOpen() -> Bool {
+      add.exists && add.isHittable && add.frame.minY >= bar.frame.maxY && (!tabs.exists || add.frame.maxY <= tabs.frame.minY)
+    }
+    repeatUntil(inTheOpen(), times: 10) {
+      let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
+      from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -300)), withVelocity: .slow,
+                 thenHoldForDuration: 0.1)
+    }
+    XCTAssertTrue(inTheOpen(), "no Thêm cá hoặc cây clear of the bars on the tank's page, dragged past its end: "
+                  + (add.exists ? "\(add.frame)" : "not drawn"))
   }
 
   /// The tank's "Thêm cá hoặc cây", searched for `text`: its last row, which adds what was typed without a page.
