@@ -183,6 +183,10 @@ that would have caught it).
     last at the same point, a week before the count unmeasured and not zero, a part that fails saying so in its place, the
     token reading its JSON and no page, and the page first in the section list the iOS app reads (the app's contract,
     `protocols/owner-dashboard.openapi.json`), its blocks saying what the page shows.
+  - The meter by route (`/_ab/probe/`, `apps/site/worker/probe.ts`, `worker/test/probe.test.ts`): the dashboard token
+    alone, and 226 only for a whole run, so Cloudflare's invocations by status show its CPU apart. Each dashboard twin
+    answers the length its route sends, and 503 when a part failed. A pack gives back each of its files whole, and the
+    build's packs, which nobody but the Worker reads, are its range maps.
   - The owner's dashboard on its own host, dashboard.aquatome.com (`apps/site/worker/dashboard-host.ts`, `access.ts`,
     `worker/test/dashboard-host.test.ts`):
     - Cloudflare Access's token on every request (RS256 by the team's certs, audience, issuer, expiry); missing or wrong
