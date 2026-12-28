@@ -500,7 +500,7 @@ final class TankLifeFlowTests: XCTestCase {
   private func openTank(_ app: XCUIApplication) {
     app.openTab("Bể của tôi")
     app.buttons["tank"].firstMatch.tap()
-    XCTAssertTrue(app.staticTexts["Thông tin bể"].waitForExistence(timeout: 5), "the tank didn't open")
+    XCTAssertTrue(app.descendants(matching: .any)["facts"].firstMatch.waitForExistence(timeout: 5), "the tank didn't open")
     let add = app.buttons["add-life"], bar = app.navigationBars.firstMatch, tabs = app.tabBars.firstMatch
     XCTAssertTrue(bar.exists, "no navigation bar on the tank's page to keep Thêm cá hoặc cây clear of")
     func inTheOpen() -> Bool {
