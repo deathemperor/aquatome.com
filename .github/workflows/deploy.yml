@@ -6,6 +6,11 @@ on:
     branches: [main]
     paths: ['apps/**', 'packages/schema/**', 'content/**', 'pnpm-lock.yaml']
   workflow_dispatch:
+    inputs:
+      files_shrink:
+        description: "Load the site's files into the bucket even though a group has more than a fifth fewer than the last load (cut on purpose)"
+        type: boolean
+        default: false
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -78,6 +83,7 @@ jobs:
         working-directory: apps/site
         env:
           AB_DASH_TOKEN: ${{ secrets.AB_DASH_TOKEN }}
+          SITE_FILES_SHRINK: ${{ inputs.files_shrink && 'yes' || '' }}
         run: node scripts/site-files-load.ts put && node scripts/site-files-load.ts delete
       - name: Keep the browser checks' report
         if: failure()

@@ -6,8 +6,9 @@
 // AB_DASH_TOKEN is the route's bearer. Before a put sends a file or a delete takes one away, the manifest names it under
 // no sha (UNKNOWN); each file's address, sha256 and size go in only once every file is in. So a load cut off halfway leaves
 // every entry with a sha matching its bucket copy, names every file the bucket may hold, and the next load sends the rest.
-// The manifest also keeps each group's count of files in the last build whose put went through whole, and a build short of
-// a fifth of any is refused before anything is written.
+// Every 2,000 files a put or a delete writes the manifest again with what is done, so a load cut off keeps its progress.
+// The manifest also keeps each group's count of files in the last build whose put went through whole, and a build more than
+// a fifth short of any is refused before anything is written, unless a run started by hand asks for it (deploy.yml).
 // Pagefind's entry file names the set's other files, so it goes last: a search never reads an entry whose files aren't in.
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -68,6 +69,7 @@ export function planDelete(local: Manifest, remote: Manifest) {
   const gone = Object.keys(remote).filter(a => !(a in local) && siteFileGroup(a)).sort()
   return { gone, foreign, pending: { ...local, ...Object.fromEntries(gone.map(a => [a, UNKNOWN])) } as Manifest, manifest: local }
 }
+const sameCounts = (a: Counts, b: Counts = {}) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort())
 export function countOf(m: Manifest): Counts {
   const n: Counts = {}
   for (const a of Object.keys(m)) { const g = siteFileGroup(a); if (g) n[g] = (n[g] ?? 0) + 1 }
@@ -123,6 +125,10 @@ export type LoadOptions = {
   fetch?: typeof fetch
   wait?: (ms: number) => Promise<void>
   log?: (line: string) => void
+  /** Files sent or taken away between two writes of the manifest; 2,000. */
+  every?: number
+  /** Load a build short of the last whole load's counts (a group cut on purpose). */
+  shrink?: boolean
 }
 /** One put or delete of the build in `dist` against the route at `base`. */
 export async function load(mode: 'put' | 'delete', o: LoadOptions) {
@@ -146,22 +152,35 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
   }
   if (mode === 'put') {
     const short = buildShort(local, stored.built)
-    if (short) throw new Error(`no load: ${short}`)
+    if (short && !o.shrink) throw new Error(`no load: ${short}`)
+    if (short) log(`site files: ${short}; loaded anyway, as the run asked`)
     const { send, pending, manifest } = planPut(local, remote)
+    const built = countOf(local)
     log(`site files: the build has ${Object.keys(local).length} (${mb(bytes(local))}); the bucket's manifest ${Object.keys(remote).length}; to send ${send.length} (${mb(bytes(local, send))})${o.dry ? ', dry run' : ''}`)
-    if (o.dry || !send.length) return
+    if (o.dry) return
+    if (!send.length) {
+      if (!sameCounts(built, stored.built)) await putManifest(remote, built)
+      return
+    }
     const first = send.filter(a => !rank(a))
     const last = send.filter(a => rank(a))
-    let done = 0
+    const finished: string[] = []
+    // One write of the manifest at a time, in order; each names under its sha only files already in.
+    let saving = Promise.resolve()
     const one = async (a: string) => {
       const body = readFileSync(join(o.dist, a.slice(1)))
       await call(o, `${route}${a}`, { method: 'PUT', headers: { ...auth, 'x-sha256': local[a]![0], 'content-length': String(body.length) }, body }, [STORED_STATUS])
-      if (++done % 2000 === 0) log(`  ${done} of ${send.length}, ${Math.round((Date.now() - t0) / 1000)} s`)
+      finished.push(a)
+      if (finished.length % (o.every ?? 2000)) return
+      log(`  ${finished.length} of ${send.length}, ${Math.round((Date.now() - t0) / 1000)} s`)
+      const files: Manifest = { ...pending, ...Object.fromEntries(finished.map(f => [f, local[f]!])) }
+      await (saving = saving.then(() => putManifest(files)))
     }
     await putManifest(pending)
     await inTurns(first, o.atOnce ?? 12, one)
     for (const a of last) await one(a)
-    await putManifest(manifest, countOf(local))
+    await saving
+    await putManifest(manifest, built)
     log(`site files: sent ${send.length} in ${Math.round((Date.now() - t0) / 1000)} s; the manifest names ${Object.keys(manifest).length}`)
   } else {
     const { gone, foreign, pending, manifest } = planDelete(local, remote)
@@ -169,7 +188,16 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
     if (foreign.length) log(`site files: the manifest named ${foreign.length} addresses outside the three groups, dropped: ${foreign.slice(0, 3).join(', ')}`)
     if (o.dry) return
     if (gone.length) await putManifest(pending)
-    await inTurns(gone, o.atOnce ?? 12, a => call(o, `${route}${a}`, { method: 'DELETE', headers: auth }, [204]))
+    const removed = new Set<string>()
+    let saving = Promise.resolve()
+    await inTurns(gone, o.atOnce ?? 12, async a => {
+      await call(o, `${route}${a}`, { method: 'DELETE', headers: auth }, [204])
+      removed.add(a)
+      if (removed.size % (o.every ?? 2000)) return
+      const files = Object.fromEntries(Object.entries(pending).filter(([f]) => !removed.has(f))) as Manifest
+      await (saving = saving.then(() => putManifest(files)))
+    })
+    await saving
     if (gone.length || foreign.length) await putManifest(manifest)
     log(`site files: deleted ${gone.length} in ${Math.round((Date.now() - t0) / 1000)} s; the manifest names ${Object.keys(manifest).length}`)
   }
@@ -185,6 +213,7 @@ async function main() {
     base: process.env.SITE_FILES_BASE ?? 'https://aquatome.com',
     token,
     dry: flags.includes('--dry-run'),
+    shrink: process.env.SITE_FILES_SHRINK === 'yes',
     atOnce: atOnce(process.env.SITE_FILES_AT_ONCE),
   })
 }

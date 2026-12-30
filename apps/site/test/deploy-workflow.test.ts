@@ -29,4 +29,7 @@ test('the files\' load runs after the upload, on main, with a limit of its own t
   expect(step).toContain("if: github.ref == 'refs/heads/main'")
   expect(step).toContain('AB_DASH_TOKEN: ${{ secrets.AB_DASH_TOKEN }}')
   expect(step).not.toContain('continue-on-error')
+  // A group cut on purpose by over a fifth loads only in a run started by hand that asks for it.
+  expect(step).toContain("SITE_FILES_SHRINK: ${{ inputs.files_shrink && 'yes' || '' }}")
+  expect(yml).toMatch(/workflow_dispatch:\n {4}inputs:\n {6}files_shrink:\n[^\n]*\n {8}type: boolean\n {8}default: false/)
 })

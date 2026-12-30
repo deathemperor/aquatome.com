@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, test } from 'vitest'
-import { atOnce, buildShort, countOf, inTurns, load, localManifest, planDelete, planPut, UNKNOWN, type Manifest, type Stored } from '../../scripts/site-files-load'
+import { atOnce, buildShort, countOf, inTurns, load, localManifest, planDelete, planPut, UNKNOWN, type LoadOptions, type Manifest, type Stored } from '../../scripts/site-files-load'
 import { keyOf, MANIFEST_KEY, siteFilesRoute } from '../site-files'
 
 test("the build's files of the three groups, and none other", () => {
@@ -85,9 +85,9 @@ const dist = (files: Record<string, string>) => {
 }
 const sent: string[] = []
 /** The route, refusing (400) the requests `refuse` names. */
-const run = (mode: 'put' | 'delete', d: string, refuse: (method: string, path: string) => boolean = () => false, token = 't') =>
+const run = (mode: 'put' | 'delete', d: string, refuse: (method: string, path: string) => boolean = () => false, token = 't', more: Partial<LoadOptions> = {}) =>
   load(mode, {
-    dist: d, base: 'https://aquatome.com', token, atOnce: 1, wait: async () => {}, log: () => {},
+    dist: d, base: 'https://aquatome.com', token, atOnce: 1, wait: async () => {}, log: () => {}, ...more,
     fetch: (async (input: string, init?: RequestInit) => {
       const req = new Request(input, init)
       const path = new URL(req.url).pathname.replace('/_ab/site-files', '')
@@ -130,6 +130,7 @@ test('a put cut off halfway leaves every entry true to the bucket, and the next 
   await expect(run('put', dist(second), (m, p) => m === 'PUT' && p === '/pagefind/fragment/vi_b.pf_fragment')).rejects.toThrow(/400 refused/)
   holds()
   expect(manifest()['/ca/a/index.md']).toEqual(UNKNOWN)
+  expect(stored().built).toEqual({ md: 3, pagefind: 4, range: 1 })
   expect(store.get(keyOf('/ca/a/index.md'))!.toString()).toBe('# a, changed')
   // The next build is the first again: /ca/a goes back to its old text, and /ca/b, in the bucket, is no longer built.
   const again = dist(first)
@@ -164,18 +165,55 @@ test('a refused token, or a build without Pagefind, stops the load before it wri
 })
 
 test('deletes that never ran, then every Pagefind file renamed twice: the next healthy deploys still load, and take the leftovers away', async () => {
-  await both(dist(first))
-  const renamed = (tag: string) => Object.fromEntries(Object.entries(first).map(([p, b]) => p.startsWith('pagefind/fragment/') ? [p.replace('.pf', `${tag}.pf`), b + tag] : [p, b]))
-  // Two deploys whose delete never got the manifest: the first build's files and the second's stay named.
+  const fragments = (tag: string) => Object.fromEntries([0, 1, 2, 3].map(i => [`pagefind/fragment/vi_${i}${tag}.pf_fragment`, `f${i}${tag}`]))
+  const { ['pagefind/fragment/vi_a.pf_fragment']: _f, ...rest } = first
+  const build = (tag: string) => ({ ...rest, ...fragments(tag) })
+  await both(dist(build('a')))
+  // Two deploys whose delete never got the manifest: each renames all four fragments, and the old ones stay named.
   for (const tag of ['b', 'c']) {
-    const d = dist(renamed(tag))
+    const d = dist(build(tag))
     await run('put', d)
     await expect(run('delete', d, (m, p) => m === 'GET' && p === '/.manifest')).rejects.toThrow(/the manifest answered 400/)
   }
-  expect(Object.keys(manifest()).filter(a => a.startsWith('/pagefind/fragment/'))).toHaveLength(3)
-  const d = dist(renamed('d'))
+  // Twelve fragments would go against a build of seven Pagefind files: more than one and a half times.
+  expect(Object.keys(manifest()).filter(a => a.startsWith('/pagefind/fragment/'))).toHaveLength(12)
+  const d = dist(build('d'))
   await both(d)
   holds()
   expect(stored().files).toEqual(localManifest(d))
-  expect([...store.keys()].filter(k => k.includes('/fragment/'))).toEqual([keyOf('/pagefind/fragment/vi_ad.pf_fragment')])
+  expect([...store.keys()].filter(k => k.includes('/fragment/')).sort()).toEqual(Object.keys(fragments('d')).map(p => keyOf(`/${p}`)).sort())
+})
+
+test('a put or a delete cut off keeps what it had done: the next sends and takes away only the rest', async () => {
+  const pages = (n: number) => Object.fromEntries([...Array(n).keys()].map(i => [`ca/p${i}/index.md`, `# ${i}`]))
+  await both(dist({ ...first, ...pages(10) }))
+  const changed = Object.fromEntries(Object.entries(pages(10)).map(([p, b]) => [p, `${b}, changed`]))
+  const d = dist({ ...first, ...changed })
+  // In order, one at a time, the manifest written again after every second file: the fifth is refused.
+  await expect(run('put', d, (m, p) => m === 'PUT' && p === '/ca/p4/index.md', 't', { every: 2 })).rejects.toThrow(/400 refused/)
+  holds()
+  expect(Object.keys(changed).filter(p => manifest()[`/${p}`]?.[0])).toEqual(['ca/p0/index.md', 'ca/p1/index.md', 'ca/p2/index.md', 'ca/p3/index.md'])
+  sent.length = 0
+  await run('put', d, undefined, 't', { every: 2 })
+  expect(sent).toEqual(['/ca/p4/index.md', '/ca/p5/index.md', '/ca/p6/index.md', '/ca/p7/index.md', '/ca/p8/index.md', '/ca/p9/index.md'])
+  // Nine of the ten pages go; the delete is refused at the seventh, after writing the manifest at the second, fourth and sixth.
+  const fewer = dist({ ...first, ...Object.fromEntries(Object.entries(changed).slice(0, 1)), ...Object.fromEntries([...Array(9).keys()].map(i => [`ca/q${i}/index.md`, `# q${i}`])) })
+  await run('put', fewer)
+  await expect(run('delete', fewer, (m, p) => m === 'DELETE' && p === '/ca/p7/index.md', 't', { every: 2 })).rejects.toThrow(/400 refused/)
+  holds()
+  expect(Object.keys(manifest()).filter(a => /^\/ca\/p\d\//.test(a))).toEqual(['/ca/p0/index.md', '/ca/p7/index.md', '/ca/p8/index.md', '/ca/p9/index.md'])
+})
+
+test('a put with nothing to send still writes the counts of a smaller build; a run that asks loads one cut by over a fifth', async () => {
+  const pages = (n: number) => Object.fromEntries([...Array(n).keys()].map(i => [`ca/p${i}/index.md`, `# ${i}`]))
+  await both(dist({ ...first, ...pages(10) }))
+  await both(dist({ ...first, ...pages(9) }))
+  expect(stored().built).toEqual({ md: 12, pagefind: 4, range: 1 })
+  const noSearch = dist(Object.fromEntries(Object.entries({ ...first, ...pages(9) }).filter(([p]) => !p.startsWith('pagefind/'))))
+  await expect(run('put', noSearch)).rejects.toThrow(/no load/)
+  await run('put', noSearch, undefined, 't', { shrink: true })
+  await run('delete', noSearch)
+  holds()
+  expect(stored().built).toEqual({ md: 12, range: 1 })
+  expect([...store.keys()].some(k => k.includes('/pagefind/'))).toBe(false)
 })

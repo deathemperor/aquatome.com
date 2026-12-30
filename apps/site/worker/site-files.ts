@@ -112,8 +112,9 @@ export async function siteFilesRoute(req: Request, url: URL, env: SiteFilesEnv, 
     const sha256 = req.headers.get('x-sha256') ?? ''
     const length = req.headers.get('content-length') ?? ''
     if (!SHA256.test(sha256)) return say(400, "x-sha256: the file's sha256 in hex")
-    if (!/^\d{1,9}$/.test(length) || Number(length) > MAX_BYTES || !req.body) return say(400, 'Content-Length, at most 25 MiB')
-    await bucket.put(key, req.body, { sha256, httpMetadata: { contentType: manifest ? 'application/json' : typeOf(path) } })
+    // An empty file is a file: its request may come with no body at all.
+    if (!/^\d{1,9}$/.test(length) || Number(length) > MAX_BYTES || (!req.body && length !== '0')) return say(400, 'Content-Length, at most 25 MiB')
+    await bucket.put(key, req.body ?? '', { sha256, httpMetadata: { contentType: manifest ? 'application/json' : typeOf(path) } })
     return say(manifest ? 201 : STORED_STATUS)
   } catch {
     return say(502, 'the bucket failed or refused the file (its sha256)')

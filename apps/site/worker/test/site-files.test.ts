@@ -97,6 +97,16 @@ test('the manifest: none before the first load, then the bytes the load put last
   expect((await route(new Request(at))).status).toBe(404) // no token
 })
 
+test('an empty file is stored, with or without a body', async () => {
+  const { b, m } = bucket()
+  const route = (r: Request) => siteFilesRoute(r, new URL(r.url), { UPLOADS: b }, ok)
+  const headers = { authorization: 'Bearer tok', 'content-length': '0', 'x-sha256': hex('') }
+  expect((await route(new Request('https://x.test/_ab/site-files/ca/e/index.md', { method: 'PUT', headers }))).status).toBe(STORED_STATUS)
+  expect((await route(new Request('https://x.test/_ab/site-files/ca/f/index.md', { method: 'PUT', headers, body: '' }))).status).toBe(STORED_STATUS)
+  expect(m.get(keyOf('/ca/e/index.md'))!.bytes).toHaveLength(0)
+  expect(m.get(keyOf('/ca/f/index.md'))!.bytes).toHaveLength(0)
+})
+
 test('a put without its length, or over 25 MiB, is refused; a bucket that fails is a 502, never a thrown error', async () => {
   const { b, m } = bucket()
   const route = (r: Request) => siteFilesRoute(r, new URL(r.url), { UPLOADS: b }, ok)
