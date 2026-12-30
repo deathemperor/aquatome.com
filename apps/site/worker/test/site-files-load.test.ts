@@ -84,13 +84,15 @@ const dist = (files: Record<string, string>) => {
   return d
 }
 const sent: string[] = []
-/** The route, refusing (400) the requests `refuse` names. */
-const run = (mode: 'put' | 'delete', d: string, refuse: (method: string, path: string) => boolean = () => false, token = 't', more: Partial<LoadOptions> = {}) =>
+/** The route, refusing (400) the requests `refuse` names, each after `slow` milliseconds. */
+const run = (mode: 'put' | 'delete', d: string, refuse: (method: string, path: string) => boolean = () => false, token = 't', more: Partial<LoadOptions> = {}, slow: (method: string, path: string) => number = () => 0) =>
   load(mode, {
     dist: d, base: 'https://aquatome.com', token, atOnce: 1, wait: async () => {}, log: () => {}, ...more,
     fetch: (async (input: string, init?: RequestInit) => {
       const req = new Request(input, init)
       const path = new URL(req.url).pathname.replace('/_ab/site-files', '')
+      const ms = slow(req.method, path)
+      if (ms) await new Promise(r => setTimeout(r, ms))
       if (refuse(req.method, path)) return new Response('refused', { status: 400 })
       if (req.method === 'PUT' && path !== '/.manifest') sent.push(path)
       return siteFilesRoute(req, new URL(req.url), { UPLOADS: bucket as never }, r => r.headers.get('authorization') === 'Bearer t')
@@ -216,4 +218,26 @@ test('a put with nothing to send still writes the counts of a smaller build; a r
   holds()
   expect(stored().built).toEqual({ md: 12, range: 1 })
   expect([...store.keys()].some(k => k.includes('/pagefind/'))).toBe(false)
+})
+
+test('twelve at a time: the progress writes land one after another, before the last, and a refused one stops the load', async () => {
+  const pages = (n: number, tag = '') => Object.fromEntries([...Array(n).keys()].map(i => [`ca/p${i}/index.md`, `# ${i}${tag}`]))
+  await both(dist({ ...first, ...pages(40) }))
+  // Each progress write is slow and the sends are fast, so without the chain the last write would land first.
+  let writes = 0
+  const slowWrites = (m: string, p: string) => (m === 'PUT' && p === '/.manifest' && ++writes > 1 ? 30 : 0)
+  const d = dist({ ...first, ...pages(40, ', changed') })
+  await run('put', d, undefined, 't', { atOnce: 12, every: 5 }, slowWrites)
+  expect(writes).toBe(10)
+  expect(stored()).toEqual({ files: localManifest(d), built: { md: 43, pagefind: 4, range: 1 } })
+  holds()
+  // The third write (the second of progress) is refused: the load stops, and what the bucket holds is still named true.
+  let n = 0
+  const e = dist({ ...first, ...pages(40, ', again') })
+  await expect(run('put', e, (m, p) => m === 'PUT' && p === '/.manifest' && ++n === 3, 't', { atOnce: 12, every: 5 }, (m, p) => (m === 'PUT' && p === '/.manifest' ? 10 : 0))).rejects.toThrow(/400 refused/)
+  holds()
+  await run('put', e, undefined, 't', { atOnce: 12, every: 5 })
+  await run('delete', e)
+  expect(stored()).toEqual({ files: localManifest(e), built: { md: 43, pagefind: 4, range: 1 } })
+  holds()
 })

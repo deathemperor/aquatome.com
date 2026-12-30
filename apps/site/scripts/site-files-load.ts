@@ -4,9 +4,9 @@
 //   node scripts/site-files-load.ts delete   after the put: every file the manifest names that the build no longer has
 //   --dry-run                                 reads the manifest and prints what it would do; writes nothing
 // AB_DASH_TOKEN is the route's bearer. Before a put sends a file or a delete takes one away, the manifest names it under
-// no sha (UNKNOWN); each file's address, sha256 and size go in only once every file is in. So a load cut off halfway leaves
-// every entry with a sha matching its bucket copy, names every file the bucket may hold, and the next load sends the rest.
-// Every 2,000 files a put or a delete writes the manifest again with what is done, so a load cut off keeps its progress.
+// no sha (UNKNOWN); a file's sha256 and size go in only once the route has stored it, written every 2,000 files and at the
+// end, and a file leaves the manifest only once it has gone. So a load cut off at any point leaves every entry with a sha
+// matching its bucket copy, names every file the bucket may hold, keeps its progress, and the next load does the rest.
 // The manifest also keeps each group's count of files in the last build whose put went through whole, and a build more than
 // a fifth short of any is refused before anything is written, unless a run started by hand asks for it (deploy.yml).
 // Pagefind's entry file names the set's other files, so it goes last: a search never reads an entry whose files aren't in.
@@ -51,8 +51,9 @@ export function localManifest(dist: string): Manifest {
 }
 
 /**
- * What a put sends, in order; the manifest it writes FIRST, naming each file it is about to send as UNKNOWN; and the one it
- * leaves once every file is in: the old one's entries kept for the delete.
+ * What a put sends, in order; the manifest it writes FIRST, naming each file it is about to send as UNKNOWN (its progress
+ * writes name each one stored under its sha); and the one it leaves once every file is in: the old one's entries kept for
+ * the delete.
  */
 export function planPut(local: Manifest, remote: Manifest) {
   const send = Object.keys(local).filter(a => remote[a]?.[0] !== local[a]![0]).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1))
@@ -79,7 +80,8 @@ export function countOf(m: Manifest): Counts {
  * A build with under four fifths of a group's files the last whole load had is not loaded: a dist/ without Pagefind's
  * files would otherwise have the delete take about 13,000 from the bucket. It is checked before the put writes anything,
  * against counts only a whole put writes, so a refused or a cut-off load leaves the next healthy build nothing to fail on.
- * A group that shrinks by a fifth on purpose needs this line changed for one deploy. Returns why, or '' when it may go on.
+ * A group cut by more than a fifth on purpose loads in a run started by hand with deploy.yml's files_shrink. Returns why,
+ * or '' when it may go on.
  */
 export function buildShort(local: Manifest, built: Counts = {}): string {
   const has = countOf(local)

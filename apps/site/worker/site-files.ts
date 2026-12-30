@@ -85,7 +85,7 @@ const MAX_BYTES = 25 * 1024 * 1024 // a static file's own cap
 /**
  * The load's route, the dashboard token only (anything else: 404, as the rest of /_ab):
  *   PUT    /_ab/site-files/<address>   one file (227, STORED_STATUS)
- *   PUT    /_ab/site-files/.manifest   the manifest, last, once every file it names is in (201)
+ *   PUT    /_ab/site-files/.manifest   the manifest: the files the bucket may hold and the last whole load's counts (201)
  *   DELETE /_ab/site-files/<address>   one file gone (204)
  *   GET    /_ab/site-files/.manifest   the manifest the last load left (404 before the first)
  * A PUT needs Content-Length (at most 25 MiB) and x-sha256, and its body is streamed into the bucket unread, the
