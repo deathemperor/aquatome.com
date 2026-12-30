@@ -40,9 +40,11 @@ export function planPut(local: Manifest, remote: Manifest) {
   const send = Object.keys(local).filter(a => remote[a]?.[0] !== local[a]![0]).sort((a, b) => Number(LAST.includes(a)) - Number(LAST.includes(b)) || (a < b ? -1 : 1))
   return { send, manifest: { ...remote, ...local } }
 }
-/** What a delete removes, and the manifest it leaves: the build's alone. */
+/** What a delete removes, and the manifest it leaves: the build's alone. A manifest entry outside the three groups (the
+ * route never wrote one) is named and left alone, never sent: the route would refuse it. */
 export function planDelete(local: Manifest, remote: Manifest) {
-  return { gone: Object.keys(remote).filter(a => !(a in local)).sort(), manifest: local }
+  const foreign = Object.keys(remote).filter(a => !siteFileGroup(a)).sort()
+  return { gone: Object.keys(remote).filter(a => !(a in local) && siteFileGroup(a)).sort(), foreign, manifest: local }
 }
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
@@ -88,7 +90,10 @@ async function main() {
   const remote: Manifest = res.status === 200 ? await res.json() : {}
   const bytes = (m: Manifest, keys = Object.keys(m)) => keys.reduce((s, k) => s + (m[k]?.[1] ?? 0), 0)
   const mb = (n: number) => `${(n / 1e6).toFixed(1)} MB`
-  const putManifest = (m: Manifest) => call(`${base}${SITE_FILES_ROUTE}/.manifest`, { method: 'PUT', headers: { ...auth, 'content-type': 'application/json' }, body: JSON.stringify(m) }, [201])
+  const putManifest = (m: Manifest) => {
+    const body = Buffer.from(JSON.stringify(m))
+    return call(`${base}${SITE_FILES_ROUTE}/.manifest`, { method: 'PUT', headers: { ...auth, 'content-type': 'application/json', 'content-length': String(body.length), 'x-sha256': createHash('sha256').update(body).digest('hex') }, body }, [201])
+  }
   if (mode === 'put') {
     const { send, manifest } = planPut(local, remote)
     console.log(`site files: the build has ${Object.keys(local).length} (${mb(bytes(local))}); the bucket's manifest ${Object.keys(remote).length}; to send ${send.length} (${mb(bytes(local, send))})${dry ? ', dry run' : ''}`)
@@ -106,8 +111,9 @@ async function main() {
     await putManifest(manifest)
     console.log(`site files: sent ${send.length} in ${Math.round((Date.now() - t0) / 1000)} s; the manifest names ${Object.keys(manifest).length}`)
   } else {
-    const { gone, manifest } = planDelete(local, remote)
+    const { gone, foreign, manifest } = planDelete(local, remote)
     console.log(`site files: ${gone.length} no longer in the build${dry ? ', dry run' : ''}`)
+    if (foreign.length) console.log(`site files: the manifest named ${foreign.length} addresses outside the three groups, left alone: ${foreign.slice(0, 3).join(', ')}`)
     if (dry) return
     await inTurns(gone, 12, a => call(`${base}${SITE_FILES_ROUTE}${a}`, { method: 'DELETE', headers: auth }, [204]))
     await putManifest(manifest)

@@ -28,4 +28,8 @@ test('a put sends the new and changed files, the entry file last, and keeps the 
   expect(gone).toEqual(['/pagefind/fragment/old.pf_fragment'])
   expect(after).toEqual(local)
   expect(planPut(local, local).send).toEqual([])
+  // An entry the route could never have written is named, not sent.
+  const odd = planDelete(local, { ...manifest, '/owner-feedback/r1.json': ['z', 1] })
+  expect(odd.gone).toEqual(['/pagefind/fragment/old.pf_fragment'])
+  expect(odd.foreign).toEqual(['/owner-feedback/r1.json'])
 })
