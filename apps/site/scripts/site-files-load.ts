@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { siteFileGroup, SITE_FILES_ROUTE } from '../worker/site-files.ts'
+import { siteFileGroup, SITE_FILES_ROUTE, STORED_STATUS } from '../worker/site-files.ts'
 
 export type Manifest = Record<string, [sha256: string, bytes: number]>
 /** Read last within a load: the files that name others. */
@@ -103,7 +103,7 @@ async function main() {
     let done = 0
     const one = async (a: string) => {
       const body = readFileSync(join(dist, a.slice(1)))
-      await call(`${base}${SITE_FILES_ROUTE}${a}`, { method: 'PUT', headers: { ...auth, 'x-sha256': local[a]![0], 'content-length': String(body.length) }, body }, [201])
+      await call(`${base}${SITE_FILES_ROUTE}${a}`, { method: 'PUT', headers: { ...auth, 'x-sha256': local[a]![0], 'content-length': String(body.length) }, body }, [STORED_STATUS])
       if (++done % 2000 === 0) console.log(`  ${done} of ${send.length}, ${Math.round((Date.now() - t0) / 1000)} s`)
     }
     await inTurns(first, Number(process.env.SITE_FILES_AT_ONCE ?? 12), one)
