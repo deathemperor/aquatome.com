@@ -71,19 +71,40 @@ test('the load writes one file of the three groups a request, under its own pref
   expect((await route(new Request('https://x.test/_ab/site-files/ca/ca-betta/index.md', { headers: { authorization: 'Bearer tok' } }))).status).toBe(405)
 })
 
-test('the manifest: none before the first load, then the JSON the load put last', async () => {
+test('the manifest: none before the first load, then the bytes the load put last, streamed and checked like any file', async () => {
   const { b, m } = bucket()
   const route = (r: Request) => siteFilesRoute(r, new URL(r.url), { UPLOADS: b }, ok)
   const at = 'https://x.test/_ab/site-files/.manifest'
   const auth = { authorization: 'Bearer tok' }
+  const body = '{"/index.md":["ab",3]}'
+  const len = { 'content-length': String(body.length) }
   expect((await route(new Request(at, { headers: auth }))).status).toBe(404)
-  expect((await route(new Request(at, { method: 'PUT', body: 'not json', headers: auth }))).status).toBe(400)
-  expect((await route(new Request(at, { method: 'PUT', body: '{"/index.md":["ab",3]}', headers: auth }))).status).toBe(201)
+  expect((await route(new Request(at, { method: 'PUT', body, headers: { ...auth, ...len } }))).status).toBe(400) // no sha256
+  expect((await route(new Request(at, { method: 'PUT', body, headers: { ...auth, ...len, 'x-sha256': hex('other') } }))).status).toBe(502)
+  expect((await route(new Request(at, { method: 'DELETE', headers: auth }))).status).toBe(405)
+  expect(m.size).toBe(0)
+  expect((await route(new Request(at, { method: 'PUT', body, headers: { ...auth, ...len, 'x-sha256': hex(body) } }))).status).toBe(201)
   expect([...m.keys()]).toEqual([MANIFEST_KEY])
   const got = await route(new Request(at, { headers: auth }))
   expect(got.status).toBe(200)
   expect(await got.json()).toEqual({ '/index.md': ['ab', 3] })
   expect((await route(new Request(at))).status).toBe(404) // no token
+})
+
+test('a put without its length, or over 25 MiB, is refused; a bucket that fails is a 502, never a thrown error', async () => {
+  const { b, m } = bucket()
+  const route = (r: Request) => siteFilesRoute(r, new URL(r.url), { UPLOADS: b }, ok)
+  const noLength = new Request('https://x.test/_ab/site-files/pagefind/pagefind.js', { method: 'PUT', body: 'js', headers: { authorization: 'Bearer tok', 'x-sha256': hex('js') } })
+  noLength.headers.delete('content-length')
+  expect((await route(noLength)).status).toBe(400)
+  expect((await route(put('/pagefind/pagefind.js', 'js', { 'content-length': String(26 * 1024 * 1024) }))).status).toBe(400)
+  expect((await route(put('/pagefind/pagefind.js', 'js', { 'content-length': '-1' }))).status).toBe(400)
+  expect(m.size).toBe(0)
+  const broken = { ...b, get: async () => { throw new Error('down') }, delete: async () => { throw new Error('down') }, put: async () => { throw new Error('down') } } as unknown as R2Bucket
+  const down = (r: Request) => siteFilesRoute(r, new URL(r.url), { UPLOADS: broken }, ok)
+  expect((await down(new Request('https://x.test/_ab/site-files/.manifest', { headers: { authorization: 'Bearer tok' } }))).status).toBe(502)
+  expect((await down(new Request('https://x.test/_ab/site-files/app/range/1-ab.png', { method: 'DELETE', headers: { authorization: 'Bearer tok' } }))).status).toBe(502)
+  expect((await down(put('/app/range/1-ab.png', 'png'))).status).toBe(502)
 })
 
 test('a file the bucket holds is answered from it, as the static file was', async () => {

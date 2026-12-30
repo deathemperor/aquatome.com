@@ -43,6 +43,7 @@ const CACHE = 'public, max-age=0, must-revalidate'
 export type SiteFilesEnv = { UPLOADS?: R2Bucket; ASSETS?: Fetcher; AB_DASH_TOKEN?: string; SITE_FILES_IN_DEPLOY?: string }
 /** The deploy still holds the static copies unless wrangler.jsonc says they've gone. */
 const staticKept = (env: SiteFilesEnv) => env.SITE_FILES_IN_DEPLOY !== 'no'
+const missing = () => new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=60' } })
 const failed = () => new Response('This file could not be read just now. Try again in a minute.', {
   status: 503, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '60' },
 })
@@ -64,10 +65,10 @@ export async function readSiteFile(path: string, url: URL, env: SiteFilesEnv): P
   if (staticKept(env) && env.ASSETS) {
     const res = await env.ASSETS.fetch(new Request(new URL(path, url))).catch(() => undefined)
     if (res?.ok) { const h = new Headers(res.headers); h.set('x-site-file', 'static'); return new Response(res.body, { status: res.status, headers: h }) }
-    if (res && res.status === 404 && obj === null) return new Response('Not found', { status: 404 })
+    if (res && res.status === 404 && obj === null) return missing()
     return failed()
   }
-  return obj === null ? new Response('Not found', { status: 404, headers: { 'cache-control': 'public, max-age=60' } }) : failed()
+  return obj === null ? missing() : failed()
 }
 
 /** A sha256 in hex, as the load sends it. */
@@ -75,12 +76,13 @@ const SHA256 = /^[0-9a-f]{64}$/
 const MAX_BYTES = 25 * 1024 * 1024 // a static file's own cap
 /**
  * The load's route, the dashboard token only (anything else: 404, as the rest of /_ab):
- *   PUT    /_ab/site-files/<address>   one file, its body streamed into the bucket; Content-Length and x-sha256 required,
- *                                      and R2 checks the sha256 against the bytes it stored (201)
+ *   PUT    /_ab/site-files/<address>   one file (201)
+ *   PUT    /_ab/site-files/.manifest   the manifest, last, once every file it names is in (201)
  *   DELETE /_ab/site-files/<address>   one file gone (204)
  *   GET    /_ab/site-files/.manifest   the manifest the last load left (404 before the first)
- *   PUT    /_ab/site-files/.manifest   the manifest, last, once every file it names is in (201)
- * Any other address: 400, so nothing outside the three groups is ever written, under the prefix or beside it.
+ * A PUT needs Content-Length (at most 25 MiB) and x-sha256, and its body is streamed into the bucket unread, the
+ * manifest's too, so no request parses anything: R2 checks the sha256 against the bytes it stored. Any other address:
+ * 400, so nothing outside the three groups is ever written, under the prefix or beside it. A bucket that fails: 502.
  */
 export async function siteFilesRoute(req: Request, url: URL, env: SiteFilesEnv, bearerOk: (req: Request) => boolean): Promise<Response> {
   if (!bearerOk(req)) return new Response('Not found', { status: 404 })
@@ -88,30 +90,24 @@ export async function siteFilesRoute(req: Request, url: URL, env: SiteFilesEnv, 
   if (!bucket) return new Response('no bucket', { status: 503 })
   const path = url.pathname.slice(SITE_FILES_ROUTE.length)
   const plain = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' }
-  if (path === '/.manifest') {
-    if (req.method === 'GET') {
-      const m = await bucket.get(MANIFEST_KEY)
-      return m ? new Response(m.body, { headers: { ...plain, 'content-type': 'application/json' } }) : new Response('no manifest yet', { status: 404, headers: plain })
-    }
-    if (req.method === 'PUT') {
-      const text = await req.text()
-      try { if (typeof JSON.parse(text) !== 'object') throw new Error() } catch { return new Response('the manifest is not a JSON object', { status: 400, headers: plain }) }
-      await bucket.put(MANIFEST_KEY, text, { httpMetadata: { contentType: 'application/json' } })
-      return new Response(null, { status: 201, headers: plain })
-    }
-    return new Response(null, { status: 405, headers: plain })
-  }
-  if (!siteFileGroup(path)) return new Response('not one of the three groups', { status: 400, headers: plain })
-  if (req.method === 'DELETE') { await bucket.delete(keyOf(path)); return new Response(null, { status: 204, headers: plain }) }
-  if (req.method !== 'PUT') return new Response(null, { status: 405, headers: plain })
-  const sha256 = req.headers.get('x-sha256') ?? ''
-  const length = Number(req.headers.get('content-length'))
-  if (!SHA256.test(sha256)) return new Response('x-sha256: the file\'s sha256 in hex', { status: 400, headers: plain })
-  if (!Number.isInteger(length) || length < 0 || length > MAX_BYTES || !req.body) return new Response('Content-Length, at most 25 MiB', { status: 400, headers: plain })
+  const say = (status: number, text: string | null = null) => new Response(text, { status, headers: plain })
+  const manifest = path === '/.manifest'
+  if (!manifest && !siteFileGroup(path)) return say(400, 'not one of the three groups')
+  const key = manifest ? MANIFEST_KEY : keyOf(path)
   try {
-    await bucket.put(keyOf(path), req.body, { sha256, httpMetadata: { contentType: typeOf(path) } })
+    if (req.method === 'GET' && manifest) {
+      const m = await bucket.get(key)
+      return m ? new Response(m.body, { headers: { ...plain, 'content-type': 'application/json' } }) : say(404, 'no manifest yet')
+    }
+    if (req.method === 'DELETE' && !manifest) { await bucket.delete(key); return say(204) }
+    if (req.method !== 'PUT') return say(405)
+    const sha256 = req.headers.get('x-sha256') ?? ''
+    const length = req.headers.get('content-length') ?? ''
+    if (!SHA256.test(sha256)) return say(400, "x-sha256: the file's sha256 in hex")
+    if (!/^\d{1,9}$/.test(length) || Number(length) > MAX_BYTES || !req.body) return say(400, 'Content-Length, at most 25 MiB')
+    await bucket.put(key, req.body, { sha256, httpMetadata: { contentType: manifest ? 'application/json' : typeOf(path) } })
+    return say(201)
   } catch {
-    return new Response('the bucket refused the file (its sha256, or the bucket)', { status: 502, headers: plain })
+    return say(502, 'the bucket failed or refused the file (its sha256)')
   }
-  return new Response(null, { status: 201, headers: plain })
 }
