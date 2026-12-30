@@ -12,6 +12,7 @@ import { changesRoute, dailyReportRoute } from './daily/api'
 import { feedbackQueue, sendFeedback } from './feedback'
 import { ownerApi } from './owner-api'
 import { probeRoute } from './probe'
+import { SITE_FILES_ROUTE, siteFilesRoute } from './site-files'
 import { ourNetworkRoute, usLinkRoute, whoIs, type Who } from './us'
 import { APP_STORE_FROM } from './readers'
 import { searchConsoleRoute } from './admin/quality'
@@ -62,6 +63,8 @@ export interface Env {
   CF_ACCOUNT_ID?: string
   /** Hidden pages when deployed (scripts/deploy.sh), space-separated: what an isolate goes by until it has read KV. */
   HIDDEN_PAGES?: string
+  /** 'no' once the deploy no longer holds the markdown copies, the search files and the range maps (site-files.ts). */
+  SITE_FILES_IN_DEPLOY?: string
   /** Affiliate catalog, click counts and comments; optional until D1 is provisioned (links go to search, comments stay off). */
   DB?: D1Database
   /** Reader photos: raw uploads (private) and the public media bucket (media.aquatome.com) the screened copies go to. */
@@ -288,6 +291,8 @@ export async function handle(req: Request, env: FullEnv, wait: (p: Promise<unkno
   if (url.pathname === '/_ab/changelog') return changesRoute(req, env)
   // The owner's reports waiting for the Mac (worker/feedback.ts): the dashboard token only.
   if (url.pathname === '/_ab/feedback' || url.pathname.startsWith('/_ab/feedback/')) return finish(await feedbackQueue(req, url, env), env)
+  // The load of the three groups the bucket holds (worker/site-files.ts): the dashboard token only, from deploy.yml.
+  if (url.pathname === SITE_FILES_ROUTE || url.pathname.startsWith(`${SITE_FILES_ROUTE}/`)) return siteFilesRoute(req, url, env, r => bearerOk(r, env))
   // The meter by route (worker/probe.ts): the dashboard token only, for the Mac's hit script; it answers 226.
   if (url.pathname.startsWith('/_ab/probe/')) return probeRoute(req, url, env)
   // The owner's dashboard (worker/dashboard.ts): every /_ab path, each behind the token.

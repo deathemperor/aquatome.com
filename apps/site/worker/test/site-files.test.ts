@@ -1,0 +1,157 @@
+import { createHash } from 'node:crypto'
+import { expect, test } from 'vitest'
+import { handle, type Env } from '../index'
+import { probeRoute, PROBE_STATUS } from '../probe'
+import { keyOf, MANIFEST_KEY, readSiteFile, SITE_FILES_PREFIX, siteFileGroup, siteFilesRoute, typeOf } from '../site-files'
+import { testD1 } from './d1'
+
+const hex = (b: Uint8Array | string) => createHash('sha256').update(b).digest('hex')
+const bytesOf = async (body: ReadableStream | string | ArrayBuffer | Uint8Array | null) =>
+  body == null ? new Uint8Array(0) : typeof body === 'string' ? new TextEncoder().encode(body) : body instanceof ReadableStream ? new Uint8Array(await new Response(body).arrayBuffer()) : new Uint8Array(body instanceof Uint8Array ? body : new Uint8Array(body))
+
+/** A bucket in memory that reads a streamed body, checks a sha256 as R2 does, and can be told to fail its reads. */
+function bucket() {
+  const m = new Map<string, { bytes: Uint8Array; contentType?: string }>()
+  let failing = false
+  const b = {
+    put: async (key: string, body: ReadableStream | string, o: { sha256?: string; httpMetadata?: { contentType?: string } } = {}) => {
+      const bytes = await bytesOf(body)
+      if (o.sha256 && o.sha256 !== hex(bytes)) throw new Error('put: The SHA-256 checksum you specified did not match what we received.')
+      m.set(key, { bytes, contentType: o.httpMetadata?.contentType })
+    },
+    get: async (key: string) => {
+      if (failing) throw new Error('get: We encountered an internal error. Please try again.')
+      const o = m.get(key)
+      return o ? { key, size: o.bytes.length, httpEtag: `"${hex(o.bytes).slice(0, 32)}"`, body: new Blob([o.bytes]).stream() } : null
+    },
+    delete: async (key: string) => { m.delete(key) },
+  } as unknown as R2Bucket
+  return { b, m, fail: (on: boolean) => { failing = on } }
+}
+/** The deploy's static copies, as Cloudflare's assets answer them. */
+const assets = (files: Record<string, string>) => ({
+  fetch: async (r: Request) => {
+    const p = new URL(r.url).pathname
+    return p in files ? new Response(files[p], { headers: { 'content-type': typeOf(p), etag: '"static"' } }) : new Response('nf', { status: 404 })
+  },
+}) as unknown as Fetcher
+const URL0 = new URL('https://x.test/')
+const ok = (r: Request) => r.headers.get('authorization') === 'Bearer tok'
+const put = (path: string, body: string, headers: Record<string, string> = {}) =>
+  new Request(`https://x.test/_ab/site-files${path}`, { method: 'PUT', body, headers: { authorization: 'Bearer tok', 'content-length': String(new TextEncoder().encode(body).length), 'x-sha256': hex(body), ...headers } })
+
+test('only the three groups, by plain addresses', () => {
+  for (const [p, g] of [['/index.md', 'md'], ['/ca/ca-betta/index.md', 'md'], ['/id/ikan/cupang/index.md', 'md'], ['/pagefind/pagefind.js', 'pagefind'],
+    ['/pagefind/pagefind-entry.json', 'pagefind'], ['/pagefind/fragment/vi_3f2a.pf_fragment', 'pagefind'], ['/pagefind/index/vi_0a.pf_index', 'pagefind'],
+    ['/app/range/1234-0a1b2c3d4e.png', 'range']] as const) expect(siteFileGroup(p), p).toBe(g)
+  for (const p of ['/ca/../_ab/index.md', '/pagefind/../owner-feedback/x', '//pagefind/x', '/pagefind/%2e%2e/x', '/pagefind/', '/pagefind/.hidden',
+    '/ca/x/index.html', '/ca/X/index.md', '/app/range/x.json', '/app/range/a/b.png', '/site-files/x', '/owner-feedback/a.json', '/.manifest', ''])
+    expect(siteFileGroup(p), p).toBeNull()
+})
+
+test('the load writes one file of the three groups a request, under its own prefix alone, with R2 checking its sha256', async () => {
+  const { b, m } = bucket()
+  const env = { UPLOADS: b }
+  const route = (r: Request) => siteFilesRoute(r, new URL(r.url), env, ok)
+  expect((await route(put('/pagefind/pagefind.js', 'x', { authorization: 'Bearer no' }))).status).toBe(404)
+  expect((await route(put('/owner-feedback/a.json', '{}'))).status).toBe(400)
+  expect((await route(put('/ca/x/index.html', 'x'))).status).toBe(400)
+  expect((await route(put('/_ab/../owner-feedback/a.json', '{}'))).status).toBe(400) // the address resolves its dots first
+  expect((await route(put('/pagefind/pagefind.js', 'x', { 'x-sha256': 'nope' }))).status).toBe(400)
+  expect((await route(put('/pagefind/pagefind.js', 'x', { 'x-sha256': hex('y') }))).status).toBe(502)
+  expect(m.size).toBe(0)
+  expect((await route(put('/ca/ca-betta/index.md', '# Betta'))).status).toBe(201)
+  expect((await route(put('/app/range/1-ab.png', 'png'))).status).toBe(201)
+  expect([...m.keys()]).toEqual([keyOf('/ca/ca-betta/index.md'), keyOf('/app/range/1-ab.png')])
+  expect([...m.keys()].every(k => k.startsWith(`${SITE_FILES_PREFIX}/`))).toBe(true)
+  expect(m.get(keyOf('/ca/ca-betta/index.md'))!.contentType).toBe('text/markdown; charset=utf-8')
+  const del = new Request('https://x.test/_ab/site-files/app/range/1-ab.png', { method: 'DELETE', headers: { authorization: 'Bearer tok' } })
+  expect((await route(del)).status).toBe(204)
+  expect(m.has(keyOf('/app/range/1-ab.png'))).toBe(false)
+  expect((await route(new Request('https://x.test/_ab/site-files/ca/ca-betta/index.md', { headers: { authorization: 'Bearer tok' } }))).status).toBe(405)
+})
+
+test('the manifest: none before the first load, then the JSON the load put last', async () => {
+  const { b, m } = bucket()
+  const route = (r: Request) => siteFilesRoute(r, new URL(r.url), { UPLOADS: b }, ok)
+  const at = 'https://x.test/_ab/site-files/.manifest'
+  const auth = { authorization: 'Bearer tok' }
+  expect((await route(new Request(at, { headers: auth }))).status).toBe(404)
+  expect((await route(new Request(at, { method: 'PUT', body: 'not json', headers: auth }))).status).toBe(400)
+  expect((await route(new Request(at, { method: 'PUT', body: '{"/index.md":["ab",3]}', headers: auth }))).status).toBe(201)
+  expect([...m.keys()]).toEqual([MANIFEST_KEY])
+  const got = await route(new Request(at, { headers: auth }))
+  expect(got.status).toBe(200)
+  expect(await got.json()).toEqual({ '/index.md': ['ab', 3] })
+  expect((await route(new Request(at))).status).toBe(404) // no token
+})
+
+test('a file the bucket holds is answered from it, as the static file was', async () => {
+  const { b } = bucket()
+  await b.put(keyOf('/pagefind/pagefind-entry.json'), '{"v":1}')
+  const res = await readSiteFile('/pagefind/pagefind-entry.json', URL0, { UPLOADS: b, ASSETS: assets({}) })
+  expect(res.status).toBe(200)
+  expect(await res.text()).toBe('{"v":1}')
+  expect(res.headers.get('content-type')).toBe('application/json')
+  expect(res.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate')
+  expect(res.headers.get('x-site-file')).toBe('bucket')
+  expect(res.headers.get('etag')).toMatch(/^"[0-9a-f]{32}"$/)
+})
+
+test('while the deploy holds its copies, a file the bucket misses or fails is the static copy', async () => {
+  const { b, fail } = bucket()
+  const env = { UPLOADS: b, ASSETS: assets({ '/app/range/1-ab.png': 'static png' }) }
+  const miss = await readSiteFile('/app/range/1-ab.png', URL0, env)
+  expect([miss.status, await miss.text(), miss.headers.get('x-site-file')]).toEqual([200, 'static png', 'static'])
+  fail(true)
+  const err = await readSiteFile('/app/range/1-ab.png', URL0, env)
+  expect([err.status, await err.text(), err.headers.get('x-site-file')]).toEqual([200, 'static png', 'static'])
+  // In neither: missing is a 404; a failed read with no copy to give is a 503.
+  fail(false)
+  expect((await readSiteFile('/app/range/2-cd.png', URL0, env)).status).toBe(404)
+  fail(true)
+  expect((await readSiteFile('/app/range/2-cd.png', URL0, env)).status).toBe(503)
+})
+
+test('once the copies have gone, a missing file is a 404 and a failed read a 503 with a body, never an empty 200', async () => {
+  const { b, fail } = bucket()
+  const env = { UPLOADS: b, ASSETS: assets({ '/ca/x/index.md': 'stale' }), SITE_FILES_IN_DEPLOY: 'no' }
+  const missing = await readSiteFile('/ca/x/index.md', URL0, env)
+  expect(missing.status).toBe(404)
+  fail(true)
+  const failed = await readSiteFile('/ca/x/index.md', URL0, env)
+  expect(failed.status).toBe(503)
+  expect(failed.headers.get('retry-after')).toBe('60')
+  expect(failed.headers.get('cache-control')).toBe('no-store')
+  expect((await failed.text()).length).toBeGreaterThan(0)
+  expect((await readSiteFile('/ca/x/index.md', URL0, { ...env, UPLOADS: undefined })).status).toBe(503)
+  expect((await readSiteFile('/_ab/secret', URL0, env)).status).toBe(404)
+})
+
+function probeEnv(b: R2Bucket, files: Record<string, string> = {}) {
+  return { UPLOADS: b, ASSETS: assets(files), AB: { get: async () => null }, DB: testD1(), AB_DASH_TOKEN: 'tok' } as unknown as Env
+}
+const probe = (q: string, auth = 'Bearer tok') => new Request(`https://x.test/_ab/probe/bucket?${q}`, { headers: { authorization: auth } })
+
+test('the probe reads one file from the bucket alone and answers 226; a file only the static copies hold is no reading', async () => {
+  const { b } = bucket()
+  await b.put(keyOf('/pagefind/fragment/vi_1.pf_fragment'), 'frag')
+  const env = probeEnv(b, { '/pagefind/fragment/vi_2.pf_fragment': 'static only' })
+  const hit = await probeRoute(probe('path=/pagefind/fragment/vi_1.pf_fragment'), new URL(probe('path=/pagefind/fragment/vi_1.pf_fragment').url), env)
+  expect([hit.status, await hit.text()]).toEqual([PROBE_STATUS, 'frag'])
+  const stat = probe('path=/pagefind/fragment/vi_2.pf_fragment')
+  expect((await probeRoute(stat, new URL(stat.url), env)).status).toBe(503)
+  const bad = probe('path=/owner-feedback/a.json')
+  expect((await probeRoute(bad, new URL(bad.url), env)).status).toBe(400)
+  const anon = probe('path=/pagefind/fragment/vi_1.pf_fragment', 'Bearer no')
+  expect((await probeRoute(anon, new URL(anon.url), env)).status).toBe(404)
+})
+
+test('the Worker routes the load to the bucket with the token, and is a 404 without it', async () => {
+  const { b, m } = bucket()
+  const env = probeEnv(b)
+  expect((await handle(put('/pagefind/pagefind.js', 'js', { authorization: '' }), env)).status).toBe(404)
+  expect(m.size).toBe(0)
+  expect((await handle(put('/pagefind/pagefind.js', 'js'), env)).status).toBe(201)
+  expect(new TextDecoder().decode(m.get(keyOf('/pagefind/pagefind.js'))!.bytes)).toBe('js')
+})
