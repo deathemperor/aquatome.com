@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { handle, type Env } from '../index'
 import { probeRoute, PROBE_STATUS } from '../probe'
-import { keyOf, MANIFEST_KEY, readSiteFile, SITE_FILES_PREFIX, siteFileGroup, siteFilesRoute, typeOf } from '../site-files'
+import { keyOf, MANIFEST_KEY, readSiteFile, SITE_FILES_PREFIX, siteFileGroup, siteFilesRoute, STORED_STATUS, typeOf } from '../site-files'
 import { testD1 } from './d1'
 
 const hex = (b: Uint8Array | string) => createHash('sha256').update(b).digest('hex')
@@ -60,8 +62,8 @@ test('the load writes one file of the three groups a request, under its own pref
   expect((await route(put('/pagefind/pagefind.js', 'x', { 'x-sha256': 'nope' }))).status).toBe(400)
   expect((await route(put('/pagefind/pagefind.js', 'x', { 'x-sha256': hex('y') }))).status).toBe(502)
   expect(m.size).toBe(0)
-  expect((await route(put('/ca/ca-betta/index.md', '# Betta'))).status).toBe(201)
-  expect((await route(put('/app/range/1-ab.png', 'png'))).status).toBe(201)
+  expect((await route(put('/ca/ca-betta/index.md', '# Betta'))).status).toBe(STORED_STATUS)
+  expect((await route(put('/app/range/1-ab.png', 'png'))).status).toBe(STORED_STATUS)
   expect([...m.keys()]).toEqual([keyOf('/ca/ca-betta/index.md'), keyOf('/app/range/1-ab.png')])
   expect([...m.keys()].every(k => k.startsWith(`${SITE_FILES_PREFIX}/`))).toBe(true)
   expect(m.get(keyOf('/ca/ca-betta/index.md'))!.contentType).toBe('text/markdown; charset=utf-8')
@@ -173,7 +175,7 @@ test('the Worker routes the load to the bucket with the token, and is a 404 with
   const env = probeEnv(b)
   expect((await handle(put('/pagefind/pagefind.js', 'js', { authorization: '' }), env)).status).toBe(404)
   expect(m.size).toBe(0)
-  expect((await handle(put('/pagefind/pagefind.js', 'js'), env)).status).toBe(201)
+  expect((await handle(put('/pagefind/pagefind.js', 'js'), env)).status).toBe(STORED_STATUS)
   expect(new TextDecoder().decode(m.get(keyOf('/pagefind/pagefind.js'))!.bytes)).toBe('js')
 })
 
@@ -231,4 +233,14 @@ test('every key the route, the read and the probe ask the bucket for is under th
   await probeRoute(p, new URL(p.url), env)
   expect(keys.length).toBe(5)
   for (const k of keys) expect(k.startsWith(`${SITE_FILES_PREFIX}/`), k).toBe(true)
+})
+
+test("a stored file's status is one no other route of the Worker answers, and not the probe's", () => {
+  expect(STORED_STATUS).toBe(227)
+  expect(STORED_STATUS).not.toBe(PROBE_STATUS)
+  const root = new URL('..', import.meta.url).pathname
+  const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(e =>
+    e.isDirectory() ? (e.name === 'test' || e.name === 'node_modules' ? [] : files(join(dir, e.name))) : e.name.endsWith('.ts') ? [join(dir, e.name)] : [])
+  const using = files(root).filter(f => /\b227\b|STORED_STATUS/.test(readFileSync(f, 'utf8'))).map(f => f.slice(root.length))
+  expect(using).toEqual(['site-files.ts'])
 })

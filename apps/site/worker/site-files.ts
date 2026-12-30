@@ -11,6 +11,11 @@
 // is served from them; once they've left, a missing file is a 404 and a failed read a 503, never an empty 200.
 export const SITE_FILES_PREFIX = 'site-files'
 export const SITE_FILES_ROUTE = '/_ab/site-files'
+/**
+ * A stored file's answer: a status no other route of the Worker answers (a test holds it), so Cloudflare's invocations by
+ * status show the load's own requests apart, their CPU read over the first load's window (the chief of staff's (rq)(3)).
+ */
+export const STORED_STATUS = 227
 /** The manifest the load keeps beside the files: each file's address, sha256 and size. */
 export const MANIFEST_KEY = `${SITE_FILES_PREFIX}/.manifest.json`
 
@@ -76,7 +81,7 @@ const SHA256 = /^[0-9a-f]{64}$/
 const MAX_BYTES = 25 * 1024 * 1024 // a static file's own cap
 /**
  * The load's route, the dashboard token only (anything else: 404, as the rest of /_ab):
- *   PUT    /_ab/site-files/<address>   one file (201)
+ *   PUT    /_ab/site-files/<address>   one file (227, STORED_STATUS)
  *   PUT    /_ab/site-files/.manifest   the manifest, last, once every file it names is in (201)
  *   DELETE /_ab/site-files/<address>   one file gone (204)
  *   GET    /_ab/site-files/.manifest   the manifest the last load left (404 before the first)
@@ -106,7 +111,7 @@ export async function siteFilesRoute(req: Request, url: URL, env: SiteFilesEnv, 
     if (!SHA256.test(sha256)) return say(400, "x-sha256: the file's sha256 in hex")
     if (!/^\d{1,9}$/.test(length) || Number(length) > MAX_BYTES || !req.body) return say(400, 'Content-Length, at most 25 MiB')
     await bucket.put(key, req.body, { sha256, httpMetadata: { contentType: manifest ? 'application/json' : typeOf(path) } })
-    return say(201)
+    return say(manifest ? 201 : STORED_STATUS)
   } catch {
     return say(502, 'the bucket failed or refused the file (its sha256)')
   }
