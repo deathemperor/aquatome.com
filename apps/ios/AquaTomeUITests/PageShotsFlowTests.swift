@@ -1229,8 +1229,25 @@ final class PageShotsFlowTests: XCTestCase {
     let settings = app.buttons["tank-reminder-settings"]
     XCTAssertTrue(app.scrolledDown(to: settings).isHittable, "no Settings action while notification permission is denied")
     snap(name + "-settings")
-    repeatUntil(overdue.isHittable, times: 8) { app.swipeDown(velocity: .slow) }
-    XCTAssertTrue(overdue.isHittable)
+    // Back up to the overdue row, into the open between the bars: a row scrolled under the navigation bar still reads as
+    // hittable and a tap there lands on the bar, as one whose middle is under the tab bar (iPhone 17, iOS 26.5, at the
+    // largest text, with the tank's ask row above the reminders).
+    // The bar must be there to be measured against: without it the old tap under the bar would pass unseen.
+    let bar = app.navigationBars.firstMatch, tabs = app.tabBars.firstMatch
+    XCTAssertTrue(bar.exists, "no navigation bar on the tank's page to keep the overdue reminder clear of")
+    func inTheOpen() -> Bool {
+      overdue.exists && overdue.isHittable && overdue.frame.minY >= bar.frame.maxY
+        && (!tabs.exists || overdue.frame.midY < tabs.frame.minY)
+    }
+    repeatUntil(inTheOpen(), times: 8) {
+      // A row the list hasn't drawn yet is above, where the scroll down to Settings left it.
+      let up = !overdue.exists || overdue.frame.midY < app.frame.midY
+      let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.35 : 0.65))
+      from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: up ? 250 : -250)), withVelocity: .slow,
+                 thenHoldForDuration: 0.1)
+    }
+    XCTAssertTrue(inTheOpen(), "the overdue reminder isn't clear of the bars: "
+                  + (overdue.exists ? "\(overdue.frame)" : "not drawn") + ", the bar's end \(bar.frame.maxY)")
     overdue.tap()
     save = app.buttons["tank-reminder-save"]
     XCTAssertTrue(save.waitForExistence(timeout: 5))

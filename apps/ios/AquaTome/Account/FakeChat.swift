@@ -77,14 +77,29 @@ final class FakeChat {
     if let i = args.firstIndex(of: "-chat-turns"), i + 1 < args.count, let max = Int(args[i + 1]), turns[at, default: 0] >= max {
       return refuse(410, #"{"error":"ended"}"#)
     }
+    if let i = args.firstIndex(of: "-chat-expect-tank"), i + 1 < args.count {
+      let expectedTank = args[i + 1]
+      if turns[at, default: 0] == 0 {
+        guard body["from"] as? String == "tank", body["tank"] as? String == expectedTank, body["about"] == nil else {
+          return refuse(400, #"{"error":"bad tank start"}"#)
+        }
+      } else {
+        guard body["from"] == nil, body["tank"] == nil else {
+          return refuse(400, #"{"error":"unexpected start on follow-up"}"#)
+        }
+      }
+    }
     turns[at, default: 0] += 1
-    let events = try recorded(conversation: conversation, n: turns[at]!)
+    let events = try recorded(conversation: conversation, n: turns[at]!, tankReply: body["from"] as? String == "tank" || args.contains("-chat-tank-reply"))
     kept[key] = (sub, events.last!)
     return (Self.response(r, 200, type: "text/event-stream"), stream(events, gap: gap))
   }
 
   /// The recorded answer this question gets, an event each, its `done` the asking conversation's turn `n`.
-  private func recorded(conversation: String, n: Int) throws -> [String] {
+  private func recorded(conversation: String, n: Int, tankReply: Bool = false) throws -> [String] {
+    if tankReply, !args.contains("-chat-unavailable"), !args.contains("-chat-failed"), !args.contains("-chat-cut-off") {
+      return Self.tankTroubleshootingEvents(conversation: conversation, n: n)
+    }
     if args.contains("-chat-unavailable") {
       return ["event: step\ndata: {\"kind\":\"search\",\"query\":\"cá neon\"}\n\n", "event: error\ndata: {\"error\":\"unavailable\"}\n\n"]
     }
@@ -157,6 +172,42 @@ final class FakeChat {
       "tank":{"id":"00000000-0000-4000-8000-000000000001","name":"Bể cũ","dims":{"l":100,"w":40,"h":50},"fish":[{"name":"Cá neon","count":6},{"name":"Ốc lạ"}],"added":[{"name":"Cá betta","count":1}]}}]
     """#
   }()
+
+  private static func tankTroubleshootingEvents(conversation: String, n: Int) -> [String] {
+    let text = "Bể 64,8 lít mới set 3 tuần đang bật đèn 9 tiếng chưa có CO₂: rêu nâu và rêu tóc rất dễ bùng do dư sáng.\n\n1. Giảm đèn xuống 6–7 tiếng mỗi ngày và giữ đúng giờ bằng hẹn giờ.\n2. Thay 30% nước mỗi tuần, hút cặn nhẹ quanh gốc cây.\n3. Lau nhẹ rêu bám lá ráy khi thay nước, tạm ngừng châm phân nước.\n\nSau 1–2 tuần rêu mới không lan thêm là đúng hướng. Nếu đo được nitrat (NO₃), cho mình biết để chỉnh lịch thay nước sát hơn."
+    let steps: [[String: Any]] = [
+      ["kind": "tanks"],
+      ["kind": "read", "page": ["kind": "guide", "title": "Xử lý rêu nâu bể mới", "url": "/vi/huong-dan/xu-ly-reu-nau-be-moi/"]],
+      ["kind": "read", "page": ["kind": "guide", "title": "Cách hạn chế rêu hại", "url": "/vi/huong-dan/cach-han-che-reu-hai/"]],
+    ]
+    let block: [String: Any] = [
+      "t": "section",
+      "page": ["kind": "guide", "title": "Xử lý rêu nâu bể mới", "url": "/vi/huong-dan/xu-ly-reu-nau-be-moi/"],
+      "heading": ["text": "Giảm đèn và thay nước tháng đầu", "id": "giam-den"],
+      "blocks": [["t": "p", "c": ["Trong 4–6 tuần đầu, hệ vi sinh còn yếu và cây chưa bám rễ mạnh nên ánh sáng dài rất dễ nuôi rêu nâu."]]],
+    ]
+    let done: [String: Any] = [
+      "conversation": conversation,
+      "n": n,
+      "text": text,
+      "blocks": [block],
+      "suggestions": ["Chỉnh đèn 6 tiếng có đủ cho ráy không?", "Nên thả ốc hay tép ăn rêu?"],
+      "covered": true,
+      "steps": steps,
+    ]
+    func line(_ name: String, _ obj: Any) -> String {
+      let data = (try? JSONSerialization.data(withJSONObject: obj)).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
+      return "event: \(name)\ndata: \(data)\n\n"
+    }
+    return [
+      line("step", steps[0]),
+      line("step", steps[1]),
+      line("step", steps[2]),
+      line("text", ["text": text]),
+      line("block", block),
+      line("done", done),
+    ]
+  }
 
   /// The events' bytes, `gap` apart, the first at once.
   private func stream(_ events: [String], gap: Duration) -> AsyncThrowingStream<UInt8, any Error> {

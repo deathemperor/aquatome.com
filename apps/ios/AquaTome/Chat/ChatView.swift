@@ -1,5 +1,6 @@
 import Handbook
 import SwiftUI
+import Tanks
 
 /// The chat screen, "Hỏi AquaTome" (docs/design/chat.md): pushed from a species' page or fish ID's result, asking as the
 /// reader's account (ChatModel). What it's about at the top; empty, who answers and from what, three starters; then each
@@ -23,7 +24,8 @@ struct ChatView: View {
     .modifier(ClearUnderTopBar(shown: true, ground: Color(.systemGroupedBackground)))
     .navigationTitle("Hỏi AquaTome")
     .navigationBarTitleDisplayMode(.inline)
-    .ownerScreen(route.start.about.map { "chat \($0)" } ?? "chat")
+    .ownerScreen(route.start.about.map { "chat \($0)" } ?? route.start.tank.map { "chat tank \($0)" } ?? "chat")
+    .task { if route.start.from == .tank { await handbook.appear() } }
     // The box and its line sit at the foot of the screen.
     .toolbar(.hidden, for: .tabBar)
     .toolbar {
@@ -52,11 +54,13 @@ private struct ChatThread: View {
   @Bindable var model: ChatModel
   @Environment(AccountModel.self) private var account
   @Environment(HandbookModel.self) private var handbook
+  @Environment(TanksModel.self) private var tanks
   @Environment(\.openScreen) private var openScreen
   @Environment(\.dynamicTypeSize) private var size
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.v2InPost) private var inPost
   @FocusState private var typing: Bool
+  @State private var savedCheck = SavedTankCheck()
   /// The step lists opened under their fold rows.
   @State private var unfolded: Set<UUID> = []
   /// A page a step names, when the app can't show it itself: its web page.
@@ -174,15 +178,27 @@ private struct ChatThread: View {
   // MARK: Empty
 
   private var subjectName: String { ChatNames.inSentence(model.route.subject.name) }
+  private var liveTank: Tank? {
+    guard let id = model.route.start.tank ?? model.route.subject.tankId else { return nil }
+    return tanks.tanks.first { $0.id == id }
+  }
   /// The largest text, empty: the title names the fish, so its card goes and the first starters clear the box. A
-  /// photo's card stays, since "Hỏi gì về con cá này?" names none.
-  private var startsAtTitle: Bool { size.isAccessibilitySize && model.thread.isEmpty && !model.route.subject.fromPhoto }
+  /// photo's or saved tank's card stays, since "Hỏi gì về con cá này?" / "Hỏi gì về bể này?" names none.
+  private var startsAtTitle: Bool {
+    size.isAccessibilitySize && model.thread.isEmpty && !model.route.subject.fromPhoto && !model.route.subject.fromTank
+  }
 
   @ViewBuilder private var empty: some View {
     let s = model.route.subject
     VStack(alignment: .leading, spacing: 8) {
       Group {
-        if s.fromPhoto { Text(s.plant ? "Hỏi gì về cây này?" : s.fish ? "Hỏi gì về con cá này?" : "Hỏi gì về loài này?") } else { Text("Hỏi gì về \(subjectName)?") }
+        if s.fromTank {
+          Text("Hỏi gì về bể này?")
+        } else if s.fromPhoto {
+          Text(s.plant ? "Hỏi gì về cây này?" : s.fish ? "Hỏi gì về con cá này?" : "Hỏi gì về loài này?")
+        } else {
+          Text("Hỏi gì về \(subjectName)?")
+        }
       }
       .font(.title2.weight(.bold))
       .accessibilityAddTraits(.isHeader)
@@ -204,6 +220,25 @@ private struct ChatThread: View {
   /// The app's own first questions, by what the chat is about.
   private var starters: [String] {
     let s = model.route.subject
+    if s.fromTank {
+      let hasLife = liveTank.map(TankSummary.hasLife) ?? false
+      if !hasLife {
+        return [
+          String(localized: "Bể này nên nuôi cá và cây gì?", bundle: .app),
+          String(localized: "Cách chạy lọc tạo vi sinh cho bể mới?", bundle: .app),
+          String(localized: "Cần thêm thiết bị gì cho bể này?", bundle: .app),
+        ]
+      }
+      let warning = liveTank.map { TankSummary.hasWarning($0, handbook: handbook, using: savedCheck) } ?? false
+      let first = warning
+        ? String(localized: "Bể đang có cảnh báo, nên xử lý gì trước?", bundle: .app)
+        : String(localized: "Bể này ổn không?", bundle: .app)
+      return [
+        first,
+        String(localized: "Bể bị rêu hại, xử lý sao?", bundle: .app),
+        String(localized: "Nước đục hoặc cá yếu thì kiểm tra gì trước?", bundle: .app),
+      ]
+    }
     if s.plant {
       return [String(localized: "Có cần CO₂ không?", bundle: .app), String(localized: "Trồng ở đâu trong bể?", bundle: .app), String(localized: "Có dễ trồng không?", bundle: .app)]
     }
@@ -371,9 +406,11 @@ private struct ChatThread: View {
 }
 
 /// What the chat is about: the page's photo and name; from fish ID, the reader's photo stays on the phone, and its guesses
-/// as fish ID words them.
+/// as fish ID words them; from a saved tank, its live `TankRowDrawing`, name, and summary (or a 2:1 outline + "Bể đã xóa").
 private struct ChatHeader: View {
   let subject: ChatSubject
+  @Environment(TanksModel.self) private var tanks
+  @Environment(HandbookModel.self) private var handbook
   @ScaledMetric private var width: CGFloat = 52
   @ScaledMetric private var height: CGFloat = 40
   @ScaledMetric(relativeTo: .subheadline) private var small: CGFloat = 14
@@ -382,21 +419,43 @@ private struct ChatHeader: View {
   private var nameFont: Font { ax ? .system(size: 30, weight: .semibold) : .callout.weight(.semibold) }
   private var subFont: Font { .system(size: ax ? 26 : small) }
 
+  private var liveTank: Tank? {
+    subject.tankId.flatMap { id in tanks.tanks.first { $0.id == id } }
+  }
+
   var body: some View {
     HStack(alignment: subject.fromPhoto ? .top : .center, spacing: 12) {
-      Group {
-        if let img = subject.img {
-          V2Photo(src: img.absoluteString, box: subject.imgBox)
-        } else {
-          Image(systemName: "photo").font(.title3).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.fill.tertiary)
+      if subject.fromTank {
+        if !ax {
+          TankRowDrawing(tank: liveTank, plants: liveTank.map { TankSummary.plantKinds($0, handbook: handbook) } ?? 0,
+                         width: max(width - 8, 24), height: max(height - 8, 20))
+            .frame(width: width, height: height)
+            .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .accessibilityHidden(true)
         }
+      } else {
+        Group {
+          if let img = subject.img {
+            V2Photo(src: img.absoluteString, box: subject.imgBox)
+          } else {
+            Image(systemName: "photo").font(.title3).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+              .background(.fill.tertiary)
+          }
+        }
+        .frame(width: ax ? 80 : width, height: ax ? 62 : subject.fromPhoto ? width : height)
+        .clipShape(.rect(cornerRadius: 10))
+        .accessibilityHidden(true)
       }
-      .frame(width: ax ? 80 : width, height: ax ? 62 : subject.fromPhoto ? width : height)
-      .clipShape(.rect(cornerRadius: 10))
-      .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 0) {
-        if let guesses = subject.guesses {
+      VStack(alignment: .leading, spacing: subject.fromTank ? 2 : 0) {
+        if subject.fromTank {
+          if let tank = liveTank {
+            Text("Về: \(tank.name)").font(nameFont).lineLimit(ax ? nil : 2)
+            Text(verbatim: TankSummary.chatSubtitle(tank, devices: TankSummary.deviceCount(tank, in: tanks), handbook: handbook))
+              .font(subFont).foregroundStyle(.secondary).lineLimit(ax ? nil : 2)
+          } else {
+            Text("Về: \(String(localized: "Bể đã xóa", bundle: .app))").font(nameFont)
+          }
+        } else if let guesses = subject.guesses {
           Text("Về: ảnh của bạn").font(nameFont)
           Text(guesses).font(subFont).foregroundStyle(.secondary)
         } else {

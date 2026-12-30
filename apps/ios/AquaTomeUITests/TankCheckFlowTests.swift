@@ -11,7 +11,11 @@ final class TankCheckFlowTests: XCTestCase {
     XCTAssertTrue(reveal(app, verdict), "no verdict")
     XCTAssertTrue(verdict.label.contains("Không nên nuôi chung: Cá đĩa có thể ăn Cá neon; nhiệt độ không có khoảng chung."), verdict.label)
     XCTAssertTrue(text(app, "Cá đĩa (15 cm) có thể ăn Cá neon (4 cm).").exists, "no warning")
-    XCTAssertTrue(app.descendants(matching: .any)["stocking"].label.contains("188% · Quá tải"), "not overstocked")
+    // Below the verdict and its warnings, so drawn only once scrolled to (iPhone 13 Pro Max, iOS 27.2: with the tank's
+    // "Hỏi về bể này" and reminders above the check, the verdict was the last row drawn).
+    let stocking = app.descendants(matching: .any)["stocking"]
+    XCTAssertTrue(reveal(app, stocking), "no stocking")
+    XCTAssertTrue(stocking.label.contains("188% · Quá tải"), "not overstocked: \(stocking.label)")
     XCTAssertTrue(reveal(app, text(app, "Cá đĩa cần bể dài từ 120 cm.")), "the tank isn't said to be too short")
   }
 
