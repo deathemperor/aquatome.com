@@ -6,14 +6,20 @@
 // AB_DASH_TOKEN is the route's bearer. Before a put sends a file or a delete takes one away, the manifest names it under
 // no sha (UNKNOWN); each file's address, sha256 and size go in only once every file is in. So a load cut off halfway leaves
 // every entry with a sha matching its bucket copy, names every file the bucket may hold, and the next load sends the rest.
+// The manifest also keeps each group's count of files in the last build whose put went through whole, and a build short of
+// a fifth of any is refused before anything is written.
 // Pagefind's entry file names the set's other files, so it goes last: a search never reads an entry whose files aren't in.
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { siteFileGroup, SITE_FILES_ROUTE, STORED_STATUS } from '../worker/site-files.ts'
+import { siteFileGroup, SITE_FILES_ROUTE, STORED_STATUS, type SiteFileGroup } from '../worker/site-files.ts'
 
 export type Manifest = Record<string, [sha256: string, bytes: number]>
+/** Each group's count of files in the last build whose put went through whole. */
+export type Counts = Partial<Record<SiteFileGroup, number>>
+/** What the route keeps at site-files/.manifest.json: the files the bucket may hold, and the last whole build's counts. */
+export type Stored = { files: Manifest; built?: Counts }
 /** Read last within a load: the files that name others. */
 export const LAST = ['/pagefind/pagefind-entry.json']
 /**
@@ -53,7 +59,7 @@ export function planPut(local: Manifest, remote: Manifest) {
   return { send, pending, manifest: { ...remote, ...local } }
 }
 /**
- * What a delete removes, after a whole put; the manifest it writes first, naming those as UNKNOWN; and the one it leaves:
+ * What a delete removes, after a whole put (whose check of the build stands for it too); the manifest it writes first, naming those as UNKNOWN; and the one it leaves:
  * the build's alone. An entry outside the three groups (the route never wrote one) is named in the log and dropped, never
  * sent: the route would refuse it.
  */
@@ -62,22 +68,20 @@ export function planDelete(local: Manifest, remote: Manifest) {
   const gone = Object.keys(remote).filter(a => !(a in local) && siteFileGroup(a)).sort()
   return { gone, foreign, pending: { ...local, ...Object.fromEntries(gone.map(a => [a, UNKNOWN])) } as Manifest, manifest: local }
 }
+export function countOf(m: Manifest): Counts {
+  const n: Counts = {}
+  for (const a of Object.keys(m)) { const g = siteFileGroup(a); if (g) n[g] = (n[g] ?? 0) + 1 }
+  return n
+}
 /**
- * A delete is refused for a build that holds none of a group whose files would go, or fewer than two thirds as many as
- * would go: a dist/ without Pagefind's files would otherwise take about 13,000 from the bucket. It counts what would go
- * against what the build holds, not the manifest's names: the manifest after a put holds the last build's files and this
- * one's, and Pagefind renames its files whenever their text changes, so a deploy can replace nearly every one of them.
- * Entries already UNKNOWN don't count: an earlier load was taking them away. Returns why, or '' when the delete may go on.
+ * A build with under four fifths of a group's files the last whole load had is not loaded: a dist/ without Pagefind's
+ * files would otherwise have the delete take about 13,000 from the bucket. It is checked before the put writes anything,
+ * against counts only a whole put writes, so a refused or a cut-off load leaves the next healthy build nothing to fail on.
+ * A group that shrinks by a fifth on purpose needs this line changed for one deploy. Returns why, or '' when it may go on.
  */
-export function deleteRefused(local: Manifest, remote: Manifest, gone: string[]): string {
-  const count = (keys: string[]) => {
-    const n: Record<string, number> = {}
-    for (const a of keys) { const g = siteFileGroup(a); if (g) n[g] = (n[g] ?? 0) + 1 }
-    return n
-  }
-  const going = count(gone.filter(a => remote[a]?.[0] !== UNKNOWN[0]))
-  const has = count(Object.keys(local))
-  return Object.entries(going).filter(([g, n]) => n > (has[g] ?? 0) * 1.5).map(([g, n]) => `${n} ${g} files would go, the build has ${has[g] ?? 0}`).join('; ')
+export function buildShort(local: Manifest, built: Counts = {}): string {
+  const has = countOf(local)
+  return Object.entries(built).filter(([g, n]) => (has[g as SiteFileGroup] ?? 0) < n * 0.8).map(([g, n]) => `the build has ${has[g as SiteFileGroup] ?? 0} ${g} files, the last whole load ${n}`).join('; ')
 }
 /** How many sends at a time: SITE_FILES_AT_ONCE when it is a whole number from 1 to 32 (an unset variable reads ''), else 12. */
 export const atOnce = (v: string | undefined) => (/^\d+$/.test(v ?? '') && Number(v) >= 1 && Number(v) <= 32 ? Number(v) : 12)
@@ -88,7 +92,7 @@ async function call(o: LoadOptions, url: string, init: RequestInit, ok: number[]
   for (let i = 0; ; i++) {
     let why = ''
     try {
-      const res = await (o.fetch ?? fetch)(url, init)
+      const res = await (o.fetch ?? fetch)(url, { ...init, signal: AbortSignal.timeout(60_000) })
       if (ok.includes(res.status)) return
       why = `${res.status} ${(await res.text()).slice(0, 120)}`
       if (res.status !== 429 && res.status < 500) throw new Error(`${init.method} ${url}: ${why}`)
@@ -127,18 +131,22 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
   const route = `${o.base}${SITE_FILES_ROUTE}`
   const t0 = Date.now()
   const local = localManifest(o.dist)
-  const res = await (o.fetch ?? fetch)(`${route}/.manifest`, { headers: auth })
+  const res = await (o.fetch ?? fetch)(`${route}/.manifest`, { headers: auth, signal: AbortSignal.timeout(60_000) })
   const said = res.status === 200 ? '' : await res.text()
   // The route's own 404 before the first load says so; any other answer (a refused token is a 404 too) stops the load.
   if (res.status !== 200 && !(res.status === 404 && said === 'no manifest yet')) throw new Error(`the manifest answered ${res.status} ${said.slice(0, 80)}`)
-  const remote: Manifest = res.status === 200 ? await res.json() : {}
+  const stored: Stored = res.status === 200 ? await res.json() : { files: {} }
+  if (typeof stored.files !== 'object' || stored.files === null) throw new Error('the manifest has no files')
+  const remote = stored.files
   const bytes = (m: Manifest, keys = Object.keys(m)) => keys.reduce((s, k) => s + (m[k]?.[1] ?? 0), 0)
   const mb = (n: number) => `${(n / 1e6).toFixed(1)} MB`
-  const putManifest = (m: Manifest) => {
-    const body = Buffer.from(JSON.stringify(m))
+  const putManifest = (files: Manifest, built = stored.built) => {
+    const body = Buffer.from(JSON.stringify({ files, built } satisfies Stored))
     return call(o, `${route}/.manifest`, { method: 'PUT', headers: { ...auth, 'content-type': 'application/json', 'content-length': String(body.length), 'x-sha256': createHash('sha256').update(body).digest('hex') }, body }, [201])
   }
   if (mode === 'put') {
+    const short = buildShort(local, stored.built)
+    if (short) throw new Error(`no load: ${short}`)
     const { send, pending, manifest } = planPut(local, remote)
     log(`site files: the build has ${Object.keys(local).length} (${mb(bytes(local))}); the bucket's manifest ${Object.keys(remote).length}; to send ${send.length} (${mb(bytes(local, send))})${o.dry ? ', dry run' : ''}`)
     if (o.dry || !send.length) return
@@ -153,17 +161,15 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
     await putManifest(pending)
     await inTurns(first, o.atOnce ?? 12, one)
     for (const a of last) await one(a)
-    await putManifest(manifest)
+    await putManifest(manifest, countOf(local))
     log(`site files: sent ${send.length} in ${Math.round((Date.now() - t0) / 1000)} s; the manifest names ${Object.keys(manifest).length}`)
   } else {
     const { gone, foreign, pending, manifest } = planDelete(local, remote)
     log(`site files: ${gone.length} no longer in the build${o.dry ? ', dry run' : ''}`)
     if (foreign.length) log(`site files: the manifest named ${foreign.length} addresses outside the three groups, dropped: ${foreign.slice(0, 3).join(', ')}`)
-    const refused = deleteRefused(local, remote, gone)
-    if (refused) throw new Error(`no delete: ${refused}`)
     if (o.dry) return
     if (gone.length) await putManifest(pending)
-    await inTurns(gone, 12, a => call(o, `${route}${a}`, { method: 'DELETE', headers: auth }, [204]))
+    await inTurns(gone, o.atOnce ?? 12, a => call(o, `${route}${a}`, { method: 'DELETE', headers: auth }, [204]))
     if (gone.length || foreign.length) await putManifest(manifest)
     log(`site files: deleted ${gone.length} in ${Math.round((Date.now() - t0) / 1000)} s; the manifest names ${Object.keys(manifest).length}`)
   }
