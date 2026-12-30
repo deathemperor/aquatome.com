@@ -1,8 +1,10 @@
+import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, test } from 'vitest'
-import { atOnce, deleteRefused, inTurns, localManifest, planDelete, planPut, type Manifest } from '../../scripts/site-files-load'
+import { afterEach, expect, test } from 'vitest'
+import { atOnce, deleteRefused, inTurns, load, localManifest, planDelete, planPut, UNKNOWN, type Manifest } from '../../scripts/site-files-load'
+import { keyOf, MANIFEST_KEY, siteFilesRoute } from '../site-files'
 
 test("the build's files of the three groups, and none other", () => {
   const dist = mkdtempSync(join(tmpdir(), 'site-files-'))
@@ -22,12 +24,13 @@ test('a put sends the new and changed files, the entry file last, and keeps the 
   const local: Manifest = { '/index.md': ['a', 1], '/pagefind/pagefind-entry.json': ['new', 2], '/pagefind/fragment/new.pf_fragment': ['n', 3], '/ca/x/index.md': ['x', 4] }
   const { send, pending, manifest } = planPut(local, remote)
   expect(send).toEqual(['/ca/x/index.md', '/pagefind/fragment/new.pf_fragment', '/pagefind/pagefind-entry.json'])
-  // Written first: the old manifest without what is about to be sent.
-  expect(pending).toEqual({ '/index.md': ['a', 1], '/pagefind/fragment/old.pf_fragment': ['o', 3] })
+  // Written first: the old manifest, with what is about to be sent named under no sha.
+  expect(pending).toEqual({ '/index.md': ['a', 1], '/pagefind/fragment/old.pf_fragment': ['o', 3], '/pagefind/pagefind-entry.json': UNKNOWN, '/pagefind/fragment/new.pf_fragment': UNKNOWN, '/ca/x/index.md': UNKNOWN })
   expect(Object.keys(manifest).sort()).toEqual(['/ca/x/index.md', '/index.md', '/pagefind/fragment/new.pf_fragment', '/pagefind/fragment/old.pf_fragment', '/pagefind/pagefind-entry.json'])
   expect(manifest['/pagefind/pagefind-entry.json']).toEqual(['new', 2])
-  const { gone, manifest: after } = planDelete(local, manifest)
+  const { gone, pending: deleting, manifest: after } = planDelete(local, manifest)
   expect(gone).toEqual(['/pagefind/fragment/old.pf_fragment'])
+  expect(deleting).toEqual({ ...local, '/pagefind/fragment/old.pf_fragment': UNKNOWN })
   expect(after).toEqual(local)
   expect(planPut(local, local).send).toEqual([])
   // An entry the route could never have written is named, not sent.
@@ -36,19 +39,22 @@ test('a put sends the new and changed files, the entry file last, and keeps the 
   expect(odd.foreign).toEqual(['/owner-feedback/r1.json'])
 })
 
-test('a delete is refused when the build is short of a fifth of a group, and not when files are only renamed', () => {
-  const remote: Manifest = Object.fromEntries([...Array(10).keys()].flatMap(i => [[`/ca/p${i}/index.md`, ['m', 1]], [`/pagefind/f/${i}.pf_fragment`, ['f', 1]]]))
-  const noSearch = Object.fromEntries(Object.entries(remote).filter(([a]) => a.endsWith('.md')))
-  expect(deleteRefused(noSearch, remote)).toBe('the build has 0 pagefind files, the manifest 10')
-  expect(deleteRefused(Object.fromEntries(Object.entries(remote).slice(0, 16)), remote)).toBe('')
-  expect(deleteRefused(Object.fromEntries(Object.entries(remote).slice(0, 10)), remote)).toMatch(/5 md files.*5 pagefind files/)
-  const renamed = Object.fromEntries(Object.entries(remote).map(([a, v]) => [a.replace('.pf_fragment', 'b.pf_fragment'), v]))
-  expect(planDelete(renamed, remote).gone).toHaveLength(10)
-  expect(deleteRefused(renamed, remote)).toBe('')
-  expect(deleteRefused(remote, {})).toBe('')
+test('a delete is refused when the build holds none of a group, or under two thirds as many as would go; renames and leftovers pass', () => {
+  const build = (n: number, tag = '') => Object.fromEntries([...Array(n).keys()].flatMap(i => [[`/ca/p${i}/index.md`, ['m', 1]], [`/pagefind/f/${i}${tag}.pf_fragment`, ['f', 1]]])) as Manifest
+  const refused = (local: Manifest, remote: Manifest) => deleteRefused(local, remote, planDelete(local, remote).gone)
+  const last = build(10)
+  const noSearch = Object.fromEntries(Object.entries(last).filter(([a]) => a.endsWith('.md')))
+  expect(refused(noSearch, { ...last, ...noSearch })).toBe('10 pagefind files would go, the build has 0')
+  expect(refused(build(3), { ...last, ...build(3) })).toBe('7 md files would go, the build has 3; 7 pagefind files would go, the build has 3')
+  // The manifest after the put holds the last build and this one: every fragment renamed, and a fifth of the pages gone.
+  expect(refused(build(8, 'b'), { ...last, ...build(8, 'b') })).toBe('')
+  // Files an earlier delete was taking away (named under no sha) don't count.
+  const leftovers = Object.fromEntries([...Array(30).keys()].map(i => [`/pagefind/f/old${i}.pf_fragment`, UNKNOWN]))
+  expect(refused(build(10, 'c'), { ...last, ...leftovers, ...build(10, 'c') })).toBe('')
+  expect(refused(last, {})).toBe('')
 })
 
-test('sends at a time: an unset, empty, zero or odd variable is 12, and every item is done or it throws', async () => {
+test('sends at a time: an unset, empty, zero or odd variable is 12, and none is refused; every item is done or it throws', async () => {
   for (const v of [undefined, '', '0', '-3', 'x', '1.5', '99']) expect(atOnce(v), String(v)).toBe(12)
   expect(atOnce('4')).toBe(4)
   await expect(inTurns([1, 2], 0, async () => {})).rejects.toThrow(/0 at a time/)
@@ -58,4 +64,106 @@ test('sends at a time: an unset, empty, zero or odd variable is 12, and every it
   let started = 0
   await expect(inTurns([1, 2, 3, 4, 5, 6], 1, async n => { started++; if (n === 2) throw new Error('refused') })).rejects.toThrow('refused')
   expect(started).toBe(2)
+})
+
+// The load against the route itself, over a bucket held in memory: what a load cut off halfway leaves, and what the next does.
+const store = new Map<string, Buffer>()
+const sha = (b: Buffer | string) => createHash('sha256').update(b).digest('hex')
+const bucket = {
+  async get(k: string) { const b = store.get(k); return b ? { body: new Response(b).body } : null },
+  async put(k: string, body: ReadableStream, o: { sha256: string }) {
+    const b = Buffer.from(await new Response(body).arrayBuffer())
+    if (sha(b) !== o.sha256) throw new Error('sha256')
+    store.set(k, b)
+  },
+  async delete(k: string) { store.delete(k) },
+}
+const dists: string[] = []
+afterEach(() => { store.clear(); for (const d of dists.splice(0)) rmSync(d, { recursive: true, force: true }) })
+const dist = (files: Record<string, string>) => {
+  const d = mkdtempSync(join(tmpdir(), 'site-files-load-'))
+  dists.push(d)
+  for (const [p, b] of Object.entries(files)) { mkdirSync(join(d, p, '..'), { recursive: true }); writeFileSync(join(d, p), b) }
+  return d
+}
+const sent: string[] = []
+/** The route, refusing (400) the requests `refuse` names. */
+const run = (mode: 'put' | 'delete', d: string, refuse: (method: string, path: string) => boolean = () => false, token = 't') =>
+  load(mode, {
+    dist: d, base: 'https://aquatome.com', token, atOnce: 1, wait: async () => {}, log: () => {},
+    fetch: (async (input: string, init?: RequestInit) => {
+      const req = new Request(input, init)
+      const path = new URL(req.url).pathname.replace('/_ab/site-files', '')
+      if (refuse(req.method, path)) return new Response('refused', { status: 400 })
+      if (req.method === 'PUT' && path !== '/.manifest') sent.push(path)
+      return siteFilesRoute(req, new URL(req.url), { UPLOADS: bucket as never }, r => r.headers.get('authorization') === 'Bearer t')
+    }) as typeof fetch,
+  })
+const both = async (d: string) => { await run('put', d); await run('delete', d) }
+const manifest = (): Manifest => JSON.parse(store.get(MANIFEST_KEY)!.toString())
+/** Every entry with a sha matches its bucket copy, and every file the bucket holds is named. */
+const holds = () => {
+  const m = manifest()
+  for (const [a, [s]] of Object.entries(m)) if (s) expect(store.has(keyOf(a)) && sha(store.get(keyOf(a))!) === s, a).toBe(true)
+  for (const k of store.keys()) if (k !== MANIFEST_KEY) expect(Object.keys(m).map(keyOf), k).toContain(k)
+}
+const first = {
+  'index.md': '# home', 'ca/a/index.md': '# a', 'ca/x/index.md': '# x', 'app/range/1.png': 'png',
+  'pagefind/pagefind.js': 'js', 'pagefind/pagefind.vi_1.pf_meta': 'meta', 'pagefind/fragment/vi_a.pf_fragment': 'fa', 'pagefind/pagefind-entry.json': '{}',
+}
+
+test('a first load sends every file, Pagefind\'s own files then its entry last, and leaves the manifest naming the build', async () => {
+  sent.length = 0
+  const d = dist(first)
+  await both(d)
+  expect(sent.slice(-2)).toEqual(['/pagefind/pagefind.js', '/pagefind/pagefind-entry.json'])
+  expect(sent).toHaveLength(8)
+  expect(manifest()).toEqual(localManifest(d))
+  holds()
+  sent.length = 0
+  await both(d)
+  expect(sent).toEqual([])
+})
+
+test('a put cut off halfway leaves every entry true to the bucket, and the next load sends what changed and takes away what went', async () => {
+  await both(dist(first))
+  const second = { ...first, 'ca/a/index.md': '# a, changed', 'ca/b/index.md': '# b', 'pagefind/fragment/vi_b.pf_fragment': 'fb' }
+  // In order: /app/…, /ca/a, /ca/b, then the fragment, which is refused.
+  await expect(run('put', dist(second), (m, p) => m === 'PUT' && p === '/pagefind/fragment/vi_b.pf_fragment')).rejects.toThrow(/400 refused/)
+  holds()
+  expect(manifest()['/ca/a/index.md']).toEqual(UNKNOWN)
+  expect(store.get(keyOf('/ca/a/index.md'))!.toString()).toBe('# a, changed')
+  // The next build is the first again: /ca/a goes back to its old text, and /ca/b, in the bucket, is no longer built.
+  const again = dist(first)
+  await both(again)
+  holds()
+  expect(manifest()).toEqual(localManifest(again))
+  expect(store.get(keyOf('/ca/a/index.md'))!.toString()).toBe('# a')
+  expect(store.has(keyOf('/ca/b/index.md'))).toBe(false)
+})
+
+test('a delete cut off halfway: a file it took away that comes back unchanged is sent again', async () => {
+  await both(dist(first))
+  const { ['ca/x/index.md']: _x, ['app/range/1.png']: _r, ...rest } = first
+  const d = dist({ ...rest, 'app/range/2.png': 'png 2' })
+  await run('put', d)
+  // /app/range/1.png is refused; /ca/x/index.md, alongside it, is taken away.
+  await expect(run('delete', d, (m, p) => m === 'DELETE' && p === '/app/range/1.png')).rejects.toThrow(/400 refused/)
+  holds()
+  expect(store.has(keyOf('/ca/x/index.md'))).toBe(false)
+  await both(dist(first))
+  holds()
+  expect(store.get(keyOf('/ca/x/index.md'))!.toString()).toBe('# x')
+})
+
+test('a refused token, or a build without Pagefind, stops the load before it changes the bucket', async () => {
+  await both(dist(first))
+  const before = new Map(store)
+  await expect(run('put', dist(first), undefined, 'wrong')).rejects.toThrow(/the manifest answered 404 Not found/)
+  const noSearch = Object.fromEntries(Object.entries(first).filter(([p]) => !p.startsWith('pagefind/')))
+  const d = dist(noSearch)
+  await run('put', d)
+  await expect(run('delete', d)).rejects.toThrow(/no delete: 4 pagefind files would go, the build has 0/)
+  for (const [k, b] of before) if (k !== MANIFEST_KEY) expect(store.get(k), k).toEqual(b)
+  holds()
 })
