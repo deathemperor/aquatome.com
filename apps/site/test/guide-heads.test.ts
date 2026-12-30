@@ -575,6 +575,42 @@ test("the fish album round's first batch: photos that read as dead are refused, 
   expect(DEAD_LOOK_ROUND_1_EMPTIED.filter(p => here.has(p) && !own.has(p) && !emptied[p])).toEqual([])
 }, slow(300_000))
 
+// The chief of staff, 31 Dec 2026 (rulings rl and rm): the fish album round's second batch. A photo, a page's own or an
+// album's, in which every read, or the reads before the two closer looks, found a fish a person could take for dead comes
+// off, with its copies, from every page, album and guide in every language, and is on the engine's refused list, so no run
+// brings it back.
+const DEAD_LOOK_ROUND_2_OFF = [
+  'commons/15934252a12ce521', 'commons/1fb0ce55dbb11fc1', 'commons/2c0e58a74ceeaf7c', 'commons/3d83821e9053fe08',
+  'commons/887bd094693906cd', 'commons/ee1a999f9255d077', 'glaser/ce1d960fb21294fb', 'glaser/fbe17298ddfbf29e',
+  'inaturalist/83184351',
+].map(x => `https://media.aquatome.com/${x}.webp`)
+const DEAD_LOOK_ROUND_2_PAGES = [
+  'breeds/butterfly-koi', 'breeds/flowerhorn-cichlid', 'breeds/koi', 'species/hoplias-malabaricus',
+  'species/lepomis-megalotis', 'species/potamotrygon-wallacei', 'species/squaliforma-emarginata',
+]
+const DEAD_LOOK_ROUND_2_EMPTIED: string[] = []
+test("the fish album round's second batch: photos that read as dead are refused, and on no page, album or guide in any language", () => {
+  const refused = JSON.parse(readFileSync(new URL('../../../engine-state/_photo-rejected.json', import.meta.url), 'utf8')) as Record<string, string>
+  expect(DEAD_LOOK_ROUND_2_OFF.filter(u => !refused[u])).toEqual([])
+  for (const lang of LANGS) {
+    const c = all[lang]
+    const shown = [...c.species, ...c.plants, ...c.breeds].flatMap(x => [...x.photos, ...(c.galleries[x.id] ?? [])]).map(p => p.url)
+    expect(shown.filter(u => DEAD_LOOK_ROUND_2_OFF.includes(u)), lang).toEqual([])
+    expect(c.guides.flatMap(g => guideImages(c, g)).map(p => p.url).filter(u => DEAD_LOOK_ROUND_2_OFF.includes(u)), lang).toEqual([])
+  }
+  // Each page it came from still shows a photo, its own or its album's, or is on the list of pages first in line for one,
+  // or is no longer a page (listEmptied, emptied-pages.ts); and one it left with no photo of its own is on that list while
+  // it still has none.
+  const emptied = JSON.parse(readFileSync(new URL('../../../engine-state/_priority-emptied.json', import.meta.url), 'utf8')) as Record<string, string>
+  const v = all.vi
+  const pages = [...v.species.map(x => [`species/${x.id}`, x] as const), ...v.breeds.map(x => [`breeds/${x.id}`, x] as const), ...v.plants.map(x => [`plants/${x.id}`, x] as const)]
+  const here = new Set<string>(pages.map(([k]) => k))
+  const own = new Set<string>(pages.filter(([, x]) => x.photos.length).map(([k]) => k))
+  const shows = new Set<string>(pages.filter(([, x]) => x.photos.length || (v.galleries[x.id] ?? []).length).map(([k]) => k))
+  expect(DEAD_LOOK_ROUND_2_PAGES.filter(p => here.has(p) && !shows.has(p) && !emptied[p])).toEqual([])
+  expect(DEAD_LOOK_ROUND_2_EMPTIED.filter(p => here.has(p) && !own.has(p) && !emptied[p])).toEqual([])
+}, slow(300_000))
+
 // The chief of staff, 16 Nov 2026: a series' card is its first part that has a picture, so a series whose first part has
 // none still shows one; none only where no part has a picture.
 test("a series' card is its first part that has a picture", () => {
