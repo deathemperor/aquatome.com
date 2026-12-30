@@ -21,10 +21,14 @@ function bucket() {
       if (o.sha256 && o.sha256 !== hex(bytes)) throw new Error('put: The SHA-256 checksum you specified did not match what we received.')
       m.set(key, { bytes, contentType: o.httpMetadata?.contentType })
     },
-    get: async (key: string) => {
+    get: async (key: string, opts: { onlyIf?: Headers } = {}) => {
       if (failing) throw new Error('get: We encountered an internal error. Please try again.')
       const o = m.get(key)
-      return o ? { key, size: o.bytes.length, httpEtag: `"${hex(o.bytes).slice(0, 32)}"`, body: new Blob([o.bytes]).stream() } : null
+      if (!o) return null
+      const httpEtag = `"${hex(o.bytes).slice(0, 32)}"`
+      // R2's onlyIf: an If-None-Match that names the object gives it back with no body.
+      if (opts.onlyIf?.get('if-none-match') === httpEtag) return { key, size: o.bytes.length, httpEtag }
+      return { key, size: o.bytes.length, httpEtag, body: new Blob([o.bytes]).stream() }
     },
     delete: async (key: string) => { m.delete(key) },
   } as unknown as R2Bucket
@@ -243,4 +247,24 @@ test("a stored file's status is one no other route of the Worker answers, and no
     e.isDirectory() ? (e.name === 'test' || e.name === 'node_modules' ? [] : files(join(dir, e.name))) : e.name.endsWith('.ts') ? [join(dir, e.name)] : [])
   const using = files(root).filter(f => /\b227\b|STORED_STATUS/.test(readFileSync(f, 'utf8'))).map(f => f.slice(root.length))
   expect(using).toEqual(['site-files.ts'])
+})
+
+test('the addresses answer from the bucket through the Worker: the files, a 304, the markdown answer, and after the copies have gone', async () => {
+  const { b } = bucket()
+  await b.put(keyOf('/pagefind/pagefind-entry.json'), '{"v":2}')
+  await b.put(keyOf('/ca/betta/index.md'), '# Betta from the bucket')
+  const env = { ...probeEnv(b, { '/app/range/1-ab.png': 'static png', '/pagefind/pagefind-entry.json': '{"v":1}' }) } as Env
+  const get = (path: string, headers: Record<string, string> = {}) => handle(new Request(`https://x.test${path}`, { headers }), env)
+  const entry = await get('/pagefind/pagefind-entry.json')
+  expect([entry.status, await entry.text(), entry.headers.get('x-site-file')]).toEqual([200, '{"v":2}', 'bucket'])
+  const again = await get('/pagefind/pagefind-entry.json', { 'if-none-match': entry.headers.get('etag')! })
+  expect([again.status, again.headers.get('etag')]).toEqual([304, entry.headers.get('etag')])
+  const map = await get('/app/range/1-ab.png')
+  expect([map.status, await map.text(), map.headers.get('x-site-file')]).toEqual([200, 'static png', 'static'])
+  const md = await get('/ca/betta/', { accept: 'text/markdown' })
+  expect([md.status, await md.text(), md.headers.get('content-type')]).toEqual([200, '# Betta from the bucket', 'text/markdown; charset=utf-8'])
+  const direct = await get('/ca/betta/index.md')
+  expect([direct.status, await direct.text()]).toEqual([200, '# Betta from the bucket'])
+  const gone = { ...env, SITE_FILES_IN_DEPLOY: 'no' } as Env
+  expect((await handle(new Request('https://x.test/app/range/1-ab.png'), gone)).status).toBe(404)
 })

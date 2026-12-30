@@ -14,8 +14,8 @@ jobs:
     name: Test, build, check in a browser, upload
     runs-on: ubuntu-latest
     # The job's limit is only a backstop: over it, GitHub calls the run cancelled and nothing reports it. The step's own limit
-    # below fails the run, and a failed run is reported. Keep room for tests and setup and the optional post-upload notifier.
-    timeout-minutes: 86
+    # below fails the run, and a failed run is reported. Keep room for tests and setup, the optional post-upload notifier and the files' load.
+    timeout-minutes: 106
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Node, pnpm and the dependencies
@@ -68,6 +68,17 @@ jobs:
           INDEXNOW_STATE_SECRET_ACCESS_KEY: ${{ secrets.INDEXNOW_STATE_SECRET_ACCESS_KEY }}
           CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
         run: node apps/site/scripts/indexnow.mjs notify
+      # The markdown copies, Pagefind's files and the range maps, into the uploads bucket through the Worker's
+      # /_ab/site-files, one file a request, after the new version is live (it reads the bucket first and its own static
+      # copy after). A load that fails or runs out of time fails the run, which is reported; the version stays live and
+      # the next deploy sends what this one didn't (apps/site/scripts/site-files-load.ts).
+      - name: Load the site's files into the bucket
+        if: github.ref == 'refs/heads/main'
+        timeout-minutes: 20
+        working-directory: apps/site
+        env:
+          AB_DASH_TOKEN: ${{ secrets.AB_DASH_TOKEN }}
+        run: node scripts/site-files-load.ts put && node scripts/site-files-load.ts delete
       - name: Keep the browser checks' report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

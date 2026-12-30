@@ -16,3 +16,17 @@ test('a deploy that runs too long fails rather than being cancelled: its long st
   expect(upload, 'the upload has a limit of its own, so a long build can\'t take its time').toBeGreaterThanOrEqual(5)
   expect(job, 'the job\'s limit leaves every step its time').toBeGreaterThanOrEqual(build + upload + 10)
 })
+
+// 31 Dec: the site's files go to the uploads bucket after the new version is live, so the job keeps the load's 20 minutes.
+test('the files\' load runs after the upload, on main, with a limit of its own the job leaves room for', () => {
+  const job = Number(/^ {4}timeout-minutes: (\d+)/m.exec(yml)?.[1])
+  const limit = (name: string) => Number(new RegExp(`name: ${name}[^\\n]*\\n(?:\\s+if: [^\\n]*\\n)?\\s+timeout-minutes: (\\d+)`).exec(yml)?.[1])
+  const load = yml.indexOf('node scripts/site-files-load.ts put && node scripts/site-files-load.ts delete')
+  expect(load).toBeGreaterThan(yml.indexOf('scripts/deploy.sh upload'))
+  expect(limit('Load the site\'s files into the bucket')).toBe(20)
+  expect(job).toBeGreaterThanOrEqual(limit('Build the real site') + limit('Upload it to Cloudflare') + 20 + 10)
+  const step = yml.slice(yml.lastIndexOf('      - name:', load), load)
+  expect(step).toContain("if: github.ref == 'refs/heads/main'")
+  expect(step).toContain('AB_DASH_TOKEN: ${{ secrets.AB_DASH_TOKEN }}')
+  expect(step).not.toContain('continue-on-error')
+})
