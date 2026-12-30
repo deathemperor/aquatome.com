@@ -155,3 +155,59 @@ test('the Worker routes the load to the bucket with the token, and is a 404 with
   expect((await handle(put('/pagefind/pagefind.js', 'js'), env)).status).toBe(201)
   expect(new TextDecoder().decode(m.get(keyOf('/pagefind/pagefind.js'))!.bytes)).toBe('js')
 })
+
+// The private bucket's other keys (every prefix the Worker writes there, read from the code 31 Dec): the owner's reports
+// and their images, the chat's conversations, turns, transcripts, reports and imports, the handbook's clashes, reader
+// photos waiting, kept fish-ID photos and runs, the app's diagnostics, the owner's asks.
+const OTHERS = ['owner-feedback/r1.json', 'owner-feedback-images/r1', 'chat-conv/acc/c1.json', 'chat-turn/acc/k.json', 'chat-run/acc/c1/1.json',
+  'chat-report/acc/c1.json', 'chat-import/acc/done', 'handbook-clash/ab.json', 'pending/p1', 'fish-id/acc/f1', 'fish-id-runs/2026-12-30/r.json',
+  'diagnostics/d1.json', 'owner-asks/list.json']
+/** Each of those keys as an address could be written to reach it: plain, with dot segments, encoded slashes and dots, doubled slashes. */
+const reaching = (k: string) => [`/${k}`, `/pagefind/../${k}`, `/pagefind/%2e%2e/${k}`, `/pagefind/..%2F${k.replaceAll('/', '%2F')}`,
+  `/%2F${k}`, `//${k}`, `/pagefind//../../${k}`, `/pagefind/%252e%252e/${k}`, `/ca/x/..%5C..%5C${k}`, `/app/range/../../${k}`]
+
+/** A bucket that records every key it is asked for, of any kind. */
+function spy() {
+  const keys: string[] = []
+  const b = {
+    get: async (k: string) => { keys.push(k); return null },
+    put: async (k: string) => { keys.push(k) },
+    delete: async (k: string | string[]) => { keys.push(...[k].flat()) },
+    head: async (k: string) => { keys.push(k); return null },
+    list: async (o: { prefix?: string }) => { keys.push(`list:${o?.prefix ?? ''}`); return { objects: [], truncated: false } },
+  } as unknown as R2Bucket
+  return { b, keys }
+}
+
+test("no address reaches a key of the bucket's other prefixes, by upload, delete, read or probe, in any encoding", async () => {
+  const { b, keys } = spy()
+  const env = probeEnv(b)
+  for (const k of OTHERS) {
+    for (const a of reaching(k)) {
+      for (const method of ['PUT', 'DELETE']) {
+        const r = new Request(`https://x.test/_ab/site-files${a}`, { method, body: method === 'PUT' ? '{}' : undefined,
+          headers: { authorization: 'Bearer tok', 'content-length': '2', 'x-sha256': hex('{}') } })
+        expect([400, 404, 405], `${method} ${a}`).toContain((await handle(r, env)).status)
+      }
+      expect((await readSiteFile(a, URL0, { UPLOADS: b, ASSETS: assets({}) })).status, `read ${a}`).toBe(404)
+      expect((await readSiteFile(a, URL0, { UPLOADS: b, ASSETS: assets({}), SITE_FILES_IN_DEPLOY: 'no' })).status, `read ${a}`).toBe(404)
+      const p = probe(`path=${encodeURIComponent(a)}`)
+      expect((await probeRoute(p, new URL(p.url), env)).status, `probe ${a}`).toBe(400)
+      expect(() => keyOf(a), a).toThrow()
+    }
+  }
+  expect(keys).toEqual([])
+})
+
+test('every key the route, the read and the probe ask the bucket for is under the prefix', async () => {
+  const { b, keys } = spy()
+  const env = probeEnv(b)
+  await handle(put('/ca/ca-betta/index.md', '# Betta'), env)
+  await handle(new Request('https://x.test/_ab/site-files/pagefind/pagefind.js', { method: 'DELETE', headers: { authorization: 'Bearer tok' } }), env)
+  await handle(new Request('https://x.test/_ab/site-files/.manifest', { headers: { authorization: 'Bearer tok' } }), env)
+  await readSiteFile('/app/range/1-ab.png', URL0, { UPLOADS: b, ASSETS: assets({}) })
+  const p = probe('path=/pagefind/pagefind-entry.json')
+  await probeRoute(p, new URL(p.url), env)
+  expect(keys.length).toBe(5)
+  for (const k of keys) expect(k.startsWith(`${SITE_FILES_PREFIX}/`), k).toBe(true)
+})

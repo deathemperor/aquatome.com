@@ -20,13 +20,16 @@ const GROUPS: [SiteFileGroup, RegExp][] = [
   ['pagefind', /^\/pagefind\/(?:[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*$/],
   ['range', /^\/app\/range\/[A-Za-z0-9_][A-Za-z0-9_.-]*\.png$/],
 ]
-/** Which group an address is in, or null. Only plain addresses: no '..', no '//', no escapes, no query. */
+/** Which group an address is in, or null. Only plain addresses: each segment starts with a letter, a digit or '_', so no '.' or '..' segment, no empty one ('//'), no escape ('%'). */
 export function siteFileGroup(path: string): SiteFileGroup | null {
-  if (path.includes('..') || path.includes('//') || path.includes('%')) return null
   for (const [g, re] of GROUPS) if (re.test(path)) return g
   return null
 }
-export const keyOf = (path: string) => `${SITE_FILES_PREFIX}${path}`
+/** The bucket key of one file of the three groups: always under the prefix, and nothing else is ever made into a key. */
+export function keyOf(path: string): string {
+  if (!siteFileGroup(path)) throw new Error(`not an address of the three groups: ${path.slice(0, 80)}`)
+  return `${SITE_FILES_PREFIX}${path}`
+}
 
 const TYPES: Record<string, string> = {
   md: 'text/markdown; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', css: 'text/css; charset=utf-8',
