@@ -16,6 +16,8 @@ export const SITE_FILES_ROUTE = '/_ab/site-files'
  * status show the load's own requests apart, their CPU read over the first load's window (the chief of staff's (rq)(3)).
  */
 export const STORED_STATUS = 227
+/** The manifest stored: a status of its own too, so the CPU reading can list the manifest's writes apart. */
+export const MANIFEST_STATUS = 228
 /** The manifest the load keeps beside the files: each file's address, sha256 and size. */
 export const MANIFEST_KEY = `${SITE_FILES_PREFIX}/.manifest.json`
 
@@ -85,7 +87,7 @@ const MAX_BYTES = 25 * 1024 * 1024 // a static file's own cap
 /**
  * The load's route, the dashboard token only (anything else: 404, as the rest of /_ab):
  *   PUT    /_ab/site-files/<address>   one file (227, STORED_STATUS)
- *   PUT    /_ab/site-files/.manifest   the manifest: the files the bucket may hold and the last whole load's counts (201)
+ *   PUT    /_ab/site-files/.manifest   the manifest: the files the bucket may hold and the last whole load's counts (228, MANIFEST_STATUS)
  *   DELETE /_ab/site-files/<address>   one file gone (204)
  *   GET    /_ab/site-files/.manifest   the manifest the last load left (404 before the first)
  * A PUT needs Content-Length (at most 25 MiB) and x-sha256, and its body is streamed into the bucket unread, the
@@ -115,7 +117,7 @@ export async function siteFilesRoute(req: Request, url: URL, env: SiteFilesEnv, 
     // An empty file is a file: its request may come with no body at all.
     if (!/^\d{1,9}$/.test(length) || Number(length) > MAX_BYTES || (!req.body && length !== '0')) return say(400, 'Content-Length, at most 25 MiB')
     await bucket.put(key, req.body ?? '', { sha256, httpMetadata: { contentType: manifest ? 'application/json' : typeOf(path) } })
-    return say(manifest ? 201 : STORED_STATUS)
+    return say(manifest ? MANIFEST_STATUS : STORED_STATUS)
   } catch {
     return say(502, 'the bucket failed or refused the file (its sha256)')
   }

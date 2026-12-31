@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, test } from 'vitest'
 import { atOnce, buildShort, countOf, inTurns, load, localManifest, planDelete, planPut, UNKNOWN, type LoadOptions, type Manifest, type Stored } from '../../scripts/site-files-load'
-import { keyOf, MANIFEST_KEY, siteFilesRoute } from '../site-files'
+import { keyOf, MANIFEST_KEY, MANIFEST_STATUS, siteFilesRoute, STORED_STATUS } from '../site-files'
 
 test("the build's files of the three groups, and none other", () => {
   const dist = mkdtempSync(join(tmpdir(), 'site-files-'))
@@ -84,6 +84,8 @@ const dist = (files: Record<string, string>) => {
   return d
 }
 const sent: string[] = []
+/** Every answer the route gave, by method and address: what the loader was answered, from the route's own code. */
+const answers: string[] = []
 /** The route, refusing (400) the requests `refuse` names, each after `slow` milliseconds. */
 const run = (mode: 'put' | 'delete', d: string, refuse: (method: string, path: string) => boolean = () => false, token = 't', more: Partial<LoadOptions> = {}, slow: (method: string, path: string) => number = () => 0) =>
   load(mode, {
@@ -95,7 +97,9 @@ const run = (mode: 'put' | 'delete', d: string, refuse: (method: string, path: s
       if (ms) await new Promise(r => setTimeout(r, ms))
       if (refuse(req.method, path)) return new Response('refused', { status: 400 })
       if (req.method === 'PUT' && path !== '/.manifest') sent.push(path)
-      return siteFilesRoute(req, new URL(req.url), { UPLOADS: bucket as never }, r => r.headers.get('authorization') === 'Bearer t')
+      const res = await siteFilesRoute(req, new URL(req.url), { UPLOADS: bucket as never }, r => r.headers.get('authorization') === 'Bearer t')
+      answers.push(`${req.method} ${path === '/.manifest' ? path : 'file'} ${res.status}`)
+      return res
     }) as typeof fetch,
   })
 const both = async (d: string) => { await run('put', d); await run('delete', d) }
@@ -240,4 +244,61 @@ test('twelve at a time: the progress writes land one after another, before the l
   await run('delete', e)
   expect(stored()).toEqual({ files: localManifest(e), built: { md: 43, pagefind: 4, range: 1 } })
   holds()
+})
+
+test("the loader's manifest PUT is answered by the route's own code with 228, and a file's with 227, and the load goes through", async () => {
+  answers.length = 0
+  const d = dist(first)
+  await both(d)
+  expect([...new Set(answers)].sort()).toEqual(['GET /.manifest 200', 'GET /.manifest 404', `PUT /.manifest ${MANIFEST_STATUS}`, `PUT file ${STORED_STATUS}`])
+  expect(MANIFEST_STATUS).toBe(228)
+  expect(stored().files).toEqual(localManifest(d))
+})
+
+test('out of time: a put sends nothing more, writes what it sent, leaves the entry for the next, and ends without an error; a delete then takes nothing away', async () => {
+  const pages = (n: number, tag = '') => Object.fromEntries([...Array(n).keys()].map(i => [`ca/p${i}/index.md`, `# ${i}${tag}`]))
+  await both(dist({ ...first, ...pages(10) }))
+  // Each file sent moves the clock a second; the time runs out after the fourth.
+  let clock = 0
+  const tick = (m: string, p: string) => { if (m === 'PUT' && p !== '/.manifest') clock += 1000; return 0 }
+  const lines: string[] = []
+  const changed: Record<string, string> = { ...first, ...pages(10, ', changed') }
+  const { ['ca/p9/index.md']: _p9, ...rest } = changed
+  const d = dist({ ...rest, 'pagefind/pagefind-entry.json': '{"v":2}' })
+  await run('put', d, undefined, 't', { now: () => clock, until: 4000, log: l => lines.push(l) }, tick)
+  expect(lines.at(-1)).toMatch(/^::warning title=Site files::out of time: sent 4 of 10 in \d+ s; the next deploy sends the other 6$/)
+  holds()
+  expect(Object.entries(manifest()).filter(([a, [h]]) => /^\/ca\/p\d\//.test(a) && h === localManifest(d)[a]?.[0]).map(([a]) => a)).toEqual(['/ca/p0/index.md', '/ca/p1/index.md', '/ca/p2/index.md', '/ca/p3/index.md'])
+  expect(store.get(keyOf('/pagefind/pagefind-entry.json'))!.toString()).toBe('{}')
+  expect(stored().built).toEqual({ md: 13, pagefind: 4, range: 1 })
+  // The put didn't finish, so /ca/p9 (no longer built) stays, and nothing is taken away.
+  lines.length = 0
+  await run('delete', d, undefined, 't', { log: l => lines.push(l) })
+  expect(lines).toEqual(["site files: 1 no longer in the build", "site files: the put has not sent 6 of the build's files yet, so nothing is taken away"])
+  expect(store.has(keyOf('/ca/p9/index.md'))).toBe(true)
+  // The next deploy sends the rest, the entry last, then takes /ca/p9 away.
+  sent.length = 0
+  await both(d)
+  expect(sent).toEqual(['/ca/p4/index.md', '/ca/p5/index.md', '/ca/p6/index.md', '/ca/p7/index.md', '/ca/p8/index.md', '/pagefind/pagefind-entry.json'])
+  expect(stored()).toEqual({ files: localManifest(d), built: { md: 12, pagefind: 4, range: 1 } })
+  expect(store.has(keyOf('/ca/p9/index.md'))).toBe(false)
+  holds()
+})
+
+test('out of time: a delete takes nothing more away, writes what it took, and ends without an error; the next takes the rest', async () => {
+  const pages = (n: number) => Object.fromEntries([...Array(n).keys()].map(i => [`ca/p${i}/index.md`, `# ${i}`]))
+  await both(dist({ ...first, ...pages(10) }))
+  const d = dist({ ...first, ...pages(8), ...Object.fromEntries([...Array(2).keys()].map(i => [`ca/q${i}/index.md`, `# q${i}`])) })
+  await run('put', d)
+  let clock = 0
+  const lines: string[] = []
+  await run('delete', d, undefined, 't', { now: () => clock, until: 1000, log: l => lines.push(l) }, (m) => { if (m === 'DELETE') clock += 1000; return 0 })
+  expect(lines.at(-1)).toBe('::warning title=Site files::out of time: took away 1 of 2; the next deploy takes the other 1')
+  holds()
+  expect(Object.keys(manifest()).filter(a => /^\/ca\/p[89]\//.test(a))).toEqual(['/ca/p9/index.md'])
+  await run('delete', d)
+  holds()
+  expect(stored().files).toEqual(localManifest(d))
+  await run('delete', d, undefined, 't', { now: () => 5000, until: 1000 })
+  expect(stored().files).toEqual(localManifest(d))
 })

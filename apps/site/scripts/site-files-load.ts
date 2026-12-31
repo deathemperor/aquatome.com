@@ -9,12 +9,15 @@
 // matching its bucket copy, names every file the bucket may hold, keeps its progress, and the next load does the rest.
 // The manifest also keeps each group's count of files in the last build whose put went through whole, and a build more than
 // a fifth short of any is refused before anything is written, unless a run started by hand asks for it (deploy.yml).
+// SITE_FILES_UNTIL (seconds since 1970, set by deploy.yml inside the step's limit): a put or a delete that reaches it sends
+// nothing more, writes what it has done and ends without an error, so a load too long for one deploy goes on in the next.
+// A delete takes nothing away while the manifest doesn't name every file of the build under its sha (a put not finished).
 // Pagefind's entry file names the set's other files, so it goes last: a search never reads an entry whose files aren't in.
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { siteFileGroup, SITE_FILES_ROUTE, STORED_STATUS, type SiteFileGroup } from '../worker/site-files.ts'
+import { MANIFEST_STATUS, siteFileGroup, SITE_FILES_ROUTE, STORED_STATUS, type SiteFileGroup } from '../worker/site-files.ts'
 
 export type Manifest = Record<string, [sha256: string, bytes: number]>
 /** Each group's count of files in the last build whose put went through whole. */
@@ -131,13 +134,19 @@ export type LoadOptions = {
   every?: number
   /** Load a build short of the last whole load's counts (a group cut on purpose). */
   shrink?: boolean
+  /** The time (ms since 1970) past which nothing more is sent or taken away; none by default. */
+  until?: number
+  now?: () => number
 }
+/** Thrown by a send that finds the time past `until`: the load writes what it has done and ends without an error. */
+class OutOfTime extends Error {}
 /** One put or delete of the build in `dist` against the route at `base`. */
 export async function load(mode: 'put' | 'delete', o: LoadOptions) {
   const log = o.log ?? console.log
   const auth = { authorization: `Bearer ${o.token}` }
   const route = `${o.base}${SITE_FILES_ROUTE}`
   const t0 = Date.now()
+  const late = () => o.until !== undefined && (o.now ?? Date.now)() >= o.until
   const local = localManifest(o.dist)
   const res = await (o.fetch ?? fetch)(`${route}/.manifest`, { headers: auth, signal: AbortSignal.timeout(60_000) })
   const said = res.status === 200 ? '' : await res.text()
@@ -150,7 +159,7 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
   const mb = (n: number) => `${(n / 1e6).toFixed(1)} MB`
   const putManifest = (files: Manifest, built = stored.built) => {
     const body = Buffer.from(JSON.stringify({ files, built } satisfies Stored))
-    return call(o, `${route}/.manifest`, { method: 'PUT', headers: { ...auth, 'content-type': 'application/json', 'content-length': String(body.length), 'x-sha256': createHash('sha256').update(body).digest('hex') }, body }, [201])
+    return call(o, `${route}/.manifest`, { method: 'PUT', headers: { ...auth, 'content-type': 'application/json', 'content-length': String(body.length), 'x-sha256': createHash('sha256').update(body).digest('hex') }, body }, [MANIFEST_STATUS])
   }
   if (mode === 'put') {
     const short = buildShort(local, stored.built)
@@ -170,6 +179,7 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
     // One write of the manifest at a time, in order; each names under its sha only files already in.
     let saving = Promise.resolve()
     const one = async (a: string) => {
+      if (late()) throw new OutOfTime()
       const body = readFileSync(join(o.dist, a.slice(1)))
       await call(o, `${route}${a}`, { method: 'PUT', headers: { ...auth, 'x-sha256': local[a]![0], 'content-length': String(body.length) }, body }, [STORED_STATUS])
       finished.push(a)
@@ -179,8 +189,16 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
       await (saving = saving.then(() => putManifest(files)))
     }
     await putManifest(pending)
-    await inTurns(first, o.atOnce ?? 12, one)
-    for (const a of last) await one(a)
+    try {
+      await inTurns(first, o.atOnce ?? 12, one)
+      for (const a of last) await one(a)
+    } catch (e) {
+      if (!(e instanceof OutOfTime)) throw e
+      await saving
+      await putManifest({ ...pending, ...Object.fromEntries(finished.map(f => [f, local[f]!])) })
+      log(`::warning title=Site files::out of time: sent ${finished.length} of ${send.length} in ${Math.round((Date.now() - t0) / 1000)} s; the next deploy sends the other ${send.length - finished.length}`)
+      return
+    }
     await saving
     await putManifest(manifest, built)
     log(`site files: sent ${send.length} in ${Math.round((Date.now() - t0) / 1000)} s; the manifest names ${Object.keys(manifest).length}`)
@@ -188,19 +206,32 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
     const { gone, foreign, pending, manifest } = planDelete(local, remote)
     log(`site files: ${gone.length} no longer in the build${o.dry ? ', dry run' : ''}`)
     if (foreign.length) log(`site files: the manifest named ${foreign.length} addresses outside the three groups, dropped: ${foreign.slice(0, 3).join(', ')}`)
-    if (o.dry) return
+    const unsent = Object.keys(local).filter(a => remote[a]?.[0] !== local[a]![0]).length
+    if (unsent) { log(`site files: the put has not sent ${unsent} of the build's files yet, so nothing is taken away`); return }
+    if (o.dry || !gone.length && !foreign.length) return
+    if (late()) { log('::warning title=Site files::out of time before the delete: nothing taken away; the next deploy does it'); return }
     if (gone.length) await putManifest(pending)
     const removed = new Set<string>()
     let saving = Promise.resolve()
-    await inTurns(gone, o.atOnce ?? 12, async a => {
-      await call(o, `${route}${a}`, { method: 'DELETE', headers: auth }, [204])
-      removed.add(a)
-      if (removed.size % (o.every ?? 2000)) return
-      const files = Object.fromEntries(Object.entries(pending).filter(([f]) => !removed.has(f))) as Manifest
-      await (saving = saving.then(() => putManifest(files)))
-    })
+    const left = () => Object.fromEntries(Object.entries(pending).filter(([f]) => !removed.has(f))) as Manifest
+    try {
+      await inTurns(gone, o.atOnce ?? 12, async a => {
+        if (late()) throw new OutOfTime()
+        await call(o, `${route}${a}`, { method: 'DELETE', headers: auth }, [204])
+        removed.add(a)
+        if (removed.size % (o.every ?? 2000)) return
+        const files = left()
+        await (saving = saving.then(() => putManifest(files)))
+      })
+    } catch (e) {
+      if (!(e instanceof OutOfTime)) throw e
+      await saving
+      await putManifest(left())
+      log(`::warning title=Site files::out of time: took away ${removed.size} of ${gone.length}; the next deploy takes the other ${gone.length - removed.size}`)
+      return
+    }
     await saving
-    if (gone.length || foreign.length) await putManifest(manifest)
+    await putManifest(manifest)
     log(`site files: deleted ${gone.length} in ${Math.round((Date.now() - t0) / 1000)} s; the manifest names ${Object.keys(manifest).length}`)
   }
 }
@@ -216,6 +247,7 @@ async function main() {
     token,
     dry: flags.includes('--dry-run'),
     shrink: process.env.SITE_FILES_SHRINK === 'yes',
+    until: /^\d{10}$/.test(process.env.SITE_FILES_UNTIL ?? '') ? Number(process.env.SITE_FILES_UNTIL) * 1000 : undefined,
     atOnce: atOnce(process.env.SITE_FILES_AT_ONCE),
   })
 }

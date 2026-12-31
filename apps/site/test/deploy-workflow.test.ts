@@ -31,5 +31,7 @@ test('the files\' load runs after the upload, on main, with a limit of its own t
   expect(step).not.toContain('continue-on-error')
   // A group cut on purpose by over a fifth loads only in a run started by hand that asks for it.
   expect(step).toContain("SITE_FILES_SHRINK: ${{ inputs.files_shrink && 'yes' || '' }}")
+  // The load stops sending at 14 minutes, inside the step's 20, so a long first load goes on in the next deploy.
+  expect(yml).toContain('export SITE_FILES_UNTIL=$(( $(date +%s) + 840 ))\n          node scripts/site-files-load.ts put && node scripts/site-files-load.ts delete')
   expect(yml).toMatch(/workflow_dispatch:\n {4}inputs:\n {6}files_shrink:\n[^\n]*\n {8}type: boolean\n {8}default: false/)
 })

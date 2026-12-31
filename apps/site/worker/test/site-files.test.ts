@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { handle, type Env } from '../index'
 import { probeRoute, PROBE_STATUS } from '../probe'
-import { keyOf, MANIFEST_KEY, readSiteFile, SITE_FILES_PREFIX, siteFileGroup, siteFilesRoute, STORED_STATUS, typeOf } from '../site-files'
+import { keyOf, MANIFEST_KEY, MANIFEST_STATUS, readSiteFile, SITE_FILES_PREFIX, siteFileGroup, siteFilesRoute, STORED_STATUS, typeOf } from '../site-files'
 import { testD1 } from './d1'
 
 const hex = (b: Uint8Array | string) => createHash('sha256').update(b).digest('hex')
@@ -89,7 +89,7 @@ test('the manifest: none before the first load, then the bytes the load put last
   expect((await route(new Request(at, { method: 'PUT', body, headers: { ...auth, ...len, 'x-sha256': hex('other') } }))).status).toBe(502)
   expect((await route(new Request(at, { method: 'DELETE', headers: auth }))).status).toBe(405)
   expect(m.size).toBe(0)
-  expect((await route(new Request(at, { method: 'PUT', body, headers: { ...auth, ...len, 'x-sha256': hex(body) } }))).status).toBe(201)
+  expect((await route(new Request(at, { method: 'PUT', body, headers: { ...auth, ...len, 'x-sha256': hex(body) } }))).status).toBe(MANIFEST_STATUS)
   expect([...m.keys()]).toEqual([MANIFEST_KEY])
   const got = await route(new Request(at, { headers: auth }))
   expect(got.status).toBe(200)
@@ -249,14 +249,16 @@ test('every key the route, the read and the probe ask the bucket for is under th
   for (const k of keys) expect(k.startsWith(`${SITE_FILES_PREFIX}/`), k).toBe(true)
 })
 
-test("a stored file's status is one no other route of the Worker answers, and not the probe's", () => {
+test("a stored file's status and the manifest's are ones no other route of the Worker answers, and not the probe's", () => {
   expect(STORED_STATUS).toBe(227)
-  expect(STORED_STATUS).not.toBe(PROBE_STATUS)
+  expect(MANIFEST_STATUS).toBe(228)
+  expect(new Set([STORED_STATUS, MANIFEST_STATUS, PROBE_STATUS]).size).toBe(3)
   const root = new URL('..', import.meta.url).pathname
   const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(e =>
     e.isDirectory() ? (e.name === 'test' || e.name === 'node_modules' ? [] : files(join(dir, e.name))) : e.name.endsWith('.ts') ? [join(dir, e.name)] : [])
-  const using = files(root).filter(f => /\b227\b|STORED_STATUS/.test(readFileSync(f, 'utf8'))).map(f => f.slice(root.length))
-  expect(using).toEqual(['site-files.ts'])
+  const using = (re: RegExp) => files(root).filter(f => re.test(readFileSync(f, 'utf8'))).map(f => f.slice(root.length))
+  expect(using(/\b227\b|STORED_STATUS/)).toEqual(['site-files.ts'])
+  expect(using(/\b228\b|MANIFEST_STATUS/)).toEqual(['site-files.ts'])
 })
 
 test('the addresses answer from the bucket through the Worker: the files, a 304, the markdown answer, and after the copies have gone', async () => {
