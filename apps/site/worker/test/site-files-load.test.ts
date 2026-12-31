@@ -360,7 +360,7 @@ test("an answer to the first GET that isn't the route's own (the version before,
       fetch: (async (input: string, init?: RequestInit) => { asked.push(new Request(input, init).method); return answer() }) as typeof fetch }
     await expect(load('put', o)).rejects.toThrow(/four times: not the route yet, nothing sent/)
     expect(asked).toEqual(['GET', 'GET', 'GET', 'GET'])
-    expect(readFileSync(`${kept}.put`, 'utf8')).toMatch(/^put: nothing sent; failed: the first failing request answered (404|403|200 without a manifest)\n$/)
+    expect(readFileSync(`${kept}.put`, 'utf8')).toMatch(/^put: nothing sent; failed: the first failing request answered (404|403|200 without a manifest); tried again: 3 on \1\n$/)
     await expect(load('delete', o)).rejects.toThrow(/nothing sent/)
     expect(asked).toHaveLength(8)
   }
@@ -371,9 +371,9 @@ test("an answer to the first GET that isn't the route's own (the version before,
     fetch: (async (input: string, init?: RequestInit) => { const req = new Request(input, init); return req.method === 'GET' && n++ < 2 ? not[n - 1]!() : route(req) }) as typeof fetch }
   await load('put', o)
   expect(manifest()).toEqual(localManifest(d))
-  expect(readFileSync(`${kept}.put`, 'utf8')).toBe(`put: all sent, ${Object.keys(localManifest(d)).length}\n`)
+  expect(readFileSync(`${kept}.put`, 'utf8')).toBe(`put: all sent, ${Object.keys(localManifest(d)).length}; tried again: 1 on 403, 1 on 404\n`)
   await load('delete', o)
-  expect(readFileSync(`${kept}.delete`, 'utf8')).toBe('delete: nothing to take away\n')
+  expect(readFileSync(`${kept}.delete`, 'utf8')).toBe('delete: nothing to take away; tried again: none\n')
 })
 
 test("the line the load keeps says its counts and a failure's status, never the answer's text, on one line", async () => {
@@ -384,11 +384,11 @@ test("the line the load keeps says its counts and a failure's status, never the 
   // The route refuses the third file with a 400 whose text has a line break: the line keeps the count and the status alone.
   await expect(run('put', d, at(2), 't', { report: kept })).rejects.toThrow(/400 refused/)
   const files = Object.keys(localManifest(d)).length
-  expect(readFileSync(`${kept}.put`, 'utf8')).toBe(`put: sent 2 of ${files}, left ${files - 2}; failed: the first failing request answered 400\n`)
+  expect(readFileSync(`${kept}.put`, 'utf8')).toBe(`put: sent 2 of ${files}, left ${files - 2}; failed: the first failing request answered 400; tried again: none\n`)
   // Out of time: the count left.
   let t = 0
   await run('put', d, undefined, 't', { report: kept, until: 2, now: () => t++ })
-  expect(readFileSync(`${kept}.put`, 'utf8')).toMatch(/^put: out of time: sent \d+ of \d+, left [1-9]\d*\n$/)
+  expect(readFileSync(`${kept}.put`, 'utf8')).toMatch(/^put: out of time: sent \d+ of \d+, left [1-9]\d*; tried again: none\n$/)
   // A load error of its own says its own words, cut short.
   const noSearch = Object.fromEntries(Object.entries(first).filter(([p]) => !p.startsWith('pagefind/')))
   await both(d)
@@ -398,5 +398,48 @@ test("the line the load keeps says its counts and a failure's status, never the 
   const o: LoadOptions = { dist: d, base: 'https://aquatome.com', token: 't', atOnce: 1, wait: async () => {}, log: () => {}, report: kept,
     fetch: (async () => { throw new TypeError('fetch failed\nsecond line') }) as typeof fetch }
   await expect(load('put', o)).rejects.toThrow(/four times/)
-  expect(readFileSync(`${kept}.put`, 'utf8')).toBe('put: nothing sent; failed: the first failing request answered TypeError\n')
+  expect(readFileSync(`${kept}.put`, 'utf8')).toBe('put: nothing sent; failed: the first failing request answered TypeError; tried again: 3 on TypeError\n')
+})
+
+test("a PUT answered 404 (an edge still on the version before the upload, no route there) is tried again as a 5xx is, and the line counts it; a 403 stays final", async () => {
+  const kept = join(mkdtempSync(join(tmpdir(), 'site-files-kept-')), 'site-files')
+  dists.push(join(kept, '..'))
+  const route = (req: Request) => siteFilesRoute(req, new URL(req.url), { UPLOADS: bucket as never }, r => r.headers.get('authorization') === 'Bearer t')
+  /** Each PUT of an address answered `status` its first `times` tries, then by the route; every request asked, by method and address. */
+  const before = (times: Record<string, number>, status = 404) => {
+    const asked: string[] = []
+    const o = (d: string): LoadOptions => ({ dist: d, base: 'https://aquatome.com', token: 't', atOnce: 1, wait: async () => {}, log: () => {}, report: kept,
+      fetch: (async (input: string, init?: RequestInit) => {
+        const req = new Request(input, init)
+        const path = new URL(req.url).pathname.replace('/_ab/site-files', '')
+        asked.push(`${req.method} ${path}`)
+        if (req.method === 'PUT' && (times[path] ?? 0) > 0) { times[path]!--; return new Response('Not found', { status }) }
+        return route(req)
+      }) as typeof fetch })
+    return { asked, o }
+  }
+  // The first manifest PUT and one file's each meet the version before twice: both go through, every file stored and named.
+  const d = dist(first)
+  const files = Object.keys(localManifest(d)).length
+  const a = before({ '/.manifest': 2, '/ca/a/index.md': 2 })
+  await load('put', a.o(d))
+  expect(a.asked.filter(r => r === 'PUT /ca/a/index.md')).toHaveLength(3)
+  expect(stored()).toEqual({ files: localManifest(d), built: { md: 3, pagefind: 4, range: 1 } })
+  holds()
+  expect(readFileSync(`${kept}.put`, 'utf8')).toBe(`put: all sent, ${files}; tried again: 4 on 404\n`)
+  // A 404 four times (a refused token's own answer is a 404 too): the load stops, the file is not named under its sha.
+  const e = dist({ ...first, 'ca/a/index.md': '# a, changed' })
+  const b = before({ '/ca/a/index.md': 4 })
+  await expect(load('put', b.o(e))).rejects.toThrow(/404 Not found, four times/)
+  expect(b.asked.filter(r => r === 'PUT /ca/a/index.md')).toHaveLength(4)
+  expect(manifest()['/ca/a/index.md']).toEqual(UNKNOWN)
+  holds()
+  expect(readFileSync(`${kept}.put`, 'utf8')).toBe('put: sent 0 of 1, left 1; failed: the first failing request answered 404; tried again: 3 on 404\n')
+  // A 403 is final: asked once, nothing tried again.
+  const f = dist({ ...first, 'ca/a/index.md': '# a, again' })
+  const c = before({ '/ca/a/index.md': 1 }, 403)
+  await expect(load('put', c.o(f))).rejects.toThrow(/403 Not found$/)
+  expect(c.asked.filter(r => r === 'PUT /ca/a/index.md')).toHaveLength(1)
+  expect(manifest()['/ca/a/index.md']).toEqual(UNKNOWN)
+  expect(readFileSync(`${kept}.put`, 'utf8')).toBe('put: sent 0 of 1, left 1; failed: the first failing request answered 403; tried again: none\n')
 })
