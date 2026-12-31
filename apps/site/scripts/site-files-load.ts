@@ -108,13 +108,13 @@ export function readingPaths(m: Manifest): Record<string, string> {
 export const atOnce = (v: string | undefined) => (/^\d+$/.test(v ?? '') && Number(v) >= 1 && Number(v) <= 32 ? Number(v) : 12)
 
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
-/** One request, tried four times in all on a network error, a 429 or a 5xx; any other answer stops the load. */
-async function call(o: LoadOptions, url: string, init: RequestInit, ok: number[]): Promise<void> {
+/** One request, tried four times in all on a network error, a 429 or a 5xx; any other answer stops the load. Gives back the answer. */
+async function call(o: LoadOptions, url: string, init: RequestInit, ok: number[]): Promise<Response> {
   for (let i = 0; ; i++) {
     let why = ''
     try {
       const res = await (o.fetch ?? fetch)(url, { ...init, signal: AbortSignal.timeout(60_000) })
-      if (ok.includes(res.status)) return
+      if (ok.includes(res.status)) return res
       why = `${res.status} ${(await res.text()).slice(0, 120)}`
       if (res.status !== 429 && res.status < 500) throw new Error(`${init.method} ${url}: ${why}`)
     } catch (e) {
@@ -162,7 +162,7 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
   const t0 = Date.now()
   const late = () => o.until !== undefined && (o.now ?? Date.now)() >= o.until
   const local = localManifest(o.dist)
-  const res = await (o.fetch ?? fetch)(`${route}/.manifest`, { headers: auth, signal: AbortSignal.timeout(60_000) })
+  const res = await call(o, `${route}/.manifest`, { method: 'GET', headers: auth }, [200, 404])
   const said = res.status === 200 ? '' : await res.text()
   // The route's own 404 before the first load says so; any other answer (a refused token is a 404 too) stops the load.
   if (res.status !== 200 && !(res.status === 404 && said === 'no manifest yet')) throw new Error(`the manifest answered ${res.status} ${said.slice(0, 80)}`)
@@ -171,9 +171,9 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
   const remote = stored.files
   const bytes = (m: Manifest, keys = Object.keys(m)) => keys.reduce((s, k) => s + (m[k]?.[1] ?? 0), 0)
   const mb = (n: number) => `${(n / 1e6).toFixed(1)} MB`
-  const putManifest = (files: Manifest, built = stored.built) => {
+  const putManifest = async (files: Manifest, built = stored.built) => {
     const body = Buffer.from(JSON.stringify({ files, built } satisfies Stored))
-    return call(o, `${route}/.manifest`, { method: 'PUT', headers: { ...auth, 'content-type': 'application/json', 'content-length': String(body.length), 'x-sha256': createHash('sha256').update(body).digest('hex') }, body }, [MANIFEST_STATUS])
+    await call(o, `${route}/.manifest`, { method: 'PUT', headers: { ...auth, 'content-type': 'application/json', 'content-length': String(body.length), 'x-sha256': createHash('sha256').update(body).digest('hex') }, body }, [MANIFEST_STATUS])
   }
   if (mode === 'put') {
     const short = buildShort(local, stored.built)

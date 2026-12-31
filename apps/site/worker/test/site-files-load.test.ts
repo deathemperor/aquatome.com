@@ -179,7 +179,7 @@ test('deletes that never ran, then every Pagefind file renamed twice: the next h
   for (const tag of ['b', 'c']) {
     const d = dist(build(tag))
     await run('put', d)
-    await expect(run('delete', d, (m, p) => m === 'GET' && p === '/.manifest')).rejects.toThrow(/the manifest answered 400/)
+    await expect(run('delete', d, (m, p) => m === 'GET' && p === '/.manifest')).rejects.toThrow(/\/\.manifest: 400 refused/)
   }
   // Twelve fragments would go against a build of seven Pagefind files: more than one and a half times.
   expect(Object.keys(manifest()).filter(a => a.startsWith('/pagefind/fragment/'))).toHaveLength(12)
@@ -315,4 +315,30 @@ test("the put prints the reading's paths: each group's median file by size and i
   await run('put', d, undefined, 't', { log: l => lines.push(l) })
   const said = lines.find(l => l.startsWith("site files: the reading's paths "))!
   expect(JSON.parse(said.slice("site files: the reading's paths ".length))).toEqual(readingPaths(localManifest(d)))
+})
+
+test('the manifest GET is tried four times like every PUT: a 503 and a network error before it answers do not stop the load', async () => {
+  const d = dist(first)
+  let gets = 0
+  let down = 2
+  const waits: number[] = []
+  const flaky = (async (input: string, init?: RequestInit) => {
+    const req = new Request(input, init)
+    if (req.method === 'GET' && ++gets <= down) {
+      if (gets % 2) return new Response('down', { status: 503 })
+      throw new TypeError('fetch failed')
+    }
+    return siteFilesRoute(req, new URL(req.url), { UPLOADS: bucket as never }, r => r.headers.get('authorization') === 'Bearer t')
+  }) as typeof fetch
+  const o = { dist: d, base: 'https://aquatome.com', token: 't', atOnce: 1, wait: async (ms: number) => { waits.push(ms) }, log: () => {}, fetch: flaky }
+  await load('put', o)
+  expect([gets, waits]).toEqual([3, [2000, 4000]])
+  expect(manifest()).toEqual(localManifest(d))
+  holds()
+  gets = 0
+  down = 4
+  const before = new Map(store)
+  await expect(load('put', o)).rejects.toThrow(/\/\.manifest: .*, four times/)
+  expect(gets).toBe(4)
+  expect(store).toEqual(before)
 })
