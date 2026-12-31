@@ -618,7 +618,12 @@ test('no negative pattern in run_worker_first: one wins over every positive rule
 })
 
 test('public asset files bypass the Worker on either host', () => {
-  for (const p of ['/_astro/a.js', '/data/vi/species.json', '/app/vi.json', '/favicon.png', '/sitemap.xml', '/sitemap-fish.xml', '/pagefind/pagefind.js']) expect(workerFirst(p), p).toBe(false)
+  for (const p of ['/_astro/a.js', '/data/vi/species.json', '/app/vi.json', '/favicon.png', '/sitemap.xml', '/sitemap-fish.xml', '/app/vi/x.json']) expect(workerFirst(p), p).toBe(false)
+})
+
+// 31 Dec: the three groups the uploads bucket holds are read by the Worker (worker/site-files.ts), so they can leave the deploy.
+test('Pagefind\'s files, the range maps and every markdown copy reach the Worker', () => {
+  for (const p of ['/pagefind/pagefind.js', '/pagefind/fragment/a.pf_fragment', '/app/range/x.png', '/index.md', '/ca/x/index.md', '/id/ikan/x/index.md']) expect(workerFirst(p), p).toBe(true)
 })
 
 test('translated pages reach the Worker for Markdown, and old photo addresses still reach their redirect', () => {

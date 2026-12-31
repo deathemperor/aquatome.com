@@ -16,3 +16,37 @@ test('a deploy that runs too long fails rather than being cancelled: its long st
   expect(upload, 'the upload has a limit of its own, so a long build can\'t take its time').toBeGreaterThanOrEqual(5)
   expect(job, 'the job\'s limit leaves every step its time').toBeGreaterThanOrEqual(build + upload + 10)
 })
+
+// 31 Dec: the site's files go to the uploads bucket after the new version is live, so the job keeps the load's 20 minutes.
+test('the files\' load runs after the upload, on main, with a limit of its own the job leaves room for', () => {
+  const job = Number(/^ {4}timeout-minutes: (\d+)/m.exec(yml)?.[1])
+  const limit = (name: string) => Number(new RegExp(`name: ${name}[^\\n]*\\n(?:\\s+(?:id|if|continue-on-error): [^\\n]*\\n)*\\s+timeout-minutes: (\\d+)`).exec(yml)?.[1])
+  const load = yml.indexOf('node scripts/site-files-load.ts put && node scripts/site-files-load.ts delete')
+  expect(load).toBeGreaterThan(yml.indexOf('scripts/deploy.sh upload'))
+  expect(limit('Load the site\'s files into the bucket')).toBe(20)
+  expect(job).toBeGreaterThanOrEqual(limit('Build the real site') + limit('Upload it to Cloudflare') + 20 + 10)
+  const step = yml.slice(yml.lastIndexOf('      - name:', load), load)
+  expect(step).toContain("if: github.ref == 'refs/heads/main'")
+  expect(step).toContain('AB_DASH_TOKEN: ${{ secrets.AB_DASH_TOKEN }}')
+  // 1 Jan: the load can't fail the run (the version is live, the static copies answer), and nothing up to the upload
+  // takes that from it: a failed upload, or a step before it, still ends the run red.
+  expect(step).toContain('continue-on-error: true')
+  expect(yml.slice(0, yml.indexOf('run: scripts/deploy.sh upload'))).not.toContain('continue-on-error')
+  expect(step).toContain('id: files')
+  expect(step).toContain('SITE_FILES_REPORT: ${{ runner.temp }}/site-files')
+  // A group cut on purpose by over a fifth loads only in a run started by hand that asks for it.
+  expect(step).toContain("SITE_FILES_SHRINK: ${{ inputs.files_shrink && 'yes' || '' }}")
+  // The load stops sending at 14 minutes, inside the step's 20, so a long first load goes on in the next deploy.
+  // and at 18 and a half the step's own hard stop ends it as a plain failure, inside its 20.
+  expect(yml).toContain("export SITE_FILES_UNTIL=$(( $(date +%s) + 840 ))\n          timeout -k 15 1110 sh -c 'node scripts/site-files-load.ts put && node scripts/site-files-load.ts delete'")
+  expect(1110 + 15).toBeLessThan(limit('Load the site\'s files into the bucket') * 60)
+  // The next step says what the load did, as an annotation, whether it ended or failed, and can't fail itself.
+  const say = yml.slice(yml.indexOf('      - name: Say what the load did'), yml.indexOf('      - name: Keep the browser checks'))
+  expect(yml.indexOf('      - name: Say what the load did')).toBeGreaterThan(load)
+  expect(say).toContain("if: steps.files.outcome == 'success' || steps.files.outcome == 'failure'")
+  expect(say).toContain('REPORT: ${{ runner.temp }}/site-files')
+  expect(say).toContain(`put=$(cat "$REPORT.put" 2>/dev/null || echo`)
+  expect(say).toContain(`del=$(cat "$REPORT.delete" 2>/dev/null || echo`)
+  expect(say).toContain('echo "::$level title=Site files::')
+  expect(yml).toMatch(/workflow_dispatch:\n {4}inputs:\n {6}files_shrink:\n[^\n]*\n {8}type: boolean\n {8}default: false/)
+})

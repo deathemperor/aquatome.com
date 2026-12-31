@@ -6,6 +6,11 @@ on:
     branches: [main]
     paths: ['apps/**', 'packages/schema/**', 'content/**', 'pnpm-lock.yaml']
   workflow_dispatch:
+    inputs:
+      files_shrink:
+        description: "Load the site's files into the bucket even though a group has more than a fifth fewer than the last load (cut on purpose)"
+        type: boolean
+        default: false
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -14,8 +19,8 @@ jobs:
     name: Test, build, check in a browser, upload
     runs-on: ubuntu-latest
     # The job's limit is only a backstop: over it, GitHub calls the run cancelled and nothing reports it. The step's own limit
-    # below fails the run, and a failed run is reported. Keep room for tests and setup and the optional post-upload notifier.
-    timeout-minutes: 86
+    # below fails the run, and a failed run is reported. Keep room for tests and setup, the optional post-upload notifier and the files' load.
+    timeout-minutes: 106
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Node, pnpm and the dependencies
@@ -68,6 +73,38 @@ jobs:
           INDEXNOW_STATE_SECRET_ACCESS_KEY: ${{ secrets.INDEXNOW_STATE_SECRET_ACCESS_KEY }}
           CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
         run: node apps/site/scripts/indexnow.mjs notify
+      # The markdown copies, Pagefind's files and the range maps, into the uploads bucket through the Worker's
+      # /_ab/site-files, one file a request, after the new version is live (it reads the bucket first and its own static
+      # copy after). At 14 minutes the load sends nothing more, writes what it has done and ends with a warning: the next
+      # deploy sends the rest. At 18 and a half the step's own hard stop ends it with a plain failure, inside its 20 (a
+      # request in flight may take four tries). The load can't fail the run (continue-on-error, this step alone): the
+      # version is live and the static copies still answer every address, so the next step says what the load did, as an
+      # annotation, and the live checks and the chat's refresh still follow a green run (apps/site/scripts/site-files-load.ts).
+      - name: Load the site's files into the bucket
+        id: files
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 20
+        working-directory: apps/site
+        env:
+          AB_DASH_TOKEN: ${{ secrets.AB_DASH_TOKEN }}
+          SITE_FILES_SHRINK: ${{ inputs.files_shrink && 'yes' || '' }}
+          SITE_FILES_REPORT: ${{ runner.temp }}/site-files
+        run: |
+          export SITE_FILES_UNTIL=$(( $(date +%s) + 840 ))
+          timeout -k 15 1110 sh -c 'node scripts/site-files-load.ts put && node scripts/site-files-load.ts delete'
+      # What the load did, from the lines it keeps as it goes, as an annotation on the job: an error when it failed (its
+      # counts and the first failing status), a notice when it ended (all sent, or what is left for the next deploy).
+      - name: Say what the load did
+        if: steps.files.outcome == 'success' || steps.files.outcome == 'failure'
+        env:
+          OUTCOME: ${{ steps.files.outcome }}
+          REPORT: ${{ runner.temp }}/site-files
+        run: |
+          put=$(cat "$REPORT.put" 2>/dev/null || echo 'put: no line kept, it stopped before its first read')
+          del=$(cat "$REPORT.delete" 2>/dev/null || echo 'delete: not run')
+          if [ "$OUTCOME" = failure ]; then level=error; else level=notice; fi
+          echo "::$level title=Site files::the load's step ended $OUTCOME (the deploy is live either way): $put; $del"
       - name: Keep the browser checks' report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

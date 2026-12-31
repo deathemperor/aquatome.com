@@ -1,0 +1,282 @@
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { expect, test } from 'vitest'
+import { handle, type Env } from '../index'
+import { probeRoute, PROBE_STATUS } from '../probe'
+import { keyOf, MANIFEST_KEY, MANIFEST_STATUS, readSiteFile, SITE_FILES_PREFIX, siteFileGroup, siteFilesRoute, STORED_STATUS, typeOf } from '../site-files'
+import { testD1 } from './d1'
+
+const hex = (b: Uint8Array | string) => createHash('sha256').update(b).digest('hex')
+const bytesOf = async (body: ReadableStream | string | ArrayBuffer | Uint8Array | null) =>
+  body == null ? new Uint8Array(0) : typeof body === 'string' ? new TextEncoder().encode(body) : body instanceof ReadableStream ? new Uint8Array(await new Response(body).arrayBuffer()) : new Uint8Array(body instanceof Uint8Array ? body : new Uint8Array(body))
+
+/** A bucket in memory that reads a streamed body, checks a sha256 as R2 does, and can be told to fail its reads. */
+function bucket() {
+  const m = new Map<string, { bytes: Uint8Array; contentType?: string }>()
+  let failing = false
+  const b = {
+    put: async (key: string, body: ReadableStream | string, o: { sha256?: string; httpMetadata?: { contentType?: string } } = {}) => {
+      const bytes = await bytesOf(body)
+      if (o.sha256 && o.sha256 !== hex(bytes)) throw new Error('put: The SHA-256 checksum you specified did not match what we received.')
+      m.set(key, { bytes, contentType: o.httpMetadata?.contentType })
+    },
+    get: async (key: string, opts: { onlyIf?: Headers } = {}) => {
+      if (failing) throw new Error('get: We encountered an internal error. Please try again.')
+      const o = m.get(key)
+      if (!o) return null
+      const httpEtag = `"${hex(o.bytes).slice(0, 32)}"`
+      // R2's onlyIf: an If-None-Match that names the object gives it back with no body.
+      if (opts.onlyIf?.get('if-none-match') === httpEtag) return { key, size: o.bytes.length, httpEtag }
+      return { key, size: o.bytes.length, httpEtag, body: new Blob([o.bytes]).stream() }
+    },
+    delete: async (key: string) => { m.delete(key) },
+  } as unknown as R2Bucket
+  return { b, m, fail: (on: boolean) => { failing = on } }
+}
+/** The deploy's static copies, as Cloudflare's assets answer them. */
+const assets = (files: Record<string, string>) => ({
+  fetch: async (r: Request) => {
+    const p = new URL(r.url).pathname
+    return p in files ? new Response(files[p], { headers: { 'content-type': typeOf(p), etag: '"static"' } }) : new Response('nf', { status: 404 })
+  },
+}) as unknown as Fetcher
+const URL0 = new URL('https://x.test/')
+const ok = (r: Request) => r.headers.get('authorization') === 'Bearer tok'
+const put = (path: string, body: string, headers: Record<string, string> = {}) =>
+  new Request(`https://x.test/_ab/site-files${path}`, { method: 'PUT', body, headers: { authorization: 'Bearer tok', 'content-length': String(new TextEncoder().encode(body).length), 'x-sha256': hex(body), ...headers } })
+
+test('only the three groups, by plain addresses', () => {
+  for (const [p, g] of [['/index.md', 'md'], ['/ca/ca-betta/index.md', 'md'], ['/id/ikan/cupang/index.md', 'md'], ['/pagefind/pagefind.js', 'pagefind'],
+    ['/pagefind/pagefind-entry.json', 'pagefind'], ['/pagefind/fragment/vi_3f2a.pf_fragment', 'pagefind'], ['/pagefind/index/vi_0a.pf_index', 'pagefind'],
+    ['/app/range/1234-0a1b2c3d4e.png', 'range']] as const) expect(siteFileGroup(p), p).toBe(g)
+  for (const p of ['/ca/../_ab/index.md', '/pagefind/../owner-feedback/x', '//pagefind/x', '/pagefind/%2e%2e/x', '/pagefind/', '/pagefind/.hidden',
+    '/ca/x/index.html', '/ca/X/index.md', '/app/range/x.json', '/app/range/a/b.png', '/site-files/x', '/owner-feedback/a.json', '/.manifest', ''])
+    expect(siteFileGroup(p), p).toBeNull()
+})
+
+test('the load writes one file of the three groups a request, under its own prefix alone, with R2 checking its sha256', async () => {
+  const { b, m } = bucket()
+  const env = { UPLOADS: b }
+  const route = (r: Request) => siteFilesRoute(r, new URL(r.url), env, ok)
+  expect((await route(put('/pagefind/pagefind.js', 'x', { authorization: 'Bearer no' }))).status).toBe(404)
+  expect((await route(put('/owner-feedback/a.json', '{}'))).status).toBe(400)
+  expect((await route(put('/ca/x/index.html', 'x'))).status).toBe(400)
+  expect((await route(put('/_ab/../owner-feedback/a.json', '{}'))).status).toBe(400) // the address resolves its dots first
+  expect((await route(put('/pagefind/pagefind.js', 'x', { 'x-sha256': 'nope' }))).status).toBe(400)
+  expect((await route(put('/pagefind/pagefind.js', 'x', { 'x-sha256': hex('y') }))).status).toBe(502)
+  expect(m.size).toBe(0)
+  expect((await route(put('/ca/ca-betta/index.md', '# Betta'))).status).toBe(STORED_STATUS)
+  expect((await route(put('/app/range/1-ab.png', 'png'))).status).toBe(STORED_STATUS)
+  expect([...m.keys()]).toEqual([keyOf('/ca/ca-betta/index.md'), keyOf('/app/range/1-ab.png')])
+  expect([...m.keys()].every(k => k.startsWith(`${SITE_FILES_PREFIX}/`))).toBe(true)
+  expect(m.get(keyOf('/ca/ca-betta/index.md'))!.contentType).toBe('text/markdown; charset=utf-8')
+  const del = new Request('https://x.test/_ab/site-files/app/range/1-ab.png', { method: 'DELETE', headers: { authorization: 'Bearer tok' } })
+  expect((await route(del)).status).toBe(204)
+  expect(m.has(keyOf('/app/range/1-ab.png'))).toBe(false)
+  expect((await route(new Request('https://x.test/_ab/site-files/ca/ca-betta/index.md', { headers: { authorization: 'Bearer tok' } }))).status).toBe(405)
+})
+
+test('the manifest: none before the first load, then the bytes the load put last, streamed and checked like any file', async () => {
+  const { b, m } = bucket()
+  const route = (r: Request) => siteFilesRoute(r, new URL(r.url), { UPLOADS: b }, ok)
+  const at = 'https://x.test/_ab/site-files/.manifest'
+  const auth = { authorization: 'Bearer tok' }
+  const body = '{"/index.md":["ab",3]}'
+  const len = { 'content-length': String(body.length) }
+  expect((await route(new Request(at, { headers: auth }))).status).toBe(404)
+  expect((await route(new Request(at, { method: 'PUT', body, headers: { ...auth, ...len } }))).status).toBe(400) // no sha256
+  expect((await route(new Request(at, { method: 'PUT', body, headers: { ...auth, ...len, 'x-sha256': hex('other') } }))).status).toBe(502)
+  expect((await route(new Request(at, { method: 'DELETE', headers: auth }))).status).toBe(405)
+  expect(m.size).toBe(0)
+  expect((await route(new Request(at, { method: 'PUT', body, headers: { ...auth, ...len, 'x-sha256': hex(body) } }))).status).toBe(MANIFEST_STATUS)
+  expect([...m.keys()]).toEqual([MANIFEST_KEY])
+  const got = await route(new Request(at, { headers: auth }))
+  expect(got.status).toBe(200)
+  expect(await got.json()).toEqual({ '/index.md': ['ab', 3] })
+  expect((await route(new Request(at))).status).toBe(404) // no token
+})
+
+test('an empty file is stored, with or without a body', async () => {
+  const { b, m } = bucket()
+  const route = (r: Request) => siteFilesRoute(r, new URL(r.url), { UPLOADS: b }, ok)
+  const headers = { authorization: 'Bearer tok', 'content-length': '0', 'x-sha256': hex('') }
+  expect((await route(new Request('https://x.test/_ab/site-files/ca/e/index.md', { method: 'PUT', headers }))).status).toBe(STORED_STATUS)
+  expect((await route(new Request('https://x.test/_ab/site-files/ca/f/index.md', { method: 'PUT', headers, body: '' }))).status).toBe(STORED_STATUS)
+  expect(m.get(keyOf('/ca/e/index.md'))!.bytes).toHaveLength(0)
+  expect(m.get(keyOf('/ca/f/index.md'))!.bytes).toHaveLength(0)
+})
+
+test('a put without its length, or over 25 MiB, is refused; a bucket that fails is a 502, never a thrown error', async () => {
+  const { b, m } = bucket()
+  const route = (r: Request) => siteFilesRoute(r, new URL(r.url), { UPLOADS: b }, ok)
+  const noLength = new Request('https://x.test/_ab/site-files/pagefind/pagefind.js', { method: 'PUT', body: 'js', headers: { authorization: 'Bearer tok', 'x-sha256': hex('js') } })
+  noLength.headers.delete('content-length')
+  expect((await route(noLength)).status).toBe(400)
+  expect((await route(put('/pagefind/pagefind.js', 'js', { 'content-length': String(26 * 1024 * 1024) }))).status).toBe(400)
+  expect((await route(put('/pagefind/pagefind.js', 'js', { 'content-length': '-1' }))).status).toBe(400)
+  expect(m.size).toBe(0)
+  const broken = { ...b, get: async () => { throw new Error('down') }, delete: async () => { throw new Error('down') }, put: async () => { throw new Error('down') } } as unknown as R2Bucket
+  const down = (r: Request) => siteFilesRoute(r, new URL(r.url), { UPLOADS: broken }, ok)
+  expect((await down(new Request('https://x.test/_ab/site-files/.manifest', { headers: { authorization: 'Bearer tok' } }))).status).toBe(502)
+  expect((await down(new Request('https://x.test/_ab/site-files/app/range/1-ab.png', { method: 'DELETE', headers: { authorization: 'Bearer tok' } }))).status).toBe(502)
+  expect((await down(put('/app/range/1-ab.png', 'png'))).status).toBe(502)
+})
+
+test('a file the bucket holds is answered from it, as the static file was', async () => {
+  const { b } = bucket()
+  await b.put(keyOf('/pagefind/pagefind-entry.json'), '{"v":1}')
+  const res = await readSiteFile('/pagefind/pagefind-entry.json', URL0, { UPLOADS: b, ASSETS: assets({}) })
+  expect(res.status).toBe(200)
+  expect(await res.text()).toBe('{"v":1}')
+  expect(res.headers.get('content-type')).toBe('application/json')
+  expect(res.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate')
+  expect(res.headers.get('x-site-file')).toBe('bucket')
+  expect(res.headers.get('etag')).toMatch(/^"[0-9a-f]{32}"$/)
+})
+
+test('while the deploy holds its copies, a file the bucket misses or fails is the static copy', async () => {
+  const { b, fail } = bucket()
+  const env = { UPLOADS: b, ASSETS: assets({ '/app/range/1-ab.png': 'static png' }) }
+  const miss = await readSiteFile('/app/range/1-ab.png', URL0, env)
+  expect([miss.status, await miss.text(), miss.headers.get('x-site-file')]).toEqual([200, 'static png', 'static'])
+  fail(true)
+  const err = await readSiteFile('/app/range/1-ab.png', URL0, env)
+  expect([err.status, await err.text(), err.headers.get('x-site-file')]).toEqual([200, 'static png', 'static'])
+  // In neither: missing is a 404; a failed read with no copy to give is a 503.
+  fail(false)
+  expect((await readSiteFile('/app/range/2-cd.png', URL0, env)).status).toBe(404)
+  fail(true)
+  expect((await readSiteFile('/app/range/2-cd.png', URL0, env)).status).toBe(503)
+})
+
+test('once the copies have gone, a missing file is a 404 and a failed read a 503 with a body, never an empty 200', async () => {
+  const { b, fail } = bucket()
+  const env = { UPLOADS: b, ASSETS: assets({ '/ca/x/index.md': 'stale' }), SITE_FILES_IN_DEPLOY: 'no' }
+  const missing = await readSiteFile('/ca/x/index.md', URL0, env)
+  expect(missing.status).toBe(404)
+  fail(true)
+  const failed = await readSiteFile('/ca/x/index.md', URL0, env)
+  expect(failed.status).toBe(503)
+  expect(failed.headers.get('retry-after')).toBe('60')
+  expect(failed.headers.get('cache-control')).toBe('no-store')
+  expect((await failed.text()).length).toBeGreaterThan(0)
+  expect((await readSiteFile('/ca/x/index.md', URL0, { ...env, UPLOADS: undefined })).status).toBe(503)
+  expect((await readSiteFile('/_ab/secret', URL0, env)).status).toBe(404)
+})
+
+function probeEnv(b: R2Bucket, files: Record<string, string> = {}) {
+  return { UPLOADS: b, ASSETS: assets(files), AB: { get: async () => null }, DB: testD1(), AB_DASH_TOKEN: 'tok' } as unknown as Env
+}
+const probe = (q: string, auth = 'Bearer tok') => new Request(`https://x.test/_ab/probe/bucket?${q}`, { headers: { authorization: auth } })
+
+test('the probe reads one file from the bucket alone and answers 226; a file only the static copies hold is no reading', async () => {
+  const { b } = bucket()
+  await b.put(keyOf('/pagefind/fragment/vi_1.pf_fragment'), 'frag')
+  const env = probeEnv(b, { '/pagefind/fragment/vi_2.pf_fragment': 'static only' })
+  const hit = await probeRoute(probe('path=/pagefind/fragment/vi_1.pf_fragment'), new URL(probe('path=/pagefind/fragment/vi_1.pf_fragment').url), env)
+  expect([hit.status, await hit.text()]).toEqual([PROBE_STATUS, 'frag'])
+  const stat = probe('path=/pagefind/fragment/vi_2.pf_fragment')
+  expect((await probeRoute(stat, new URL(stat.url), env)).status).toBe(503)
+  const bad = probe('path=/owner-feedback/a.json')
+  expect((await probeRoute(bad, new URL(bad.url), env)).status).toBe(400)
+  const anon = probe('path=/pagefind/fragment/vi_1.pf_fragment', 'Bearer no')
+  expect((await probeRoute(anon, new URL(anon.url), env)).status).toBe(404)
+})
+
+test('the Worker routes the load to the bucket with the token, and is a 404 without it', async () => {
+  const { b, m } = bucket()
+  const env = probeEnv(b)
+  expect((await handle(put('/pagefind/pagefind.js', 'js', { authorization: '' }), env)).status).toBe(404)
+  expect(m.size).toBe(0)
+  expect((await handle(put('/pagefind/pagefind.js', 'js'), env)).status).toBe(STORED_STATUS)
+  expect(new TextDecoder().decode(m.get(keyOf('/pagefind/pagefind.js'))!.bytes)).toBe('js')
+})
+
+// The private bucket's other keys (every prefix the Worker writes there, read from the code 31 Dec): the owner's reports
+// and their images, the chat's conversations, turns, transcripts, reports and imports, the handbook's clashes, reader
+// photos waiting, kept fish-ID photos and runs, the app's diagnostics, the owner's asks.
+const OTHERS = ['owner-feedback/r1.json', 'owner-feedback-images/r1', 'chat-conv/acc/c1.json', 'chat-turn/acc/k.json', 'chat-run/acc/c1/1.json',
+  'chat-report/acc/c1.json', 'chat-import/acc/done', 'handbook-clash/ab.json', 'pending/p1', 'fish-id/acc/f1', 'fish-id-runs/2026-12-30/r.json',
+  'diagnostics/d1.json', 'owner-asks/list.json']
+/** Each of those keys as an address could be written to reach it: plain, with dot segments, encoded slashes and dots, doubled slashes. */
+const reaching = (k: string) => [`/${k}`, `/pagefind/../${k}`, `/pagefind/%2e%2e/${k}`, `/pagefind/..%2F${k.replaceAll('/', '%2F')}`,
+  `/%2F${k}`, `//${k}`, `/pagefind//../../${k}`, `/pagefind/%252e%252e/${k}`, `/ca/x/..%5C..%5C${k}`, `/app/range/../../${k}`]
+
+/** A bucket that records every key it is asked for, of any kind. */
+function spy() {
+  const keys: string[] = []
+  const b = {
+    get: async (k: string) => { keys.push(k); return null },
+    put: async (k: string) => { keys.push(k) },
+    delete: async (k: string | string[]) => { keys.push(...[k].flat()) },
+    head: async (k: string) => { keys.push(k); return null },
+    list: async (o: { prefix?: string }) => { keys.push(`list:${o?.prefix ?? ''}`); return { objects: [], truncated: false } },
+  } as unknown as R2Bucket
+  return { b, keys }
+}
+
+test("no address reaches a key of the bucket's other prefixes, by upload, delete, read or probe, in any encoding", async () => {
+  const { b, keys } = spy()
+  const env = probeEnv(b)
+  for (const k of OTHERS) {
+    for (const a of reaching(k)) {
+      for (const method of ['PUT', 'DELETE']) {
+        const r = new Request(`https://x.test/_ab/site-files${a}`, { method, body: method === 'PUT' ? '{}' : undefined,
+          headers: { authorization: 'Bearer tok', 'content-length': '2', 'x-sha256': hex('{}') } })
+        expect([400, 404, 405], `${method} ${a}`).toContain((await handle(r, env)).status)
+      }
+      expect((await readSiteFile(a, URL0, { UPLOADS: b, ASSETS: assets({}) })).status, `read ${a}`).toBe(404)
+      expect((await readSiteFile(a, URL0, { UPLOADS: b, ASSETS: assets({}), SITE_FILES_IN_DEPLOY: 'no' })).status, `read ${a}`).toBe(404)
+      const p = probe(`path=${encodeURIComponent(a)}`)
+      expect((await probeRoute(p, new URL(p.url), env)).status, `probe ${a}`).toBe(400)
+      expect(() => keyOf(a), a).toThrow()
+    }
+  }
+  expect(keys).toEqual([])
+})
+
+test('every key the route, the read and the probe ask the bucket for is under the prefix', async () => {
+  const { b, keys } = spy()
+  const env = probeEnv(b)
+  await handle(put('/ca/ca-betta/index.md', '# Betta'), env)
+  await handle(new Request('https://x.test/_ab/site-files/pagefind/pagefind.js', { method: 'DELETE', headers: { authorization: 'Bearer tok' } }), env)
+  await handle(new Request('https://x.test/_ab/site-files/.manifest', { headers: { authorization: 'Bearer tok' } }), env)
+  await readSiteFile('/app/range/1-ab.png', URL0, { UPLOADS: b, ASSETS: assets({}) })
+  const p = probe('path=/pagefind/pagefind-entry.json')
+  await probeRoute(p, new URL(p.url), env)
+  expect(keys.length).toBe(5)
+  for (const k of keys) expect(k.startsWith(`${SITE_FILES_PREFIX}/`), k).toBe(true)
+})
+
+test("a stored file's status and the manifest's are ones no other route of the Worker answers, and not the probe's", () => {
+  expect(STORED_STATUS).toBe(227)
+  expect(MANIFEST_STATUS).toBe(228)
+  expect(new Set([STORED_STATUS, MANIFEST_STATUS, PROBE_STATUS]).size).toBe(3)
+  const root = new URL('..', import.meta.url).pathname
+  const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(e =>
+    e.isDirectory() ? (e.name === 'test' || e.name === 'node_modules' ? [] : files(join(dir, e.name))) : e.name.endsWith('.ts') ? [join(dir, e.name)] : [])
+  const using = (re: RegExp) => files(root).filter(f => re.test(readFileSync(f, 'utf8'))).map(f => f.slice(root.length))
+  expect(using(/\b227\b|STORED_STATUS/)).toEqual(['site-files.ts'])
+  expect(using(/\b228\b|MANIFEST_STATUS/)).toEqual(['site-files.ts'])
+})
+
+test('the addresses answer from the bucket through the Worker: the files, a 304, the markdown answer, and after the copies have gone', async () => {
+  const { b } = bucket()
+  await b.put(keyOf('/pagefind/pagefind-entry.json'), '{"v":2}')
+  await b.put(keyOf('/ca/betta/index.md'), '# Betta from the bucket')
+  const env = { ...probeEnv(b, { '/app/range/1-ab.png': 'static png', '/pagefind/pagefind-entry.json': '{"v":1}' }) } as Env
+  const get = (path: string, headers: Record<string, string> = {}) => handle(new Request(`https://x.test${path}`, { headers }), env)
+  const entry = await get('/pagefind/pagefind-entry.json')
+  expect([entry.status, await entry.text(), entry.headers.get('x-site-file')]).toEqual([200, '{"v":2}', 'bucket'])
+  const again = await get('/pagefind/pagefind-entry.json', { 'if-none-match': entry.headers.get('etag')! })
+  expect([again.status, again.headers.get('etag')]).toEqual([304, entry.headers.get('etag')])
+  const map = await get('/app/range/1-ab.png')
+  expect([map.status, await map.text(), map.headers.get('x-site-file')]).toEqual([200, 'static png', 'static'])
+  const md = await get('/ca/betta/', { accept: 'text/markdown' })
+  expect([md.status, await md.text(), md.headers.get('content-type')]).toEqual([200, '# Betta from the bucket', 'text/markdown; charset=utf-8'])
+  const direct = await get('/ca/betta/index.md')
+  expect([direct.status, await direct.text()]).toEqual([200, '# Betta from the bucket'])
+  const gone = { ...env, SITE_FILES_IN_DEPLOY: 'no' } as Env
+  expect((await handle(new Request('https://x.test/app/range/1-ab.png'), gone)).status).toBe(404)
+})

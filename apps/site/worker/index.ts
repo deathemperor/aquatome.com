@@ -12,6 +12,7 @@ import { changesRoute, dailyReportRoute } from './daily/api'
 import { feedbackQueue, sendFeedback } from './feedback'
 import { ownerApi } from './owner-api'
 import { probeRoute } from './probe'
+import { readSiteFile, siteFileGroup, SITE_FILES_ROUTE, siteFilesRoute } from './site-files'
 import { ourNetworkRoute, usLinkRoute, whoIs, type Who } from './us'
 import { APP_STORE_FROM } from './readers'
 import { searchConsoleRoute } from './admin/quality'
@@ -62,6 +63,8 @@ export interface Env {
   CF_ACCOUNT_ID?: string
   /** Hidden pages when deployed (scripts/deploy.sh), space-separated: what an isolate goes by until it has read KV. */
   HIDDEN_PAGES?: string
+  /** 'no' once the deploy no longer holds the markdown copies, the search files and the range maps (site-files.ts). */
+  SITE_FILES_IN_DEPLOY?: string
   /** Affiliate catalog, click counts and comments; optional until D1 is provisioned (links go to search, comments stay off). */
   DB?: D1Database
   /** Reader photos: raw uploads (private) and the public media bucket (media.aquatome.com) the screened copies go to. */
@@ -223,7 +226,9 @@ export async function handle(req: Request, env: FullEnv, wait: (p: Promise<unkno
   }
   // Agents asking for text/markdown get the build-time index.md (the root: the Vietnamese home page's); no cookie.
   if (isPage(url.pathname) && url.pathname.endsWith('/') && prefersMarkdown(req.headers.get('accept'))) {
-    const md = await env.ASSETS.fetch(new Request(new URL(`${url.pathname}index.md`, url)))
+    // The copy is in the bucket (site-files.ts), its static copy the fallback while the deploy still holds it.
+    const at = `${url.pathname}index.md`
+    const md = siteFileGroup(at) ? await readSiteFile(at, url, env) : await env.ASSETS.fetch(new Request(new URL(at, url)))
     if (md.ok) {
       const text = await md.text()
       return finish(new Response(text, { headers: {
@@ -288,10 +293,15 @@ export async function handle(req: Request, env: FullEnv, wait: (p: Promise<unkno
   if (url.pathname === '/_ab/changelog') return changesRoute(req, env)
   // The owner's reports waiting for the Mac (worker/feedback.ts): the dashboard token only.
   if (url.pathname === '/_ab/feedback' || url.pathname.startsWith('/_ab/feedback/')) return finish(await feedbackQueue(req, url, env), env)
+  // The load of the three groups the bucket holds (worker/site-files.ts): the dashboard token only, from deploy.yml.
+  if (url.pathname === SITE_FILES_ROUTE || url.pathname.startsWith(`${SITE_FILES_ROUTE}/`)) return siteFilesRoute(req, url, env, r => bearerOk(r, env))
   // The meter by route (worker/probe.ts): the dashboard token only, for the Mac's hit script; it answers 226.
   if (url.pathname.startsWith('/_ab/probe/')) return probeRoute(req, url, env)
   // The owner's dashboard (worker/dashboard.ts): every /_ab path, each behind the token.
   if (url.pathname === '/_ab' || url.pathname.startsWith('/_ab/')) return adminRoute(req, url, env)
+  // The markdown copies, Pagefind's files and the range maps, from the private bucket (site-files.ts): /pagefind/* and
+  // /app/range/* run the Worker first for this alone (wrangler.jsonc); the copies' page folders already did.
+  if (siteFileGroup(url.pathname) && (req.method === 'GET' || req.method === 'HEAD')) return finish(await readSiteFile(url.pathname, url, env, req), env)
 
   // HTML is never cached by the browser (a hidden page must turn 410 soon): no revalidation against the static ETag.
   const plain = new Request(req)

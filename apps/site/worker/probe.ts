@@ -6,6 +6,8 @@
 //                                                  x-pack-bytes says the pack's size, which a build with few maps keeps short
 //   route?r=content|overview|app|scoreboard|quality   that route's own loads and render (TWINS); it answers the length
 //                                                  alone, never the page
+//   bucket?path=<address>                          one file of the three groups the bucket holds (site-files.ts), read by
+//                                                  the code its address uses, from the bucket alone (never the static copy)
 // 226 only for a whole run: a bad ask answers 400, and a run with a part that failed, or that throws, 503.
 import { adminRoute, bearerOk, loadContentPage, loadScoreboard, loadToday, SECTIONS, type AdminEnv } from './dashboard'
 import { contentPage } from './admin/content-page'
@@ -15,6 +17,7 @@ import { HOME_TZ } from './admin/time'
 import { todayPage } from './admin/today'
 import { dashboardJson } from './owner-api'
 import { PACK_BYTES, PACK_DIR, readPacked } from './probe-pack'
+import { readSiteFile, siteFileGroup, type SiteFilesEnv } from './site-files'
 
 export const PROBE_STATUS = 226
 const PLACES = { first: () => 0, middle: (n: number) => Math.floor(n / 2), last: (n: number) => n - 1 }
@@ -80,7 +83,15 @@ export async function probeRoute(req: Request, url: URL, env: AdminEnv, now = ne
       if (run.failed.length) return refuse(503, `failed: ${run.failed.join(', ')}`)
       return answer(String(new TextEncoder().encode(run.text).length))
     }
-    return refuse(400, 'kinds: floor, fold, route')
+    if (kind === 'bucket') {
+      const path = q.get('path') ?? ''
+      if (!siteFileGroup(path)) return refuse(400, '?path=<an address of the markdown copies, /pagefind/ or /app/range/>')
+      // SITE_FILES_IN_DEPLOY 'no': the read as it runs once the static copies have gone, so a miss can't fall back to one.
+      const res = await readSiteFile(path, url, { ...(env as SiteFilesEnv), SITE_FILES_IN_DEPLOY: 'no' })
+      if (res.status !== 200 || res.headers.get('x-site-file') !== 'bucket') return refuse(503, `the bucket answered ${res.status}`)
+      return answer(res.body, { 'content-type': res.headers.get('content-type') ?? 'application/octet-stream' })
+    }
+    return refuse(400, 'kinds: floor, fold, route, bucket')
   } catch {
     return refuse(503, 'the probe failed')
   }
