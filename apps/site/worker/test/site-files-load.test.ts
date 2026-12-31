@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, test } from 'vitest'
-import { atOnce, buildShort, countOf, inTurns, load, localManifest, planDelete, planPut, UNKNOWN, type LoadOptions, type Manifest, type Stored } from '../../scripts/site-files-load'
+import { atOnce, buildShort, countOf, inTurns, load, localManifest, planDelete, planPut, readingPaths, UNKNOWN, type LoadOptions, type Manifest, type Stored } from '../../scripts/site-files-load'
 import { keyOf, MANIFEST_KEY, MANIFEST_STATUS, siteFilesRoute, STORED_STATUS } from '../site-files'
 
 test("the build's files of the three groups, and none other", () => {
@@ -301,4 +301,18 @@ test('out of time: a delete takes nothing more away, writes what it took, and en
   expect(stored().files).toEqual(localManifest(d))
   await run('delete', d, undefined, 't', { now: () => 5000, until: 1000 })
   expect(stored().files).toEqual(localManifest(d))
+})
+
+test("the put prints the reading's paths: each group's median file by size and its largest, from the deploy's own build", async () => {
+  const m: Manifest = { '/a/index.md': ['x', 5], '/b/index.md': ['x', 9], '/c/index.md': ['x', 1], '/d/index.md': ['x', 9], '/pagefind/p.pf_meta': ['x', 3], '/app/range/1.png': ['x', 2], '/app/range/2.png': ['x', 4] }
+  expect(readingPaths(m)).toEqual({
+    'bucket:md:median': '/a/index.md', 'bucket:md:largest': '/b/index.md',
+    'bucket:pagefind:median': '/pagefind/p.pf_meta', 'bucket:pagefind:largest': '/pagefind/p.pf_meta',
+    'bucket:range:median': '/app/range/1.png', 'bucket:range:largest': '/app/range/2.png',
+  })
+  const lines: string[] = []
+  const d = dist(first)
+  await run('put', d, undefined, 't', { log: l => lines.push(l) })
+  const said = lines.find(l => l.startsWith("site files: the reading's paths "))!
+  expect(JSON.parse(said.slice("site files: the reading's paths ".length))).toEqual(readingPaths(localManifest(d)))
 })

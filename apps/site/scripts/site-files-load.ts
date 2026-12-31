@@ -90,6 +90,20 @@ export function buildShort(local: Manifest, built: Counts = {}): string {
   const has = countOf(local)
   return Object.entries(built).filter(([g, n]) => (has[g as SiteFileGroup] ?? 0) < n * 0.8).map(([g, n]) => `the build has ${has[g as SiteFileGroup] ?? 0} ${g} files, the last whole load ${n}`).join('; ')
 }
+/**
+ * For the CPU reading: each group's median file by size and its largest (the first by address among equals), keyed as the
+ * measuring run's --paths takes them ('bucket:<group>:median', 'bucket:<group>:largest').
+ */
+export function readingPaths(m: Manifest): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const g of ['md', 'pagefind', 'range'] as const) {
+    const by = Object.keys(m).filter(a => siteFileGroup(a) === g).sort((a, b) => m[a]![1] - m[b]![1] || (a < b ? -1 : 1))
+    if (!by.length) continue
+    out[`bucket:${g}:median`] = by[Math.floor((by.length - 1) / 2)]!
+    out[`bucket:${g}:largest`] = by.filter(a => m[a]![1] === m[by.at(-1)!]![1]).sort()[0]!
+  }
+  return out
+}
 /** How many sends at a time: SITE_FILES_AT_ONCE when it is a whole number from 1 to 32 (an unset variable reads ''), else 12. */
 export const atOnce = (v: string | undefined) => (/^\d+$/.test(v ?? '') && Number(v) >= 1 && Number(v) <= 32 ? Number(v) : 12)
 
@@ -168,6 +182,7 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
     const { send, pending, manifest } = planPut(local, remote)
     const built = countOf(local)
     log(`site files: the build has ${Object.keys(local).length} (${mb(bytes(local))}); the bucket's manifest ${Object.keys(remote).length}; to send ${send.length} (${mb(bytes(local, send))})${o.dry ? ', dry run' : ''}`)
+    log(`site files: the reading's paths ${JSON.stringify(readingPaths(local))}`)
     if (o.dry) return
     if (!send.length) {
       if (!sameCounts(built, stored.built)) await putManifest(remote, built)
