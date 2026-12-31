@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, test } from 'vitest'
@@ -164,7 +164,7 @@ test('a delete cut off halfway: a file it took away that comes back unchanged is
 test('a refused token, or a build without Pagefind, stops the load before it writes anything', async () => {
   await both(dist(first))
   const before = new Map(store)
-  await expect(run('put', dist(first), undefined, 'wrong')).rejects.toThrow(/the manifest answered 404 Not found/)
+  await expect(run('put', dist(first), undefined, 'wrong')).rejects.toThrow(/the manifest answered 404, four times: not the route yet, nothing sent/)
   const noSearch = Object.fromEntries(Object.entries(first).filter(([p]) => !p.startsWith('pagefind/')))
   await expect(run('put', dist(noSearch))).rejects.toThrow(/no load: the build has 0 pagefind files, the last whole load 4/)
   expect(store).toEqual(before)
@@ -179,7 +179,7 @@ test('deletes that never ran, then every Pagefind file renamed twice: the next h
   for (const tag of ['b', 'c']) {
     const d = dist(build(tag))
     await run('put', d)
-    await expect(run('delete', d, (m, p) => m === 'GET' && p === '/.manifest')).rejects.toThrow(/\/\.manifest: 400 refused/)
+    await expect(run('delete', d, (m, p) => m === 'GET' && p === '/.manifest')).rejects.toThrow(/the manifest answered 400, four times/)
   }
   // Twelve fragments would go against a build of seven Pagefind files: more than one and a half times.
   expect(Object.keys(manifest()).filter(a => a.startsWith('/pagefind/fragment/'))).toHaveLength(12)
@@ -338,7 +338,65 @@ test('the manifest GET is tried four times like every PUT: a 503 and a network e
   gets = 0
   down = 4
   const before = new Map(store)
-  await expect(load('put', o)).rejects.toThrow(/\/\.manifest: .*, four times/)
+  await expect(load('put', o)).rejects.toThrow(/the manifest answered TypeError, four times/)
   expect(gets).toBe(4)
   expect(store).toEqual(before)
+})
+
+test("an answer to the first GET that isn't the route's own (the version before, a challenge, a page) is tried four times, then nothing is sent", async () => {
+  const d = dist(first)
+  const kept = join(mkdtempSync(join(tmpdir(), 'site-files-kept-')), 'site-files')
+  dists.push(join(kept, '..'))
+  const route = (req: Request) => siteFilesRoute(req, new URL(req.url), { UPLOADS: bucket as never }, r => r.headers.get('authorization') === 'Bearer t')
+  const not: Array<() => Response> = [
+    () => new Response('Not found', { status: 404 }), // the version before the upload: no route there yet
+    () => new Response('<html>Just a moment...</html>', { status: 403, headers: { 'content-type': 'text/html' } }), // a challenge
+    () => new Response('<!doctype html><title>AquaTome</title>', { status: 200, headers: { 'content-type': 'text/html' } }), // a page
+    () => new Response('{"no":"files"}', { status: 200 }),
+  ]
+  for (const answer of not) {
+    const asked: string[] = []
+    const o: LoadOptions = { dist: d, base: 'https://aquatome.com', token: 't', atOnce: 1, wait: async () => {}, log: () => {}, report: kept,
+      fetch: (async (input: string, init?: RequestInit) => { asked.push(new Request(input, init).method); return answer() }) as typeof fetch }
+    await expect(load('put', o)).rejects.toThrow(/four times: not the route yet, nothing sent/)
+    expect(asked).toEqual(['GET', 'GET', 'GET', 'GET'])
+    expect(readFileSync(`${kept}.put`, 'utf8')).toMatch(/^put: nothing sent; failed: the first failing request answered (404|403|200 without a manifest)\n$/)
+    await expect(load('delete', o)).rejects.toThrow(/nothing sent/)
+    expect(asked).toHaveLength(8)
+  }
+  expect(store.size).toBe(0)
+  // Twice not the route, then the route: the load goes on.
+  let n = 0
+  const o: LoadOptions = { dist: d, base: 'https://aquatome.com', token: 't', atOnce: 1, wait: async () => {}, log: () => {}, report: kept,
+    fetch: (async (input: string, init?: RequestInit) => { const req = new Request(input, init); return req.method === 'GET' && n++ < 2 ? not[n - 1]!() : route(req) }) as typeof fetch }
+  await load('put', o)
+  expect(manifest()).toEqual(localManifest(d))
+  expect(readFileSync(`${kept}.put`, 'utf8')).toBe(`put: all sent, ${Object.keys(localManifest(d)).length}\n`)
+  await load('delete', o)
+  expect(readFileSync(`${kept}.delete`, 'utf8')).toBe('delete: nothing to take away\n')
+})
+
+test("the line the load keeps says its counts and a failure's status, never the answer's text, on one line", async () => {
+  const d = dist(first)
+  const kept = join(mkdtempSync(join(tmpdir(), 'site-files-kept-')), 'site-files')
+  dists.push(join(kept, '..'))
+  const at = (n: number) => { let i = 0; return (method: string, path: string) => method === 'PUT' && path !== '/.manifest' && ++i > n }
+  // The route refuses the third file with a 400 whose text has a line break: the line keeps the count and the status alone.
+  await expect(run('put', d, at(2), 't', { report: kept })).rejects.toThrow(/400 refused/)
+  const files = Object.keys(localManifest(d)).length
+  expect(readFileSync(`${kept}.put`, 'utf8')).toBe(`put: sent 2 of ${files}, left ${files - 2}; failed: the first failing request answered 400\n`)
+  // Out of time: the count left.
+  let t = 0
+  await run('put', d, undefined, 't', { report: kept, until: 2, now: () => t++ })
+  expect(readFileSync(`${kept}.put`, 'utf8')).toMatch(/^put: out of time: sent \d+ of \d+, left [1-9]\d*\n$/)
+  // A load error of its own says its own words, cut short.
+  const noSearch = Object.fromEntries(Object.entries(first).filter(([p]) => !p.startsWith('pagefind/')))
+  await both(d)
+  await expect(run('put', dist(noSearch), undefined, 't', { report: kept })).rejects.toThrow(/no load/)
+  expect(readFileSync(`${kept}.put`, 'utf8')).toMatch(/^put: nothing sent; failed: no load: the build has 0 pagefind files/)
+  // A network error's name, when no answer came.
+  const o: LoadOptions = { dist: d, base: 'https://aquatome.com', token: 't', atOnce: 1, wait: async () => {}, log: () => {}, report: kept,
+    fetch: (async () => { throw new TypeError('fetch failed\nsecond line') }) as typeof fetch }
+  await expect(load('put', o)).rejects.toThrow(/four times/)
+  expect(readFileSync(`${kept}.put`, 'utf8')).toBe('put: nothing sent; failed: the first failing request answered TypeError\n')
 })

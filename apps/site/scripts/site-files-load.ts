@@ -12,9 +12,12 @@
 // SITE_FILES_UNTIL (seconds since 1970, set by deploy.yml inside the step's limit): a put or a delete that reaches it sends
 // nothing more, writes what it has done and ends without an error, so a load too long for one deploy goes on in the next.
 // A delete takes nothing away while the manifest doesn't name every file of the build under its sha (a put not finished).
+// SITE_FILES_REPORT (a path, set by deploy.yml): each mode keeps one line of what it has done in <path>.put and
+// <path>.delete (sent, left, and a failure's first failing status, never an answer's text), which the workflow shows as an
+// annotation. The load can't fail the deploy run (deploy.yml): that annotation is where a failed or part load says so.
 // Pagefind's entry file names the set's other files, so it goes last: a search never reads an entry whose files aren't in.
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { MANIFEST_STATUS, siteFileGroup, SITE_FILES_ROUTE, STORED_STATUS, type SiteFileGroup } from '../worker/site-files.ts'
@@ -108,20 +111,51 @@ export function readingPaths(m: Manifest): Record<string, string> {
 export const atOnce = (v: string | undefined) => (/^\d+$/.test(v ?? '') && Number(v) >= 1 && Number(v) <= 32 ? Number(v) : 12)
 
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
-/** One request, tried four times in all on a network error, a 429 or a 5xx; any other answer stops the load. Gives back the answer. */
-async function call(o: LoadOptions, url: string, init: RequestInit, ok: number[]): Promise<Response> {
+/** The status an answer had, or a network error's name: an error's cause, so the report can say it without the answer's text. */
+const statusOf = (e: unknown) => (e as { cause?: unknown })?.cause
+/** One request, tried four times in all on a network error, a 429 or a 5xx; any other answer stops the load. */
+async function call(o: LoadOptions, url: string, init: RequestInit, ok: number[]): Promise<void> {
   for (let i = 0; ; i++) {
     let why = ''
+    let status = ''
     try {
       const res = await (o.fetch ?? fetch)(url, { ...init, signal: AbortSignal.timeout(60_000) })
-      if (ok.includes(res.status)) return res
+      if (ok.includes(res.status)) return
+      status = String(res.status)
       why = `${res.status} ${(await res.text()).slice(0, 120)}`
-      if (res.status !== 429 && res.status < 500) throw new Error(`${init.method} ${url}: ${why}`)
+      if (res.status !== 429 && res.status < 500) throw new Error(`${init.method} ${url}: ${why}`, { cause: status })
     } catch (e) {
       if (String(e).includes(`${init.method} ${url}:`)) throw e
+      status ||= e instanceof Error ? e.name : 'error'
       why = String(e)
     }
-    if (i === 3) throw new Error(`${init.method} ${url}: ${why}, four times`)
+    if (i === 3) throw new Error(`${init.method} ${url}: ${why}, four times`, { cause: status })
+    await (o.wait ?? sleep)(2000 * 2 ** i)
+  }
+}
+/**
+ * The load's first request: only the route's own answers are taken, a 200 with a manifest or its 404 'no manifest yet'
+ * before the first load. Any other answer (an edge still on the version before the upload, a challenge page, a refused
+ * token) is not the route yet: tried four times as a failed request is, then the load stops with nothing sent.
+ */
+async function readManifest(o: LoadOptions, url: string, auth: Record<string, string>): Promise<Stored> {
+  for (let i = 0; ; i++) {
+    let status = ''
+    try {
+      const res = await (o.fetch ?? fetch)(url, { headers: auth, signal: AbortSignal.timeout(60_000) })
+      const text = await res.text()
+      status = String(res.status)
+      if (res.status === 404 && text === 'no manifest yet') return { files: {} }
+      if (res.status === 200) {
+        let m: Stored | undefined
+        try { m = JSON.parse(text) } catch { /* not the route's manifest */ }
+        if (m && typeof m.files === 'object' && m.files !== null) return m
+        status = '200 without a manifest'
+      }
+    } catch (e) {
+      status ||= e instanceof Error ? e.name : 'error'
+    }
+    if (i === 3) throw new Error(`the manifest answered ${status}, four times: not the route yet, nothing sent`, { cause: status })
     await (o.wait ?? sleep)(2000 * 2 ** i)
   }
 }
@@ -151,29 +185,45 @@ export type LoadOptions = {
   /** The time (ms since 1970) past which nothing more is sent or taken away; none by default. */
   until?: number
   now?: () => number
+  /** Where the load keeps one line of what it has done, `<report>.put` and `<report>.delete`, for deploy.yml's annotation. */
+  report?: string
 }
 /** Thrown by a send that finds the time past `until`: the load writes what it has done and ends without an error. */
 class OutOfTime extends Error {}
+/** What a load has done so far, and the one line it keeps of it (SITE_FILES_REPORT) for deploy.yml's annotation. */
+type Kept = { done: () => string; say: (line: string) => void }
 /** One put or delete of the build in `dist` against the route at `base`. */
 export async function load(mode: 'put' | 'delete', o: LoadOptions) {
+  // Kept as it goes, in <report>.put and <report>.delete: a load stopped by the step's hard stop leaves its last count.
+  const kept: Kept = {
+    done: () => mode === 'put' ? 'nothing sent' : 'nothing taken away',
+    say: line => { if (o.report) writeFileSync(`${o.report}.${mode}`, `${mode}: ${line.replace(/[\r\n]+/g, ' ')}\n`) },
+  }
+  kept.say(kept.done())
+  try {
+    await loadOnce(mode, o, kept)
+  } catch (e) {
+    // The answer's status alone (an error's cause: a request's last try), never its text; an error of the load's own says its
+    // own words.
+    const status = statusOf(e)
+    kept.say(`${kept.done()}; failed: ${status !== undefined ? `the first failing request answered ${status}` : e instanceof Error ? e.message.slice(0, 160) : 'error'}`)
+    throw e
+  }
+}
+async function loadOnce(mode: 'put' | 'delete', o: LoadOptions, kept: Kept) {
   const log = o.log ?? console.log
   const auth = { authorization: `Bearer ${o.token}` }
   const route = `${o.base}${SITE_FILES_ROUTE}`
   const t0 = Date.now()
   const late = () => o.until !== undefined && (o.now ?? Date.now)() >= o.until
   const local = localManifest(o.dist)
-  const res = await call(o, `${route}/.manifest`, { method: 'GET', headers: auth }, [200, 404])
-  const said = res.status === 200 ? '' : await res.text()
-  // The route's own 404 before the first load says so; any other answer (a refused token is a 404 too) stops the load.
-  if (res.status !== 200 && !(res.status === 404 && said === 'no manifest yet')) throw new Error(`the manifest answered ${res.status} ${said.slice(0, 80)}`)
-  const stored: Stored = res.status === 200 ? await res.json() : { files: {} }
-  if (typeof stored.files !== 'object' || stored.files === null) throw new Error('the manifest has no files')
+  const stored = await readManifest(o, `${route}/.manifest`, auth)
   const remote = stored.files
   const bytes = (m: Manifest, keys = Object.keys(m)) => keys.reduce((s, k) => s + (m[k]?.[1] ?? 0), 0)
   const mb = (n: number) => `${(n / 1e6).toFixed(1)} MB`
-  const putManifest = async (files: Manifest, built = stored.built) => {
+  const putManifest = (files: Manifest, built = stored.built) => {
     const body = Buffer.from(JSON.stringify({ files, built } satisfies Stored))
-    await call(o, `${route}/.manifest`, { method: 'PUT', headers: { ...auth, 'content-type': 'application/json', 'content-length': String(body.length), 'x-sha256': createHash('sha256').update(body).digest('hex') }, body }, [MANIFEST_STATUS])
+    return call(o, `${route}/.manifest`, { method: 'PUT', headers: { ...auth, 'content-type': 'application/json', 'content-length': String(body.length), 'x-sha256': createHash('sha256').update(body).digest('hex') }, body }, [MANIFEST_STATUS])
   }
   if (mode === 'put') {
     const short = buildShort(local, stored.built)
@@ -186,11 +236,14 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
     if (o.dry) return
     if (!send.length) {
       if (!sameCounts(built, stored.built)) await putManifest(remote, built)
+      kept.say('all sent (nothing new)')
       return
     }
     const first = send.filter(a => !rank(a))
     const last = send.filter(a => rank(a))
     const finished: string[] = []
+    kept.done = () => `sent ${finished.length} of ${send.length}, left ${send.length - finished.length}`
+    kept.say(kept.done())
     // One write of the manifest at a time, in order; each names under its sha only files already in.
     let saving = Promise.resolve()
     const one = async (a: string) => {
@@ -200,6 +253,7 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
       finished.push(a)
       if (finished.length % (o.every ?? 2000)) return
       log(`  ${finished.length} of ${send.length}, ${Math.round((Date.now() - t0) / 1000)} s`)
+      kept.say(kept.done())
       const files: Manifest = { ...pending, ...Object.fromEntries(finished.map(f => [f, local[f]!])) }
       await (saving = saving.then(() => putManifest(files)))
     }
@@ -212,21 +266,24 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
       await saving
       await putManifest({ ...pending, ...Object.fromEntries(finished.map(f => [f, local[f]!])) })
       log(`::warning title=Site files::out of time: sent ${finished.length} of ${send.length} in ${Math.round((Date.now() - t0) / 1000)} s; the next deploy sends the other ${send.length - finished.length}`)
+      kept.say(`out of time: ${kept.done()}`)
       return
     }
     await saving
     await putManifest(manifest, built)
     log(`site files: sent ${send.length} in ${Math.round((Date.now() - t0) / 1000)} s; the manifest names ${Object.keys(manifest).length}`)
+    kept.say(`all sent, ${send.length}`)
   } else {
     const { gone, foreign, pending, manifest } = planDelete(local, remote)
     log(`site files: ${gone.length} no longer in the build${o.dry ? ', dry run' : ''}`)
     if (foreign.length) log(`site files: the manifest named ${foreign.length} addresses outside the three groups, dropped: ${foreign.slice(0, 3).join(', ')}`)
     const unsent = Object.keys(local).filter(a => remote[a]?.[0] !== local[a]![0]).length
-    if (unsent) { log(`site files: the put has not sent ${unsent} of the build's files yet, so nothing is taken away`); return }
-    if (o.dry || !gone.length && !foreign.length) return
-    if (late()) { log('::warning title=Site files::out of time before the delete: nothing taken away; the next deploy does it'); return }
+    if (unsent) { log(`site files: the put has not sent ${unsent} of the build's files yet, so nothing is taken away`); kept.say(`nothing taken away: ${unsent} not sent yet`); return }
+    if (o.dry || !gone.length && !foreign.length) { kept.say('nothing to take away'); return }
+    if (late()) { log('::warning title=Site files::out of time before the delete: nothing taken away; the next deploy does it'); kept.say('out of time: nothing taken away'); return }
     if (gone.length) await putManifest(pending)
     const removed = new Set<string>()
+    kept.done = () => `took away ${removed.size} of ${gone.length}`
     let saving = Promise.resolve()
     const left = () => Object.fromEntries(Object.entries(pending).filter(([f]) => !removed.has(f))) as Manifest
     try {
@@ -243,11 +300,13 @@ export async function load(mode: 'put' | 'delete', o: LoadOptions) {
       await saving
       await putManifest(left())
       log(`::warning title=Site files::out of time: took away ${removed.size} of ${gone.length}; the next deploy takes the other ${gone.length - removed.size}`)
+      kept.say(`out of time: ${kept.done()}`)
       return
     }
     await saving
     await putManifest(manifest)
     log(`site files: deleted ${gone.length} in ${Math.round((Date.now() - t0) / 1000)} s; the manifest names ${Object.keys(manifest).length}`)
+    kept.say(`all taken away, ${gone.length}`)
   }
 }
 
@@ -263,6 +322,7 @@ async function main() {
     dry: flags.includes('--dry-run'),
     shrink: process.env.SITE_FILES_SHRINK === 'yes',
     until: /^\d{10}$/.test(process.env.SITE_FILES_UNTIL ?? '') ? Number(process.env.SITE_FILES_UNTIL) * 1000 : undefined,
+    report: process.env.SITE_FILES_REPORT || undefined,
     atOnce: atOnce(process.env.SITE_FILES_AT_ONCE),
   })
 }
