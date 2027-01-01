@@ -105,7 +105,13 @@ export function summarise(raw, { now, runId, runUrl }) {
     else if (BAD.has(job?.conclusion)) uploadsFailed++
   }
   const live = runs('deploy.yml').find(r => r.conclusion === 'success')
-  const issues = raw.issues.filter(i => !i.pull_request && i.user?.login === 'github-actions[bot]')
+  // The files' load's issue (label site-files, scripts/site-watch.mjs files) is left out by its label, as the notes are, and
+  // counted nowhere: while the deploy's own copies answer first, a failed or unfinished load needs nothing of the owner, since
+  // the next deploy sends the rest (the chief of staff, 2 Jan). It is ruled again with the flip's guard, on the asking line for
+  // the squash that takes the copies away: from then a load that fails can stop an upload, and what the owner is shown is
+  // decided there.
+  const isFiles = i => i.labels.some(l => l.name === 'site-files')
+  const issues = raw.issues.filter(i => !i.pull_request && i.user?.login === 'github-actions[bot]' && !isFiles(i))
   const isNote = i => i.labels.some(l => l.name === 'page-review')
   return {
     runId, runUrl, since: new Date(since).toISOString(),
