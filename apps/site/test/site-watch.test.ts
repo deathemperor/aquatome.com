@@ -172,7 +172,14 @@ test('the files\' load: all sent closes its issue and sets success; out of time 
   expect(failed[1]!.slice(0, 5)).toEqual(['issue', 'edit', '7', '--title', 'Site files: the load failed'])
 })
 
+test('a load that tried requests again reads by its tally: a status, a network error\'s name, the load\'s own words', () => {
+  const again = 'outcome success; put: all sent, 13786; tried again: 2 on 503, 1 on TypeError, 1 on 200 without a manifest; delete: all taken away, 361; tried again: 1 on 429'
+  expect(filesState(UP, again)).toMatchObject({ state: 'success', text: 'put: all sent, 13786; tried again: 2 on 503, 1 on TypeError, 1 on 200 without a manifest; delete: all taken away, 361; tried again: 1 on 429' })
+  expect(filesState(UP, ALL.replace('tried again: none', 'tried again: 1 on https://x/')).state).toBe('failure')
+})
+
 test('no line, a line it cannot read, or steps it cannot read after a green upload: failed, never success; no upload: nothing', () => {
+  expect(filesState([], '').state).toBe('none') // a deploy job cancelled in the queue never had a runner
   expect(filesState(UP, '').state).toBe('failure') // a cancelled or cut deploy job sets no output
   expect(filesState(UP, 'outcome success; put: something new; delete: all taken away, 1; tried again: none').state).toBe('failure')
   expect(filesState(UP, 'outcome success; put: all sent, 3; tried again: none; delete: not run').state).toBe('failure')

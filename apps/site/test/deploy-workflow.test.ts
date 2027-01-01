@@ -71,6 +71,11 @@ test('the load\'s signal is a job of its own after the deploy, holds the only wr
   const steps = signal.split('\n      - ').slice(1)
   expect(steps).toHaveLength(2)
   for (const s of steps) expect(s).toMatch(/\n {8}continue-on-error: true(\n|$)/)
+  // And each a limit of its own inside the job's: a hung call fails its step, never the job, which GitHub would call cancelled.
+  const stepLimits = steps.map(s => Number(/\n {8}timeout-minutes: (\d+)/.exec(s)?.[1]))
+  const jobLimit = Number(/\n {4}timeout-minutes: (\d+)/.exec(signal)?.[1])
+  for (const n of stepLimits) expect(n).toBeGreaterThan(0)
+  expect(jobLimit).toBeGreaterThanOrEqual(stepLimits.reduce((a, b) => a + b, 0) + 2)
   expect(steps.join('\n')).not.toMatch(/setup|pnpm|install/)
   expect(signal).toContain('run: node scripts/site-watch.mjs files "$RUN_ID" "$SHA" "$RUN_URL"')
   expect(signal).toContain('LOAD_LINE: ${{ needs.deploy.outputs.load }}')
