@@ -208,7 +208,8 @@ export function waitingCommits(call = gh) {
 export const FILES_LABEL = 'site-files'
 export const DEPLOY_JOB = 'Test, build, check in a browser, upload'
 export const UPLOAD_STEP = 'Upload it to Cloudflare'
-const TALLY = /^tried again: (?:none|\d+ on [\w.-]+(?:, \d+ on [\w.-]+)*)$/
+// A request tried again is counted by its answer: a status, a network error's name, or the load's own '200 without a manifest'.
+const TALLY = /^tried again: (?:none|\d+ on \w[\w. -]*(?:, \d+ on \w[\w. -]*)*)$/
 /** The load's count phrases (site-files-load.ts, its kept lines), each with what it means. */
 const PHRASES = [
   [/^all sent, \d+$/, 'done'], [/^all sent \(nothing new\)$/, 'done'], [/^all taken away, \d+$/, 'done'], [/^nothing to take away$/, 'done'],
@@ -235,6 +236,8 @@ function counts(part) {
  */
 export function filesState(steps, line) {
   if (!Array.isArray(steps)) return { state: 'failure', text: "cannot tell: the deploy job's steps could not be read" }
+  // A deploy job that never had a runner (its run cancelled in the queue) has no steps: the upload was not reached.
+  if (!steps.length) return { state: 'none' }
   const upload = steps.find(s => s.name === UPLOAD_STEP)
   if (!upload) return { state: 'failure', text: 'cannot tell: the deploy job has no upload step by that name' }
   if (upload.conclusion !== 'success') return { state: 'none' }

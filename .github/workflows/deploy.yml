@@ -129,7 +129,9 @@ jobs:
     needs: deploy
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Each step has a limit of its own inside the job's, so a call that hangs fails its step, which goes on, and never
+    # reaches the job's limit, where GitHub would call the run cancelled.
+    timeout-minutes: 8
     permissions:
       contents: read
       actions: read
@@ -138,8 +140,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         continue-on-error: true
+        timeout-minutes: 2
       - name: The load's issue and its status
         continue-on-error: true
+        timeout-minutes: 3
         env:
           GH_TOKEN: ${{ github.token }}
           LOAD_LINE: ${{ needs.deploy.outputs.load }}
