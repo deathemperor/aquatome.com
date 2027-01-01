@@ -226,7 +226,7 @@ export async function handle(req: Request, env: FullEnv, wait: (p: Promise<unkno
   }
   // Agents asking for text/markdown get the build-time index.md (the root: the Vietnamese home page's); no cookie.
   if (isPage(url.pathname) && url.pathname.endsWith('/') && prefersMarkdown(req.headers.get('accept'))) {
-    // The copy is in the bucket (site-files.ts), its static copy the fallback while the deploy still holds it.
+    // The deploy's static copy while it holds one, else the bucket's (site-files.ts).
     const at = `${url.pathname}index.md`
     const md = siteFileGroup(at) ? await readSiteFile(at, url, env) : await env.ASSETS.fetch(new Request(new URL(at, url)))
     if (md.ok) {
@@ -299,8 +299,9 @@ export async function handle(req: Request, env: FullEnv, wait: (p: Promise<unkno
   if (url.pathname.startsWith('/_ab/probe/')) return probeRoute(req, url, env)
   // The owner's dashboard (worker/dashboard.ts): every /_ab path, each behind the token.
   if (url.pathname === '/_ab' || url.pathname.startsWith('/_ab/')) return adminRoute(req, url, env)
-  // The markdown copies, Pagefind's files and the range maps, from the private bucket (site-files.ts): /pagefind/* and
-  // /app/range/* run the Worker first for this alone (wrangler.jsonc); the copies' page folders already did.
+  // The markdown copies, Pagefind's files and the range maps: the deploy's static copy while it holds one, else the private
+  // bucket (site-files.ts). /pagefind/* and /app/range/* run the Worker first for this alone (wrangler.jsonc); the copies'
+  // page folders already did.
   if (siteFileGroup(url.pathname) && (req.method === 'GET' || req.method === 'HEAD')) return finish(await readSiteFile(url.pathname, url, env, req), env)
 
   // HTML is never cached by the browser (a hidden page must turn 410 soon): no revalidation against the static ETag.

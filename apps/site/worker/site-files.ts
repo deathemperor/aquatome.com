@@ -7,8 +7,9 @@
 // They live under one prefix of the private bucket (no public address of its own, so no second address for a page), and
 // nothing here reads or writes a key outside it. The upload route takes one file a request, its body streamed into the
 // bucket unread, so its CPU stays near the floor under Free's 10 ms; deploy.yml runs the load (scripts/site-files-load.ts).
-// While the deploy still holds its static copies (SITE_FILES_IN_DEPLOY, wrangler.jsonc), a file the bucket doesn't answer
-// is served from them; once they've left, a missing file is a 404 and a failed read a 503, never an empty 200.
+// While the deploy still holds its static copies (SITE_FILES_IN_DEPLOY, wrangler.jsonc), they answer first and the bucket
+// only a file they don't have, so a load that stopped or failed leaves no visitor a stale copy; once they've left, a
+// missing file is a 404 and a failed read a 503, never an empty 200.
 export const SITE_FILES_PREFIX = 'site-files'
 export const SITE_FILES_ROUTE = '/_ab/site-files'
 /**
@@ -56,14 +57,20 @@ const failed = () => new Response('This file could not be read just now. Try aga
 })
 
 /**
- * One file of the three groups, as its address answers it. `x-site-file` says where it came from: 'bucket', or 'static'
- * (the deploy's copy, while it has one). The probe (probe.ts) counts only an answer from the bucket. Given the reader's
- * request, an If-None-Match that names the bucket's copy is a 304, as the static file's was (R2 sends no body then).
+ * One file of the three groups, as its address answers it. `x-site-file` says where it came from: 'static' (the deploy's
+ * copy, first while it has one) or 'bucket'. The probe (probe.ts) counts only an answer from the bucket. Given the reader's
+ * request, an If-None-Match that names the copy answering is a 304 (R2 sends no body then).
  */
 export async function readSiteFile(path: string, url: URL, env: SiteFilesEnv, req?: Request): Promise<Response> {
   const g = siteFileGroup(path)
   if (!g) return new Response('Not found', { status: 404 })
   const asked = req?.headers.get('if-none-match')
+  // The deploy's own copy first: a bucket copy can be a load behind. Only a file it doesn't have reads the bucket.
+  if (staticKept(env) && env.ASSETS) {
+    const res = await env.ASSETS.fetch(new Request(new URL(path, url), asked ? { headers: { 'if-none-match': asked } } : {})).catch(() => undefined)
+    if (res && (res.ok || res.status === 304)) { const h = new Headers(res.headers); h.set('x-site-file', 'static'); return new Response(res.body, { status: res.status, headers: h }) }
+    if (res?.status !== 404) return failed()
+  }
   let obj: R2ObjectBody | R2Object | null | undefined
   try { obj = env.UPLOADS ? await env.UPLOADS.get(keyOf(path), asked ? { onlyIf: new Headers({ 'if-none-match': asked }) } : {}) : undefined } catch { obj = undefined }
   if (obj && !('body' in obj)) return new Response(null, { status: 304, headers: { etag: obj.httpEtag, 'cache-control': CACHE, 'x-site-file': 'bucket' } })
@@ -71,12 +78,6 @@ export async function readSiteFile(path: string, url: URL, env: SiteFilesEnv, re
     return new Response(obj.body, { headers: {
       'content-type': typeOf(path), 'cache-control': CACHE, etag: obj.httpEtag, 'x-site-file': 'bucket',
     } })
-  }
-  if (staticKept(env) && env.ASSETS) {
-    const res = await env.ASSETS.fetch(new Request(new URL(path, url))).catch(() => undefined)
-    if (res?.ok) { const h = new Headers(res.headers); h.set('x-site-file', 'static'); return new Response(res.body, { status: res.status, headers: h }) }
-    if (res && res.status === 404 && obj === null) return missing()
-    return failed()
   }
   return obj === null ? missing() : failed()
 }

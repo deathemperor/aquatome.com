@@ -34,11 +34,14 @@ function bucket() {
   } as unknown as R2Bucket
   return { b, m, fail: (on: boolean) => { failing = on } }
 }
-/** The deploy's static copies, as Cloudflare's assets answer them. */
+/** The deploy's static copies, as Cloudflare's assets answer them: an If-None-Match that names one is a 304. */
 const assets = (files: Record<string, string>) => ({
   fetch: async (r: Request) => {
     const p = new URL(r.url).pathname
-    return p in files ? new Response(files[p], { headers: { 'content-type': typeOf(p), etag: '"static"' } }) : new Response('nf', { status: 404 })
+    if (!(p in files)) return new Response('nf', { status: 404 })
+    const etag = `"static-${hex(files[p]!).slice(0, 8)}"`
+    if (r.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers: { etag } })
+    return new Response(files[p], { headers: { 'content-type': typeOf(p), etag } })
   },
 }) as unknown as Fetcher
 const URL0 = new URL('https://x.test/')
@@ -148,6 +151,31 @@ test('while the deploy holds its copies, a file the bucket misses or fails is th
   expect((await readSiteFile('/app/range/2-cd.png', URL0, env)).status).toBe(404)
   fail(true)
   expect((await readSiteFile('/app/range/2-cd.png', URL0, env)).status).toBe(503)
+})
+
+// 2 Jan (the chief of staff's (sj)(a)): a load that stopped or failed leaves the bucket a build behind for the files it
+// didn't send, with a green run. While the deploy holds its copies, a visitor gets the deploy's own, never the bucket's.
+test('while the deploy holds its copies, a stale bucket copy beside a fresh static one is never what a visitor gets', async () => {
+  const { b } = bucket()
+  const fresh = { '/ca/betta/index.md': '# Betta, this build', '/pagefind/pagefind-entry.json': '{"v":"this build"}', '/app/range/1-ab.png': 'png, this build' }
+  for (const p of Object.keys(fresh)) await b.put(keyOf(p), `stale: ${p}`)
+  const env = probeEnv(b, fresh)
+  for (const [p, body] of Object.entries(fresh)) {
+    const res = await handle(new Request(`https://x.test${p}`), env)
+    expect([p, res.status, await res.text(), res.headers.get('x-site-file')]).toEqual([p, 200, body, 'static'])
+  }
+  const md = await handle(new Request('https://x.test/ca/betta/', { headers: { accept: 'text/markdown' } }), env)
+  expect([md.status, await md.text()]).toEqual([200, '# Betta, this build'])
+  // A tag the bucket's stale copy had is no 304 while the static copy answers: the reader gets this build's bytes.
+  const staleTag = (await b.get(keyOf('/pagefind/pagefind-entry.json')) as R2Object).httpEtag
+  const revalidated = await handle(new Request('https://x.test/pagefind/pagefind-entry.json', { headers: { 'if-none-match': staleTag } }), env)
+  expect([revalidated.status, await revalidated.text()]).toEqual([200, '{"v":"this build"}'])
+  // A static copy that fails is a 503, never the bucket's copy in its place.
+  const broken = { ...env, ASSETS: { fetch: async () => new Response('err', { status: 500 }) } } as unknown as Env
+  expect((await handle(new Request('https://x.test/app/range/1-ab.png'), broken)).status).toBe(503)
+  // Once the copies have gone, the bucket is what answers.
+  const gone = { ...env, SITE_FILES_IN_DEPLOY: 'no' } as Env
+  expect(await (await handle(new Request('https://x.test/app/range/1-ab.png'), gone)).text()).toBe('stale: /app/range/1-ab.png')
 })
 
 test('once the copies have gone, a missing file is a 404 and a failed read a 503 with a body, never an empty 200', async () => {
@@ -261,16 +289,20 @@ test("a stored file's status and the manifest's are ones no other route of the W
   expect(using(/\b228\b|MANIFEST_STATUS/)).toEqual(['site-files.ts'])
 })
 
-test('the addresses answer from the bucket through the Worker: the files, a 304, the markdown answer, and after the copies have gone', async () => {
+test('the addresses answer through the Worker: the files, a 304, the markdown answer, and after the copies have gone', async () => {
   const { b } = bucket()
   await b.put(keyOf('/pagefind/pagefind-entry.json'), '{"v":2}')
   await b.put(keyOf('/ca/betta/index.md'), '# Betta from the bucket')
-  const env = { ...probeEnv(b, { '/app/range/1-ab.png': 'static png', '/pagefind/pagefind-entry.json': '{"v":1}' }) } as Env
-  const get = (path: string, headers: Record<string, string> = {}) => handle(new Request(`https://x.test${path}`, { headers }), env)
+  const env = { ...probeEnv(b, { '/app/range/1-ab.png': 'static png', '/pagefind/fragment/vi_1.pf_fragment': 'frag' }) } as Env
+  const get = (path: string, headers: Record<string, string> = {}, e: Env = env) => handle(new Request(`https://x.test${path}`, { headers }), e)
   const entry = await get('/pagefind/pagefind-entry.json')
   expect([entry.status, await entry.text(), entry.headers.get('x-site-file')]).toEqual([200, '{"v":2}', 'bucket'])
   const again = await get('/pagefind/pagefind-entry.json', { 'if-none-match': entry.headers.get('etag')! })
   expect([again.status, again.headers.get('etag')]).toEqual([304, entry.headers.get('etag')])
+  // The static copy's own tag is a 304 from the static copy.
+  const frag = await get('/pagefind/fragment/vi_1.pf_fragment')
+  const fragAgain = await get('/pagefind/fragment/vi_1.pf_fragment', { 'if-none-match': frag.headers.get('etag')! })
+  expect([fragAgain.status, fragAgain.headers.get('etag'), fragAgain.headers.get('x-site-file')]).toEqual([304, frag.headers.get('etag'), 'static'])
   const map = await get('/app/range/1-ab.png')
   expect([map.status, await map.text(), map.headers.get('x-site-file')]).toEqual([200, 'static png', 'static'])
   const md = await get('/ca/betta/', { accept: 'text/markdown' })
