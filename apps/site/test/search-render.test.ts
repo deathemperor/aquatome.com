@@ -10,7 +10,8 @@ const O = 'https://aquatome.com'
 test('a result links only to a page of this site', () => {
   expect(ownPath('/ca/betta/', O)).toBe('/ca/betta/')
   expect(ownPath('https://aquatome.com/th/fish/x/?a=1#b', O)).toBe('/th/fish/x/?a=1#b')
-  for (const u of ['javascript:alert(1)', 'JAVASCRIPT:alert(1)', 'https://evil.test/', '//evil.test/x', 'data:text/html,<b>x</b>', 'http://aquatome.com/ca/'])
+  for (const u of ['javascript:alert(1)', 'JAVASCRIPT:alert(1)', 'https://evil.test/', '//evil.test/x', 'data:text/html,<b>x</b>', 'http://aquatome.com/ca/',
+    '/.\\/evil.test/', '/.//evil.test/', '/\\/evil.test/', '/./\\evil.test/'])
     expect(ownPath(u, O), u).toBeUndefined()
 })
 
@@ -24,6 +25,7 @@ test('a result shows only an https picture', () => {
 test("the excerpt is text with its marks: Pagefind's own escaped text reads as it did, and a tag in a tampered one stays text", () => {
   expect(excerptRuns('Cá <mark>betta</mark> &amp; cá &lt;7 cm&gt; &quot;nhỏ&quot; &#39;x&#39;')).toEqual([
     { text: 'Cá ', mark: false }, { text: 'betta', mark: true }, { text: ' & cá <7 cm> "nhỏ" \'x\'', mark: false }])
+  expect(excerptRuns('a &constructor; &toString; b')).toEqual([{ text: 'a &constructor; &toString; b', mark: false }])
   const bad = excerptRuns('<img src=x onerror=alert(1)><mark onmouseover=alert(1)>x</mark><script>alert(1)</script>')
   expect(bad.every(r => !r.mark)).toBe(true)
   // All of it is text (the bare </mark> only ends a mark that never began): no element, no handler, no script.

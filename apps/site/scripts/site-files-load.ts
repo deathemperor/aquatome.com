@@ -1,4 +1,4 @@
-// The load of the three groups the bucket holds (worker/site-files.ts): the markdown copies, Pagefind's files and the
+// The load of the three groups the bucket holds (worker/site-files.ts): the markdown copies, Pagefind's data files and the
 // range maps of the build in dist/, sent to the Worker's route one file a request. Run by deploy.yml only, never by hand:
 //   node scripts/site-files-load.ts put      after wrangler's upload: every new or changed file, then the manifest
 //   node scripts/site-files-load.ts delete   after the put: every file the manifest names that the build no longer has
