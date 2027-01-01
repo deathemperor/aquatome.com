@@ -20,7 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     # The job's limit is only a backstop: over it, GitHub calls the run cancelled and nothing reports it. The step's own limit
     # below fails the run, and a failed run is reported. Keep room for tests and setup, the optional post-upload notifier and the files' load.
-    timeout-minutes: 106
+    timeout-minutes: 120
+    # The load's line, for files-signal below (the same words as its annotation).
+    outputs:
+      load: ${{ steps.said.outputs.line }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Node, pnpm and the dependencies
@@ -97,6 +100,7 @@ jobs:
       # What the load did, from the lines it keeps as it goes, as an annotation on the job: an error when it failed (its
       # counts and the first failing status), a notice when it ended (all sent, or what is left for the next deploy).
       - name: Say what the load did
+        id: said
         if: steps.files.outcome == 'success' || steps.files.outcome == 'failure'
         env:
           OUTCOME: ${{ steps.files.outcome }}
@@ -106,6 +110,7 @@ jobs:
           del=$(cat "$REPORT.delete" 2>/dev/null || echo 'delete: not run')
           if [ "$OUTCOME" = failure ]; then level=error; else level=notice; fi
           echo "::$level title=Site files::the load's step ended $OUTCOME (the deploy is live either way): $put; $del"
+          echo "line=outcome $OUTCOME; $put; $del" >> "$GITHUB_OUTPUT"
       - name: Keep the browser checks' report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -113,3 +118,32 @@ jobs:
           name: e2e-report
           path: apps/site/e2e-report
           if-no-files-found: ignore
+
+  # What the load did, as an issue of its own label (site-files) and a "site files" status on the deployed commit
+  # (scripts/site-watch.mjs files; the chief of staff's ruling of 2 Jan). It runs after the deploy job whatever its end,
+  # holds this workflow's only write scopes, installs nothing and runs none of the build. It never ends red: each of its
+  # steps goes on through an error, and GitHub refusing a write is a warning. A cancelled or cut deploy job after a green
+  # upload leaves no line, which it reads as failed.
+  files-signal:
+    name: Say what the load did, in an issue and a status
+    needs: deploy
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        continue-on-error: true
+      - name: The load's issue and its status
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOAD_LINE: ${{ needs.deploy.outputs.load }}
+          RUN_ID: ${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/site-watch.mjs files "$RUN_ID" "$SHA" "$RUN_URL"

@@ -8,6 +8,8 @@
 //   site-watch.mjs deploy-failed <run-url> | deploy-ok <run-url> | deploy-late <run-url>
 //   site-watch.mjs pr-comment <results.json> <pr-number> <run-url>    the AI review's findings as one comment on the PR, and
 //                                                                     how many reviews did not run, and why
+//   site-watch.mjs files <run-id> <sha> <run-url>    (deploy.yml's files-signal job, the load's line in LOAD_LINE) the files'
+//                                                    load as an issue of its own label and a "site files" status
 //
 // The AI review (e2e/review.spec.ts, layer 3): a "high" finding fails its check and becomes a site-check issue like any
 // other; "medium" ones are notes, kept in one issue per page (label page-review), refreshed each review, closed by hand.
@@ -198,6 +200,74 @@ export function waitingCommits(call = gh) {
   return [...seen.values()]
 }
 
+// The files' load (deploy.yml, apps/site/scripts/site-files-load.ts): its end as an issue and a commit status "site files" on
+// the deployed commit, set by the job after the deploy (files-signal), which never fails the run (the chief of staff's
+// ruling of 2 Jan). The issue has a label of its own: the owner's scoreboard counts every site-check issue as a live check
+// failure (apps/site/worker/admin/scoreboard.ts). Its words are the load's counts and the run's link, nothing else: no key,
+// no bucket, no account, no token, and no error's own text (the repository is public).
+export const FILES_LABEL = 'site-files'
+export const DEPLOY_JOB = 'Test, build, check in a browser, upload'
+export const UPLOAD_STEP = 'Upload it to Cloudflare'
+const TALLY = /^tried again: (?:none|\d+ on [\w.-]+(?:, \d+ on [\w.-]+)*)$/
+/** The load's count phrases (site-files-load.ts, its kept lines), each with what it means. */
+const PHRASES = [
+  [/^all sent, \d+$/, 'done'], [/^all sent \(nothing new\)$/, 'done'], [/^all taken away, \d+$/, 'done'], [/^nothing to take away$/, 'done'],
+  [/^nothing taken away: \d+ not sent yet$/, 'done'],
+  [/^out of time: sent \d+ of \d+, left (\d+)$/, 'late'], [/^out of time: took away \d+ of \d+$/, 'late'], [/^out of time: nothing taken away$/, 'late'],
+  [/^sent \d+ of \d+, left \d+$/, 'cut'], [/^took away \d+ of \d+$/, 'cut'], [/^nothing sent$/, 'cut'], [/^nothing taken away$/, 'cut'],
+  [/^not run$/, 'not run'], [/^no line kept, it stopped before its first read$/, 'failed'],
+]
+/** One of the load's kept lines (after its 'put: ' or 'delete: ') as its counts alone, or undefined for a line it can't read. */
+function counts(part) {
+  const f = /^(.*?); failed: (?:the first failing request answered ([\w.-]+)|.*)$/.exec(part)
+  const phrase = f ? f[1] : part
+  const hit = PHRASES.map(([re, is]) => [re.exec(phrase), is]).find(([m]) => m)
+  if (!hit) return undefined
+  const [m, is] = hit
+  if (f) return { is: 'failed', text: `${phrase}; failed${f[2] ? `: the first failing request answered ${f[2]}` : ' (see the run)'}` }
+  return { is, text: phrase, ...(m[1] ? { left: Number(m[1]) } : {}) }
+}
+/**
+ * What the signal says, from the deploy job's steps as GitHub's API gives them (null: they couldn't be read) and the load's
+ * line, the deploy job's output: 'outcome <success|failure>; put: …; tried again: …; delete: …; tried again: …'.
+ * An upload that didn't succeed says nothing of files (state 'none'). Cannot tell, no line, or a line it can't read after a
+ * green upload: 'failure', never 'success'. Out of time with files left: 'pending', with the count.
+ */
+export function filesState(steps, line) {
+  if (!Array.isArray(steps)) return { state: 'failure', text: "cannot tell: the deploy job's steps could not be read" }
+  const upload = steps.find(s => s.name === UPLOAD_STEP)
+  if (!upload) return { state: 'failure', text: 'cannot tell: the deploy job has no upload step by that name' }
+  if (upload.conclusion !== 'success') return { state: 'none' }
+  if (!line) return { state: 'failure', text: 'no line from the load after the upload' }
+  // A part the load never reached has no tally ('delete: not run', 'put: no line kept, …').
+  const m = /^outcome (success|failure); put: (.+?)(?:; (tried again: [^;]+))?; delete: (.+?)(?:; (tried again: [^;]+))?$/.exec(line)
+  const put = m && counts(m[2]), del = m && counts(m[4])
+  if (!m || !put || !del || [m[3], m[5]].some(t => t !== undefined && !TALLY.test(t))) return { state: 'failure', text: "the load's line could not be read" }
+  const text = [`put: ${put.text}`, m[3], `delete: ${del.text}`, m[5]].filter(Boolean).join('; ')
+  if (m[1] === 'success' && put.is === 'late' && put.left !== undefined) return { state: 'pending', left: put.left, text }
+  if (m[1] === 'success' && put.is === 'done' && (del.is === 'done' || del.is === 'late')) return { state: 'success', text }
+  return { state: 'failure', text }
+}
+/**
+ * The gh calls for a state: the status on the deployed commit, and the issue opened, updated or closed (`open`: its number and body).
+ * @param {{ state: string, left?: number, text?: string }} s
+ * @param {{ repo: string, sha: string, runUrl: string, open?: { number: number, body: string } }} at
+ */
+export function filesActs({ state, left, text }, { repo, sha, runUrl, open }) {
+  if (state === 'none') return []
+  const description = (state === 'success' ? text : `${state === 'pending' ? `${left} not loaded yet` : 'the load failed'}: ${text}`).slice(0, 140)
+  const acts = [['api', '--method', 'POST', `repos/${repo}/statuses/${sha}`, '-f', `state=${state}`, '-f', 'context=site files', '-f', `description=${description}`, '-f', `target_url=${runUrl}`]]
+  if (state === 'success') {
+    if (open) acts.push(['issue', 'close', String(open.number), '--comment', `A load ended all sent on ${today()} ([run](${runUrl})): ${text}.`])
+    return acts
+  }
+  const title = state === 'pending' ? `Site files: ${left} not loaded yet` : 'Site files: the load failed'
+  const body = [`<!-- ${FILES_LABEL} fp=${fingerprint('files')} -->`, `**Last seen:** ${today()}, [run](${runUrl})`, '', `The load's line: ${text}`, '',
+    'Closes by itself when a later deploy\'s load ends all sent. Nobody runs the load again by hand: the next deploy sends the rest.'].join('\n')
+  acts.push(open ? ['issue', 'edit', String(open.number), '--title', title, '--body', body] : ['issue', 'create', '--title', title, '--label', FILES_LABEL, '--body', body])
+  return acts
+}
+
 // Run as a script it acts; imported (its test, apps/site/test/site-watch.test.ts) it only defines.
 const main = import.meta.url === pathToFileURL(process.argv[1] ?? '').href
 const [cmd, ...args] = main ? process.argv.slice(2) : []
@@ -249,6 +319,21 @@ if (cmd === 'prepare') {
   const [file, pr, runUrl] = args
   const body = prComment(existsSync(file) ? checks(JSON.parse(readFileSync(file, 'utf8'))) : [], runUrl)
   try { act('pr', 'comment', pr, '--edit-last', '--body', body) } catch { act('pr', 'comment', pr, '--body', body) }
+} else if (cmd === 'files') {
+  // Never fails its job: each refusal is a warning, and the run stays as the deploy left it.
+  const [runId, sha, runUrl] = args
+  const repo = process.env.GITHUB_REPOSITORY ?? 'deathemperor/aquatome.com'
+  const warn = (what, e) => console.log(`::warning title=Site files signal::${what}: ${String(e?.message ?? e).split('\n')[0].slice(0, 160)}`)
+  let steps = null
+  try { steps = JSON.parse(gh('api', `repos/${repo}/actions/runs/${runId}/jobs`, '--jq', `[.jobs[] | select(.name == "${DEPLOY_JOB}") | .steps[] | {name, conclusion}]`)) } catch (e) { warn("the deploy job's steps could not be read", e) }
+  const s = filesState(steps, process.env.LOAD_LINE ?? '')
+  console.log(`site files: ${s.state}${s.text ? `: ${s.text}` : ' (the upload did not succeed: nothing of files)'}`)
+  let open
+  if (s.state !== 'none') {
+    try { open = JSON.parse(gh('issue', 'list', '--label', FILES_LABEL, '--state', 'open', '--json', 'number,body')).find(i => i.body.includes(`fp=${fingerprint('files')}`)) } catch { /* no label yet */ }
+    try { act('label', 'create', FILES_LABEL, '--color', 'D93F0B', '--description', "The site's files load did not end all sent (scripts/site-watch.mjs files)") } catch { /* exists */ }
+  }
+  for (const a of filesActs(s, { repo, sha, runUrl, open })) try { act(...a) } catch (e) { warn(`gh ${a[0]} ${a[1]}`, e) }
 } else if (main) {
   console.error('usage: site-watch.mjs prepare <site> <dir> | report <results.json>[,<more.json>] <run-url> | deploy-failed <run-url> | deploy-ok <run-url> | pr-comment <results.json> <pr> <run-url>')
   process.exit(2)
