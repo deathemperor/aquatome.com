@@ -67,6 +67,8 @@ test('the load\'s signal is a job of its own after the deploy, holds the only wr
   expect(signal).toContain('\n    needs: deploy\n')
   expect(signal).toContain("\n    if: always() && github.ref == 'refs/heads/main'\n")
   expect(signal).toContain('\n    permissions:\n      contents: read\n      actions: read\n      issues: write\n      statuses: write\n    steps:\n')
+  // A job that fails, in its steps or outside them, leaves the run green (GitHub's workflow syntax, the job's continue-on-error).
+  expect(signal).toMatch(/\n {4}continue-on-error: true\n/)
   // Every step goes on through an error: the job ends green whatever GitHub answers.
   const steps = signal.split('\n      - ').slice(1)
   expect(steps).toHaveLength(2)

@@ -129,8 +129,11 @@ jobs:
     needs: deploy
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # Each step has a limit of its own inside the job's, so a call that hangs fails its step, which goes on, and never
-    # reaches the job's limit, where GitHub would call the run cancelled.
+    # A job that fails leaves the run green: "Prevents a workflow run from failing when a job fails" (GitHub's workflow
+    # syntax, jobs.<job_id>.continue-on-error). GitHub's page doesn't say it holds for a job cut at its limit, which it
+    # "automatically cancels", so each step has a limit of its own inside the job's: a call that hangs fails its step, which
+    # goes on, and the job's limit is reached only if GitHub's own setup or the checkout's post step hangs for 3 minutes.
+    continue-on-error: true
     timeout-minutes: 8
     permissions:
       contents: read
