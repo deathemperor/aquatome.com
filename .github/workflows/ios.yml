@@ -14,10 +14,10 @@ on:
   push:
     branches: [main]
     paths: ['apps/ios/**', 'protocols/**', '.github/workflows/ios.yml']
-  # Every flow each night on main, whatever changed: 02:30 in Vietnam. Not `perf`: each change was measured by its pull
+  # Every flow each night on main, whatever changed: 07:17 in Vietnam. Not `perf`: each change was measured by its pull
   # request's run, and by main's run after it unless the nightly run took that run's place (concurrency, below).
   schedule:
-    - cron: '30 19 * * *'
+    - cron: '17 0 * * *'
   workflow_dispatch:
 # A pull request's newer run (a push, a label) cancels its run in progress. Main's runs (a merge, the nightly run, one
 # by hand) share a group: a run that started is never cancelled, and of those waiting only the newest is kept (a group
