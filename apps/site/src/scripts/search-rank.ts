@@ -3,7 +3,8 @@ import { TONES, toned } from './search-marks'
 /** How many of Pagefind's best results are looked at for the pages named what was searched for. */
 export const NAMED_WINDOW = 20
 
-const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
+/** A word without its accents, lower case: "Đá" is "da". The search page folds with it too. */
+export const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
 /** A name as a reader types it: no accents, no leading "cá", nothing in brackets ("Cá betta (cá xiêm)" → "betta"). */
 const nameKey = (s: string) => fold(s).replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^ca /, '')
 

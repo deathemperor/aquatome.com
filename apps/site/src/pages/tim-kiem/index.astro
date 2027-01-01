@@ -24,7 +24,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
   </div>
   <script>
     import { ct } from '../../scripts/ct'
-    import { NAMED_WINDOW, namedFirst } from '../../scripts/search-rank'
+    import { fold, NAMED_WINDOW, namedFirst } from '../../scripts/search-rank'
     import { findPages } from '../../scripts/search-find'
     import { covered } from '../../scripts/search-covered'
     import { uncutThai } from '../../scripts/thai-words'
@@ -56,7 +56,7 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     let pagefind: Promise<Search> | undefined
     // The list of the index's files, as it is now and as it was when the index was loaded. A deploy puts new files in place
     // of the old, under other names, and Pagefind goes on asking for those it knew.
-    const files = () => fetch(`/pagefind/pagefind-entry.json?ts=${Date.now()}`).then(r => r.ok ? r.text() : Promise.reject(new Error(`${r.status}`)))
+    const files = () => fetch(`/pagefind/pagefind-entry.json?ts=${Date.now()}`).then(r => r.ok ? r.text() : Promise.reject())
     let known: Promise<string | undefined> | undefined
     const load = () => (pagefind ??= (known = files().catch(() => undefined), import(/* @vite-ignore */ src)).then(async (pf: Search) => { await pf.options({ excerptLength: 24, ranking, exactDiacritics: false }); return pf }))
     const replaced = async () => { try { return await files() !== await known } catch { return false } }
@@ -76,7 +76,6 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     // Lets go of the index as it was loaded, in its turn, for the next search to load it as it is now.
     const forget = () => { turn = turn.then(async () => { const was = pagefind; pagefind = undefined; await (await was)?.destroy() }).catch(() => {}) }
 
-    const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
     const words = (s: string) => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
     // A query word was found when the words matched spell out more than half of it ("renangnya" → "renang"), or one of
     // them, four letters or more, sits inside it: a stem under a prefix ("pergantian" → "ganti"). A fragment ("xy" of
@@ -94,21 +93,28 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
       return d.locations.flatMap(i => { const w = words(at[i] ?? ''); return [w.join(''), ...w] }).concat(metaWords(d), words(d.meta.full_description ?? d.meta.description ?? ''))
     }
 
+    // A result's fields are data: Pagefind's files are to come from the storage bucket, which the dashboard's token can write
+    // (the chief of staff's ruling of 2 Jan). Its address and picture count only on this site, and its excerpt is text with
+    // Pagefind's marks, the only element it may hold (e2e/search-fields.spec.ts).
+    const pin = document.createElement('a')
+    const own = (s: string) => (pin.href = s, pin.origin === location.origin)
+
     function item(d: Doc, terms: string[]): HTMLLIElement {
       const li = document.createElement('li'), { excerpt, meta } = asWritten(d)
-      if (meta.image) {
+      if (meta.image && own(meta.image)) {
         const img = document.createElement('img')
         img.src = meta.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 160; img.height = 120
         li.append(img)
       }
       const body = document.createElement('div')
       const a = document.createElement('a')
-      a.href = d.url; a.textContent = meta.title ?? d.url
+      if (own(d.url)) a.href = d.url
+      a.textContent = meta.title ?? d.url
       const p = document.createElement('p')
       // A page about what was searched for (its title or other names say so) shows its own summary; a page that only
       // mentions it shows where, with the words marked.
       if (meta.description && spells(terms, metaWords(d))) p.textContent = meta.description
-      else p.innerHTML = excerpt // Pagefind's excerpt: the page's text, HTML-escaped, with <mark> around the matches
+      else p.innerHTML = excerpt.replace(/</g, '&lt;').replace(/&lt;(\/?mark)>/g, '<$1>') // the page's text, with <mark> around the matches
       body.append(a, p)
       li.append(body)
       return li
