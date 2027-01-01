@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { handle, type Env } from '../index'
 import { probeRoute, PROBE_STATUS } from '../probe'
-import { keyOf, MANIFEST_KEY, MANIFEST_STATUS, readSiteFile, SITE_FILES_PREFIX, siteFileGroup, siteFilesRoute, STORED_STATUS, typeOf } from '../site-files'
+import { keyOf, MANIFEST_KEY, MANIFEST_STATUS, readSiteFile, SITE_FILES_PREFIX, siteFileGroup, siteFilesRoute, staticOnly, STORED_STATUS, typeOf } from '../site-files'
 import { testD1 } from './d1'
 
 const hex = (b: Uint8Array | string) => createHash('sha256').update(b).digest('hex')
@@ -62,12 +62,12 @@ test('the load writes one file of the three groups a request, under its own pref
   const { b, m } = bucket()
   const env = { UPLOADS: b }
   const route = (r: Request) => siteFilesRoute(r, new URL(r.url), env, ok)
-  expect((await route(put('/pagefind/pagefind.js', 'x', { authorization: 'Bearer no' }))).status).toBe(404)
+  expect((await route(put('/pagefind/fragment/vi_1.pf_fragment', 'x', { authorization: 'Bearer no' }))).status).toBe(404)
   expect((await route(put('/owner-feedback/a.json', '{}'))).status).toBe(400)
   expect((await route(put('/ca/x/index.html', 'x'))).status).toBe(400)
   expect((await route(put('/_ab/../owner-feedback/a.json', '{}'))).status).toBe(400) // the address resolves its dots first
-  expect((await route(put('/pagefind/pagefind.js', 'x', { 'x-sha256': 'nope' }))).status).toBe(400)
-  expect((await route(put('/pagefind/pagefind.js', 'x', { 'x-sha256': hex('y') }))).status).toBe(502)
+  expect((await route(put('/pagefind/fragment/vi_1.pf_fragment', 'x', { 'x-sha256': 'nope' }))).status).toBe(400)
+  expect((await route(put('/pagefind/fragment/vi_1.pf_fragment', 'x', { 'x-sha256': hex('y') }))).status).toBe(502)
   expect(m.size).toBe(0)
   expect((await route(put('/ca/ca-betta/index.md', '# Betta'))).status).toBe(STORED_STATUS)
   expect((await route(put('/app/range/1-ab.png', 'png'))).status).toBe(STORED_STATUS)
@@ -113,11 +113,11 @@ test('an empty file is stored, with or without a body', async () => {
 test('a put without its length, or over 25 MiB, is refused; a bucket that fails is a 502, never a thrown error', async () => {
   const { b, m } = bucket()
   const route = (r: Request) => siteFilesRoute(r, new URL(r.url), { UPLOADS: b }, ok)
-  const noLength = new Request('https://x.test/_ab/site-files/pagefind/pagefind.js', { method: 'PUT', body: 'js', headers: { authorization: 'Bearer tok', 'x-sha256': hex('js') } })
+  const noLength = new Request('https://x.test/_ab/site-files/pagefind/fragment/vi_1.pf_fragment', { method: 'PUT', body: 'js', headers: { authorization: 'Bearer tok', 'x-sha256': hex('js') } })
   noLength.headers.delete('content-length')
   expect((await route(noLength)).status).toBe(400)
-  expect((await route(put('/pagefind/pagefind.js', 'js', { 'content-length': String(26 * 1024 * 1024) }))).status).toBe(400)
-  expect((await route(put('/pagefind/pagefind.js', 'js', { 'content-length': '-1' }))).status).toBe(400)
+  expect((await route(put('/pagefind/fragment/vi_1.pf_fragment', 'js', { 'content-length': String(26 * 1024 * 1024) }))).status).toBe(400)
+  expect((await route(put('/pagefind/fragment/vi_1.pf_fragment', 'js', { 'content-length': '-1' }))).status).toBe(400)
   expect(m.size).toBe(0)
   const broken = { ...b, get: async () => { throw new Error('down') }, delete: async () => { throw new Error('down') }, put: async () => { throw new Error('down') } } as unknown as R2Bucket
   const down = (r: Request) => siteFilesRoute(r, new URL(r.url), { UPLOADS: broken }, ok)
@@ -178,6 +178,50 @@ test('while the deploy holds its copies, a stale bucket copy beside a fresh stat
   expect(await (await handle(new Request('https://x.test/app/range/1-ab.png'), gone)).text()).toBe('stale: /app/range/1-ab.png')
 })
 
+// 2 Jan (the chief of staff's (sj)(e)): the files of /pagefind/ a browser runs or compiles, as the build of 2 Jan emitted them
+// (Pagefind 1.6.0, the fixture build), and a name a later Pagefind could add. The write route's bearer is the dashboard's token:
+// none of them is ever stored, so none can be served from the bucket.
+const RUNS = ['/pagefind/pagefind.js', '/pagefind/pagefind-worker.js', '/pagefind/pagefind-ui.js', '/pagefind/pagefind-modular-ui.js',
+  '/pagefind/pagefind-component-ui.js', '/pagefind/pagefind-highlight.js', '/pagefind/pagefind-ui.css', '/pagefind/pagefind-modular-ui.css',
+  '/pagefind/pagefind-component-ui.css', '/pagefind/wasm.unknown.pagefind', '/pagefind/wasm.id.pagefind', '/pagefind/pagefind-next.mjs']
+const DATA = ['/pagefind/pagefind-entry.json', '/pagefind/pagefind.vi_638d3cd7d2.pf_meta', '/pagefind/fragment/vi_1a.pf_fragment',
+  '/pagefind/index/vi_2b.pf_index', '/pagefind/filter/vi_3c.pf_filter', '/ca/betta/index.md', '/app/range/1-ab.png']
+
+test('a file a browser runs is answered by the deploy\'s static copy alone, even after the copies have gone; never by the bucket', async () => {
+  const { b } = bucket()
+  for (const p of RUNS) await b.put(keyOf(p), `bucket: ${p}`)
+  const env = { ...probeEnv(b, Object.fromEntries(RUNS.map(p => [p, `static: ${p}`]))), SITE_FILES_IN_DEPLOY: 'no' } as Env
+  for (const p of RUNS) {
+    const res = await handle(new Request(`https://x.test${p}`), env)
+    expect([p, res.status, await res.text(), res.headers.get('x-site-file')]).toEqual([p, 200, `static: ${p}`, 'static'])
+  }
+  // No static copy: a 404, not the bucket's; a static copy that fails: a 503.
+  const none = { ...env, ASSETS: assets({}) } as Env
+  expect((await handle(new Request('https://x.test/pagefind/pagefind.js'), none)).status).toBe(404)
+  const broken = { ...env, ASSETS: { fetch: async () => new Response('err', { status: 500 }) } } as unknown as Env
+  expect((await handle(new Request('https://x.test/pagefind/wasm.unknown.pagefind'), broken)).status).toBe(503)
+  // The search's data files are read from the bucket once the copies have gone, as before.
+  await b.put(keyOf('/pagefind/pagefind-entry.json'), '{"v":"bucket"}')
+  expect(await (await handle(new Request('https://x.test/pagefind/pagefind-entry.json'), none)).text()).toBe('{"v":"bucket"}')
+})
+
+test('the route stores no file a browser runs, and can still take a stored one away; the data files go in', async () => {
+  const { b, m } = bucket()
+  const route = (r: Request) => siteFilesRoute(r, new URL(r.url), { UPLOADS: b }, ok)
+  for (const p of RUNS) {
+    const res = await route(put(p, 'x'))
+    expect([p, res.status, await res.text()]).toEqual([p, 400, 'a file a browser runs stays in the deploy'])
+  }
+  expect(m.size).toBe(0)
+  for (const p of DATA) expect([p, (await route(put(p, 'x'))).status]).toEqual([p, STORED_STATUS])
+  await b.put(keyOf('/pagefind/pagefind.js'), 'stored before')
+  const del = new Request('https://x.test/_ab/site-files/pagefind/pagefind.js', { method: 'DELETE', headers: { authorization: 'Bearer tok' } })
+  expect((await route(del)).status).toBe(204)
+  expect(m.has(keyOf('/pagefind/pagefind.js'))).toBe(false)
+  expect(RUNS.filter(p => !staticOnly(p))).toEqual([])
+  expect(DATA.filter(staticOnly)).toEqual([])
+})
+
 test('once the copies have gone, a missing file is a 404 and a failed read a 503 with a body, never an empty 200', async () => {
   const { b, fail } = bucket()
   const env = { UPLOADS: b, ASSETS: assets({ '/ca/x/index.md': 'stale' }), SITE_FILES_IN_DEPLOY: 'no' }
@@ -215,10 +259,10 @@ test('the probe reads one file from the bucket alone and answers 226; a file onl
 test('the Worker routes the load to the bucket with the token, and is a 404 without it', async () => {
   const { b, m } = bucket()
   const env = probeEnv(b)
-  expect((await handle(put('/pagefind/pagefind.js', 'js', { authorization: '' }), env)).status).toBe(404)
+  expect((await handle(put('/pagefind/fragment/vi_1.pf_fragment', 'js', { authorization: '' }), env)).status).toBe(404)
   expect(m.size).toBe(0)
-  expect((await handle(put('/pagefind/pagefind.js', 'js'), env)).status).toBe(STORED_STATUS)
-  expect(new TextDecoder().decode(m.get(keyOf('/pagefind/pagefind.js'))!.bytes)).toBe('js')
+  expect((await handle(put('/pagefind/fragment/vi_1.pf_fragment', 'js'), env)).status).toBe(STORED_STATUS)
+  expect(new TextDecoder().decode(m.get(keyOf('/pagefind/fragment/vi_1.pf_fragment'))!.bytes)).toBe('js')
 })
 
 // The private bucket's other keys (every prefix the Worker writes there, read from the code 31 Dec): the owner's reports
@@ -268,7 +312,7 @@ test('every key the route, the read and the probe ask the bucket for is under th
   const { b, keys } = spy()
   const env = probeEnv(b)
   await handle(put('/ca/ca-betta/index.md', '# Betta'), env)
-  await handle(new Request('https://x.test/_ab/site-files/pagefind/pagefind.js', { method: 'DELETE', headers: { authorization: 'Bearer tok' } }), env)
+  await handle(new Request('https://x.test/_ab/site-files/pagefind/fragment/vi_1.pf_fragment', { method: 'DELETE', headers: { authorization: 'Bearer tok' } }), env)
   await handle(new Request('https://x.test/_ab/site-files/.manifest', { headers: { authorization: 'Bearer tok' } }), env)
   await readSiteFile('/app/range/1-ab.png', URL0, { UPLOADS: b, ASSETS: assets({}) })
   const p = probe('path=/pagefind/pagefind-entry.json')

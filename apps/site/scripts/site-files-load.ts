@@ -21,7 +21,7 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { MANIFEST_STATUS, siteFileGroup, SITE_FILES_ROUTE, STORED_STATUS, type SiteFileGroup } from '../worker/site-files.ts'
+import { MANIFEST_STATUS, siteFileGroup, SITE_FILES_ROUTE, staticOnly, STORED_STATUS, type SiteFileGroup } from '../worker/site-files.ts'
 
 export type Manifest = Record<string, [sha256: string, bytes: number]>
 /** Each group's count of files in the last build whose put went through whole. */
@@ -35,10 +35,10 @@ export const LAST = ['/pagefind/pagefind-entry.json']
  * halfway leaves the file named (the next delete can still take it away) under a sha no build has (the next put sends it).
  */
 export const UNKNOWN: [string, number] = ['', 0]
-/** Sent in this order: the files no other names first, then Pagefind's own unhashed files at the folder's top, the entry last. */
-const rank = (a: string) => (LAST.includes(a) ? 2 : /^\/pagefind\/[^/]+$/.test(a) && !a.endsWith('.pf_meta') ? 1 : 0)
+/** Sent in this order: the files no other names first, the entry last. */
+const rank = (a: string) => (LAST.includes(a) ? 1 : 0)
 
-/** The build's files of the three groups, by address. */
+/** The build's files of the three groups, by address, but for the files a browser runs, which stay in the deploy (staticOnly). */
 export function localManifest(dist: string): Manifest {
   const out: Manifest = {}
   const walk = (dir: string) => {
@@ -47,7 +47,7 @@ export function localManifest(dist: string): Manifest {
       if (e.isDirectory()) walk(p)
       else if (e.isFile()) {
         const address = `/${relative(dist, p).split(sep).join('/')}`
-        if (!siteFileGroup(address)) continue
+        if (!siteFileGroup(address) || staticOnly(address)) continue
         const b = readFileSync(p)
         out[address] = [createHash('sha256').update(b).digest('hex'), b.length]
       }
