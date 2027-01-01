@@ -40,8 +40,9 @@ export function siteFileGroup(path: string): SiteFileGroup | null {
  * the three UI scripts, pagefind-highlight.js, their three style sheets, and the WebAssembly modules wasm.<language>.pagefind,
  * which don't end in .wasm), the entry and the metadata, whose names choose which module is compiled and which files are read,
  * and any file a later Pagefind adds, until it is named here. The markdown copies and the range maps are read, not run. A
- * fragment's text still reaches the search page, which renders it as text (pages/tim-kiem/index.astro). (The chief of staff's
- * (sj)(e): the write route's bearer is the dashboard's token.)
+ * fragment's excerpt, address and picture still reach the search page (pages/tim-kiem/index.astro), which today sets the
+ * excerpt as markup: the copies leave only once the search page takes a result's fields as data (the chief of staff's ruling
+ * of 2 Jan). (The chief of staff's (sj)(e): the write route's bearer is the dashboard's token.)
  */
 const PAGEFIND_DATA = /^\/pagefind\/(?:fragment\/[^/]+\.pf_fragment|index\/[^/]+\.pf_index|filter\/[^/]+\.pf_filter)$/
 /** A file of the three groups that only the deploy's static copy ever answers: the load doesn't send it, the route doesn't store it. */

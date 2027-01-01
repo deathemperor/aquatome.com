@@ -28,7 +28,6 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
     import { findPages } from '../../scripts/search-find'
     import { covered } from '../../scripts/search-covered'
     import { uncutThai } from '../../scripts/thai-words'
-    import { excerptRuns, ownPath, picture } from '../../scripts/search-render'
 
     // Pagefind's browser API (built into /pagefind/ after `astro build`), the parts used here.
     type Doc = { url: string; excerpt: string; content: string; locations: number[]; meta: Record<string, string | undefined> }
@@ -95,31 +94,21 @@ const latin = '<a class="sci" href="?q=Paracheirodon+innesi">Paracheirodon innes
       return d.locations.flatMap(i => { const w = words(at[i] ?? ''); return [w.join(''), ...w] }).concat(metaWords(d), words(d.meta.full_description ?? d.meta.description ?? ''))
     }
 
-    // A result's fields are taken as data (search-render.ts): the index's files come from the storage bucket once the
-    // deploy's own copies have gone.
-    const marked = (excerpt: string) => excerptRuns(excerpt).map(r => {
-      if (!r.mark) return document.createTextNode(r.text)
-      const m = document.createElement('mark'); m.textContent = r.text; return m
-    })
-
     function item(d: Doc, terms: string[]): HTMLLIElement {
       const li = document.createElement('li'), { excerpt, meta } = asWritten(d)
-      const image = meta.image && picture(meta.image, location.origin)
-      if (image) {
+      if (meta.image) {
         const img = document.createElement('img')
-        img.src = image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 160; img.height = 120
+        img.src = meta.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 160; img.height = 120
         li.append(img)
       }
       const body = document.createElement('div')
       const a = document.createElement('a')
-      const url = ownPath(d.url, location.origin)
-      if (url) a.href = url
-      a.textContent = meta.title ?? d.url
+      a.href = d.url; a.textContent = meta.title ?? d.url
       const p = document.createElement('p')
       // A page about what was searched for (its title or other names say so) shows its own summary; a page that only
       // mentions it shows where, with the words marked.
       if (meta.description && spells(terms, metaWords(d))) p.textContent = meta.description
-      else p.replaceChildren(...marked(excerpt))
+      else p.innerHTML = excerpt // Pagefind's excerpt: the page's text, HTML-escaped, with <mark> around the matches
       body.append(a, p)
       li.append(body)
       return li
