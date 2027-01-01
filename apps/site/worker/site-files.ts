@@ -33,6 +33,20 @@ export function siteFileGroup(path: string): SiteFileGroup | null {
   for (const [g, re] of GROUPS) if (re.test(path)) return g
   return null
 }
+/**
+ * Pagefind's files the bucket may hold: the fragments, indexes and filters, gzip bytes its WebAssembly reads, found by the
+ * names the entry and metadata files give (pagefind.js builds each address from them). Every other file of /pagefind/ stays
+ * in the deploy's static copy alone: what a browser runs or compiles (in the build of 2 Jan: pagefind.js, pagefind-worker.js,
+ * the three UI scripts, pagefind-highlight.js, their three style sheets, and the WebAssembly modules wasm.<language>.pagefind,
+ * which don't end in .wasm), the entry and the metadata, whose names choose which module is compiled and which files are read,
+ * and any file a later Pagefind adds, until it is named here. The markdown copies and the range maps are read, not run. A
+ * fragment's excerpt, address and picture still reach the search page (pages/tim-kiem/index.astro), which today sets the
+ * excerpt as markup: the copies leave only once the search page takes a result's fields as data (the chief of staff's ruling
+ * of 2 Jan). (The chief of staff's (sj)(e): the write route's bearer is the dashboard's token.)
+ */
+const PAGEFIND_DATA = /^\/pagefind\/(?:fragment\/[^/]+\.pf_fragment|index\/[^/]+\.pf_index|filter\/[^/]+\.pf_filter)$/
+/** A file of the three groups that only the deploy's static copy ever answers: the load doesn't send it, the route doesn't store it. */
+export const staticOnly = (path: string) => siteFileGroup(path) === 'pagefind' && !PAGEFIND_DATA.test(path)
 /** The bucket key of one file of the three groups: always under the prefix, and nothing else is ever made into a key. */
 export function keyOf(path: string): string {
   if (!siteFileGroup(path)) throw new Error(`not an address of the three groups: ${path.slice(0, 80)}`)
@@ -65,12 +79,16 @@ export async function readSiteFile(path: string, url: URL, env: SiteFilesEnv, re
   const g = siteFileGroup(path)
   if (!g) return new Response('Not found', { status: 404 })
   const asked = req?.headers.get('if-none-match')
-  // The deploy's own copy first: a bucket copy can be a load behind. Only a file it doesn't have reads the bucket.
-  if (staticKept(env) && env.ASSETS) {
+  // The deploy's own copy first: a bucket copy can be a load behind. Only a file it doesn't have reads the bucket, and a file a
+  // browser runs never does, whatever SITE_FILES_IN_DEPLOY says.
+  const only = staticOnly(path)
+  if ((only || staticKept(env)) && env.ASSETS) {
     const res = await env.ASSETS.fetch(new Request(new URL(path, url), asked ? { headers: { 'if-none-match': asked } } : {})).catch(() => undefined)
     if (res && (res.ok || res.status === 304)) { const h = new Headers(res.headers); h.set('x-site-file', 'static'); return new Response(res.body, { status: res.status, headers: h }) }
     if (res?.status !== 404) return failed()
+    if (only) return missing()
   }
+  if (only) return failed()
   let obj: R2ObjectBody | R2Object | null | undefined
   try { obj = env.UPLOADS ? await env.UPLOADS.get(keyOf(path), asked ? { onlyIf: new Headers({ 'if-none-match': asked }) } : {}) : undefined } catch { obj = undefined }
   if (obj && !('body' in obj)) return new Response(null, { status: 304, headers: { etag: obj.httpEtag, 'cache-control': CACHE, 'x-site-file': 'bucket' } })
@@ -104,6 +122,8 @@ export async function siteFilesRoute(req: Request, url: URL, env: SiteFilesEnv, 
   const say = (status: number, text: string | null = null) => new Response(text, { status, headers: plain })
   const manifest = path === '/.manifest'
   if (!manifest && !siteFileGroup(path)) return say(400, 'not one of the three groups')
+  // A file a browser runs is never stored; a copy stored before this can still be taken away.
+  if (req.method === 'PUT' && staticOnly(path)) return say(400, 'a file a browser runs stays in the deploy')
   const key = manifest ? MANIFEST_KEY : keyOf(path)
   try {
     if (req.method === 'GET' && manifest) {

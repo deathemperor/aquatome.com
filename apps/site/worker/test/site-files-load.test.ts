@@ -13,21 +13,33 @@ test("the build's files of the three groups, and none other", () => {
       'pagefind/pagefind-entry.json': '{}', 'pagefind/fragment/vi_1.pf_fragment': 'f', 'app/range/1-ab.png': 'png', 'app/range/1-ab.json': 'no', '_astro/a.js': 'js' }
     for (const [p, b] of Object.entries(files)) { mkdirSync(join(dist, p, '..'), { recursive: true }); writeFileSync(join(dist, p), b) }
     const m = localManifest(dist)
-    expect(Object.keys(m).sort()).toEqual(['/app/range/1-ab.png', '/ca/betta/index.md', '/index.md', '/pagefind/fragment/vi_1.pf_fragment', '/pagefind/pagefind-entry.json'])
+    expect(Object.keys(m).sort()).toEqual(['/app/range/1-ab.png', '/ca/betta/index.md', '/index.md', '/pagefind/fragment/vi_1.pf_fragment'])
     expect(m['/index.md']![1]).toBe(6)
     expect(m['/index.md']![0]).toMatch(/^[0-9a-f]{64}$/)
   } finally { rmSync(dist, { recursive: true, force: true }) }
 })
 
-test('a put sends the new and changed files, the entry file last, and keeps the old entries until the delete', () => {
-  const remote: Manifest = { '/index.md': ['a', 1], '/pagefind/pagefind-entry.json': ['old', 2], '/pagefind/fragment/old.pf_fragment': ['o', 3] }
-  const local: Manifest = { '/index.md': ['a', 1], '/pagefind/pagefind-entry.json': ['new', 2], '/pagefind/fragment/new.pf_fragment': ['n', 3], '/ca/x/index.md': ['x', 4] }
+// 2 Jan ((sj)(e)): the files of /pagefind/ a browser runs or compiles stay in the deploy: the load never names or sends them.
+test('the build\'s files a browser runs are not the load\'s: Pagefind\'s scripts, style sheets and WebAssembly modules, its entry and metadata', async () => {
+  const runs = ['pagefind/pagefind.js', 'pagefind/pagefind-worker.js', 'pagefind/pagefind-ui.js', 'pagefind/pagefind-modular-ui.js',
+    'pagefind/pagefind-component-ui.js', 'pagefind/pagefind-highlight.js', 'pagefind/pagefind-ui.css', 'pagefind/pagefind-modular-ui.css',
+    'pagefind/pagefind-component-ui.css', 'pagefind/wasm.unknown.pagefind', 'pagefind/wasm.id.pagefind']
+  const d = mkdtempSync(join(tmpdir(), 'site-files-'))
+  try {
+    for (const p of [...runs, 'pagefind/pagefind-entry.json', 'pagefind/pagefind.vi_1.pf_meta', 'pagefind/fragment/vi_1.pf_fragment']) { mkdirSync(join(d, p, '..'), { recursive: true }); writeFileSync(join(d, p), p) }
+    expect(Object.keys(localManifest(d)).sort()).toEqual(['/pagefind/fragment/vi_1.pf_fragment'])
+  } finally { rmSync(d, { recursive: true, force: true }) }
+})
+
+test('a put sends the new and changed files in address order, and keeps the old entries until the delete', () => {
+  const remote: Manifest = { '/index.md': ['a', 1], '/pagefind/index/vi_e.pf_index': ['old', 2], '/pagefind/fragment/old.pf_fragment': ['o', 3] }
+  const local: Manifest = { '/index.md': ['a', 1], '/pagefind/index/vi_e.pf_index': ['new', 2], '/pagefind/fragment/new.pf_fragment': ['n', 3], '/ca/x/index.md': ['x', 4] }
   const { send, pending, manifest } = planPut(local, remote)
-  expect(send).toEqual(['/ca/x/index.md', '/pagefind/fragment/new.pf_fragment', '/pagefind/pagefind-entry.json'])
+  expect(send).toEqual(['/ca/x/index.md', '/pagefind/fragment/new.pf_fragment', '/pagefind/index/vi_e.pf_index'])
   // Written first: the old manifest, with what is about to be sent named under no sha.
-  expect(pending).toEqual({ '/index.md': ['a', 1], '/pagefind/fragment/old.pf_fragment': ['o', 3], '/pagefind/pagefind-entry.json': UNKNOWN, '/pagefind/fragment/new.pf_fragment': UNKNOWN, '/ca/x/index.md': UNKNOWN })
-  expect(Object.keys(manifest).sort()).toEqual(['/ca/x/index.md', '/index.md', '/pagefind/fragment/new.pf_fragment', '/pagefind/fragment/old.pf_fragment', '/pagefind/pagefind-entry.json'])
-  expect(manifest['/pagefind/pagefind-entry.json']).toEqual(['new', 2])
+  expect(pending).toEqual({ '/index.md': ['a', 1], '/pagefind/fragment/old.pf_fragment': ['o', 3], '/pagefind/index/vi_e.pf_index': UNKNOWN, '/pagefind/fragment/new.pf_fragment': UNKNOWN, '/ca/x/index.md': UNKNOWN })
+  expect(Object.keys(manifest).sort()).toEqual(['/ca/x/index.md', '/index.md', '/pagefind/fragment/new.pf_fragment', '/pagefind/fragment/old.pf_fragment', '/pagefind/index/vi_e.pf_index'])
+  expect(manifest['/pagefind/index/vi_e.pf_index']).toEqual(['new', 2])
   const { gone, pending: deleting, manifest: after } = planDelete(local, manifest)
   expect(gone).toEqual(['/pagefind/fragment/old.pf_fragment'])
   expect(deleting).toEqual({ ...local, '/pagefind/fragment/old.pf_fragment': UNKNOWN })
@@ -113,14 +125,14 @@ const holds = () => {
 }
 const first = {
   'index.md': '# home', 'ca/a/index.md': '# a', 'ca/x/index.md': '# x', 'app/range/1.png': 'png',
-  'pagefind/pagefind.js': 'js', 'pagefind/pagefind.vi_1.pf_meta': 'meta', 'pagefind/fragment/vi_a.pf_fragment': 'fa', 'pagefind/pagefind-entry.json': '{}',
+  'pagefind/filter/vi_f.pf_filter': 'fi', 'pagefind/index/vi_i.pf_index': 'ix', 'pagefind/fragment/vi_a.pf_fragment': 'fa', 'pagefind/index/vi_z.pf_index': '{}',
 }
 
-test('a first load sends every file, Pagefind\'s own files then its entry last, and leaves the manifest naming the build', async () => {
+test('a first load sends every file, in address order, and leaves the manifest naming the build', async () => {
   sent.length = 0
   const d = dist(first)
   await both(d)
-  expect(sent.slice(-2)).toEqual(['/pagefind/pagefind.js', '/pagefind/pagefind-entry.json'])
+  expect(sent).toEqual(Object.keys(localManifest(d)).sort())
   expect(sent).toHaveLength(8)
   expect(stored()).toEqual({ files: localManifest(d), built: { md: 3, pagefind: 4, range: 1 } })
   holds()
@@ -255,7 +267,7 @@ test("the loader's manifest PUT is answered by the route's own code with 228, an
   expect(stored().files).toEqual(localManifest(d))
 })
 
-test('out of time: a put sends nothing more, writes what it sent, leaves the entry for the next, and ends without an error; a delete then takes nothing away', async () => {
+test('out of time: a put sends nothing more, writes what it sent, leaves the rest for the next, and ends without an error; a delete then takes nothing away', async () => {
   const pages = (n: number, tag = '') => Object.fromEntries([...Array(n).keys()].map(i => [`ca/p${i}/index.md`, `# ${i}${tag}`]))
   await both(dist({ ...first, ...pages(10) }))
   // Each file sent moves the clock a second; the time runs out after the fourth.
@@ -264,22 +276,22 @@ test('out of time: a put sends nothing more, writes what it sent, leaves the ent
   const lines: string[] = []
   const changed: Record<string, string> = { ...first, ...pages(10, ', changed') }
   const { ['ca/p9/index.md']: _p9, ...rest } = changed
-  const d = dist({ ...rest, 'pagefind/pagefind-entry.json': '{"v":2}' })
+  const d = dist({ ...rest, 'pagefind/index/vi_z.pf_index': '{"v":2}' })
   await run('put', d, undefined, 't', { now: () => clock, until: 4000, log: l => lines.push(l) }, tick)
   expect(lines.at(-1)).toMatch(/^::warning title=Site files::out of time: sent 4 of 10 in \d+ s; the next deploy sends the other 6$/)
   holds()
   expect(Object.entries(manifest()).filter(([a, [h]]) => /^\/ca\/p\d\//.test(a) && h === localManifest(d)[a]?.[0]).map(([a]) => a)).toEqual(['/ca/p0/index.md', '/ca/p1/index.md', '/ca/p2/index.md', '/ca/p3/index.md'])
-  expect(store.get(keyOf('/pagefind/pagefind-entry.json'))!.toString()).toBe('{}')
+  expect(store.get(keyOf('/pagefind/index/vi_z.pf_index'))!.toString()).toBe('{}')
   expect(stored().built).toEqual({ md: 13, pagefind: 4, range: 1 })
   // The put didn't finish, so /ca/p9 (no longer built) stays, and nothing is taken away.
   lines.length = 0
   await run('delete', d, undefined, 't', { log: l => lines.push(l) })
   expect(lines).toEqual(["site files: 1 no longer in the build", "site files: the put has not sent 6 of the build's files yet, so nothing is taken away"])
   expect(store.has(keyOf('/ca/p9/index.md'))).toBe(true)
-  // The next deploy sends the rest, the entry last, then takes /ca/p9 away.
+  // The next deploy sends the rest, then takes /ca/p9 away.
   sent.length = 0
   await both(d)
-  expect(sent).toEqual(['/ca/p4/index.md', '/ca/p5/index.md', '/ca/p6/index.md', '/ca/p7/index.md', '/ca/p8/index.md', '/pagefind/pagefind-entry.json'])
+  expect(sent).toEqual(['/ca/p4/index.md', '/ca/p5/index.md', '/ca/p6/index.md', '/ca/p7/index.md', '/ca/p8/index.md', '/pagefind/index/vi_z.pf_index'])
   expect(stored()).toEqual({ files: localManifest(d), built: { md: 12, pagefind: 4, range: 1 } })
   expect(store.has(keyOf('/ca/p9/index.md'))).toBe(false)
   holds()
@@ -292,7 +304,7 @@ test('from a manifest naming every file under no sha, a few stored: the put send
   const pages = Object.fromEntries([...Array(10).keys()].map(i => [`ca/p${i}/index.md`, `# ${i}`]))
   const d = dist({ ...first, ...pages })
   const order = ['/app/range/1.png', '/ca/a/index.md', ...[...Array(10).keys()].map(i => `/ca/p${i}/index.md`), '/ca/x/index.md', '/index.md',
-    '/pagefind/fragment/vi_a.pf_fragment', '/pagefind/pagefind.vi_1.pf_meta', '/pagefind/pagefind.js', '/pagefind/pagefind-entry.json']
+    '/pagefind/filter/vi_f.pf_filter', '/pagefind/fragment/vi_a.pf_fragment', '/pagefind/index/vi_i.pf_index', '/pagefind/index/vi_z.pf_index']
   // The first load: its fourth file is refused, after three were stored.
   await expect(run('put', d, (m, p) => m === 'PUT' && p === '/ca/p1/index.md')).rejects.toThrow(/400 refused/)
   expect(Object.keys(manifest()).sort()).toEqual([...order].sort())
@@ -314,7 +326,7 @@ test('from a manifest naming every file under no sha, a few stored: the put send
   lines.length = 0
   await run('delete', d, undefined, 't', { log: l => lines.push(l) })
   expect(lines.at(-1)).toBe("site files: the put has not sent 10 of the build's files yet, so nothing is taken away")
-  // The third: only the ten left, the entry last; then the manifest names the build under its shas, with its counts.
+  // The third: only the ten left; then the manifest names the build under its shas, with its counts.
   sent.length = 0
   await both(d)
   expect(sent).toEqual(order.slice(8))

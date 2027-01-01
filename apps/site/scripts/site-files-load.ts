@@ -1,4 +1,4 @@
-// The load of the three groups the bucket holds (worker/site-files.ts): the markdown copies, Pagefind's files and the
+// The load of the three groups the bucket holds (worker/site-files.ts): the markdown copies, Pagefind's data files and the
 // range maps of the build in dist/, sent to the Worker's route one file a request. Run by deploy.yml only, never by hand:
 //   node scripts/site-files-load.ts put      after wrangler's upload: every new or changed file, then the manifest
 //   node scripts/site-files-load.ts delete   after the put: every file the manifest names that the build no longer has
@@ -16,29 +16,24 @@
 // <path>.delete (sent, left, a failure's first failing status, and the requests tried again by the answer each got, never
 // an answer's text), which the workflow shows as an annotation. The load can't fail the deploy run (deploy.yml): that
 // annotation is where a failed or part load says so.
-// Pagefind's entry file names the set's other files, so it goes last: a search never reads an entry whose files aren't in.
+// Pagefind's entry and metadata files, which name the rest, stay in the deploy with its scripts (staticOnly, worker/site-files.ts).
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { MANIFEST_STATUS, siteFileGroup, SITE_FILES_ROUTE, STORED_STATUS, type SiteFileGroup } from '../worker/site-files.ts'
+import { MANIFEST_STATUS, siteFileGroup, SITE_FILES_ROUTE, staticOnly, STORED_STATUS, type SiteFileGroup } from '../worker/site-files.ts'
 
 export type Manifest = Record<string, [sha256: string, bytes: number]>
 /** Each group's count of files in the last build whose put went through whole. */
 export type Counts = Partial<Record<SiteFileGroup, number>>
 /** What the route keeps at site-files/.manifest.json: the files the bucket may hold, and the last whole build's counts. */
 export type Stored = { files: Manifest; built?: Counts }
-/** Read last within a load: the files that name others. */
-export const LAST = ['/pagefind/pagefind-entry.json']
 /**
  * A manifest entry whose bucket copy isn't known: written for each file before it is sent or deleted, so a load cut off
  * halfway leaves the file named (the next delete can still take it away) under a sha no build has (the next put sends it).
  */
 export const UNKNOWN: [string, number] = ['', 0]
-/** Sent in this order: the files no other names first, then Pagefind's own unhashed files at the folder's top, the entry last. */
-const rank = (a: string) => (LAST.includes(a) ? 2 : /^\/pagefind\/[^/]+$/.test(a) && !a.endsWith('.pf_meta') ? 1 : 0)
-
-/** The build's files of the three groups, by address. */
+/** The build's files of the three groups, by address, but for the files a browser runs, which stay in the deploy (staticOnly). */
 export function localManifest(dist: string): Manifest {
   const out: Manifest = {}
   const walk = (dir: string) => {
@@ -47,7 +42,7 @@ export function localManifest(dist: string): Manifest {
       if (e.isDirectory()) walk(p)
       else if (e.isFile()) {
         const address = `/${relative(dist, p).split(sep).join('/')}`
-        if (!siteFileGroup(address)) continue
+        if (!siteFileGroup(address) || staticOnly(address)) continue
         const b = readFileSync(p)
         out[address] = [createHash('sha256').update(b).digest('hex'), b.length]
       }
@@ -63,7 +58,7 @@ export function localManifest(dist: string): Manifest {
  * the delete.
  */
 export function planPut(local: Manifest, remote: Manifest) {
-  const send = Object.keys(local).filter(a => remote[a]?.[0] !== local[a]![0]).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1))
+  const send = Object.keys(local).filter(a => remote[a]?.[0] !== local[a]![0]).sort()
   const pending: Manifest = { ...remote, ...Object.fromEntries(send.map(a => [a, UNKNOWN])) }
   return { send, pending, manifest: { ...remote, ...local } }
 }
@@ -249,8 +244,6 @@ async function loadOnce(mode: 'put' | 'delete', o: LoadOptions, kept: Kept) {
       kept.say('all sent (nothing new)')
       return
     }
-    const first = send.filter(a => !rank(a))
-    const last = send.filter(a => rank(a))
     const finished: string[] = []
     kept.done = () => `sent ${finished.length} of ${send.length}, left ${send.length - finished.length}`
     kept.say(kept.done())
@@ -269,8 +262,7 @@ async function loadOnce(mode: 'put' | 'delete', o: LoadOptions, kept: Kept) {
     }
     await putManifest(pending)
     try {
-      await inTurns(first, o.atOnce ?? 12, one)
-      for (const a of last) await one(a)
+      await inTurns(send, o.atOnce ?? 12, one)
     } catch (e) {
       if (!(e instanceof OutOfTime)) throw e
       await saving

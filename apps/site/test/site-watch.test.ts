@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { checkedPage, checks, merged, prComment, sitemapPages, lateDeploy, goesLive, DEPLOY_PATHS, waitingCommits } from '../../../scripts/site-watch.mjs'
+import { checkedPage, checks, merged, prComment, sitemapPages, lateDeploy, goesLive, DEPLOY_PATHS, waitingCommits, filesState, filesActs, FILES_LABEL, UPLOAD_STEP } from '../../../scripts/site-watch.mjs'
 
 // One page's review in Playwright's JSON report, shaped as a real run writes it (ci.yml runs the phone project only).
 const LIMIT = 'Claude usage limit' // e2e/claude-limit.ts: none of the CLI's words
@@ -144,4 +144,69 @@ test("each check's page is read from its name, whatever words come before it in 
   const named = ['invariants.spec.ts', 'review.spec.ts', 'lighthouse.spec.ts'].flatMap(f => [...readFileSync(new URL(f, e2e), 'utf8').matchAll(/test\(`([^`$]+) \$\{path\}`/g)].map(m => m[1]!))
   expect(named.length).toBeGreaterThanOrEqual(4)
   for (const words of named) expect(checkedPage(`${words} /th/fish/x/`), words).toBe('/th/fish/x/')
+})
+
+// 2 Jan (the chief of staff's ruling on (b)): the files' load's end, from deploy.yml's files-signal job. The lines are the
+// load's own (apps/site/scripts/site-files-load.ts), as deploy 53175093294 (all sent) and 53031377299 (out of time) and
+// 53018280746 (failed on a 404) printed them.
+const UP = [{ name: 'Check out', conclusion: 'success' }, { name: UPLOAD_STEP, conclusion: 'success' }, { name: 'Load the site\'s files into the bucket', conclusion: 'success' }]
+const ALL = 'outcome success; put: all sent, 13786; tried again: none; delete: all taken away, 361; tried again: none'
+const LATE = 'outcome success; put: out of time: sent 14669 of 28451, left 13782; tried again: none; delete: nothing taken away: 13782 not sent yet; tried again: none'
+const FAILED = 'outcome failure; put: sent 11 of 28451, left 28440; failed: the first failing request answered 404; tried again: none; delete: not run'
+const ctx = { repo: 'o/r', sha: 'abc123', runUrl: 'RUN' }
+const open = { number: 7, body: 'x' }
+const status = (acts: string[][]) => acts.find(a => a[0] === 'api')?.find(x => x.startsWith('state='))
+
+test('the files\' load: all sent closes its issue and sets success; out of time is pending with the count; a failure is failure', () => {
+  const all = filesActs(filesState(UP, ALL), { ...ctx, open })
+  expect(status(all)).toBe('state=success')
+  expect(all[0]).toEqual(expect.arrayContaining(['repos/o/r/statuses/abc123', 'context=site files', 'target_url=RUN']))
+  expect(all[1]!.slice(0, 3)).toEqual(['issue', 'close', '7'])
+  expect(filesActs(filesState(UP, ALL), ctx)).toHaveLength(1) // no issue open: nothing to close
+  const late = filesActs(filesState(UP, LATE), ctx)
+  expect(status(late)).toBe('state=pending')
+  expect(late[1]!.slice(0, 3)).toEqual(['issue', 'create', '--title'])
+  expect(late[1]![3]).toBe('Site files: 13782 not loaded yet')
+  const failed = filesActs(filesState(UP, FAILED), { ...ctx, open })
+  expect(status(failed)).toBe('state=failure')
+  expect(failed[1]!.slice(0, 5)).toEqual(['issue', 'edit', '7', '--title', 'Site files: the load failed'])
+})
+
+test('a load that tried requests again reads by its tally: a status, a network error\'s name, the load\'s own words', () => {
+  const again = 'outcome success; put: all sent, 13786; tried again: 2 on 503, 1 on TypeError, 1 on 200 without a manifest; delete: all taken away, 361; tried again: 1 on 429'
+  expect(filesState(UP, again)).toMatchObject({ state: 'success', text: 'put: all sent, 13786; tried again: 2 on 503, 1 on TypeError, 1 on 200 without a manifest; delete: all taken away, 361; tried again: 1 on 429' })
+  expect(filesState(UP, ALL.replace('tried again: none', 'tried again: 1 on https://x/')).state).toBe('failure')
+})
+
+test('no line, a line it cannot read, or steps it cannot read after a green upload: failed, never success; no upload: nothing', () => {
+  expect(filesState([], '').state).toBe('none') // a deploy job cancelled in the queue never had a runner
+  expect(filesState(UP, '').state).toBe('failure') // a cancelled or cut deploy job sets no output
+  expect(filesState(UP, 'outcome success; put: something new; delete: all taken away, 1; tried again: none').state).toBe('failure')
+  expect(filesState(UP, 'outcome success; put: all sent, 3; tried again: none; delete: not run').state).toBe('failure')
+  expect(filesState(UP, ALL.replace('outcome success', 'outcome failure')).state).toBe('failure')
+  expect(filesState(null, ALL).state).toBe('failure')
+  expect(filesState(UP.filter(s => s.name !== UPLOAD_STEP), ALL).state).toBe('failure')
+  for (const conclusion of ['failure', 'skipped', 'cancelled', null]) {
+    const steps = UP.map(s => (s.name === UPLOAD_STEP ? { ...s, conclusion } : s))
+    expect(filesState(steps, '').state, String(conclusion)).toBe('none')
+    expect(filesActs(filesState(steps, ''), ctx)).toEqual([])
+  }
+})
+
+test('its words are the load\'s counts and the run\'s link: an error\'s own text never reaches the public issue or status', () => {
+  const line = 'outcome failure; put: sent 11 of 28451, left 28440; failed: PUT https://aquatome.com/_ab/site-files/ca/x/index.md: TypeError site-files/ca/x; tried again: 2 on 503; delete: not run'
+  const words = filesActs(filesState(UP, line), ctx).flat().join(' ')
+  expect(words).toContain('sent 11 of 28451, left 28440; failed (see the run); tried again: 2 on 503')
+  expect(words).not.toMatch(/https:\/\/aquatome|_ab|site-files\/|TypeError/)
+})
+
+// The owner's daily report leaves it out too, by its label (daily-report.test.ts).
+test('the load\'s issue is never a site-check issue, which the owner\'s scoreboard counts as a live check failure', () => {
+  expect(FILES_LABEL).toBe('site-files')
+  const acts = filesActs(filesState(UP, FAILED), ctx)
+  expect(acts[1]).toEqual(expect.arrayContaining(['--label', 'site-files']))
+  expect(acts.flat()).not.toContain('site-check')
+  // The scoreboard asks GitHub for site-check issues alone, so a site-files issue is never among them.
+  const board = readFileSync(new URL('../worker/admin/scoreboard.ts', import.meta.url), 'utf8')
+  expect(board).toContain("issues?labels=site-check&")
 })
