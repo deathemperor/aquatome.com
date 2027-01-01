@@ -34,14 +34,16 @@ export function siteFileGroup(path: string): SiteFileGroup | null {
   return null
 }
 /**
- * Pagefind's files the bucket may hold: its data, read by its script and never run (the fragments, indexes, filters and
- * metadata, gzip bytes, and the entry's JSON). Every other file of /pagefind/ is one a browser runs or compiles (in the build of
- * 2 Jan, Pagefind 1.6.0: pagefind.js, pagefind-worker.js, pagefind-ui.js, pagefind-modular-ui.js, pagefind-component-ui.js,
- * pagefind-highlight.js, their three style sheets, and the WebAssembly modules wasm.<language>.pagefind, which don't end in
- * .wasm), or one a later Pagefind adds: it stays in the deploy's static copy alone. The markdown copies and the range maps are
- * read, not run. (The chief of staff's (sj)(e): the write route's bearer is the dashboard's token.)
+ * Pagefind's files the bucket may hold: the fragments, indexes and filters, gzip bytes its WebAssembly reads, found by the
+ * names the entry and metadata files give (pagefind.js builds each address from them). Every other file of /pagefind/ stays
+ * in the deploy's static copy alone: what a browser runs or compiles (in the build of 2 Jan: pagefind.js, pagefind-worker.js,
+ * the three UI scripts, pagefind-highlight.js, their three style sheets, and the WebAssembly modules wasm.<language>.pagefind,
+ * which don't end in .wasm), the entry and the metadata, whose names choose which module is compiled and which files are read,
+ * and any file a later Pagefind adds, until it is named here. The markdown copies and the range maps are read, not run. A
+ * fragment's text still reaches the search page, which renders it as text (pages/tim-kiem/index.astro). (The chief of staff's
+ * (sj)(e): the write route's bearer is the dashboard's token.)
  */
-const PAGEFIND_DATA = /^\/pagefind\/(?:fragment\/[^/]+\.pf_fragment|index\/[^/]+\.pf_index|filter\/[^/]+\.pf_filter|pagefind\.[^/]+\.pf_meta|pagefind-entry\.json)$/
+const PAGEFIND_DATA = /^\/pagefind\/(?:fragment\/[^/]+\.pf_fragment|index\/[^/]+\.pf_index|filter\/[^/]+\.pf_filter)$/
 /** A file of the three groups that only the deploy's static copy ever answers: the load doesn't send it, the route doesn't store it. */
 export const staticOnly = (path: string) => siteFileGroup(path) === 'pagefind' && !PAGEFIND_DATA.test(path)
 /** The bucket key of one file of the three groups: always under the prefix, and nothing else is ever made into a key. */

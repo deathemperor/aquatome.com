@@ -128,11 +128,11 @@ test('a put without its length, or over 25 MiB, is refused; a bucket that fails 
 
 test('a file the bucket holds is answered from it, as the static file was', async () => {
   const { b } = bucket()
-  await b.put(keyOf('/pagefind/pagefind-entry.json'), '{"v":1}')
-  const res = await readSiteFile('/pagefind/pagefind-entry.json', URL0, { UPLOADS: b, ASSETS: assets({}) })
+  await b.put(keyOf('/pagefind/index/vi_1.pf_index'), '{"v":1}')
+  const res = await readSiteFile('/pagefind/index/vi_1.pf_index', URL0, { UPLOADS: b, ASSETS: assets({}) })
   expect(res.status).toBe(200)
   expect(await res.text()).toBe('{"v":1}')
-  expect(res.headers.get('content-type')).toBe('application/json')
+  expect(res.headers.get('content-type')).toBe('application/octet-stream')
   expect(res.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate')
   expect(res.headers.get('x-site-file')).toBe('bucket')
   expect(res.headers.get('etag')).toMatch(/^"[0-9a-f]{32}"$/)
@@ -157,7 +157,7 @@ test('while the deploy holds its copies, a file the bucket misses or fails is th
 // didn't send, with a green run. While the deploy holds its copies, a visitor gets the deploy's own, never the bucket's.
 test('while the deploy holds its copies, a stale bucket copy beside a fresh static one is never what a visitor gets', async () => {
   const { b } = bucket()
-  const fresh = { '/ca/betta/index.md': '# Betta, this build', '/pagefind/pagefind-entry.json': '{"v":"this build"}', '/app/range/1-ab.png': 'png, this build' }
+  const fresh = { '/ca/betta/index.md': '# Betta, this build', '/pagefind/index/vi_1.pf_index': '{"v":"this build"}', '/app/range/1-ab.png': 'png, this build' }
   for (const p of Object.keys(fresh)) await b.put(keyOf(p), `stale: ${p}`)
   const env = probeEnv(b, fresh)
   for (const [p, body] of Object.entries(fresh)) {
@@ -167,8 +167,8 @@ test('while the deploy holds its copies, a stale bucket copy beside a fresh stat
   const md = await handle(new Request('https://x.test/ca/betta/', { headers: { accept: 'text/markdown' } }), env)
   expect([md.status, await md.text()]).toEqual([200, '# Betta, this build'])
   // A tag the bucket's stale copy had is no 304 while the static copy answers: the reader gets this build's bytes.
-  const staleTag = (await b.get(keyOf('/pagefind/pagefind-entry.json')) as R2Object).httpEtag
-  const revalidated = await handle(new Request('https://x.test/pagefind/pagefind-entry.json', { headers: { 'if-none-match': staleTag } }), env)
+  const staleTag = (await b.get(keyOf('/pagefind/index/vi_1.pf_index')) as R2Object).httpEtag
+  const revalidated = await handle(new Request('https://x.test/pagefind/index/vi_1.pf_index', { headers: { 'if-none-match': staleTag } }), env)
   expect([revalidated.status, await revalidated.text()]).toEqual([200, '{"v":"this build"}'])
   // A static copy that fails is a 503, never the bucket's copy in its place.
   const broken = { ...env, ASSETS: { fetch: async () => new Response('err', { status: 500 }) } } as unknown as Env
@@ -181,11 +181,12 @@ test('while the deploy holds its copies, a stale bucket copy beside a fresh stat
 // 2 Jan (the chief of staff's (sj)(e)): the files of /pagefind/ a browser runs or compiles, as the build of 2 Jan emitted them
 // (Pagefind 1.6.0, the fixture build), and a name a later Pagefind could add. The write route's bearer is the dashboard's token:
 // none of them is ever stored, so none can be served from the bucket.
+// The entry and the metadata go with them: their names choose which module pagefind.js compiles and which files it reads.
 const RUNS = ['/pagefind/pagefind.js', '/pagefind/pagefind-worker.js', '/pagefind/pagefind-ui.js', '/pagefind/pagefind-modular-ui.js',
   '/pagefind/pagefind-component-ui.js', '/pagefind/pagefind-highlight.js', '/pagefind/pagefind-ui.css', '/pagefind/pagefind-modular-ui.css',
-  '/pagefind/pagefind-component-ui.css', '/pagefind/wasm.unknown.pagefind', '/pagefind/wasm.id.pagefind', '/pagefind/pagefind-next.mjs']
-const DATA = ['/pagefind/pagefind-entry.json', '/pagefind/pagefind.vi_638d3cd7d2.pf_meta', '/pagefind/fragment/vi_1a.pf_fragment',
-  '/pagefind/index/vi_2b.pf_index', '/pagefind/filter/vi_3c.pf_filter', '/ca/betta/index.md', '/app/range/1-ab.png']
+  '/pagefind/pagefind-component-ui.css', '/pagefind/wasm.unknown.pagefind', '/pagefind/wasm.id.pagefind', '/pagefind/pagefind-next.mjs',
+  '/pagefind/pagefind-entry.json', '/pagefind/pagefind.vi_638d3cd7d2.pf_meta']
+const DATA = ['/pagefind/fragment/vi_1a.pf_fragment', '/pagefind/index/vi_2b.pf_index', '/pagefind/filter/vi_3c.pf_filter', '/ca/betta/index.md', '/app/range/1-ab.png']
 
 test('a file a browser runs is answered by the deploy\'s static copy alone, even after the copies have gone; never by the bucket', async () => {
   const { b } = bucket()
@@ -201,8 +202,8 @@ test('a file a browser runs is answered by the deploy\'s static copy alone, even
   const broken = { ...env, ASSETS: { fetch: async () => new Response('err', { status: 500 }) } } as unknown as Env
   expect((await handle(new Request('https://x.test/pagefind/wasm.unknown.pagefind'), broken)).status).toBe(503)
   // The search's data files are read from the bucket once the copies have gone, as before.
-  await b.put(keyOf('/pagefind/pagefind-entry.json'), '{"v":"bucket"}')
-  expect(await (await handle(new Request('https://x.test/pagefind/pagefind-entry.json'), none)).text()).toBe('{"v":"bucket"}')
+  await b.put(keyOf('/pagefind/index/vi_1.pf_index'), '{"v":"bucket"}')
+  expect(await (await handle(new Request('https://x.test/pagefind/index/vi_1.pf_index'), none)).text()).toBe('{"v":"bucket"}')
 })
 
 test('the route stores no file a browser runs, and can still take a stored one away; the data files go in', async () => {
@@ -315,7 +316,7 @@ test('every key the route, the read and the probe ask the bucket for is under th
   await handle(new Request('https://x.test/_ab/site-files/pagefind/fragment/vi_1.pf_fragment', { method: 'DELETE', headers: { authorization: 'Bearer tok' } }), env)
   await handle(new Request('https://x.test/_ab/site-files/.manifest', { headers: { authorization: 'Bearer tok' } }), env)
   await readSiteFile('/app/range/1-ab.png', URL0, { UPLOADS: b, ASSETS: assets({}) })
-  const p = probe('path=/pagefind/pagefind-entry.json')
+  const p = probe('path=/pagefind/index/vi_1.pf_index')
   await probeRoute(p, new URL(p.url), env)
   expect(keys.length).toBe(5)
   for (const k of keys) expect(k.startsWith(`${SITE_FILES_PREFIX}/`), k).toBe(true)
@@ -335,13 +336,13 @@ test("a stored file's status and the manifest's are ones no other route of the W
 
 test('the addresses answer through the Worker: the files, a 304, the markdown answer, and after the copies have gone', async () => {
   const { b } = bucket()
-  await b.put(keyOf('/pagefind/pagefind-entry.json'), '{"v":2}')
+  await b.put(keyOf('/pagefind/index/vi_1.pf_index'), '{"v":2}')
   await b.put(keyOf('/ca/betta/index.md'), '# Betta from the bucket')
   const env = { ...probeEnv(b, { '/app/range/1-ab.png': 'static png', '/pagefind/fragment/vi_1.pf_fragment': 'frag' }) } as Env
   const get = (path: string, headers: Record<string, string> = {}, e: Env = env) => handle(new Request(`https://x.test${path}`, { headers }), e)
-  const entry = await get('/pagefind/pagefind-entry.json')
+  const entry = await get('/pagefind/index/vi_1.pf_index')
   expect([entry.status, await entry.text(), entry.headers.get('x-site-file')]).toEqual([200, '{"v":2}', 'bucket'])
-  const again = await get('/pagefind/pagefind-entry.json', { 'if-none-match': entry.headers.get('etag')! })
+  const again = await get('/pagefind/index/vi_1.pf_index', { 'if-none-match': entry.headers.get('etag')! })
   expect([again.status, again.headers.get('etag')]).toEqual([304, entry.headers.get('etag')])
   // The static copy's own tag is a 304 from the static copy.
   const frag = await get('/pagefind/fragment/vi_1.pf_fragment')
