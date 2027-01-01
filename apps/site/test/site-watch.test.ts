@@ -193,6 +193,7 @@ test('its words are the load\'s counts and the run\'s link: an error\'s own text
   expect(words).not.toMatch(/https:\/\/aquatome|_ab|site-files\/|TypeError/)
 })
 
+// The owner's daily report leaves it out too, by its label (daily-report.test.ts).
 test('the load\'s issue is never a site-check issue, which the owner\'s scoreboard counts as a live check failure', () => {
   expect(FILES_LABEL).toBe('site-files')
   const acts = filesActs(filesState(UP, FAILED), ctx)
