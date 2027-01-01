@@ -14,7 +14,8 @@
 // A delete takes nothing away while the manifest doesn't name every file of the build under its sha (a put not finished).
 // SITE_FILES_REPORT (a path, set by deploy.yml): each mode keeps one line of what it has done in <path>.put and
 // <path>.delete (sent, left, a failure's first failing status, and the requests tried again by the answer each got, never
-// an answer's text), which the workflow shows as an annotation. The load can't fail the deploy run (deploy.yml): that annotation is where a failed or part load says so.
+// an answer's text), which the workflow shows as an annotation. The load can't fail the deploy run (deploy.yml): that
+// annotation is where a failed or part load says so.
 // Pagefind's entry file names the set's other files, so it goes last: a search never reads an entry whose files aren't in.
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'

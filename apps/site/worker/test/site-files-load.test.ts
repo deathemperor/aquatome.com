@@ -285,6 +285,43 @@ test('out of time: a put sends nothing more, writes what it sent, leaves the ent
   holds()
 })
 
+// 2 Jan (the chief of staff's (sj)(d)): the state the load of 31 Dec 18:58Z left and the next one started from. A first put
+// that fails after a few files leaves the manifest naming every file of the build under no sha and no counts, beside a
+// bucket holding those few; the next put is cut off by its time; the one after sends the rest.
+test('from a manifest naming every file under no sha, a few stored: the put sends them all again, and cut off by time, the next sends only the rest', async () => {
+  const pages = Object.fromEntries([...Array(10).keys()].map(i => [`ca/p${i}/index.md`, `# ${i}`]))
+  const d = dist({ ...first, ...pages })
+  const order = ['/app/range/1.png', '/ca/a/index.md', ...[...Array(10).keys()].map(i => `/ca/p${i}/index.md`), '/ca/x/index.md', '/index.md',
+    '/pagefind/fragment/vi_a.pf_fragment', '/pagefind/pagefind.vi_1.pf_meta', '/pagefind/pagefind.js', '/pagefind/pagefind-entry.json']
+  // The first load: its fourth file is refused, after three were stored.
+  await expect(run('put', d, (m, p) => m === 'PUT' && p === '/ca/p1/index.md')).rejects.toThrow(/400 refused/)
+  expect(Object.keys(manifest()).sort()).toEqual([...order].sort())
+  expect(Object.values(manifest()).every(e => e[0] === UNKNOWN[0])).toBe(true)
+  expect(stored().built).toBeUndefined()
+  expect([...store.keys()].filter(k => k !== MANIFEST_KEY).sort()).toEqual(['/app/range/1.png', '/ca/a/index.md', '/ca/p0/index.md'].map(keyOf))
+  holds()
+  // The second: every file is sent, the three stored ones too, in the same order, until its time runs out after the eighth.
+  let clock = 0
+  const tick = (m: string, p: string) => { if (m === 'PUT' && p !== '/.manifest') clock += 1000; return 0 }
+  const lines: string[] = []
+  sent.length = 0
+  await run('put', d, undefined, 't', { now: () => clock, until: 8000, log: l => lines.push(l) }, tick)
+  expect(sent).toEqual(order.slice(0, 8))
+  expect(lines.at(-1)).toMatch(/^::warning title=Site files::out of time: sent 8 of 18 in \d+ s; the next deploy sends the other 10$/)
+  expect(Object.entries(manifest()).filter(([, [h]]) => h).map(([a]) => a).sort()).toEqual(order.slice(0, 8).sort())
+  expect(stored().built).toBeUndefined()
+  holds()
+  lines.length = 0
+  await run('delete', d, undefined, 't', { log: l => lines.push(l) })
+  expect(lines.at(-1)).toBe("site files: the put has not sent 10 of the build's files yet, so nothing is taken away")
+  // The third: only the ten left, the entry last; then the manifest names the build under its shas, with its counts.
+  sent.length = 0
+  await both(d)
+  expect(sent).toEqual(order.slice(8))
+  expect(stored()).toEqual({ files: localManifest(d), built: { md: 13, pagefind: 4, range: 1 } })
+  holds()
+})
+
 test('out of time: a delete takes nothing more away, writes what it took, and ends without an error; the next takes the rest', async () => {
   const pages = (n: number) => Object.fromEntries([...Array(n).keys()].map(i => [`ca/p${i}/index.md`, `# ${i}`]))
   await both(dist({ ...first, ...pages(10) }))

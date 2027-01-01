@@ -18,13 +18,14 @@ test('a deploy that runs too long fails rather than being cancelled: its long st
 })
 
 // 31 Dec: the site's files go to the uploads bucket after the new version is live, so the job keeps the load's 20 minutes.
+// 2 Jan: 25, for a budget of 18 minutes: the 13,782 files a deploy had left needed about 790 s of the 840 before.
 test('the files\' load runs after the upload, on main, with a limit of its own the job leaves room for', () => {
   const job = Number(/^ {4}timeout-minutes: (\d+)/m.exec(yml)?.[1])
   const limit = (name: string) => Number(new RegExp(`name: ${name}[^\\n]*\\n(?:\\s+(?:id|if|continue-on-error): [^\\n]*\\n)*\\s+timeout-minutes: (\\d+)`).exec(yml)?.[1])
   const load = yml.indexOf('node scripts/site-files-load.ts put && node scripts/site-files-load.ts delete')
   expect(load).toBeGreaterThan(yml.indexOf('scripts/deploy.sh upload'))
-  expect(limit('Load the site\'s files into the bucket')).toBe(20)
-  expect(job).toBeGreaterThanOrEqual(limit('Build the real site') + limit('Upload it to Cloudflare') + 20 + 10)
+  expect(limit('Load the site\'s files into the bucket')).toBe(25)
+  expect(job).toBeGreaterThanOrEqual(limit('Build the real site') + limit('Upload it to Cloudflare') + 25 + 10)
   const step = yml.slice(yml.lastIndexOf('      - name:', load), load)
   expect(step).toContain("if: github.ref == 'refs/heads/main'")
   expect(step).toContain('AB_DASH_TOKEN: ${{ secrets.AB_DASH_TOKEN }}')
@@ -36,10 +37,12 @@ test('the files\' load runs after the upload, on main, with a limit of its own t
   expect(step).toContain('SITE_FILES_REPORT: ${{ runner.temp }}/site-files')
   // A group cut on purpose by over a fifth loads only in a run started by hand that asks for it.
   expect(step).toContain("SITE_FILES_SHRINK: ${{ inputs.files_shrink && 'yes' || '' }}")
-  // The load stops sending at 14 minutes, inside the step's 20, so a long first load goes on in the next deploy.
-  // and at 18 and a half the step's own hard stop ends it as a plain failure, inside its 20.
-  expect(yml).toContain("export SITE_FILES_UNTIL=$(( $(date +%s) + 840 ))\n          timeout -k 15 1110 sh -c 'node scripts/site-files-load.ts put && node scripts/site-files-load.ts delete'")
-  expect(1110 + 15).toBeLessThan(limit('Load the site\'s files into the bucket') * 60)
+  // The load stops sending at 18 minutes, inside the step's 25, so a long load goes on in the next deploy,
+  // and at 22 and a half the step's own hard stop ends it as a plain failure, inside its 25.
+  expect(yml).toContain("export SITE_FILES_UNTIL=$(( $(date +%s) + 1080 ))\n          timeout -k 15 1350 sh -c 'node scripts/site-files-load.ts put && node scripts/site-files-load.ts delete'")
+  expect(1350 + 15).toBeLessThan(limit('Load the site\'s files into the bucket') * 60)
+  // A request in flight at the budget may take four tries of 60 s with 2, 4 and 8 s between: the hard stop leaves them room.
+  expect(1350 - 1080).toBeGreaterThanOrEqual(4 * 60 + 2 + 4 + 8)
   // The next step says what the load did, as an annotation, whether it ended or failed, and can't fail itself.
   const say = yml.slice(yml.indexOf('      - name: Say what the load did'), yml.indexOf('      - name: Keep the browser checks'))
   expect(yml.indexOf('      - name: Say what the load did')).toBeGreaterThan(load)
