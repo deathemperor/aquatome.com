@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { calendar, CHANGES_URL, landedChanges, noAnimal, post, read, reportedToday, summarise } from '../../../scripts/daily-report.mjs'
 import { parseGitHubSide } from '../worker/daily/github'
+import { FILES_LABEL } from '../../../scripts/site-watch.mjs'
 
 // The collector, on GitHub's JSON as its REST API gives it: no network.
 const REPO = 'deathemperor/aquatome.com'
@@ -107,6 +108,15 @@ test('the iOS app: runs on main, TestFlight uploads by build number from the job
   expect(s.ios).toEqual({ runs: 2, failed: 1 })
   expect(s.testflight).toEqual({ uploads: [{ build: 184, url: up.html_url, at: up.created_at }], failed: 1 })
   expect(s.appStore).toEqual({ runs: 1, failed: 1 })
+})
+
+// 2 Jan (the chief of staff): while the deploy's own copies answer first, the files' load's issue needs nothing of the owner.
+// Ruled again with the flip's guard, when the copies leave.
+test('the files\' load\'s issue is neither listed as needing the owner nor counted among the notes', () => {
+  const s = sum({ issues: [issue(1, 'Deploy failed'), issue(2, 'Site files: the load failed', [FILES_LABEL]), issue(3, 'Review notes: /ca/', ['page-review'])] })
+  expect(s.issues.items.map((i: { title: string }) => i.title)).toEqual(['Deploy failed'])
+  expect(s.issues.total).toBe(1)
+  expect(s.notes).toBe(1)
 })
 
 test('live checks; open issues the workflows opened, problems apart from the review\'s notes; open pull requests, drafts and ready', () => {
