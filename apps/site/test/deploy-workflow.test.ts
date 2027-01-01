@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
+import { DEPLOY_JOB, UPLOAD_STEP } from '../../../scripts/site-watch.mjs'
 
 const yml = readFileSync(new URL('../../../.github/workflows/deploy.yml', import.meta.url), 'utf8')
 
@@ -25,7 +26,9 @@ test('the files\' load runs after the upload, on main, with a limit of its own t
   const load = yml.indexOf('node scripts/site-files-load.ts put && node scripts/site-files-load.ts delete')
   expect(load).toBeGreaterThan(yml.indexOf('scripts/deploy.sh upload'))
   expect(limit('Load the site\'s files into the bucket')).toBe(25)
-  expect(job).toBeGreaterThanOrEqual(limit('Build the real site') + limit('Upload it to Cloudflare') + 25 + 10)
+  // 2 Jan (the chief of staff's ruling on (b)): 120, the steps' limits plus about 25 for setup, the unit tests and Chromium,
+  // which have no limit of their own (10 min 38 s in deploy 53175093294).
+  expect(job).toBeGreaterThanOrEqual(limit('Build the real site') + limit('Upload it to Cloudflare') + 25 + 25)
   const step = yml.slice(yml.lastIndexOf('      - name:', load), load)
   expect(step).toContain("if: github.ref == 'refs/heads/main'")
   expect(step).toContain('AB_DASH_TOKEN: ${{ secrets.AB_DASH_TOKEN }}')
@@ -52,4 +55,33 @@ test('the files\' load runs after the upload, on main, with a limit of its own t
   expect(say).toContain(`del=$(cat "$REPORT.delete" 2>/dev/null || echo`)
   expect(say).toContain('echo "::$level title=Site files::')
   expect(yml).toMatch(/workflow_dispatch:\n {4}inputs:\n {6}files_shrink:\n[^\n]*\n {8}type: boolean\n {8}default: false/)
+})
+
+// 2 Jan (the chief of staff's ruling on (b)): a failed load gives a lasting signal, an issue and a commit status, from a job
+// of its own after the deploy. That job holds the workflow's only write scopes and can't fail the run, so the live checks and
+// the chat's refresh still follow a green deploy, and the gate isn't shut by a load.
+test('the load\'s signal is a job of its own after the deploy, holds the only write scopes, and cannot fail the run', () => {
+  const at = yml.indexOf('\n  files-signal:\n')
+  expect(at, 'the signal job').toBeGreaterThan(0)
+  const signal = yml.slice(at), deploy = yml.slice(yml.indexOf('\n  deploy:\n'), at)
+  expect(signal).toContain('\n    needs: deploy\n')
+  expect(signal).toContain("\n    if: always() && github.ref == 'refs/heads/main'\n")
+  expect(signal).toContain('\n    permissions:\n      contents: read\n      actions: read\n      issues: write\n      statuses: write\n    steps:\n')
+  // Every step goes on through an error: the job ends green whatever GitHub answers.
+  const steps = signal.split('\n      - ').slice(1)
+  expect(steps).toHaveLength(2)
+  for (const s of steps) expect(s).toMatch(/\n {8}continue-on-error: true(\n|$)/)
+  expect(steps.join('\n')).not.toMatch(/setup|pnpm|install/)
+  expect(signal).toContain('run: node scripts/site-watch.mjs files "$RUN_ID" "$SHA" "$RUN_URL"')
+  expect(signal).toContain('LOAD_LINE: ${{ needs.deploy.outputs.load }}')
+  // The deploy job stays at the repository's read: no permissions of its own, no write scope anywhere but the signal's.
+  expect(deploy).not.toMatch(/\n {4}permissions:/)
+  expect(yml.slice(0, at)).not.toMatch(/: write\b/)
+  expect(yml.match(/^permissions:/m)).toBeNull()
+  // Its line: the deploy job's output, the same words as the annotation; the names the signal reads the steps by.
+  expect(deploy).toContain('\n    outputs:\n      load: ${{ steps.said.outputs.line }}\n')
+  expect(deploy).toContain('- name: Say what the load did\n        id: said\n')
+  expect(deploy).toContain('echo "line=outcome $OUTCOME; $put; $del" >> "$GITHUB_OUTPUT"')
+  expect(deploy).toContain(`\n    name: ${DEPLOY_JOB}\n`)
+  expect(deploy).toContain(`- name: ${UPLOAD_STEP}\n`)
 })
